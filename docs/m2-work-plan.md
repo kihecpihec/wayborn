@@ -14,7 +14,7 @@ invented; work is ordered by dependency.
 | # | Decision | Recommendation | Why it needs approval |
 | --- | --- | --- | --- |
 | 5 | Store raw samples on the server | Yes, privately: owner-only rows, no public or other-user access. Retention and deletion stay with D12 before any external beta | D15 needs the ordered track for later loop evaluation and the vision includes Strava-like history; it is also the most sensitive data we hold |
-| 7 | Server runtime for validation | Supabase Edge Function running the same pure TypeScript rules module as the app; Postgres with the `h3-pg` extension is the fallback. A spike measures CPU per 1,000-sample chunk first, and the choice is confirmed or reversed from that number | One evaluator for app and server is what makes GEO-01 parity reliable; the 2 s CPU limit per request is the risk |
+| 7 | Server runtime for validation | Supabase Edge Function running the same pure TypeScript rules module as the app; Postgres with the `h3-pg` extension is the fallback. The spike (6 December 2026) passed: at most 63 ms per 1,000 samples against the 1 s target, with identical cells on Deno and Node; see [the runtime spike](testing/m2-runtime-spike.md). Still subject to Hanan's approval and a hosted-runtime check | One evaluator for app and server is what makes GEO-01 parity reliable; the 2 s CPU limit per request is the risk |
 | 8 | M2 exit scenarios | Keep these in M2 and move the others by change record, not silently. See the list below | Moves scenarios between milestones and changes the M2 exit definition, which the roadmap fixes |
 
 Scenarios in the M2 exit, all required: GEO-01, 02, 05, 06, 07; FOG-02, 03 and FOG-01's
@@ -82,6 +82,27 @@ type DiscoveryView = { confirmed: ReadonlySet<string>; provisional: ReadonlySet<
 Hanan computes `provisional` from local draft and pending samples with the same evaluator.
 Ismar fills `confirmed` from the account-scoped SQLite cache that sync keeps current. Until
 then `confirmed` comes from test fixtures only.
+
+## Requirements for shared rules code (Deno and Expo)
+
+Verified by the [runtime spike](testing/m2-runtime-spike.md). Anything the server imports from
+`prototype/map/src/rules/` (created by the evaluator branch; today the rules are
+`src/segmentCells.ts`, `geo.ts` and `walkState.ts`) or `prototype/map/src/contracts/` must follow these:
+
+1. **Explicit `.ts` extensions on relative imports** (`from "./geo.ts"`). The Deno edge runtime
+   cannot boot with `from "./geo"`. Use `import type` for type-only imports.
+2. **`allowImportingTsExtensions` in `prototype/map/tsconfig.json`**, otherwise `tsc` fails with
+   TS5097. One added line; whoever needs it first adds it, and the identical line merges cleanly.
+   ESLint, the tsx tests, the Metro web build and the iOS bundle already accept the extensions.
+3. **Bare third-party imports resolve through the function's `deno.json`**
+   (`"h3-js": "npm:h3-js@4.5.0"`). **That version must equal the one in
+   `prototype/map/package-lock.json`** (4.5.0 today); a mismatch would break app/server parity
+   (GEO-01). Bump both together and re-run the parity cases. Pin an exact version, not a range. The pin
+   is checked in CI by `scripts/check_runtime_compat.py` (added with the validation and staging PR).
+4. **Pure code only**: no `react-native`, `expo-*` or Node built-ins in shared modules. Hashing
+   uses an injected function (the phone has `expo-crypto`, the server has Web Crypto).
+5. Existing files that import the rules without extensions keep working in the app; they only
+   need updating when the server imports them.
 
 ## Branches and merge order
 

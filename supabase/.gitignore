@@ -6,3 +6,6 @@
 .env.keys
 .env.local
 .env.*.local
+
+# Runtime spike copy used only for local serving (source: supabase/spikes/runtime)
+functions/spike-runtime/

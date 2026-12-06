@@ -94,8 +94,9 @@ Checks, in this order; the first failure is returned and nothing is stored:
 
 1. `unsupported_schema`, `invalid_payload` (unknown or forbidden fields), `unsupported_mode`
    (only `walk` in M2), `unsupported_rules_version`.
-2. Result lookup: if `(user, id)` is already accepted with the same content hash, return the
-   stored result unchanged (`200`). A different content hash is `id_conflict`.
+2. Result lookup: if `(user, id)` is already accepted with the same content hash, start and
+   finish times, mode and rules version, return the stored result unchanged (`200`). A different
+   content hash, or any of those fields differing, is `id_conflict`.
 3. All `chunkCount` chunks are present and contiguous, else `chunk_missing` (retryable).
 4. Recompute the content hash from the staged samples; differs from `contentHash` or
    `sampleCount` means `content_hash_mismatch`.

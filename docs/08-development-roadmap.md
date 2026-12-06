@@ -163,6 +163,14 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   branches and still-open decisions, is in [the M2 work plan](m2-work-plan.md). It does not
   change the M2 outcome or exit below; decisions 5, 7 and 8 there need both developers' approval.
 
+- 6 December 2026, M2 backend: migration `202612060001_expedition_finalization` adds the progress,
+  expedition, discovery, reward-ledger and raw-sample tables with owner-only row-level security,
+  `finalize_expedition` (one transaction, per-player lock, gap-free cursor) and `progress_changes`.
+  Database-layer tests in `prototype/map/acceptance/finalization.test.ts` run against the real local
+  Supabase (concurrent awards, retries, conflict, rollback, privileges). They are not registered as
+  the XP, API or PRIVACY scenarios: those need the submission endpoints, which do not exist yet.
+  The runtime spike passed locally on wall time, with a hosted-runtime check still pending ([results](testing/m2-runtime-spike.md)).
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.
