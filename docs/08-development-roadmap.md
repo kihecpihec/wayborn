@@ -169,7 +169,7 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   Database-layer tests in `prototype/map/acceptance/finalization.test.ts` run against the real local
   Supabase (concurrent awards, retries, conflict, rollback, privileges). They are not registered as
   the XP, API or PRIVACY scenarios: those need the submission endpoints, which do not exist yet.
-  The runtime spike passed ([results](testing/m2-runtime-spike.md)).
+  The runtime spike passed locally on wall time, with a hosted-runtime check still pending ([results](testing/m2-runtime-spike.md)).
 
 - 6 December 2026, M2 submission, validation and staging (no evaluator): pure request validation
   (`src/contracts/validate.ts`, driven by the contract's fixture cases), migration
