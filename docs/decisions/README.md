@@ -12,7 +12,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D02 | Accepted 6 December 2026 (resolution and role): H3 resolution 11 for all game geography (discovery, fog, XP, later territory). Segmented GPS coordinates stay the source of truth for activities, routes and distance; H3 cells are derived and need not be drawn as hexagons. Still open: approving `h3-walk-segments-v1` traversal, its 85° support limit and server parity as the M2 production rules version. | Hanan / Ismar | Resolution: closed. Traversal version: before M2 H3 persistence | Accepted by Ismar and Hanan; traversal needs GEO-01/GEO-05 against the M2 server evaluator plus a field walk |
 | D03 | Accepted 6 Dec 2026 (D15): a valid closed loop captures and permanently reveals the whole enclosed area; capture earns area-based capture XP, not discovery XP. Trial thresholds from the original design: 25 m closure, 150 m minimum path, 1 ha interior, 1 km perimeter; reject self-crossing interiors. Thresholds remain open. | Hanan / Ismar | Before M4 capture code | Small/large/open/interrupted loops and privacy-consistent map previews |
 | D04 | Superseded in part by D15 (6 Dec 2026): territory is visible only inside the viewer's revealed map and shows the current owner's public in-game display name (never a Google/real name or email). Still private: raw tracks, live position, start/end points, exact capture times, activity cards and images (audience-controlled). Decide public update cadence and notice wording. | Ismar / Hanan | Before M4 public API | Two-user access tests, revealed-area filtering, rate/viewport limits, privacy walkthrough |
-| D05 | Trial: retain demo walking thresholds (50 m accuracy, 3 m jitter, 4 m/s speed), break accepted-sample continuity after more than 15 s. Running/cycling need separate versions; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Controlled route replay + real device traces, clock skew, long silence and recovery |
+| D05 | Accepted 6 Dec 2026 as provisional for the M2 walking alpha: 50 m accuracy, 3 m jitter, 4 m/s speed, segment break after more than 15 s. Provisional until the real-world tests in the field test plan show the 50 m accuracy limit does not cause excessive discovery. Running/cycling need separate versions before M3; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Field test plan (open area, dense streets, stationary jitter, signal interruption) with recorded cell counts; controlled route replay; clock skew, long silence and recovery |
 | D06 | Revised 6 Dec 2026: no fixed activity-duration limit. Accepted direction for M2: upload long activities in immutable, hashed chunks; bound each request (samples, bytes, server CPU) and add abuse limits per user, not per activity length. See the D06 proposal below. | Ismar / Hanan | Before M2 submission | Measured sample rate and chunk sizes on device; Edge Function CPU per chunk; a multi-hour route; retry/lost-response tests per chunk |
 | D07 | Trial: first-discovery XP once per user/cell; level schedule versioned. Accepted 6 Dec 2026 (D15): discovery XP and area-based capture XP are separate reward reasons. Earned coins only; purchases server-priced and atomic. Define amounts, coin sources/sinks, goal/season caps and late offline reward policy. | Ismar / Hanan | XP before M2; capture XP before M4; economy before M5 | Ledger/replay/concurrency tests; playtest progression pacing and abuse cases |
 | D08 | Trial: one guild per player; individual cell ownership persists, current guild area is a union of current members' cells. Competition roster/contributions snapshot at event start; switching does not move earned competition score. | Ismar / Hanan | Before M7 | Join/leave/remove/overlap fixtures; define all exceptions and eligibility cooldown |
@@ -146,6 +146,24 @@ claim captured interiors. GEO-03 and GEO-04 cover sample indexing. Final
 resolution, coverage, and client/server parity need Hanan and Ismar review
 before M2 persistence. No stored gameplay uses this trial version, so changing the
 version during evaluation requires no data migration.
+
+### D02 traversal approved for M2 (provisional)
+
+Decided 6 December 2026 by Ismar (Hanan to review in the PR). `h3-walk-segments-v1`
+is the rules version for M2 submission and results, with the D05 walking thresholds and
+the edge-touching traversal described below. Provisional means the rules can still
+change before launch, as a new version, based on the field test plan:
+[M2 geography field test plan](../testing/m2-geography-field-test.md). The question to
+answer is whether the 50 m accuracy limit makes discovery excessive. Scenario GEO-06
+records that evidence.
+
+- Every result stores its rules version; a change ships as a new version and never
+  recomputes stored results. There is no production data yet, so a change before launch
+  needs no migration.
+- A gap is never bridged: pause, backgrounding, a segment change, a gap over 15 s, a
+  rejected fix, or a jump leaves the cells between the two fixes undiscovered.
+- Running and cycling get their own rules versions in M3. Walking rules are not loosened
+  to accommodate them.
 
 ### D02 reliable segment trial
 

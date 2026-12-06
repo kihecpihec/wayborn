@@ -139,6 +139,11 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   (M2 sync and summary), STARTUP-01's offline phone run, STARTUP-02 (notifications), browser
   walk storage, Android, and independent review of the owner-recorded device rows.
 
+- 6 December 2026, D02/D05 for M2: `h3-walk-segments-v1` with the D05 walking thresholds is
+  approved as the M2 rules version, provisional until the
+  [geography field test plan](testing/m2-geography-field-test.md) (GEO-06) shows the 50 m
+  accuracy limit does not cause excessive discovery.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

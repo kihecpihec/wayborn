@@ -98,6 +98,7 @@ Rules:
 - Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
 - h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
+- h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
 
 End result: Documented rule decisions and shared deterministic geographic fixtures.
 
@@ -110,6 +111,7 @@ Acceptance scenarios:
 - **GEO-03** (domain): Given Synthetic street, park, antimeridian and high-latitude samples; when index them with H3 at trial resolutions 10 and 11; then return valid string IDs at the requested resolution and match the documented H3 reference coordinate.
 - **GEO-04** (domain): Given The versioned H3 sample-only rules; when evaluate duplicates, an antimeridian trace, invalid coordinates and an unknown version; then return first-seen unique string cells for valid samples, one local cell for the fixture crossing, and explicit reasons for incompatible input.
 - **GEO-05** (integration): Given A reliable walking segment crosses three cells and its endpoints occupy two; when evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude; then include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result.
+- **GEO-06** (device): Given Real walks in an open area, a dense urban street, standing still, and through a signal interruption; when record the discovered cells and compare them with the same samples under stricter accuracy limits; then stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed.
 
 ## GPS: Accepted walking samples
 

@@ -37,14 +37,15 @@
       ]
     },
     "GEO": {
-      "digest": "577fa89b96c611a85d4d4a9632daa7397bfcf83e43f8df93ef0db6ad35e3e566",
+      "digest": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
       "status": "planned",
       "scenarios": [
         "GEO-01",
         "GEO-02",
         "GEO-03",
         "GEO-04",
-        "GEO-05"
+        "GEO-05",
+        "GEO-06"
       ]
     },
     "GPS": {
