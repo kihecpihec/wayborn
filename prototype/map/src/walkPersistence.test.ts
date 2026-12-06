@@ -211,11 +211,14 @@ test("discard transactions cannot absorb another account's concurrent recording 
     const gate = new Promise<void>((resolve) => {
       release = resolve;
     });
+    // start() is a transaction too (the walk and its mode and rules version are written together),
+    // so the gate is armed only after the setup start and then catches discard's transaction.
+    let armed = false;
     const db = {
       ...f.db,
       async exec(sql: string) {
         await f.db.exec(sql);
-        if (sql === "BEGIN IMMEDIATE") {
+        if (armed && sql === "BEGIN IMMEDIATE") {
           entered();
           await gate;
         }
@@ -224,6 +227,7 @@ test("discard transactions cannot absorb another account's concurrent recording 
     const a = walkStorage(db, "account-a");
     const b = walkStorage(db, "account-b");
     await a.start("draft-a", 1000);
+    armed = true;
     const discarding = a.discard("draft-a");
     await began;
     const recording = b.start("draft-b", 2000);
