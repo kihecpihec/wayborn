@@ -1,0 +1,273 @@
+{
+  "description": "Declarative rejection cases over expedition-walk.json. 'at' is where the server must answer. 'patch.commit' merges into the commit body; 'patch.samples' sets samples[index][field]; 'recomputeHashes' says the client hashes the changed content honestly; 'generate' replaces the samples with a synthetic track of that count and spacing (north from the fixture start by 0.00001 degrees, accuracy 5.0, one segment). 'serverNowMs' defaults to the fixture's. The HTTP status and retryable flag of every code come from src/contracts/expedition.ts.",
+  "cases": [
+    {
+      "name": "finish_before_start",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "finishedAt": 1796551199999
+        }
+      },
+      "expect": {
+        "code": "invalid_time"
+      }
+    },
+    {
+      "name": "start_before_2026",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "startedAt": 1767225599999
+        }
+      },
+      "expect": {
+        "code": "invalid_time"
+      }
+    },
+    {
+      "name": "future_finish_three_hours",
+      "at": "commit",
+      "serverNowMs": 1796540516000,
+      "expect": {
+        "code": "clock_ahead"
+      }
+    },
+    {
+      "name": "finish_exactly_at_skew_limit_is_accepted",
+      "at": "commit",
+      "serverNowMs": 1796550716000,
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "name": "finish_one_ms_past_skew_limit",
+      "at": "commit",
+      "serverNowMs": 1796550715999,
+      "expect": {
+        "code": "clock_ahead"
+      }
+    },
+    {
+      "name": "three_day_old_walk_is_accepted",
+      "at": "commit",
+      "serverNowMs": 1796810516000,
+      "expect": {
+        "accepted": true
+      }
+    },
+    {
+      "name": "sample_before_start",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "startedAt": 1796551200001
+        }
+      },
+      "expect": {
+        "code": "sample_outside_activity"
+      }
+    },
+    {
+      "name": "equal_timestamps",
+      "at": "chunk",
+      "patch": {
+        "samples": [
+          {
+            "index": 3,
+            "field": 5,
+            "value": 1796551210000
+          }
+        ]
+      },
+      "expect": {
+        "code": "out_of_order"
+      }
+    },
+    {
+      "name": "sequence_gap",
+      "at": "chunk",
+      "patch": {
+        "samples": [
+          {
+            "index": 4,
+            "field": 0,
+            "value": 9
+          }
+        ]
+      },
+      "expect": {
+        "code": "out_of_order"
+      }
+    },
+    {
+      "name": "unsupported_mode",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "mode": "run"
+        }
+      },
+      "expect": {
+        "code": "unsupported_mode"
+      }
+    },
+    {
+      "name": "unsupported_rules_version",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "rulesVersion": "h3-walk-segments-v0"
+        }
+      },
+      "expect": {
+        "code": "unsupported_rules_version"
+      }
+    },
+    {
+      "name": "unsupported_schema",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "schema": "wayborn.expedition.v0"
+        }
+      },
+      "expect": {
+        "code": "unsupported_schema"
+      }
+    },
+    {
+      "name": "client_supplied_user",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "userId": "00000000-0000-0000-0000-000000000000"
+        }
+      },
+      "expect": {
+        "code": "invalid_payload"
+      }
+    },
+    {
+      "name": "client_supplied_xp",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "xpAwarded": 99999
+        }
+      },
+      "expect": {
+        "code": "invalid_payload"
+      }
+    },
+    {
+      "name": "content_hash_mismatch",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "contentHash": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "expect": {
+        "code": "content_hash_mismatch"
+      }
+    },
+    {
+      "name": "latitude_beyond_85",
+      "at": "chunk",
+      "patch": {
+        "samples": [
+          {
+            "index": 0,
+            "field": 2,
+            "value": 86.0
+          }
+        ]
+      },
+      "expect": {
+        "code": "unsupported_region"
+      }
+    },
+    {
+      "name": "chunk_index_skipped",
+      "at": "chunk",
+      "plan": "B",
+      "patch": {
+        "skipChunk": 1,
+        "sendChunk": 2
+      },
+      "expect": {
+        "code": "chunk_missing"
+      }
+    },
+    {
+      "name": "commit_with_missing_chunk",
+      "at": "commit",
+      "plan": "A",
+      "patch": {
+        "uploadChunks": [
+          0
+        ]
+      },
+      "expect": {
+        "code": "chunk_missing"
+      }
+    },
+    {
+      "name": "changed_content_for_accepted_id",
+      "at": "commit",
+      "plan": "A",
+      "patch": {
+        "afterAccepted": true,
+        "samples": [
+          {
+            "index": 5,
+            "field": 2,
+            "value": 46.0501
+          }
+        ],
+        "recomputeHashes": true
+      },
+      "expect": {
+        "code": "id_conflict"
+      }
+    },
+    {
+      "name": "too_dense",
+      "at": "commit",
+      "generate": {
+        "count": 300,
+        "intervalMs": 100,
+        "durationSeconds": 30
+      },
+      "expect": {
+        "code": "sample_density_exceeded"
+      }
+    },
+    {
+      "name": "chunk_over_2000_samples",
+      "at": "chunk",
+      "generate": {
+        "count": 2001,
+        "intervalMs": 1000,
+        "durationSeconds": 2001
+      },
+      "expect": {
+        "code": "too_many_samples"
+      }
+    },
+    {
+      "name": "expedition_over_100000_samples",
+      "at": "commit",
+      "generate": {
+        "count": 100001,
+        "intervalMs": 1000,
+        "durationSeconds": 100001
+      },
+      "expect": {
+        "code": "too_many_samples"
+      }
+    }
+  ]
+}
