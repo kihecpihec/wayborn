@@ -132,6 +132,13 @@ begin
   if p_mode <> 'walk' then raise exception 'unsupported_mode'; end if;
   if p_content_hash is null or p_content_hash !~ '^[0-9a-f]{64}$' then raise exception 'invalid_payload'; end if;
   if p_finished_at < p_started_at then raise exception 'invalid_time'; end if;
+  -- These land in the immutable result, so reject values that could never be corrected later.
+  if p_distance_m is null or p_distance_m < 0 or p_distance_m = 'NaN'::double precision
+     or p_distance_m = 'Infinity'::double precision then raise exception 'invalid_payload'; end if;
+  if p_accepted_samples is null or p_accepted_samples < 0 then raise exception 'invalid_payload'; end if;
+  if p_rejected_samples is not null and jsonb_typeof(p_rejected_samples) <> 'object' then
+    raise exception 'invalid_payload';
+  end if;
 
   -- Locking the player's progress row serializes this player's finalizations: a new cell is
   -- rewarded once, a duplicate request waits and then finds the stored result, and the cursor
@@ -141,7 +148,13 @@ begin
 
   select * into v_existing from public.expeditions where user_id = p_user and id = p_id;
   if found then
-    if v_existing.content_hash <> p_content_hash then raise exception 'id_conflict'; end if;
+    -- The same id is a retry only if everything the phone declared is the same: the samples (by
+    -- hash) and the commit's own fields. Anything else is a changed payload under a used id.
+    if v_existing.content_hash <> p_content_hash or v_existing.started_at <> p_started_at
+       or v_existing.finished_at <> p_finished_at or v_existing.rules_version <> p_rules_version
+       or v_existing.mode <> p_mode then
+      raise exception 'id_conflict';
+    end if;
     return v_existing.result;
   end if;
 

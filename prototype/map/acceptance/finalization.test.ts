@@ -14,9 +14,16 @@ import { gridDisk } from "h3-js";
 // contract (docs/m2-submission-contract.md) and D07, never from the function under test.
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
-const status = JSON.parse(
-  execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: root, encoding: "utf8" }),
-);
+function backendStatus() {
+  try {
+    return JSON.parse(
+      execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
+    );
+  } catch {
+    throw new Error("The local Supabase backend is not running. Start it with: npx supabase start (see README).");
+  }
+}
+const status = backendStatus();
 const url: string = status.API_URL;
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
@@ -43,7 +50,7 @@ after(async () => {
 });
 
 const HASH = "a".repeat(64);
-const start = 1796551200000;
+const start = Date.now() - 3_600_000; // an hour ago: any real clock is later than this
 function finalize(user: string, cells: string[], id: string = randomUUID(), hash: string = HASH) {
   return admin.rpc("finalize_expedition", {
     p_user: user, p_id: id, p_content_hash: hash, p_mode: "walk",
@@ -106,7 +113,7 @@ describe("finalize_expedition", () => {
     assert.deepEqual(changes.map((c) => c.cursor).sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7]);
   });
 
-  test("XP-02: repeating the identical request returns the same result and adds nothing", async () => {
+  test("db layer (XP-02): repeating the identical request returns the same result and adds nothing", async () => {
     const p = await player();
     const id = randomUUID();
     const cells = take(4);
@@ -118,18 +125,19 @@ describe("finalize_expedition", () => {
     assert.equal((await rows("expeditions", p.id)).length, 1);
   });
 
-  test("API-03: the same id with different content is a conflict and the original is untouched", async () => {
+  test("db layer (API-03): the same id with different content is a conflict and the original is untouched", async () => {
     const p = await player();
     const id = randomUUID();
-    const first = await ok(finalize(p.id, take(2), id));
+    const cells = take(2);
+    const first = await ok(finalize(p.id, cells, id));
     const { error } = await finalize(p.id, take(5), id, "b".repeat(64));
     assert.match(error?.message ?? "", /id_conflict/);
-    assert.deepEqual(await ok(finalize(p.id, take(2), id)), first);
+    assert.deepEqual(await ok(finalize(p.id, cells, id)), first, "a real retry returns the stored result");
     assert.equal((await rows("discoveries", p.id)).length, 2);
     assert.equal((await rows("xp_events", p.id)).length, 2);
   });
 
-  test("FOG-03: a revisited cell is not rewarded again", async () => {
+  test("db layer (FOG-03): a revisited cell is not rewarded again", async () => {
     const p = await player();
     const [a, b, c] = take(3);
     await ok(finalize(p.id, [a, b]));
@@ -140,7 +148,7 @@ describe("finalize_expedition", () => {
     assert.deepEqual(second.totals, { xp: 30, level: 1, discoveredCells: 3 });
   });
 
-  test("XP-01: concurrent different expeditions sharing a new cell award it once", async () => {
+  test("db layer (XP-01): concurrent different expeditions sharing a new cell award it once", async () => {
     for (let round = 0; round < 5; round++) {
       const p = await player();
       const [a, shared, b, c] = take(4);
@@ -173,7 +181,7 @@ describe("finalize_expedition", () => {
     assert.equal(results[0].totals.xp, 50);
   });
 
-  test("XP-06: no cap, 300 and 200 new cells on one day give 5,000 XP", async () => {
+  test("db layer (XP-06): no cap, 300 and 200 new cells on one day give 5,000 XP", async () => {
     const p = await player();
     const first = await ok(finalize(p.id, take(300)));
     const second = await ok(finalize(p.id, take(200)));
@@ -200,6 +208,38 @@ describe("finalize_expedition", () => {
     assert.equal(after.totals.xp, 10);
   });
 
+  test("db layer (API-03): the same hash with a different finish time, mode or rules version is also a conflict", async () => {
+    const p = await player();
+    const id = randomUUID();
+    const cells = take(2);
+    await ok(finalize(p.id, cells, id));
+    const call = (patch: Record<string, unknown>) =>
+      admin.rpc("finalize_expedition", {
+        p_user: p.id, p_id: id, p_content_hash: HASH, p_mode: "walk", p_rules_version: "h3-walk-segments-v1",
+        p_started_at: start, p_finished_at: start + 120000, p_distance_m: 79.4, p_accepted_samples: 12,
+        p_rejected_samples: {}, p_cells: cells, ...patch,
+      });
+    assert.match((await call({ p_finished_at: start + 120001 })).error?.message ?? "", /id_conflict/);
+    assert.match((await call({ p_started_at: start + 1 })).error?.message ?? "", /id_conflict/);
+    assert.match((await call({ p_rules_version: "h3-walk-segments-v2" })).error?.message ?? "", /id_conflict/);
+    assert.equal((await call({})).error, null, "the identical request is still a retry");
+  });
+
+  test("values that would be stored forever in the result are validated", async () => {
+    const p = await player();
+    const call = (patch: Record<string, unknown>) =>
+      admin.rpc("finalize_expedition", {
+        p_user: p.id, p_id: randomUUID(), p_content_hash: HASH, p_mode: "walk", p_rules_version: "h3-walk-segments-v1",
+        p_started_at: start, p_finished_at: start + 1000, p_distance_m: 10, p_accepted_samples: 3,
+        p_rejected_samples: {}, p_cells: take(1), ...patch,
+      });
+    for (const patch of [{ p_distance_m: -5 }, { p_accepted_samples: -1 }, { p_rejected_samples: [1, 2] }, { p_rejected_samples: "x" }]) {
+      assert.match((await call(patch)).error?.message ?? "", /invalid_payload/, JSON.stringify(patch));
+    }
+    assert.equal((await rows("expeditions", p.id)).length, 0);
+    assert.equal((await rows("progress", p.id)).length === 0 || (await rows("progress", p.id))[0].xp === 0, true);
+  });
+
   test("an unsupported mode or malformed hash is refused with nothing stored", async () => {
     const p = await player();
     const bad = await admin.rpc("finalize_expedition", {
@@ -215,7 +255,7 @@ describe("finalize_expedition", () => {
 });
 
 describe("level_for_xp (D07: cumulative XP to reach level n is 50 x n x (n - 1))", () => {
-  test("XP-05 thresholds", async () => {
+  test("db layer (XP-05): thresholds", async () => {
     const table: [number, number][] = [
       [0, 1], [99, 1], [100, 2], [299, 2], [300, 3], [999, 4], [1000, 5],
       [4499, 9], [4500, 10], [18999, 19], [19000, 20],

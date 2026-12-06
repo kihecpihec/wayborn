@@ -169,7 +169,7 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   Database-layer tests in `prototype/map/acceptance/finalization.test.ts` run against the real local
   Supabase (concurrent awards, retries, conflict, rollback, privileges). They are not registered as
   the XP, API or PRIVACY scenarios: those need the submission endpoints, which do not exist yet.
-  The runtime spike passed ([results](testing/m2-runtime-spike.md)).
+  The runtime spike passed locally on wall time, with a hosted-runtime check still pending ([results](testing/m2-runtime-spike.md)).
 
 ## Milestone 2 — First complete walking-and-discovery alpha
 
