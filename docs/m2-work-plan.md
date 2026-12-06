@@ -83,6 +83,25 @@ Hanan computes `provisional` from local draft and pending samples with the same 
 Ismar fills `confirmed` from the account-scoped SQLite cache that sync keeps current. Until
 then `confirmed` comes from test fixtures only.
 
+## Requirements for shared rules code (Deno and Expo)
+
+Verified by the [runtime spike](testing/m2-runtime-spike.md). Anything the server imports from
+`prototype/map/src/rules/` or `prototype/map/src/contracts/` must follow these:
+
+1. **Explicit `.ts` extensions on relative imports** (`from "./geo.ts"`). The Deno edge runtime
+   cannot boot with `from "./geo"`. Use `import type` for type-only imports.
+2. **`allowImportingTsExtensions` in `prototype/map/tsconfig.json`**, otherwise `tsc` fails with
+   TS5097. One added line; whoever needs it first adds it, and the identical line merges cleanly.
+   ESLint, the tsx tests, the Metro web build and the iOS bundle already accept the extensions.
+3. **Bare third-party imports resolve through the function's `deno.json`**
+   (`"h3-js": "npm:h3-js@4.5.0"`). **That version must equal the one in
+   `prototype/map/package-lock.json`** (4.5.0 today); a mismatch would break app/server parity
+   (GEO-01). Bump both together and re-run the parity cases. Pin an exact version, not a range.
+4. **Pure code only**: no `react-native`, `expo-*` or Node built-ins in shared modules. Hashing
+   uses an injected function (the phone has `expo-crypto`, the server has Web Crypto).
+5. Existing files that import the rules without extensions keep working in the app; they only
+   need updating when the server imports them.
+
 ## Branches and merge order
 
 Everything starts from the M2 specification PR (`t3/m2-specification`, docs and scenarios
