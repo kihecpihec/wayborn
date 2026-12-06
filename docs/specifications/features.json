@@ -1347,7 +1347,7 @@
       "title": "Safe and accessible interaction",
       "owner": "Ismar",
       "wave": 1,
-      "status": "planned",
+      "status": "implemented",
       "goal": "Support understandable walking without unsafe attention demands.",
       "rules": [
         "Explain foreground location use and safe/private access boundaries.",

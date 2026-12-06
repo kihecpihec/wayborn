@@ -19,8 +19,11 @@ territory-loss alerts. See the [full experience](09-product-experience.md).
 
 Current implementation includes the map/GPS shell, email/password accounts, a private
 profile backend and native account-owned SQLite drafts/outbox. H3 gameplay persistence,
-authoritative rewards and backend synchronization remain planned. AUTH/STORE stay
-planned at feature level until their remaining scenarios and device evidence pass.
+authoritative rewards and backend synchronization remain planned. STORE, LIFE, MAP and
+ACCESS are implemented. AUTH, NAV, ISOLATION and STARTUP stay planned at feature level
+until their remaining scenarios pass: AUTH-02's submission half, NAV-02 and ISOLATION-02
+need M2 synchronization and its summary, and STARTUP needs an embedded-bundle build and
+notifications.
 Specifications and milestones describe authorized target behavior, not a shipped release.
 
 ## Core rules

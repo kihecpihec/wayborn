@@ -206,7 +206,7 @@ executable["GEO-04"] = exerciseVersionedGeography;
 executable["GEO-05"] = exerciseSegmentCoverage;
 
 for (const id of [
-  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-03", "NAV-04", "NAV-05",
+  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-01", "NAV-03", "NAV-04", "NAV-05",
   "MAP-01", "MAP-02", "MAP-03", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = async () => {
@@ -227,6 +227,8 @@ for (const id of [
 executable["LIFE-02"] = () => requireDeviceEvidence("LIFE-02");
 executable["AUTH-05"] = () => requireDeviceEvidence("AUTH-05");
 executable["AUTH-07"] = () => requireDeviceEvidence("AUTH-07");
+executable["ACCESS-01"] = () => requireDeviceEvidence("ACCESS-01");
+executable["ACCESS-02"] = () => requireDeviceEvidence("ACCESS-02");
 const lifeBrowser = executable["LIFE-01"];
 executable["LIFE-01"] = async (scenario) => {
   await lifeBrowser(scenario);

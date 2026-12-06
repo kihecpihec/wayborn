@@ -121,6 +121,24 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   [the evidence record](testing/m1-device-evidence.md). AUTH stays planned until the
   submission half of AUTH-02 (M2). Not tested: Android, and a real Google sign-in from CI.
 
+- 6 December 2026, M1 exit review. NAV-01 now runs as two browser cases (paused walk keeps
+  its state and totals, active walk keeps recording) and was checked by breaking the
+  behavior. The owner reported the remaining M1 functionality working on the iPhone, which
+  closes the full-scope ACCESS rows; ACCESS is implemented (change record 0015). NAV-02
+  stays with the M2 activity summary, as agreed. Exit criteria against the evidence:
+
+  | Criterion | Evidence | Status |
+  | --- | --- | --- |
+  | Map opens without network-dependent infinite loading | MAP-04/05 run the real tile deadline logic; STARTUP-01 browser case; iPhone reported opening normally | Met online. Offline cold start on a phone is not tested (needs an embedded-bundle build) |
+  | Start is explicit | LIFE-01, NAV-04 (no GPS request while browsing), ACCESS-03 | Met |
+  | Denial allows browsing | LIFE-01 browser case and iPhone | Met |
+  | Recording survives restart | STORE-01..04 on real SQLite; STORE-01 iPhone force-quit | Met |
+  | Resume cannot bridge a gap | GPS domain cases; LIFE-02 iPhone pause/background/resume | Met |
+
+  Still planned after M1, all by design: AUTH-02's submission half, NAV-02 and ISOLATION-02
+  (M2 sync and summary), STARTUP-01's offline phone run, STARTUP-02 (notifications), browser
+  walk storage, Android, and independent review of the owner-recorded device rows.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

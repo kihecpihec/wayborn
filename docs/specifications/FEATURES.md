@@ -449,7 +449,7 @@ Acceptance scenarios:
 
 ## ACCESS: Safe and accessible interaction
 
-Owner: Ismar. Milestone: M1. Status: **planned**.
+Owner: Ismar. Milestone: M1. Status: **implemented**.
 
 Goal: Support understandable walking without unsafe attention demands.
 
