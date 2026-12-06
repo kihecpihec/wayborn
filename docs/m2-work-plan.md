@@ -14,7 +14,7 @@ invented; work is ordered by dependency.
 | # | Decision | Recommendation | Why it needs approval |
 | --- | --- | --- | --- |
 | 5 | Store raw samples on the server | Yes, privately: owner-only rows, no public or other-user access. Retention and deletion stay with D12 before any external beta | D15 needs the ordered track for later loop evaluation and the vision includes Strava-like history; it is also the most sensitive data we hold |
-| 7 | Server runtime for validation | Supabase Edge Function running the same pure TypeScript rules module as the app; Postgres with the `h3-pg` extension is the fallback. A spike measures CPU per 1,000-sample chunk first, and the choice is confirmed or reversed from that number | One evaluator for app and server is what makes GEO-01 parity reliable; the 2 s CPU limit per request is the risk |
+| 7 | Server runtime for validation | Supabase Edge Function running the same pure TypeScript rules module as the app; Postgres with the `h3-pg` extension is the fallback. The spike (6 December 2026) passed: at most 63 ms per 1,000 samples against the 1 s target, with identical cells on Deno and Node; see [the runtime spike](testing/m2-runtime-spike.md). Still subject to Hanan's approval and a hosted-runtime check | One evaluator for app and server is what makes GEO-01 parity reliable; the 2 s CPU limit per request is the risk |
 | 8 | M2 exit scenarios | Keep these in M2 and move the others by change record, not silently. See the list below | Moves scenarios between milestones and changes the M2 exit definition, which the roadmap fixes |
 
 Scenarios in the M2 exit, all required: GEO-01, 02, 05, 06, 07; FOG-02, 03 and FOG-01's
