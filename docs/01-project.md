@@ -30,9 +30,9 @@ exploration, current ownership and historical activity are separate concepts. Th
 server validates traces and commits final discoveries/rewards/ownership atomically.
 First-discovery XP is once per user/cell; a map reset must not recreate that reward.
 
-Public game-board cells can be viewed beyond personal fog. Raw routes, precise live
-location and private identities remain protected. Sharing activities and identity is
-explicit and audience-controlled. Explain public-territory exposure before competition.
+Territory is visible only inside the player's revealed map and shows its owner's in-game display name (D15). Raw routes, precise live
+location and private activity records remain protected. Sharing activities is explicit
+and audience-controlled. Explain before a first capture that display names on territory reveal areas of activity.
 
 Numeric rules, supported devices and limits are tracked in the
 [decision register](decisions/README.md), with owners and milestone deadlines.
