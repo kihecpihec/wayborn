@@ -41,6 +41,7 @@ python3 scripts/specifications.py
 python3 scripts/check_baseline.py
 python3 scripts/test_baseline.py
 python3 scripts/check_contract.py
+python3 scripts/check_runtime_compat.py
 cd prototype/map
 npm ci
 npm run typecheck

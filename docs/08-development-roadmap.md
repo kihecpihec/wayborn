@@ -171,6 +171,13 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   the XP, API or PRIVACY scenarios: those need the submission endpoints, which do not exist yet.
   The runtime spike passed ([results](testing/m2-runtime-spike.md)).
 
+- 6 December 2026, M2 submission, validation and staging (no evaluator): pure request validation
+  (`src/contracts/validate.ts`, driven by the contract's fixture cases), migration
+  `202612060002_expedition_staging` (`stage_chunk`, `staged_expedition`, `expire_staged_chunks`; finalize
+  now clears the expiry of committed chunks), database tests for staging, and
+  `scripts/check_runtime_compat.py` enforcing the Deno rules. The HTTP endpoints and the evaluator
+  integration wait for Hanan's evaluator.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.
