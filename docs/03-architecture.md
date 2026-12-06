@@ -10,7 +10,8 @@
   browser recordings are in-memory only. Persisted H3 gameplay is planned for M2.
 - Backend: Supabase Auth and private PostgreSQL profiles protected by RLS. Authoritative
   expedition validation and reward transactions remain planned.
-- Geography: planned H3; resolution remains a field-test decision. IDs are strings.
+- Geography: H3 resolution 11 (D02 accepted) for discovery, fog, XP and territory; IDs are
+  strings. Segmented GPS samples remain the source of truth for routes and distance.
 
 Device GPS → client → local store/outbox → authenticated submission → server
 validation → atomic database finalization → confirmed client reconciliation.
@@ -51,14 +52,16 @@ for competing captures. Return the same result after retries or response loss.
 Apply versioned/cursor-based reconciliation so stale clients cannot overwrite newer
 ownership or erase discovery. Define old-rule acceptance and reset-event boundaries.
 
-RLS protects raw tracks and personal discovery. A bounded public-territory projection
-returns anonymous current cells even outside personal fog; identities and activity media
-use explicit audience checks. Never expose unrestricted private ownership metadata or
+RLS protects raw tracks and personal discovery. A bounded territory projection
+returns current cells and owner display names only inside the viewer's revealed map (D15); activity
+media use explicit audience checks. Never expose unrestricted private ownership metadata or
 raw tracks. Block client reward/owner writes.
 Service credentials never enter the client or repository. Redact coordinates from
 routine logging; define retention/deletion and backup/restore before production.
 
-Captured-interior discovery semantics remain a recorded decision before A3/A4/B4.
+A valid loop captures and permanently reveals its enclosed area (D15). Capture reveal is
+stored separately from movement discovery: it earns capture XP only, and later movement
+through those cells can still earn discovery XP. Fog shows the union of both.
 See [specifications](specifications/README.md) and [roadmap](08-development-roadmap.md).
 
 
@@ -74,6 +77,9 @@ Extend the planned schema in owning milestones, never all at once:
 
 - **M2:** immutable ExpeditionResult plus request hash, Discovery/XpEvent ledger and
   a server EventOutbox row committed with finalization; cursor/version for reconciliation.
+  Discovery means movement only (M4 adds a separate capture-reveal set); rewards are keyed by
+  user + reason + key so M4's area-capture XP needs no migration; the segmented track
+  is kept per expedition, uploaded in chunks (D06), for later loop evaluation.
 - **M4:** CaptureEvent, versioned Ownership (season dimension when seasons arrive),
   ActivitySnapshot and MediaAsset. Store confirmed cell union/area/duration, not a
   screenshot of the player's live map. Thumbnail work retries from the outbox; images

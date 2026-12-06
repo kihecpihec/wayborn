@@ -9,12 +9,12 @@ A blocked dependent feature must not silently invent its own constants.
 | ID | Decision and current direction | Owner / review | Deadline | Evidence required |
 | --- | --- | --- | --- | --- |
 | D01 | Accepted direction: map-first launch, foreground walking alpha; full v1 walking/running/cycling while screen locked. Force-quit is interrupted/recoverable, not uninterrupted tracking. | Hanan / Ismar | Spike M0; release support frozen before M3 exit | Actual iOS and Android devices, lock/permission/termination traces, battery measurements |
-| D02 | Trial: compare H3 resolutions 10 and 11; choose one for both discovery and ownership. Define cell intersection/coverage, boundary inclusion, supported geography and projection. | Hanan / Ismar | Before M2 H3 persistence | Dense streets, park loop, boundary and high-latitude/antimeridian fixtures; no stored approximate demo keys |
-| D03 | Trial capture thresholds from original design: 25 m closure, 150 m minimum path, 1 ha interior, 1 km perimeter; reject self-crossing interiors. Decide whether eligible interior becomes discovered. Suggested default: only visited cells yield discovery XP; capture is separate. | Hanan / Ismar | Before M4 capture code | Small/large/open/interrupted loops and privacy-consistent map previews |
-| D04 | Accepted direction: anonymous public territory outside fog; private tracks/live positions; opt-in identities and activity sharing. Decide public update cadence and spatial precision. | Ismar / Hanan | Before M4 public API | Two-user access tests, rate/viewport limits, privacy walkthrough and identity/image audit |
-| D05 | Trial: retain demo walking thresholds (50 m accuracy, 3 m jitter, 4 m/s speed), break accepted-sample continuity after more than 15 s. Running/cycling need separate versions; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Controlled route replay + real device traces, clock skew, long silence and recovery |
-| D06 | Trial: 2-hour activities, up to 10,000 samples and 2 MB encoded payload per expedition; reject/explain limits before losing work. Decide chunking if measured traces exceed these bounds. | Ismar / Hanan | Before M2 submission | Real payload sizes; boundary/oversize tests, crash-safe finish and one maximum-length route |
-| D07 | Trial: first-discovery XP once per user/cell; level schedule versioned. Earned coins only; purchases server-priced and atomic. Define coin sources/sinks, goal/season caps and late offline reward policy. | Ismar / Hanan | XP before M2; economy before M5 | Ledger/replay/concurrency tests; playtest progression pacing and abuse cases |
+| D02 | Accepted 6 December 2026 (resolution and role): H3 resolution 11 for all game geography (discovery, fog, XP, later territory). Segmented GPS coordinates stay the source of truth for activities, routes and distance; H3 cells are derived and need not be drawn as hexagons. Still open: approving `h3-walk-segments-v1` traversal, its 85° support limit and server parity as the M2 production rules version. | Hanan / Ismar | Resolution: closed. Traversal version: before M2 H3 persistence | Accepted by Ismar and Hanan; traversal needs GEO-01/GEO-05 against the M2 server evaluator plus a field walk |
+| D03 | Accepted 6 Dec 2026 (D15): a valid closed loop captures and permanently reveals the whole enclosed area; capture earns area-based capture XP, not discovery XP. Trial thresholds from the original design: 25 m closure, 150 m minimum path, 1 ha interior, 1 km perimeter; reject self-crossing interiors. Thresholds remain open. | Hanan / Ismar | Before M4 capture code | Small/large/open/interrupted loops and privacy-consistent map previews |
+| D04 | Superseded in part by D15 (6 Dec 2026): territory is visible only inside the viewer's revealed map and shows the current owner's public in-game display name (never a Google/real name or email). Still private: raw tracks, live position, start/end points, exact capture times, activity cards and images (audience-controlled). Decide public update cadence and notice wording. | Ismar / Hanan | Before M4 public API | Two-user access tests, revealed-area filtering, rate/viewport limits, privacy walkthrough |
+| D05 | Accepted 6 Dec 2026 as provisional for the M2 walking alpha: 50 m accuracy, 3 m jitter, 4 m/s speed, segment break after more than 15 s. Provisional until the real-world tests in the field test plan show the 50 m accuracy limit does not cause excessive discovery. Running/cycling need separate versions before M3; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Field test plan (open area, dense streets, stationary jitter, signal interruption) with recorded cell counts; controlled route replay; clock skew, long silence and recovery |
+| D06 | Revised 6 Dec 2026: no fixed activity-duration limit. Accepted direction for M2: upload long activities in immutable, hashed chunks; bound each request (samples, bytes, server CPU) and add abuse limits per user, not per activity length. See the D06 proposal below. | Ismar / Hanan | Before M2 submission | Measured sample rate and chunk sizes on device; Edge Function CPU per chunk; a multi-hour route; retry/lost-response tests per chunk |
+| D07 | Trial: first-discovery XP once per user/cell; level schedule versioned. Accepted 6 Dec 2026 (D15): discovery XP and area-based capture XP are separate reward reasons. Earned coins only; purchases server-priced and atomic. Define amounts, coin sources/sinks, goal/season caps and late offline reward policy. | Ismar / Hanan | XP before M2; capture XP before M4; economy before M5 | Ledger/replay/concurrency tests; playtest progression pacing and abuse cases |
 | D08 | Trial: one guild per player; individual cell ownership persists, current guild area is a union of current members' cells. Competition roster/contributions snapshot at event start; switching does not move earned competition score. | Ismar / Hanan | Before M7 | Join/leave/remove/overlap fixtures; define all exceptions and eligibility cooldown |
 | D09 | Trial: schedules stored UTC and displayed in device timezone; server receipt time determines competition eligibility. No retroactive score from late offline activity; crossing activities need an explicit split/attribution rule. Daily/weekly goal windows and reset cadence must be published. | Ismar / Hanan | Goals before M5; events before M8 | DST/timezone/clock-skew/cutoff/tie cases, offline UX and scheduler retry rehearsal |
 | D10 | Trial device budgets: cached map usable within 3 s after launch, local pause feedback within 200 ms, crash loses at most 5 s of accepted samples; two-hour screen-lock session adds at most 10 battery percentage points over idle, with no monotonic memory growth. Measure before promising. | Hanan / Ismar | Initial measurement M1; approved budgets M3 | Named reference devices/OS/build, cold/warm starts and matched idle measurement |
@@ -22,6 +22,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D12 | Decide raw-track retention, deletion completion window, sanitized card/image retention, backup expiry and restore restrictions. No production collection until documented. Use synthetic data in dev/CI. | Ismar / Hanan | Before external beta data collection | Deletion/retention tests and backup/restore drill; document handling of public territory references |
 | D13 | Accepted direction: free changeable Walker/Runner/Cyclist preference, displayed in guild separately from permissions. Choose Walk/Run/Cycle at every start; lock recorded mode; v1 switches by finishing and starting a new activity. No retroactive reward/score changes. | Ismar / Hanan | Preference/mode selection M3; guild display M7 | Cross-device preference, independent mode choice, unchanged permissions and immutable offline/retry payload tests |
 | D14 | Open numeric balance: equal base first-discovery XP per eligible cell across modes; separate effort-balanced activity/goal rewards, cycling capture limits and mode-aware guild objectives. Define representative equal-duration fixtures, fairness tolerance, caps and exploit checks before formulas ship. No automatic multiplier merely for selecting a mode. | Hanan / Ismar | Mode limits M3; capture caps M4; rewards M5; competition scoring M8 | Representative walks/runs/rides, reviewed expected reward ranges, caps/replay tests and guild contribution playtests |
+| D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 
 ## Decision record format
 
@@ -33,6 +34,102 @@ Do not fill reviewer/evidence with invented approvals or unperformed device test
 The product direction is accepted; numeric trial settings and policy details above
 remain open until reviewed. Missing background support is a release blocker for full
 v1, not permission to quietly narrow the user's requested product.
+
+### D15 accepted: core territory gameplay
+
+Status: accepted, 6 December 2026, by Ismar and Hanan. Supersedes the parts of
+D03, D04 and D07 named in their rows.
+
+1. Players permanently discover the world through physical movement. Discovery
+   is personal and is never removed.
+2. Completing a valid loop captures the enclosed area and reveals it to the player.
+3. Players can take the overlapping portion of another player's territory; only
+   the overlap changes owner.
+4. Territory shows its current owner's display name (see 10), but a player only
+   sees territory inside their own revealed map. This replaces the earlier direction of
+   anonymous territory visible beyond fog.
+5. Losing territory never removes discovery or XP already earned.
+6. Discovery XP and area-based capture XP are separate rewards with separate
+   reason keys; neither is recalculated when ownership later changes.
+7. H3 resolution 11 is the geographic foundation (D02); continuous segmented GPS
+   tracks remain the record for routes, distance and Strava-like history.
+
+Clarified and approved the same day:
+
+8. Capturing an area permanently reveals its interior to the capturer, even after
+   the territory is lost. This capture reveal is separate from discovery.
+9. Capture awards area-based capture XP only, never discovery XP. Physically
+   moving through a capture-revealed cell later can still award its one-time
+   discovery XP. The visible map is the union of discovered and capture-revealed cells.
+10. Territory shows a public in-game display name chosen for Wayborn. It is never
+    the Google name, real name or email. Before their first capture, players are
+    told that their territory and display name are visible to players who have
+    revealed that area.
+
+What M2 builds for this, without building capture: movement discovery rows keyed
+by user + cell (the only source of discovery XP); reward rows keyed by user +
+reason + key so a later `capture_area` reason needs no migration; fog reconciliation
+that can later union a separate capture-reveal set; the full segmented track kept
+with each expedition so M4 can evaluate loops server-side; rules versions per
+expedition so M2 results never change when capture rules ship. M2 adds no display
+name, capture-reveal table or ownership table.
+
+Still open before M4 (do not invent values): capture XP per area, caps, display-name
+rules (uniqueness, moderation, changes) and stealing rules (cooldowns, protection)
+under D14, plus the exact visibility notice wording.
+Spec changes this requires: TERRITORY rules and TERRITORY-01, PRIVACY rule 2 and
+PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 in
+prose; the feature contracts change in a reviewed specification PR.
+
+### D06 chunked upload without a duration limit
+
+Direction approved by Ismar on 6 December 2026 for the M2 submission design; the
+numbers below are starting values to measure, not approved constants. Supabase
+Edge Functions allow 2 s CPU, 256 MB memory and 150–400 s wall time per request
+(checked 6 December 2026). The binding limit is CPU per request, not activity length.
+
+- Recording has no duration limit. The phone keeps the whole track in SQLite until
+  the server confirms the expedition.
+- Upload in order as immutable chunks of contiguous sample sequences, each at most
+  a reviewed size (start with 2,000 samples or 256 KB) and its own SHA-256. A chunk
+  retry with the same hash succeeds; a different hash for the same index conflicts.
+- The server evaluates each chunk on receipt, carrying the last accepted fix to the
+  next chunk so continuity and gap rules work across chunk boundaries, and stages
+  derived cells/distance privately. A chunk whose predecessor is missing is retryable.
+- A final commit sends the manifest (ID, mode, rules version, times, sample count,
+  chunk hashes). Its hash is the expedition's request hash. Only the commit runs the
+  atomic discovery/reward transaction, so partial uploads never grant anything.
+- Server limits protect resources, not activity length: per-chunk size, sample
+  density (minimum interval between samples), open uploads per user, request rate,
+  and an expiry for abandoned staged chunks. Expiry is safe because the phone
+  keeps its copy until confirmation.
+- Measure the real sample rate, chunk CPU time and payload size on a device before
+  freezing numbers.
+
+### D02 accepted: resolution 11 and the role of H3
+
+Status: accepted for resolution and data role, 6 December 2026. Decided by Ismar
+and Hanan together.
+
+- H3 resolution 11 is the single resolution for game geography: personal
+  discovery, fog of war, discovery XP and future territory/ownership. Resolution
+  10 is not used. IDs remain strings.
+- Continuous, segmented GPS coordinates (accepted samples with segment and
+  sequence) remain the source of truth for recorded activities, routes, distance
+  and future activity-history features. Cells are derived from them by a
+  versioned rule; cells are never the stored representation of a route.
+- H3 is an internal representation. The map may reveal discovered areas with
+  smoothed or merged shapes; visible hexagon borders are not required.
+- Alternatives considered: resolution 10 (coarser; fewer distinct cells on the
+  synthetic street and park fixtures). Reason: resolution 11 better matches walking.
+- Impact: no stored gameplay data exists yet, so there is no migration. The
+  sample-only and segment trial versions already use resolution 11.
+- Not decided by this record: approval of `h3-walk-segments-v1` (planar line
+  approximation between fixes, boundary-touch inclusion, rejection beyond 85°
+  latitude) as the production M2 rules version, and D05 walking thresholds.
+  Those still need server parity (GEO-01, GEO-05) and a reviewed field walk.
+- Evidence: GEO-03 resolution comparison fixtures (see the validation record).
+  No field evidence is claimed by this record.
 
 ### D02 sample indexing trial
 
@@ -49,6 +146,24 @@ claim captured interiors. GEO-03 and GEO-04 cover sample indexing. Final
 resolution, coverage, and client/server parity need Hanan and Ismar review
 before M2 persistence. No stored gameplay uses this trial version, so changing the
 version during evaluation requires no data migration.
+
+### D02 traversal approved for M2 (provisional)
+
+Decided 6 December 2026 by Ismar (Hanan to review in the PR). `h3-walk-segments-v1`
+is the rules version for M2 submission and results, with the D05 walking thresholds and
+the edge-touching traversal described below. Provisional means the rules can still
+change before launch, as a new version, based on the field test plan:
+[M2 geography field test plan](../testing/m2-geography-field-test.md). The question to
+answer is whether the 50 m accuracy limit makes discovery excessive. Scenario GEO-06
+records that evidence.
+
+- Every result stores its rules version; a change ships as a new version and never
+  recomputes stored results. There is no production data yet, so a change before launch
+  needs no migration.
+- A gap is never bridged: pause, backgrounding, a segment change, a gap over 15 s, a
+  rejected fix, or a jump leaves the cells between the two fixes undiscovered.
+- Running and cycling get their own rules versions in M3. Walking rules are not loosened
+  to accommodate them.
 
 ### D02 reliable segment trial
 

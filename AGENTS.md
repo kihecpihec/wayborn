@@ -35,7 +35,7 @@ Mockups and architecture diagrams describe intent, not completed functionality.
   Client previews are provisional. Never trust submitted owners, XP, or user IDs.
 - Expedition retries must be idempotent, including after a lost response or concurrent requests.
   Discovery, ownership, rewards, and final status commit atomically.
-- Raw tracks and exact live locations are private. Public anonymous territory can appear beyond fog; identities, activity cards and images require audience authorization. Never expose credentials or coordinates in routine logs.
+- Raw tracks and exact live locations are private. Territory is visible only inside the viewer's revealed map and shows the owner's in-game display name (D15); activity cards and images require audience authorization. Never expose credentials or coordinates in routine logs.
 - Persist pending work before acknowledging completion. Partition local data by account;
   logout or switching users must never send another user's queue.
 - Preserve map provider attribution and handle unavailable tiles. Offline recording does

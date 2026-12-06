@@ -19,8 +19,11 @@ territory-loss alerts. See the [full experience](09-product-experience.md).
 
 Current implementation includes the map/GPS shell, email/password accounts, a private
 profile backend and native account-owned SQLite drafts/outbox. H3 gameplay persistence,
-authoritative rewards and backend synchronization remain planned. AUTH/STORE stay
-planned at feature level until their remaining scenarios and device evidence pass.
+authoritative rewards and backend synchronization remain planned. STORE, LIFE, MAP and
+ACCESS are implemented. AUTH, NAV, ISOLATION and STARTUP stay planned at feature level
+until their remaining scenarios pass: AUTH-02's submission half, NAV-02 and ISOLATION-02
+need M2 synchronization and its summary, and STARTUP needs an embedded-bundle build and
+notifications.
 Specifications and milestones describe authorized target behavior, not a shipped release.
 
 ## Core rules
@@ -30,9 +33,9 @@ exploration, current ownership and historical activity are separate concepts. Th
 server validates traces and commits final discoveries/rewards/ownership atomically.
 First-discovery XP is once per user/cell; a map reset must not recreate that reward.
 
-Public game-board cells can be viewed beyond personal fog. Raw routes, precise live
-location and private identities remain protected. Sharing activities and identity is
-explicit and audience-controlled. Explain public-territory exposure before competition.
+Territory is visible only inside the player's revealed map and shows its owner's in-game display name (D15). Raw routes, precise live
+location and private activity records remain protected. Sharing activities is explicit
+and audience-controlled. Explain before a first capture that display names on territory reveal areas of activity.
 
 Numeric rules, supported devices and limits are tracked in the
 [decision register](decisions/README.md), with owners and milestone deadlines.

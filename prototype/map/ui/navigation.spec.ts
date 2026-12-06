@@ -57,3 +57,46 @@ test('NAV-03: Activity retains the paused walk and totals when returning to Map'
   await expect(page.getByRole('button', { name: 'Resume walk', exact: true })).toBeVisible();
   await expect(page.getByTestId('map-home').getByText(totals, { exact: true })).toBeVisible();
 });
+
+test('NAV-01: cancelling the finish confirmation restores the paused walk and its totals', async ({ page }) => {
+  await stubGps(page, 'walk');
+  await register(page);
+  await page.getByRole('button', { name: 'Start walk', exact: true }).click();
+  await expect(page.getByText(/^1\d m · /).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Pause walk', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Resume walk', exact: true })).toBeVisible();
+  const home = page.getByTestId('map-home');
+  const totals = await home.getByText(/^1\d m · /).innerText();
+  await page.getByRole('button', { name: 'Finish walk', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Confirm finish', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep walk', exact: true }).click();
+  // Same lifecycle state and totals, nothing finished or saved.
+  await expect(page.getByRole('button', { name: 'Confirm finish', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Keep walk', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Resume walk', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Finish walk', exact: true })).toBeVisible();
+  await expect(home.getByText(totals, { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Activity', exact: true }).click();
+  const activity = page.getByTestId('activity-screen');
+  await expect(activity.getByText('Walk paused', { exact: true })).toBeVisible();
+  await expect(activity.getByText(/^Completed · /)).toHaveCount(0);
+  await expect(activity.getByText(/waiting to sync/)).toHaveCount(0);
+});
+
+test('NAV-01: cancelling the finish confirmation keeps an active walk recording', async ({ page }) => {
+  await stubGps(page, 'walk');
+  await register(page);
+  await page.getByRole('button', { name: 'Start walk', exact: true }).click();
+  await expect(page.getByText(/^1\d m · /).first()).toBeVisible();
+  await page.getByRole('button', { name: 'Finish walk', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Confirm finish', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep walk', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Confirm finish', exact: true })).toHaveCount(0);
+  // Still recording: the walk was neither paused nor finished by opening and cancelling.
+  await expect(page.getByText('Recording walk', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause walk', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Finish walk', exact: true })).toBeVisible();
+  await expect(page.getByText(/^1\d m · /).first()).toBeVisible();
+  await page.getByRole('tab', { name: 'Activity', exact: true }).click();
+  await expect(page.getByText(/waiting to sync/)).toHaveCount(0);
+});

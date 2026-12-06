@@ -13,13 +13,16 @@
       ]
     },
     "AUTH": {
-      "digest": "e8effbbf56a023dcdabadc7618469602d8088b70ba0f630572df5fb8bc91cc7e",
+      "digest": "810d7d8296f5cb68da15c698c5f2a073f00ad54198aaea97523b56fad53267cc",
       "status": "planned",
       "scenarios": [
         "AUTH-01",
         "AUTH-02",
         "AUTH-03",
-        "AUTH-04"
+        "AUTH-04",
+        "AUTH-05",
+        "AUTH-06",
+        "AUTH-07"
       ]
     },
     "NAV": {
@@ -34,14 +37,15 @@
       ]
     },
     "GEO": {
-      "digest": "ff2967ddc29dfdfa6839d6c62750a437c76c2db8680f6f2c8160cb133b3545c3",
+      "digest": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
       "status": "planned",
       "scenarios": [
         "GEO-01",
         "GEO-02",
         "GEO-03",
         "GEO-04",
-        "GEO-05"
+        "GEO-05",
+        "GEO-06"
       ]
     },
     "GPS": {
@@ -186,8 +190,8 @@
       ]
     },
     "ACCESS": {
-      "digest": "e34b3692449eb1ca4d2d5df37aa85e2ecab0137435d7192ee77aee3db22d314f",
-      "status": "planned",
+      "digest": "9bc87a126af1c336ecc35e6938c5dfda4c525d3e2134100d07db2d94b55ea066",
+      "status": "implemented",
       "scenarios": [
         "ACCESS-01",
         "ACCESS-02",

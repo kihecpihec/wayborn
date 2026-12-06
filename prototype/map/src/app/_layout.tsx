@@ -35,6 +35,7 @@ export default function Layout() {
           <Tabs.Screen name="guild" options={{ title: "Guild" }} />
           <Tabs.Screen name="goals" options={{ title: "Goals" }} />
           <Tabs.Screen name="profile" options={{ title: "Profile" }} />
+          <Tabs.Screen name="auth/callback" options={{ href: null }} />
         </Tabs>
       </WalkSessionProvider>
     </AccountGate>

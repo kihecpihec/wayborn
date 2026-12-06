@@ -27,3 +27,11 @@ export function describeAuthError(error: unknown): string {
   if (failure.status === 429) return "Too many attempts. Wait a few minutes and try again.";
   return "Something went wrong." + again;
 }
+
+/** Text for a Google sign-in that ended without a session. Saved walks are never touched. */
+export function describeGoogleFailure(reason: "cancelled" | "failed"): string {
+  return (reason === "cancelled"
+    ? "Google sign-in was cancelled."
+    : "Google sign-in didn't finish. Try again, or use your email and password.") +
+    " Walks saved on this device are kept.";
+}

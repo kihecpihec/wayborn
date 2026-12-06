@@ -110,6 +110,40 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   STARTUP-02 needs notifications) and AUTH (Google sign-in, submission half of AUTH-02).
   When M2 adds discoveries and XP, extend the MAP-01 case to assert them.
 
+- 6 December 2026, Google sign-in: configured in the hosted development project
+  (Google Cloud Web client, Supabase Google provider, redirect allow-list for
+  `wayborn-field-demo://auth/callback`). The app uses the browser-based Supabase OAuth
+  authorization-code flow with PKCE and links a Google identity to an existing account
+  with the same verified email. Scenarios AUTH-05..07 are specified (change record 0014);
+  AUTH-06 runs as a browser test and also needs its phone result. On 6 December 2026 the
+  owner reported AUTH-05, AUTH-06 and AUTH-07 passing on an iPhone with development build
+  `bb3ee90b` (new native module `expo-web-browser`); see
+  [the evidence record](testing/m1-device-evidence.md). AUTH stays planned until the
+  submission half of AUTH-02 (M2). Not tested: Android, and a real Google sign-in from CI.
+
+- 6 December 2026, M1 exit review. NAV-01 now runs as two browser cases (paused walk keeps
+  its state and totals, active walk keeps recording) and was checked by breaking the
+  behavior. The owner reported the remaining M1 functionality working on the iPhone, which
+  closes the full-scope ACCESS rows; ACCESS is implemented (change record 0015). NAV-02
+  stays with the M2 activity summary, as agreed. Exit criteria against the evidence:
+
+  | Criterion | Evidence | Status |
+  | --- | --- | --- |
+  | Map opens without network-dependent infinite loading | MAP-04/05 run the real tile deadline logic; STARTUP-01 browser case; iPhone reported opening normally | Met online. Offline cold start on a phone is not tested (needs an embedded-bundle build) |
+  | Start is explicit | LIFE-01, NAV-04 (no GPS request while browsing), ACCESS-03 | Met |
+  | Denial allows browsing | LIFE-01 browser case and iPhone | Met |
+  | Recording survives restart | STORE-01..04 on real SQLite; STORE-01 iPhone force-quit | Met |
+  | Resume cannot bridge a gap | GPS domain cases; LIFE-02 iPhone pause/background/resume | Met |
+
+  Still planned after M1, all by design: AUTH-02's submission half, NAV-02 and ISOLATION-02
+  (M2 sync and summary), STARTUP-01's offline phone run, STARTUP-02 (notifications), browser
+  walk storage, Android, and independent review of the owner-recorded device rows.
+
+- 6 December 2026, D02/D05 for M2: `h3-walk-segments-v1` with the D05 walking thresholds is
+  approved as the M2 rules version, provisional until the
+  [geography field test plan](testing/m2-geography-field-test.md) (GEO-06) shows the 50 m
+  accuracy limit does not cause excessive discovery.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

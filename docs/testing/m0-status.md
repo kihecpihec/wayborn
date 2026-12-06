@@ -13,7 +13,7 @@
 
 | Item | Next action | Completion evidence |
 | --- | --- | --- |
-| Geographic coverage | User selected crossed cells. GEO-05 now verifies the segment trial; review resolution and supported latitude before persistence | Reviewed D02 rule and independent expected fixtures |
+| Geographic coverage | Resolution 11 accepted (D02, 6 December 2026). GEO-05 verifies the segment trial; approve the traversal version and supported latitude before persistence | Reviewed D02 rule and independent expected fixtures |
 | Device inventory | iPhone 13 Pro Max confirmed. Exact iOS and Expo Go version pending. No Android phone available. | Named devices and build used |
 | Foreground GPS spike | Run the procedure in the validation record | Observed denial, fix, poor-signal, pause/resume and background results |
 | Screen-lock feasibility | Location-test profile and counters prepared. EAS signing/build and measured device run pending. | Actual lock/unlock recording result |

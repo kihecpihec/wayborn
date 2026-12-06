@@ -47,3 +47,23 @@ test('AUTH-03: recover account using emailed code', async ({ page }) => {
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
   await expect(page.getByRole('tab',{name:'Map',exact:true})).toBeVisible();
 });
+
+test('AUTH-06: a cancelled or failed Google sign-in keeps the player signed out with a message', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('button',{name:'Continue with Google'})).toBeVisible();
+  const locationRequests: string[] = [];
+  page.on('request', r => { if (/geolocation|location/i.test(r.url())) locationRequests.push(r.url()); });
+  const cases: [string, RegExp][] = [
+    ['?error=access_denied&error_description=User+denied+access', /cancelled/i],
+    ['?error=server_error&error_description=boom', /try again/i],
+    ['', /try again/i],
+  ];
+  for (const [query, message] of cases) {
+    await page.goto('/auth/callback' + query);
+    await expect(page.getByRole('alert')).toContainText(message);
+    await expect(page.getByRole('button',{name:'Sign in', exact:true})).toBeVisible();
+    await expect(page.getByRole('tab')).toHaveCount(0);
+    expect(await page.evaluate(() => Object.keys(localStorage).some(k => k.endsWith('-auth-token')))).toBe(false);
+  }
+  expect(locationRequests).toEqual([]);
+});

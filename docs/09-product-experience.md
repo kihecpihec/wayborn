@@ -9,8 +9,8 @@ older exploration-only MVP scope. It describes the target, not delivered functio
    local state. No artificial minimum delay. Reduced-motion users get a static
    version. Slow networks must not trap the player behind a splash screen.
 2. **Map home:** show the player's location after permission and a valid fix; show
-   a labeled preview otherwise. Show nearby confirmed territory, including other
-   players' and guilds' territory. Personal exploration fog remains a separate layer.
+   a labeled preview otherwise. Inside the player's revealed map, show confirmed
+   territory with its current owner's name (D15). Unrevealed areas stay under fog.
    Start is prominent; browsing never starts a recording or earns rewards.
 3. **Start activity:** returning authenticated players choose Walk, Run or Cycle and start
    immediately when prerequisites are met. First use asks for permissions and account
@@ -52,25 +52,27 @@ the shell, feed, profile, economy, guild workflows and event integration. Both o
 integrated behavior and accessibility. Empty guild/friends/activity states need useful
 next actions, not fabricated content or errors. Large text and reduced motion are required.
 
-## Public territory versus private movement
+## Territory visibility versus private movement
 
-The old rule hiding all foreign ownership behind personal fog conflicts with this
-vision. Replace it with **public game territory, private movement**:
+Decided on 6 December 2026 (D15). This replaces the earlier "public territory
+outside fog, anonymous by default" direction.
 
-- Return bounded, simplified current territory cells and owner type (player/guild)
-  even outside personal discovery. Keep fog from hiding this strategic overlay.
-- By default public cells are anonymous at the identity layer. Public display names,
-  guild labels and profile links follow an explicit visibility policy; never infer
-  the right to publish a player's identity from a capture.
-- Raw routes, exact live position, starting/ending points and precise capture timestamps
-  are not public. Territory itself reveals areas of activity: explain that tradeoff
-  before competitive participation. Do not promise that territory discloses nothing.
+- Discovery comes from physical movement and is permanent. A valid closed loop
+  captures its enclosed area and reveals it permanently, even if it is later lost.
+  Capture earns area-based capture XP; moving through those cells later can still
+  earn discovery XP. Others can take the overlapping part of a territory.
+- A player sees territory only inside their own revealed map. There, each area
+  shows its current owner's public in-game display name, never a Google name, real
+  name or email. Losing territory never removes discovery or XP.
+- Raw routes, exact live position, start/end points and precise capture times are
+  never shown to others. Owner names reveal where someone is active: explain this
+  before a player's first capture (exact wording is still open, see D15).
 - Personal activity records are private by default. Friends/public posts require an
   explicit audience. Generate thumbnails from confirmed territory geometry, not raw
   route endpoints; server-side audience enforcement applies to images as well as JSON.
-- Blocking removes social access and notifications; it does not erase public anonymous
-  board state. Private profile/route APIs remain isolated. Anonymous browsing must be
-  bounded, rate-limited and not offer an unrestricted identity/location export.
+- Blocking removes social access and notifications. Territory queries are bounded,
+  rate-limited and filtered by the viewer's revealed cells on the server, never by
+  the client; they must not offer an unrestricted identity/location export.
 
 ## Landing-page review
 

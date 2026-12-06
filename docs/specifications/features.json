@@ -67,7 +67,8 @@
       "rules": [
         "Derive identity from authentication.",
         "Support sign-in/out and the selected flow\u2019s verification and recovery.",
-        "Never discard queued work on session expiration."
+        "Never discard queued work on session expiration.",
+        "Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks."
       ],
       "endResult": "A restored authenticated session or an actionable entry error.",
       "dependencies": [],
@@ -99,6 +100,27 @@
           "when": "open Map or a destination directly",
           "then": "show account entry before any gameplay or location request",
           "level": "ui"
+        },
+        {
+          "id": "AUTH-05",
+          "given": "A signed-out player whose Google account is allowed to sign in",
+          "when": "choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app",
+          "then": "the map opens under exactly one profile and the same account is restored after the restart",
+          "level": "device"
+        },
+        {
+          "id": "AUTH-06",
+          "given": "The Google sign-in is cancelled, closed, or returns an error or no authorization code",
+          "when": "the app receives the result",
+          "then": "the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept",
+          "level": "ui"
+        },
+        {
+          "id": "AUTH-07",
+          "given": "A verified email/password account with a saved walk, and a Google account with the same verified email",
+          "when": "sign in with Google on a phone",
+          "then": "the same account opens with its saved walk and no second profile is created",
+          "level": "device"
         }
       ]
     },
@@ -166,9 +188,11 @@
       "rules": [
         "H3 IDs are strings; never reinterpret demo cell keys.",
         "Record resolution, units, supported region and rules version.",
+        "D02 accepted: H3 resolution 11 is the only game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; cells are derived by a versioned rule and need not be drawn as hexagon borders.",
         "Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.",
         "The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.",
-        "h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial."
+        "h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.",
+        "h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions."
       ],
       "endResult": "Documented rule decisions and shared deterministic geographic fixtures.",
       "dependencies": [],
@@ -207,6 +231,13 @@
           "when": "evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude",
           "then": "include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result",
           "level": "integration"
+        },
+        {
+          "id": "GEO-06",
+          "given": "Real walks in an open area, a dense urban street, standing still, and through a signal interruption",
+          "when": "record the discovered cells and compare them with the same samples under stricter accuracy limits",
+          "then": "stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed",
+          "level": "device"
         }
       ]
     },
@@ -1324,7 +1355,7 @@
       "title": "Safe and accessible interaction",
       "owner": "Ismar",
       "wave": 1,
-      "status": "planned",
+      "status": "implemented",
       "goal": "Support understandable walking without unsafe attention demands.",
       "rules": [
         "Explain foreground location use and safe/private access boundaries.",

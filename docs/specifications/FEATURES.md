@@ -42,6 +42,7 @@ Rules:
 - Derive identity from authentication.
 - Support sign-in/out and the selected flow’s verification and recovery.
 - Never discard queued work on session expiration.
+- Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks.
 
 End result: A restored authenticated session or an actionable entry error.
 
@@ -53,6 +54,9 @@ Acceptance scenarios:
 - **AUTH-02** (integration): Given Invalid credentials or expired session; when attempt sign-in or submission; then deny access, show a useful error, and preserve pending work.
 - **AUTH-03** (integration): Given A player who lost access; when complete the supported recovery flow; then regain only their own account.
 - **AUTH-04** (ui): Given A signed-out player; when open Map or a destination directly; then show account entry before any gameplay or location request.
+- **AUTH-05** (device): Given A signed-out player whose Google account is allowed to sign in; when choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app; then the map opens under exactly one profile and the same account is restored after the restart.
+- **AUTH-06** (ui): Given The Google sign-in is cancelled, closed, or returns an error or no authorization code; when the app receives the result; then the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept.
+- **AUTH-07** (device): Given A verified email/password account with a saved walk, and a Google account with the same verified email; when sign in with Google on a phone; then the same account opens with its saved walk and no second profile is created.
 
 ## NAV: Navigation and app shell
 
@@ -90,9 +94,11 @@ Rules:
 
 - H3 IDs are strings; never reinterpret demo cell keys.
 - Record resolution, units, supported region and rules version.
+- D02 accepted: H3 resolution 11 is the only game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; cells are derived by a versioned rule and need not be drawn as hexagon borders.
 - Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
 - h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
+- h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
 
 End result: Documented rule decisions and shared deterministic geographic fixtures.
 
@@ -105,6 +111,7 @@ Acceptance scenarios:
 - **GEO-03** (domain): Given Synthetic street, park, antimeridian and high-latitude samples; when index them with H3 at trial resolutions 10 and 11; then return valid string IDs at the requested resolution and match the documented H3 reference coordinate.
 - **GEO-04** (domain): Given The versioned H3 sample-only rules; when evaluate duplicates, an antimeridian trace, invalid coordinates and an unknown version; then return first-seen unique string cells for valid samples, one local cell for the fixture crossing, and explicit reasons for incompatible input.
 - **GEO-05** (integration): Given A reliable walking segment crosses three cells and its endpoints occupy two; when evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude; then include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result.
+- **GEO-06** (device): Given Real walks in an open area, a dense urban street, standing still, and through a signal interruption; when record the discovered cells and compare them with the same samples under stricter accuracy limits; then stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed.
 
 ## GPS: Accepted walking samples
 
@@ -444,7 +451,7 @@ Acceptance scenarios:
 
 ## ACCESS: Safe and accessible interaction
 
-Owner: Ismar. Milestone: M1. Status: **planned**.
+Owner: Ismar. Milestone: M1. Status: **implemented**.
 
 Goal: Support understandable walking without unsafe attention demands.
 
