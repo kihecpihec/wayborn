@@ -206,7 +206,7 @@ executable["GEO-04"] = exerciseVersionedGeography;
 executable["GEO-05"] = exerciseSegmentCoverage;
 
 for (const id of [
-  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "NAV-03", "NAV-04", "NAV-05",
+  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-03", "NAV-04", "NAV-05",
   "MAP-01", "MAP-02", "MAP-03", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = async () => {

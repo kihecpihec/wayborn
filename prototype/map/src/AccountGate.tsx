@@ -15,12 +15,15 @@ import {
 import type { Session } from "@supabase/supabase-js";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AccountProvider } from "./AccountContext";
-import { describeAuthError } from "./authErrors";
+import { describeAuthError, describeGoogleFailure } from "./authErrors";
 import {
   accounts,
   resetPassword,
   savedAccountId,
+  signInWithGoogle,
   takeRequestedSignOut,
+  takeWebGoogleCallback,
+  type GoogleOutcome,
 } from "./auth";
 
 type Mode = "login" | "register" | "verify" | "forgot" | "reset";
@@ -43,6 +46,8 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(!accounts);
   const [expired, setExpired] = useState(false);
+  // Result of a Google sign-in that returned to this page (web). Cleared by the next attempt.
+  const [notice, setNotice] = useState("");
   // undefined while the saved session is still being read from this device.
   const [restored, setRestored] = useState<string | null | undefined>(
     accounts ? undefined : null,
@@ -56,6 +61,9 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
       // The map for a saved account opens at once; a rejected refresh still signs out below.
       signedIn.current ||= id !== null;
       setRestored(id);
+    });
+    void takeWebGoogleCallback().then((outcome) => {
+      if (current && outcome?.type === "error") setNotice(describeGoogleFailure(outcome.reason));
     });
     const { data } = accounts.auth.onAuthStateChange((_event, value) => {
       // Losing a session the player did not end means it expired or was revoked.
@@ -85,7 +93,7 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
       </React.Fragment>
     );
   if (!ready && restored === undefined) return <StartupScreen />;
-  return <AccountEntry ready={ready} expired={expired} />;
+  return <AccountEntry key={notice} ready={ready} expired={expired} notice={notice} />;
 }
 
 // Static on purpose: no animation to wait for or to reduce, and no network dependency.
@@ -105,7 +113,15 @@ function StartupScreen() {
   );
 }
 
-function AccountEntry({ ready, expired }: { ready: boolean; expired: boolean }) {
+function AccountEntry({
+  ready,
+  expired,
+  notice,
+}: {
+  ready: boolean;
+  expired: boolean;
+  notice: string;
+}) {
   const [fontsReady] = useFonts({
     PixelifySans: require("../assets/fonts/PixelifySans.ttf"),
   });
@@ -114,9 +130,19 @@ function AccountEntry({ ready, expired }: { ready: boolean; expired: boolean }) 
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [message, setMessage] = useState(
-    expired ? "Your session expired. Sign in again. Walks saved on this device are kept." : "",
+    notice ||
+      (expired ? "Your session expired. Sign in again. Walks saved on this device are kept." : ""),
   );
   const [busy, setBusy] = useState(false);
+  async function google() {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    const outcome: GoogleOutcome = await signInWithGoogle();
+    if (outcome.type === "error") setMessage(describeGoogleFailure(outcome.reason));
+    // A signed-in session unmounts this screen; a web redirect leaves the page.
+    if (outcome.type !== "redirecting") setBusy(false);
+  }
   function change(next: Mode) {
     setMode(next);
     setMessage("");
@@ -315,6 +341,17 @@ function AccountEntry({ ready, expired }: { ready: boolean; expired: boolean }) 
                     {!ready || busy ? "Please wait…" : actions[mode]}
                   </Text>
                 </Pressable>
+                {(mode === "login" || mode === "register") && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Continue with Google"
+                    disabled={!accounts || busy || !ready}
+                    style={s.google}
+                    onPress={() => void google()}
+                  >
+                    <Text style={s.googleText}>Continue with Google</Text>
+                  </Pressable>
+                )}
                 {(mode === "login"
                   ? [
                       ["register", "Create an account"],
@@ -391,6 +428,18 @@ const s = StyleSheet.create({
     borderColor: "#091324",
   },
   action: { color: "#13213a", fontWeight: "900", fontSize: 18 },
+  google: {
+    marginTop: 8,
+    minHeight: 54,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fffefa",
+    borderRadius: 12,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: "#091324",
+  },
+  googleText: { color: "#13213a", fontWeight: "900", fontSize: 18 },
   link: { minHeight: 44, justifyContent: "center", alignItems: "center" },
   linkText: { color: "#bcd2f2", fontWeight: "700", fontSize: 16 },
 });

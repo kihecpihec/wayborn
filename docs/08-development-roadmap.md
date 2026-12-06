@@ -110,6 +110,16 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   STARTUP-02 needs notifications) and AUTH (Google sign-in, submission half of AUTH-02).
   When M2 adds discoveries and XP, extend the MAP-01 case to assert them.
 
+- 6 December 2026, Google sign-in: configured in the hosted development project
+  (Google Cloud Web client, Supabase Google provider, redirect allow-list for
+  `wayborn-field-demo://auth/callback`). The app uses the browser-based Supabase OAuth
+  authorization-code flow with PKCE and links a Google identity to an existing account
+  with the same verified email. Scenarios AUTH-05..07 are specified (change record 0014);
+  AUTH-06 runs as a browser test. AUTH-05 and AUTH-07 need a new iOS development build
+  (new native module `expo-web-browser`) and a phone run recorded in
+  [the evidence record](testing/m1-device-evidence.md). Not tested: Android, and a real
+  Google sign-in from CI.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

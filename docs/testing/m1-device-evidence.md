@@ -35,6 +35,9 @@ Use synthetic or sanitized routes; do not attach real tracks or exact home locat
 | AUTH (keyboard) | Sign-up and sign-in fields stay visible above the keyboard | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | AUTH (secure store) | Session survives a full app restart; sign-out returns to sign-in | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | AUTH-02 | Wrong password message; walks stay on the device after sign-out | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
+| AUTH-05 | Continue with Google on a phone, finish Google's sign-in, then force-quit and reopen; the map opens under one profile and the same account is restored | Not yet reported |
+| AUTH-06 (phone) | Cancel the Google sheet, then close it with the back gesture; the sign-in screen shows a message and nothing is signed in | Not yet reported |
+| AUTH-07 | With a saved walk under an email/password account, sign in with a Google account that has the same verified email; the same account and walk open, and Supabase shows one user | Not yet reported |
 | STARTUP-01 | Reopen while signed in with poor or no network; map shows within 3 s, nothing records | Not tested. The development build loads its JavaScript from Metro, so an offline cold start cannot be tried; needs a build with the bundle embedded. |
 | LIFE-01 | Fresh install, deny location at Start walk; denial message shown, map and tabs still usable, no walk listed | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | LIFE-02 | Active walk: pause, background, return, resume; no gap distance, new segment | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |

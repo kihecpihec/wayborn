@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import * as Linking from "expo-linking";
+import * as WebBrowser from "expo-web-browser";
+import { parseAuthCallback } from "./authCallback";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -23,6 +26,7 @@ export const accounts =
           storage,
           storageKey,
           persistSession: true,
+          flowType: "pkce",
           detectSessionInUrl: false,
         },
       })
@@ -95,4 +99,50 @@ export async function savedAccountId(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export type GoogleOutcome =
+  | { type: "signed-in" }
+  | { type: "error"; reason: "cancelled" | "failed" }
+  // Web only: the page is leaving for Google and comes back to /auth/callback.
+  | { type: "redirecting" };
+
+/** Finishes a Google sign-in from the redirect URL. The session arrives through onAuthStateChange. */
+export async function completeGoogleSignIn(url: string): Promise<GoogleOutcome> {
+  const callback = parseAuthCallback(url);
+  if (callback.type === "error" || !accounts) return { type: "error", reason: callback.type === "error" ? callback.reason : "failed" };
+  try {
+    const { error } = await accounts.auth.exchangeCodeForSession(callback.code);
+    return error ? { type: "error", reason: "failed" } : { type: "signed-in" };
+  } catch {
+    return { type: "error", reason: "failed" };
+  }
+}
+
+/** Authorization-code flow with PKCE through Supabase; the Google client secret stays on the server. */
+export async function signInWithGoogle(): Promise<GoogleOutcome> {
+  if (!accounts) return { type: "error", reason: "failed" };
+  const redirectTo = Linking.createURL("auth/callback");
+  try {
+    const { data, error } = await accounts.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo, skipBrowserRedirect: Platform.OS !== "web" },
+    });
+    if (error) return { type: "error", reason: "failed" };
+    if (Platform.OS === "web") return { type: "redirecting" };
+    if (!data.url) return { type: "error", reason: "failed" };
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== "success") return { type: "error", reason: "cancelled" };
+    return completeGoogleSignIn(result.url);
+  } catch {
+    return { type: "error", reason: "failed" };
+  }
+}
+
+/** Web only: a page that Google sent back to /auth/callback. Returns null on any other page. */
+export async function takeWebGoogleCallback(): Promise<GoogleOutcome | null> {
+  if (Platform.OS !== "web" || globalThis.location?.pathname !== "/auth/callback") return null;
+  const url = globalThis.location.href;
+  globalThis.history.replaceState(null, "", "/");
+  return completeGoogleSignIn(url);
 }

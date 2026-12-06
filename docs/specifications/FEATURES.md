@@ -42,6 +42,7 @@ Rules:
 - Derive identity from authentication.
 - Support sign-in/out and the selected flow’s verification and recovery.
 - Never discard queued work on session expiration.
+- Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks.
 
 End result: A restored authenticated session or an actionable entry error.
 
@@ -53,6 +54,9 @@ Acceptance scenarios:
 - **AUTH-02** (integration): Given Invalid credentials or expired session; when attempt sign-in or submission; then deny access, show a useful error, and preserve pending work.
 - **AUTH-03** (integration): Given A player who lost access; when complete the supported recovery flow; then regain only their own account.
 - **AUTH-04** (ui): Given A signed-out player; when open Map or a destination directly; then show account entry before any gameplay or location request.
+- **AUTH-05** (device): Given A signed-out player whose Google account is allowed to sign in; when choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app; then the map opens under exactly one profile and the same account is restored after the restart.
+- **AUTH-06** (ui): Given The Google sign-in is cancelled, closed, or returns an error or no authorization code; when the app receives the result; then the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept.
+- **AUTH-07** (device): Given A verified email/password account with a saved walk, and a Google account with the same verified email; when sign in with Google on a phone; then the same account opens with its saved walk and no second profile is created.
 
 ## NAV: Navigation and app shell
 

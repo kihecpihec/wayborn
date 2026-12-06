@@ -67,7 +67,8 @@
       "rules": [
         "Derive identity from authentication.",
         "Support sign-in/out and the selected flow\u2019s verification and recovery.",
-        "Never discard queued work on session expiration."
+        "Never discard queued work on session expiration.",
+        "Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks."
       ],
       "endResult": "A restored authenticated session or an actionable entry error.",
       "dependencies": [],
@@ -99,6 +100,27 @@
           "when": "open Map or a destination directly",
           "then": "show account entry before any gameplay or location request",
           "level": "ui"
+        },
+        {
+          "id": "AUTH-05",
+          "given": "A signed-out player whose Google account is allowed to sign in",
+          "when": "choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app",
+          "then": "the map opens under exactly one profile and the same account is restored after the restart",
+          "level": "device"
+        },
+        {
+          "id": "AUTH-06",
+          "given": "The Google sign-in is cancelled, closed, or returns an error or no authorization code",
+          "when": "the app receives the result",
+          "then": "the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept",
+          "level": "ui"
+        },
+        {
+          "id": "AUTH-07",
+          "given": "A verified email/password account with a saved walk, and a Google account with the same verified email",
+          "when": "sign in with Google on a phone",
+          "then": "the same account opens with its saved walk and no second profile is created",
+          "level": "device"
         }
       ]
     },
