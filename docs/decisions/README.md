@@ -23,6 +23,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D13 | Accepted direction: free changeable Walker/Runner/Cyclist preference, displayed in guild separately from permissions. Choose Walk/Run/Cycle at every start; lock recorded mode; v1 switches by finishing and starting a new activity. No retroactive reward/score changes. | Ismar / Hanan | Preference/mode selection M3; guild display M7 | Cross-device preference, independent mode choice, unchanged permissions and immutable offline/retry payload tests |
 | D14 | Open numeric balance: equal base first-discovery XP per eligible cell across modes; separate effort-balanced activity/goal rewards, cycling capture limits and mode-aware guild objectives. Define representative equal-duration fixtures, fairness tolerance, caps and exploit checks before formulas ship. No automatic multiplier merely for selecting a mode. | Hanan / Ismar | Mode limits M3; capture caps M4; rewards M5; competition scoring M8 | Representative walks/runs/rides, reviewed expected reward ranges, caps/replay tests and guild contribution playtests |
 | D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
+| D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
 
 ## Decision record format
 
@@ -80,6 +81,31 @@ under D14, plus the exact visibility notice wording.
 Spec changes this requires: TERRITORY rules and TERRITORY-01, PRIVACY rule 2 and
 PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 in
 prose; the feature contracts change in a reviewed specification PR.
+
+### D16 accepted: clock skew and late submissions for M2
+
+Decided 6 December 2026 by Ismar (Hanan to review in the PR). Trial values.
+
+- The server accepts a walk of any age. Discovery is personal and permanent and M2 has no
+  competition, so lateness harms nobody, and an age limit would discard walks recorded
+  during a long period without data. The server stores its own receipt time next to the
+  claimed times and never overwrites it; competitions use receipt time later (D09).
+- If `finishedAt` is more than 10 minutes ahead of the server's time at commit, the
+  commit fails with the retryable `clock_ahead`. The app tells the player to check the
+  phone's date and time. The walk stays queued and is accepted once the clocks agree.
+- Terminal rejections: `finishedAt` before `startedAt`, `startedAt` before 1 January 2026
+  UTC (before the project existed, so zero or garbage timestamps fail), samples outside
+  the activity (`sample_outside_activity`) or not strictly increasing (`out_of_order`).
+  Terminal rejections change nothing on the server.
+- No automatic clock-offset correction; it would break if the player corrects the clock
+  between recording and upload.
+- Incorrect timestamps never cause recorded activity data to be lost. Sample times come
+  from the location provider's fixes, and a recorded sample is stored whatever its time
+  looks like. A rejection, terminal or retryable, never deletes the local samples: the
+  walk stays stored with its reason until the player discards it, so a later rules
+  version, a corrected clock or a repaired walk can still be submitted.
+- Timestamps can be faked to slow a fast movement down; this is the accepted anti-cheat
+  limit in the architecture and is future work.
 
 ### D07 accepted: discovery XP and level schedule for M2
 

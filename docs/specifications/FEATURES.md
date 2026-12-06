@@ -263,6 +263,7 @@ Rules:
 - Define clock skew, rate limits and retryable versus terminal errors.
 - Discovery-only submission and result lookup must work before territory capture is available.
 - Expeditions upload as ordered, immutable, hashed chunks plus a commit (D06). The expedition identity hash covers all samples in order, not the chunk list; chunk indices and sizes never appear in results. Only the commit grants anything; a commit with a missing chunk is retryable. Limits are trial values frozen after CPU and finalization measurements.
+- Time policy (D16, trial): any expedition age is accepted and the server stores its receipt time separately from claimed times. finishedAt more than 10 minutes ahead of server time at commit is retryable clock_ahead. finishedAt before startedAt or startedAt before 2026-01-01 UTC is terminal invalid_time; samples outside the activity or not strictly increasing are terminal sample_outside_activity or out_of_order. Terminal rejections change nothing on the server.
 
 End result: An authorized accepted payload or actionable rejection without reward.
 
@@ -275,6 +276,7 @@ Acceptance scenarios:
 - **API-03** (integration): Given An ID already submitted; when resubmit altered content; then reject the conflict without altering the original result.
 - **API-04** (integration): Given The same recorded track uploaded twice as chunks of different sizes; when commit both; then both have the same content hash and one result with identical cells, distance and XP, the second upload is recognized as the same expedition, and chunk boundaries appear nowhere in the result.
 - **API-05** (integration): Given A chunked upload in progress; when resend a chunk with the same hash, send different content for an existing chunk index, commit with a missing chunk, and commit with a content hash that does not match the staged samples; then the repeated chunk succeeds without duplication, the different content is rejected as a conflict, the missing chunk is a retryable error, the hash mismatch is a terminal rejection, and none of them grants discovery, XP or a result.
+- **API-06** (integration): Given Expeditions from a phone whose clock is three days behind, from one whose finish time is three hours ahead of server time, and malformed ones with the start in 2025 or the finish before the start; when commit each; then the old expedition is accepted with its own receipt time recorded separately, the future one gets a retryable clock_ahead with no effects and is accepted once server time passes its finish time plus the allowed skew, and the malformed ones are terminally rejected with a stable reason and no server effects.
 
 ## CAPTURE: Territory capture and preview
 
@@ -360,6 +362,7 @@ Rules:
 - Continue after summary closes.
 - Preserve immutable payload; handle response loss, offline state and expired auth.
 - The sample cap limits submission, never recording: no recorded sample is dropped. Near the cap the app finishes the expedition and continues in a new expedition with its own segment and no bridged gap (D06).
+- A rejection, terminal or retryable, never deletes recorded samples: the walk stays stored on the device with its reason until the player discards it. A held clock_ahead walk is retried automatically after the clock agrees (D16).
 
 End result: Each queued walk reaches a visible confirmed or rejected state.
 
@@ -371,6 +374,7 @@ Acceptance scenarios:
 - **SYNC-02** (integration): Given Server commits but its response is lost; when restart and retry; then recover one result and one reward.
 - **SYNC-03** (integration): Given A terminal rejection; when run the worker again; then show reason without retrying forever or blocking unrelated valid entries.
 - **SYNC-04** (integration): Given A recording that reaches the per-expedition sample limit while the player keeps moving; when the app warns, finishes the expedition and continues; then every recorded sample is stored and eventually confirmed, the continuation starts a new segment with no cells discovered across the split, and the player is told what happened.
+- **SYNC-05** (integration): Given A walk held by clock_ahead and another rejected as invalid_time; when sync, restart the app and later correct the phone clock; then all samples of both walks stay stored, the player sees each reason, the held walk is confirmed automatically once the clock agrees, and the rejected walk is deleted only when the player discards it.
 
 ## RECONCILE: Multi-device reconciliation
 

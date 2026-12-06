@@ -111,14 +111,15 @@
       ]
     },
     "API": {
-      "digest": "5a81e30843ef1b72ed2a81d9dc235743ebd170f8ff3ea6a61538f40ad5d1af15",
+      "digest": "56797ea9afab8aa6e5dbc2bf31961d3e448e50a9dc60a7862596304b458fe85c",
       "status": "planned",
       "scenarios": [
         "API-01",
         "API-02",
         "API-03",
         "API-04",
-        "API-05"
+        "API-05",
+        "API-06"
       ]
     },
     "CAPTURE": {
@@ -153,13 +154,14 @@
       ]
     },
     "SYNC": {
-      "digest": "c85a5658c2ce821d7969fdb4726f7b03d84727b87214025cbc4656d28f353be8",
+      "digest": "58b780d936a8165f67ea024cdb2bb061fa441fbf1dadd8b4ca559e676292d565",
       "status": "planned",
       "scenarios": [
         "SYNC-01",
         "SYNC-02",
         "SYNC-03",
-        "SYNC-04"
+        "SYNC-04",
+        "SYNC-05"
       ]
     },
     "RECONCILE": {

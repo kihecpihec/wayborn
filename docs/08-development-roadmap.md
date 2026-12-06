@@ -156,6 +156,9 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   drops recorded data (SYNC-04). Limits are frozen only after the CPU and finalization
   measurements listed in the decision record.
 
+- 6 December 2026, D16 for M2: any walk age is accepted, `clock_ahead` is retryable, implausible
+  times are terminal, and no rejection deletes recorded samples (API-06, SYNC-05).
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.
