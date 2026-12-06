@@ -98,6 +98,44 @@ describe("stage_chunk", () => {
     assert.equal((await chunkRows(p.id, id)).length, 1);
   });
 
+  test("time and segment must not go backwards across a chunk boundary", async () => {
+    const p = await player();
+    const at = (sequence: number, segment: number, time: number) => [sequence, segment, 46.05, 14.5, 5.0, time];
+    const send = (id: string, index: number, first: number, rows: number[][]) =>
+      admin.rpc("stage_chunk", { p_user: p.id, p_expedition: id, p_index: index, p_sha256: hash(), p_first_sequence: first, p_samples: rows, p_state: {}, p_cells: [] });
+    for (const [name, next, expected] of [
+      ["earlier time", at(2, 2, 900), "out_of_order"],
+      ["same time", at(2, 2, 1000), "out_of_order"],
+      ["lower segment", at(2, 1, 1500), "out_of_order"],
+      ["later time, same segment", at(2, 2, 1001), null],
+      ["later time, new segment", at(2, 3, 1001), null],
+    ] as [string, number[], string | null][]) {
+      const id = randomUUID();
+      assert.ifError((await send(id, 0, 0, [at(0, 2, 500), at(1, 2, 1000)])).error);
+      const { error } = await send(id, 1, 2, [next]);
+      if (expected) assert.match(error?.message ?? "", new RegExp(expected), name);
+      else assert.ifError(error);
+    }
+  });
+
+  test("malformed staging input is refused as invalid_payload and stores nothing", async () => {
+    const p = await player();
+    const id = randomUUID();
+    const call = (patch: Record<string, unknown>) =>
+      admin.rpc("stage_chunk", { p_user: p.id, p_expedition: id, p_index: 0, p_sha256: hash(), p_first_sequence: 0, p_samples: samples(2, 0), p_state: {}, p_cells: [], ...patch });
+    for (const [name, patch] of [
+      ["negative index", { p_index: -1 }],
+      ["empty samples", { p_samples: [] }],
+      ["samples not an array", { p_samples: { a: 1 } }],
+      ["first sequence disagrees with the samples", { p_first_sequence: 1 }],
+      ["bad hash", { p_sha256: "XYZ" }],
+    ] as [string, Record<string, unknown>][]) {
+      assert.match((await call(patch)).error?.message ?? "", /invalid_payload/, name);
+    }
+    assert.equal((await chunkRows(p.id, id)).length, 0);
+    assert.equal((await ok(stage(p.id, id, 0, 0, 2))).nextIndex, 1, "a valid upload still starts at index 0");
+  });
+
   test("resending a chunk is idempotent; different content for its index is id_conflict", async () => {
     const p = await player();
     const id = randomUUID();
@@ -150,12 +188,14 @@ describe("stage_chunk", () => {
     const p = await player();
     const id = randomUUID();
     await ok(stage(p.id, id, 0, 0, 3));
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    const firstExpiry = (await chunkRows(p.id, id))[0].expires_at;
     await ok(stage(p.id, id, 1, 3, 2));
     const rows = await chunkRows(p.id, id);
     assert.equal(rows[0].expires_at, rows[1].expires_at, "one expiry for the whole upload");
-    const days = (new Date(rows[1].expires_at).getTime() - Date.now()) / 86400000;
-    assert.ok(days > 6.99 && days <= 7, `expires in ${days} days`);
+    assert.notEqual(rows[0].expires_at, firstExpiry, "the expiry slides with the new chunk");
+    // Database time only: the newest chunk expires exactly 7 days after it was created.
+    const lifetime = new Date(rows[1].expires_at).getTime() - new Date(rows[1].created_at).getTime();
+    assert.equal(lifetime, 7 * 86400000);
 
     await admin.from("expedition_chunks").update({ expires_at: new Date(Date.now() - 1000).toISOString() }).eq("user_id", p.id).eq("expedition_id", id);
     assert.equal((await admin.rpc("staged_expedition", { p_user: p.id, p_expedition: id })).data, null, "expired means not found");
@@ -181,6 +221,22 @@ describe("stage_chunk", () => {
     assert.equal((await chunkRows(p.id, old)).length, 0);
     assert.equal((await chunkRows(p.id, live)).length, 1);
     assert.equal((await chunkRows(p.id, done)).length, 1, "committed samples are kept");
+  });
+});
+
+describe("staging racing a commit", () => {
+  test("a chunk arriving while its expedition commits never ends up with an expiry", async () => {
+    for (let round = 0; round < 25; round++) {
+      const p = await player();
+      const id = randomUUID();
+      await ok(stage(p.id, id, 0, 0, 3));
+      const [committed, late] = await Promise.all([finalize(p.id, id, take(1)), stage(p.id, id, 1, 3, 2)]);
+      assert.ifError(committed.error);
+      assert.ok(!late.error || /id_conflict/.test(late.error.message), `round ${round}: ${late.error?.message}`);
+      for (const row of await chunkRows(p.id, id)) {
+        assert.equal(row.expires_at, null, `round ${round}: chunk ${row.chunk_index} of a committed expedition must not expire`);
+      }
+    }
   });
 });
 

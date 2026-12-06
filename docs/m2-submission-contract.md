@@ -69,7 +69,8 @@ Response `200`: `{ "index": 0, "sampleCount": 1000, "nextIndex": 1 }`.
 
 - Indices are `0, 1, 2, ...`; an index beyond the next expected one is `chunk_missing`
   (retryable: send the missing chunk first). `firstSequence` must continue the previous
-  chunk's last sequence, otherwise `out_of_order`.
+  chunk's last sequence, and the first sample's segment and time must not go back relative to
+  the previous chunk's last sample, otherwise `out_of_order`.
 - A chunk has at most 2,000 samples and 256 KB (`too_many_samples`, `payload_too_large`).
   The phone sends 1,000.
 - Repeating a chunk with the same hash succeeds with the same response and changes nothing.

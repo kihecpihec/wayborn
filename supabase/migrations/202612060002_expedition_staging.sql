@@ -20,8 +20,17 @@ declare
   v_previous public.expedition_chunks%rowtype;
   v_count integer;
   v_open integer;
+  v_last jsonb;
+  v_first jsonb;
   v_expiry timestamptz := now() + interval '7 days';
 begin
+  if p_index is null or p_index < 0 or p_first_sequence is null or p_first_sequence < 0
+     or p_sha256 is null or p_sha256 !~ '^[0-9a-f]{64}$'
+     or p_samples is null or jsonb_typeof(p_samples) <> 'array' or jsonb_array_length(p_samples) = 0
+     or jsonb_typeof(p_samples -> 0) <> 'array' or (p_samples -> 0 ->> 0) !~ '^[0-9]+$'
+     or (p_samples -> 0 ->> 0)::bigint <> p_first_sequence then
+    raise exception 'invalid_payload';
+  end if;
   -- One player's uploads are staged one at a time, so numbering and the open-upload limit are exact.
   perform pg_advisory_xact_lock(hashtextextended(p_user::text, 1));
   delete from public.expedition_chunks
@@ -49,6 +58,12 @@ begin
     select * into v_previous from public.expedition_chunks
       where user_id = p_user and expedition_id = p_expedition and chunk_index = v_count - 1;
     if p_first_sequence <> v_previous.first_sequence + v_previous.sample_count then raise exception 'out_of_order'; end if;
+    -- Time and segment order hold across the boundary too, so the evaluator never sees them go back.
+    v_last := v_previous.samples -> (v_previous.sample_count - 1);
+    v_first := p_samples -> 0;
+    if (v_first ->> 1)::bigint < (v_last ->> 1)::bigint or (v_first ->> 5)::bigint <= (v_last ->> 5)::bigint then
+      raise exception 'out_of_order';
+    end if;
   end if;
 
   insert into public.expedition_chunks(user_id, expedition_id, chunk_index, sha256, sample_count,
@@ -133,7 +148,17 @@ begin
   if p_mode <> 'walk' then raise exception 'unsupported_mode'; end if;
   if p_content_hash is null or p_content_hash !~ '^[0-9a-f]{64}$' then raise exception 'invalid_payload'; end if;
   if p_finished_at < p_started_at then raise exception 'invalid_time'; end if;
+  -- These land in the immutable result, so reject values that could never be corrected later.
+  if p_distance_m is null or p_distance_m < 0 or p_distance_m = 'NaN'::double precision
+     or p_distance_m = 'Infinity'::double precision then raise exception 'invalid_payload'; end if;
+  if p_accepted_samples is null or p_accepted_samples < 0 then raise exception 'invalid_payload'; end if;
+  if p_rejected_samples is not null and jsonb_typeof(p_rejected_samples) <> 'object' then
+    raise exception 'invalid_payload';
+  end if;
 
+  -- The same per-player lock stage_chunk takes: a chunk can never be staged while its expedition
+  -- commits, so committed chunks never carry an expiry.
+  perform pg_advisory_xact_lock(hashtextextended(p_user::text, 1));
   -- Locking the player's progress row serializes this player's finalizations: a new cell is
   -- rewarded once, a duplicate request waits and then finds the stored result, and the cursor
   -- is handed out without gaps.
@@ -142,7 +167,13 @@ begin
 
   select * into v_existing from public.expeditions where user_id = p_user and id = p_id;
   if found then
-    if v_existing.content_hash <> p_content_hash then raise exception 'id_conflict'; end if;
+    -- The same id is a retry only if everything the phone declared is the same: the samples (by
+    -- hash) and the commit's own fields. Anything else is a changed payload under a used id.
+    if v_existing.content_hash <> p_content_hash or v_existing.started_at <> p_started_at
+       or v_existing.finished_at <> p_finished_at or v_existing.rules_version <> p_rules_version
+       or v_existing.mode <> p_mode then
+      raise exception 'id_conflict';
+    end if;
     return v_existing.result;
   end if;
 

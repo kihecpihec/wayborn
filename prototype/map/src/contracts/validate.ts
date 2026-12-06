@@ -75,6 +75,7 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   if (!isCount(startedAt) || !isCount(finishedAt)) return fail("invalid_payload");
   if (!isCount(sampleCount) || sampleCount < 1 || !isCount(chunkCount) || chunkCount < 1) return fail("invalid_payload");
   if (typeof contentHash !== "string" || !HEX64.test(contentHash)) return fail("invalid_payload");
+  if (typeof mode !== "string" || typeof rulesVersion !== "string") return fail("invalid_payload");
   if (mode !== "walk") return fail("unsupported_mode");
   if (rulesVersion !== RULES_VERSION) return fail("unsupported_rules_version");
   return { ok: true, value: { schema: EXPEDITION_SCHEMA, mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash } };

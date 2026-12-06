@@ -162,6 +162,9 @@ test("commit bodies are checked for shape in the contract order", () => {
   assert.equal(code({ sampleCount: 0 }), "invalid_payload");
   assert.equal(code({ chunkCount: 0 }), "invalid_payload");
   assert.equal(code({ contentHash: "ABC" }), "invalid_payload");
+  assert.equal(code({ mode: 5 }), "invalid_payload", "a mode that is not a string is malformed, not unsupported");
+  assert.equal(code({ mode: null }), "invalid_payload");
+  assert.equal(code({ rulesVersion: { v: 1 } }), "invalid_payload");
   assert.equal(code({ mode: "cycle", rulesVersion: "other" }), "unsupported_mode");
   assert.equal(code({ rulesVersion: "other" }), "unsupported_rules_version");
 });

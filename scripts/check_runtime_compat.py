@@ -2,8 +2,9 @@
 
 See docs/m2-work-plan.md, "Requirements for shared rules code". Checks:
 1. every deno.json under supabase/ pins h3-js to exactly the version in package-lock.json;
-2. shared modules (src/contracts, src/rules) use explicit .ts extensions on relative imports and
-   import no react-native, expo or Node built-in modules."""
+2. shared modules (src/contracts, src/rules; .ts and .tsx) use explicit .ts extensions on relative
+   imports, static or dynamic, and import no react-native, expo or Node built-in modules, with or
+   without the node: prefix. Comments are ignored."""
 import json
 from pathlib import Path
 import re
@@ -12,8 +13,18 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / 'prototype/map'
 SHARED = [MAP / 'src/contracts', MAP / 'src/rules']
-IMPORT = re.compile(r'''(?:import|export)\s[^'"]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]''')
-FORBIDDEN = re.compile(r'^(react-native|react|expo($|-|/)|@expo/|node:|fs$|path$|crypto$|child_process$)')
+# Static imports and re-exports, side-effect imports, dynamic import() and require().
+IMPORT = re.compile(
+    r'''(?:import|export)\s[^'"`;]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]|(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)''')
+NODE_BUILTINS = (
+    'assert async_hooks buffer child_process cluster console constants crypto dgram diagnostics_channel dns '
+    'domain events fs http http2 https inspector module net os path perf_hooks process punycode querystring '
+    'readline repl stream string_decoder sys timers tls trace_events tty url util v8 vm wasi worker_threads zlib'
+).split()
+FORBIDDEN = re.compile(
+    r'^(react-native|react($|/)|expo($|-|/)|@expo/|node:|(' + '|'.join(NODE_BUILTINS) + r')($|/))')
+BLOCK_COMMENT = re.compile(r'/\*.*?\*/', re.S)
+LINE_COMMENT = re.compile(r'(^|\s)//.*$', re.M)
 
 
 def locked_version(package):
@@ -33,11 +44,13 @@ def check_deno_pins(problems):
 
 def check_shared_imports(problems):
     for directory in SHARED:
-        for file in sorted(directory.rglob('*.ts')) if directory.exists() else []:
-            if file.name.endswith('.test.ts'):
+        files = sorted([*directory.rglob('*.ts'), *directory.rglob('*.tsx')]) if directory.exists() else []
+        for file in files:
+            if file.name.endswith(('.test.ts', '.test.tsx')):
                 continue
-            for match in IMPORT.finditer(file.read_text()):
-                target = match.group(1) or match.group(2)
+            code = LINE_COMMENT.sub('', BLOCK_COMMENT.sub('', file.read_text()))
+            for match in IMPORT.finditer(code):
+                target = match.group(1) or match.group(2) or match.group(3)
                 where = f'{file.relative_to(ROOT)}: import "{target}"'
                 if target.startswith('.') and not target.endswith('.ts'):
                     problems.append(f'{where} needs an explicit .ts extension (Deno cannot resolve it)')
