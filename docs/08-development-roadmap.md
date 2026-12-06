@@ -159,6 +159,10 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
 - 6 December 2026, D16 for M2: any walk age is accepted, `clock_ahead` is retryable, implausible
   times are terminal, and no rejection deletes recorded samples (API-06, SYNC-05).
 
+- 6 December 2026: the proposed split of M2 between Ismar and Hanan, with the interfaces,
+  branches and still-open decisions, is in [the M2 work plan](m2-work-plan.md). It does not
+  change the M2 outcome or exit below; decisions 5, 7 and 8 there need both developers' approval.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.
