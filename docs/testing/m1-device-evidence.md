@@ -35,9 +35,6 @@ Use synthetic or sanitized routes; do not attach real tracks or exact home locat
 | AUTH (keyboard) | Sign-up and sign-in fields stay visible above the keyboard | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | AUTH (secure store) | Session survives a full app restart; sign-out returns to sign-in | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | AUTH-02 | Wrong password message; walks stay on the device after sign-out | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
-| AUTH-05 | Continue with Google on a phone, finish Google's sign-in, then force-quit and reopen; the map opens under one profile and the same account is restored | Not yet reported |
-| AUTH-06 (phone) | Cancel the Google sheet, then close it with the back gesture; the sign-in screen shows a message and nothing is signed in | Not yet reported |
-| AUTH-07 | With a saved walk under an email/password account, sign in with a Google account that has the same verified email; the same account and walk open, and Supabase shows one user | Not yet reported |
 | STARTUP-01 | Reopen while signed in with poor or no network; map shows within 3 s, nothing records | Not tested. The development build loads its JavaScript from Metro, so an offline cold start cannot be tried; needs a build with the bundle embedded. |
 | LIFE-01 | Fresh install, deny location at Start walk; denial message shown, map and tabs still usable, no walk listed | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
 | LIFE-02 | Active walk: pause, background, return, resume; no gap distance, new segment | Passed. Owner's report for the whole checklist: "everything works properly"; no per-check notes. |
@@ -56,3 +53,30 @@ or the other tabs were covered, so the full-scope rows remain open.
 
 When a row is reported, also note the rules version (D05 trial thresholds), the
 observed result in the tester's words, any artifact location and limitations.
+
+## Google sign-in build (6 December 2026)
+
+A new build was needed because Google sign-in adds the native module `expo-web-browser`.
+The earlier development build `8871de65` fails to start with this code
+(`Cannot find native module 'ExpoWebBrowser'`); the owner reinstalled the new build.
+
+| Field | Value |
+| --- | --- |
+| Build | iOS development build `bb3ee90b` (commit `6c97519`) |
+| JavaScript | Current `t3/5eaeb38a` through Metro: `npx expo start --dev-client --tunnel` |
+| Backend | Hosted Supabase development project, Google provider enabled |
+| Device | iPhone (owner's; model not re-reported for this run, the 24 November record names an iPhone 13 Pro Max) |
+| iOS version | iOS 26 (copied from the 24 November record; not re-reported for this run, correct it if different) |
+| Rules version | Not applicable (sign-in only) |
+| Tester | Ismar (owner) |
+| Reviewer | Ismar (owner, also the tester); no independent review |
+| Date | 6 December 2026 |
+
+| Scenario | Steps | Result |
+| --- | --- | --- |
+| AUTH-05 | Continue with Google, finish Google's sign-in, force-quit and reopen; the map opens under one profile and the same account is restored | Passed. Owner's report: "I checked all three" (AUTH-05, AUTH-06, AUTH-07); no per-check notes. |
+| AUTH-06 | Cancel the Google sheet, then close it with the back gesture; the sign-in screen shows a message and nothing is signed in | Passed. Owner's report: "I checked all three" (AUTH-05, AUTH-06, AUTH-07); no per-check notes. |
+| AUTH-07 | With a saved walk under an email/password account, sign in with a Google account that has the same verified email; the same account and walk open, and Supabase shows one user | Passed. Owner's report: "I checked all three" (AUTH-05, AUTH-06, AUTH-07); no per-check notes. |
+
+Not tested: Android, and sign-in with a Google account that is not on the consent
+screen's test-user list.

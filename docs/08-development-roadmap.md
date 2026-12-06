@@ -115,10 +115,11 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   `wayborn-field-demo://auth/callback`). The app uses the browser-based Supabase OAuth
   authorization-code flow with PKCE and links a Google identity to an existing account
   with the same verified email. Scenarios AUTH-05..07 are specified (change record 0014);
-  AUTH-06 runs as a browser test. AUTH-05 and AUTH-07 need a new iOS development build
-  (new native module `expo-web-browser`) and a phone run recorded in
-  [the evidence record](testing/m1-device-evidence.md). Not tested: Android, and a real
-  Google sign-in from CI.
+  AUTH-06 runs as a browser test and also needs its phone result. On 6 December 2026 the
+  owner reported AUTH-05, AUTH-06 and AUTH-07 passing on an iPhone with development build
+  `bb3ee90b` (new native module `expo-web-browser`); see
+  [the evidence record](testing/m1-device-evidence.md). AUTH stays planned until the
+  submission half of AUTH-02 (M2). Not tested: Android, and a real Google sign-in from CI.
 
 ## Milestone 2 — First complete walking-and-discovery alpha
 
