@@ -99,6 +99,7 @@ Rules:
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
 - h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
 - h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
+- Chunk boundaries never affect a result: evaluating a track in one pass or split into chunks at any sample boundary gives identical cells and distance, and state (last accepted fix and segment) carries across chunks (D06).
 
 End result: Documented rule decisions and shared deterministic geographic fixtures.
 
@@ -112,6 +113,7 @@ Acceptance scenarios:
 - **GEO-04** (domain): Given The versioned H3 sample-only rules; when evaluate duplicates, an antimeridian trace, invalid coordinates and an unknown version; then return first-seen unique string cells for valid samples, one local cell for the fixture crossing, and explicit reasons for incompatible input.
 - **GEO-05** (integration): Given A reliable walking segment crosses three cells and its endpoints occupy two; when evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude; then include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result.
 - **GEO-06** (device): Given Real walks in an open area, a dense urban street, standing still, and through a signal interruption; when record the discovered cells and compare them with the same samples under stricter accuracy limits; then stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed.
+- **GEO-07** (domain): Given A recorded walking track with a continuous segment, a segment break and a gap over 15 seconds; when evaluate it in one pass and split into chunks at every possible sample boundary; then every split gives identical cells and distance to the one-pass result, the crossing between the last sample of one chunk and the first of the next is evaluated, and no cell appears across the segment break or the gap.
 
 ## GPS: Accepted walking samples
 
@@ -260,6 +262,8 @@ Rules:
 - Validate coordinates, order, time, segments, mode, rules version and payload limits.
 - Define clock skew, rate limits and retryable versus terminal errors.
 - Discovery-only submission and result lookup must work before territory capture is available.
+- Expeditions upload as ordered, immutable, hashed chunks plus a commit (D06). The expedition identity hash covers all samples in order, not the chunk list; chunk indices and sizes never appear in results. Only the commit grants anything; a commit with a missing chunk is retryable. Limits are trial values frozen after CPU and finalization measurements.
+- Time policy (D16, trial): any expedition age is accepted and the server stores its receipt time separately from claimed times. finishedAt more than 10 minutes ahead of server time at commit is retryable clock_ahead. finishedAt before startedAt or startedAt before 2026-01-01 UTC is terminal invalid_time; samples outside the activity or not strictly increasing are terminal sample_outside_activity or out_of_order. Terminal rejections change nothing on the server.
 
 End result: An authorized accepted payload or actionable rejection without reward.
 
@@ -270,6 +274,9 @@ Acceptance scenarios:
 - **API-01** (integration): Given A payload claiming another user or fabricated rewards; when submit it; then deny impersonation and ignore/reject client reward authority.
 - **API-02** (integration): Given Invalid, oversized, reordered or unsupported-version input; when submit it; then reject with a stable reason and no database effects.
 - **API-03** (integration): Given An ID already submitted; when resubmit altered content; then reject the conflict without altering the original result.
+- **API-04** (integration): Given The same recorded track uploaded twice as chunks of different sizes; when commit both; then both have the same content hash and one result with identical cells, distance and XP, the second upload is recognized as the same expedition, and chunk boundaries appear nowhere in the result.
+- **API-05** (integration): Given A chunked upload in progress; when resend a chunk with the same hash, send different content for an existing chunk index, commit with a missing chunk, and commit with a content hash that does not match the staged samples; then the repeated chunk succeeds without duplication, the different content is rejected as a conflict, the missing chunk is a retryable error, the hash mismatch is a terminal rejection, and none of them grants discovery, XP or a result.
+- **API-06** (integration): Given Expeditions from a phone whose clock is three days behind, from one whose finish time is three hours ahead of server time, and malformed ones with the start in 2025 or the finish before the start; when commit each; then the old expedition is accepted with its own receipt time recorded separately, the future one gets a retryable clock_ahead with no effects and is accepted once server time passes its finish time plus the allowed skew, and the malformed ones are terminally rejected with a stable reason and no server effects.
 
 ## CAPTURE: Territory capture and preview
 
@@ -328,6 +335,7 @@ Rules:
 - Only authoritative expedition finalization updates confirmed totals. Discovery-only XP ships in M2 without capture; M4 extends that transaction with ownership.
 - Profile level derives from the approved reward/level schedule.
 - First-discovery base XP and uniqueness remain consistent per user/cell across all modes; mode-based activity/goal rewards are separate reward reasons.
+- xp-rules-v1 (trial, D07): 10 XP per newly physically discovered cell; cumulative XP to reach level n is 50 x n x (n - 1). One player level derives from the total of all XP reasons; discovery, capture, quests and achievements are separate ledger reasons. A ledger row stores its amount and rules version and is never rewritten; earned XP is permanent. No daily or per-expedition discovery cap.
 
 End result: A durable ledger whose totals cannot be inflated by replay or concurrency.
 
@@ -339,6 +347,8 @@ Acceptance scenarios:
 - **XP-02** (integration): Given A finalized expedition; when submit its identical payload repeatedly; then return the same result without additional XP.
 - **XP-03** (ui): Given A pending expedition; when view profile; then pending XP is separate from confirmed XP.
 - **XP-04** (integration): Given A cell already rewarded during a walk; when revisit it during running and cycling; then grant no additional first-discovery reward in either mode.
+- **XP-05** (domain): Given Players with total XP of 0, 99, 100, 299, 300, 999, 1000, 4499, 4500, 18999 and 19000; when read their level; then the levels are 1, 1, 2, 2, 3, 4, 5, 9, 10, 19 and 20.
+- **XP-06** (integration): Given A player who discovers 300 new cells in one expedition and 200 more in another expedition the same day; when both expeditions finalize; then the player has 5000 discovery XP with no daily or per-expedition cap, the ledger rows keep their amounts and rules version, and later losing or never owning any territory removes nothing.
 
 ## SYNC: Durable outbox and retry
 
@@ -351,6 +361,8 @@ Rules:
 - Retry with bounded backoff under the original account and ID.
 - Continue after summary closes.
 - Preserve immutable payload; handle response loss, offline state and expired auth.
+- The sample cap limits submission, never recording: no recorded sample is dropped. Near the cap the app finishes the expedition and continues in a new expedition with its own segment and no bridged gap (D06).
+- A rejection, terminal or retryable, never deletes recorded samples: the walk stays stored on the device with its reason until the player discards it. A held clock_ahead walk is retried automatically after the clock agrees (D16).
 
 End result: Each queued walk reaches a visible confirmed or rejected state.
 
@@ -361,6 +373,8 @@ Acceptance scenarios:
 - **SYNC-01** (integration): Given A walk finished offline; when restart, close summary, then reconnect; then submit persisted work and show its authoritative result.
 - **SYNC-02** (integration): Given Server commits but its response is lost; when restart and retry; then recover one result and one reward.
 - **SYNC-03** (integration): Given A terminal rejection; when run the worker again; then show reason without retrying forever or blocking unrelated valid entries.
+- **SYNC-04** (integration): Given A recording that reaches the per-expedition sample limit while the player keeps moving; when the app warns, finishes the expedition and continues; then every recorded sample is stored and eventually confirmed, the continuation starts a new segment with no cells discovered across the split, and the player is told what happened.
+- **SYNC-05** (integration): Given A walk held by clock_ahead and another rejected as invalid_time; when sync, restart the app and later correct the phone clock; then all samples of both walks stay stored, the player sees each reason, the held walk is confirmed automatically once the clock agrees, and the rejected walk is deleted only when the player discards it.
 
 ## RECONCILE: Multi-device reconciliation
 

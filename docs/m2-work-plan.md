@@ -1,0 +1,134 @@
+# M2 work plan: first complete walking-and-discovery alpha
+
+Status: proposal for Ismar and Hanan, 6 December 2026. It splits the M2 outcome in
+[the roadmap](08-development-roadmap.md) without changing it. Decisions already
+accepted are in the [decision register](decisions/README.md): D02 (resolution 11, rules
+`h3-walk-segments-v1` provisional), D05, D06 (always-chunked upload), D07 (`xp-rules-v1`),
+D15 (territory vision, no capture in M2) and D16 (time policy). No calendar dates are
+invented; work is ordered by dependency.
+
+## Decisions still open
+
+### Need approval from both of you
+
+| # | Decision | Recommendation | Why it needs approval |
+| --- | --- | --- | --- |
+| 5 | Store raw samples on the server | Yes, privately: owner-only rows, no public or other-user access. Retention and deletion stay with D12 before any external beta | D15 needs the ordered track for later loop evaluation and the vision includes Strava-like history; it is also the most sensitive data we hold |
+| 7 | Server runtime for validation | Supabase Edge Function running the same pure TypeScript rules module as the app; Postgres with the `h3-pg` extension is the fallback. A spike measures CPU per 1,000-sample chunk first, and the choice is confirmed or reversed from that number | One evaluator for app and server is what makes GEO-01 parity reliable; the 2 s CPU limit per request is the risk |
+| 8 | M2 exit scenarios | Keep these in M2 and move the others by change record, not silently. See the list below | Moves scenarios between milestones and changes the M2 exit definition, which the roadmap fixes |
+
+Scenarios in the M2 exit, all required: GEO-01, 02, 05, 06, 07; FOG-02, 03 and FOG-01's
+restart and second-device part; API-01..06; XP-01, 02, 03, 05, 06; SYNC-01..05;
+RECONCILE-01; PRIVACY-01's private-rows part and PRIVACY-02's XP part; PROGRESS-01, 02;
+and the M1 items AUTH-02 (submission half), ISOLATION-02 and NAV-02.
+
+Moved with their reason: XP-04 (needs running and cycling, M3); FOG-01's owner-change
+clause, RECONCILE-02 and RECONCILE-03 (need ownership and claims, M4); PRIVACY-01's public
+territory part, rewritten for D15 (territory visible only inside the viewer's revealed
+map) under TERRITORY in M4; PRIVACY-02's ownership part (the ownership table arrives in M4).
+M2 creates no ownership table and no display name.
+
+### Technical details to settle during implementation
+
+| # | Detail | Recommendation |
+| --- | --- | --- |
+| 6 | Local walks saved before migration v2 | Treat them as `walk` with `h3-walk-segments-v1`; they are development test data |
+| 9 | When to sync | On foreground, after finishing a walk, after sign-in, with bounded backoff and a manual Sync now; no new package |
+| 10 | Browser | No recording or submission (D11); it can show confirmed progress read-only later |
+| 11 | Fog and reveal style | Hanan decides in a short design note. H3 cells need not look like hexagons (D02); provisional and confirmed must look different |
+| 12 | `event_outbox` | Deferred to M5, its first consumer (decided 6 December 2026). Finalize stays one transaction; adding the outbox later is one insert plus an idempotent backfill from the expedition and XP ledger rows |
+| - | Idempotency, cursor, staging | Idempotency by `(user, expedition id)` plus the content hash. Cursor is a per-user counter increased while the progress row is locked, so it is gap-free. Staged chunks live in a private table with an expiry |
+| - | Constants | Backoff, page sizes and rate limits start from the D06 trial values and are tuned from measurements |
+
+## Shared interfaces
+
+Frozen in the contract PR, then changed only by agreement. Ismar owns the contract, the
+migrations and the package manifests; Hanan owns the geography module and the map layers.
+Rules code is pure TypeScript with no React Native or Expo imports, in
+`prototype/map/src/rules/`, so the app, tests and the server can all import it.
+
+**1. Sample and evaluator (Hanan implements, Ismar calls).**
+
+```ts
+type Sample = readonly [sequence: number, segment: number, latitude: number,
+  longitude: number, accuracyM: number, recordedAt: number];
+// State is plain JSON so the server can store it between chunk requests.
+type EvaluatorState = { lastFix: ...; lastSegment: number; distanceM: number;
+  acceptedSamples: number; rejected: Record<string, number> };
+evaluateChunk(version: string, state: EvaluatorState | null, samples: readonly Sample[]):
+  { state: EvaluatorState; cells: string[] } | { reason: string }  // cells new to this chunk, sorted
+summarize(state): { rulesVersion; distanceM; acceptedSamples; rejected }
+```
+
+Required property (GEO-07): the result of one pass equals the union over any chunk split.
+
+**2. Submission API (Ismar).** `PUT /expeditions/{id}/chunks/{index}` with the samples and
+chunk hash; `POST /expeditions/{id}/commit` with schema, mode, rules version, start and
+finish times, sample count and the content hash over all samples in order;
+`GET /expeditions/{id}`; `progress_changes(after_cursor, limit)`. A result reports counts
+and a cursor, not thousands of cell IDs; cells arrive through the changes pages. Stable
+error codes are listed in the contract PR: terminal (`invalid_payload`,
+`unsupported_rules_version`, `invalid_time`, `sample_outside_activity`, `out_of_order`,
+`unsupported_region`, `coverage_limit`, `id_conflict`, `content_hash_mismatch`) and
+retryable (`session_expired`, `rate_limited`, `clock_ahead`, `chunk_missing`, network and 5xx).
+
+**3. Discovery view (Hanan consumes, Ismar fills).**
+
+```ts
+type DiscoveryView = { confirmed: ReadonlySet<string>; provisional: ReadonlySet<string> };
+```
+
+Hanan computes `provisional` from local draft and pending samples with the same evaluator.
+Ismar fills `confirmed` from the account-scoped SQLite cache that sync keeps current. Until
+then `confirmed` comes from test fixtures only.
+
+## Branches and merge order
+
+Everything starts from the M2 specification PR (`t3/m2-specification`, docs and scenarios
+only, separate from PR #20) and rebases on `dev` once PR #20 merges. One active task each,
+small branches, integrated commit tested after every merge.
+
+| Order | Branch | Owner | Contents | Needs |
+| --- | --- | --- | --- | --- |
+| 0 | `t3/m1-completion-google-signin` (PR #20) | Ismar | M1 completion | Hanan's review |
+| 0 | `t3/m2-specification` | Ismar | Decisions D06, D07, D16, scenarios, change records | PR #20 or retarget to `dev` |
+| 1 | `t3/m2-contract` | Ismar | Types, error codes, canonical hash, fixtures for two players and one offline walk | spec PR |
+| 1 | `t3/m2-evaluator-chunks` | Hanan | Chunk-aware evaluator and GEO-07 | interface 1 above only |
+| 2 | `t3/m2-backend-finalize` | Ismar | Migration 002, row-level security, `finalize_expedition`, local database tests | contract |
+| 2 | `t3/m2-fog-layer` | Hanan | Discovery layer for confirmed and provisional cells | interface 3 above only |
+| 3 | `t3/m2-edge-submission` | Ismar | Chunk, commit, result and changes endpoints; runtime spike gate | evaluator, finalize |
+| 3 | `t3/m2-field-tools` | Hanan | Replay tool and thresholds report for GEO-06 | evaluator |
+| 4 | `t3/m2-sqlite-sync` | Ismar | SQLite migration v2, chunk planner, sync worker | contract, edge |
+| 5 | `t3/m2-reconcile-ui` | Both | Confirmed cache into the map, Activity and Profile results, NAV-02 | sync, fog |
+| 6 | `t3/m2-two-device-demo` | Both | Two-device run, evidence record, status changes | everything |
+
+## First tasks
+
+**Ismar.** Merge PR #20 after Hanan reviews it, open the M2 specification PR, then write the
+contract PR with fixtures. In parallel, run the Deno spike using today's `segmentCells`
+(no waiting for Hanan): CPU per 1,000-sample chunk, dense street and open area, and the
+cost of a maximum-size finalize. The spike result confirms or reverses decision 7.
+
+**Hanan, can start immediately without any backend.**
+
+1. Review PR #20 and the M2 specification PR (decisions and scenarios).
+2. `t3/m2-evaluator-chunks`: write the GEO-07 test first (split a track at every boundary,
+   including a segment break and a gap over 15 s, compare with the one-pass result), then
+   build `evaluateChunk` and `summarize` around the existing `segmentCells` rules without
+   changing GEO-05 results. Add a Node benchmark for CPU per chunk.
+3. `t3/m2-fog-layer`: render confirmed and provisional H3 cells from fixture sets, replace
+   the demo approximate grid in every production flow, and write the style note (decision 11).
+4. `t3/m2-field-tools` and the GEO-06 walks: replay recorded samples with accuracy limits of
+   20, 30 and 50 m and report cells per 100 m (see the
+   [field test plan](testing/m2-geography-field-test.md)). The walks need a phone and a way
+   to export samples, which is the first thing to agree.
+
+**Waits for Ismar.** Server-integrated tests and parity (GEO-01 against the real function),
+real confirmed cells, reconcile after sync, and the two-device demo.
+
+## Integration gates
+
+After each merge, run the baseline checks, the app checks and the local backend suite on the
+integrated commit before dependent work starts. Hanan's evaluator merges before the Edge
+Function imports it. M2 is done only when the exit scenarios above pass and the two-device
+demo and the GEO-06 results are recorded; a web build is not evidence.

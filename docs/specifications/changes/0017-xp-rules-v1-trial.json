@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "XP",
+      "before": "31eadfdbaac8f147f7d5e21f7679a2b1721c92ea44c9b9574a3b575f94f97d9f",
+      "after": "3ffb22538b53af119aaec4adfdec6ea112bf804bc3bfa1316f929ab046b85d8d",
+      "rationale": "On 6 December 2026 Ismar approved xp-rules-v1 for M2 (D07): 10 XP per newly physically discovered cell, level threshold 50 x n x (n - 1), one player level for all XP reasons, no daily discovery cap, earned XP permanent.",
+      "impact": "Adds one rule and scenarios XP-05 (domain) and XP-06 (integration). XP-01..04 unchanged. XP stays planned and neither new scenario has an executable handler yet; both are written before the implementation.",
+      "review": "Check XP-01..04 are unchanged and that XP-05's expected levels were computed by hand from the thresholds (level n needs 50 x n x (n - 1)). The values are trial and revisited after GEO-06 field data and when capture ships."
+    }
+  ]
+}

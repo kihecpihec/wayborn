@@ -29,7 +29,8 @@ Choose a browser persistence strategy before promising web gameplay parity.
 - Cell: H3 string primary key and resolution; geometry derived from H3.
 - Discovery: user + cell primary key, discovery time and source expedition.
 - Ownership: cell primary key, owner, claim time, source expedition and version.
-- XpEvent: ID, user, expedition, reason, amount, unique reward key.
+- XpEvent: ID, user, expedition, reason, amount, rules version, unique reward key. One player
+  level derives from the sum of all reasons (D07); each reason is a separate source.
 
 Use foreign keys, coordinate bounds, and appropriate amount constraints. Personal
 discovery is separate from mutable ownership. First-discovery reward identity is
@@ -38,7 +39,7 @@ produce first-discovery rewards, including under concurrent different expedition
 
 ## Persistence, security, and synchronization
 
-Persist active points incrementally. On finish, save the immutable expedition and
+Persist active points incrementally and upload them in ordered, hashed chunks (D06). On finish, save the immutable expedition and
 outbox entry atomically. Recover interrupted drafts as new segments or explicitly
 discard them. Never lose a queue on logout or send another account's data.
 
@@ -76,7 +77,9 @@ milliseconds, meters, square meters, integer currency units and H3 strings.
 Extend the planned schema in owning milestones, never all at once:
 
 - **M2:** immutable ExpeditionResult plus request hash, Discovery/XpEvent ledger and
-  a server EventOutbox row committed with finalization; cursor/version for reconciliation.
+  cursor/version for reconciliation. The server EventOutbox is deferred to M5, its first
+  consumer (decided 6 December 2026): nothing in M2 reads it, and finalized expeditions can be
+  turned into events later by an idempotent backfill from the expedition and XP ledger rows.
   Discovery means movement only (M4 adds a separate capture-reveal set); rewards are keyed by
   user + reason + key so M4's area-capture XP needs no migration; the segmented track
   is kept per expedition, uploaded in chunks (D06), for later loop evaluation.
@@ -87,7 +90,9 @@ Extend the planned schema in owning milestones, never all at once:
 - **M5:** WalletEvent with unique source key, CatalogItem/version, Purchase/idempotency
   key, Inventory unique user/item, EquippedAppearance, ObjectiveDefinition/Window,
   ObjectiveProgress/RewardClaim and AchievementUnlock. Atomic debit plus unlock; no
-  separate client balance update. Consumers deduplicate by committed event ID.
+  separate client balance update. EventOutbox: one row per committed game effect, written in the
+  same transaction as the effect (the finalize step gains one insert), backfilled for earlier
+  expeditions. Consumers deduplicate by committed event ID.
 - **M6:** Friendship state, Block, ActivityAudience, Report/ModerationAction,
   NotificationInbox, DeviceToken and NotificationPreference. Account-bound tokens are
   revoked on logout; notification transport retries never mutate gameplay rewards.

@@ -144,6 +144,25 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   [geography field test plan](testing/m2-geography-field-test.md) (GEO-06) shows the 50 m
   accuracy limit does not cause excessive discovery.
 
+- 6 December 2026, D07 for M2: `xp-rules-v1` (trial) is 10 XP per newly discovered cell with
+  cumulative level thresholds of 50 x n x (n - 1); one player level for every XP reason, no daily
+  discovery cap, earned XP permanent. Scenarios XP-05 and XP-06 are specified. Revisit after
+  GEO-06 and when capture ships.
+
+- 6 December 2026, D06 for M2: every expedition uploads as ordered hashed chunks plus a
+  commit, with trial limits (1,000-sample client chunks, 100,000 samples per expedition).
+  Chunk boundaries never break a valid segment (GEO-07) or affect loop capture, the
+  identity hash covers all samples in order (API-04, API-05), and the sample cap never
+  drops recorded data (SYNC-04). Limits are frozen only after the CPU and finalization
+  measurements listed in the decision record.
+
+- 6 December 2026, D16 for M2: any walk age is accepted, `clock_ahead` is retryable, implausible
+  times are terminal, and no rejection deletes recorded samples (API-06, SYNC-05).
+
+- 6 December 2026: the proposed split of M2 between Ismar and Hanan, with the interfaces,
+  branches and still-open decisions, is in [the M2 work plan](m2-work-plan.md). It does not
+  change the M2 outcome or exit below; decisions 5, 7 and 8 there need both developers' approval.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

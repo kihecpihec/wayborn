@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "API",
+      "before": "5a81e30843ef1b72ed2a81d9dc235743ebd170f8ff3ea6a61538f40ad5d1af15",
+      "after": "56797ea9afab8aa6e5dbc2bf31961d3e448e50a9dc60a7862596304b458fe85c",
+      "rationale": "D16 (accepted 6 December 2026): clock skew and late submission policy, and no data loss from wrong timestamps.",
+      "impact": "Adds one rule and API-06 (integration). API-01..05 unchanged. API stays planned; no handler yet.",
+      "review": "Check the earlier scenarios are unchanged and that SYNC-05 requires the samples to remain stored after both kinds of rejection. Values are trial."
+    },
+    {
+      "feature": "SYNC",
+      "before": "c85a5658c2ce821d7969fdb4726f7b03d84727b87214025cbc4656d28f353be8",
+      "after": "58b780d936a8165f67ea024cdb2bb061fa441fbf1dadd8b4ca559e676292d565",
+      "rationale": "D16 (accepted 6 December 2026): clock skew and late submission policy, and no data loss from wrong timestamps.",
+      "impact": "Adds one rule and SYNC-05 (integration). SYNC-01..04 unchanged. SYNC stays planned; no handler yet.",
+      "review": "Check the earlier scenarios are unchanged and that SYNC-05 requires the samples to remain stored after both kinds of rejection. Values are trial."
+    },
+    {
+      "feature": "API",
+      "before": "e41400d94766444bd3649f46abeb14e15b4fae64395d9b98396659795cfbf692",
+      "after": "56797ea9afab8aa6e5dbc2bf31961d3e448e50a9dc60a7862596304b458fe85c",
+      "rationale": "Cumulative API change of the M2 specification PR against its base: the chunked-upload record 0018 plus the clock-skew record in this file.",
+      "impact": "Adds the rules and scenarios named in records 0018 and 0019; earlier scenarios unchanged; the feature stays planned.",
+      "review": "Review as the two step records. This entry only lets the comparison against the PR base match the combined change."
+    },
+    {
+      "feature": "SYNC",
+      "before": "834e4ccae3c516131f2271d36e7d6ddf8faa94e63f4a1c8374255c866afe4f19",
+      "after": "58b780d936a8165f67ea024cdb2bb061fa441fbf1dadd8b4ca559e676292d565",
+      "rationale": "Cumulative SYNC change of the M2 specification PR against its base: the chunked-upload record 0018 plus the clock-skew record in this file.",
+      "impact": "Adds the rules and scenarios named in records 0018 and 0019; earlier scenarios unchanged; the feature stays planned.",
+      "review": "Review as the two step records. This entry only lets the comparison against the PR base match the combined change."
+    }
+  ]
+}
