@@ -138,13 +138,15 @@
       ]
     },
     "XP": {
-      "digest": "31eadfdbaac8f147f7d5e21f7679a2b1721c92ea44c9b9574a3b575f94f97d9f",
+      "digest": "3ffb22538b53af119aaec4adfdec6ea112bf804bc3bfa1316f929ab046b85d8d",
       "status": "planned",
       "scenarios": [
         "XP-01",
         "XP-02",
         "XP-03",
-        "XP-04"
+        "XP-04",
+        "XP-05",
+        "XP-06"
       ]
     },
     "SYNC": {

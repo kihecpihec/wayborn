@@ -29,7 +29,8 @@ Choose a browser persistence strategy before promising web gameplay parity.
 - Cell: H3 string primary key and resolution; geometry derived from H3.
 - Discovery: user + cell primary key, discovery time and source expedition.
 - Ownership: cell primary key, owner, claim time, source expedition and version.
-- XpEvent: ID, user, expedition, reason, amount, unique reward key.
+- XpEvent: ID, user, expedition, reason, amount, rules version, unique reward key. One player
+  level derives from the sum of all reasons (D07); each reason is a separate source.
 
 Use foreign keys, coordinate bounds, and appropriate amount constraints. Personal
 discovery is separate from mutable ownership. First-discovery reward identity is

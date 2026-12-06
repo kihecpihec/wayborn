@@ -14,7 +14,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D04 | Superseded in part by D15 (6 Dec 2026): territory is visible only inside the viewer's revealed map and shows the current owner's public in-game display name (never a Google/real name or email). Still private: raw tracks, live position, start/end points, exact capture times, activity cards and images (audience-controlled). Decide public update cadence and notice wording. | Ismar / Hanan | Before M4 public API | Two-user access tests, revealed-area filtering, rate/viewport limits, privacy walkthrough |
 | D05 | Accepted 6 Dec 2026 as provisional for the M2 walking alpha: 50 m accuracy, 3 m jitter, 4 m/s speed, segment break after more than 15 s. Provisional until the real-world tests in the field test plan show the 50 m accuracy limit does not cause excessive discovery. Running/cycling need separate versions before M3; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Field test plan (open area, dense streets, stationary jitter, signal interruption) with recorded cell counts; controlled route replay; clock skew, long silence and recovery |
 | D06 | Revised 6 Dec 2026: no fixed activity-duration limit. Accepted direction for M2: upload long activities in immutable, hashed chunks; bound each request (samples, bytes, server CPU) and add abuse limits per user, not per activity length. See the D06 proposal below. | Ismar / Hanan | Before M2 submission | Measured sample rate and chunk sizes on device; Edge Function CPU per chunk; a multi-hour route; retry/lost-response tests per chunk |
-| D07 | Trial: first-discovery XP once per user/cell; level schedule versioned. Accepted 6 Dec 2026 (D15): discovery XP and area-based capture XP are separate reward reasons. Earned coins only; purchases server-priced and atomic. Define amounts, coin sources/sinks, goal/season caps and late offline reward policy. | Ismar / Hanan | XP before M2; capture XP before M4; economy before M5 | Ledger/replay/concurrency tests; playtest progression pacing and abuse cases |
+| D07 | Accepted 6 Dec 2026 for M2 as trial values (`xp-rules-v1`): 10 XP per newly physically discovered cell; cumulative XP to reach level n is 50 x n x (n - 1). One player level for every XP source; each source is its own ledger reason. No daily discovery cap; earned XP is permanent. Discovery and capture XP are separate reasons (D15). Revisit after GEO-06 field data and again when capture ships. Earned coins only; purchases server-priced and atomic. Define coin sources/sinks, goal/season caps and late offline reward policy before M5. | Ismar / Hanan | XP before M2: closed; capture XP before M4; economy before M5 | Ledger/replay/concurrency tests; GEO-06 cells-per-100-m data for pacing; playtest progression pacing and abuse cases |
 | D08 | Trial: one guild per player; individual cell ownership persists, current guild area is a union of current members' cells. Competition roster/contributions snapshot at event start; switching does not move earned competition score. | Ismar / Hanan | Before M7 | Join/leave/remove/overlap fixtures; define all exceptions and eligibility cooldown |
 | D09 | Trial: schedules stored UTC and displayed in device timezone; server receipt time determines competition eligibility. No retroactive score from late offline activity; crossing activities need an explicit split/attribution rule. Daily/weekly goal windows and reset cadence must be published. | Ismar / Hanan | Goals before M5; events before M8 | DST/timezone/clock-skew/cutoff/tie cases, offline UX and scheduler retry rehearsal |
 | D10 | Trial device budgets: cached map usable within 3 s after launch, local pause feedback within 200 ms, crash loses at most 5 s of accepted samples; two-hour screen-lock session adds at most 10 battery percentage points over idle, with no monotonic memory growth. Measure before promising. | Hanan / Ismar | Initial measurement M1; approved budgets M3 | Named reference devices/OS/build, cold/warm starts and matched idle measurement |
@@ -80,6 +80,32 @@ under D14, plus the exact visibility notice wording.
 Spec changes this requires: TERRITORY rules and TERRITORY-01, PRIVACY rule 2 and
 PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 in
 prose; the feature contracts change in a reviewed specification PR.
+
+### D07 accepted: discovery XP and level schedule for M2
+
+Decided 6 December 2026 by Ismar (Hanan to review in the PR). All values are versioned
+trial values, `xp-rules-v1`, not validated production balance.
+
+- A cell physically discovered for the first time by a user is worth 10 XP, a whole
+  number. The amount is the same for walking, running and cycling (D14) and is not
+  scaled by distance, speed or time of day.
+- Cumulative XP to reach level n is 50 x n x (n - 1): level 2 at 100, 3 at 300, 5 at
+  1,000, 10 at 4,500, 20 at 19,000. A level is the highest n whose threshold the
+  player's total XP has reached; level 1 starts at 0 XP.
+- There is one player level. Every present and future XP source (discovery, area-based
+  capture, quests, achievements) adds to the same total through its own ledger reason
+  and reward key. Reasons never share a key, so a source can be priced, capped or
+  retired without touching the others. M2 implements only the discovery reason.
+- A ledger row stores its amount and rules version when it is written and is never
+  rewritten. Earned XP is permanent: losing territory, a season reset or a later rules
+  version never removes it. Level is derived when read from total XP and the stored
+  curve version, so a later curve changes levels, not earned XP.
+- There is no daily or per-expedition cap on discovery XP in M2. Only unique cells
+  earn, and movement is bounded by the D05 speed limit. Caps for capture, quests and
+  seasons are decided with those rewards.
+- Revisit the amount and curve after GEO-06 field data (cells per 100 m) and again
+  when territory capture is implemented. Not decided here: capture XP per area,
+  quest/achievement amounts, coin economy.
 
 ### D06 chunked upload without a duration limit
 

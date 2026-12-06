@@ -144,6 +144,11 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   [geography field test plan](testing/m2-geography-field-test.md) (GEO-06) shows the 50 m
   accuracy limit does not cause excessive discovery.
 
+- 6 December 2026, D07 for M2: `xp-rules-v1` (trial) is 10 XP per newly discovered cell with
+  cumulative level thresholds of 50 x n x (n - 1); one player level for every XP reason, no daily
+  discovery cap, earned XP permanent. Scenarios XP-05 and XP-06 are specified. Revisit after
+  GEO-06 and when capture ships.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

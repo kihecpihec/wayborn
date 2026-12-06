@@ -328,6 +328,7 @@ Rules:
 - Only authoritative expedition finalization updates confirmed totals. Discovery-only XP ships in M2 without capture; M4 extends that transaction with ownership.
 - Profile level derives from the approved reward/level schedule.
 - First-discovery base XP and uniqueness remain consistent per user/cell across all modes; mode-based activity/goal rewards are separate reward reasons.
+- xp-rules-v1 (trial, D07): 10 XP per newly physically discovered cell; cumulative XP to reach level n is 50 x n x (n - 1). One player level derives from the total of all XP reasons; discovery, capture, quests and achievements are separate ledger reasons. A ledger row stores its amount and rules version and is never rewritten; earned XP is permanent. No daily or per-expedition discovery cap.
 
 End result: A durable ledger whose totals cannot be inflated by replay or concurrency.
 
@@ -339,6 +340,8 @@ Acceptance scenarios:
 - **XP-02** (integration): Given A finalized expedition; when submit its identical payload repeatedly; then return the same result without additional XP.
 - **XP-03** (ui): Given A pending expedition; when view profile; then pending XP is separate from confirmed XP.
 - **XP-04** (integration): Given A cell already rewarded during a walk; when revisit it during running and cycling; then grant no additional first-discovery reward in either mode.
+- **XP-05** (domain): Given Players with total XP of 0, 99, 100, 299, 300, 999, 1000, 4499, 4500, 18999 and 19000; when read their level; then the levels are 1, 1, 2, 2, 3, 4, 5, 9, 10, 19 and 20.
+- **XP-06** (integration): Given A player who discovers 300 new cells in one expedition and 200 more in another expedition the same day; when both expeditions finalize; then the player has 5000 discovery XP with no daily or per-expedition cap, the ledger rows keep their amounts and rules version, and later losing or never owning any territory removes nothing.
 
 ## SYNC: Durable outbox and retry
 
