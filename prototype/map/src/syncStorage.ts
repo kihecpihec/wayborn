@@ -143,6 +143,18 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
         }
       }));
     },
+    /** Indices of the chunks the server has acknowledged for this walk. */
+    async acknowledged(walkId: string): Promise<number[]> {
+      return (await db.all<{ index: number }>(
+        `SELECT chunk_index AS "index" FROM walk_chunk WHERE account_id = ? AND walk_id = ? AND acknowledged = 1
+         ORDER BY chunk_index`, accountId, walkId)).map((row) => row.index);
+    },
+    /** The server no longer has the staged chunks: forget the acknowledgements so all are sent again. */
+    resetChunks(walkId: string): Promise<void> {
+      return inWriteOrder(db, async () => {
+        await db.run("UPDATE walk_chunk SET acknowledged = 0 WHERE account_id = ? AND walk_id = ?", accountId, walkId);
+      });
+    },
     /** Keeps the walk queued for a later attempt after a retryable error. */
     async hold(walkId: string, code: ErrorCode, nextAttemptAt: number, now: number): Promise<void> {
       if (!ERROR_CODES[code].retryable) throw new Error(`${code} is not a retryable code`);
