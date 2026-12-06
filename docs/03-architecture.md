@@ -77,7 +77,9 @@ milliseconds, meters, square meters, integer currency units and H3 strings.
 Extend the planned schema in owning milestones, never all at once:
 
 - **M2:** immutable ExpeditionResult plus request hash, Discovery/XpEvent ledger and
-  a server EventOutbox row committed with finalization; cursor/version for reconciliation.
+  cursor/version for reconciliation. The server EventOutbox is deferred to M5, its first
+  consumer (decided 6 December 2026): nothing in M2 reads it, and finalized expeditions can be
+  turned into events later by an idempotent backfill from the expedition and XP ledger rows.
   Discovery means movement only (M4 adds a separate capture-reveal set); rewards are keyed by
   user + reason + key so M4's area-capture XP needs no migration; the segmented track
   is kept per expedition, uploaded in chunks (D06), for later loop evaluation.
@@ -88,7 +90,9 @@ Extend the planned schema in owning milestones, never all at once:
 - **M5:** WalletEvent with unique source key, CatalogItem/version, Purchase/idempotency
   key, Inventory unique user/item, EquippedAppearance, ObjectiveDefinition/Window,
   ObjectiveProgress/RewardClaim and AchievementUnlock. Atomic debit plus unlock; no
-  separate client balance update. Consumers deduplicate by committed event ID.
+  separate client balance update. EventOutbox: one row per committed game effect, written in the
+  same transaction as the effect (the finalize step gains one insert), backfilled for earlier
+  expeditions. Consumers deduplicate by committed event ID.
 - **M6:** Friendship state, Block, ActivityAudience, Report/ModerationAction,
   NotificationInbox, DeviceToken and NotificationPreference. Account-bound tokens are
   revoked on logout; notification transport retries never mutate gameplay rewards.
