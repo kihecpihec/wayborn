@@ -9,7 +9,7 @@ A blocked dependent feature must not silently invent its own constants.
 | ID | Decision and current direction | Owner / review | Deadline | Evidence required |
 | --- | --- | --- | --- | --- |
 | D01 | Accepted direction: map-first launch, foreground walking alpha; full v1 walking/running/cycling while screen locked. Force-quit is interrupted/recoverable, not uninterrupted tracking. | Hanan / Ismar | Spike M0; release support frozen before M3 exit | Actual iOS and Android devices, lock/permission/termination traces, battery measurements |
-| D02 | Trial: compare H3 resolutions 10 and 11; choose one for both discovery and ownership. Define cell intersection/coverage, boundary inclusion, supported geography and projection. | Hanan / Ismar | Before M2 H3 persistence | Dense streets, park loop, boundary and high-latitude/antimeridian fixtures; no stored approximate demo keys |
+| D02 | Accepted 6 December 2026 (resolution and role): H3 resolution 11 for all game geography (discovery, fog, XP, later territory). Segmented GPS coordinates stay the source of truth for activities, routes and distance; H3 cells are derived and need not be drawn as hexagons. Still open: approving `h3-walk-segments-v1` traversal, its 85° support limit and server parity as the M2 production rules version. | Hanan / Ismar | Resolution: closed. Traversal version: before M2 H3 persistence | Accepted by Ismar and Hanan; traversal needs GEO-01/GEO-05 against the M2 server evaluator plus a field walk |
 | D03 | Trial capture thresholds from original design: 25 m closure, 150 m minimum path, 1 ha interior, 1 km perimeter; reject self-crossing interiors. Decide whether eligible interior becomes discovered. Suggested default: only visited cells yield discovery XP; capture is separate. | Hanan / Ismar | Before M4 capture code | Small/large/open/interrupted loops and privacy-consistent map previews |
 | D04 | Accepted direction: anonymous public territory outside fog; private tracks/live positions; opt-in identities and activity sharing. Decide public update cadence and spatial precision. | Ismar / Hanan | Before M4 public API | Two-user access tests, rate/viewport limits, privacy walkthrough and identity/image audit |
 | D05 | Trial: retain demo walking thresholds (50 m accuracy, 3 m jitter, 4 m/s speed), break accepted-sample continuity after more than 15 s. Running/cycling need separate versions; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Controlled route replay + real device traces, clock skew, long silence and recovery |
@@ -33,6 +33,31 @@ Do not fill reviewer/evidence with invented approvals or unperformed device test
 The product direction is accepted; numeric trial settings and policy details above
 remain open until reviewed. Missing background support is a release blocker for full
 v1, not permission to quietly narrow the user's requested product.
+
+### D02 accepted: resolution 11 and the role of H3
+
+Status: accepted for resolution and data role, 6 December 2026. Decided by Ismar
+and Hanan together.
+
+- H3 resolution 11 is the single resolution for game geography: personal
+  discovery, fog of war, discovery XP and future territory/ownership. Resolution
+  10 is not used. IDs remain strings.
+- Continuous, segmented GPS coordinates (accepted samples with segment and
+  sequence) remain the source of truth for recorded activities, routes, distance
+  and future activity-history features. Cells are derived from them by a
+  versioned rule; cells are never the stored representation of a route.
+- H3 is an internal representation. The map may reveal discovered areas with
+  smoothed or merged shapes; visible hexagon borders are not required.
+- Alternatives considered: resolution 10 (coarser; fewer distinct cells on the
+  synthetic street and park fixtures). Reason: resolution 11 better matches walking.
+- Impact: no stored gameplay data exists yet, so there is no migration. The
+  sample-only and segment trial versions already use resolution 11.
+- Not decided by this record: approval of `h3-walk-segments-v1` (planar line
+  approximation between fixes, boundary-touch inclusion, rejection beyond 85°
+  latitude) as the production M2 rules version, and D05 walking thresholds.
+  Those still need server parity (GEO-01, GEO-05) and a reviewed field walk.
+- Evidence: GEO-03 resolution comparison fixtures (see the validation record).
+  No field evidence is claimed by this record.
 
 ### D02 sample indexing trial
 

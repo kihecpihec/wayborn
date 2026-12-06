@@ -10,7 +10,8 @@
   browser recordings are in-memory only. Persisted H3 gameplay is planned for M2.
 - Backend: Supabase Auth and private PostgreSQL profiles protected by RLS. Authoritative
   expedition validation and reward transactions remain planned.
-- Geography: planned H3; resolution remains a field-test decision. IDs are strings.
+- Geography: H3 resolution 11 (D02 accepted) for discovery, fog, XP and territory; IDs are
+  strings. Segmented GPS samples remain the source of truth for routes and distance.
 
 Device GPS → client → local store/outbox → authenticated submission → server
 validation → atomic database finalization → confirmed client reconciliation.

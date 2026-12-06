@@ -90,6 +90,7 @@ Rules:
 
 - H3 IDs are strings; never reinterpret demo cell keys.
 - Record resolution, units, supported region and rules version.
+- D02 accepted: H3 resolution 11 is the only game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; cells are derived by a versioned rule and need not be drawn as hexagon borders.
 - Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
 - h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
