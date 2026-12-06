@@ -39,7 +39,7 @@ produce first-discovery rewards, including under concurrent different expedition
 
 ## Persistence, security, and synchronization
 
-Persist active points incrementally. On finish, save the immutable expedition and
+Persist active points incrementally and upload them in ordered, hashed chunks (D06). On finish, save the immutable expedition and
 outbox entry atomically. Recover interrupted drafts as new segments or explicitly
 discard them. Never lose a queue on logout or send another account's data.
 

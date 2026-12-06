@@ -99,6 +99,7 @@ Rules:
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
 - h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
 - h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
+- Chunk boundaries never affect a result: evaluating a track in one pass or split into chunks at any sample boundary gives identical cells and distance, and state (last accepted fix and segment) carries across chunks (D06).
 
 End result: Documented rule decisions and shared deterministic geographic fixtures.
 
@@ -112,6 +113,7 @@ Acceptance scenarios:
 - **GEO-04** (domain): Given The versioned H3 sample-only rules; when evaluate duplicates, an antimeridian trace, invalid coordinates and an unknown version; then return first-seen unique string cells for valid samples, one local cell for the fixture crossing, and explicit reasons for incompatible input.
 - **GEO-05** (integration): Given A reliable walking segment crosses three cells and its endpoints occupy two; when evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude; then include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result.
 - **GEO-06** (device): Given Real walks in an open area, a dense urban street, standing still, and through a signal interruption; when record the discovered cells and compare them with the same samples under stricter accuracy limits; then stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed.
+- **GEO-07** (domain): Given A recorded walking track with a continuous segment, a segment break and a gap over 15 seconds; when evaluate it in one pass and split into chunks at every possible sample boundary; then every split gives identical cells and distance to the one-pass result, the crossing between the last sample of one chunk and the first of the next is evaluated, and no cell appears across the segment break or the gap.
 
 ## GPS: Accepted walking samples
 
@@ -260,6 +262,7 @@ Rules:
 - Validate coordinates, order, time, segments, mode, rules version and payload limits.
 - Define clock skew, rate limits and retryable versus terminal errors.
 - Discovery-only submission and result lookup must work before territory capture is available.
+- Expeditions upload as ordered, immutable, hashed chunks plus a commit (D06). The expedition identity hash covers all samples in order, not the chunk list; chunk indices and sizes never appear in results. Only the commit grants anything; a commit with a missing chunk is retryable. Limits are trial values frozen after CPU and finalization measurements.
 
 End result: An authorized accepted payload or actionable rejection without reward.
 
@@ -270,6 +273,8 @@ Acceptance scenarios:
 - **API-01** (integration): Given A payload claiming another user or fabricated rewards; when submit it; then deny impersonation and ignore/reject client reward authority.
 - **API-02** (integration): Given Invalid, oversized, reordered or unsupported-version input; when submit it; then reject with a stable reason and no database effects.
 - **API-03** (integration): Given An ID already submitted; when resubmit altered content; then reject the conflict without altering the original result.
+- **API-04** (integration): Given The same recorded track uploaded twice as chunks of different sizes; when commit both; then both have the same content hash and one result with identical cells, distance and XP, the second upload is recognized as the same expedition, and chunk boundaries appear nowhere in the result.
+- **API-05** (integration): Given A chunked upload in progress; when resend a chunk with the same hash, send different content for an existing chunk index, commit with a missing chunk, and commit with a content hash that does not match the staged samples; then the repeated chunk succeeds without duplication, the different content is rejected as a conflict, the missing chunk is a retryable error, the hash mismatch is a terminal rejection, and none of them grants discovery, XP or a result.
 
 ## CAPTURE: Territory capture and preview
 
@@ -354,6 +359,7 @@ Rules:
 - Retry with bounded backoff under the original account and ID.
 - Continue after summary closes.
 - Preserve immutable payload; handle response loss, offline state and expired auth.
+- The sample cap limits submission, never recording: no recorded sample is dropped. Near the cap the app finishes the expedition and continues in a new expedition with its own segment and no bridged gap (D06).
 
 End result: Each queued walk reaches a visible confirmed or rejected state.
 
@@ -364,6 +370,7 @@ Acceptance scenarios:
 - **SYNC-01** (integration): Given A walk finished offline; when restart, close summary, then reconnect; then submit persisted work and show its authoritative result.
 - **SYNC-02** (integration): Given Server commits but its response is lost; when restart and retry; then recover one result and one reward.
 - **SYNC-03** (integration): Given A terminal rejection; when run the worker again; then show reason without retrying forever or blocking unrelated valid entries.
+- **SYNC-04** (integration): Given A recording that reaches the per-expedition sample limit while the player keeps moving; when the app warns, finishes the expedition and continues; then every recorded sample is stored and eventually confirmed, the continuation starts a new segment with no cells discovered across the split, and the player is told what happened.
 
 ## RECONCILE: Multi-device reconciliation
 

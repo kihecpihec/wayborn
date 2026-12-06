@@ -37,7 +37,7 @@
       ]
     },
     "GEO": {
-      "digest": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
+      "digest": "75c9af9995e35ac2b61f18f9806478c2ef731ccdead9502314ff5f72b23e54af",
       "status": "planned",
       "scenarios": [
         "GEO-01",
@@ -45,7 +45,8 @@
         "GEO-03",
         "GEO-04",
         "GEO-05",
-        "GEO-06"
+        "GEO-06",
+        "GEO-07"
       ]
     },
     "GPS": {
@@ -110,12 +111,14 @@
       ]
     },
     "API": {
-      "digest": "e41400d94766444bd3649f46abeb14e15b4fae64395d9b98396659795cfbf692",
+      "digest": "5a81e30843ef1b72ed2a81d9dc235743ebd170f8ff3ea6a61538f40ad5d1af15",
       "status": "planned",
       "scenarios": [
         "API-01",
         "API-02",
-        "API-03"
+        "API-03",
+        "API-04",
+        "API-05"
       ]
     },
     "CAPTURE": {
@@ -150,12 +153,13 @@
       ]
     },
     "SYNC": {
-      "digest": "834e4ccae3c516131f2271d36e7d6ddf8faa94e63f4a1c8374255c866afe4f19",
+      "digest": "c85a5658c2ce821d7969fdb4726f7b03d84727b87214025cbc4656d28f353be8",
       "status": "planned",
       "scenarios": [
         "SYNC-01",
         "SYNC-02",
-        "SYNC-03"
+        "SYNC-03",
+        "SYNC-04"
       ]
     },
     "RECONCILE": {

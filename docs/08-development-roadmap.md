@@ -149,6 +149,13 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   discovery cap, earned XP permanent. Scenarios XP-05 and XP-06 are specified. Revisit after
   GEO-06 and when capture ships.
 
+- 6 December 2026, D06 for M2: every expedition uploads as ordered hashed chunks plus a
+  commit, with trial limits (1,000-sample client chunks, 100,000 samples per expedition).
+  Chunk boundaries never break a valid segment (GEO-07) or affect loop capture, the
+  identity hash covers all samples in order (API-04, API-05), and the sample cap never
+  drops recorded data (SYNC-04). Limits are frozen only after the CPU and finalization
+  measurements listed in the decision record.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

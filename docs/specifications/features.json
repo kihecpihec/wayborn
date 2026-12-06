@@ -192,7 +192,8 @@
         "Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.",
         "The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.",
         "h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.",
-        "h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions."
+        "h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.",
+        "Chunk boundaries never affect a result: evaluating a track in one pass or split into chunks at any sample boundary gives identical cells and distance, and state (last accepted fix and segment) carries across chunks (D06)."
       ],
       "endResult": "Documented rule decisions and shared deterministic geographic fixtures.",
       "dependencies": [],
@@ -238,6 +239,13 @@
           "when": "record the discovered cells and compare them with the same samples under stricter accuracy limits",
           "then": "stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed",
           "level": "device"
+        },
+        {
+          "id": "GEO-07",
+          "given": "A recorded walking track with a continuous segment, a segment break and a gap over 15 seconds",
+          "when": "evaluate it in one pass and split into chunks at every possible sample boundary",
+          "then": "every split gives identical cells and distance to the one-pass result, the crossing between the last sample of one chunk and the first of the next is evaluated, and no cell appears across the segment break or the gap",
+          "level": "domain"
         }
       ]
     },
@@ -994,7 +1002,8 @@
         "Derive owner from auth; do not trust submitted XP/owners.",
         "Validate coordinates, order, time, segments, mode, rules version and payload limits.",
         "Define clock skew, rate limits and retryable versus terminal errors.",
-        "Discovery-only submission and result lookup must work before territory capture is available."
+        "Discovery-only submission and result lookup must work before territory capture is available.",
+        "Expeditions upload as ordered, immutable, hashed chunks plus a commit (D06). The expedition identity hash covers all samples in order, not the chunk list; chunk indices and sizes never appear in results. Only the commit grants anything; a commit with a missing chunk is retryable. Limits are trial values frozen after CPU and finalization measurements."
       ],
       "endResult": "An authorized accepted payload or actionable rejection without reward.",
       "dependencies": [
@@ -1021,6 +1030,20 @@
           "given": "An ID already submitted",
           "when": "resubmit altered content",
           "then": "reject the conflict without altering the original result",
+          "level": "integration"
+        },
+        {
+          "id": "API-04",
+          "given": "The same recorded track uploaded twice as chunks of different sizes",
+          "when": "commit both",
+          "then": "both have the same content hash and one result with identical cells, distance and XP, the second upload is recognized as the same expedition, and chunk boundaries appear nowhere in the result",
+          "level": "integration"
+        },
+        {
+          "id": "API-05",
+          "given": "A chunked upload in progress",
+          "when": "resend a chunk with the same hash, send different content for an existing chunk index, commit with a missing chunk, and commit with a content hash that does not match the staged samples",
+          "then": "the repeated chunk succeeds without duplication, the different content is rejected as a conflict, the missing chunk is a retryable error, the hash mismatch is a terminal rejection, and none of them grants discovery, XP or a result",
           "level": "integration"
         }
       ]
@@ -1188,7 +1211,8 @@
       "rules": [
         "Retry with bounded backoff under the original account and ID.",
         "Continue after summary closes.",
-        "Preserve immutable payload; handle response loss, offline state and expired auth."
+        "Preserve immutable payload; handle response loss, offline state and expired auth.",
+        "The sample cap limits submission, never recording: no recorded sample is dropped. Near the cap the app finishes the expedition and continues in a new expedition with its own segment and no bridged gap (D06)."
       ],
       "endResult": "Each queued walk reaches a visible confirmed or rejected state.",
       "dependencies": [
@@ -1216,6 +1240,13 @@
           "given": "A terminal rejection",
           "when": "run the worker again",
           "then": "show reason without retrying forever or blocking unrelated valid entries",
+          "level": "integration"
+        },
+        {
+          "id": "SYNC-04",
+          "given": "A recording that reaches the per-expedition sample limit while the player keeps moving",
+          "when": "the app warns, finishes the expedition and continues",
+          "then": "every recorded sample is stored and eventually confirmed, the continuation starts a new segment with no cells discovered across the split, and the player is told what happened",
           "level": "integration"
         }
       ]

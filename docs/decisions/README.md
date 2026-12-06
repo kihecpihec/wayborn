@@ -13,7 +13,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D03 | Accepted 6 Dec 2026 (D15): a valid closed loop captures and permanently reveals the whole enclosed area; capture earns area-based capture XP, not discovery XP. Trial thresholds from the original design: 25 m closure, 150 m minimum path, 1 ha interior, 1 km perimeter; reject self-crossing interiors. Thresholds remain open. | Hanan / Ismar | Before M4 capture code | Small/large/open/interrupted loops and privacy-consistent map previews |
 | D04 | Superseded in part by D15 (6 Dec 2026): territory is visible only inside the viewer's revealed map and shows the current owner's public in-game display name (never a Google/real name or email). Still private: raw tracks, live position, start/end points, exact capture times, activity cards and images (audience-controlled). Decide public update cadence and notice wording. | Ismar / Hanan | Before M4 public API | Two-user access tests, revealed-area filtering, rate/viewport limits, privacy walkthrough |
 | D05 | Accepted 6 Dec 2026 as provisional for the M2 walking alpha: 50 m accuracy, 3 m jitter, 4 m/s speed, segment break after more than 15 s. Provisional until the real-world tests in the field test plan show the 50 m accuracy limit does not cause excessive discovery. Running/cycling need separate versions before M3; define wall-clock freshness and quarantine after jumps. | Hanan / Ismar | Walking before M2; running/cycling before M3 | Field test plan (open area, dense streets, stationary jitter, signal interruption) with recorded cell counts; controlled route replay; clock skew, long silence and recovery |
-| D06 | Revised 6 Dec 2026: no fixed activity-duration limit. Accepted direction for M2: upload long activities in immutable, hashed chunks; bound each request (samples, bytes, server CPU) and add abuse limits per user, not per activity length. See the D06 proposal below. | Ismar / Hanan | Before M2 submission | Measured sample rate and chunk sizes on device; Edge Function CPU per chunk; a multi-hour route; retry/lost-response tests per chunk |
+| D06 | Accepted 6 Dec 2026 for M2 as trial values: no fixed activity-duration limit; every expedition uploads as ordered, immutable, hashed chunks plus a final commit (no single-request path). Starting limits: client chunk 1,000 samples, server up to 2,000 samples and 256 KB per chunk, 100,000 samples per expedition, 2 samples/s average density, 5 open uploads and 60 chunk requests/minute per user, uncommitted chunks expire after 7 days. Limits are frozen only after the CPU and finalization measurements below. | Ismar / Hanan | Before M2 submission | Measured per-chunk evaluation CPU, maximum-size finalization time, real payload sizes, one maximum-length route, chunk retry/lost-response and boundary-invariance tests |
 | D07 | Accepted 6 Dec 2026 for M2 as trial values (`xp-rules-v1`): 10 XP per newly physically discovered cell; cumulative XP to reach level n is 50 x n x (n - 1). One player level for every XP source; each source is its own ledger reason. No daily discovery cap; earned XP is permanent. Discovery and capture XP are separate reasons (D15). Revisit after GEO-06 field data and again when capture ships. Earned coins only; purchases server-priced and atomic. Define coin sources/sinks, goal/season caps and late offline reward policy before M5. | Ismar / Hanan | XP before M2: closed; capture XP before M4; economy before M5 | Ledger/replay/concurrency tests; GEO-06 cells-per-100-m data for pacing; playtest progression pacing and abuse cases |
 | D08 | Trial: one guild per player; individual cell ownership persists, current guild area is a union of current members' cells. Competition roster/contributions snapshot at event start; switching does not move earned competition score. | Ismar / Hanan | Before M7 | Join/leave/remove/overlap fixtures; define all exceptions and eligibility cooldown |
 | D09 | Trial: schedules stored UTC and displayed in device timezone; server receipt time determines competition eligibility. No retroactive score from late offline activity; crossing activities need an explicit split/attribution rule. Daily/weekly goal windows and reset cadence must be published. | Ismar / Hanan | Goals before M5; events before M8 | DST/timezone/clock-skew/cutoff/tie cases, offline UX and scheduler retry rehearsal |
@@ -107,30 +107,52 @@ trial values, `xp-rules-v1`, not validated production balance.
   when territory capture is implemented. Not decided here: capture XP per area,
   quest/achievement amounts, coin economy.
 
-### D06 chunked upload without a duration limit
+### D06 accepted: always-chunked upload without a duration limit
 
-Direction approved by Ismar on 6 December 2026 for the M2 submission design; the
-numbers below are starting values to measure, not approved constants. Supabase
-Edge Functions allow 2 s CPU, 256 MB memory and 150–400 s wall time per request
-(checked 6 December 2026). The binding limit is CPU per request, not activity length.
+Decided 6 December 2026 by Ismar (Hanan to review in the PR). Every number below is a
+trial value; none is frozen until the measurements at the end of this record are done.
+Supabase Edge Functions allow 2 s CPU, 256 MB memory and 150-400 s wall time per
+request (checked 6 December 2026). The binding limit is CPU per request, not activity length.
 
-- Recording has no duration limit. The phone keeps the whole track in SQLite until
-  the server confirms the expedition.
-- Upload in order as immutable chunks of contiguous sample sequences, each at most
-  a reviewed size (start with 2,000 samples or 256 KB) and its own SHA-256. A chunk
-  retry with the same hash succeeds; a different hash for the same index conflicts.
-- The server evaluates each chunk on receipt, carrying the last accepted fix to the
-  next chunk so continuity and gap rules work across chunk boundaries, and stages
-  derived cells/distance privately. A chunk whose predecessor is missing is retryable.
-- A final commit sends the manifest (ID, mode, rules version, times, sample count,
-  chunk hashes). Its hash is the expedition's request hash. Only the commit runs the
-  atomic discovery/reward transaction, so partial uploads never grant anything.
-- Server limits protect resources, not activity length: per-chunk size, sample
-  density (minimum interval between samples), open uploads per user, request rate,
-  and an expiry for abandoned staged chunks. Expiry is safe because the phone
-  keeps its copy until confirmation.
-- Measure the real sample rate, chunk CPU time and payload size on a device before
-  freezing numbers.
+- Recording has no duration limit. The phone keeps the whole track in SQLite until the
+  server confirms the expedition.
+- There is one upload protocol. A walk is one or more ordered chunks of contiguous
+  sample sequences, each with its own SHA-256, followed by a commit. A short walk is one
+  chunk plus the commit. A retry of a chunk with the same hash succeeds; a different
+  hash for the same chunk conflicts.
+- Starting limits: client chunk 1,000 samples (about 65 KB); server accepts up to 2,000
+  samples and 256 KB per chunk; 100,000 samples per expedition (about 28 hours at 1 Hz);
+  samples averaging at most 2 per second over the activity; 5 open uploads and 60 chunk
+  requests per minute per user; chunks left uncommitted expire after 7 days. Expiry is
+  safe because the phone keeps its copy until confirmation.
+- Chunks are transport only. The server carries the last accepted fix and segment state
+  from one chunk to the next, so a chunk boundary never breaks a valid GPS segment:
+  evaluating a track in one pass or split at any sample boundary must give identical
+  cells and distance (GEO-07). The segment between the last sample of one chunk and the
+  first of the next is evaluated like any other.
+- Samples keep their global sequence and segment IDs. Chunk indices and sizes never
+  appear in results or rules, so loop-based capture (M4) evaluates the complete ordered
+  track at finalization and is not affected by how it was chunked.
+- The expedition's identity hash is computed over all samples in order (canonical
+  form), not over the chunk list. The commit sends the sample count and that content
+  hash; the server recomputes it from the staged chunks and rejects a mismatch. The
+  same track sent with different chunk sizes is therefore the same expedition (API-04).
+- A commit with a missing chunk is retryable and grants nothing. Only the commit runs the
+  atomic discovery and reward transaction, so a partial upload never grants anything.
+- The sample cap limits submission, never recording. The recorder keeps writing every
+  sample to SQLite and never drops one to stay under a cap. Before an expedition reaches
+  the cap the app warns, finishes it safely and continues in a new expedition with its
+  own segment and no bridged gap, and tells the player. Every recorded sample is
+  eventually submitted (SYNC-04).
+- Server limits protect resources, not activity length; they are per chunk and per user.
+
+Measure before freezing the limits (D06 evidence):
+
+1. Evaluation CPU per chunk on the chosen server runtime, for dense street and open
+   area tracks, at 1,000 and 2,000 samples.
+2. Time and database cost of finalizing a maximum-size expedition (100,000 samples,
+   thousands of new cells) in one transaction, including under a concurrent request.
+3. Real payload sizes and sample rates from device walks, and one maximum-length route.
 
 ### D02 accepted: resolution 11 and the role of H3
 
