@@ -19,6 +19,7 @@ jobs:
       - run: python scripts/specifications.py
       - run: python scripts/test_baseline.py
       - run: python scripts/check_baseline.py
+      - run: python scripts/check_contract.py
       - name: Review specification changes against PR base
         if: github.event_name == 'pull_request'
         env:

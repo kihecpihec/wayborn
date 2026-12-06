@@ -42,7 +42,8 @@ M2 creates no ownership table and no display name.
 
 ## Shared interfaces
 
-Frozen in the contract PR, then changed only by agreement. Ismar owns the contract, the
+Defined in [the submission contract](m2-submission-contract.md) and its typed constants, then
+changed only by agreement. Ismar owns the contract, the
 migrations and the package manifests; Hanan owns the geography module and the map layers.
 Rules code is pure TypeScript with no React Native or Expo imports, in
 `prototype/map/src/rules/`, so the app, tests and the server can all import it.
