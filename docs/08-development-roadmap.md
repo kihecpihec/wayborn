@@ -178,6 +178,17 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   `scripts/check_runtime_compat.py` enforcing the Deno rules. The HTTP endpoints and the evaluator
   integration wait for Hanan's evaluator.
 
+- 6 December 2026, M2 phone-side sync (branch `t3/m2-sqlite-sync`, no endpoint integration): the chunk
+  planner and payload builder, SQLite migration v2 (per-walk mode and rules version, the persisted chunk
+  plan, sync state, the confirmed cache), a sync worker over a transport port, a trigger controller
+  (sign-in, foreground, finish, manual, retry timers) and Activity states for pending, uploading, held,
+  rejected and confirmed walks, with a discard that only the player can ask for. The real transport is
+  `null` in `src/submissionTransport.ts`, so the app says "Syncing isn't available in this build yet" and
+  keeps every walk on the device; it is wired in when the submission endpoints and Hanan's evaluator land.
+  Not covered: the real SYNC-01..05, PROGRESS and NAV-02 scenarios (they need the endpoints), and any phone
+  run of the new Activity screen. The worker and controller tests use scripted transports, which are test
+  doubles and not evidence for those scenarios.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.

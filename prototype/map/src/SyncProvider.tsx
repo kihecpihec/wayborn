@@ -1,0 +1,67 @@
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { AppState } from "react-native";
+import { useAccountId } from "./AccountContext";
+import { sha256Hex } from "./sha256";
+import {
+  createSyncController,
+  type SyncReason,
+  type SyncSnapshot,
+} from "./syncController";
+import { getSubmissionTransport } from "./submissionTransport";
+import { sharedWalkDatabase } from "./useAccountWalks";
+
+type Value = { snapshot: SyncSnapshot; trigger: (reason: SyncReason) => void };
+const SyncContext = createContext<Value | null>(null);
+
+/**
+ * Runs sync for the signed-in account. A pass starts when the account opens, when the app returns to
+ * the foreground (throttled) and when a walk finishes or the player asks. The provider is keyed by
+ * account upstream, so a switch disposes this controller and no queue is ever sent under another account.
+ */
+export function SyncProvider({ children }: { children: ReactNode }) {
+  const accountId = useAccountId();
+  const controller = useMemo(
+    () =>
+      createSyncController({
+        accountId,
+        openDatabase: sharedWalkDatabase,
+        getTransport: getSubmissionTransport,
+        sha256Hex,
+        isCurrent: () => true,
+      }),
+    [accountId],
+  );
+  const snapshot = useSyncExternalStore(
+    controller.subscribe,
+    controller.getSnapshot,
+    controller.getSnapshot,
+  );
+  useEffect(() => {
+    void controller.trigger("signed-in");
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void controller.trigger("foreground");
+    });
+    return () => {
+      subscription.remove();
+      controller.dispose();
+    };
+  }, [controller]);
+  const value = useMemo<Value>(
+    () => ({ snapshot, trigger: (reason) => void controller.trigger(reason) }),
+    [snapshot, controller],
+  );
+  return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
+}
+
+export function useSync() {
+  const value = useContext(SyncContext);
+  if (!value) throw new Error("SyncProvider is required");
+  return value;
+}
