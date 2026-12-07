@@ -1,6 +1,6 @@
 # Profile, wardrobe and world identity
 
-Current design: page **12 Profile & Avatar Flow**. PRF-01 Main Profile uses the
+**Superseded by PRF-01 and COS-01** (`wayborn.pen` page 07). Archived on page **17 Superseded · Profile & Avatar flow** in `archive/wayborn-explorations.pen`; the shared avatar components now live on `wayborn.pen` page 03. Historical description follows: page **12 Profile & Avatar Flow**. PRF-01 Main Profile uses the
 PRF2-B status composition with a pixel-world stage and a small in-world identity
 preview. AVT-01 Customize Avatar converts PRF2-C into a secondary appearance screen.
 The original avatar artwork is preserved at `assets/profile-player-v2.png`.

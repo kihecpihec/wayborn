@@ -1,8 +1,9 @@
 # Interaction contracts
 
 Status: previous application screens are draft wireframes, not approved implementation
-references. These contracts remain draft interaction intent. Current focused profile
-exploration is documented separately in PROFILE-EXPLORATION.md.
+references. These contracts remain draft interaction intent. The rejected first profile
+exploration is documented in PROFILE-EXPLORATION.md (archive page 15); canonical screens are on
+`wayborn.pen` pages 04 to 11.
 
 ## Navigation
 

@@ -6,17 +6,16 @@ Design direction: **Native experience. Pixelated world.** (Native mobile experie
 Wayborn should feel like a premium native iOS and Android app that contains a pixel-art world, not
 a retro game menu applied to every interaction.
 
-Page **Native Experience Exploration** in `wayborn.pen`. Four concepts only; exports in
+Archived on page **20 Exploration · Native experience** in `archive/wayborn-explorations.pen` (formerly page Native Experience Exploration in `wayborn.pen`; node IDs below are the archive nodes). Four concepts only; exports in
 `exports/native-experience/`. Nothing here is implemented, no application code was changed, and none
 of it was tested on a device. This is a proposal for human review.
 
 | ID | Concept | Node |
 | --- | --- | --- |
-| NAT-01 | Refined World Map with native bottom navigation | ZUPtA |
-| NAT-02 | World Map with draggable territory sheet | M5LA9 |
-| NAT-03 | Main Profile with native controls and the pixel avatar | K3hYL |
-| NAT-04 | Cosmetics shop with native item preview and purchase sheet | r7iKuL |
-
+| NAT-01 | Refined World Map with native bottom navigation | uhV3h |
+| NAT-02 | World Map with draggable territory sheet | vcjz8 |
+| NAT-03 | Main Profile with native controls and the pixel avatar | xZTK3 |
+| NAT-04 | Cosmetics shop with native item preview and purchase sheet | M66GH |
 ## 1. Current project and what the platform offers
 
 Inspected `prototype/map/package.json` and `app.json`:

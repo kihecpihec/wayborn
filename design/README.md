@@ -1,70 +1,47 @@
-# Design direction (approved 2026-12-06): Native experience. Pixelated world.
+# Wayborn design (approved direction 2026-12-06): Native experience. Pixelated world.
 
 Native navigation, sheets, controls, gestures and transitions around a pixel-art world. Pixel maps,
 fog, avatars, cosmetics and branding are preserved. Read `DESIGN_GUIDELINES.md` first;
-`NATIVE_EXPERIENCE.md` has the technical approach. Older designs that conflict with it are marked
-SUPERSEDED (banner on each page in `wayborn.pen`, status in `screen-inventory.md`); their artwork and
-components remain valid. Newest work: page **Native Experience Exploration** (NAT-01..04) and page
-**15 Activity & Adventure History** (ACT-01, ACT-04, ACT-11, SOC-01; see `ACTIVITY-HISTORY.md`) and **16 World Map & Adventure** (nine canonical map and gameplay screens plus reusable native components; see `WORLD-MAP-ADVENTURE.md`) and **17 Authentication & Onboarding** (eleven canonical screens; see `AUTH-ONBOARDING.md`) and **18 Profile & Cosmetics** (five canonical screens; see `PROFILE-COSMETICS.md`) and **19 Guilds & Competition** (five canonical screens; see `GUILDS-COMPETITION.md`) and **20 Goals & Rewards** (five canonical screens; see `GOALS-REWARDS.md`) and **21 Social & Notifications** (five canonical screens; see `SOCIAL-NOTIFICATIONS.md`) and **22 Settings & Account** (seven canonical screens; see `SETTINGS-ACCOUNT.md`). Corrections recorded for the final review are in `REVIEW-CORRECTIONS.md`.
+`NATIVE_EXPERIENCE.md` has the technical approach. `FINAL_DESIGN_AUDIT.md` lists open findings and
+`REVIEW-CORRECTIONS.md` the corrections still to apply (including mandatory authentication, §3).
 
-# Current working flow
+## Documents (consolidated 2026-12-07)
 
-Main Profile is now based on PRF2-B. PRF2-C has become a separate Customize Avatar
-screen. Current editable screens are **PRF-01 / Main Profile** and
-**AVT-01 / Customize Avatar** on **12 Profile & Avatar Flow**. The five original
-refined map screens use the same equipped avatar, including the HUD. See
-`AVATAR-FLOW.md`, `avatar-flow.json` and `exports/avatar-flow/`.
+**`wayborn.pen` contains only canonical material.** Every canonical screen has exactly one frame here.
 
-# Current profile direction — pass 2
+| Page | Content | Doc |
+| --- | --- | --- |
+| 01 Screen Inventory & Flows | Canonical inventory board (all 51 screens, node IDs, missing states) | `screen-inventory.md` |
+| 02 Visual Foundation | Palette, territory colors, typography; Lucide and HUD rules marked superseded | `DESIGN_GUIDELINES.md` |
+| 03 Native Design System & Shared Components | Native, Auth & onboarding and Pixel world component boards | `DESIGN_GUIDELINES.md` §6 |
+| 04 World Map & Adventure | Nine MAP screens | `WORLD-MAP-ADVENTURE.md` |
+| 05 Authentication & Onboarding | Eleven ENT screens | `AUTH-ONBOARDING.md` |
+| 06 Activity & Adventure History | ACT-01, ACT-04, ACT-11, SOC-01 | `ACTIVITY-HISTORY.md` |
+| 07 Profile & Cosmetics | PRF-01, COS-01 to COS-04 | `PROFILE-COSMETICS.md` |
+| 08 Guilds & Competition | Five GLD screens | `GUILDS-COMPETITION.md` |
+| 09 Goals & Rewards | Five GOL screens | `GOALS-REWARDS.md` |
+| 10 Social & Notifications | SOC-02 to SOC-04, SOC-13, SOC-14 | `SOCIAL-NOTIFICATIONS.md` |
+| 11 Settings & Account | Seven SET screens and sheets | `SETTINGS-ACCOUNT.md` |
 
-The first Profile Exploration pass is **REJECTED / OBSOLETE**. Its illustrative
-character and fantasy scenery must not be used for implementation. Current concepts
-are PRF2-A, PRF2-B and PRF2-C on **11 Profile Exploration**. See
-`PROFILE-V2.md` and `profile-v2-manifest.json`. All three await human review.
-
-# Wayborn application design
-
-Working direction: **04 Refined World Map**. Editable source: `wayborn.pen`.
-The mass-generated application screens are **DRAFT WIREFRAMES**, not approved
-implementation references. Structural coverage did not establish visual quality.
-The original five-screen refined map flow remains the established working direction.
-This session adds only three high-fidelity Character Profile explorations on
-**11 Profile Exploration**; all three await human comparison and approval.
+**`archive/wayborn-explorations.pen` holds everything else** and is never an implementation reference:
+earlier world-map directions (pages 01 to 04), the old atlas (05), superseded pixel-HUD components (06),
+the superseded draft wireframes and state references for every area (07 to 14), the rejected profile pass 1
+(15), profile pass 2 (16), the old profile and avatar flow (17), the old cosmetics pages (18), avatar
+integration (19) and the native experience concepts NAT-01 to NAT-04 (20). The full page map is in
+`DESIGN_GUIDELINES.md` §5 and `screen-manifest.json` (`consolidation.pageMap`). Archived frames were copied
+with component instances flattened and image paths rewritten to `../assets/...`; renders were compared
+pixel by pixel with the originals before the pages were removed from `wayborn.pen`. Evidence and the old-to-new node ID map: `consolidation/CONSOLIDATION-REPORT.md` and `consolidation/node-id-map.json`.
 
 ## Start here
 
-1. Open `wayborn.pen` in Pen.dev. Feature pages contain editable frames, text,
-   icons, map paths and shared component references.
-2. Open `prototype.html` locally for ten connected review journeys. Select any
-   of the 115 inventory screen IDs or use Next/Back. The walkthrough uses PNG references;
-   editing remains in Pencil, and it does not simulate account or gameplay actions.
-3. Use `screen-manifest.json` for stable IDs, node IDs, feature references,
-   proposed routes, export paths and review status. `screen-inventory.md` is the
-   readable index; the inventory page is its canvas counterpart.
-4. Review `interaction-contracts.md` before implementing any screen.
-
-## Document organization
-
-- 00 Screen Inventory & Flows
-- 01 Foundation
-- 02 Entry & Onboarding
-- 03 Shared Components
-- 04 Refined World Map
-- 05 Activity & Journal
-- 06 Character & Shop
-- 07 Guild & Competition
-- 08 Goals & Rewards
-- 09 Social & Notifications
-- 10 Settings & Account
-- 11 Profile Exploration — PRF-A / Starlit Wanderer; PRF-B / Travelers Folio; PRF-C / The Living Standard
-
-Explorer, Conqueror and Adventurer are archived in
-`archive/wayborn-explorations.pen`, with their relative assets. The saved source was
-copied byte-for-byte, compared, and opened through MCP to verify all concept pages
-before removing the concepts from the main document. The archive intentionally
-preserves historical semantics and must not be used as an implementation reference.
-Unused legacy component definitions were removed; referenced supporting components
-remain alongside the foundation. The refined library lives on page 03.
+1. Open `wayborn.pen` in Pen.dev and start at page 01. Canonical feature pages contain editable frames
+   that instantiate the page 03 components.
+2. Use `screen-manifest.json` for stable IDs, canonical node IDs, pages, exports, feature references,
+   proposed routes and pending corrections. `canonical: false` means no native design exists yet; the
+   `node` then points to a draft state reference in the archive. `screen-inventory.md` is the readable index.
+3. `flows.json` lists review journeys and, per journey, which steps are canonical and which are still
+   draft-only. `prototype.html` is a historical walkthrough of the superseded draft exports.
+4. Review `interaction-contracts.md` (draft intent) and the specifications before implementing any screen.
 
 ## Tokens and assets
 
@@ -115,9 +92,9 @@ chat, trading and live friend tracking are excluded. Do not invent these feature
 
 ## Exports and review evidence
 
-`exports/app/<SCREEN-ID>.png` contains 115 PNGs at 2× (780×1688).
-The source frames remain editable. Historical exports outside `app/` predate this
-application pass and are not the current reference. `flows.json` connects review
+Canonical exports are the 2× PNGs listed per screen in `screen-manifest.json` (`exports/<area>/<node>.png`).
+`exports/app/<SCREEN-ID>.png` contains 115 PNGs at 2× (780×1688) of the superseded draft pass; their
+source frames are now in `archive/wayborn-explorations.pen`. They are not the current reference. `flows.json` connects review
 journeys; `prototype.html` contains the same journey data for offline browsing.
 
 Screenshots were inspected for journal, profile, pause, active tracking, results,
@@ -140,12 +117,19 @@ loading/empty/error/recovery states and acceptance tests; never wire these synth
 screens to fake live gameplay. Update tokens in Pencil first and regenerate exports.
 Never treat this document or a successful web build as milestone completion.
 
-## Focused Character Profile exploration
+## History
+
+The sections below record earlier passes. Their page names refer to the document before the 2026-12-07
+consolidation; those pages are now in the archive. PRF-A/B/C are rejected, PRF2-A/B/C and the PRF-01/AVT-01
+avatar flow are superseded by PRF-01 and COS-01 to COS-04 on page 07, and the draft wireframes are state
+references only.
+
+### Focused Character Profile exploration (rejected pass 1, archive page 15)
 
 See `PROFILE-EXPLORATION.md` for composition rationale, research sources, interaction
-intent and open decisions. Current high-fidelity profile references are
+intent and open decisions. The rejected profile references are
 `exports/profile/PRF-A.png`, `PRF-B.png` and `PRF-C.png`. Previous CHR screens remain
-draft wireframes. No profile concept is approved for implementation.
+draft wireframes. None of these rejected concepts may be implemented; the canonical profile is PRF-01.
 
 Open `profile-comparison.html` for a side-by-side or enlarged comparison of the three
-profile concepts. All three are available on the dedicated Pencil exploration page.
+profile concepts. All three are on archive page 15.

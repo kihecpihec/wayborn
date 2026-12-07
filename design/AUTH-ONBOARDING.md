@@ -1,6 +1,6 @@
 # Authentication and onboarding (native direction)
 
-Page **17 Authentication & Onboarding** in `wayborn.pen`. Eleven screens; 2x exports in
+Page **05 Authentication & Onboarding** in `wayborn.pen` (page 17 before the 7 Dec 2026 consolidation). Eleven screens; 2x exports in
 `exports/auth-onboarding/`. Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.).
 No tab bar appears anywhere in this flow. Nothing was tested on a device.
 
@@ -21,7 +21,7 @@ No tab bar appears anywhere in this flow. Nothing was tested on a device.
 IDs ENT-01 to ENT-07 are stable and keep their old numbers and meaning, except that the old ENT-02/03
 "wireframe" titles were already replaced by Sign in and Registration in the previous pass. ENT-10 and
 ENT-11 reuse draft IDs for the new intro pages (old drafts were "Discover. Enclose. Claim." and
-"Your first steps"); ENT-16 and ENT-17 are new. Page 02 is superseded and kept as the art source.
+"Your first steps"); ENT-16 and ENT-17 are new. The superseded Entry & Onboarding page is archived as the art source in `archive/wayborn-explorations.pen`, page 07.
 
 ## What the repository supports
 The code has no authentication implementation. AUTH is `planned`; architecture names Supabase Auth, and

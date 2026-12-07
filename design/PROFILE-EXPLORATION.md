@@ -2,7 +2,7 @@
 
 # Character Profile / focused exploration
 
-Scope: three main Character Profile concepts only. Page: **11 Profile Exploration**.
+Scope: three main Character Profile concepts only. Page: archived on **15 Rejected · Profile pass 1** in `archive/wayborn-explorations.pen` (formerly in `wayborn.pen`).
 No other feature has been redesigned. Original refined map flow and branding are
 preserved. The earlier mass-generated screens are draft wireframes, not approved
 implementation references; their inventory remains intact.

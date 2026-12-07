@@ -1,14 +1,13 @@
 # Cosmetics flow (design proposal)
 
-Page **13 Cosmetics & Shop** in `wayborn.pen`. Four connected screens, exports in `exports/cosmetics/`.
+**Superseded.** Archived on page **18 Superseded · Cosmetics & Shop** in `archive/wayborn-explorations.pen` (formerly page 13 in `wayborn.pen`; node IDs below are archive nodes). Canonical: COS-01 to COS-04 on `wayborn.pen` page 07. Four connected screens, exports in `exports/cosmetics/`.
 
 | ID | Screen | Node |
 | --- | --- | --- |
-| COS-01 | Avatar customization | u9tKZ |
-| COS-02 | Owned cosmetics | A1Mn0 |
-| COS-03 | Cosmetics shop | p7KA4 |
-| COS-04 | Item details and purchase | fwrEw |
-
+| COS-01 | Avatar customization | Eri1a |
+| COS-02 | Owned cosmetics | iTQ3C |
+| COS-03 | Cosmetics shop | eDtBv |
+| COS-04 | Item details and purchase | m8fAh |
 Flow: Profile > Customize avatar (COS-01) <-> Collection (COS-02) / Shop (COS-03) > item (COS-04).
 
 ## Art
@@ -35,15 +34,14 @@ implementation work. No manifest or flows.json entries were added.
 
 # Avatar integration pass
 
-Page **14 Avatar Integration** in `wayborn.pen`; exports in `exports/avatar-integration/`.
+**Superseded.** Archived on page **19 Superseded · Avatar integration** in `archive/wayborn-explorations.pen` (formerly page 14; node IDs below are archive nodes); exports in `exports/avatar-integration/`.
 
 | ID | Board | Node |
 | --- | --- | --- |
-| AVI-01 | World Map with equipped avatar (active adventure) | z2eYO2 |
-| AVI-02 | Main Profile aligned with cosmetics | AGDwu |
-| AVI-03 | Customize avatar with explicit states (copy of COS-01) | tVYyt |
-| AVI-04 | Avatar system logic board | IIS9X |
-
+| AVI-01 | World Map with equipped avatar (active adventure) | aIXVC |
+| AVI-02 | Main Profile aligned with cosmetics | g6kVAD |
+| AVI-03 | Customize avatar with explicit states (copy of COS-01) | O2mHe |
+| AVI-04 | Avatar system logic board | vHwm3 |
 ## Changes to existing frames
 - **`Avatar / World presence`** (component nX5nw) now draws a hand-authored 13 x 15 px
   gameplay-scale sprite (`assets/cosmetics/mini-*.png`, source `mini2.py`) on a dark outline and a

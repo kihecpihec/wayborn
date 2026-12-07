@@ -7,8 +7,8 @@ owns navigation, gestures, sheets, controls and transitions. Wayborn owns the wo
 of war, territory, characters, cosmetics and branding. This supersedes the earlier direction in which
 square pixel frames and custom game menus were applied to every interaction.
 
-Source exploration: page **Native Experience Exploration** in `wayborn.pen` and `NATIVE_EXPERIENCE.md`
-(four approved concepts NAT-01 to NAT-04). Applied first on page **15 Activity & Adventure History**.
+Source exploration: NAT-01 to NAT-04 (four approved concepts), archived on page 20 of `archive/wayborn-explorations.pen`, and
+`NATIVE_EXPERIENCE.md`. Canonical feature designs are on pages 04 to 11 of `wayborn.pen` (see §5).
 
 ## 1. What stays pixel
 
@@ -60,46 +60,59 @@ round them off, or replace them with generic vector illustrations.
 - Panning or recentering the map never moves the gameplay position or grants progress. Keep OSM
   attribution visible.
 
-## 5. Status of earlier designs
+## 5. Document structure and status of earlier designs
 
-Nothing was deleted. Superseded pages carry a visible "Direction status" banner in `wayborn.pen` and a
-status in `screen-inventory.md` / `screen-manifest.json`. Reuse their artwork and components freely.
+Consolidated 7 December 2026. Nothing was deleted: superseded material moved to the archive document
+with its artwork intact, and every screen ID is unchanged. `screen-manifest.json` records the canonical
+reference for each ID and, where one exists, its superseded archive reference.
 
-| Page | Status | Keep | Replace |
+**`wayborn.pen` (canonical only)**
+
+| Page | Content |
+| --- | --- |
+| 01 Screen Inventory & Flows | Canonical inventory board: every canonical screen, its node and the states still missing |
+| 02 Visual Foundation | Palette, territory colors and typography (valid); its Lucide iconography and HUD component rules are superseded, as its banner says |
+| 03 Native Design System & Shared Components | Native components, Auth & onboarding components, Pixel world components (Owner Tag, Avatar / Equipped identity, Avatar / World presence) |
+| 04 World Map & Adventure | MAP-01 to MAP-06, MAP-08 to MAP-10 |
+| 05 Authentication & Onboarding | ENT-01 to ENT-07, ENT-10, ENT-11, ENT-16, ENT-17 (corrections pending, see `REVIEW-CORRECTIONS.md` §3) |
+| 06 Activity & Adventure History | ACT-01, ACT-04, ACT-11, SOC-01 |
+| 07 Profile & Cosmetics | PRF-01, COS-01 to COS-04 |
+| 08 Guilds & Competition | GLD-01, GLD-03, GLD-04, GLD-07, GLD-12 |
+| 09 Goals & Rewards | GOL-01 to GOL-05 |
+| 10 Social & Notifications | SOC-02 to SOC-04, SOC-13, SOC-14 |
+| 11 Settings & Account | SET-01, SET-02, SET-04 to SET-06, SET-08, SET-09 |
+
+**`archive/wayborn-explorations.pen` (never an implementation reference)**
+
+| Archive page | Former location | Keep | Do not reuse |
 | --- | --- | --- | --- |
-| 02 Entry & Onboarding | **Superseded** by page 17 | Art source: pixel world, avatar, specialization poses, story | Fields, buttons, navigation (replaced) |
-| 17 Authentication & Onboarding | **Canonical** native references | Eleven screens and auth components | Drafts ENT-08, 09, 12-15 still to migrate |
-| 03 Shared Components | Chrome superseded | Map, fog, territory, avatar components | Custom nav, buttons, sheets |
-| 04 Refined World Map | **Superseded** by page 16 | Original art source: map, fog, territory, tags, avatar marker | HUD, buttons, navigation, sheets (replaced by canonical MAP screens) |
-| 16 World Map & Adventure | **Canonical** native references | Native components and all nine screens | Draft states MAP-07, 11-23 still to migrate |
-| 05 Activity & Journal | **Superseded** by page 15 | Draft state ideas | All ACT-01/04, SOC-01 drafts; remaining states pending native versions |
-| 06 Character & Shop | **Superseded** by page 18 | Draft states as references | CHR chrome |
-| 07 Guild & Competition | **Superseded** by page 19 | Draft states as references | GLD chrome |
-| 19 Guilds & Competition | **Canonical** native references | Five screens, emblems, banners | Remaining GLD states still to draw |
-| 08 Goals & Rewards | **Superseded** by page 20 | GOL-06 to 08 as state references | GOL chrome |
-| 20 Goals & Rewards | **Canonical** native references | Five screens, goal icons, reward burst | Level-up, pending, error states still to draw |
-| 09 Social & Notifications | **Superseded** by pages 15 and 21 | SOC-05 to 12 as state references | SOC chrome |
-| 21 Social & Notifications | **Canonical** native references | Five screens, loss map art | Preferences, report, block, empty states still to draw |
-| 10 Settings & Account | **Superseded** by page 22 | SET-03, 07, 10 to 14 as state references | SET chrome |
-| 22 Settings & Account | **Canonical** native references | Seven screens and sheets | Remaining SET states still to draw |
-| 18 Profile & Cosmetics | **Canonical** native references | Five screens | Outfit/Pack tabs and states still to draw |
-| 11 Profile Exploration, 12 Profile & Avatar Flow | **Superseded** by page 18 | Avatar art, `Avatar / Equipped identity`, `Avatar / World presence` | Profile layout, controls |
-| 13 Cosmetics & Shop, 14 Avatar Integration | **Superseded** by page 18 (AVI-04 logic board still valid) | All item art, sprites, state logic | Square borders, custom navigation (see NAT-04) |
-| Archive / REJECTED, archive/ | Historical | Reference only | Do not implement |
+| 01 to 04 | Earlier archive: Foundation, Explorer/Conqueror/Adventurer directions, old inventory, first refined map | History | Everything |
+| 05 Application atlas and journeys | Main 00 | Draft atlas and journey boards as history | Statuses shown on the boards |
+| 06 Pixel HUD chrome components | Main 03 | History of the HUD language | Custom navigation, buttons, list rows, HUD badges |
+| 07 Entry & Onboarding drafts | Main 02 | Art source: pixel world, avatar, specialization poses, story; ENT-08, 09, 12 to 15 as state references | Fields, buttons, navigation, guest browsing |
+| 08 Refined World Map and MAP drafts | Main 04 | Original map, fog, territory and marker art; MAP-07, 11 to 23 as state references | HUD, buttons, navigation, sheets |
+| 09 to 14 Activity, Character & Shop, Guild, Goals, Social, Settings drafts | Main 05 to 10 | Draft states as references (ACT, CHR, GLD, GOL, SOC, SET) | Pixel-HUD chrome |
+| 15 Rejected profile pass 1 | Main Archive / REJECTED | History | Everything |
+| 16 to 19 Profile pass 2, Profile & Avatar flow, Cosmetics & Shop, Avatar integration | Main 11 to 14 | Item art, sprites and the AVI-04 state logic | Square borders, custom navigation, profile layouts |
+| 20 Native experience | Main Native Experience Exploration | NAT-01 to NAT-04 as the direction source | Treating them as screen references |
 
-New or restyled screens must start from the native components and keep the pixel world intact.
+Archived frames were copied with component instances flattened into plain layers, so they no longer
+update when a component changes. New or restyled screens must start from the page 03 components and
+keep the pixel world intact.
 
 ## 6. Native components
 
-Reusable components live on page 16 (board "Native components (reusable)"): status bar, home
-indicator, glass round button, glass and gold chips, primary and secondary buttons, stat, player chip,
-Map tab bar. New screens instantiate them and override text, icon and fill; do not redraw chrome.
+Reusable components live on page 03 Native Design System & Shared Components: the board "Native
+components (reusable)" (status bar, home indicator, glass round button, glass and gold chips, primary and
+secondary buttons, stat, player chip, Map tab bar), the board "Auth & onboarding components (reusable)"
+and the board "Pixel world components (shared, reusable)" (Owner Tag, Avatar / Equipped identity,
+Avatar / World presence). New screens instantiate them and override text, icon and fill; do not redraw chrome.
 Sheets use a grabber, 34px top corners and a detent-appropriate height (small about 0.42, medium about
 0.5, large about 0.65). Recording mode (active, paused, loop, capture) hides the tab bar.
 
 ## 7. Authentication components and rules
 
-Page 17 adds `Native / Text field`, `Google button`, `Step progress` and `Page dots`. The Google button must
+Page 03 also holds `Native / Text field`, `Google button`, `Step progress` and `Page dots`. The Google button must
 use Google's approved colors, multicolor G, pill shape and an approved label, at least as prominent as
 other sign-in options; never recolor the G. Authentication and onboarding never show the tab bar.
 Auth methods remain proposals until decided.

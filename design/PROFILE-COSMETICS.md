@@ -1,6 +1,6 @@
 # Profile and cosmetics (native direction)
 
-Page **18 Profile & Cosmetics** in `wayborn.pen`. Five screens; 2x exports in `exports/profile-cosmetics/`.
+Page **07 Profile & Cosmetics** in `wayborn.pen` (page 18 before the 7 Dec 2026 consolidation). Five screens; 2x exports in `exports/profile-cosmetics/`.
 Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing was tested on a device.
 
 | ID | Screen | Node |
@@ -11,9 +11,9 @@ Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing wa
 | COS-03 | Cosmetics shop | mJFUn |
 | COS-04 | Item preview and purchase (sheet) | X9BuA |
 
-`PRF-01` keeps its ID. `COS-01` to `COS-04` reuse the page 13 IDs for the same screens in native form
-(Customize avatar, Collection, Shop, purchase). Pages 06, 11, 12, 13 and 14 carry a superseded banner and stay
-as the artwork and component source; nothing was deleted.
+`PRF-01` keeps its ID. `COS-01` to `COS-04` reuse the old page 13 IDs for the same screens in native form
+(Customize avatar, Collection, Shop, purchase). The former pages 06, 11, 12, 13 and 14 are archived in `archive/wayborn-explorations.pen` (pages 10, 16, 17, 18, 19) as the artwork and
+state source. `Avatar / Equipped identity` and `Avatar / World presence` moved to page 03; nothing was deleted.
 
 ## One avatar everywhere
 The equipped look (Gold cap, Trail jacket, Daypack) is drawn from the same approved sprite: the large

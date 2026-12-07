@@ -1,6 +1,6 @@
 # Goals and rewards (native direction)
 
-Page **20 Goals & Rewards** in `wayborn.pen`. Five screens; 2x exports in `exports/goals-rewards/`.
+Page **09 Goals & Rewards** in `wayborn.pen` (page 20 before the 7 Dec 2026 consolidation). Five screens; 2x exports in `exports/goals-rewards/`.
 Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing was tested on a device.
 
 | ID | Screen | Node |
@@ -11,7 +11,7 @@ Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing wa
 | GOL-04 | Reward collected | NmtsA |
 | GOL-05 | Completed goals (history) | JH8f1 |
 
-IDs are the existing GOL wireframe IDs for the same purposes; page 08 is marked superseded.
+IDs are the existing GOL wireframe IDs for the same purposes; the superseded drafts are archived in `archive/wayborn-explorations.pen`, page 12.
 GOL-06 (level up), GOL-07 (waiting for confirmation) and GOL-08 (new day) remain state references.
 
 ## Artwork

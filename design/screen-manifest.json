@@ -1,13 +1,95 @@
 {
-  "version": 1,
-  "designStatus": "draft-wireframes-except-established-map-flow",
+  "version": 2,
+  "designDirection": "native-experience-pixelated-world",
+  "designStatus": "canonical-native-pages-04-11",
+  "documents": {
+    "main": {
+      "path": "wayborn.pen",
+      "role": "Canonical designs only: inventory, visual foundation, native design system and the eight canonical feature pages.",
+      "pages": [
+        "01 Screen Inventory & Flows",
+        "02 Visual Foundation",
+        "03 Native Design System & Shared Components",
+        "04 World Map & Adventure",
+        "05 Authentication & Onboarding",
+        "06 Activity & Adventure History",
+        "07 Profile & Cosmetics",
+        "08 Guilds & Competition",
+        "09 Goals & Rewards",
+        "10 Social & Notifications",
+        "11 Settings & Account"
+      ]
+    },
+    "archive": {
+      "path": "archive/wayborn-explorations.pen",
+      "role": "Superseded designs, rejected concepts, explorations and unfinished state references. Never an implementation reference.",
+      "pages": [
+        "01 Foundation",
+        "02 World Map Directions",
+        "03 Screen Inventory",
+        "04 Refined World Map",
+        "05 Superseded · Application atlas and journeys (former main 00)",
+        "06 Superseded · Pixel HUD chrome components (former main 03)",
+        "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "09 Superseded · Activity & Journal drafts (former main 05)",
+        "10 Superseded · Character & Shop drafts (former main 06)",
+        "11 Superseded · Guild & Competition drafts (former main 07)",
+        "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "13 Superseded · Social & Notifications drafts (former main 09)",
+        "14 Superseded · Settings & Account drafts (former main 10)",
+        "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+        "16 Exploration · Profile pass 2 (former main 11)",
+        "17 Superseded · Profile & Avatar flow (former main 12)",
+        "18 Superseded · Cosmetics & Shop (former main 13)",
+        "19 Superseded · Avatar integration (former main 14)",
+        "20 Exploration · Native experience (former main Native Experience Exploration)"
+      ]
+    }
+  },
+  "consolidation": {
+    "date": "2026-12-07",
+    "note": "Pages renumbered; superseded pages moved to the archive document with instances flattened and image paths rewritten. Screen IDs unchanged.",
+    "pageMap": {
+      "00 Screen Inventory & Flows": "wayborn.pen 01 Screen Inventory & Flows (new canonical inventory board); old atlas and journeys boards -> archive 05",
+      "01 Foundation": "wayborn.pen 02 Visual Foundation",
+      "02 Entry & Onboarding": "archive 07",
+      "03 Shared Components": "wayborn.pen 03 Native Design System & Shared Components (Owner Tag, avatar components); superseded HUD chrome -> archive 06",
+      "04 Refined World Map": "archive 08",
+      "05 Activity & Journal": "archive 09",
+      "06 Character & Shop": "archive 10",
+      "07 Guild & Competition": "archive 11",
+      "08 Goals & Rewards": "archive 12",
+      "09 Social & Notifications": "archive 13",
+      "10 Settings & Account": "archive 14",
+      "Archive / REJECTED Profile Pass 1": "archive 15",
+      "11 Profile Exploration": "archive 16",
+      "12 Profile & Avatar Flow": "archive 17 (Avatar components moved to wayborn.pen 03)",
+      "13 Cosmetics & Shop": "archive 18",
+      "14 Avatar Integration": "archive 19",
+      "Native Experience Exploration": "archive 20",
+      "15 Activity & Adventure History": "wayborn.pen 06 Activity & Adventure History",
+      "16 World Map & Adventure": "wayborn.pen 04 World Map & Adventure",
+      "17 Authentication & Onboarding": "wayborn.pen 05 Authentication & Onboarding",
+      "18 Profile & Cosmetics": "wayborn.pen 07 Profile & Cosmetics",
+      "19 Guilds & Competition": "wayborn.pen 08 Guilds & Competition",
+      "20 Goals & Rewards": "wayborn.pen 09 Goals & Rewards",
+      "21 Social & Notifications": "wayborn.pen 10 Social & Notifications",
+      "22 Settings & Account": "wayborn.pen 11 Settings & Account"
+    }
+  },
   "screens": [
     {
       "id": "ENT-01",
       "title": "Welcome",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "Be2Ru",
+      "export": "exports/auth-onboarding/Be2Ru.png",
       "kind": "splash",
-      "page": "02 Entry & Onboarding",
-      "node": "K4fTcY",
       "features": [
         "AUTH",
         "STARTUP",
@@ -15,29 +97,34 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Continue with Google",
-      "export": "exports/onboarding-review/K4fTcY.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-01",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "TNfqD",
         "title": "Welcome",
-        "page": "17 Authentication & Onboarding",
-        "node": "Be2Ru",
-        "export": "exports/auth-onboarding/Be2Ru.png",
-        "status": "native-design-pending-review"
-      }
+        "export": "exports/onboarding-review/K4fTcY.png",
+        "status": "superseded-polished-pending-review"
+      },
+      "reviewCorrections": [
+        "Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3)."
+      ]
     },
     {
       "id": "ENT-02",
       "title": "Sign in",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "uQLzt",
+      "export": "exports/auth-onboarding/uQLzt.png",
       "kind": "form",
-      "page": "02 Entry & Onboarding",
-      "node": "d4IC3",
       "features": [
         "AUTH",
         "STARTUP",
@@ -45,29 +132,34 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Sign in",
-      "export": "exports/onboarding-review/d4IC3.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-02",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "j0K3A",
         "title": "Sign in",
-        "page": "17 Authentication & Onboarding",
-        "node": "uQLzt",
-        "export": "exports/auth-onboarding/uQLzt.png",
-        "status": "native-design-pending-review"
-      }
+        "export": "exports/onboarding-review/d4IC3.png",
+        "status": "superseded-polished-pending-review"
+      },
+      "reviewCorrections": [
+        "Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3)."
+      ]
     },
     {
       "id": "ENT-03",
       "title": "Registration",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "QElap",
+      "export": "exports/auth-onboarding/QElap.png",
       "kind": "form",
-      "page": "02 Entry & Onboarding",
-      "node": "G5smM",
       "features": [
         "AUTH",
         "STARTUP",
@@ -75,29 +167,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Create account",
-      "export": "exports/onboarding-review/G5smM.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-03",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "gOmdL",
         "title": "Registration",
-        "page": "17 Authentication & Onboarding",
-        "node": "QElap",
-        "export": "exports/auth-onboarding/QElap.png",
-        "status": "native-design-pending-review"
+        "export": "exports/onboarding-review/G5smM.png",
+        "status": "superseded-polished-pending-review"
       }
     },
     {
       "id": "ENT-04",
       "title": "Choose username",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "r8fUk",
+      "export": "exports/auth-onboarding/r8fUk.png",
       "kind": "form",
-      "page": "02 Entry & Onboarding",
-      "node": "nANCM",
       "features": [
         "AUTH",
         "STARTUP",
@@ -105,29 +199,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Confirm username",
-      "export": "exports/onboarding-review/nANCM.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-04",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "C18my",
         "title": "Choose username",
-        "page": "17 Authentication & Onboarding",
-        "node": "r8fUk",
-        "export": "exports/auth-onboarding/r8fUk.png",
-        "status": "native-design-pending-review"
+        "export": "exports/onboarding-review/nANCM.png",
+        "status": "superseded-polished-pending-review"
       }
     },
     {
       "id": "ENT-05",
       "title": "Choose specialization",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "Ac1v2",
+      "export": "exports/auth-onboarding/Ac1v2.png",
       "kind": "selection",
-      "page": "02 Entry & Onboarding",
-      "node": "kulY1",
       "features": [
         "AUTH",
         "STARTUP",
@@ -135,29 +231,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Continue",
-      "export": "exports/onboarding-review/kulY1.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-05",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "lbe70",
         "title": "Choose specialization",
-        "page": "17 Authentication & Onboarding",
-        "node": "Ac1v2",
-        "export": "exports/auth-onboarding/Ac1v2.png",
-        "status": "native-design-pending-review"
+        "export": "exports/onboarding-review/kulY1.png",
+        "status": "superseded-polished-pending-review"
       }
     },
     {
       "id": "ENT-06",
       "title": "Location permissions",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "Y83ppM",
+      "export": "exports/auth-onboarding/Y83ppM.png",
       "kind": "permission",
-      "page": "02 Entry & Onboarding",
-      "node": "EHcUu",
       "features": [
         "AUTH",
         "STARTUP",
@@ -165,29 +263,34 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Enable location",
-      "export": "exports/onboarding-review/EHcUu.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-06",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "n0SCEs",
         "title": "Location permissions",
-        "page": "17 Authentication & Onboarding",
-        "node": "Y83ppM",
-        "export": "exports/auth-onboarding/Y83ppM.png",
-        "status": "native-design-pending-review"
-      }
+        "export": "exports/onboarding-review/EHcUu.png",
+        "status": "superseded-polished-pending-review"
+      },
+      "reviewCorrections": [
+        "'Not now · browse the map first' must not bypass authentication (REVIEW-CORRECTIONS.md section 3)."
+      ]
     },
     {
       "id": "ENT-07",
-      "title": "Enter the world",
+      "title": "Intro 1 · Lift the fog",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "yCQ3g",
+      "export": "exports/auth-onboarding/yCQ3g.png",
       "kind": "story",
-      "page": "02 Entry & Onboarding",
-      "node": "ePei9",
       "features": [
         "AUTH",
         "STARTUP",
@@ -195,29 +298,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "polished-design-pending-review",
       "action": "Enter the world",
-      "export": "exports/onboarding-review/ePei9.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-07",
-      "designStatus": "superseded-polished-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Intro 1 · Lift the fog",
-        "page": "17 Authentication & Onboarding",
-        "node": "yCQ3g",
-        "export": "exports/auth-onboarding/yCQ3g.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "U0XkDW",
+        "title": "Enter the world",
+        "export": "exports/onboarding-review/ePei9.png",
+        "status": "superseded-polished-pending-review"
       }
     },
     {
       "id": "ENT-08",
       "title": "How do you explore?",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "v6DWx",
+      "export": "exports/app/ENT-08.png",
       "kind": "choices",
-      "page": "02 Entry & Onboarding",
-      "node": "E5QBum",
       "features": [
         "AUTH",
         "STARTUP",
@@ -225,21 +330,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Continue",
-      "export": "exports/app/ENT-08.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ENT-09",
       "title": "Find your place",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "J1xIY",
+      "export": "exports/app/ENT-09.png",
       "kind": "message",
-      "page": "02 Entry & Onboarding",
-      "node": "jlGwz",
       "features": [
         "AUTH",
         "STARTUP",
@@ -247,21 +355,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Allow location",
-      "export": "exports/app/ENT-09.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-09",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ENT-10",
-      "title": "Discover. Enclose. Claim.",
+      "title": "Intro 2 · Close the loop",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "Bg4nu",
+      "export": "exports/auth-onboarding/Bg4nu.png",
       "kind": "hero",
-      "page": "02 Entry & Onboarding",
-      "node": "wjsvI",
       "features": [
         "AUTH",
         "STARTUP",
@@ -269,29 +380,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Start exploring",
-      "export": "exports/app/ENT-10.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-10",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Intro 2 · Close the loop",
-        "page": "17 Authentication & Onboarding",
-        "node": "Bg4nu",
-        "export": "exports/auth-onboarding/Bg4nu.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "ORsUF",
+        "title": "Discover. Enclose. Claim.",
+        "export": "exports/app/ENT-10.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "ENT-11",
-      "title": "Your first steps",
+      "title": "Intro 3 · Enter the world",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "fRaRs",
+      "export": "exports/auth-onboarding/fRaRs.png",
       "kind": "message",
-      "page": "02 Entry & Onboarding",
-      "node": "hDBGh",
       "features": [
         "AUTH",
         "STARTUP",
@@ -299,29 +412,31 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Return to map",
-      "export": "exports/app/ENT-11.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-11",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Intro 3 · Enter the world",
-        "page": "17 Authentication & Onboarding",
-        "node": "fRaRs",
-        "export": "exports/auth-onboarding/fRaRs.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+        "node": "su24F",
+        "title": "Your first steps",
+        "export": "exports/app/ENT-11.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "ENT-12",
       "title": "Could not sign in",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "ynjT7",
+      "export": "exports/app/ENT-12.png",
       "kind": "form",
-      "page": "02 Entry & Onboarding",
-      "node": "KbH5r",
       "features": [
         "AUTH",
         "STARTUP",
@@ -329,21 +444,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Try again",
-      "export": "exports/app/ENT-12.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-12",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ENT-13",
       "title": "Location is off",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "QOfR5",
+      "export": "exports/app/ENT-13.png",
       "kind": "message",
-      "page": "02 Entry & Onboarding",
-      "node": "NbcdA",
       "features": [
         "AUTH",
         "STARTUP",
@@ -351,21 +469,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Open device settings",
-      "export": "exports/app/ENT-13.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-13",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ENT-14",
       "title": "Session expired",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "ETQAe",
+      "export": "exports/app/ENT-14.png",
       "kind": "message",
-      "page": "02 Entry & Onboarding",
-      "node": "EbY7c",
       "features": [
         "AUTH",
         "STARTUP",
@@ -373,21 +494,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Sign in",
-      "export": "exports/app/ENT-14.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-14",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ENT-15",
       "title": "Service unavailable",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+      "node": "W0dlV4",
+      "export": "exports/app/ENT-15.png",
       "kind": "message",
-      "page": "02 Entry & Onboarding",
-      "node": "lmoYI",
       "features": [
         "AUTH",
         "STARTUP",
@@ -395,21 +519,24 @@
         "SPECIALIZATION",
         "ACCESS"
       ],
-      "status": "draft-wireframe",
       "action": "Browse map",
-      "export": "exports/app/ENT-15.png",
       "implementation": "planned",
       "routeProposal": "/ent/ent-15",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-01",
       "title": "Your adventures",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "06 Activity & Adventure History",
+      "node": "Fy8DV",
+      "export": "exports/activity-history/Fy8DV.png",
       "kind": "journal",
-      "page": "05 Activity & Journal",
-      "node": "cq4w4",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -417,26 +544,31 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "View adventure",
-      "export": "exports/app/ACT-01.png",
       "implementation": "planned",
       "routeProposal": "/act/act-01",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "page": "15 Activity & Adventure History",
-        "node": "Fy8DV",
-        "export": "exports/activity-history/Fy8DV.png"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+        "node": "fhs8e",
+        "title": "Your adventures",
+        "export": "exports/app/ACT-01.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "ACT-02",
       "title": "A story starts outside",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "I95Zw",
+      "export": "exports/app/ACT-02.png",
       "kind": "hero",
-      "page": "05 Activity & Journal",
-      "node": "a80nuB",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -444,21 +576,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Open map",
-      "export": "exports/app/ACT-02.png",
       "implementation": "planned",
       "routeProposal": "/act/act-02",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-03",
       "title": "Friends on the move",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "PMm7i",
+      "export": "exports/app/ACT-03.png",
       "kind": "journal",
-      "page": "05 Activity & Journal",
-      "node": "M382UY",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -466,21 +601,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "View shared adventure",
-      "export": "exports/app/ACT-03.png",
       "implementation": "planned",
       "routeProposal": "/act/act-03",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-04",
       "title": "Tivoli evening loop",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "06 Activity & Adventure History",
+      "node": "W1DSa",
+      "export": "exports/activity-history/W1DSa.png",
       "kind": "detail",
-      "page": "05 Activity & Journal",
-      "node": "ITu4O",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -488,26 +626,31 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "View private route",
-      "export": "exports/app/ACT-04.png",
       "implementation": "planned",
       "routeProposal": "/act/act-04",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "page": "15 Activity & Adventure History",
-        "node": "W1DSa",
-        "export": "exports/activity-history/W1DSa.png"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+        "node": "OgxsK",
+        "title": "Tivoli evening loop",
+        "export": "exports/app/ACT-04.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "ACT-05",
       "title": "Your private route",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "jtH0F",
+      "export": "exports/app/ACT-05.png",
       "kind": "route",
-      "page": "05 Activity & Journal",
-      "node": "b3OV2",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -515,21 +658,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Back to adventure",
-      "export": "exports/app/ACT-05.png",
       "implementation": "planned",
       "routeProposal": "/act/act-05",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-06",
       "title": "Saved on this device",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "tDnfm",
+      "export": "exports/app/ACT-06.png",
       "kind": "message",
-      "page": "05 Activity & Journal",
-      "node": "unQCx",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -537,21 +683,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Retry sync",
-      "export": "exports/app/ACT-06.png",
       "implementation": "planned",
       "routeProposal": "/act/act-06",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-07",
       "title": "Adventure not accepted",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "oBdwf",
+      "export": "exports/app/ACT-07.png",
       "kind": "message",
-      "page": "05 Activity & Journal",
-      "node": "GAntZ",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -559,21 +708,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Review details",
-      "export": "exports/app/ACT-07.png",
       "implementation": "planned",
       "routeProposal": "/act/act-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-08",
       "title": "No shared stories yet",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "IzP9J",
+      "export": "exports/app/ACT-08.png",
       "kind": "message",
-      "page": "05 Activity & Journal",
-      "node": "BQ8Ej",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -581,21 +733,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Find friends",
-      "export": "exports/app/ACT-08.png",
       "implementation": "planned",
       "routeProposal": "/act/act-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-09",
       "title": "Journal unavailable",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "kytDa",
+      "export": "exports/app/ACT-09.png",
       "kind": "message",
-      "page": "05 Activity & Journal",
-      "node": "ASMU7",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -603,21 +758,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Retry",
-      "export": "exports/app/ACT-09.png",
       "implementation": "planned",
       "routeProposal": "/act/act-09",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-10",
       "title": "Choose an audience",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "09 Superseded · Activity & Journal drafts (former main 05)",
+      "node": "MtpUD",
+      "export": "exports/app/ACT-10.png",
       "kind": "choices",
-      "page": "05 Activity & Journal",
-      "node": "zx70a",
       "features": [
         "ACTIVITY",
         "FEED",
@@ -625,21 +783,24 @@
         "PROGRESS",
         "SYNC"
       ],
-      "status": "draft-wireframe",
       "action": "Save audience",
-      "export": "exports/app/ACT-10.png",
       "implementation": "planned",
       "routeProposal": "/act/act-10",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "CHR-01",
       "title": "Ismar",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "K2PZ56",
+      "export": "exports/app/CHR-01.png",
       "kind": "profile",
-      "page": "06 Character & Shop",
-      "node": "lSYcB",
       "features": [
         "PROFILE",
         "XP",
@@ -649,21 +810,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Edit appearance",
-      "export": "exports/app/CHR-01.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-01",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-02",
       "title": "Your adventurer",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "rBn28",
+      "export": "exports/app/CHR-02.png",
       "kind": "profile",
-      "page": "06 Character & Shop",
-      "node": "yZ3gf",
       "features": [
         "PROFILE",
         "XP",
@@ -673,21 +837,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Equip appearance",
-      "export": "exports/app/CHR-02.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-02",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-03",
       "title": "The road to level 9",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "jWDI3",
+      "export": "exports/app/CHR-03.png",
       "kind": "detail",
-      "page": "06 Character & Shop",
-      "node": "Q5Xjtx",
       "features": [
         "PROFILE",
         "XP",
@@ -697,21 +864,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "View achievements",
-      "export": "exports/app/CHR-03.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-03",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-04",
       "title": "A world uncovered",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "rPThO",
+      "export": "exports/app/CHR-04.png",
       "kind": "detail",
-      "page": "06 Character & Shop",
-      "node": "sPHER",
       "features": [
         "PROFILE",
         "XP",
@@ -721,21 +891,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "View territories",
-      "export": "exports/app/CHR-04.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-04",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-05",
       "title": "Your territories",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "gRzgv",
+      "export": "exports/app/CHR-05.png",
       "kind": "route",
-      "page": "06 Character & Shop",
-      "node": "Pik5m",
       "features": [
         "PROFILE",
         "XP",
@@ -745,21 +918,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Inspect territory",
-      "export": "exports/app/CHR-05.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-05",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-06",
       "title": "Marks of adventure",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "QWJyR",
+      "export": "exports/app/CHR-06.png",
       "kind": "list",
-      "page": "06 Character & Shop",
-      "node": "JlrM2",
       "features": [
         "PROFILE",
         "XP",
@@ -769,21 +945,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "View achievement",
-      "export": "exports/app/CHR-06.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-06",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-07",
       "title": "First footsteps",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "a8l7k",
+      "export": "exports/app/CHR-07.png",
       "kind": "celebrate",
-      "page": "06 Character & Shop",
-      "node": "R4H1Q",
       "features": [
         "PROFILE",
         "XP",
@@ -793,21 +972,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Continue",
-      "export": "exports/app/CHR-07.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-08",
       "title": "Your coin pouch",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "Esyyd",
+      "export": "exports/app/CHR-08.png",
       "kind": "detail",
-      "page": "06 Character & Shop",
-      "node": "F71SBn",
       "features": [
         "PROFILE",
         "XP",
@@ -817,21 +999,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Visit cosmetics shop",
-      "export": "exports/app/CHR-08.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-09",
       "title": "Outfit your story",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "m5Isbf",
+      "export": "exports/app/CHR-09.png",
       "kind": "shop",
-      "page": "06 Character & Shop",
-      "node": "y3m2t",
       "features": [
         "PROFILE",
         "XP",
@@ -841,21 +1026,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Inspect forest cloak",
-      "export": "exports/app/CHR-09.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-09",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-10",
       "title": "Forest cloak",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "eouL0",
+      "export": "exports/app/CHR-10.png",
       "kind": "profile",
-      "page": "06 Character & Shop",
-      "node": "fdRmJ",
       "features": [
         "PROFILE",
         "XP",
@@ -865,21 +1053,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Confirm purchase",
-      "export": "exports/app/CHR-10.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-10",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-11",
       "title": "A new look is yours",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "M1ctfr",
+      "export": "exports/app/CHR-11.png",
       "kind": "celebrate",
-      "page": "06 Character & Shop",
-      "node": "t9YYw",
       "features": [
         "PROFILE",
         "XP",
@@ -889,21 +1080,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Equip now",
-      "export": "exports/app/CHR-11.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-11",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-12",
       "title": "Not enough coins",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "UpvDz",
+      "export": "exports/app/CHR-12.png",
       "kind": "message",
-      "page": "06 Character & Shop",
-      "node": "ywWGZ",
       "features": [
         "PROFILE",
         "XP",
@@ -913,21 +1107,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Back to shop",
-      "export": "exports/app/CHR-12.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-12",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-13",
       "title": "Maja",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "k3LQp",
+      "export": "exports/app/CHR-13.png",
       "kind": "profile",
-      "page": "06 Character & Shop",
-      "node": "NWaDW",
       "features": [
         "PROFILE",
         "XP",
@@ -937,21 +1134,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Add friend",
-      "export": "exports/app/CHR-13.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-13",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-14",
       "title": "Save your changes",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "v8bV2",
+      "export": "exports/app/CHR-14.png",
       "kind": "form",
-      "page": "06 Character & Shop",
-      "node": "SkYgA",
       "features": [
         "PROFILE",
         "XP",
@@ -961,21 +1161,24 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Save profile",
-      "export": "exports/app/CHR-14.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-14",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "CHR-15",
       "title": "Shop unavailable",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "10 Superseded · Character & Shop drafts (former main 06)",
+      "node": "JaITo",
+      "export": "exports/app/CHR-15.png",
       "kind": "message",
-      "page": "06 Character & Shop",
-      "node": "w5KM2G",
       "features": [
         "PROFILE",
         "XP",
@@ -985,676 +1188,749 @@
         "WALLET",
         "SPECIALIZATION"
       ],
-      "status": "draft-wireframe",
       "action": "Check again",
-      "export": "exports/app/CHR-15.png",
       "implementation": "planned",
       "routeProposal": "/chr/chr-15",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only."
     },
     {
       "id": "GLD-01",
-      "title": "Find your people",
+      "title": "Discover guilds",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "08 Guilds & Competition",
+      "node": "hivtG",
+      "export": "exports/guilds-competition/hivtG.png",
       "kind": "hero",
-      "page": "07 Guild & Competition",
-      "node": "dHSdA",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Discover guilds",
-      "export": "exports/app/GLD-01.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-01",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Discover guilds",
-        "page": "19 Guilds & Competition",
-        "node": "hivtG",
-        "export": "exports/guilds-competition/hivtG.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+        "node": "ZZXQd",
+        "title": "Find your people",
+        "export": "exports/app/GLD-01.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GLD-02",
       "title": "Guilds near your world",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "O4Q2zD",
+      "export": "exports/app/GLD-02.png",
       "kind": "list",
-      "page": "07 Guild & Competition",
-      "node": "u6KOg",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View Heron",
-      "export": "exports/app/GLD-02.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-02",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-03",
-      "title": "Raise your banner",
+      "title": "Create guild",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "08 Guilds & Competition",
+      "node": "kc4B9",
+      "export": "exports/guilds-competition/kc4B9.png",
       "kind": "form",
-      "page": "07 Guild & Competition",
-      "node": "I7Fo7t",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Create guild",
-      "export": "exports/app/GLD-03.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-03",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Create guild",
-        "page": "19 Guilds & Competition",
-        "node": "kc4B9",
-        "export": "exports/guilds-competition/kc4B9.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+        "node": "n1rLz9",
+        "title": "Raise your banner",
+        "export": "exports/app/GLD-03.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GLD-04",
-      "title": "Heron",
+      "title": "Guild overview",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "08 Guilds & Competition",
+      "node": "R7dPv",
+      "export": "exports/guilds-competition/R7dPv.png",
       "kind": "guild",
-      "page": "07 Guild & Competition",
-      "node": "WZbYY",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Request to join",
-      "export": "exports/app/GLD-04.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-04",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Guild overview",
-        "page": "19 Guilds & Competition",
-        "node": "R7dPv",
-        "export": "exports/guilds-competition/R7dPv.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+        "node": "uK21K",
+        "title": "Heron",
+        "export": "exports/app/GLD-04.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GLD-05",
       "title": "Request sent",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "e2ln03",
+      "export": "exports/app/GLD-05.png",
       "kind": "message",
-      "page": "07 Guild & Competition",
-      "node": "wv9rg",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Back to map",
-      "export": "exports/app/GLD-05.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-05",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-06",
       "title": "Heron",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "Q9gmd2",
+      "export": "exports/app/GLD-06.png",
       "kind": "guild",
-      "page": "07 Guild & Competition",
-      "node": "rf4Kj",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View members",
-      "export": "exports/app/GLD-06.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-06",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-07",
-      "title": "The Heron company",
+      "title": "Guild details and members",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "08 Guilds & Competition",
+      "node": "Yq6ev",
+      "export": "exports/guilds-competition/Yq6ev.png",
       "kind": "list",
-      "page": "07 Guild & Competition",
-      "node": "KMk90",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View member",
-      "export": "exports/app/GLD-07.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-07",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Guild details and members",
-        "page": "19 Guilds & Competition",
-        "node": "Yq6ev",
-        "export": "exports/guilds-competition/Yq6ev.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+        "node": "wIUQc",
+        "title": "The Heron company",
+        "export": "exports/app/GLD-07.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GLD-08",
       "title": "Keep the company",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "Ueytq",
+      "export": "exports/app/GLD-08.png",
       "kind": "list",
-      "page": "07 Guild & Competition",
-      "node": "wXkIl",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Review requests",
-      "export": "exports/app/GLD-08.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-09",
       "title": "Join requests",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "IoBAT",
+      "export": "exports/app/GLD-09.png",
       "kind": "list",
-      "page": "07 Guild & Competition",
-      "node": "zUCyG",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Accept request",
-      "export": "exports/app/GLD-09.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-09",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-10",
       "title": "Leave Heron?",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "ie6mo",
+      "export": "exports/app/GLD-10.png",
       "kind": "message",
-      "page": "07 Guild & Competition",
-      "node": "k0kyI",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Leave guild",
-      "export": "exports/app/GLD-10.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-10",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-11",
       "title": "Heron territory",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "j5qWUm",
+      "export": "exports/app/GLD-11.png",
       "kind": "route",
-      "page": "07 Guild & Competition",
-      "node": "k2M1u",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Back to guild",
-      "export": "exports/app/GLD-11.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-11",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-12",
-      "title": "The weekly frontier",
+      "title": "Competition and leaderboard",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "08 Guilds & Competition",
+      "node": "CsaQs",
+      "export": "exports/guilds-competition/CsaQs.png",
       "kind": "guild",
-      "page": "07 Guild & Competition",
-      "node": "rKR4R",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View standings",
-      "export": "exports/app/GLD-12.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-12",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Competition and leaderboard",
-        "page": "19 Guilds & Competition",
-        "node": "CsaQs",
-        "export": "exports/guilds-competition/CsaQs.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+        "node": "mvnwG",
+        "title": "The weekly frontier",
+        "export": "exports/app/GLD-12.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GLD-13",
       "title": "Standings",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "lK66D",
+      "export": "exports/app/GLD-13.png",
       "kind": "list",
-      "page": "07 Guild & Competition",
-      "node": "G9eQq5",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View rules",
-      "export": "exports/app/GLD-13.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-13",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-14",
       "title": "Rules of the frontier",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "n1syvh",
+      "export": "exports/app/GLD-14.png",
       "kind": "detail",
-      "page": "07 Guild & Competition",
-      "node": "bQcTH",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Back to competition",
-      "export": "exports/app/GLD-14.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-14",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-15",
       "title": "A frontier remembered",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "C8asQU",
+      "export": "exports/app/GLD-15.png",
       "kind": "celebrate",
-      "page": "07 Guild & Competition",
-      "node": "bP1BA",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View results",
-      "export": "exports/app/GLD-15.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-15",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-16",
       "title": "A new season dawns",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "pLbh6",
+      "export": "exports/app/GLD-16.png",
       "kind": "hero",
-      "page": "07 Guild & Competition",
-      "node": "P3XjMI",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "View new season",
-      "export": "exports/app/GLD-16.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-16",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-17",
       "title": "No competition today",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "xncLv",
+      "export": "exports/app/GLD-17.png",
       "kind": "message",
-      "page": "07 Guild & Competition",
-      "node": "Ugddt",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Explore the map",
-      "export": "exports/app/GLD-17.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-17",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GLD-18",
       "title": "Guild access changed",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "11 Superseded · Guild & Competition drafts (former main 07)",
+      "node": "K6wDVF",
+      "export": "exports/app/GLD-18.png",
       "kind": "message",
-      "page": "07 Guild & Competition",
-      "node": "f6Qhv",
       "features": [
         "TEAM",
         "COMPETITION",
         "EVENT"
       ],
-      "status": "draft-wireframe",
       "action": "Discover guilds",
-      "export": "exports/app/GLD-18.png",
       "implementation": "planned",
       "routeProposal": "/gld/gld-18",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GOL-01",
-      "title": "A reason to wander",
+      "title": "Goals overview",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "09 Goals & Rewards",
+      "node": "vEIfo",
+      "export": "exports/goals-rewards/vEIfo.png",
       "kind": "list",
-      "page": "08 Goals & Rewards",
-      "node": "iYDCo",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "View goal",
-      "export": "exports/app/GOL-01.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-01",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Goals overview",
-        "page": "20 Goals & Rewards",
-        "node": "vEIfo",
-        "export": "exports/goals-rewards/vEIfo.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "node": "lwUJX",
+        "title": "A reason to wander",
+        "export": "exports/app/GOL-01.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GOL-02",
-      "title": "Discover new ground",
+      "title": "Goal details",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "09 Goals & Rewards",
+      "node": "qRVG7",
+      "export": "exports/goals-rewards/qRVG7.png",
       "kind": "detail",
-      "page": "08 Goals & Rewards",
-      "node": "QU26G",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "Back to goals",
-      "export": "exports/app/GOL-02.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-02",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Goal details",
-        "page": "20 Goals & Rewards",
-        "node": "qRVG7",
-        "export": "exports/goals-rewards/qRVG7.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "node": "sKEYQ",
+        "title": "Discover new ground",
+        "export": "exports/app/GOL-02.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GOL-03",
-      "title": "Ready to collect",
+      "title": "Claim reward",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "09 Goals & Rewards",
+      "node": "IyBKE",
+      "export": "exports/goals-rewards/IyBKE.png",
       "kind": "celebrate",
-      "page": "08 Goals & Rewards",
-      "node": "stgKh",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "Claim reward",
-      "export": "exports/app/GOL-03.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-03",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Claim reward",
-        "page": "20 Goals & Rewards",
-        "node": "IyBKE",
-        "export": "exports/goals-rewards/IyBKE.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "node": "Ayr2I",
+        "title": "Ready to collect",
+        "export": "exports/app/GOL-03.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GOL-04",
       "title": "Reward collected",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "09 Goals & Rewards",
+      "node": "NmtsA",
+      "export": "exports/goals-rewards/NmtsA.png",
       "kind": "celebrate",
-      "page": "08 Goals & Rewards",
-      "node": "y6eL4",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "Continue",
-      "export": "exports/app/GOL-04.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-04",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "node": "jlRYp",
         "title": "Reward collected",
-        "page": "20 Goals & Rewards",
-        "node": "NmtsA",
-        "export": "exports/goals-rewards/NmtsA.png",
-        "status": "native-design-pending-review"
+        "export": "exports/app/GOL-04.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GOL-05",
-      "title": "A week well explored",
+      "title": "Completed goals",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "09 Goals & Rewards",
+      "node": "JH8f1",
+      "export": "exports/goals-rewards/JH8f1.png",
       "kind": "list",
-      "page": "08 Goals & Rewards",
-      "node": "ux44k",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "View current goals",
-      "export": "exports/app/GOL-05.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-05",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Completed goals",
-        "page": "20 Goals & Rewards",
-        "node": "JH8f1",
-        "export": "exports/goals-rewards/JH8f1.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+        "node": "S6R0U",
+        "title": "A week well explored",
+        "export": "exports/app/GOL-05.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "GOL-06",
       "title": "Level 9",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+      "node": "GpuBU",
+      "export": "exports/app/GOL-06.png",
       "kind": "celebrate",
-      "page": "08 Goals & Rewards",
-      "node": "N3DLKx",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "Back to map",
-      "export": "exports/app/GOL-06.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-06",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GOL-07",
       "title": "Waiting for confirmation",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+      "node": "w7bU7U",
+      "export": "exports/app/GOL-07.png",
       "kind": "message",
-      "page": "08 Goals & Rewards",
-      "node": "lArcX",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "View sync status",
-      "export": "exports/app/GOL-07.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "GOL-08",
       "title": "A new day ahead",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "12 Superseded · Goals & Rewards drafts (former main 08)",
+      "node": "N2Ooqv",
+      "export": "exports/app/GOL-08.png",
       "kind": "message",
-      "page": "08 Goals & Rewards",
-      "node": "h0Yz1b",
       "features": [
         "GOALS",
         "CHALLENGE",
         "XP",
         "MODE_REWARDS"
       ],
-      "status": "draft-wireframe",
       "action": "View new goals",
-      "export": "exports/app/GOL-08.png",
       "implementation": "planned",
       "routeProposal": "/gol/gol-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-01",
       "title": "News from your world",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "06 Activity & Adventure History",
+      "node": "y8l2H",
+      "export": "exports/activity-history/y8l2H.png",
       "kind": "list",
-      "page": "09 Social & Notifications",
-      "node": "l6WS2",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Open territory update",
-      "export": "exports/app/SOC-01.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-01",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "page": "15 Activity & Adventure History",
-        "node": "y8l2H",
-        "export": "exports/activity-history/y8l2H.png"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+        "node": "SRgBT",
+        "title": "News from your world",
+        "export": "exports/app/SOC-01.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SOC-02",
-      "title": "Part of River bend changed",
+      "title": "Territory loss details",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "10 Social & Notifications",
+      "node": "DxlrG",
+      "export": "exports/social-notifications/DxlrG.png",
       "kind": "route",
-      "page": "09 Social & Notifications",
-      "node": "G7oPM",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "View current territory",
-      "export": "exports/app/SOC-02.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-02",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Territory loss details",
-        "page": "21 Social & Notifications",
-        "node": "DxlrG",
-        "export": "exports/social-notifications/DxlrG.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+        "node": "B3jMZ",
+        "title": "Part of River bend changed",
+        "export": "exports/app/SOC-02.png",
+        "status": "superseded-draft-wireframe"
       },
       "reviewCorrections": [
         "Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md).",
@@ -1663,236 +1939,269 @@
     },
     {
       "id": "SOC-03",
-      "title": "Your companions",
+      "title": "Friends",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "10 Social & Notifications",
+      "node": "Fpsaa",
+      "export": "exports/social-notifications/Fpsaa.png",
       "kind": "list",
-      "page": "09 Social & Notifications",
-      "node": "QMPcu",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "View requests",
-      "export": "exports/app/SOC-03.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-03",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Friends",
-        "page": "21 Social & Notifications",
-        "node": "Fpsaa",
-        "export": "exports/social-notifications/Fpsaa.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+        "node": "YUjpc",
+        "title": "Your companions",
+        "export": "exports/app/SOC-03.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SOC-04",
-      "title": "Find a companion",
+      "title": "Find players and requests",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "10 Social & Notifications",
+      "node": "T0jnb",
+      "export": "exports/social-notifications/T0jnb.png",
       "kind": "form",
-      "page": "09 Social & Notifications",
-      "node": "G8IZR",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Search",
-      "export": "exports/app/SOC-04.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-04",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Find players and requests",
-        "page": "21 Social & Notifications",
-        "node": "T0jnb",
-        "export": "exports/social-notifications/T0jnb.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+        "node": "N9YrMH",
+        "title": "Find a companion",
+        "export": "exports/app/SOC-04.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SOC-05",
       "title": "A new companion?",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "RVwbn",
+      "export": "exports/app/SOC-05.png",
       "kind": "profile",
-      "page": "09 Social & Notifications",
-      "node": "tCihb",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Accept request",
-      "export": "exports/app/SOC-05.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-05",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-06",
       "title": "Choose what you share",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "rbHCF",
+      "export": "exports/app/SOC-06.png",
       "kind": "choices",
-      "page": "09 Social & Notifications",
-      "node": "w1MydT",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Save sharing",
-      "export": "exports/app/SOC-06.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-06",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-07",
       "title": "A quiet inbox",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "pFRwG",
+      "export": "exports/app/SOC-07.png",
       "kind": "message",
-      "page": "09 Social & Notifications",
-      "node": "w4jEq4",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Back to map",
-      "export": "exports/app/SOC-07.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-08",
       "title": "Manage friendship",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "QAe7P",
+      "export": "exports/app/SOC-08.png",
       "kind": "choices",
-      "page": "09 Social & Notifications",
-      "node": "s1M39",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Continue",
-      "export": "exports/app/SOC-08.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-08",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-09",
       "title": "Report a concern",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "sIi25",
+      "export": "exports/app/SOC-09.png",
       "kind": "form",
-      "page": "09 Social & Notifications",
-      "node": "Gv4qR",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Send report",
-      "export": "exports/app/SOC-09.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-09",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-10",
       "title": "Report received",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "gYgHr",
+      "export": "exports/app/SOC-10.png",
       "kind": "message",
-      "page": "09 Social & Notifications",
-      "node": "X0qy4",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Done",
-      "export": "exports/app/SOC-10.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-10",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-11",
       "title": "This story is private",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "vnhUl",
+      "export": "exports/app/SOC-11.png",
       "kind": "message",
-      "page": "09 Social & Notifications",
-      "node": "mDPlB",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Back to activity",
-      "export": "exports/app/SOC-11.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-11",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SOC-12",
       "title": "Notifications unavailable",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "13 Superseded · Social & Notifications drafts (former main 09)",
+      "node": "K8De1",
+      "export": "exports/app/SOC-12.png",
       "kind": "message",
-      "page": "09 Social & Notifications",
-      "node": "RpcM5",
       "features": [
         "FRIENDS",
         "FEED",
         "NOTIFY",
         "PRIVACY"
       ],
-      "status": "draft-wireframe",
       "action": "Retry",
-      "export": "exports/app/SOC-12.png",
       "implementation": "planned",
       "routeProposal": "/soc/soc-12",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SET-01",
-      "title": "Your preferences",
+      "title": "Settings",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "FrxIO",
+      "export": "exports/settings-account/FrxIO.png",
       "kind": "list",
-      "page": "10 Settings & Account",
-      "node": "ZtQ96",
       "features": [
         "DELETE",
         "ACCESS",
@@ -1902,29 +2211,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Open account",
-      "export": "exports/app/SET-01.png",
       "implementation": "planned",
       "routeProposal": "/set/set-01",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Settings",
-        "page": "22 Settings & Account",
-        "node": "FrxIO",
-        "export": "exports/settings-account/FrxIO.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "Owiq0",
+        "title": "Your preferences",
+        "export": "exports/app/SET-01.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-02",
-      "title": "Your account",
+      "title": "Account",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "yxxCj",
+      "export": "exports/settings-account/yxxCj.png",
       "kind": "list",
-      "page": "10 Settings & Account",
-      "node": "T7xi7",
       "features": [
         "DELETE",
         "ACCESS",
@@ -1934,29 +2245,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Edit account",
-      "export": "exports/app/SET-02.png",
       "implementation": "planned",
       "routeProposal": "/set/set-02",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Account",
-        "page": "22 Settings & Account",
-        "node": "yxxCj",
-        "export": "exports/settings-account/yxxCj.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "hmr84",
+        "title": "Your account",
+        "export": "exports/app/SET-02.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-03",
       "title": "Make it yours",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "z99yga",
+      "export": "exports/app/SET-03.png",
       "kind": "choices",
-      "page": "10 Settings & Account",
-      "node": "Nf61S",
       "features": [
         "DELETE",
         "ACCESS",
@@ -1966,21 +2279,25 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Save appearance",
-      "export": "exports/app/SET-03.png",
       "implementation": "planned",
       "routeProposal": "/set/set-03",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "foldedInto": "SET-04",
+      "note": "Folded into canonical SET-04; this draft is a state reference only."
     },
     {
       "id": "SET-04",
-      "title": "Your map",
+      "title": "Map & display",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "eAzaC",
+      "export": "exports/settings-account/eAzaC.png",
       "kind": "choices",
-      "page": "10 Settings & Account",
-      "node": "ECqQZ",
       "features": [
         "DELETE",
         "ACCESS",
@@ -1990,29 +2307,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Save map preferences",
-      "export": "exports/app/SET-04.png",
       "implementation": "planned",
       "routeProposal": "/set/set-04",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Map & display",
-        "page": "22 Settings & Account",
-        "node": "eAzaC",
-        "export": "exports/settings-account/eAzaC.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "yI3wi",
+        "title": "Your map",
+        "export": "exports/app/SET-04.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-05",
-      "title": "What reaches you",
+      "title": "Notifications",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "nrsE0",
+      "export": "exports/settings-account/nrsE0.png",
       "kind": "choices",
-      "page": "10 Settings & Account",
-      "node": "AbOPO",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2022,29 +2341,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Save preferences",
-      "export": "exports/app/SET-05.png",
       "implementation": "planned",
       "routeProposal": "/set/set-05",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Notifications",
-        "page": "22 Settings & Account",
-        "node": "nrsE0",
-        "export": "exports/settings-account/nrsE0.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "VOvF5",
+        "title": "What reaches you",
+        "export": "exports/app/SET-05.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-06",
-      "title": "Location & permissions",
+      "title": "Privacy and location",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "t6n926",
+      "export": "exports/settings-account/t6n926.png",
       "kind": "detail",
-      "page": "10 Settings & Account",
-      "node": "F3tAtI",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2054,29 +2375,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Open device settings",
-      "export": "exports/app/SET-06.png",
       "implementation": "planned",
       "routeProposal": "/set/set-06",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Privacy and location",
-        "page": "22 Settings & Account",
-        "node": "t6n926",
-        "export": "exports/settings-account/t6n926.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "K5YFl4",
+        "title": "Location & permissions",
+        "export": "exports/app/SET-06.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-07",
       "title": "Privacy first",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "ZoHLZ",
+      "export": "exports/app/SET-07.png",
       "kind": "list",
-      "page": "10 Settings & Account",
-      "node": "nEiqd",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2086,21 +2409,25 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Edit default audience",
-      "export": "exports/app/SET-07.png",
       "implementation": "planned",
       "routeProposal": "/set/set-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "foldedInto": "SET-06",
+      "note": "Folded into canonical SET-06; this draft is a state reference only."
     },
     {
       "id": "SET-08",
-      "title": "Sign out?",
+      "title": "Sign out sheet",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "bcfBn",
+      "export": "exports/settings-account/bcfBn.png",
       "kind": "message",
-      "page": "10 Settings & Account",
-      "node": "RnfYO",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2110,29 +2437,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Sign out",
-      "export": "exports/app/SET-08.png",
       "implementation": "planned",
       "routeProposal": "/set/set-08",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Sign out sheet",
-        "page": "22 Settings & Account",
-        "node": "bcfBn",
-        "export": "exports/settings-account/bcfBn.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "fvyvc",
+        "title": "Sign out?",
+        "export": "exports/app/SET-08.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-09",
-      "title": "Delete your account?",
+      "title": "Delete account sheet",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "11 Settings & Account",
+      "node": "fOKqN",
+      "export": "exports/settings-account/fOKqN.png",
       "kind": "message",
-      "page": "10 Settings & Account",
-      "node": "fjyat",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2142,29 +2471,31 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Continue deletion",
-      "export": "exports/app/SET-09.png",
       "implementation": "planned",
       "routeProposal": "/set/set-09",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Delete account sheet",
-        "page": "22 Settings & Account",
-        "node": "fOKqN",
-        "export": "exports/settings-account/fOKqN.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "14 Superseded · Settings & Account drafts (former main 10)",
+        "node": "t6Jzrs",
+        "title": "Delete your account?",
+        "export": "exports/app/SET-09.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "SET-10",
       "title": "Confirm deletion",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "l9yqU7",
+      "export": "exports/app/SET-10.png",
       "kind": "form",
-      "page": "10 Settings & Account",
-      "node": "SWUzR",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2174,21 +2505,24 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Delete account",
-      "export": "exports/app/SET-10.png",
       "implementation": "planned",
       "routeProposal": "/set/set-10",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SET-11",
       "title": "Deletion requested",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "OauMA",
+      "export": "exports/app/SET-11.png",
       "kind": "message",
-      "page": "10 Settings & Account",
-      "node": "w65xYK",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2198,21 +2532,24 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Close",
-      "export": "exports/app/SET-11.png",
       "implementation": "planned",
       "routeProposal": "/set/set-11",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SET-12",
       "title": "Blocked players",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "c5DlAr",
+      "export": "exports/app/SET-12.png",
       "kind": "list",
-      "page": "10 Settings & Account",
-      "node": "G5qoiS",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2222,21 +2559,24 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Back to privacy",
-      "export": "exports/app/SET-12.png",
       "implementation": "planned",
       "routeProposal": "/set/set-12",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SET-13",
       "title": "Your data",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "d9jJ3",
+      "export": "exports/app/SET-13.png",
       "kind": "detail",
-      "page": "10 Settings & Account",
-      "node": "DXkEK",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2246,21 +2586,24 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Back to privacy",
-      "export": "exports/app/SET-13.png",
       "implementation": "planned",
       "routeProposal": "/set/set-13",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "SET-14",
       "title": "Change password",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "14 Superseded · Settings & Account drafts (former main 10)",
+      "node": "l02B4G",
+      "export": "exports/app/SET-14.png",
       "kind": "form",
-      "page": "10 Settings & Account",
-      "node": "PA6vy",
       "features": [
         "DELETE",
         "ACCESS",
@@ -2270,155 +2613,168 @@
         "ISOLATION",
         "BACKGROUND"
       ],
-      "status": "draft-wireframe",
       "action": "Save password",
-      "export": "exports/app/SET-14.png",
       "implementation": "planned",
       "routeProposal": "/set/set-14",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-01",
-      "title": "Refined Idle World Map",
-      "node": "SU25o",
-      "page": "04 Refined World Map",
+      "title": "Idle world map",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "fZwfz",
+      "export": "exports/world-map-adventure/fZwfz.png",
       "features": [
         "MAP",
         "LIFE",
         "CAPTURE",
         "XP"
       ],
-      "status": "established-working-flow",
-      "export": "exports/app/MAP-01.png",
       "implementation": "planned",
       "routeProposal": "/map/map-01",
-      "designStatus": "superseded-established-flow",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Idle world map",
-        "page": "16 World Map & Adventure",
-        "node": "fZwfz",
-        "export": "exports/world-map-adventure/fZwfz.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "Evvel",
+        "title": "Refined Idle World Map",
+        "export": "exports/app/MAP-01.png",
+        "status": "superseded-established-flow"
       }
     },
     {
       "id": "MAP-02",
-      "title": "Adventure Mode Selection",
-      "node": "q9qQCO",
-      "page": "04 Refined World Map",
+      "title": "Adventure mode selection",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "kxkXb",
+      "export": "exports/world-map-adventure/kxkXb.png",
       "features": [
         "MAP",
         "LIFE",
         "CAPTURE",
         "XP"
       ],
-      "status": "established-working-flow",
-      "export": "exports/app/MAP-02.png",
       "implementation": "planned",
       "routeProposal": "/map/map-02",
-      "designStatus": "superseded-established-flow",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Adventure mode selection",
-        "page": "16 World Map & Adventure",
-        "node": "kxkXb",
-        "export": "exports/world-map-adventure/kxkXb.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "pbYZE",
+        "title": "Adventure Mode Selection",
+        "export": "exports/app/MAP-02.png",
+        "status": "superseded-established-flow"
       }
     },
     {
       "id": "MAP-03",
-      "title": "Active Adventure Tracking",
-      "node": "g6h9j8",
-      "page": "04 Refined World Map",
+      "title": "Active adventure tracking",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "ruNT7",
+      "export": "exports/world-map-adventure/ruNT7.png",
       "features": [
         "MAP",
         "LIFE",
         "CAPTURE",
         "XP"
       ],
-      "status": "established-working-flow",
-      "export": "exports/app/MAP-03.png",
       "implementation": "planned",
       "routeProposal": "/map/map-03",
-      "designStatus": "superseded-established-flow",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Active adventure tracking",
-        "page": "16 World Map & Adventure",
-        "node": "ruNT7",
-        "export": "exports/world-map-adventure/ruNT7.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "oiqaF",
+        "title": "Active Adventure Tracking",
+        "export": "exports/app/MAP-03.png",
+        "status": "superseded-established-flow"
       }
     },
     {
       "id": "MAP-04",
-      "title": "Selected Rival Territory",
-      "node": "HGwpQ",
-      "page": "04 Refined World Map",
+      "title": "Rival territory details",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "uUbkm",
+      "export": "exports/world-map-adventure/uUbkm.png",
       "features": [
         "MAP",
         "LIFE",
         "CAPTURE",
         "XP"
       ],
-      "status": "established-working-flow",
-      "export": "exports/app/MAP-04.png",
       "implementation": "planned",
       "routeProposal": "/map/map-04",
-      "designStatus": "superseded-established-flow",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Rival territory details",
-        "page": "16 World Map & Adventure",
-        "node": "uUbkm",
-        "export": "exports/world-map-adventure/uUbkm.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "LqwJR",
+        "title": "Selected Rival Territory",
+        "export": "exports/app/MAP-04.png",
+        "status": "superseded-established-flow"
       }
     },
     {
       "id": "MAP-05",
-      "title": "Capture Results",
-      "node": "GDIZ2",
-      "page": "04 Refined World Map",
+      "title": "Adventure completion",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "TPImf",
+      "export": "exports/world-map-adventure/TPImf.png",
       "features": [
         "MAP",
         "LIFE",
         "CAPTURE",
         "XP"
       ],
-      "status": "established-working-flow",
-      "export": "exports/app/MAP-05.png",
       "implementation": "planned",
       "routeProposal": "/map/map-05",
-      "designStatus": "superseded-established-flow",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Adventure completion",
-        "page": "16 World Map & Adventure",
-        "node": "TPImf",
-        "export": "exports/world-map-adventure/TPImf.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "Y7wS92",
+        "title": "Capture Results",
+        "export": "exports/app/MAP-05.png",
+        "status": "superseded-established-flow"
       }
     },
     {
       "id": "MAP-06",
       "title": "Paused adventure",
-      "node": "NYoz6",
-      "page": "04 Refined World Map",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "DmeiF",
+      "export": "exports/world-map-adventure/DmeiF.png",
       "features": [
         "MAP",
         "GPS",
@@ -2428,28 +2784,30 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Resume adventure",
-      "export": "exports/app/MAP-06.png",
       "implementation": "planned",
       "routeProposal": "/map/map-06",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "DBVEV",
         "title": "Paused adventure",
-        "page": "16 World Map & Adventure",
-        "node": "DmeiF",
-        "export": "exports/world-map-adventure/DmeiF.png",
-        "status": "native-design-pending-review"
+        "export": "exports/app/MAP-06.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "MAP-07",
       "title": "Weak GPS signal",
-      "node": "fCTEr",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "a6nRB",
+      "export": "exports/app/MAP-07.png",
       "features": [
         "MAP",
         "GPS",
@@ -2459,20 +2817,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Try again",
-      "export": "exports/app/MAP-07.png",
       "implementation": "planned",
       "routeProposal": "/map/map-07",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-08",
-      "title": "Close the loop",
-      "node": "fpiEv",
-      "page": "04 Refined World Map",
+      "title": "Closing the loop",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "vGDSb",
+      "export": "exports/world-map-adventure/vGDSb.png",
       "features": [
         "MAP",
         "GPS",
@@ -2482,28 +2843,30 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Continue adventure",
-      "export": "exports/app/MAP-08.png",
       "implementation": "planned",
       "routeProposal": "/map/map-08",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Closing the loop",
-        "page": "16 World Map & Adventure",
-        "node": "vGDSb",
-        "export": "exports/world-map-adventure/vGDSb.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "HP9cd",
+        "title": "Close the loop",
+        "export": "exports/app/MAP-08.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "MAP-09",
-      "title": "Your territory",
-      "node": "p76vtf",
-      "page": "04 Refined World Map",
+      "title": "Own territory details",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "M9404I",
+      "export": "exports/world-map-adventure/M9404I.png",
       "features": [
         "MAP",
         "GPS",
@@ -2513,28 +2876,30 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Close territory",
-      "export": "exports/app/MAP-09.png",
       "implementation": "planned",
       "routeProposal": "/map/map-09",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Own territory details",
-        "page": "16 World Map & Adventure",
-        "node": "M9404I",
-        "export": "exports/world-map-adventure/M9404I.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "tsFao",
+        "title": "Your territory",
+        "export": "exports/app/MAP-09.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "MAP-10",
-      "title": "Territory captured",
-      "node": "F7OnEi",
-      "page": "04 Refined World Map",
+      "title": "Territory captured feedback",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "eozek",
+      "export": "exports/world-map-adventure/eozek.png",
       "features": [
         "MAP",
         "GPS",
@@ -2544,28 +2909,30 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Continue exploring",
-      "export": "exports/app/MAP-10.png",
       "implementation": "planned",
       "routeProposal": "/map/map-10",
-      "designStatus": "superseded-draft-wireframe",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Territory captured feedback",
-        "page": "16 World Map & Adventure",
-        "node": "eozek",
-        "export": "exports/world-map-adventure/eozek.png",
-        "status": "native-design-pending-review"
+      "supersededReference": {
+        "document": "archive/wayborn-explorations.pen",
+        "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+        "node": "Ntp8c",
+        "title": "Territory captured",
+        "export": "exports/app/MAP-10.png",
+        "status": "superseded-draft-wireframe"
       }
     },
     {
       "id": "MAP-11",
       "title": "Finish adventure?",
-      "node": "r32m3",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "zC4ia",
+      "export": "exports/app/MAP-11.png",
       "features": [
         "MAP",
         "GPS",
@@ -2575,20 +2942,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Finish and save",
-      "export": "exports/app/MAP-11.png",
       "implementation": "planned",
       "routeProposal": "/map/map-11",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-12",
       "title": "Offline recording",
-      "node": "GHzkk",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "DnEDG",
+      "export": "exports/app/MAP-12.png",
       "features": [
         "MAP",
         "GPS",
@@ -2598,20 +2968,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Keep exploring",
-      "export": "exports/app/MAP-12.png",
       "implementation": "planned",
       "routeProposal": "/map/map-12",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-13",
       "title": "Sync pending",
-      "node": "HjrOr",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "hIa6a",
+      "export": "exports/app/MAP-13.png",
       "features": [
         "MAP",
         "GPS",
@@ -2621,20 +2994,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Retry sync",
-      "export": "exports/app/MAP-13.png",
       "implementation": "planned",
       "routeProposal": "/map/map-13",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-14",
       "title": "Sync confirmed",
-      "node": "SQYhb",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "yMiyM",
+      "export": "exports/app/MAP-14.png",
       "features": [
         "MAP",
         "GPS",
@@ -2644,20 +3020,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "View adventure",
-      "export": "exports/app/MAP-14.png",
       "implementation": "planned",
       "routeProposal": "/map/map-14",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-15",
       "title": "Interrupted adventure",
-      "node": "BfMGj",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "mdNhN",
+      "export": "exports/app/MAP-15.png",
       "features": [
         "MAP",
         "GPS",
@@ -2667,20 +3046,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Resume safely",
-      "export": "exports/app/MAP-15.png",
       "implementation": "planned",
       "routeProposal": "/map/map-15",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-16",
       "title": "Map layers",
-      "node": "Wf8kG",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "OxHM8",
+      "export": "exports/app/MAP-16.png",
       "features": [
         "MAP",
         "GPS",
@@ -2690,20 +3072,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Apply layers",
-      "export": "exports/app/MAP-16.png",
       "implementation": "planned",
       "routeProposal": "/map/map-16",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-17",
       "title": "Map unavailable",
-      "node": "g1Rz9",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "Pn4rW",
+      "export": "exports/app/MAP-17.png",
       "features": [
         "MAP",
         "GPS",
@@ -2713,20 +3098,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Retry tiles",
-      "export": "exports/app/MAP-17.png",
       "implementation": "planned",
       "routeProposal": "/map/map-17",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-18",
       "title": "Browse preview",
-      "node": "bNAA7",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "csfTA",
+      "export": "exports/app/MAP-18.png",
       "features": [
         "MAP",
         "GPS",
@@ -2736,20 +3124,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Start adventure",
-      "export": "exports/app/MAP-18.png",
       "implementation": "planned",
       "routeProposal": "/map/map-18",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-19",
       "title": "Overlapping capture",
-      "node": "WoYOH",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "reBW6",
+      "export": "exports/app/MAP-19.png",
       "features": [
         "MAP",
         "GPS",
@@ -2759,20 +3150,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Review capture",
-      "export": "exports/app/MAP-19.png",
       "implementation": "planned",
       "routeProposal": "/map/map-19",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-20",
       "title": "Invalid loop",
-      "node": "IxGbn",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "gL9D3",
+      "export": "exports/app/MAP-20.png",
       "features": [
         "MAP",
         "GPS",
@@ -2782,20 +3176,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Continue adventure",
-      "export": "exports/app/MAP-20.png",
       "implementation": "planned",
       "routeProposal": "/map/map-20",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-21",
       "title": "Save failed",
-      "node": "o2ReNF",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "q22pdR",
+      "export": "exports/app/MAP-21.png",
       "features": [
         "MAP",
         "GPS",
@@ -2805,20 +3202,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Retry save",
-      "export": "exports/app/MAP-21.png",
       "implementation": "planned",
       "routeProposal": "/map/map-21",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-22",
       "title": "Tracking permission lost",
-      "node": "JagnW",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "D0p0ZO",
+      "export": "exports/app/MAP-22.png",
       "features": [
         "MAP",
         "GPS",
@@ -2828,20 +3228,23 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Open settings",
-      "export": "exports/app/MAP-22.png",
       "implementation": "planned",
       "routeProposal": "/map/map-22",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "MAP-23",
       "title": "Pending account work",
-      "node": "rLXab",
-      "page": "04 Refined World Map",
+      "canonical": false,
+      "designStatus": "draft-reference-only",
+      "status": "draft-wireframe",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+      "node": "wcydM",
+      "export": "exports/app/MAP-23.png",
       "features": [
         "MAP",
         "GPS",
@@ -2851,260 +3254,218 @@
         "SYNC",
         "STORE"
       ],
-      "status": "draft-wireframe",
       "action": "Switch account",
-      "export": "exports/app/MAP-23.png",
       "implementation": "planned",
       "routeProposal": "/map/map-23",
-      "designStatus": "superseded-visual-treatment",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
     },
     {
       "id": "ACT-11",
       "title": "Rewards breakdown",
-      "kind": "detail",
-      "page": "15 Activity & Adventure History",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "06 Activity & Adventure History",
       "node": "aKhab",
+      "export": "exports/activity-history/aKhab.png",
+      "kind": "detail",
       "features": [
         "ACTIVITY",
         "XP",
         "MODE_REWARDS",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/activity-history/aKhab.png",
       "implementation": "planned",
       "routeProposal": "/activity/[id]/rewards",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
       "implementationReference": false
     },
     {
       "id": "ENT-16",
       "title": "Verify email",
-      "kind": "state",
-      "page": "17 Authentication & Onboarding",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
       "node": "zxa3n",
+      "export": "exports/auth-onboarding/zxa3n.png",
+      "kind": "state",
       "features": [
         "AUTH",
         "ACCESS",
         "STARTUP"
       ],
-      "status": "native-design-pending-review",
       "action": "Continue",
-      "export": "exports/auth-onboarding/zxa3n.png",
       "implementation": "planned",
       "routeProposal": "/auth/verify",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Verify email",
-        "page": "17 Authentication & Onboarding",
-        "node": "zxa3n",
-        "export": "exports/auth-onboarding/zxa3n.png",
-        "status": "native-design-pending-review"
-      }
+      "reviewCorrections": [
+        "Dev verifies email with an emailed code, not a link (FINAL_DESIGN_AUDIT.md A-57)."
+      ]
     },
     {
       "id": "ENT-17",
       "title": "Password recovery",
-      "kind": "form",
-      "page": "17 Authentication & Onboarding",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
       "node": "PHK0P",
+      "export": "exports/auth-onboarding/PHK0P.png",
+      "kind": "form",
       "features": [
         "AUTH",
         "ACCESS",
         "STARTUP"
       ],
-      "status": "native-design-pending-review",
       "action": "Continue",
-      "export": "exports/auth-onboarding/PHK0P.png",
       "implementation": "planned",
       "routeProposal": "/auth/recover",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Password recovery",
-        "page": "17 Authentication & Onboarding",
-        "node": "PHK0P",
-        "export": "exports/auth-onboarding/PHK0P.png",
-        "status": "native-design-pending-review"
-      }
+      "reviewCorrections": [
+        "Dev resets passwords with an emailed code and a new-password step (FINAL_DESIGN_AUDIT.md A-57)."
+      ]
     },
     {
       "id": "PRF-01",
       "title": "Main Profile",
-      "kind": "detail",
-      "page": "18 Profile & Cosmetics",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "07 Profile & Cosmetics",
       "node": "S97fui",
+      "export": "exports/profile-cosmetics/S97fui.png",
+      "kind": "detail",
       "features": [
         "PROFILE",
         "COSMETIC",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/profile-cosmetics/S97fui.png",
       "implementation": "planned",
       "routeProposal": "/profile",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Main Profile",
-        "page": "18 Profile & Cosmetics",
-        "node": "S97fui",
-        "export": "exports/profile-cosmetics/S97fui.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     },
     {
       "id": "COS-01",
       "title": "Customize avatar",
-      "kind": "detail",
-      "page": "18 Profile & Cosmetics",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "07 Profile & Cosmetics",
       "node": "VNqMN",
+      "export": "exports/profile-cosmetics/VNqMN.png",
+      "kind": "detail",
       "features": [
         "PROFILE",
         "COSMETIC",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/profile-cosmetics/VNqMN.png",
       "implementation": "planned",
       "routeProposal": "/profile/customize",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Customize avatar",
-        "page": "18 Profile & Cosmetics",
-        "node": "VNqMN",
-        "export": "exports/profile-cosmetics/VNqMN.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     },
     {
       "id": "COS-02",
       "title": "Collection",
-      "kind": "detail",
-      "page": "18 Profile & Cosmetics",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "07 Profile & Cosmetics",
       "node": "bKnRj",
+      "export": "exports/profile-cosmetics/bKnRj.png",
+      "kind": "detail",
       "features": [
         "PROFILE",
         "COSMETIC",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/profile-cosmetics/bKnRj.png",
       "implementation": "planned",
       "routeProposal": "/profile/collection",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Collection",
-        "page": "18 Profile & Cosmetics",
-        "node": "bKnRj",
-        "export": "exports/profile-cosmetics/bKnRj.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     },
     {
       "id": "COS-03",
       "title": "Cosmetics shop",
-      "kind": "detail",
-      "page": "18 Profile & Cosmetics",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "07 Profile & Cosmetics",
       "node": "mJFUn",
+      "export": "exports/profile-cosmetics/mJFUn.png",
+      "kind": "detail",
       "features": [
         "PROFILE",
         "COSMETIC",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/profile-cosmetics/mJFUn.png",
       "implementation": "planned",
       "routeProposal": "/profile/shop",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Cosmetics shop",
-        "page": "18 Profile & Cosmetics",
-        "node": "mJFUn",
-        "export": "exports/profile-cosmetics/mJFUn.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     },
     {
       "id": "COS-04",
       "title": "Item preview and purchase",
-      "kind": "detail",
-      "page": "18 Profile & Cosmetics",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "07 Profile & Cosmetics",
       "node": "X9BuA",
+      "export": "exports/profile-cosmetics/X9BuA.png",
+      "kind": "detail",
       "features": [
         "PROFILE",
         "COSMETIC",
         "WALLET"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/profile-cosmetics/X9BuA.png",
       "implementation": "planned",
       "routeProposal": "/profile/shop/[item]",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Item preview and purchase",
-        "page": "18 Profile & Cosmetics",
-        "node": "X9BuA",
-        "export": "exports/profile-cosmetics/X9BuA.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     },
     {
       "id": "SOC-13",
       "title": "Notifications inbox",
-      "kind": "list",
-      "page": "21 Social & Notifications",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "10 Social & Notifications",
       "node": "YKlyx",
+      "export": "exports/social-notifications/YKlyx.png",
+      "kind": "list",
       "features": [
         "NOTIFY",
         "TERRITORY",
         "FRIENDS",
         "TEAM"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/social-notifications/YKlyx.png",
       "implementation": "planned",
       "routeProposal": "/inbox",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
       "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Notifications inbox",
-        "page": "21 Social & Notifications",
-        "node": "YKlyx",
-        "export": "exports/social-notifications/YKlyx.png",
-        "status": "native-design-pending-review"
-      },
       "reviewCorrections": [
         "Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md)."
       ]
@@ -3112,38 +3473,32 @@
     {
       "id": "SOC-14",
       "title": "Public player profile",
-      "kind": "profile",
-      "page": "21 Social & Notifications",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "10 Social & Notifications",
       "node": "ShsZh",
+      "export": "exports/social-notifications/ShsZh.png",
+      "kind": "profile",
       "features": [
         "FRIENDS",
         "FEED",
         "PRIVACY",
         "PROFILE"
       ],
-      "status": "native-design-pending-review",
       "action": "Back",
-      "export": "exports/social-notifications/ShsZh.png",
       "implementation": "planned",
       "routeProposal": "/players/[id]",
-      "designStatus": "native-design-pending-review",
       "approval": "not-approved",
-      "implementationReference": false,
-      "nativeDesign": {
-        "canonical": true,
-        "title": "Public player profile",
-        "page": "21 Social & Notifications",
-        "node": "ShsZh",
-        "export": "exports/social-notifications/ShsZh.png",
-        "status": "native-design-pending-review"
-      }
+      "implementationReference": false
     }
   ],
   "profileExplorations": [
     {
       "id": "PRF-A",
-      "node": "J4Mmrh",
-      "page": "11 Profile Exploration",
+      "node": "t0nsfp",
+      "page": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
       "designStatus": "obsolete",
       "approval": "rejected",
       "implementationReference": false,
@@ -3155,12 +3510,13 @@
         "CHALLENGE",
         "COSMETIC",
         "WALLET"
-      ]
+      ],
+      "document": "archive/wayborn-explorations.pen"
     },
     {
       "id": "PRF-B",
-      "node": "k1WKD",
-      "page": "11 Profile Exploration",
+      "node": "sWxSX",
+      "page": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
       "designStatus": "obsolete",
       "approval": "rejected",
       "implementationReference": false,
@@ -3172,12 +3528,13 @@
         "CHALLENGE",
         "COSMETIC",
         "WALLET"
-      ]
+      ],
+      "document": "archive/wayborn-explorations.pen"
     },
     {
       "id": "PRF-C",
-      "node": "QapDF",
-      "page": "11 Profile Exploration",
+      "node": "hgHDZ",
+      "page": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
       "designStatus": "obsolete",
       "approval": "rejected",
       "implementationReference": false,
@@ -3189,41 +3546,55 @@
         "CHALLENGE",
         "COSMETIC",
         "WALLET"
-      ]
+      ],
+      "document": "archive/wayborn-explorations.pen"
     }
   ],
-  "currentProfileExplorations": [
+  "profilePass2Explorations": [
     {
       "id": "PRF2-A",
-      "node": "AFogh",
-      "title": "In-world Adventurer"
+      "node": "cDjQ0",
+      "title": "In-world Adventurer",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "16 Exploration · Profile pass 2 (former main 11)",
+      "designStatus": "superseded-exploration"
     },
     {
       "id": "PRF2-B",
-      "node": "XVJP3",
-      "title": "RPG Status Screen"
+      "node": "R3DMA",
+      "title": "RPG Status Screen",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "16 Exploration · Profile pass 2 (former main 11)",
+      "designStatus": "superseded-exploration"
     },
     {
       "id": "PRF2-C",
-      "node": "y0nsqN",
-      "title": "Wardrobe / Identity-first"
+      "node": "U4YS7w",
+      "title": "Wardrobe / Identity-first",
+      "document": "archive/wayborn-explorations.pen",
+      "page": "16 Exploration · Profile pass 2 (former main 11)",
+      "designStatus": "superseded-exploration"
     }
   ],
-  "currentAvatarFlow": {
-    "page": "12 Profile & Avatar Flow",
+  "supersededAvatarFlow": {
+    "document": "archive/wayborn-explorations.pen",
+    "page": "17 Superseded · Profile & Avatar flow (former main 12)",
+    "status": "superseded-by-PRF-01-and-COS-01",
     "mainProfile": {
       "id": "PRF-01",
-      "node": "NJof8",
+      "node": "nv19J",
       "base": "PRF2-B"
     },
     "wardrobe": {
       "id": "AVT-01",
-      "node": "qQAoR",
-      "base": "PRF2-C"
+      "node": "yFTzz",
+      "base": "PRF2-C",
+      "supersededBy": "COS-01"
     },
-    "sharedAvatar": "uRuve",
-    "worldPresence": "nX5nw",
-    "navigation": "bfbMg",
+    "navigation": {
+      "node": "b7zlo",
+      "page": "16 Exploration · Profile pass 2 (former main 11)"
+    },
     "flow": [
       "MAP-01",
       "PRF-01",
@@ -3231,42 +3602,49 @@
       "PRF-01",
       "MAP-01"
     ],
-    "status": "working-direction-review",
     "proposals": [
       "cosmetic categories",
       "catalog and shop",
       "save interaction"
     ]
   },
-  "designDirection": "native-experience-pixelated-world",
   "nativeComponents": {
-    "page": "16 World Map & Adventure",
-    "board": "Native components (reusable)",
-    "components": [
-      "Native / Status bar",
-      "Native / Home indicator",
-      "Native / Glass round button",
-      "Native / Chip · glass",
-      "Native / Chip · gold",
-      "Native / Primary button",
-      "Native / Secondary button",
-      "Native / Stat",
-      "Native / Player chip",
-      "Native / Tab bar · Map"
-    ],
-    "authOnboarding": {
-      "page": "17 Authentication & Onboarding",
-      "board": "Auth & onboarding components (reusable)",
-      "components": [
-        "Native / Text field",
-        "Native / Google button",
-        "Native / Step progress",
-        "Native / Page dots"
-      ]
+    "document": "wayborn.pen",
+    "page": "03 Native Design System & Shared Components",
+    "boards": {
+      "Native components (reusable)": {
+        "node": "O9Wg1L",
+        "components": [
+          "Native / Status bar",
+          "Native / Home indicator",
+          "Native / Glass round button",
+          "Native / Chip · glass",
+          "Native / Chip · gold",
+          "Native / Primary button",
+          "Native / Secondary button",
+          "Native / Stat",
+          "Native / Player chip",
+          "Native / Tab bar · Map"
+        ]
+      },
+      "Auth & onboarding components (reusable)": {
+        "node": "o8PGo",
+        "components": [
+          "Native / Text field",
+          "Native / Google button",
+          "Native / Step progress",
+          "Native / Page dots"
+        ]
+      },
+      "Pixel world components (shared, reusable)": {
+        "node": "nsPQn",
+        "components": [
+          "Owner Tag (mdmBw; variants mine, guild, rival)",
+          "Avatar / Equipped identity (uRuve)",
+          "Avatar / World presence (nX5nw)"
+        ]
+      }
     },
-    "profileCosmetics": {
-      "page": "18 Profile & Cosmetics",
-      "note": "Uses Native components from page 16 plus the Avatar / World presence component; cosmetics art lives in assets/cosmetics"
-    }
+    "note": "Cosmetics art lives in assets/cosmetics. Superseded pixel-HUD chrome components are archived (archive page 06)."
   }
 }

@@ -1,18 +1,34 @@
 {
-  "page": "12 Profile & Avatar Flow",
+  "document": "archive/wayborn-explorations.pen",
+  "page": "17 Superseded · Profile & Avatar flow (former main 12)",
+  "formerPage": "12 Profile & Avatar Flow",
+  "status": "superseded-by-PRF-01-and-COS-01 (wayborn.pen page 07)",
   "mainProfile": {
     "id": "PRF-01",
-    "node": "NJof8",
+    "node": "nv19J",
     "base": "PRF2-B"
   },
   "wardrobe": {
     "id": "AVT-01",
-    "node": "qQAoR",
-    "base": "PRF2-C"
+    "node": "yFTzz",
+    "base": "PRF2-C",
+    "supersededBy": "COS-01"
   },
-  "sharedAvatar": "uRuve",
-  "worldPresence": "nX5nw",
-  "navigation": "bfbMg",
+  "sharedAvatar": {
+    "node": "uRuve",
+    "document": "wayborn.pen",
+    "page": "03 Native Design System & Shared Components"
+  },
+  "worldPresence": {
+    "node": "nX5nw",
+    "document": "wayborn.pen",
+    "page": "03 Native Design System & Shared Components"
+  },
+  "navigation": {
+    "node": "b7zlo",
+    "document": "archive/wayborn-explorations.pen",
+    "page": "16 Exploration · Profile pass 2 (former main 11)"
+  },
   "flow": [
     "MAP-01",
     "PRF-01",
@@ -20,7 +36,6 @@
     "PRF-01",
     "MAP-01"
   ],
-  "status": "working-direction-review",
   "proposals": [
     "cosmetic categories",
     "catalog and shop",

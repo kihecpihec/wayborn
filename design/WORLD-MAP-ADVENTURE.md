@@ -1,6 +1,6 @@
 # World map and adventure gameplay (native direction)
 
-Page **16 World Map & Adventure** in `wayborn.pen`. Canonical references; they replace the superseded
+Page **04 World Map & Adventure** in `wayborn.pen` (page 16 before the 7 Dec 2026 consolidation). Canonical references; they replace the superseded
 MAP-01 to MAP-05 and the matching drafts. 2x exports in `exports/world-map-adventure/`. Follows
 `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing was tested on a device.
 
@@ -19,9 +19,9 @@ MAP-01 to MAP-05 and the matching drafts. 2x exports in `exports/world-map-adven
 ## What is preserved
 Pixel basemap, stepped fog, territory colors and owner tags, the reveal ring and the equipped
 avatar as the moving player marker (shared `Avatar / World presence` component with the heading
-wedge), trail and loop geometry, and every gameplay rule below. Page 04 remains the art source.
+wedge), trail and loop geometry, and every gameplay rule below. The superseded Refined World Map, kept as the art source, is archived in `archive/wayborn-explorations.pen`, page 08.
 
-## Native components (first board on page 16)
+## Native components (page 03 Native Design System & Shared Components)
 `Native / Status bar`, `Home indicator`, `Glass round button`, `Chip · glass`, `Chip · gold`,
 `Primary button`, `Secondary button`, `Stat`, `Player chip`, `Tab bar · Map`. All screens instantiate
 them; override text, icon and fill per use. Sheets (grabber, 34px corners) share one construction

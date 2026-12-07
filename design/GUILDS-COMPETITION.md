@@ -1,6 +1,6 @@
 # Guilds and competition (native direction)
 
-Page **19 Guilds & Competition** in `wayborn.pen`. Five screens; 2x exports in
+Page **08 Guilds & Competition** in `wayborn.pen` (page 19 before the 7 Dec 2026 consolidation). Five screens; 2x exports in
 `exports/guilds-competition/`. Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.).
 Nothing was tested on a device.
 
@@ -12,7 +12,7 @@ Nothing was tested on a device.
 | GLD-03 | Create guild | kc4B9 |
 | GLD-12 | Competition and leaderboard (Weekly frontier) | CsaQs |
 
-The IDs are the existing GLD wireframe IDs for the same purposes; page 07 is marked superseded.
+The IDs are the existing GLD wireframe IDs for the same purposes; the superseded drafts are archived in `archive/wayborn-explorations.pen`, page 11.
 Other GLD drafts (requests, leave, territory, rules, archive, new season, empty, access changed)
 remain state references.
 

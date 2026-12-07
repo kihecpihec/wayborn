@@ -3,6 +3,16 @@
 Date: 7 December 2026. Status: **for human review**. Audit only: no mockups, artwork, `wayborn.pen`
 nodes, manifests, application code or branches were changed. Nothing was committed or pushed.
 
+> **Page numbering note (7 December 2026 consolidation).** This audit was written before the Pen.dev
+> documents were consolidated. Page numbers below refer to the old layout. Canonical pages 15→06,
+> 16→04, 17→05, 18→07, 19→08, 20→09, 21→10 and 22→11 are now in `wayborn.pen`. The native component
+> boards (old pages 16 and 17) and the avatar and Owner Tag components (old pages 03 and 12) are on page
+> 03 Native Design System & Shared Components. Old pages 00 (atlas), 02, 04 to 14, Archive / REJECTED and
+> Native Experience Exploration are in `archive/wayborn-explorations.pen` (pages 05 to 20). The
+> consolidation partly addresses A-58 (canonical reference is now the primary manifest entry), A-61
+> (flows and walkthrough labelled), A-62 (archive references recorded) and A-60 (README and inventory
+> rewritten). Findings are otherwise unchanged; approval metadata (A-58) is still open.
+
 ## Scope and method
 
 Audited material:

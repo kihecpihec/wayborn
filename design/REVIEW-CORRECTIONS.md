@@ -5,7 +5,7 @@ Approved designs are preserved as they are. Apply these corrections during the f
 ## 1. Visible territory ownership uses the in-game display name
 Confirmed gameplay rule (README, "Gameplay authority"): undiscovered areas hide territories and owners;
 **visible territories identify their current owner** by in-game display name.
-- SOC-02 Territory loss details (page 21, node DxlrG): replace "Another explorer · Name shown only if
+- SOC-02 Territory loss details (`wayborn.pen` page 10 Social & Notifications, node DxlrG): replace "Another explorer · Name shown only if
   they make it public" with the owner's in-game display name and their public profile link.
 - SOC-13 inbox copy and `SOCIAL-NOTIFICATIONS.md` should say the same; remove the "identity visibility"
   proposal wording for territory ownership.
@@ -15,7 +15,7 @@ Confirmed gameplay rule (README, "Gameplay authority"): undiscovered areas hide 
 
 ## 2. Adventure planning actions are proposals
 No specification supports planning or targeting an adventure.
-- SOC-02 "Plan an adventure here" (page 21) must be labelled a proposal, or replaced with "Show on map"
+- SOC-02 "Plan an adventure here" (page 10) must be labelled a proposal, or replaced with "Show on map"
   as the primary action.
 - Any similar call to action elsewhere ("Start adventure" from goal details is a plain start and is fine)
   must not imply route planning.
@@ -29,14 +29,14 @@ rule is recorded in `DESIGN_GUIDELINES.md` §7 and in `FINAL_DESIGN_AUDIT.md` (A
 The approved artwork stays as it is. Correct the following in a later pass; do not implement the
 superseded behaviour in the meantime.
 
-Mockups (`wayborn.pen`, page 17 unless noted):
+Mockups (`wayborn.pen`, page 05 Authentication & Onboarding unless noted):
 - ENT-01 Welcome (Be2Ru): remove "Explore the map first".
 - ENT-02 Sign in (uQLzt): remove "Explore the map first".
 - ENT-06 Location permissions (Y83ppM): "Not now · browse the map first" must not lead to the map
   without an account. The secondary action becomes plain "Not now". The player is already
   authenticated, so the map opens without location, and location is requested at Start adventure.
 - ENT-11 Intro 3 (fRaRs) and the onboarding flow: the Map is reached only after authentication and
-  onboarding. Superseded drafts ENT-07 to ENT-11 and MAP-18 "Browse preview" (pages 02 and 04) are
+  onboarding. Superseded drafts ENT-07 to ENT-11 and MAP-18 "Browse preview" (archived in `archive/wayborn-explorations.pen`, pages 07 and 08) are
   historical only.
 
 Design documents:

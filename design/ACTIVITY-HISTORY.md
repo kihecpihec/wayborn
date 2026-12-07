@@ -1,6 +1,6 @@
 # Activity and adventure history (native direction)
 
-Page **15 Activity & Adventure History** in `wayborn.pen`. Four screens; 2x exports in
+Page **06 Activity & Adventure History** in `wayborn.pen` (page 15 before the 7 Dec 2026 consolidation). Four screens; 2x exports in
 `exports/activity-history/`. Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.).
 
 | ID | Screen | Node |
@@ -10,7 +10,7 @@ Page **15 Activity & Adventure History** in `wayborn.pen`. Four screens; 2x expo
 | ACT-11 | Rewards breakdown | aKhab |
 | SOC-01 | Friends activity feed | y8l2H |
 
-These replace the draft wireframes ACT-01, ACT-04 and SOC-01 on page 05 and page 09. ACT-11 is new.
+These replace the draft wireframes ACT-01, ACT-04 and SOC-01 now archived in `archive/wayborn-explorations.pen`, pages 09 and 13. ACT-11 is new.
 Draft states ACT-02, 03, 05-10 and SOC-02-12 remain flow references and need native versions.
 
 ## Content and assets

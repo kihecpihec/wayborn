@@ -1,6 +1,6 @@
 # Settings and account (native direction)
 
-Page **22 Settings & Account** in `wayborn.pen`. Seven screens and sheets; 2x exports in
+Page **11 Settings & Account** in `wayborn.pen` (page 22 before the 7 Dec 2026 consolidation). Seven screens and sheets; 2x exports in
 `exports/settings-account/`. Follows `DESIGN_GUIDELINES.md`. Nothing was tested on a device.
 
 | ID | Screen | Node |
@@ -13,7 +13,7 @@ Page **22 Settings & Account** in `wayborn.pen`. Seven screens and sheets; 2x ex
 | SET-08 | Sign out (sheet) | bcfBn |
 | SET-09 | Delete account (sheet) | fOKqN |
 
-IDs reuse the matching SET drafts; page 10 is marked superseded. SET-03 (appearance) is folded into
+IDs reuse the matching SET drafts; the superseded drafts are archived in `archive/wayborn-explorations.pen`, page 14. SET-03 (appearance) is folded into
 SET-04; SET-07 (privacy) into SET-06. SET-10 to SET-14 stay as state references.
 
 ## Supported by the specifications

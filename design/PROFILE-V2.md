@@ -1,7 +1,7 @@
 # Profile pass 2
 
-Current page: **11 Profile Exploration**. Three concepts only; approval pending.
-Old concepts remain on **Archive / REJECTED Profile Pass 1** for historical comparison.
+**Superseded.** Archived on page **16 Exploration · Profile pass 2** in `archive/wayborn-explorations.pen` (formerly page 11 Profile Exploration).
+The canonical profile is PRF-01 on `wayborn.pen` page 07. Rejected pass 1 concepts are on archive page 15.
 
 - **PRF2-A / In-world Adventurer:** a playable sprite on Wayborn geography with a
   map-scale identity inset. Discovery, current ownership and completed adventures

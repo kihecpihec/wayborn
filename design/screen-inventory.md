@@ -1,158 +1,162 @@
-# Application inventory
+# Screen inventory
 
-**Design direction: Native experience. Pixelated world. (approved 2026-12-06, see `DESIGN_GUIDELINES.md`).** Rows marked *Superseded* are kept as flow and state references only; their pixel artwork and components stay valid. Native replacements: ACT-01, ACT-04, ACT-11 and SOC-01 on page 15; NAT-01..04 on page Native Experience Exploration.
+**Design direction: Native experience. Pixelated world.** (approved 2026-12-06, see `DESIGN_GUIDELINES.md`). Consolidated 2026-12-07.
 
-Canonical settings and account references live on page 22. Open review corrections: `REVIEW-CORRECTIONS.md`. Canonical social and notification references live on page 21. Canonical goals and rewards references live on page 20. Canonical guild and competition references live on page 19. Canonical profile and cosmetics references live on page 18. Canonical authentication and onboarding references live on page 17. Canonical world map and adventure references now live on page 16 (native direction). Mass-generated screens are DRAFT WIREFRAMES, not approved implementation references. MAP-01–05 preserve the established refined flow. Only GPS sample validation is implemented. Route proposals require navigation-owner agreement.
+- `wayborn.pen` contains only canonical material: 01 Screen Inventory & Flows, 02 Visual Foundation, 03 Native Design System & Shared Components, and the eight canonical feature pages 04 to 11.
+- `archive/wayborn-explorations.pen` holds superseded drafts, rejected concepts, explorations and unfinished state references (pages 05 to 20). Archived frames are never implementation references.
+- Screen IDs are stable. `screen-manifest.json` is the machine-readable source; this file is its readable index. Route proposals still need navigation-owner agreement.
+- Authentication is mandatory (decision of 2026-12-07); ENT screens that offer guest browsing are marked for correction in `REVIEW-CORRECTIONS.md` §3.
 
-| ID | Screen | Feature references | Design |
+## Canonical screens (51)
+
+Every row is the single canonical reference. "Superseded reference" points to the older draft kept in the archive for history only.
+
+| ID | Screen | Page in `wayborn.pen` | Node | Export | Superseded reference (archive page · node) | Pending corrections |
+| --- | --- | --- | --- | --- | --- | --- |
+| MAP-01 | Idle world map | 04 World Map & Adventure | `fZwfz` | `exports/world-map-adventure/fZwfz.png` | 08 · `Evvel` | — |
+| MAP-02 | Adventure mode selection | 04 World Map & Adventure | `kxkXb` | `exports/world-map-adventure/kxkXb.png` | 08 · `pbYZE` | — |
+| MAP-03 | Active adventure tracking | 04 World Map & Adventure | `ruNT7` | `exports/world-map-adventure/ruNT7.png` | 08 · `oiqaF` | — |
+| MAP-04 | Rival territory details | 04 World Map & Adventure | `uUbkm` | `exports/world-map-adventure/uUbkm.png` | 08 · `LqwJR` | — |
+| MAP-05 | Adventure completion | 04 World Map & Adventure | `TPImf` | `exports/world-map-adventure/TPImf.png` | 08 · `Y7wS92` | — |
+| MAP-06 | Paused adventure | 04 World Map & Adventure | `DmeiF` | `exports/world-map-adventure/DmeiF.png` | 08 · `DBVEV` | — |
+| MAP-08 | Closing the loop | 04 World Map & Adventure | `vGDSb` | `exports/world-map-adventure/vGDSb.png` | 08 · `HP9cd` | — |
+| MAP-09 | Own territory details | 04 World Map & Adventure | `M9404I` | `exports/world-map-adventure/M9404I.png` | 08 · `tsFao` | — |
+| MAP-10 | Territory captured feedback | 04 World Map & Adventure | `eozek` | `exports/world-map-adventure/eozek.png` | 08 · `Ntp8c` | — |
+| ENT-01 | Welcome | 05 Authentication & Onboarding | `Be2Ru` | `exports/auth-onboarding/Be2Ru.png` | 07 · `TNfqD` | Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3). |
+| ENT-02 | Sign in | 05 Authentication & Onboarding | `uQLzt` | `exports/auth-onboarding/uQLzt.png` | 07 · `j0K3A` | Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3). |
+| ENT-03 | Registration | 05 Authentication & Onboarding | `QElap` | `exports/auth-onboarding/QElap.png` | 07 · `gOmdL` | — |
+| ENT-04 | Choose username | 05 Authentication & Onboarding | `r8fUk` | `exports/auth-onboarding/r8fUk.png` | 07 · `C18my` | — |
+| ENT-05 | Choose specialization | 05 Authentication & Onboarding | `Ac1v2` | `exports/auth-onboarding/Ac1v2.png` | 07 · `lbe70` | — |
+| ENT-06 | Location permissions | 05 Authentication & Onboarding | `Y83ppM` | `exports/auth-onboarding/Y83ppM.png` | 07 · `n0SCEs` | 'Not now · browse the map first' must not bypass authentication (REVIEW-CORRECTIONS.md section 3). |
+| ENT-07 | Intro 1 · Lift the fog | 05 Authentication & Onboarding | `yCQ3g` | `exports/auth-onboarding/yCQ3g.png` | 07 · `U0XkDW` | — |
+| ENT-10 | Intro 2 · Close the loop | 05 Authentication & Onboarding | `Bg4nu` | `exports/auth-onboarding/Bg4nu.png` | 07 · `ORsUF` | — |
+| ENT-11 | Intro 3 · Enter the world | 05 Authentication & Onboarding | `fRaRs` | `exports/auth-onboarding/fRaRs.png` | 07 · `su24F` | — |
+| ENT-16 | Verify email | 05 Authentication & Onboarding | `zxa3n` | `exports/auth-onboarding/zxa3n.png` | — | Dev verifies email with an emailed code, not a link (FINAL_DESIGN_AUDIT.md A-57). |
+| ENT-17 | Password recovery | 05 Authentication & Onboarding | `PHK0P` | `exports/auth-onboarding/PHK0P.png` | — | Dev resets passwords with an emailed code and a new-password step (FINAL_DESIGN_AUDIT.md A-57). |
+| ACT-01 | Your adventures | 06 Activity & Adventure History | `Fy8DV` | `exports/activity-history/Fy8DV.png` | 09 · `fhs8e` | — |
+| ACT-04 | Tivoli evening loop | 06 Activity & Adventure History | `W1DSa` | `exports/activity-history/W1DSa.png` | 09 · `OgxsK` | — |
+| SOC-01 | News from your world | 06 Activity & Adventure History | `y8l2H` | `exports/activity-history/y8l2H.png` | 13 · `SRgBT` | — |
+| ACT-11 | Rewards breakdown | 06 Activity & Adventure History | `aKhab` | `exports/activity-history/aKhab.png` | — | — |
+| PRF-01 | Main Profile | 07 Profile & Cosmetics | `S97fui` | `exports/profile-cosmetics/S97fui.png` | — | — |
+| COS-01 | Customize avatar | 07 Profile & Cosmetics | `VNqMN` | `exports/profile-cosmetics/VNqMN.png` | — | — |
+| COS-02 | Collection | 07 Profile & Cosmetics | `bKnRj` | `exports/profile-cosmetics/bKnRj.png` | — | — |
+| COS-03 | Cosmetics shop | 07 Profile & Cosmetics | `mJFUn` | `exports/profile-cosmetics/mJFUn.png` | — | — |
+| COS-04 | Item preview and purchase | 07 Profile & Cosmetics | `X9BuA` | `exports/profile-cosmetics/X9BuA.png` | — | — |
+| GLD-01 | Discover guilds | 08 Guilds & Competition | `hivtG` | `exports/guilds-competition/hivtG.png` | 11 · `ZZXQd` | — |
+| GLD-03 | Create guild | 08 Guilds & Competition | `kc4B9` | `exports/guilds-competition/kc4B9.png` | 11 · `n1rLz9` | — |
+| GLD-04 | Guild overview | 08 Guilds & Competition | `R7dPv` | `exports/guilds-competition/R7dPv.png` | 11 · `uK21K` | — |
+| GLD-07 | Guild details and members | 08 Guilds & Competition | `Yq6ev` | `exports/guilds-competition/Yq6ev.png` | 11 · `wIUQc` | — |
+| GLD-12 | Competition and leaderboard | 08 Guilds & Competition | `CsaQs` | `exports/guilds-competition/CsaQs.png` | 11 · `mvnwG` | — |
+| GOL-01 | Goals overview | 09 Goals & Rewards | `vEIfo` | `exports/goals-rewards/vEIfo.png` | 12 · `lwUJX` | — |
+| GOL-02 | Goal details | 09 Goals & Rewards | `qRVG7` | `exports/goals-rewards/qRVG7.png` | 12 · `sKEYQ` | — |
+| GOL-03 | Claim reward | 09 Goals & Rewards | `IyBKE` | `exports/goals-rewards/IyBKE.png` | 12 · `Ayr2I` | — |
+| GOL-04 | Reward collected | 09 Goals & Rewards | `NmtsA` | `exports/goals-rewards/NmtsA.png` | 12 · `jlRYp` | — |
+| GOL-05 | Completed goals | 09 Goals & Rewards | `JH8f1` | `exports/goals-rewards/JH8f1.png` | 12 · `S6R0U` | — |
+| SOC-02 | Territory loss details | 10 Social & Notifications | `DxlrG` | `exports/social-notifications/DxlrG.png` | 13 · `B3jMZ` | Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md).; 'Plan an adventure here' is a proposal (see REVIEW-CORRECTIONS.md). |
+| SOC-03 | Friends | 10 Social & Notifications | `Fpsaa` | `exports/social-notifications/Fpsaa.png` | 13 · `YUjpc` | — |
+| SOC-04 | Find players and requests | 10 Social & Notifications | `T0jnb` | `exports/social-notifications/T0jnb.png` | 13 · `N9YrMH` | — |
+| SOC-13 | Notifications inbox | 10 Social & Notifications | `YKlyx` | `exports/social-notifications/YKlyx.png` | — | Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md). |
+| SOC-14 | Public player profile | 10 Social & Notifications | `ShsZh` | `exports/social-notifications/ShsZh.png` | — | — |
+| SET-01 | Settings | 11 Settings & Account | `FrxIO` | `exports/settings-account/FrxIO.png` | 14 · `Owiq0` | — |
+| SET-02 | Account | 11 Settings & Account | `yxxCj` | `exports/settings-account/yxxCj.png` | 14 · `hmr84` | — |
+| SET-04 | Map & display | 11 Settings & Account | `eAzaC` | `exports/settings-account/eAzaC.png` | 14 · `yI3wi` | — |
+| SET-05 | Notifications | 11 Settings & Account | `nrsE0` | `exports/settings-account/nrsE0.png` | 14 · `VOvF5` | — |
+| SET-06 | Privacy and location | 11 Settings & Account | `t6n926` | `exports/settings-account/t6n926.png` | 14 · `K5YFl4` | — |
+| SET-08 | Sign out sheet | 11 Settings & Account | `bcfBn` | `exports/settings-account/bcfBn.png` | 14 · `fvyvc` | — |
+| SET-09 | Delete account sheet | 11 Settings & Account | `fOKqN` | `exports/settings-account/fOKqN.png` | 14 · `t6Jzrs` | — |
+
+## Screens without a canonical design (74 draft or superseded references)
+
+These IDs have no canonical native design. Their drafts are state references only and need native versions before implementation; see also `FINAL_DESIGN_AUDIT.md` §1 and §8 for states that have no frame at all.
+
+| ID | Draft title | Archive page | Archive node | Draft export | Note |
+| --- | --- | --- | --- | --- | --- |
+| ENT-08 | How do you explore? | 07 Superseded · Entry & Onboarding drafts (former main 02) | `v6DWx` | `exports/app/ENT-08.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ENT-09 | Find your place | 07 Superseded · Entry & Onboarding drafts (former main 02) | `J1xIY` | `exports/app/ENT-09.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ENT-12 | Could not sign in | 07 Superseded · Entry & Onboarding drafts (former main 02) | `ynjT7` | `exports/app/ENT-12.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ENT-13 | Location is off | 07 Superseded · Entry & Onboarding drafts (former main 02) | `QOfR5` | `exports/app/ENT-13.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ENT-14 | Session expired | 07 Superseded · Entry & Onboarding drafts (former main 02) | `ETQAe` | `exports/app/ENT-14.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ENT-15 | Service unavailable | 07 Superseded · Entry & Onboarding drafts (former main 02) | `W0dlV4` | `exports/app/ENT-15.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-02 | A story starts outside | 09 Superseded · Activity & Journal drafts (former main 05) | `I95Zw` | `exports/app/ACT-02.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-03 | Friends on the move | 09 Superseded · Activity & Journal drafts (former main 05) | `PMm7i` | `exports/app/ACT-03.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-05 | Your private route | 09 Superseded · Activity & Journal drafts (former main 05) | `jtH0F` | `exports/app/ACT-05.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-06 | Saved on this device | 09 Superseded · Activity & Journal drafts (former main 05) | `tDnfm` | `exports/app/ACT-06.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-07 | Adventure not accepted | 09 Superseded · Activity & Journal drafts (former main 05) | `oBdwf` | `exports/app/ACT-07.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-08 | No shared stories yet | 09 Superseded · Activity & Journal drafts (former main 05) | `IzP9J` | `exports/app/ACT-08.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-09 | Journal unavailable | 09 Superseded · Activity & Journal drafts (former main 05) | `kytDa` | `exports/app/ACT-09.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| ACT-10 | Choose an audience | 09 Superseded · Activity & Journal drafts (former main 05) | `MtpUD` | `exports/app/ACT-10.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| CHR-01 | Ismar | 10 Superseded · Character & Shop drafts (former main 06) | `K2PZ56` | `exports/app/CHR-01.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-02 | Your adventurer | 10 Superseded · Character & Shop drafts (former main 06) | `rBn28` | `exports/app/CHR-02.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-03 | The road to level 9 | 10 Superseded · Character & Shop drafts (former main 06) | `jWDI3` | `exports/app/CHR-03.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-04 | A world uncovered | 10 Superseded · Character & Shop drafts (former main 06) | `rPThO` | `exports/app/CHR-04.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-05 | Your territories | 10 Superseded · Character & Shop drafts (former main 06) | `gRzgv` | `exports/app/CHR-05.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-06 | Marks of adventure | 10 Superseded · Character & Shop drafts (former main 06) | `QWJyR` | `exports/app/CHR-06.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-07 | First footsteps | 10 Superseded · Character & Shop drafts (former main 06) | `a8l7k` | `exports/app/CHR-07.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-08 | Your coin pouch | 10 Superseded · Character & Shop drafts (former main 06) | `Esyyd` | `exports/app/CHR-08.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-09 | Outfit your story | 10 Superseded · Character & Shop drafts (former main 06) | `m5Isbf` | `exports/app/CHR-09.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-10 | Forest cloak | 10 Superseded · Character & Shop drafts (former main 06) | `eouL0` | `exports/app/CHR-10.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-11 | A new look is yours | 10 Superseded · Character & Shop drafts (former main 06) | `M1ctfr` | `exports/app/CHR-11.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-12 | Not enough coins | 10 Superseded · Character & Shop drafts (former main 06) | `UpvDz` | `exports/app/CHR-12.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-13 | Maja | 10 Superseded · Character & Shop drafts (former main 06) | `k3LQp` | `exports/app/CHR-13.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-14 | Save your changes | 10 Superseded · Character & Shop drafts (former main 06) | `v8bV2` | `exports/app/CHR-14.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| CHR-15 | Shop unavailable | 10 Superseded · Character & Shop drafts (former main 06) | `JaITo` | `exports/app/CHR-15.png` | Superseded by the canonical Profile & Cosmetics set (PRF-01, COS-01 to COS-04); no one-to-one mapping is recorded. State reference only. |
+| GLD-02 | Guilds near your world | 11 Superseded · Guild & Competition drafts (former main 07) | `O4Q2zD` | `exports/app/GLD-02.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-05 | Request sent | 11 Superseded · Guild & Competition drafts (former main 07) | `e2ln03` | `exports/app/GLD-05.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-06 | Heron | 11 Superseded · Guild & Competition drafts (former main 07) | `Q9gmd2` | `exports/app/GLD-06.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-08 | Keep the company | 11 Superseded · Guild & Competition drafts (former main 07) | `Ueytq` | `exports/app/GLD-08.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-09 | Join requests | 11 Superseded · Guild & Competition drafts (former main 07) | `IoBAT` | `exports/app/GLD-09.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-10 | Leave Heron? | 11 Superseded · Guild & Competition drafts (former main 07) | `ie6mo` | `exports/app/GLD-10.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-11 | Heron territory | 11 Superseded · Guild & Competition drafts (former main 07) | `j5qWUm` | `exports/app/GLD-11.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-13 | Standings | 11 Superseded · Guild & Competition drafts (former main 07) | `lK66D` | `exports/app/GLD-13.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-14 | Rules of the frontier | 11 Superseded · Guild & Competition drafts (former main 07) | `n1syvh` | `exports/app/GLD-14.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-15 | A frontier remembered | 11 Superseded · Guild & Competition drafts (former main 07) | `C8asQU` | `exports/app/GLD-15.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-16 | A new season dawns | 11 Superseded · Guild & Competition drafts (former main 07) | `pLbh6` | `exports/app/GLD-16.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-17 | No competition today | 11 Superseded · Guild & Competition drafts (former main 07) | `xncLv` | `exports/app/GLD-17.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GLD-18 | Guild access changed | 11 Superseded · Guild & Competition drafts (former main 07) | `K6wDVF` | `exports/app/GLD-18.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GOL-06 | Level 9 | 12 Superseded · Goals & Rewards drafts (former main 08) | `GpuBU` | `exports/app/GOL-06.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GOL-07 | Waiting for confirmation | 12 Superseded · Goals & Rewards drafts (former main 08) | `w7bU7U` | `exports/app/GOL-07.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| GOL-08 | A new day ahead | 12 Superseded · Goals & Rewards drafts (former main 08) | `N2Ooqv` | `exports/app/GOL-08.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-05 | A new companion? | 13 Superseded · Social & Notifications drafts (former main 09) | `RVwbn` | `exports/app/SOC-05.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-06 | Choose what you share | 13 Superseded · Social & Notifications drafts (former main 09) | `rbHCF` | `exports/app/SOC-06.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-07 | A quiet inbox | 13 Superseded · Social & Notifications drafts (former main 09) | `pFRwG` | `exports/app/SOC-07.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-08 | Manage friendship | 13 Superseded · Social & Notifications drafts (former main 09) | `QAe7P` | `exports/app/SOC-08.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-09 | Report a concern | 13 Superseded · Social & Notifications drafts (former main 09) | `sIi25` | `exports/app/SOC-09.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-10 | Report received | 13 Superseded · Social & Notifications drafts (former main 09) | `gYgHr` | `exports/app/SOC-10.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-11 | This story is private | 13 Superseded · Social & Notifications drafts (former main 09) | `vnhUl` | `exports/app/SOC-11.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SOC-12 | Notifications unavailable | 13 Superseded · Social & Notifications drafts (former main 09) | `K8De1` | `exports/app/SOC-12.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SET-03 | Make it yours | 14 Superseded · Settings & Account drafts (former main 10) | `z99yga` | `exports/app/SET-03.png` | Folded into canonical SET-04; this draft is a state reference only. |
+| SET-07 | Privacy first | 14 Superseded · Settings & Account drafts (former main 10) | `ZoHLZ` | `exports/app/SET-07.png` | Folded into canonical SET-06; this draft is a state reference only. |
+| SET-10 | Confirm deletion | 14 Superseded · Settings & Account drafts (former main 10) | `l9yqU7` | `exports/app/SET-10.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SET-11 | Deletion requested | 14 Superseded · Settings & Account drafts (former main 10) | `OauMA` | `exports/app/SET-11.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SET-12 | Blocked players | 14 Superseded · Settings & Account drafts (former main 10) | `c5DlAr` | `exports/app/SET-12.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SET-13 | Your data | 14 Superseded · Settings & Account drafts (former main 10) | `d9jJ3` | `exports/app/SET-13.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| SET-14 | Change password | 14 Superseded · Settings & Account drafts (former main 10) | `l02B4G` | `exports/app/SET-14.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-07 | Weak GPS signal | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `a6nRB` | `exports/app/MAP-07.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-11 | Finish adventure? | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `zC4ia` | `exports/app/MAP-11.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-12 | Offline recording | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `DnEDG` | `exports/app/MAP-12.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-13 | Sync pending | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `hIa6a` | `exports/app/MAP-13.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-14 | Sync confirmed | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `yMiyM` | `exports/app/MAP-14.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-15 | Interrupted adventure | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `mdNhN` | `exports/app/MAP-15.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-16 | Map layers | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `OxHM8` | `exports/app/MAP-16.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-17 | Map unavailable | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `Pn4rW` | `exports/app/MAP-17.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-18 | Browse preview | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `csfTA` | `exports/app/MAP-18.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-19 | Overlapping capture | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `reBW6` | `exports/app/MAP-19.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-20 | Invalid loop | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `gL9D3` | `exports/app/MAP-20.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-21 | Save failed | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `q22pdR` | `exports/app/MAP-21.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-22 | Tracking permission lost | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `D0p0ZO` | `exports/app/MAP-22.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+| MAP-23 | Pending account work | 08 Superseded · Refined World Map and MAP state drafts (former main 04) | `wcydM` | `exports/app/MAP-23.png` | No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required. |
+
+## Explorations and superseded concept sets (archive only)
+
+| Set | IDs | Archive page | Status |
 | --- | --- | --- | --- |
-| ENT-01 | Welcome | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-01 · Welcome (page 17) |
-| ENT-02 | Sign in | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-02 · Sign in (page 17) |
-| ENT-03 | Registration | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-03 · Registration (page 17) |
-| ENT-04 | Choose username | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-04 · Choose username (page 17) |
-| ENT-05 | Choose specialization | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-05 · Choose specialization (page 17) |
-| ENT-06 | Location permissions | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-06 · Location permissions (page 17) |
-| ENT-07 | Enter the world | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-07 · Intro 1 · Lift the fog (page 17) |
-| ENT-08 | How do you explore? | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-09 | Find your place | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-10 | Discover. Enclose. Claim. | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-10 · Intro 2 · Close the loop (page 17) |
-| ENT-11 | Your first steps | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Superseded by native ENT-11 · Intro 3 · Enter the world (page 17) |
-| ENT-12 | Could not sign in | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-13 | Location is off | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-14 | Session expired | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-15 | Service unavailable | AUTH, STARTUP, NAV, SPECIALIZATION, ACCESS | Draft wireframe |
-| ENT-17 | Password recovery | AUTH, ACCESS, STARTUP | Native design, pending review |
-| ENT-16 | Verify email | AUTH, ACCESS, STARTUP | Native design, pending review |
-| ACT-01 | Your adventures | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Superseded by native ACT-01 (page 15) |
-| ACT-02 | A story starts outside | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-03 | Friends on the move | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-04 | Tivoli evening loop | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Superseded by native ACT-04 (page 15) |
-| ACT-05 | Your private route | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-06 | Saved on this device | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-07 | Adventure not accepted | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-08 | No shared stories yet | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-09 | Journal unavailable | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-10 | Choose an audience | ACTIVITY, FEED, PROFILE, PROGRESS, SYNC | Draft wireframe |
-| ACT-11 | Rewards breakdown | ACTIVITY, XP, MODE_REWARDS, WALLET | Native design, pending review |
-| CHR-01 | Ismar | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-02 | Your adventurer | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-03 | The road to level 9 | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-04 | A world uncovered | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-05 | Your territories | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-06 | Marks of adventure | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-07 | First footsteps | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-08 | Your coin pouch | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-09 | Outfit your story | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-10 | Forest cloak | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-11 | A new look is yours | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-12 | Not enough coins | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-13 | Maja | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-14 | Save your changes | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| CHR-15 | Shop unavailable | PROFILE, XP, PROGRESS, CHALLENGE, COSMETIC, WALLET, SPECIALIZATION | Draft wireframe |
-| GLD-01 | Find your people | TEAM, COMPETITION, EVENT | Superseded by native GLD-01 · Discover guilds (page 19) |
-| GLD-02 | Guilds near your world | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-03 | Raise your banner | TEAM, COMPETITION, EVENT | Superseded by native GLD-03 · Create guild (page 19) |
-| GLD-04 | Heron | TEAM, COMPETITION, EVENT | Superseded by native GLD-04 · Guild overview (page 19) |
-| GLD-05 | Request sent | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-06 | Heron | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-07 | The Heron company | TEAM, COMPETITION, EVENT | Superseded by native GLD-07 · Guild details and members (page 19) |
-| GLD-08 | Keep the company | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-09 | Join requests | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-10 | Leave Heron? | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-11 | Heron territory | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-12 | The weekly frontier | TEAM, COMPETITION, EVENT | Superseded by native GLD-12 · Competition and leaderboard (page 19) |
-| GLD-13 | Standings | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-14 | Rules of the frontier | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-15 | A frontier remembered | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-16 | A new season dawns | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-17 | No competition today | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GLD-18 | Guild access changed | TEAM, COMPETITION, EVENT | Draft wireframe |
-| GOL-01 | A reason to wander | GOALS, CHALLENGE, XP, MODE_REWARDS | Superseded by native GOL-01 · Goals overview (page 20) |
-| GOL-02 | Discover new ground | GOALS, CHALLENGE, XP, MODE_REWARDS | Superseded by native GOL-02 · Goal details (page 20) |
-| GOL-03 | Ready to collect | GOALS, CHALLENGE, XP, MODE_REWARDS | Superseded by native GOL-03 · Claim reward (page 20) |
-| GOL-04 | Reward collected | GOALS, CHALLENGE, XP, MODE_REWARDS | Superseded by native GOL-04 · Reward collected (page 20) |
-| GOL-05 | A week well explored | GOALS, CHALLENGE, XP, MODE_REWARDS | Superseded by native GOL-05 · Completed goals (page 20) |
-| GOL-06 | Level 9 | GOALS, CHALLENGE, XP, MODE_REWARDS | Draft wireframe |
-| GOL-07 | Waiting for confirmation | GOALS, CHALLENGE, XP, MODE_REWARDS | Draft wireframe |
-| GOL-08 | A new day ahead | GOALS, CHALLENGE, XP, MODE_REWARDS | Draft wireframe |
-| SOC-01 | News from your world | FRIENDS, FEED, NOTIFY, PRIVACY | Superseded by native SOC-01 (page 15) |
-| SOC-02 | Part of River bend changed | FRIENDS, FEED, NOTIFY, PRIVACY | Superseded by native SOC-02 · Territory loss details (page 21) |
-| SOC-03 | Your companions | FRIENDS, FEED, NOTIFY, PRIVACY | Superseded by native SOC-03 · Friends (page 21) |
-| SOC-04 | Find a companion | FRIENDS, FEED, NOTIFY, PRIVACY | Superseded by native SOC-04 · Find players and requests (page 21) |
-| SOC-05 | A new companion? | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-06 | Choose what you share | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-07 | A quiet inbox | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-08 | Manage friendship | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-09 | Report a concern | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-10 | Report received | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-11 | This story is private | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-12 | Notifications unavailable | FRIENDS, FEED, NOTIFY, PRIVACY | Draft wireframe |
-| SOC-14 | Public player profile | FRIENDS, FEED, PRIVACY, PROFILE | Native design, pending review (page 21) |
-| SOC-13 | Notifications inbox | NOTIFY, TERRITORY, FRIENDS, TEAM | Native design, pending review (page 21) |
-| SET-01 | Your preferences | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-01 · Settings (page 22) |
-| SET-02 | Your account | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-02 · Account (page 22) |
-| SET-03 | Make it yours | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-04 | Your map | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-04 · Map & display (page 22) |
-| SET-05 | What reaches you | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-05 · Notifications (page 22) |
-| SET-06 | Location & permissions | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-06 · Privacy and location (page 22) |
-| SET-07 | Privacy first | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-08 | Sign out? | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-08 · Sign out sheet (page 22) |
-| SET-09 | Delete your account? | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Superseded by native SET-09 · Delete account sheet (page 22) |
-| SET-10 | Confirm deletion | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-11 | Deletion requested | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-12 | Blocked players | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-13 | Your data | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| SET-14 | Change password | DELETE, ACCESS, NOTIFY, MAP, AUTH, ISOLATION, BACKGROUND | Draft wireframe |
-| MAP-01 | Refined Idle World Map | MAP, LIFE, CAPTURE, XP | Superseded by native MAP-01 · Idle world map (page 16) |
-| MAP-02 | Adventure Mode Selection | MAP, LIFE, CAPTURE, XP | Superseded by native MAP-02 · Adventure mode selection (page 16) |
-| MAP-03 | Active Adventure Tracking | MAP, LIFE, CAPTURE, XP | Superseded by native MAP-03 · Active adventure tracking (page 16) |
-| MAP-04 | Selected Rival Territory | MAP, LIFE, CAPTURE, XP | Superseded by native MAP-04 · Rival territory details (page 16) |
-| MAP-05 | Capture Results | MAP, LIFE, CAPTURE, XP | Superseded by native MAP-05 · Adventure completion (page 16) |
-| MAP-06 | Paused adventure | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Superseded by native MAP-06 · Paused adventure (page 16) |
-| MAP-07 | Weak GPS signal | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-08 | Close the loop | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Superseded by native MAP-08 · Closing the loop (page 16) |
-| MAP-09 | Your territory | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Superseded by native MAP-09 · Own territory details (page 16) |
-| MAP-10 | Territory captured | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Superseded by native MAP-10 · Territory captured feedback (page 16) |
-| MAP-11 | Finish adventure? | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-12 | Offline recording | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-13 | Sync pending | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-14 | Sync confirmed | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-15 | Interrupted adventure | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-16 | Map layers | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-17 | Map unavailable | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-18 | Browse preview | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-19 | Overlapping capture | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-20 | Invalid loop | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-21 | Save failed | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-22 | Tracking permission lost | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
-| MAP-23 | Pending account work | MAP, GPS, LIFE, CAPTURE, CLAIM, SYNC, STORE | Draft wireframe |
+| Profile pass 1 | PRF-A `t0nsfp`, PRF-B `sWxSX`, PRF-C `hgHDZ` | 15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1) | Rejected; do not implement |
+| Profile pass 2 | PRF2-A `cDjQ0`, PRF2-B `R3DMA`, PRF2-C `U4YS7w` | 16 Exploration · Profile pass 2 (former main 11) | Superseded composition studies |
+| Profile & avatar flow | PRF-01 (old) `nv19J`, AVT-01 `yFTzz` | 17 Superseded · Profile & Avatar flow (former main 12) | Superseded by PRF-01 and COS-01 on page 07 |
+| Cosmetics & shop drafts | COS-01 to COS-04 (old) | 18 Superseded · Cosmetics & Shop (former main 13) | Superseded by COS-01 to COS-04 on page 07; art and state logic remain the source |
+| Avatar integration | AVI-01 to AVI-04 | 19 Superseded · Avatar integration (former main 14) | Superseded; AVI-04 state logic remains a valid reference |
+| Native experience | NAT-01 to NAT-04 | 20 Exploration · Native experience (former main Native Experience Exploration) | Approved direction concepts; canonical screens supersede them |
 
-## Focused profile concepts
+## Missing states
 
-| ID | Concept | Status |
-| --- | --- | --- |
-| PRF-A | Starlit Wanderer | High-fidelity exploration; approval pending |
-| PRF-B | Travelers Folio | High-fidelity exploration; approval pending |
-| PRF-C | The Living Standard | High-fidelity exploration; approval pending |
-
-## Profile pass 2 — current review
-
-PRF-A/B/C are rejected and obsolete. Current concepts: PRF2-A In-world Adventurer; PRF2-B RPG Status Screen; PRF2-C Wardrobe / Identity-first. All await approval.
-
-## Current profile and avatar flow
-
-| ID | Screen | Status |
-| --- | --- | --- |
-| PRF-01 | Main Profile, based on PRF2-B | Superseded by native PRF-01 · Main Profile (page 18) |
-| AVT-01 | Customize Avatar, based on PRF2-C | Working direction; category taxonomy draft |
-
-MAP-01–05 now share the equipped pixel avatar. PRF2-A/B/C remain historical composition studies.
-
-## Profile and cosmetics (native, page 18)
-
-| ID | Screen | Feature references | Design |
-| --- | --- | --- | --- |
-| COS-01 | Customize avatar | PROFILE, COSMETIC, WALLET | Native design, pending review (page 18) |
-| COS-02 | Collection | PROFILE, COSMETIC, WALLET | Native design, pending review (page 18) |
-| COS-03 | Cosmetics shop | PROFILE, COSMETIC, WALLET | Native design, pending review (page 18) |
-| COS-04 | Item preview and purchase | PROFILE, COSMETIC, WALLET | Native design, pending review (page 18) |
+Missing states and interaction states are tracked in `FINAL_DESIGN_AUDIT.md` (§1, §8) and in each area document under "Not designed yet". They are also listed on the canonical inventory board (`wayborn.pen`, page 01, node `YWyy5`).

@@ -1,6 +1,6 @@
 # Social and notifications (native direction)
 
-Page **21 Social & Notifications** in `wayborn.pen`. Five screens; 2x exports in
+Page **10 Social & Notifications** in `wayborn.pen` (page 21 before the 7 Dec 2026 consolidation). Five screens; 2x exports in
 `exports/social-notifications/`. Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.).
 Nothing was tested on a device.
 
@@ -12,9 +12,9 @@ Nothing was tested on a device.
 | SOC-04 | Find players and requests | T0jnb |
 | SOC-14 | Public player profile (new ID) | ShsZh |
 
-SOC-01 was already used for the native friends feed on page 15, so the inbox and the public profile
+SOC-01 was already used for the native friends feed (page 06 Activity & Adventure History), so the inbox and the public profile
 get new IDs instead of reusing an unrelated one. SOC-02 to SOC-04 keep their draft IDs. SOC-05 to
-SOC-12 stay as state references on page 09, which is marked superseded.
+SOC-12 stay as state references, archived in `archive/wayborn-explorations.pen`, page 13.
 
 ## Artwork
 `assets/social/loss-*.png`: the territory-loss map, rendered from the pixel map with the kept zone
