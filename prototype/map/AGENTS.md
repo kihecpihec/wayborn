@@ -39,3 +39,12 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Wayborn UI design
+
+Before changing any screen, follow "Design system and UI work" in the root
+`AGENTS.md`: find the screen in `design/screen-manifest.json`, build only the current
+milestone's frames (M2: `design/M2-DESIGN-PACKAGE.md`), reuse the page 03 components,
+`design/tokens.json` and existing artwork, and attach a comparison with the 2× export
+plus a list of visual deviations to the PR. Keep recording state in
+`src/WalkSession.tsx` (above the tab routes), never inside a route.

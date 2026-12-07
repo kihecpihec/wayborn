@@ -1,6 +1,18 @@
 # Specification changes required on dev
 
-Status: **proposed, not applied.** Prepared on 7 December 2026 from the design reconciliation against
+Status: **partly applied on 7 December 2026** by the design integration PR (decision D17,
+change record `docs/specifications/changes/0020-design-system-decisions.json`):
+
+- Applied to the catalog: §1 (NAV, STARTUP, AUTH-08), §2 rules and AUTH-09/10, §3 (TERRITORY,
+  PRIVACY), §4 and §6 (CAPTURE rules and CAPTURE-05), §5 and the §10 fog row (FOG rule, FOG-04/05,
+  PROGRESS-03/04), §9 (PROFILE rule), the §10 NAV rows (NAV-06/07, banner, terminology rule).
+- Applied in prose: `docs/m2-fog-layer.md`, `docs/09-product-experience.md` step 3, the M2 work plan.
+- Not applied (implementation PRs): `supabase/config.toml` and client password length, resend UI,
+  `_layout.tsx` native tabs and `package.json`, the map renderer, copy renames, STORE-01 wording,
+  the SYNC-04 sample-cap notice, and the display-name migration.
+- Everything listed under *To define* is still open.
+
+Original status: proposed, not applied. Prepared on 7 December 2026 from the design reconciliation against
 `origin/dev` at `4561766`, and updated the same day with the confirmed product decisions
 (`DESIGN_GUIDELINES.md` §9). Nothing on `dev` was modified.
 

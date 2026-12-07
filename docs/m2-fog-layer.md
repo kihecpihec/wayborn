@@ -5,10 +5,23 @@ Confirmed discovery comes from the signed-in account's discovery cache. Until
 the cache is connected, the confirmed set is empty. The two sets are passed to
 the renderer as `DiscoveryView`. Confirmed status takes precedence on overlap.
 
-The production map softens the basemap and draws revealed cells above it.
-Confirmed cells have a solid gold treatment. Provisional cells have a dashed
-navy outline and a lighter fill. The legend names both states. The treatments
-work with pixel and standard basemaps and preserve map attribution.
+**Superseded rendering (D17, 7 December 2026).** The current renderer softens the
+basemap and draws confirmed cells in solid gold and provisional cells with a dashed
+navy outline and lighter fill. That treatment no longer matches the product decision
+and is replaced in the first World Map implementation task:
+
+- Undiscovered ground stays under the stepped fog shown in the canonical designs
+  (`design/` page 04b, frames M2-01, M2-03 and M2-07).
+- Revealed cells clear the fog and show the basemap terrain unchanged. No gold or
+  coloured fill and no legend for gold cells.
+- Pending ground keeps the same terrain with only a thin dashed ink outline
+  (2 px, 4 on 4 off). Confirmed ground has no outline.
+- A rejected expedition's pending-only ground returns to fog; confirmed discovery is
+  never touched.
+- Both pixel and standard basemaps keep provider attribution. The outline style for
+  the standard basemap is still to define.
+
+See FOG-04 and FOG-05 in the feature catalog.
 
 - Given a walking trace with a pause, poor fix or long gap, when Map previews
   discovery, then the separate observed endpoints can appear without revealing

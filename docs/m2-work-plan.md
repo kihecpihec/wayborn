@@ -35,7 +35,7 @@ M2 creates no ownership table and no display name.
 | 6 | Local walks saved before migration v2 | Treat them as `walk` with `h3-walk-segments-v1`; they are development test data |
 | 9 | When to sync | On foreground, after finishing a walk, after sign-in, with bounded backoff and a manual Sync now; no new package |
 | 10 | Browser | No recording or submission (D11); it can show confirmed progress read-only later |
-| 11 | Fog and reveal style | Hanan decides in a short design note. H3 cells need not look like hexagons (D02); provisional and confirmed must look different |
+| 11 | Fog and reveal style | Proposed in D17 (7 December 2026) for Hanan's review: revealed ground clears the fog to unchanged terrain, pending ground has a thin dashed outline, confirmed ground has none. H3 cells need not look like hexagons (D02) |
 | 12 | `event_outbox` | Deferred to M5, its first consumer (decided 6 December 2026). Finalize stays one transaction; adding the outbox later is one insert plus an idempotent backfill from the expedition and XP ledger rows |
 | - | Idempotency, cursor, staging | Idempotency by `(user, expedition id)` plus the content hash. Cursor is a per-user counter increased while the progress row is locked, so it is gap-free. Staged chunks live in a private table with an expiry |
 | - | Constants | Backoff, page sizes and rate limits start from the D06 trial values and are tuned from measurements |
