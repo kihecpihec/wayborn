@@ -1,0 +1,13 @@
+{
+  "tool": "Built-in image_gen.imagegen",
+  "character": {
+    "file": "assets/profile-traveler-v1.png",
+    "transparent_background": true,
+    "prompt": "Create a single standalone original pixel-art full-body adventurer character sprite for Wayborn, an outdoor exploration RPG. Transparent background, no text, no interface, no frame, no additional figures. A warmly expressive young adult wandering traveler with medium warm skin, dark wavy hair, forest-green hood and short cape thrown behind shoulders, ochre-gold scarf, navy tunic, leather belt and little tan shoulder satchel, warm brown hiking boots. No weapons, no magic, no pet. Front three-quarter pose, looking slightly left, standing relaxed with one hand holding satchel strap. Large readable silhouette, premium hand-crafted 16-bit pixel art, visible crisp square pixel clusters, 3-4 tone shading per material, rich darkest navy #16243e outlines, gold #ffcc43 accents, mint #69d7a0 reflected light. Entire figure including boots visible, centered, fills 85 percent of height, portrait canvas. Effective pixel resolution about 100x170 pixels, sharply enlarged, no blur, no 3D rendering, no vector look. This is character art only for use inside an editable UI."
+  },
+  "environment": {
+    "file": "assets/profile-forest-v1.png",
+    "transparent_background": false,
+    "prompt": "An atmospheric pixel-art environment backdrop ONLY, no UI, no lettering, no characters, no emblems, no map. Portrait 2:3 composition for a premium outdoor exploration RPG named Wayborn. A quiet forest clearing at blue hour with tall dark fir silhouettes framing left and right, distant layered blue slate hills, a little distant golden twilight at horizon, tiny fireflies and a few square stars. A flat stone path comes forward into a small level clearing in the lower center where a character can later stand. Keep central middle area simple dark teal-blue to make a separately overlaid character legible. Restricted palette deep navy #16243e and #12203a, blue slate #56698a, mint green #69d7a0 accents, muted moss, tiny warm golden #ffcc43 points. Premium hand-placed square pixel clusters, 16-bit pixel landscape with detailed leaves at edges and subtle layered atmosphere. No gradients, no smooth painting, no photorealism, no castle, no enemies, no collectibles. Graphic calm composition, richly crafted pixel scenery."
+  }
+}
