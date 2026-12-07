@@ -1,6 +1,6 @@
 // THROWAWAY runtime spike (decision 7). Measures one evaluation of a chunk of samples with
 // the app's real segment rules. Not a product endpoint: never deploy it.
-import { segmentCells, SEGMENT_RULES_VERSION } from "./rules/segmentCells.ts";
+import { segmentCells, SEGMENT_RULES_VERSION } from "../../../prototype/map/src/rules/evaluator.ts";
 import { makeTrack, type Profile } from "./tracks.ts";
 
 const cpu = () => {

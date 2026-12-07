@@ -1,6 +1,7 @@
 import type { ExpeditionResult } from "./contracts/expedition.ts";
 import { syncStorage, type SyncEntry, type SyncProgress } from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
+import { replayDiscovery } from "./discovery.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {
@@ -14,6 +15,9 @@ type Snapshot = {
   /** Confirmed results by walk id, including walks recorded on another device. */
   results: Record<string, ExpeditionResult>;
   progress: SyncProgress;
+  confirmed: ReadonlySet<string>;
+  provisional: ReadonlySet<string>;
+  discoveryIncomplete: boolean;
   error: string;
   busy: boolean;
   refreshFailed: boolean;
@@ -33,6 +37,9 @@ export function createAccountWalkStore(
     entries: [],
     results: {},
     progress: { cursor: 0, xp: 0, level: 1, discoveredCells: 0 },
+    confirmed: new Set(),
+    provisional: new Set(),
+    discoveryIncomplete: false,
     error: "",
     busy: false,
     refreshFailed: false,
@@ -45,25 +52,44 @@ export function createAccountWalkStore(
     listeners.forEach((listener) => listener());
   }
   async function read(store: ReturnType<typeof walkStorage>, syncStore: ReturnType<typeof syncStorage>) {
-    const [drafts, pending, entries, results, progress] = await Promise.all([
+    const [drafts, pending, entries, results, progress, confirmed] = await Promise.all([
       store.drafts(),
       store.pending(),
       syncStore.entries(),
       syncStore.results(),
       syncStore.progress(),
+      syncStore.confirmedCells(),
     ]);
+    const provisional = new Set<string>();
+    let discoveryIncomplete = false;
+    for (const { id } of [...drafts, ...pending.filter(w => {
+      const state = entries.find(e => e.id === w.id)?.state.state;
+      return state !== "confirmed" && state !== "rejected";
+    })]) {
+      try {
+        const cells = replayDiscovery(await store.samples(id));
+        if (cells) {
+          for (const cell of cells) provisional.add(cell);
+        } else discoveryIncomplete = true;
+      } catch {
+        discoveryIncomplete = true;
+      }
+    }
     return {
       drafts: drafts.map((w) => ({ id: w.id, at: w.startedAt })),
       pending: pending.map((w) => ({ id: w.id, at: w.finishedAt })),
       entries,
       results: Object.fromEntries(results.map((result) => [result.id, result])),
       progress,
+      confirmed: new Set(confirmed),
+      provisional,
+      discoveryIncomplete,
     };
   }
   async function refresh() {
     const store = snapshot.store;
-    const current = generation;
     if (!store || !sync) return;
+    const current = ++generation;
     try {
       const entries = await read(store, sync);
       if (current === generation)

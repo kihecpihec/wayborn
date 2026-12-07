@@ -24,8 +24,6 @@ export function createWalkRecorder(
   },
 ) {
   let recording: Recording | null = null;
-  let sequence = 0;
-  let segment = 0;
   let lastTimestamp = 0;
   let queue: Promise<void> = Promise.resolve();
   function drain(walk: Recording) {
@@ -66,14 +64,8 @@ export function createWalkRecorder(
       return recording?.id ?? null;
     },
     observe(previous: Session, next: Session) {
-      const fix = next.track.last;
-      // Rejected jumps can update the baseline without moving the accepted position.
-      if (
-        fix &&
-        fix === next.track.position &&
-        fix !== previous.track.last &&
-        next.phase === "active"
-      ) {
+      const sample = next.lastSample;
+      if (sample && sample !== previous.lastSample && next.phase === "active") {
         if (!recording) {
           recording = {
             id: options.newId(),
@@ -82,21 +74,11 @@ export function createWalkRecorder(
             error: null,
             finishing: false,
           };
-          sequence = 0;
-          segment = 0;
           const walk = recording;
-          enqueue(walk, () => store.start(walk.id, fix.timestamp));
-        } else if (next.track.path.length <= 1) segment++;
+          enqueue(walk, () => store.start(walk.id, sample.timestamp));
+        }
         const walk = recording;
-        const sample = {
-          sequence: sequence++,
-          segment,
-          latitude: fix.latitude,
-          longitude: fix.longitude,
-          accuracy: fix.accuracy as number,
-          timestamp: fix.timestamp,
-        };
-        lastTimestamp = fix.timestamp;
+        lastTimestamp = sample.timestamp;
         enqueue(walk, () => store.append(walk.id, sample));
       }
       // Domain adapters can finish through observe. UI awaits finish() first.

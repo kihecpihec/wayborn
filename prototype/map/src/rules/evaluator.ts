@@ -1,0 +1,166 @@
+import { cellToBoundary, gridDisk, latLngToCell } from "h3-js";
+import type { Sample } from "../contracts/expedition.ts";
+import { distance } from "../geo.ts";
+import type { Coordinate, Fix } from "../geo.ts";
+import { validWalkFix } from "./walkFix.ts";
+
+export const SEGMENT_RULES_VERSION = "h3-walk-segments-v1";
+export type SegmentFix = Fix & { segment: string };
+type Result = { cells: string[]; reason: null } |
+  { cells: []; reason: "unsupported_version" | CoverageFailure };
+type CoverageFailure = "unsupported_region" | "coverage_limit";
+type SampleRejection = "invalid_fix" | "out_of_order" | "jump" | "jitter";
+
+type Summary = {
+  rulesVersion: typeof SEGMENT_RULES_VERSION;
+  distanceM: number;
+  acceptedSamples: number;
+  rejected: Record<string, number>;
+};
+
+type SegmentState<Segment> = Summary & {
+  lastFix: Readonly<Fix> | null;
+  lastSegment: Segment | null;
+  lastTimestamp: number | null;
+};
+
+/** JSON checkpoint for one expedition. Pass it back when evaluating the next chunk. */
+export type EvaluatorState = SegmentState<number>;
+
+// Work in a local longitude interval so a short dateline crossing remains short.
+function unwrap(longitude: number, origin: number) {
+  return origin + ((longitude - origin + 540) % 360) - 180;
+}
+
+type Point = [number, number];
+
+function orientation(a: Point, b: Point, c: Point) {
+  return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+function intersects(a: Point, b: Point, c: Point, d: Point) {
+  if (Math.max(a[0], b[0]) < Math.min(c[0], d[0]) ||
+      Math.max(c[0], d[0]) < Math.min(a[0], b[0]) ||
+      Math.max(a[1], b[1]) < Math.min(c[1], d[1]) ||
+      Math.max(c[1], d[1]) < Math.min(a[1], b[1])) return false;
+  return orientation(a, b, c) * orientation(a, b, d) <= 0 &&
+    orientation(c, d, a) * orientation(c, d, b) <= 0;
+}
+
+function crossedCells(start: Coordinate, end: Coordinate): string[] | null {
+  const first = latLngToCell(start.latitude, start.longitude, 11);
+  const last = latLngToCell(end.latitude, end.longitude, 11);
+  const a: Point = [start.longitude, start.latitude];
+  const b: Point = [unwrap(end.longitude, start.longitude), end.latitude];
+  const queue = [first];
+  const seen = new Set<string>();
+  const crossed: string[] = [];
+  // A reliable pair spans at most 60 metres under D05. This bound is a guard
+  // against malformed geometry, not an activity-length limit.
+  for (let index = 0; index < queue.length; index++) {
+    const cell = queue[index];
+    if (seen.has(cell)) continue;
+    seen.add(cell);
+    if (seen.size > 256) return null;
+    const boundary: Point[] = cellToBoundary(cell).map(([lat, lng]) => [unwrap(lng, start.longitude), lat]);
+    const touches = cell === first || cell === last ||
+      boundary.some((point, i) => intersects(a, b, point, boundary[(i + 1) % boundary.length]));
+    if (!touches) continue;
+    crossed.push(cell);
+    for (const neighbor of gridDisk(cell, 1)) {
+      if (!seen.has(neighbor)) queue.push(neighbor);
+    }
+  }
+  return crossed;
+}
+
+function evaluateSegments<Segment extends string | number>(
+  checkpoint: SegmentState<Segment> | null,
+  samples: Iterable<Fix & { segment: Segment }>,
+): { state: SegmentState<Segment>; cells: string[] } | { reason: CoverageFailure } {
+  const state: SegmentState<Segment> = checkpoint ? { ...checkpoint, rejected: { ...checkpoint.rejected } } : {
+    rulesVersion: SEGMENT_RULES_VERSION,
+    lastFix: null,
+    lastSegment: null,
+    lastTimestamp: null,
+    distanceM: 0,
+    acceptedSamples: 0,
+    rejected: {},
+  };
+  const cells = new Set<string>();
+  function reject(reason: SampleRejection) {
+    state.rejected[reason] = (state.rejected[reason] ?? 0) + 1;
+    if (reason !== "jitter") {
+      state.lastFix = null;
+      state.lastSegment = null;
+    }
+  }
+
+  for (const sample of samples) {
+    if (!validWalkFix(sample) || sample.segment === "") {
+      reject("invalid_fix");
+      continue;
+    }
+    if (Math.abs(sample.latitude) > 85) return { reason: "unsupported_region" };
+    if (state.lastTimestamp !== null && sample.timestamp <= state.lastTimestamp) {
+      reject("out_of_order");
+      continue;
+    }
+    // Jitter and jumps advance the ordering watermark even though they never
+    // become the last accepted fix. Continuity and distance use that fix.
+    state.lastTimestamp = sample.timestamp;
+    const previous = state.lastFix;
+    if (previous && sample.segment === state.lastSegment && sample.timestamp - previous.timestamp <= 15000) {
+      const metres = distance(previous, sample);
+      if (metres / ((sample.timestamp - previous.timestamp) / 1000) > 4) {
+        reject("jump");
+        continue;
+      }
+      if (metres < 3) {
+        reject("jitter");
+        continue;
+      }
+      const crossed = crossedCells(previous, sample);
+      if (!crossed) return { reason: "coverage_limit" };
+      for (const cell of crossed) cells.add(cell);
+      state.distanceM += metres;
+    } else {
+      cells.add(latLngToCell(sample.latitude, sample.longitude, 11));
+    }
+    const { latitude, longitude, accuracy, timestamp } = sample;
+    state.lastFix = { latitude, longitude, accuracy, timestamp };
+    state.lastSegment = sample.segment;
+    state.acceptedSamples++;
+  }
+  return { state, cells: [...cells].sort() };
+}
+
+function* sampleFixes(samples: readonly Sample[]): Iterable<Fix & { segment: number }> {
+  for (const [, segment, latitude, longitude, accuracy, timestamp] of samples) {
+    yield { segment, latitude, longitude, accuracy, timestamp };
+  }
+}
+
+/** Evaluate validated samples. Union the sorted, unique cells from each chunk. */
+export function evaluateChunk(
+  version: string,
+  state: EvaluatorState | null,
+  samples: readonly Sample[],
+): { state: EvaluatorState; cells: string[] } | { reason: "unsupported_rules_version" | CoverageFailure } {
+  if (version !== SEGMENT_RULES_VERSION || (state && state.rulesVersion !== version)) {
+    return { reason: "unsupported_rules_version" };
+  }
+  return evaluateSegments(state, sampleFixes(samples));
+}
+
+export function summarize(state: EvaluatorState): Summary {
+  const { rulesVersion, distanceM, acceptedSamples, rejected } = state;
+  return { rulesVersion, distanceM, acceptedSamples, rejected: { ...rejected } };
+}
+
+export function segmentCells(version: string, samples: readonly SegmentFix[]): Result {
+  if (version !== SEGMENT_RULES_VERSION) return { cells: [], reason: "unsupported_version" };
+  const result = evaluateSegments(null, samples);
+  if ("reason" in result) return { cells: [], reason: result.reason };
+  return { cells: result.cells, reason: null };
+}

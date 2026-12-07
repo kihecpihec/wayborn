@@ -6,16 +6,16 @@ rules run on the Supabase Edge Function runtime within the agreed target of **at
 1 s CPU per 1,000-sample chunk**, against the platform limit of 2 s CPU per request
 ([D06](../decisions/README.md))?
 
-Result: **pass, with a large margin**, with the caveats below. The spike used today's
-`segmentCells` (rules version `h3-walk-segments-v1`); Hanan's chunk-aware evaluator is not
-merged yet and must be measured again when it is.
+The original spike used `segmentCells` (rules version `h3-walk-segments-v1`).
+The [chunk-aware Node benchmark](#chunk-aware-node-benchmark) below records a
+separate CPU measurement of the evaluator that carries state between chunks.
 
 ## Method
 
-- Source: `supabase/spikes/runtime/` (throwaway; never deploy it). `prepare.sh` copies it and
-  the app's real rule modules into the gitignored `supabase/functions/spike-runtime`, then
-  `npx supabase functions serve spike-runtime --no-verify-jwt` serves it. `node.ts` runs the
-  same tracks on Node.
+- Source: `supabase/spikes/runtime/` (throwaway; never deploy it). `prepare.sh` copies the
+  spike into the gitignored `supabase/functions/spike-runtime`. The spike imports the
+  shared rules directly. `npx supabase functions serve spike-runtime --no-verify-jwt`
+  serves it. `node.ts` runs the same tracks on Node.
 - Runtime: local `supabase-edge-runtime-1.77.8` (Deno 2.1.4), `h3-js` 4.5.0 (the version in
   `package-lock.json`, pinned in the function's `deno.json`).
 - Tracks (`tracks.ts`, synthetic, every sample passes the D05 accuracy limit):
@@ -65,8 +65,8 @@ merged yet and must be measured again when it is.
 4. **Only evaluation, not the whole request.** Not measured: database writes and finalizing a
    maximum-size expedition (100,000 samples) in one transaction. That is D06 measurement 2 and
    belongs to the backend migration work.
-5. **Chunk-aware evaluator not measured.** Carrying state across chunks may change the cost
-   slightly.
+5. **This Deno run predates chunk state.** The Node numbers below quantify evaluation
+   with carried state. Supabase request CPU still needs an integrated measurement.
 
 ## Decision input
 
@@ -96,8 +96,8 @@ Consequences for shared rules code (owned by Hanan under `prototype/map/src/rule
    Use `import type` for type-only imports.
 2. Third-party imports stay bare (`h3-js`). Deno resolves them through the function's
    `deno.json` import map (`"h3-js": "npm:h3-js@4.5.0"`). **The version in that file must equal
-   the one in `package-lock.json`**; a mismatch would break app/server parity. A CI check for
-   this is a follow-up.
+   the one in `package-lock.json`**; a mismatch would break app/server parity.
+   CI checks the pin and shared imports with `scripts/check_runtime_compat.py`.
 3. Rules code must not import `react-native`, `expo-*` or Node built-ins.
 4. Existing app files that import the rules without extensions keep working as long as they
    are not imported from the server.
@@ -114,3 +114,16 @@ cd prototype/map && npx tsx ../../supabase/spikes/runtime/node.ts
 ```
 
 The default CI setup excludes the edge runtime, so this is not run in CI.
+
+## Chunk-aware Node benchmark
+
+From `prototype/map`, run `node --import tsx benchmarks/evaluator.ts` after `npm ci`.
+The benchmark runs the same four synthetic profiles at both D06 chunk sizes.
+Each case evaluates a preceding chunk to prepare a checkpoint, then measures ten
+evaluations of the next chunk with Node's process CPU counter (user plus system time).
+
+On macOS arm64 with Node v22.23.2 and `h3-js` 4.5.0, median CPU ranged from
+2.98 to 15.15 ms for 1,000 samples and from 6.14 to 37.25 ms for 2,000.
+The maximum observed values were 44.77 ms and 42.47 ms, respectively. These
+measurements cover evaluator CPU. The integrated Supabase request and device
+measurements remain part of the D06 and GEO-06 evidence.

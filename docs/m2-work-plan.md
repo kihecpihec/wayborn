@@ -53,15 +53,31 @@ Rules code is pure TypeScript with no React Native or Expo imports, in
 ```ts
 type Sample = readonly [sequence: number, segment: number, latitude: number,
   longitude: number, accuracyM: number, recordedAt: number];
-// State is plain JSON so the server can store it between chunk requests.
-type EvaluatorState = { lastFix: ...; lastSegment: number; distanceM: number;
-  acceptedSamples: number; rejected: Record<string, number> };
+// EvaluatorState is the JSON checkpoint exported by the shared evaluator.
 evaluateChunk(version: string, state: EvaluatorState | null, samples: readonly Sample[]):
-  { state: EvaluatorState; cells: string[] } | { reason: string }  // cells new to this chunk, sorted
+  { state: EvaluatorState; cells: string[] } | { reason: string }
 summarize(state): { rulesVersion; distanceM; acceptedSamples; rejected }
 ```
 
-Required property (GEO-07): the result of one pass equals the union over any chunk split.
+Import both functions and the `EvaluatorState` type from
+[`src/rules/evaluator.ts`](../prototype/map/src/rules/evaluator.ts). Validate the
+submission shape and ordering at the endpoint. Pass `null` for the first chunk and
+the previous JSON checkpoint for each subsequent chunk. The checkpoint holds the
+last usable fix and segment, a timestamp for ordering, and cumulative statistics.
+Stage it with the sorted, unique cells emitted for that chunk. A cell can recur in
+multiple chunks. At commit, union the staged cells and call `summarize` on the last
+checkpoint. Map `rejected` to `rejectedSamples` in the expedition result.
+
+The summary counts baseline fixes and accepted movement fixes. The sparse rejection
+counters are `invalid_fix`, `jump`, `jitter`, and `out_of_order`. Transport ordering
+errors are handled by submission validation. A terminal evaluator failure returns
+only `unsupported_rules_version`, `unsupported_region`, or `coverage_limit`. The
+evaluator adds no database migration.
+
+GEO-07 verifies that one pass and every two-chunk split give the same distance and
+union of cells, including a continuous crossing, a segment break and a long gap.
+The [Node benchmark](testing/m2-runtime-spike.md#chunk-aware-node-benchmark) measures
+evaluation CPU with a prior checkpoint.
 
 **2. Submission API (Ismar).** `PUT /expeditions/{id}/chunks/{index}` with the samples and
 chunk hash; `POST /expeditions/{id}/commit` with schema, mode, rules version, start and
@@ -86,8 +102,7 @@ then `confirmed` comes from test fixtures only.
 ## Requirements for shared rules code (Deno and Expo)
 
 Verified by the [runtime spike](testing/m2-runtime-spike.md). Anything the server imports from
-`prototype/map/src/rules/` (created by the evaluator branch; today the rules are
-`src/segmentCells.ts`, `geo.ts` and `walkState.ts`) or `prototype/map/src/contracts/` must follow these:
+`prototype/map/src/rules/` or `prototype/map/src/contracts/` must follow these:
 
 1. **Explicit `.ts` extensions on relative imports** (`from "./geo.ts"`). The Deno edge runtime
    cannot boot with `from "./geo"`. Use `import type` for type-only imports.

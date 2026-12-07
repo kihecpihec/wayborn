@@ -1,10 +1,11 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import * as Location from "expo-location";
-import { foregroundWalk, idleWalk } from "./foregroundWalk";
+import { createWalkDispatcher, idleWalk } from "./foregroundWalk";
 
-export function useForegroundWalk() {
-  const [session, dispatch] = useReducer(foregroundWalk, idleWalk);
+export function useForegroundWalk(observe: Parameters<typeof createWalkDispatcher>[1]) {
+  const [session, setSession] = useState(idleWalk);
+  const [dispatch] = useState(() => createWalkDispatcher(setSession, observe));
   const [notice, setNotice] = useState("");
   const watching = session.phase === "waiting" || session.phase === "active";
 
@@ -67,7 +68,7 @@ export function useForegroundWalk() {
       stop();
       listener.remove();
     };
-  }, [watching]);
+  }, [dispatch, watching]);
 
   useEffect(() => {
     if (session.phase !== "active") return;
@@ -78,7 +79,7 @@ export function useForegroundWalk() {
       last = now;
     }, 1000);
     return () => clearInterval(timer);
-  }, [session.phase]);
+  }, [dispatch, session.phase]);
 
   return { session, notice, dispatch, start() {
     setNotice("");
