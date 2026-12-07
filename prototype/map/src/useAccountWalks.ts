@@ -4,7 +4,8 @@ import { openWalkDatabase } from "./walkDatabase";
 import { migrateWalkStorage } from "./walkStorage";
 
 let database: ReturnType<typeof openWalkDatabase> | undefined;
-function shared() {
+/** The one migrated walk database connection of this app run (null where there is no durable storage). */
+export function sharedWalkDatabase() {
   if (!database) {
     const opening = openWalkDatabase().then(async (db) => {
       if (db) await migrateWalkStorage(db);
@@ -20,7 +21,7 @@ function shared() {
 
 export function useAccountWalks(accountId: string) {
   const controller = useMemo(
-    () => createAccountWalkStore(accountId, shared),
+    () => createAccountWalkStore(accountId, sharedWalkDatabase),
     [accountId],
   );
   const snapshot = useSyncExternalStore(
@@ -38,6 +39,7 @@ export function useAccountWalks(accountId: string) {
       refresh: controller.refresh,
       retry: controller.load,
       settle: controller.settle,
+      discardRejected: controller.discardRejected,
     }),
     [snapshot, controller],
   );

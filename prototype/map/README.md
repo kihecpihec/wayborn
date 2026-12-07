@@ -123,3 +123,26 @@ The SDK-compatible `expo-crypto` module generates recording UUIDs on native buil
 it avoids relying on a browser-only `globalThis.crypto` implementation. Rebuild the
 native development client after adding the module. JavaScript bundle exports do
 not validate device permissions, secure session storage or SQLite recovery.
+
+### Local M2 submission and sync
+
+From the repository root, start the local backend and apply pending migrations (do not
+reset a shared local database):
+
+```sh
+npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
+npx --yes supabase@2.122.1 migration up --local
+npx --yes supabase@2.122.1 functions serve expeditions --no-verify-jwt
+```
+
+The function validates bearer tokens with Supabase Auth itself and returns the M2 error
+contract, including `session_expired`. Never deploy it without its handler authentication.
+The app uses its existing public Supabase URL/key and obtains a current token for the
+recording account before every request. Browser builds have no durable walk database and
+do not submit walks. On a phone, the Supabase URL must be reachable from the device.
+Migrations and the `expeditions` function must be deployed together before hosted sync works;
+this branch has not deployed them. No service credential belongs in the app environment.
+
+`npm test` requires the real local function above as well as the database. CI starts it
+before acceptance tests. See [integration evidence](../../docs/testing/m2-edge-sync-integration.md)
+for current coverage and remaining phone/hosted gates.

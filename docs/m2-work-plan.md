@@ -96,8 +96,9 @@ type DiscoveryView = { confirmed: ReadonlySet<string>; provisional: ReadonlySet<
 ```
 
 Hanan computes `provisional` from local draft and pending samples with the same evaluator.
-Ismar fills `confirmed` from the account-scoped SQLite cache that sync keeps current. Until
-then `confirmed` comes from test fixtures only.
+Ismar fills `confirmed` from the account-scoped SQLite cache that sync keeps current.
+The local integration now connects that cache to Map Home; hosted and phone checks
+remain required (see [integration evidence](testing/m2-edge-sync-integration.md)).
 
 ## Requirements for shared rules code (Deno and Expo)
 
@@ -169,3 +170,16 @@ After each merge, run the baseline checks, the app checks and the local backend 
 integrated commit before dependent work starts. Hanan's evaluator merges before the Edge
 Function imports it. M2 is done only when the exit scenarios above pass and the two-device
 demo and the GEO-06 results are recorded; a web build is not evidence.
+
+## Local endpoint and sync integration (7 December 2026)
+
+`t3/m2-edge-sync-integration` combines SQLite sync `60a6c50` with dev `4561766`.
+The Edge function imports Hanan's shared evaluator, stages checkpoints, validates commit
+hashes/times and calls the existing atomic finalizer. Mobile sync uses the authenticated
+HTTP transport and the map consumes the account-owned confirmed cache. API contracts,
+rule versions and feature statuses are unchanged. The new support migration adds a durable
+chunk rate limit and service-only commit snapshot/cleanup functions.
+
+See [scope, checks and handoff](testing/m2-edge-sync-integration.md). Hosted deployment,
+phone offline/restart and two-device evidence, GEO-06 and the remaining M2 scenarios are
+still gates; this is not an M2 completion claim.

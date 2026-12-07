@@ -1,3 +1,5 @@
+import { RULES_VERSION } from "./contracts/expedition.ts";
+
 type Value = string | number;
 export interface WalkDatabase {
   exec(sql: string): Promise<void>;
@@ -14,44 +16,116 @@ type WalkSample = {
   timestamp: number;
 };
 
+// Version 1 as shipped (frozen copy: acceptance/walkStorageV1.sql). Never edit these statements.
+const V1_SCHEMA = `
+  CREATE TABLE walk (
+    account_id TEXT NOT NULL,
+    id TEXT NOT NULL,
+    started_at INTEGER NOT NULL,
+    PRIMARY KEY (account_id, id)
+  );
+  CREATE TABLE walk_sample (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    sequence INTEGER NOT NULL CHECK (sequence >= 0),
+    segment INTEGER NOT NULL CHECK (segment >= 0),
+    latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
+    longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+    accuracy REAL NOT NULL CHECK (accuracy >= 0),
+    recorded_at INTEGER NOT NULL,
+    PRIMARY KEY (account_id, walk_id, sequence),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
+  );
+  CREATE TABLE walk_outbox (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    finished_at INTEGER NOT NULL,
+    PRIMARY KEY (account_id, walk_id),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
+  );
+`;
+
+// Version 2 (M2): per-walk mode and rules version (D13), the persisted chunk plan, sync state and
+// the confirmed cache. The version 1 tables are not touched. Walks recorded before this version
+// are treated as walking under the version 1 rules (decision 6).
+const V2_SCHEMA = `
+  CREATE TABLE walk_meta (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode = 'walk'),
+    rules_version TEXT NOT NULL CHECK (rules_version <> ''),
+    PRIMARY KEY (account_id, walk_id),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
+  );
+  INSERT INTO walk_meta SELECT account_id, id, 'walk', 'h3-walk-segments-v1' FROM walk;
+  CREATE TABLE walk_plan (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    content_hash TEXT NOT NULL CHECK (length(content_hash) = 64),
+    sample_count INTEGER NOT NULL CHECK (sample_count > 0),
+    started_at INTEGER NOT NULL,
+    finished_at INTEGER NOT NULL,
+    PRIMARY KEY (account_id, walk_id),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk_outbox(account_id, walk_id)
+  );
+  CREATE TABLE walk_chunk (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
+    first_sequence INTEGER NOT NULL CHECK (first_sequence >= 0),
+    sample_count INTEGER NOT NULL CHECK (sample_count > 0),
+    sha256 TEXT NOT NULL CHECK (length(sha256) = 64),
+    acknowledged INTEGER NOT NULL DEFAULT 0 CHECK (acknowledged IN (0, 1)),
+    PRIMARY KEY (account_id, walk_id, chunk_index),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk_plan(account_id, walk_id)
+  );
+  CREATE TABLE walk_sync (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('uploading', 'confirmed', 'held', 'rejected')),
+    code TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    next_attempt_at INTEGER NOT NULL DEFAULT 0,
+    cursor INTEGER,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (account_id, walk_id),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk_outbox(account_id, walk_id)
+  );
+  CREATE TABLE confirmed_cell (
+    account_id TEXT NOT NULL,
+    cell TEXT NOT NULL,
+    PRIMARY KEY (account_id, cell)
+  );
+  CREATE TABLE sync_progress (
+    account_id TEXT PRIMARY KEY,
+    cursor INTEGER NOT NULL DEFAULT 0 CHECK (cursor >= 0),
+    xp INTEGER NOT NULL DEFAULT 0 CHECK (xp >= 0),
+    level INTEGER NOT NULL DEFAULT 1 CHECK (level >= 1),
+    discovered_cells INTEGER NOT NULL DEFAULT 0 CHECK (discovered_cells >= 0)
+  );
+  CREATE TABLE confirmed_result (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    cursor INTEGER NOT NULL,
+    result_json TEXT NOT NULL,
+    PRIMARY KEY (account_id, walk_id)
+  );
+`;
+
 export async function migrateWalkStorage(db: WalkDatabase) {
   await db.exec("PRAGMA foreign_keys = ON");
   await db.exec("BEGIN IMMEDIATE");
   try {
     const [{ user_version: version }] = await db.all<{ user_version: number }>("PRAGMA user_version");
-    if (version === 1) {
+    if (version === 2) {
       await db.exec("COMMIT");
       return;
     }
-    if (version !== 0) throw new Error("Unsupported walk database version");
-    await db.exec(`
-      CREATE TABLE walk (
-        account_id TEXT NOT NULL,
-        id TEXT NOT NULL,
-        started_at INTEGER NOT NULL,
-        PRIMARY KEY (account_id, id)
-      );
-      CREATE TABLE walk_sample (
-        account_id TEXT NOT NULL,
-        walk_id TEXT NOT NULL,
-        sequence INTEGER NOT NULL CHECK (sequence >= 0),
-        segment INTEGER NOT NULL CHECK (segment >= 0),
-        latitude REAL NOT NULL CHECK (latitude BETWEEN -90 AND 90),
-        longitude REAL NOT NULL CHECK (longitude BETWEEN -180 AND 180),
-        accuracy REAL NOT NULL CHECK (accuracy >= 0),
-        recorded_at INTEGER NOT NULL,
-        PRIMARY KEY (account_id, walk_id, sequence),
-        FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
-      );
-      CREATE TABLE walk_outbox (
-        account_id TEXT NOT NULL,
-        walk_id TEXT NOT NULL,
-        finished_at INTEGER NOT NULL,
-        PRIMARY KEY (account_id, walk_id),
-        FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
-      );
-      PRAGMA user_version = 1;
-    `);
+    if (version !== 0 && version !== 1) throw new Error("Unsupported walk database version");
+    // One transaction from whatever version is found to version 2: no partial upgrade.
+    if (version === 0) await db.exec(V1_SCHEMA);
+    await db.exec(V2_SCHEMA);
+    await db.exec("PRAGMA user_version = 2");
     await db.exec("COMMIT");
   } catch (error) {
     await db.exec("ROLLBACK");
@@ -65,12 +139,25 @@ function write<T>(db: WalkDatabase, operation: () => Promise<T>) {
   writeQueues.set(db, result.catch(() => undefined));
   return result;
 }
+/** Every writer on this connection (walks and sync state) shares one queue, so transactions never interleave. */
+export const inWriteOrder = write;
 
 export function walkStorage(db: WalkDatabase, accountId: string) {
   if (!accountId.trim()) throw new Error("An account is required for walk storage");
   const store = {
+    // The walk and the mode and rules version it starts with are fixed together (D13).
     async start(id: string, startedAt: number) {
-      await db.run("INSERT INTO walk VALUES (?, ?, ?)", accountId, id, startedAt);
+      await db.exec("BEGIN IMMEDIATE");
+      try {
+        await db.run("INSERT INTO walk (account_id, id, started_at) VALUES (?, ?, ?)", accountId, id, startedAt);
+        await db.run(
+          "INSERT INTO walk_meta (account_id, walk_id, mode, rules_version) VALUES (?, ?, 'walk', ?)",
+          accountId, id, RULES_VERSION);
+        await db.exec("COMMIT");
+      } catch (error) {
+        await db.exec("ROLLBACK");
+        throw error;
+      }
     },
     async append(id: string, sample: WalkSample) {
       const result = await db.run(`
@@ -127,6 +214,7 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
           return false;
         }
         await db.run("DELETE FROM walk_sample WHERE account_id = ? AND walk_id = ?", accountId, id);
+        await db.run("DELETE FROM walk_meta WHERE account_id = ? AND walk_id = ?", accountId, id);
         const result = await db.run("DELETE FROM walk WHERE account_id = ? AND id = ?", accountId, id);
         await db.exec("COMMIT");
         return result.changes === 1;

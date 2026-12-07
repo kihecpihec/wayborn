@@ -1,3 +1,9 @@
+import type { ExpeditionResult } from "./contracts/expedition.ts";
+import {
+  syncStorage,
+  type SyncEntry,
+  type SyncProgress,
+} from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
 import { replayDiscovery } from "./discovery.ts";
 
@@ -8,6 +14,12 @@ type Snapshot = {
   store: ReturnType<typeof walkStorage> | null;
   drafts: Entry[];
   pending: Entry[];
+  /** Every finished walk with its sync state, oldest first. */
+  entries: SyncEntry[];
+  /** Confirmed results by walk id, including walks recorded on another device. */
+  results: Record<string, ExpeditionResult>;
+  progress: SyncProgress;
+  confirmed: ReadonlySet<string>;
   provisional: ReadonlySet<string>;
   discoveryIncomplete: boolean;
   error: string;
@@ -26,26 +38,53 @@ export function createAccountWalkStore(
     store: null,
     drafts: [],
     pending: [],
+    entries: [],
+    results: {},
+    progress: { cursor: 0, xp: 0, level: 1, discoveredCells: 0 },
+    confirmed: new Set(),
     provisional: new Set(),
     discoveryIncomplete: false,
     error: "",
     busy: false,
     refreshFailed: false,
   };
+  let sync: ReturnType<typeof syncStorage> | null = null;
   let generation = 0;
   const listeners = new Set<() => void>();
   function update(patch: Partial<Snapshot>) {
     snapshot = { ...snapshot, ...patch };
     listeners.forEach((listener) => listener());
   }
-  async function read(store: ReturnType<typeof walkStorage>) {
-    const [drafts, pending] = await Promise.all([
-      store.drafts(),
-      store.pending(),
-    ]);
+  async function read(
+    store: ReturnType<typeof walkStorage>,
+    syncStore: ReturnType<typeof syncStorage>,
+  ) {
+    const [drafts, pending, entries, results, progress, confirmed] =
+      await Promise.all([
+        store.drafts(),
+        store.pending(),
+        syncStore.entries(),
+        syncStore.results(),
+        syncStore.progress(),
+        syncStore.confirmedCells(),
+      ]);
     const provisional = new Set<string>();
     let discoveryIncomplete = false;
-    for (const { id } of [...drafts, ...pending]) {
+    const settled = new Set(
+      entries
+        .filter(
+          ({ state }) =>
+            state.state === "rejected" ||
+            (state.state === "confirmed" && state.cursor <= progress.cursor),
+        )
+        .map(({ id }) => id),
+    );
+    // A commit may succeed while its progress page is lost. Keep the preview until
+    // the corresponding confirmed cells have been durably reconciled.
+    for (const { id } of [
+      ...drafts,
+      ...pending.filter((w) => !settled.has(w.id)),
+    ]) {
       try {
         const cells = replayDiscovery(await store.samples(id));
         if (cells) {
@@ -58,16 +97,20 @@ export function createAccountWalkStore(
     return {
       drafts: drafts.map((w) => ({ id: w.id, at: w.startedAt })),
       pending: pending.map((w) => ({ id: w.id, at: w.finishedAt })),
+      entries,
+      results: Object.fromEntries(results.map((result) => [result.id, result])),
+      progress,
+      confirmed: new Set(confirmed),
       provisional,
       discoveryIncomplete,
     };
   }
   async function refresh() {
     const store = snapshot.store;
-    if (!store) return;
+    if (!store || !sync) return;
     const current = ++generation;
     try {
-      const entries = await read(store);
+      const entries = await read(store, sync);
       if (current === generation)
         update({ ...entries, error: "", refreshFailed: false });
     } catch {
@@ -104,9 +147,12 @@ export function createAccountWalkStore(
         if (current !== generation) return;
         if (!db) return update({ status: "unavailable", canStart: true });
         const store = walkStorage(db, accountId);
-        const entries = await read(store);
-        if (current === generation)
+        const syncStore = syncStorage(db, accountId);
+        const entries = await read(store, syncStore);
+        if (current === generation) {
+          sync = syncStore;
           update({ ...entries, store, status: "ready", canStart: true });
+        }
       } catch {
         if (current === generation)
           update({
@@ -118,6 +164,24 @@ export function createAccountWalkStore(
       }
     },
     refresh,
+    /** The player's own action: removes one rejected walk. False when that walk is not rejected. */
+    async discardRejected(id: string) {
+      if (!sync || snapshot.busy) return false;
+      update({ busy: true, error: "" });
+      try {
+        const removed = await sync.discardRejected(id);
+        await refresh();
+        return removed;
+      } catch {
+        update({
+          error:
+            "This walk could not be discarded. Try again. Your recorded data is kept.",
+        });
+        return false;
+      } finally {
+        update({ busy: false });
+      }
+    },
     async settle(action: "recover" | "discard", id: string) {
       if (!snapshot.store || snapshot.busy) return false;
       update({ busy: true, error: "" });

@@ -3,6 +3,7 @@ import React, {
   useContext,
   useCallback,
   useLayoutEffect,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import React, {
 } from "react";
 import { randomUUID } from "expo-crypto";
 import { useAccountId } from "./AccountContext";
+import { useSync } from "./SyncProvider";
 import { useAccountWalks } from "./useAccountWalks";
 import { useForegroundWalk } from "./useForegroundWalk";
 import { createWalkRecorder } from "./walkRecorder";
@@ -33,6 +35,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const walk = useForegroundWalk(observe);
   const { dispatch } = walk;
   const walks = useAccountWalks(accountId);
+  const sync = useSync();
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const finishing = useRef(false);
@@ -52,6 +55,11 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       }),
     [store, dispatch],
   );
+  // A finished sync pass changed the stored states, so the lists are read again.
+  const lastSyncAt = sync.snapshot.lastRunAt;
+  useEffect(() => {
+    if (lastSyncAt !== null) void refresh();
+  }, [lastSyncAt, refresh]);
   useLayoutEffect(() => {
     recorderRef.current = recorder;
     return () => { recorderRef.current = null; };
@@ -73,6 +81,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       await recorder?.finish();
       dispatch({ type: "finish" });
       await refresh();
+      sync.trigger("finished");
       return true;
     } catch {
       setSaveError(

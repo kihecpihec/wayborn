@@ -9,8 +9,10 @@ in a reviewed change. The typed form is
 and the examples are in `prototype/map/fixtures/m2/`. Limits are trial values until the CPU
 and finalization measurements in D06 are done; the rules version is provisional (D02/D05).
 
-Nothing here is implemented yet. A registered handler for a scenario is not proof that
-this contract works; the server and app implementations are separate tasks.
+The local M2 integration implements staging, finalization, HTTP submission and mobile
+SQLite synchronization. See [integration evidence](testing/m2-edge-sync-integration.md)
+for executed checks and remaining hosted/device gates. A registered handler alone is not
+proof that the full contract works; feature statuses remain planned pending all evidence.
 
 ## 1. Identity and trust
 

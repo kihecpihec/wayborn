@@ -3,11 +3,11 @@ import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapView from "./MapView";
 import { useWalkSession } from "./WalkSession";
+import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
 
-const emptyConfirmed: ReadonlySet<string> = new Set();
-
-export default function MapHome({ confirmed = emptyConfirmed }: { confirmed?: ReadonlySet<string> }) {
+export default function MapHome() {
+  const sync = useSync();
   const [pixel, setPixel] = useState(true);
   const [recenter, setRecenter] = useState(0);
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
@@ -23,10 +23,17 @@ export default function MapHome({ confirmed = emptyConfirmed }: { confirmed?: Re
     saveError,
     walks,
   } = useWalkSession();
-  const overlay = useMemo(() => discoveryOverlay({
-    confirmed,
-    provisional: new Set([...walks.provisional, ...discovery.cells]),
-  }), [confirmed, walks.provisional, discovery.cells]);
+  const overlay = useMemo(
+    () =>
+      discoveryOverlay({
+        confirmed: walks.confirmed,
+        provisional: new Set([
+          ...walks.provisional,
+          ...(phase === "finished" ? [] : discovery.cells),
+        ]),
+      }),
+    [walks.confirmed, walks.provisional, discovery.cells, phase],
+  );
   const [confirmFinish, setConfirmFinish] = useState(false);
   const hasWalk = track.position !== null;
   const canFinish = hasWalk && phase !== "finished";
@@ -125,7 +132,9 @@ export default function MapHome({ confirmed = emptyConfirmed }: { confirmed?: Re
         )}
         <Text style={styles.preview}>
           {walks.status === "ready"
-            ? "Walks are saved on this device. Sync is not available yet."
+            ? sync.snapshot.availability === "available"
+              ? "Walks are saved on this device. Pending discovery syncs when connected."
+              : "Walks are saved on this device. Sync is unavailable."
             : walks.status === "loading"
               ? "Opening saved walks…"
               : walks.status === "failed"
@@ -148,7 +157,11 @@ export default function MapHome({ confirmed = emptyConfirmed }: { confirmed?: Re
               void walks.refresh().finally(() => setRetryingDiscovery(false));
             }}
           >
-            <Text style={styles.label}>{retryingDiscovery ? "Refreshing discovery…" : "Retry saved discovery"}</Text>
+            <Text style={styles.label}>
+              {retryingDiscovery
+                ? "Refreshing discovery…"
+                : "Retry saved discovery"}
+            </Text>
           </Pressable>
         )}
         {walks.status === "failed" && (
@@ -237,7 +250,13 @@ const styles = StyleSheet.create({
   preview: { color: "#444d60", fontSize: 14 },
   notice: { color: "#141c30", fontSize: 14, fontWeight: "700" },
   map: { flex: 1, backgroundColor: "#e4eadc" },
-  legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16, paddingTop: 6 },
+  legend: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 6,
+  },
   controls: {
     flexDirection: "row",
     flexWrap: "wrap",
