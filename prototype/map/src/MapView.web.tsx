@@ -1,16 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import type { MapProps } from "./MapView";
 import { mapDocument } from "./mapDocument";
-export default function MapView(props: MapProps) {
+export default function MapView({ point, path, recenter, pixel, discovery }: MapProps) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if (loaded)
       frame.current?.contentWindow?.postMessage(
-        { type: "wayborn-location", ...props },
+        { type: "wayborn-location", point, path, recenter, pixel },
         "*",
       );
-  }, [props, loaded]);
+  }, [point, path, recenter, pixel, loaded]);
+  useEffect(() => {
+    if (loaded && discovery)
+      frame.current?.contentWindow?.postMessage({ type: "wayborn-discovery", discovery }, "*");
+  }, [discovery, loaded]);
   return (
     <iframe
       ref={frame}

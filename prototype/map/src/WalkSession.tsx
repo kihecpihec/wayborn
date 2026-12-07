@@ -1,7 +1,8 @@
 import React, {
   createContext,
   useContext,
-  useEffect,
+  useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -25,7 +26,11 @@ const WalkSession = createContext<Value | null>(null);
 
 export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const accountId = useAccountId();
-  const walk = useForegroundWalk();
+  const recorderRef = useRef<ReturnType<typeof createWalkRecorder> | null>(null);
+  const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
+    recorderRef.current?.observe(previous, next);
+  }, []);
+  const walk = useForegroundWalk(observe);
   const { dispatch } = walk;
   const walks = useAccountWalks(accountId);
   const [saveError, setSaveError] = useState("");
@@ -47,13 +52,10 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       }),
     [store, dispatch],
   );
-  const previous = useRef(walk.session);
-  useEffect(() => {
-    const before = previous.current;
-    previous.current = walk.session;
-    if (recorder && before !== walk.session)
-      recorder.observe(before, walk.session);
-  }, [walk.session, recorder]);
+  useLayoutEffect(() => {
+    recorderRef.current = recorder;
+    return () => { recorderRef.current = null; };
+  }, [recorder]);
 
   async function finish() {
     if (
@@ -66,8 +68,6 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     setSaving(true);
     setSaveError("");
     // Stop accepting fixes before waiting for outstanding disk operations.
-    recorder?.observe(previous.current, walk.session);
-    previous.current = walk.session;
     dispatch({ type: "pause" });
     try {
       await recorder?.finish();

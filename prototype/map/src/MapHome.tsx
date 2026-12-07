@@ -1,15 +1,19 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapView from "./MapView";
 import { useWalkSession } from "./WalkSession";
+import { discoveryOverlay } from "./discovery.ts";
 
-export default function MapHome() {
+const emptyConfirmed: ReadonlySet<string> = new Set();
+
+export default function MapHome({ confirmed = emptyConfirmed }: { confirmed?: ReadonlySet<string> }) {
   const [pixel, setPixel] = useState(true);
   const [recenter, setRecenter] = useState(0);
+  const [retryingDiscovery, setRetryingDiscovery] = useState(false);
 
   const {
-    session: { phase, track },
+    session: { phase, track, discovery },
     notice,
     dispatch,
     start,
@@ -19,6 +23,10 @@ export default function MapHome() {
     saveError,
     walks,
   } = useWalkSession();
+  const overlay = useMemo(() => discoveryOverlay({
+    confirmed,
+    provisional: new Set([...walks.provisional, ...discovery.cells]),
+  }), [confirmed, walks.provisional, discovery.cells]);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const hasWalk = track.position !== null;
   const canFinish = hasWalk && phase !== "finished";
@@ -63,7 +71,12 @@ export default function MapHome() {
           path={track.path}
           recenter={recenter}
           pixel={pixel}
+          discovery={overlay}
         />
+      </View>
+      <View style={styles.legend}>
+        <Text style={styles.preview}>◆ Confirmed</Text>
+        <Text style={styles.preview}>◇ Provisional</Text>
       </View>
       <View style={styles.controls}>
         <Pressable
@@ -120,6 +133,24 @@ export default function MapHome() {
                 : "Walks are kept for this browser session only."}
         </Text>
         {saveError !== "" && <Text accessibilityRole="alert">{saveError}</Text>}
+        {(walks.discoveryIncomplete || discovery.unavailable) && (
+          <Text style={styles.preview} accessibilityLiveRegion="polite">
+            Discovery preview is unavailable for some walks.
+          </Text>
+        )}
+        {walks.discoveryIncomplete && walks.status === "ready" && (
+          <Pressable
+            accessibilityRole="button"
+            disabled={retryingDiscovery}
+            style={styles.button}
+            onPress={() => {
+              setRetryingDiscovery(true);
+              void walks.refresh().finally(() => setRetryingDiscovery(false));
+            }}
+          >
+            <Text style={styles.label}>{retryingDiscovery ? "Refreshing discovery…" : "Retry saved discovery"}</Text>
+          </Pressable>
+        )}
         {walks.status === "failed" && (
           <Pressable
             accessibilityRole="button"
@@ -206,6 +237,7 @@ const styles = StyleSheet.create({
   preview: { color: "#444d60", fontSize: 14 },
   notice: { color: "#141c30", fontSize: 14, fontWeight: "700" },
   map: { flex: 1, backgroundColor: "#e4eadc" },
+  legend: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingHorizontal: 16, paddingTop: 6 },
   controls: {
     flexDirection: "row",
     flexWrap: "wrap",

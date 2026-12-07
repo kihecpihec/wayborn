@@ -1,4 +1,7 @@
 import { cellKey, Coordinate, distance, Fix } from "./geo";
+import { validWalkFix } from "./rules/walkFix.ts";
+
+export { validWalkFix } from "./rules/walkFix.ts";
 
 type Walk = {
   running: boolean;
@@ -29,23 +32,6 @@ export const initial: Walk = {
   position: null,
   lastTimestamp: null,
 };
-export function validWalkFix(fix: Fix): boolean {
-  return (
-    Number.isFinite(fix.timestamp) &&
-    fix.timestamp >= 0 &&
-    !(
-      !Number.isFinite(fix.latitude) ||
-    Math.abs(fix.latitude) > 90 ||
-    !Number.isFinite(fix.longitude) ||
-    Math.abs(fix.longitude) > 180 ||
-    fix.accuracy === null ||
-    !Number.isFinite(fix.accuracy) ||
-    fix.accuracy < 0 ||
-    fix.accuracy > 50
-    )
-  );
-}
-
 export function walkReducer(state: Walk, action: WalkAction, demoCells = true): Walk {
   if (action.type === "reset") return { ...initial };
   if (state.ended) return state;

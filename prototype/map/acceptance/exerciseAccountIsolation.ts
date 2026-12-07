@@ -6,6 +6,7 @@ import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
 import { createWalkRecorder } from "../src/walkRecorder";
 import { migrateWalkStorage, walkStorage } from "../src/walkStorage";
 import { openSqlite } from "./sqliteFixture";
+import { createAccountWalkStore } from "../src/accountWalkStore.ts";
 
 const fix = (latitude: number, timestamp: number) =>
   ({ type: "fix", fix: { latitude, longitude: 14, timestamp, accuracy: 5 } }) as const;
@@ -36,6 +37,9 @@ export async function exerciseAccountIsolation() {
     assert.deepEqual(await b().pending(), []);
     assert.deepEqual(await b().drafts(), []);
     assert.deepEqual(await b().samples("walk-a"), []);
+    const bPreview = createAccountWalkStore("account-b", async () => db);
+    await bPreview.load();
+    assert.equal(bPreview.getSnapshot().provisional.size, 0);
     assert.equal(await b().finish("walk-a", 25000), false);
     assert.equal(await b().discard("walk-a"), false);
     await walkAs("account-b", db, "walk-b");
@@ -47,6 +51,9 @@ export async function exerciseAccountIsolation() {
     await migrateWalkStorage(db);
     assert.deepEqual(await a().pending(), [{ id: "walk-a", finishedAt: 20000 }]);
     assert.equal((await a().samples("walk-a")).length, 2);
+    const aPreview = createAccountWalkStore("account-a", async () => db);
+    await aPreview.load();
+    assert.ok(aPreview.getSnapshot().provisional.size > 0);
   } finally {
     sqlite.close();
     rmSync(dir, { recursive: true, force: true });
