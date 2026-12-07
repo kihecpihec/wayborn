@@ -1,4 +1,5 @@
 import { walkStorage, type WalkDatabase } from "./walkStorage";
+import { replayDiscovery } from "./discovery.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {
@@ -7,6 +8,8 @@ type Snapshot = {
   store: ReturnType<typeof walkStorage> | null;
   drafts: Entry[];
   pending: Entry[];
+  provisional: ReadonlySet<string>;
+  discoveryIncomplete: boolean;
   error: string;
   busy: boolean;
   refreshFailed: boolean;
@@ -23,6 +26,8 @@ export function createAccountWalkStore(
     store: null,
     drafts: [],
     pending: [],
+    provisional: new Set(),
+    discoveryIncomplete: false,
     error: "",
     busy: false,
     refreshFailed: false,
@@ -38,15 +43,29 @@ export function createAccountWalkStore(
       store.drafts(),
       store.pending(),
     ]);
+    const provisional = new Set<string>();
+    let discoveryIncomplete = false;
+    for (const { id } of [...drafts, ...pending]) {
+      try {
+        const cells = replayDiscovery(await store.samples(id));
+        if (cells) {
+          for (const cell of cells) provisional.add(cell);
+        } else discoveryIncomplete = true;
+      } catch {
+        discoveryIncomplete = true;
+      }
+    }
     return {
       drafts: drafts.map((w) => ({ id: w.id, at: w.startedAt })),
       pending: pending.map((w) => ({ id: w.id, at: w.finishedAt })),
+      provisional,
+      discoveryIncomplete,
     };
   }
   async function refresh() {
     const store = snapshot.store;
-    const current = generation;
     if (!store) return;
+    const current = ++generation;
     try {
       const entries = await read(store);
       if (current === generation)
