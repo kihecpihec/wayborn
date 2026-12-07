@@ -24,6 +24,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D14 | Open numeric balance: equal base first-discovery XP per eligible cell across modes; separate effort-balanced activity/goal rewards, cycling capture limits and mode-aware guild objectives. Define representative equal-duration fixtures, fairness tolerance, caps and exploit checks before formulas ship. No automatic multiplier merely for selecting a mode. | Hanan / Ismar | Mode limits M3; capture caps M4; rewards M5; competition scoring M8 | Representative walks/runs/rides, reviewed expected reward ranges, caps/replay tests and guild contribution playtests |
 | D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
+| D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
 
 ## Decision record format
 
@@ -81,6 +82,57 @@ under D14, plus the exact visibility notice wording.
 Spec changes this requires: TERRITORY rules and TERRITORY-01, PRIVACY rule 2 and
 PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 in
 prose; the feature contracts change in a reviewed specification PR.
+
+### D17 accepted: product decisions from the design system
+
+Status: accepted 7 December 2026 by Ismar; Hanan reviews, without blocking implementation.
+The fog and reveal style was originally Hanan's call under item 11 of the
+[M2 work plan](../m2-work-plan.md). On 8 December 2026 Ismar took ownership of the
+whole design implementation, including the fog renderer (see the ownership change in
+[the roadmap](../08-development-roadmap.md)). Hanan reviews the PRs, but his approval is
+not a prerequisite for implementing this visual direction. Source: `design/DESIGN_GUIDELINES.md` §9 and
+`design/DEV-SPEC-CHANGES.md`. Contract change record:
+`docs/specifications/changes/0020-design-system-decisions.json`.
+
+1. **Mandatory authentication.** No route renders the Map or a tab without a valid
+   session. A valid session skips account entry. New players finish onboarding first.
+   Location stays contextual.
+2. **Tabs during an adventure.** The five tabs stay visible and usable while an adventure
+   waits for a fix, records, is paused or awaits recovery. Only an open finish confirmation
+   blocks them. Switching tabs never pauses, finishes or discards. Recording state lives
+   in the session layer above the tab routes. Other tabs show an active-adventure banner
+   above the tab bar. Backgrounding still interrupts the M2 foreground alpha (LIFE-02).
+3. **M2 starts a Walk directly.** Mode selection (design M2-02) arrives in M3 with D13.
+4. **Recovery after an interruption** offers Finish and save (finish with totals up to
+   the last accepted sample and queue once) or Discard (destructive confirmation). No
+   Continue in M2. Dev's recovery already finishes the draft at its last stored sample
+   ("Keep this walk"), so this is a copy and placement change. STORE-01's wording
+   ("recovery starts a fresh segment") still reads as resume; STORE is implemented, so
+   its wording and handler are aligned in the implementation PR, not here.
+5. **Terminology.** "Adventure" is the player-facing activity; "Walk" is its type
+   (later Run and Cycle). Contracts, storage and APIs keep *expedition*.
+6. **Fog reveal.** Revealed ground clears the fog to the unchanged basemap terrain. No
+   gold or coloured cell fill. Pending ground has only a thin dashed outline (2 px,
+   4 on 4 off); confirmed ground has none. A rejection returns pending-only ground to
+   fog and never touches confirmed discovery. Capture-revealed ground looks the same.
+   This supersedes the gold treatment in [the M2 fog layer note](../m2-fog-layer.md).
+7. **Area and places.** Places (H3 resolution-11 cells) for counts and XP, area for
+   headlines and totals. Round to the nearest 100 m²; m² below 10,000 m², otherwise
+   hectares with one decimal. Zero new places reads "No new ground this time".
+8. **Passwords and codes.** At least 8 characters; 6-digit email codes; two-step
+   recovery; resend with a visible cooldown and server rate limiting.
+9. **Display names.** Usernames are unique, changeable and moderated in-game display
+   names, shown on territory.
+10. **Capture (M4).** Recapturing your own ground pays no capture XP. The first capture
+    shows a one-time ownership explanation (design MAP-24), persisted per account.
+11. **Native tabs.** Platform-native tabs with fallbacks on unsupported OS versions.
+
+Still open (do not invent values): resend cooldown and limits, code invalidation on
+resend, any password rule beyond length, onboarding state across devices, display-name
+rules (characters, length, normalisation, reserved words, moderation, change
+frequency), minimum supported iOS and Android versions and the fallback tab and banner
+styling, first-capture trigger timing and copy, and which surfaces use area or places
+beyond the designs. D15's open points are unchanged.
 
 ### D16 accepted: clock skew and late submissions for M2
 

@@ -12,6 +12,10 @@
 10. [Decisions](decisions/README.md)
 11. [Delivery and test workflow](testing/README.md)
 12. [Feature specifications and test baseline](specifications/README.md)
+13. [UI implementation plan](10-ui-implementation-plan.md)
+
+The canonical design system ("Native experience. Pixelated world.") is in
+[`design/`](../design/README.md); see the root `AGENTS.md` before any UI work.
 
 Operational guides: [Authentication email setup (Neoserv, Resend, Supabase)](auth-email-setup.md).
 Current handoff: [M1 pre-merge checklist](pre-merge-checklist.md).

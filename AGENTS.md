@@ -43,6 +43,73 @@ Mockups and architecture diagrams describe intent, not completed functionality.
 - Rules and thresholds need versioning and recorded decisions. Proposed values in the
   project design are not approved production constants.
 
+## Design system and UI work (required for any UI change)
+
+The canonical design is in [`design/`](design/README.md): "Native experience. Pixelated
+world." Native navigation, sheets, controls and type around a pixel-art world (map,
+fog, avatar, cosmetics, branding). Mockups describe intent, not delivered behavior;
+specifications and decisions win when they conflict. Report any conflict, do not resolve it silently.
+
+Before UI work:
+
+1. Read `design/README.md`, `design/DESIGN_GUIDELINES.md` (§9 lists the confirmed
+   product decisions, recorded as D17) and the area document for the screen.
+2. Find the screen in `design/screen-manifest.json` (or `design/screen-inventory.md`):
+   its canonical node, page, 2× export (`design/exports/<area>/<node>.png`) and the
+   features it traces to. `canonical: false` means no native design exists yet: do
+   not build from the archived draft without asking.
+3. Use only the screens for the current milestone. **M2 builds page 04b frames M2-01 and
+   M2-03 to M2-15** (`design/M2-DESIGN-PACKAGE.md`). M2-02 is M3. Page 04 (MAP-xx) is
+   the M4 capture reference. Pages 07 to 10 are M5 and later. Never build territory,
+   owner tags, loop or capture previews, coins, guilds, goals or notifications early.
+   Use placeholders for tabs whose milestone has not arrived (M2-15).
+4. Never use `design/archive/`, `design/exports/app/`, `prototype.html` or rejected
+   profile passes as implementation references.
+
+When implementing:
+
+- Use the shared components on page 03 (native components, auth components, pixel
+  world components, M2 discovery components) and build each as one reusable app
+  component with variants. Do not redraw chrome per screen.
+- Colors, type and spacing come from `design/tokens.json` (exported from the Pencil
+  variables). Use semantic roles in code; do not create a second palette. Pixelify
+  Sans for display numbers and names, Nunito for functional text. Write "≈" only in
+  Nunito.
+- Reuse existing artwork in `design/assets/` and the app's `assets/` (basemap, fog,
+  `Avatar / World presence`, icons). Keep nearest-neighbour edges. Do not generate or
+  substitute new art without approval. Synthetic names, numbers and coin amounts in
+  mockups are illustrative, never seed data or production rules.
+- Native platform controls: tabs, sheets with detents, action sheets, SF Symbols or
+  Material Symbols. Lucide in the mockups is only a stand-in. Follow the stated haptics
+  and Reduce Motion behavior.
+- Use the Pencil MCP server (`wayborn.pen`) when available to read exact node values,
+  instances and variables. Edit `wayborn.pen` only in a design task, never as part of
+  an implementation PR. If Pencil is unavailable, use the manifest, docs and exports.
+
+World Map rules (M2):
+
+- Fog matches the canonical frames. Discovery reveals the actual pixel terrain; never
+  draw solid gold or coloured discovery cells. Pending discovery has only a thin dashed
+  outline (2 px, 4 on 4 off). Confirmed discovery has no outline and is permanent; a
+  rejection returns only pending-only ground to fog.
+- The player marker is the pixel avatar (`Avatar / World presence`), not a generic pin.
+- Tabs stay accessible while an adventure waits for a fix, records, is paused or awaits
+  recovery. Recording state lives in the session provider above the tab routes, so
+  switching tabs never pauses, finishes, discards or loses samples. Non-Map tabs show
+  the active-adventure banner.
+- No territory capture, owner tags or capture XP in M2.
+
+Verification and handoff for UI PRs:
+
+- Compare every implemented screen with its 2× export at the same device size
+  (390×844 points) and attach side-by-side screenshots for each state built.
+- List every visual deviation (layout, color, type, copy, missing state, platform
+  difference) with the reason and whether it needs a design or product decision. A
+  web build or simulator screenshot is not device evidence.
+- If an implementation need is not designed (for example the launch screen, coin-free
+  M2 profile, sign-out with pending work), use the closest canonical pattern, report it,
+  and do not invent new product behavior.
+
 ## Checks
 
 Documentation: `python3 scripts/check_docs.py` from repository root.

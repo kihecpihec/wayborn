@@ -1,0 +1,76 @@
+{
+  "changes": [
+    {
+      "feature": "NAV",
+      "before": "61682a019a26ace3edb4921d488ae5c860a2177d80cd1aaf6217f9b17ca69406",
+      "after": "5472345a61e9f331abee6e3666ec5dcf65912fb5ced26222a3e4ada3ec8b8976",
+      "rationale": "D17 (7 December 2026): mandatory authentication replaces the browse-before-account rules; native tabs stay usable during an adventure with an active-adventure banner; 'adventure' is the player-facing term.",
+      "impact": "Rules 4 and 5 rewritten, three rules added, NAV-06 and NAV-07 added as planned. NAV-01..05 text unchanged, so their existing browser handlers are unaffected.",
+      "review": "Check that no rule still allows a signed-out Map and that NAV-06/07 require the session to live above the tab routes. Copy renames in existing scenarios are deferred to the implementation PR."
+    },
+    {
+      "feature": "STARTUP",
+      "before": "0ba70fb4cd3c2b8ffe857e014daea78022692560440309f1393ab677ce30ea30",
+      "after": "2d5c974516d7eeff25b08177835cdf57542f456cdc01c0e28354f858bffedcd4",
+      "rationale": "D17: account entry is no longer contextual; only location is.",
+      "impact": "Rule 3 rewritten; scenarios unchanged; feature stays planned.",
+      "review": "Confirm STARTUP-01 and STARTUP-02 still read correctly for a signed-in player."
+    },
+    {
+      "feature": "AUTH",
+      "before": "810d7d8296f5cb68da15c698c5f2a073f00ad54198aaea97523b56fad53267cc",
+      "after": "a831b3829ac590f8a60891ec59759cf186b7e7bae597f5684997f2340fb933f2",
+      "rationale": "D17: valid sessions skip sign-in; 8-character passwords; 6-digit codes with two-step recovery; resend with cooldown and rate limiting.",
+      "impact": "Two rules and AUTH-08..10 added as planned. AUTH-01..07 unchanged. Cooldown length, resend limits and code invalidation stay open.",
+      "review": "Check that no numeric cooldown or limit was invented and that AUTH-09 needs the Supabase minimum_password_length change to pass."
+    },
+    {
+      "feature": "FOG",
+      "before": "1781bab9ad769c06ecf57ae11f81b66a670e5287d7d3d9d382147bdcad625fd4",
+      "after": "b0656c6fa30a996d0cc9844fbbfedb2ed25e762a55c3b2c1939e44e99521adb7",
+      "rationale": "D17 decisions 5 and 14: discovery clears the fog to the unchanged pixel terrain; pending ground gets only a thin dashed outline; rejected pending ground returns to fog.",
+      "impact": "Adds one rendering rule and FOG-04/05 (ui). FOG-01..03 unchanged. Supersedes the gold-cell treatment in docs/m2-fog-layer.md.",
+      "review": "Check that the rule never lets pending or confirmed treatment cover terrain and that FOG-05 keeps confirmed discovery and stored samples."
+    },
+    {
+      "feature": "PROGRESS",
+      "before": "6e95bf5185deedfcc9d4268aee54e239ff6bb7d530ea32b88dfe562f6edad757",
+      "after": "8aeddc58411038c660a5423620373d3d72055d27a057ad6b32effa5ca1c6b440",
+      "rationale": "D17 decisions 4 and 15 plus D07: area and place display, area rounding, and a level bar from confirmed XP only.",
+      "impact": "Two rules and PROGRESS-03 (domain) and PROGRESS-04 (ui) added as planned. PROGRESS-01/02 unchanged.",
+      "review": "Check the expected strings and the level arithmetic independently: level 12 starts at 6,600 XP and level 13 at 7,800 (xp-rules-v1)."
+    },
+    {
+      "feature": "TERRITORY",
+      "before": "3acac7b5fd9d4f75649d86b20f8694e6b0c69d86b3063fe46342d57f07307805",
+      "after": "0ec16e97bf859bce6026cbd27e63fc12d0dc804675fbd0d734522aafd6b024f7",
+      "rationale": "D15 (accepted 6 December 2026) required this rewrite: territory is visible only inside the viewer's revealed map with the owner's display name.",
+      "impact": "Rule 2 and TERRITORY-01's given/then replaced; the old anonymous-territory-outside-fog expectation is removed on purpose. Stays planned (M4).",
+      "review": "This removes an expectation: confirm it matches D15 rules 4 and 10 and that nothing under fog is outlined or measured."
+    },
+    {
+      "feature": "PRIVACY",
+      "before": "2fc8a20a90ff1bd57077e256b574127d17e74921c38898e13fd3fbec508bf196",
+      "after": "18f6e453d4dfaf34f0fb9d870200aa51f80bd253f310e320845ee532f4caa7bc",
+      "rationale": "D15 required this rewrite: the territory projection returns only territory inside the requester's revealed map, with display names.",
+      "impact": "Rule 2 and PRIVACY-01's then replaced; the anonymous-outside-fog permission is removed on purpose. Private-row denial is unchanged. Stays planned.",
+      "review": "This changes an expectation: confirm the private-row checks are unchanged and that the projection is stricter than before."
+    },
+    {
+      "feature": "CAPTURE",
+      "before": "fe263a760ee7d9c233ac003eb04a9217e22dd5d02534b62a01afb02649b9f494",
+      "after": "1b6409be6f87e5e0715da66272b93b27d83082832d2672aef7bb0cc9a8e6dcc8",
+      "rationale": "D15 rules 2, 3, 8 and 9 plus D17 decisions D and 7: valid loops capture and reveal the interior, only overlaps transfer, recapture pays nothing, one-time ownership explanation.",
+      "impact": "Rule 2 rewritten (path-band question left open under D03), two rules and CAPTURE-05 added. CAPTURE-01..04 unchanged. Stays planned (M4).",
+      "review": "Check that no threshold, capture XP amount or explanation timing was invented."
+    },
+    {
+      "feature": "PROFILE",
+      "before": "99e9f2d34abb768b6c613578c4de1d0554e7f1463d3dc55d484a20de6776877c",
+      "after": "0e816398cfa809f670abf3c8c2baa81ff5cf1e9ab005dbde01a2ca729d379b3a",
+      "rationale": "D17 decision 9: usernames are unique, changeable, moderated display names shown on territory.",
+      "impact": "One rule added; scenarios unchanged; stays planned. Naming rules stay open.",
+      "review": "Note the milestone tension: territory (M4) needs display names but PROFILE is M5; resolve before M4."
+    }
+  ]
+}

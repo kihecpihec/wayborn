@@ -35,7 +35,7 @@ M2 creates no ownership table and no display name.
 | 6 | Local walks saved before migration v2 | Treat them as `walk` with `h3-walk-segments-v1`; they are development test data |
 | 9 | When to sync | On foreground, after finishing a walk, after sign-in, with bounded backoff and a manual Sync now; no new package |
 | 10 | Browser | No recording or submission (D11); it can show confirmed progress read-only later |
-| 11 | Fog and reveal style | Hanan decides in a short design note. H3 cells need not look like hexagons (D02); provisional and confirmed must look different |
+| 11 | Fog and reveal style | Decided in D17 (7 December 2026): revealed ground clears the fog to unchanged terrain, pending ground has a thin dashed outline, confirmed ground has none. Ismar implements it (ownership change, 8 December 2026). H3 cells need not look like hexagons (D02) |
 | 12 | `event_outbox` | Deferred to M5, its first consumer (decided 6 December 2026). Finalize stays one transaction; adding the outbox later is one insert plus an idempotent backfill from the expedition and XP ledger rows |
 | - | Idempotency, cursor, staging | Idempotency by `(user, expedition id)` plus the content hash. Cursor is a per-user counter increased while the progress row is locked, so it is gap-free. Staged chunks live in a private table with an expiry |
 | - | Constants | Backoff, page sizes and rate limits start from the D06 trial values and are tuned from measurements |
@@ -44,7 +44,9 @@ M2 creates no ownership table and no display name.
 
 Defined in [the submission contract](m2-submission-contract.md) and its typed constants, then
 changed only by agreement. Ismar owns the contract, the
-migrations and the package manifests; Hanan owns the geography module and the map layers.
+migrations and the package manifests; Hanan owns the geography module. Since 8 December
+2026 Ismar also owns the map layers and all other UI (see the ownership change in
+[the roadmap](08-development-roadmap.md)).
 Rules code is pure TypeScript with no React Native or Expo imports, in
 `prototype/map/src/rules/`, so the app, tests and the server can all import it.
 

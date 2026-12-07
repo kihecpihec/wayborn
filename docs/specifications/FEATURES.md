@@ -43,6 +43,8 @@ Rules:
 - Support sign-in/out and the selected flow’s verification and recovery.
 - Never discard queued work on session expiration.
 - Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks.
+- A returning player with a valid session skips account entry and opens the Map (D17).
+- Passwords have at least 8 characters. Sign-up verification and password reset use 6-digit email codes; recovery has two steps (email, then code plus new password). Codes can be resent after a visible cooldown, with server rate limiting. The cooldown length, resend limits and whether a new code invalidates the previous one are open (D17) and must not be invented.
 
 End result: A restored authenticated session or an actionable entry error.
 
@@ -57,6 +59,9 @@ Acceptance scenarios:
 - **AUTH-05** (device): Given A signed-out player whose Google account is allowed to sign in; when choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app; then the map opens under exactly one profile and the same account is restored after the restart.
 - **AUTH-06** (ui): Given The Google sign-in is cancelled, closed, or returns an error or no authorization code; when the app receives the result; then the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept.
 - **AUTH-07** (device): Given A verified email/password account with a saved walk, and a Google account with the same verified email; when sign in with Google on a phone; then the same account opens with its saved walk and no second profile is created.
+- **AUTH-08** (ui): Given A returning player with a valid saved session; when launch the app; then the Map opens without account entry, no walk starts and no location request is made before the player starts an adventure.
+- **AUTH-09** (integration): Given A signed-out player registering or resetting a password; when submit a 7-character password, then an 8-character password; then the 7-character password is rejected with a message naming the 8-character minimum and changes no account, and the 8-character password proceeds to the code step.
+- **AUTH-10** (ui): Given A verification or reset code was just sent; when ask to resend during the cooldown, after the cooldown, and beyond the server rate limit; then resend is unavailable with a visible countdown during the cooldown, a new code is sent after it, and the rate limit shows a useful message while saved walks are kept.
 
 ## NAV: Navigation and app shell
 
@@ -69,8 +74,11 @@ Rules:
 - Use Expo Router.
 - Keep business logic outside routes.
 - Unconfigured services fail clearly.
-- Open into Map after bounded branded loading; browsing is available before account/permission prompts.
-- Map, Activity, Guild, Goals and Profile are primary destinations. Require authentication to record durable rewarded activities, not to browse.
+- Authentication is mandatory (D17): without a valid session the app opens to account entry and no route renders the Map or a tab; with a valid session it opens into the Map after bounded branded loading. Location permission stays contextual.
+- Map, Activity, Guild, Goals and Profile are primary destinations; each becomes functional in its own milestone and an unavailable destination says so.
+- Primary tabs stay visible and usable while an adventure is waiting for a fix, recording, paused or awaiting recovery; only an open finish confirmation blocks them (D17). Switching tabs never pauses, finishes or discards an adventure. The location subscription, active-time clock, durable sample writer and provisional discovery live in the session layer above the tabs, never in the Map route. Backgrounding the app is separate and still interrupts the foreground alpha (LIFE-02).
+- On every tab except Map, a persistent active-adventure banner above the tab bar shows the adventure status, live active time and distance, and returns to the Map tab in the same state. The Map tab shows its own recording controls instead of the banner.
+- Player-facing copy calls the activity an adventure and names its type (Walk; Run and Cycle from M3); contracts and storage keep expedition (D17). Existing scenario wording that says walk refers to the Walk type.
 
 End result: Entry, map, permission, summary, territory and profile routes share one consistent state.
 
@@ -83,6 +91,8 @@ Acceptance scenarios:
 - **NAV-03** (ui): Given Map Home is open with a walk paused; when visit Activity and return to Map; then show the current session in Activity and retain the paused walk and totals on Map.
 - **NAV-04** (ui): Given A signed-in player launches the development shell; when browse Map, Activity, Guild, Goals and Profile then return to Map; then all five destinations are reachable without location permission; unavailable services are explained and no walk starts.
 - **NAV-05** (ui): Given A signed-in player on the full-height Map; when start, pause and finish a walk, open Activity, then record and finish a second walk; then Activity lists both completed walks from this session in order, and the Map keeps its Start walk control.
+- **NAV-06** (ui): Given A recording adventure on Map; when switch to Activity, Guild, Goals and Profile and then back to Map; then recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state.
+- **NAV-07** (ui): Given A paused adventure; when switch between tabs, use the banner to return to Map, and wait; then the adventure stays paused with unchanged totals until Resume, and nothing finishes or is discarded without the explicit confirmation.
 
 ## GEO: Versioned geographic rules
 
@@ -239,6 +249,7 @@ Rules:
 - Separate pending discovery from confirmed discovery.
 - Ownership changes never erase personal discovery.
 - Record the captured-interior discovery policy before M4; first-discovery rewards remain separate from seasonal capture rewards.
+- Rendering (D17): revealed cells remove the fog and show the basemap terrain unchanged, with no gold, coloured or tinted fill. Pending ground shows the same terrain with only a thin dashed outline (2 px, 4 on 4 off); confirmed ground has no outline. Rejecting an expedition returns its pending-only ground to fog and never touches confirmed discovery. Capture-revealed cells (M4) use the same treatment.
 
 End result: Persistent, account-specific revealed cells across restarts and devices.
 
@@ -249,6 +260,8 @@ Acceptance scenarios:
 - **FOG-01** (integration): Given A confirmed discovered cell; when restart or change its owner; then the cell remains personally discovered.
 - **FOG-02** (integration): Given A weak fix or interrupted segment; when process the trace; then no intervening cells become discovered.
 - **FOG-03** (integration): Given An already visited cell; when visit again; then do not count another first discovery.
+- **FOG-04** (ui): Given Confirmed cells, pending cells and undiscovered cells in view; when the map renders them in pixel and standard styles; then confirmed and pending cells both show the unchanged basemap terrain without fill, only pending ground has the dashed outline, undiscovered cells stay fogged, and attribution stays visible.
+- **FOG-05** (ui): Given A pending expedition whose cells partly overlap confirmed discovery; when the server rejects the expedition; then its pending-only cells return to fog, the overlapping confirmed cells stay revealed without an outline, and the expedition's samples remain stored.
 
 ## API: Validated expedition submission
 
@@ -287,9 +300,11 @@ Goal: Convert eligible walking geometry into bounded territory.
 Rules:
 
 - Use approved closure, minimum distance, area and perimeter thresholds.
-- Small simple loops may capture interior; large/open routes capture only the approved path band.
+- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8); only the overlapping part of another player's territory changes owner. Whether large or open routes capture a path band remains open under D03.
 - Reject self-crossing interiors and gaps.
 - Client previews remain provisional; zero capture is valid.
+- Capture awards area-based capture XP only for area newly transferred to the player; recapturing ground the player already owns adds no capture XP and no ledger row. Capture never awards discovery XP (D15, D17).
+- Before or at an account's first capture, show the one-time ownership explanation (design MAP-24), persisted server-side so another device does not repeat it. Trigger timing and copy are open (D15 rule 10, D17).
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
 
@@ -301,6 +316,7 @@ Acceptance scenarios:
 - **CAPTURE-02** (integration): Given A large or open-route fixture; when evaluate capture; then include only the approved path band.
 - **CAPTURE-03** (integration): Given A self-crossing or interrupted loop; when evaluate capture; then do not capture the interior across crossings or gaps.
 - **CAPTURE-04** (ui): Given An expedition with no eligible cells; when finish and preview; then show zero capture without inventing a failure or reward.
+- **CAPTURE-05** (integration): Given A player's own territory and a loop around it, then a loop around it plus adjacent unowned ground; when finalize both expeditions; then the first changes no ownership and adds no capture ledger row; the second pays capture XP only for the newly captured ground.
 
 ## CLAIM: Partial and concurrent takeover
 
@@ -411,6 +427,7 @@ Rules:
 - History must paginate without duplicate or missing expeditions.
 - Full profile adds server-confirmed coin balance, inventory/shop links, achievements and statistics; never merge pending rewards into spendable balance.
 - Show the saved Walker, Runner or Cyclist specialization; allow free changes without resetting XP, wallet, inventory or history.
+- Usernames are unique, changeable, moderated in-game display names and are the name shown on territory (D17). Creation and changes are validated server-side, with distinct uniqueness and moderation messages. Allowed characters, length, normalisation, reserved words, moderation policy and change frequency are open and must not be invented.
 
 End result: Editable identity, confirmed level/XP and recoverable expedition history.
 
@@ -430,7 +447,7 @@ Goal: Keep tracks, discovery and hidden ownership private.
 Rules:
 
 - RLS restricts private rows to their owner.
-- Public territory projection is bounded and anonymous by default even outside personal fog; private routes, exact live location, identity links and activity media remain audience-controlled.
+- The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name (D15); private routes, exact live location, identity links and activity media remain audience-controlled.
 - Block direct reward/ownership writes; never ship server secrets.
 
 End result: Two-user isolation verified against a real test backend.
@@ -439,7 +456,7 @@ Dependencies: AUTH, API.
 
 Acceptance scenarios:
 
-- **PRIVACY-01** (integration): Given Two users with different discoveries and private activity histories; when query tracks, discoveries, identity links and public territory as the other user; then deny private rows and unauthorized identity/media; permit only bounded anonymous territory outside fog.
+- **PRIVACY-01** (integration): Given Two users with different discoveries and private activity histories; when query tracks, discoveries, identity links and public territory as the other user; then deny private rows and unauthorized identity/media; return territory only inside the querying user's revealed map, labelled with display names and no account identifiers.
 - **PRIVACY-02** (integration): Given An authenticated client; when directly write XP or ownership; then database authorization rejects it.
 
 ## DELETE: Retention and account deletion
@@ -656,7 +673,7 @@ Rules:
 
 - Use the landing-page cream/navy/gold pixel-art style; respect reduced motion.
 - No forced animation delay, permission loop or infinite network-dependent splash.
-- Restore local active work before following deep links; first-time account/location requests are contextual.
+- Restore local active work before following deep links. Account entry precedes the Map (D17); only location requests are contextual.
 
 End result: A restored map/home with clear preview, loading, offline and recovery states.
 
@@ -699,7 +716,7 @@ Goal: Show competition on the map without publishing private movement.
 Rules:
 
 - Separate personal fog from public game-board cells.
-- Use anonymous ownership by default and explicit identity visibility.
+- Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name, never a Google or real name or email (D15).
 - Filter mine/others/guild; limit viewport size and pagination.
 
 End result: Current simplified captured areas with correct authorized detail.
@@ -708,7 +725,7 @@ Dependencies: CLAIM, PRIVACY, MAP.
 
 Acceptance scenarios:
 
-- **TERRITORY-01** (integration): Given An unexplored viewport containing foreign territory; when open the map; then show anonymous territory but no raw path, exact live marker or private identity.
+- **TERRITORY-01** (integration): Given A viewport containing foreign territory that is partly inside the viewer's revealed map; when open the map; then show only the revealed part with its owner's display name, show no territory, owner or outline under fog, never reveal the zone's full size or shape, and show no raw path, exact live marker or private identity.
 - **TERRITORY-02** (ui): Given A newer takeover followed by a stale response; when refresh detail; then keep current version and correct own/foreign style.
 
 ## ACTIVITY: Personal capture cards and zone images
@@ -903,6 +920,8 @@ Rules:
 - Show confirmed XP and level using the approved versioned schedule.
 - Pending rewards remain separate; account data is private and recoverable on a second device.
 - Basic private history can exist without capture cards, coins or cosmetics.
+- Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.
+- The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.
 
 End result: A durable confirmed profile total and private expedition result history.
 
@@ -912,6 +931,8 @@ Acceptance scenarios:
 
 - **PROGRESS-01** (integration): Given A walk finished offline and restored after restart; when reconnect and retry submission; then show one confirmed reward and one private expedition entry.
 - **PROGRESS-02** (integration): Given Confirmed progress on one device; when sign in on a second device; then show the same confirmed XP and history without needing a new local walk.
+- **PROGRESS-03** (domain): Given Discovered areas of 2,150, 8,600, 9,940, 9,960 and 12,900 square metres, and an adventure with zero new places; when format them for display; then they read '2,200 m²', '8,600 m²', '9,900 m²', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'.
+- **PROGRESS-04** (ui): Given A player with 7,480 confirmed XP and a pending adventure estimated at 60 XP; when view their level progress; then they are level 12 with the bar filled from confirmed XP only (880 of 1,200 XP toward level 13), and the 60 XP estimate is shown separately.
 
 ## SPECIALIZATION: Changeable player and guild activity specialization
 
