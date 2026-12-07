@@ -10,18 +10,18 @@ export function createSubmissionTransport(options: {
   accountId: string;
   session: () => Promise<Session>;
   fetch?: typeof fetch;
+  /** Trial request deadline; includes session resolution and reading the response body. */
+  timeoutMs?: number;
 }): SyncTransport {
   const send = options.fetch ?? fetch;
-  async function request<T>(
-    path: string,
-    method: string,
-    body?: unknown,
-  ): Promise<T> {
+  async function attempt<T>(path: string, method: string, body: unknown, signal: AbortSignal): Promise<T> {
     const session = await options.session();
+    if (signal.aborted) throw new TransportError("server_error");
     if (!session || session.accountId !== options.accountId)
       throw new TransportError("session_expired");
     const response = await send(`${options.url.replace(/\/$/, "")}${path}`, {
       method,
+      signal,
       headers: {
         Authorization: `Bearer ${session.accessToken}`,
         apikey: options.key,
@@ -52,6 +52,19 @@ export function createSubmissionTransport(options: {
     if (!data || typeof data !== "object")
       throw new TransportError("server_error");
     return data as T;
+  }
+  async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const deadline = new Promise<never>((_resolve, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new TransportError("server_error"));
+      }, options.timeoutMs ?? 30_000);
+    });
+    try {
+      return await Promise.race([attempt<T>(path, method, body, controller.signal), deadline]);
+    } finally { clearTimeout(timer!); }
   }
   const expedition = (id: string) =>
     `/functions/v1/expeditions/${encodeURIComponent(id)}`;

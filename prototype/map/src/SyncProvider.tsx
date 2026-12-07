@@ -16,6 +16,7 @@ import {
 } from "./syncController";
 import { createSubmissionTransport } from "./submissionTransport";
 import { accounts } from "./auth";
+import { createSyncAuthListener } from "./syncAuth";
 import { sharedWalkDatabase } from "./useAccountWalks";
 
 type Value = { snapshot: SyncSnapshot; trigger: (reason: SyncReason) => void };
@@ -64,14 +65,18 @@ export function SyncProvider({ children }: { children: ReactNode }) {
   );
   useEffect(() => {
     void controller.trigger("signed-in");
+    const authListener = createSyncAuthListener(accountId, () => { void controller.trigger("signed-in"); });
+    const authSubscription = accounts?.auth.onAuthStateChange(authListener.onAuthStateChange);
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") void controller.trigger("foreground");
     });
     return () => {
       subscription.remove();
+      authSubscription?.data.subscription.unsubscribe();
+      authListener.dispose();
       controller.dispose();
     };
-  }, [controller]);
+  }, [controller, accountId]);
   const value = useMemo<Value>(
     () => ({ snapshot, trigger: (reason) => void controller.trigger(reason) }),
     [snapshot, controller],

@@ -68,3 +68,14 @@ test("a transport cannot send the next request under a session changed midway th
   );
   assert.deepEqual(headers, ["Bearer a-token"]);
 });
+
+test("a stalled HTTP request times out and releases the worker for a durable retry", { timeout: 1000 }, async () => {
+  let signal: AbortSignal | undefined;
+  const transport = createSubmissionTransport({
+    url: "https://example.test", key: "public", accountId: "a", timeoutMs: 5,
+    session: async () => ({ accountId: "a", accessToken: "token" }),
+    fetch: async (_url, init) => { signal = init?.signal as AbortSignal; return new Promise(() => {}); },
+  });
+  await assert.rejects(transport.result("id"), (e: unknown) => e instanceof TransportError && e.code === "server_error");
+  assert.equal(signal?.aborted, true);
+});

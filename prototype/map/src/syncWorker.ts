@@ -36,6 +36,8 @@ export type SyncReport = {
   rejected: { id: string; code: ErrorCode }[];
   paused: ErrorCode | "account_changed" | null;
   pulled: number;
+  /** Retry-After from a failed progress download, which has no per-walk hold. */
+  retryAfterMs?: number;
 };
 
 // Trial values (D06): 5 s, doubling, capped at 15 minutes.
@@ -179,7 +181,10 @@ export function createSyncWorker(options: {
       await pull();
     } catch (error) {
       if (error instanceof Stop) report.paused = error.reason;
-      else if (error instanceof TransportError) report.paused = error.code;
+      else if (error instanceof TransportError) {
+        report.paused = error.code;
+        if (error.retryAfterMs !== undefined) report.retryAfterMs = error.retryAfterMs;
+      }
       else if (error instanceof TypeError) report.paused = "server_error"; // the phone is offline
       else throw error;
     }

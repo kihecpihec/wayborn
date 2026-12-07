@@ -3,7 +3,7 @@
 // syncing is unavailable and touches nothing, so a walk simply stays saved on the device.
 import type { Sha256Hex } from "./contracts/validate.ts";
 import { syncStorage } from "./syncStorage.ts";
-import { createSyncWorker, type SyncReport, type SyncTransport } from "./syncWorker.ts";
+import { backoffMs, createSyncWorker, type SyncReport, type SyncTransport } from "./syncWorker.ts";
 import type { WalkDatabase } from "./walkStorage";
 
 export type SyncReason = "signed-in" | "foreground" | "finished" | "manual" | "retry";
@@ -41,6 +41,9 @@ export function createSyncController(options: {
   let inFlight: Promise<SyncReport | null> | null = null;
   let timer: unknown = null;
   let disposed = false;
+  let rerunRequested = false;
+  let resumeRequested = false;
+  let failureAttempts = 0;
   let cached: { db: WalkDatabase; transport: SyncTransport; worker: ReturnType<typeof createSyncWorker> } | null = null;
 
   function update(patch: Partial<SyncSnapshot>) {
@@ -51,18 +54,23 @@ export function createSyncController(options: {
     if (timer !== null) clearTimer(timer);
     timer = null;
   }
-  /** One timer for the earliest held walk that a later pass can send. An expired session waits for sign-in. */
-  async function scheduleRetry(db: WalkDatabase) {
-    cancelTimer();
-    if (disposed) return;
-    const due = (await syncStorage(db, options.accountId).entries())
-      .flatMap(({ state }) => (state.state === "held" && state.code !== "session_expired" && state.nextAttemptAt > now() ? [state.nextAttemptAt] : []))
-      .sort((a, b) => a - b)[0];
-    if (due === undefined) return;
+  function retryAt(due: number) {
+    if (disposed || !options.isCurrent()) return;
     timer = setTimer(() => {
       timer = null;
       void controller.trigger("retry");
     }, Math.max(MIN_RETRY_DELAY_MS, due - now()));
+  }
+  /** Retry pulls as well as uploads; a second device may have no queued walks at all. */
+  async function scheduleRetry(db: WalkDatabase, report: SyncReport) {
+    cancelTimer();
+    if (disposed || report.paused === "session_expired" || report.paused === "account_changed") return;
+    const due = (await syncStorage(db, options.accountId).entries())
+      .flatMap(({ state }) => (state.state === "held" && state.code !== "session_expired" ? [state.nextAttemptAt] : []));
+    if (report.paused !== null) {
+      due.push(now() + Math.max(backoffMs(++failureAttempts), report.retryAfterMs ?? 0));
+    } else failureAttempts = 0;
+    if (due.length) retryAt(Math.max(Math.min(...due), now() + (report.retryAfterMs ?? 0)));
   }
 
   async function execute(): Promise<SyncReport | null> {
@@ -85,10 +93,12 @@ export function createSyncController(options: {
       update({ availability: "available", running: true, error: "" });
       const report = await cached.worker.run();
       update({ running: false, lastReport: report, lastRunAt: now() });
-      if (report.paused !== "account_changed") await scheduleRetry(db);
+      if (report.paused !== "account_changed") await scheduleRetry(db, report);
       return report;
     } catch {
       update({ running: false, error: UNEXPECTED });
+      cancelTimer();
+      retryAt(now() + backoffMs(++failureAttempts));
       return null;
     }
   }
@@ -107,9 +117,22 @@ export function createSyncController(options: {
       if (reason === "foreground" && snapshot.lastRunAt !== null && now() - snapshot.lastRunAt < foregroundMinMs) {
         return Promise.resolve(null);
       }
-      inFlight ??= execute().finally(() => {
-        inFlight = null;
-      });
+      if (inFlight) {
+        // The worker already took a snapshot of its queue. A newly finished walk
+        // must get another pass even when its finish trigger joins this one.
+        if (reason === "finished" || reason === "signed-in") rerunRequested = true;
+        if (reason === "signed-in") resumeRequested = true;
+        return inFlight;
+      }
+      inFlight = (async () => {
+        let report: SyncReport | null;
+        do {
+          rerunRequested = false;
+          resumeRequested = false;
+          report = await execute();
+        } while (rerunRequested && !disposed && options.isCurrent() && (resumeRequested || report?.paused === null));
+        return report;
+      })().finally(() => { inFlight = null; });
       return inFlight;
     },
     dispose() {

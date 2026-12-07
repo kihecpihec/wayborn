@@ -221,3 +221,83 @@ test("an unexpected failure is reported without crashing and the controller stay
     assert.equal(c.getSnapshot().error, "");
   } finally { f.close(); }
 });
+
+test("a failed progress download with an empty queue retries automatically with bounded backoff", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const server = transport();
+    let offline = true;
+    server.progressChanges = async (after) => {
+      if (offline) throw new TypeError("offline");
+      return { changes: [], nextCursor: after, hasMore: false, totals: { xp: 0, level: 1, discoveredCells: 0 } };
+    };
+    const { c, clock, t } = controller(f, { getTransport: () => server });
+    await c.trigger("signed-in");
+    assert.equal(t.active().length, 1, "a second device without local walks still needs progress retries");
+    assert.equal(t.active()[0].ms, 5000);
+    clock.now += 5000;
+    await c.trigger("manual");
+    assert.equal(t.active().length, 1);
+    assert.equal(t.active()[0].ms, 10000);
+    offline = false;
+    const due = t.active()[0]; due.cleared = true; due.fn();
+    await c.trigger("manual");
+    assert.equal(c.getSnapshot().lastReport?.paused, null);
+    assert.equal(t.active().length, 0);
+    c.dispose();
+  } finally { f.close(); }
+});
+
+test("finishing a walk during a progress pass schedules a subsequent upload without another user action", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const server = transport();
+    const original = server.progressChanges;
+    let release!: () => void;
+    let entered!: () => void;
+    const waiting = new Promise<void>(resolve => { entered = resolve; });
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    let first = true;
+    server.progressChanges = async (...args) => {
+      if (first) { first = false; entered(); await gate; }
+      return original(...args);
+    };
+    const { c } = controller(f, { getTransport: () => server });
+    const opening = c.trigger("signed-in");
+    await waiting;
+    await finished(f.db, "late-walk");
+    const finishing = c.trigger("finished");
+    release();
+    await Promise.all([opening, finishing]);
+    const state = await syncStorage(f.db, "account-a").state("late-walk");
+    assert.ok(state);
+    assert.equal(state.state, "confirmed");
+    assert.equal(server.calls.filter(call => call === "commit:late-walk").length, 1);
+    c.dispose();
+  } finally { f.close(); }
+});
+
+test("a restored sign-in during an expired-session pass is not lost", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const server = transport();
+    const original = server.progressChanges;
+    let release!: () => void; let entered!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const waiting = new Promise<void>(resolve => { entered = resolve; });
+    let first = true;
+    server.progressChanges = async (...args) => {
+      if (first) { first = false; entered(); await gate; throw new TransportError("session_expired"); }
+      return original(...args);
+    };
+    const { c } = controller(f, { getTransport: () => server });
+    const initial = c.trigger("signed-in"); await waiting;
+    const resumed = c.trigger("signed-in"); release();
+    await Promise.all([initial, resumed]);
+    assert.equal(c.getSnapshot().lastReport?.paused, null);
+    c.dispose();
+  } finally { f.close(); }
+});

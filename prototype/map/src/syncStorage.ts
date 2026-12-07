@@ -201,7 +201,8 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
           `INSERT INTO sync_progress (account_id, cursor, xp, level, discovered_cells) VALUES (?, ?, ?, ?, ?)
            ON CONFLICT (account_id) DO UPDATE SET cursor = excluded.cursor, xp = excluded.xp,
              level = excluded.level, discovered_cells = excluded.discovered_cells`,
-          accountId, page.nextCursor, page.totals.xp, page.totals.level, page.totals.discoveredCells);
+          accountId, page.nextCursor, Math.max(stored.xp, page.totals.xp),
+          Math.max(stored.level, page.totals.level), Math.max(stored.discoveredCells, page.totals.discoveredCells));
         return { applied: true };
       }));
     },

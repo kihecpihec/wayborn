@@ -75,3 +75,15 @@ additive database tables. Do not remove committed discoveries or raw samples to 
 No `.pen` documents, design directory or design-specific documentation were edited.
 No remote push, deployment, PR creation or PR merge was performed.
 
+
+Review follow-up on 7 December 2026:
+
+- Fixed lost finish/sign-in triggers during an active pass, automatic retry when only a
+  progress pull fails, same-account session-restoration notifications, stalled HTTP requests,
+  and equal-cursor stale responses lowering permanent totals. Regression cases fail before
+  the respective fixes and use real SQLite for controller/cache behavior.
+- A request now has a trial 30-second deadline covering session resolution and response reads.
+  Requests abort on deadline; immutable IDs allow a timed-out commit to be recovered safely.
+- Added the [hosted deployment and iPhone runbook](m2-hosted-deployment.md). Read-only
+  hosted checks found three pending M2 migrations and no functions. Deployment still requires
+  the user's explicit approval. No feature contract/status or UI layout changed.

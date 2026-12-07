@@ -381,3 +381,14 @@ test("the upgrade from version 1 keeps every row, backfills metadata and is atom
     sqlite.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("an older response for the same cursor cannot lower permanent confirmed totals", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const sync = syncStorage(f.db, "account-a");
+    await sync.applyChanges({ changes: [], nextCursor: 1, hasMore: true, totals: { xp: 100, level: 2, discoveredCells: 10 } });
+    await sync.applyChanges({ changes: [], nextCursor: 1, hasMore: true, totals: { xp: 30, level: 1, discoveredCells: 3 } });
+    assert.deepEqual(await sync.progress(), { cursor: 1, xp: 100, level: 2, discoveredCells: 10 });
+  } finally { f.close(); }
+});
