@@ -183,6 +183,7 @@ built. Otherwise mark the dev tab bar as an interim implementation.
 *adventure*. Dev UI says *walk* ("Start walk", "Finish walk"). Contracts say *expedition*; docs say
 *activity*. Choose one player-facing term per concept. Suggested: *adventure* in UI, *expedition* in
 contracts. Add the choice to a glossary in DESIGN_GUIDELINES.
+*Decided 7 Dec 2026:* Adventure in UI, Walk as the activity type, expedition in contracts (DESIGN_GUIDELINES §9, decision 13).
 
 **A-19 · Discovery unit: "places", "cells", "ha".** XP is per H3 cell (D07). The designs mix:
 - `1.3 ha newly discovered` (MAP-05);
@@ -624,11 +625,11 @@ Decisions (both developers; record in `docs/decisions/README.md`):
 - [ ] **A-45/A-31** Partial-zone visibility and the D15 notice wording. *(blocks: M4)*
 
 Designs needed (native, from page 16 components; no restyling of approved frames):
-- [ ] **A-01** Discovery-only active-walk HUD and completion sheet (M2).
-- [ ] **A-02** Sync state set: pending, confirmed, retryable failure, terminal rejection, `clock_ahead`, sample-cap rollover; Journal card per state (ACT-06/07) (M2).
-- [ ] **A-03** Acquiring fix, weak GPS, permission denied or lost, interrupted recovery, offline recording, storage unavailable (M2).
-- [ ] **A-04** Finish confirmation, and where Finish lives during recording (NAV-01).
-- [ ] **A-05** Active-adventure banner across tabs, or an explicit decision against it (M2/M3).
+- [x] **A-01** Discovery-only active-walk HUD and completion sheet (M2). *Designed 7 Dec 2026: M2-03, M2-06 (page 04b), awaiting review.*
+- [x] **A-02** *Designed 7 Dec 2026 (M2-06 to M2-10, `M2 / Sync status`, `M2 / Adventure card`, sample-cap notice), awaiting review.* Sync state set: pending, confirmed, retryable failure, terminal rejection, `clock_ahead`, sample-cap rollover; Journal card per state (ACT-06/07) (M2).
+- [x] **A-03** *Designed 7 Dec 2026 (M2-11, M2-11b, M2-12, M2-13, M2-14, `M2 / Map notice`), awaiting review.* Acquiring fix, weak GPS, permission denied or lost, interrupted recovery, offline recording, storage unavailable (M2).
+- [x] **A-04** *Designed 7 Dec 2026 (M2-05; Finish lives on the flag button and the paused sheet), awaiting review.* Finish confirmation, and where Finish lives during recording (NAV-01).
+- [x] **A-05** *Decided and designed 7 Dec 2026: native tabs stay visible while recording and paused; banner on other tabs (`M2 / Active adventure banner`, M2-09, M2-15); see `DESIGN_GUIDELINES.md` decision 10.* Active-adventure banner across tabs, or an explicit decision against it (M2/M3).
 - [ ] **A-06/A-57** Revise ENT-16/17 to the emailed-code flow; add code entry, new password, error, rate-limit, Google-cancelled and session-expired states.
 - [ ] **A-07** First-capture visibility notice (M4).
 

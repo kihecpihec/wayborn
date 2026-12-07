@@ -107,11 +107,12 @@ reconnected, these steps were completed:
 | A-59 outdated statements | **Mostly resolved** | Auth notes, AUTH-ONBOARDING, SET-02 and SETTINGS-ACCOUNT updated. Remaining items (NATIVE_EXPERIENCE §1, interaction-contracts dimensions) are unchanged. |
 | A-33 D15 spec text on dev | **Open, dev change** | `DEV-SPEC-CHANGES.md` §3. |
 | A-58 approval metadata | **Partly resolved** | Canonical references are unambiguous since the consolidation; approval fields are unchanged. |
-| A-01 to A-05 M2 states and banner | **Open** | Next dedicated task (M2 screens). |
+| A-01 to A-05 M2 states and banner | **Designed, awaiting review** | Page 04b, M2-01 to M2-15 (`M2-DESIGN-PACKAGE.md`). Tabs stay visible during adventures (decision 10). Decisions 11 to 15 (direct Walk start, Finish or Discard recovery, Adventure wording, dashed pending outline, area format) applied. |
 | A-06 auth error and loading states | **Open** | New states. Messages exist on dev (`authErrors.ts`). |
 | A-07 first-capture visibility notice | **Open** | Needs a decision on the notice wording (D15). |
 | A-17 / A-46 native tab bar versus dev `Tabs` | **Open, decision** | — |
-| A-19 discovery unit | **Open, decision** | The XP correction assumes 1 place = 1 res-11 cell (about 0.215 ha). |
+| A-18 activity terminology | **Decided 7 Dec 2026** | Adventure in UI, Walk as the activity type (decision 13); applied to the M2 frames. |
+| A-19 discovery unit | **Decided for display** | 1 place = 1 res-11 cell (about 0.215 ha). Area format: nearest 100 m², m² below 10,000 m², otherwise ha with one decimal (decision 15). |
 | A-20 Cycler versus Cyclist | **Open, decision** | Not changed. |
 | A-26 handle-style sample names | **Open, P1** | "Luka M." is kept as a display name; the decision says display names are chosen in-game. |
 | A-34 discovery render (dev gold cells versus design fog) | **Open, decision** | — |

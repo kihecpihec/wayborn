@@ -75,7 +75,8 @@ reference for each ID and, where one exists, its superseded archive reference.
 | 01 Screen Inventory & Flows | Canonical inventory board: every canonical screen, its node and the states still missing |
 | 02 Visual Foundation | Palette, territory colors and typography (valid); its Lucide iconography and HUD component rules are superseded, as its banner says |
 | 03 Native Design System & Shared Components | Native components, Auth & onboarding components, Pixel world components (Owner Tag, Avatar / Equipped identity, Avatar / World presence) |
-| 04 World Map & Adventure | MAP-01 to MAP-06, MAP-08 to MAP-10 |
+| 04 World Map & Adventure | MAP-01 to MAP-06, MAP-08 to MAP-10, MAP-24 (M4 capture reference) |
+| 04b M2 Movement & Discovery | M2-01 to M2-14 and M2-11b: discovery-only walking alpha (build in M2; `M2-DESIGN-PACKAGE.md`) |
 | 05 Authentication & Onboarding | ENT-01 to ENT-07, ENT-10, ENT-11, ENT-16 to ENT-18 (corrected 7 Dec 2026 for mandatory authentication and email codes) |
 | 06 Activity & Adventure History | ACT-01, ACT-04, ACT-11, SOC-01 |
 | 07 Profile & Cosmetics | PRF-01, COS-01 to COS-04 |
@@ -108,9 +109,12 @@ Reusable components live on page 03 Native Design System & Shared Components: th
 components (reusable)" (status bar, home indicator, glass round button, glass and gold chips, primary and
 secondary buttons, stat, player chip, Map tab bar), the board "Auth & onboarding components (reusable)"
 and the board "Pixel world components (shared, reusable)" (Owner Tag, Avatar / Equipped identity,
-Avatar / World presence). New screens instantiate them and override text, icon and fill; do not redraw chrome.
+Avatar / World presence), and the board "M2 discovery components (reusable)" with the variant sets `M2 / Sync status`,
+`M2 / GPS status`, `M2 / Active adventure banner`, `M2 / Map notice` and `M2 / Adventure card`. New screens
+instantiate them and override text, icon and fill; do not redraw chrome.
 Sheets use a grabber, 34px top corners and a detent-appropriate height (small about 0.42, medium about
-0.5, large about 0.65). Recording mode (active, paused, loop, capture) hides the tab bar.
+0.5, large about 0.65). Native tabs stay visible during an adventure, recording or paused (decision 10). Other tabs
+show the active-adventure banner above the tab bar, and switching tabs never pauses, finishes or discards the adventure.
 
 ## 7. Authentication components and rules
 
@@ -158,4 +162,10 @@ recorded rule; designs must not invent them.
 | 7 | The first capture gets a short visual explanation of territory ownership, permanent discovery and competitive ownership changes. | MAP-24 (`cXicS`), shown once at the first valid loop. *To define:* trigger timing (at loop closure or after server confirmation) and final copy. |
 | 8 | Platform-native tabs, with fallbacks for unsupported platform versions. | See §2. *To define:* supported minimum iOS and Android versions and the exact fallback styling. |
 | 9 | Usernames are unique, changeable and moderated in-game display names. | ENT-04 and SET-02 say so without inventing rules. *To define:* allowed characters and length, case rules, reserved words, moderation policy and appeal, change frequency, and the history shown to others. |
+| 10 | Native tabs stay accessible while an adventure is recording or paused (7 Dec 2026). Switching tabs never pauses, finishes or discards it. | A persistent active-adventure banner above the tab bar on every other tab shows the status, active time and distance, with a quick return to the Map (`M2 / Active adventure banner`, M2-09, M2-15). Paused and recovery states are floating panels above the tab bar. MAP-03, MAP-06, MAP-08 and MAP-10 must adopt this before M4. |
+| 11 | M2 starts walking directly (7 Dec 2026). Movement mode selection arrives in M3. | Start adventure on M2-01 begins a Walk and goes to M2-11. M2-02 is kept as the M3 design. |
+| 12 | Interrupted adventure recovery offers Finish and save or Discard (7 Dec 2026). | M2-14 has Finish and save (primary) and a destructive Discard; no Continue. Totals stop at the last accepted sample. |
+| 13 | "Adventure" is the player-facing activity term; "Walk" is the activity type (7 Dec 2026). | "Start adventure", "Finish adventure", "Adventure not accepted"; card titles "Walk · Today, 18:20"; banner "Recording · Walk". Contracts keep *expedition*. |
+| 14 | Pending discovery uses a thin dashed outline (7 Dec 2026). | Revealed terrain unchanged; pending ground has a 2 px ink outline, dash 4 on 4 off; confirmed ground has none; rejected pending ground returns to fog. |
+| 15 | Area display (7 Dec 2026). | Round to the nearest 100 m². Below 10,000 m² show square metres ("8,600 m²"), otherwise hectares with one decimal ("1.3 ha"). |
 

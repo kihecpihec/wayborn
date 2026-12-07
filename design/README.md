@@ -8,13 +8,15 @@ fog, avatars, cosmetics and branding are preserved. Read `DESIGN_GUIDELINES.md` 
 ## Documents (consolidated 2026-12-07)
 
 **`wayborn.pen` contains only canonical material.** Every canonical screen has exactly one frame here.
+For Milestone 2 implement page 04b only; see `M2-DESIGN-PACKAGE.md`.
 
 | Page | Content | Doc |
 | --- | --- | --- |
 | 01 Screen Inventory & Flows | Canonical inventory board (all 53 screens, node IDs, missing states) | `screen-inventory.md` |
 | 02 Visual Foundation | Palette, territory colors, typography; Lucide and HUD rules marked superseded | `DESIGN_GUIDELINES.md` |
-| 03 Native Design System & Shared Components | Native, Auth & onboarding and Pixel world component boards | `DESIGN_GUIDELINES.md` §6 |
-| 04 World Map & Adventure | Ten MAP screens, including the MAP-24 first-capture sheet | `WORLD-MAP-ADVENTURE.md` |
+| 03 Native Design System & Shared Components | Native, Auth & onboarding, Pixel world and M2 discovery component boards | `DESIGN_GUIDELINES.md` §6 |
+| 04 World Map & Adventure | Ten MAP screens, including the MAP-24 first-capture sheet. **M4 reference (capture)** | `WORLD-MAP-ADVENTURE.md` |
+| 04b M2 Movement & Discovery | Sixteen M2-xx frames: discovery-only walking, sync, GPS and recovery states. **Build these in M2**, except M2-02 (mode selection, reserved for M3) | `M2-DESIGN-PACKAGE.md` |
 | 05 Authentication & Onboarding | Twelve ENT screens | `AUTH-ONBOARDING.md` |
 | 06 Activity & Adventure History | ACT-01, ACT-04, ACT-11, SOC-01 | `ACTIVITY-HISTORY.md` |
 | 07 Profile & Cosmetics | PRF-01, COS-01 to COS-04 | `PROFILE-COSMETICS.md` |

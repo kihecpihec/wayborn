@@ -106,10 +106,14 @@ open point).
 | PROGRESS / PROFILE | Expose both discovered area and discovered place count so UI can choose. Use the server's cell count; area derives from H3 cell areas. |
 | XP (`xp-rules-v1`, D07) | No rule change. Add a UI case: the level bar fills by (total − level start) ÷ (next level start − level start) and never includes pending XP. |
 
-**To define:**
-- the exact provisional-reveal treatment;
-- rounding rules for area (ha versus m²);
-- which surfaces use area and which use places, beyond the examples in the guidelines.
+**Decided 7 Dec 2026 (DESIGN_GUIDELINES §9, decisions 14 and 15):**
+- Provisional (pending) reveal: the terrain is shown unchanged with a thin dashed ink outline around the pending
+  ground (2 px, dash 4 on 4 off). Confirmed ground has no outline. Rejected pending ground returns to fog.
+- Area display: round to the nearest 100 m². Below 10,000 m² show square metres ("8,600 m²"); otherwise
+  hectares with one decimal ("1.3 ha"). Zero new places shows "No new ground this time". Add these as UI cases
+  (for example 2,150 m² → "2,200 m²", 9,960 m² → "1.0 ha", 12,900 m² → "1.3 ha").
+
+**To define:** which surfaces use area and which use places, beyond the examples in the guidelines.
 
 ## 6. First-capture explanation
 
@@ -134,7 +138,7 @@ discovery and competitive ownership changes. The design is MAP-24 (`cXicS`).
 | --- | --- |
 | `src/app/_layout.tsx` | Replace the JavaScript `Tabs` (light bar, hidden icons) with `NativeTabs` from `expo-router/native-tabs`. Use SF Symbols on iOS and Material Symbols on Android, tinted navy and gold. |
 | `package.json` (dependency owner, one owner per milestone) | Add `expo-symbols`, plus `expo-glass-effect` if glass chrome is adopted. Requires a development build. |
-| NAV rules | Five native tabs. During recording, follow the active-adventure banner decision (open audit A-05). |
+| NAV rules | Five native tabs, visible and usable while an adventure is recording or paused (§10). |
 
 **To define:**
 - the minimum supported iOS and Android versions;
@@ -169,3 +173,26 @@ shown on territory.
 - the moderation provider or policy and appeal process;
 - change frequency or cooldown, and whether previous names are shown or reserved;
 - how names are handled on account deletion.
+
+## 10. M2 design package (added 7 December 2026)
+
+The M2 frames on page 04b (`M2-DESIGN-PACKAGE.md`) assume the following. Nothing on dev was changed.
+
+**Confirmed by existing specifications:** discovery-only M2 with no capture, coins or social features; walking
+only; persistence before acknowledgement; terminal rejections keep samples until discarded; retryable
+`clock_ahead`; confirmed results replace estimates.
+
+| Where on dev | Required change |
+| --- | --- |
+| `docs/m2-fog-layer.md`, map renderer | As §5: revealed cells clear the fog and show the basemap unchanged. Pending cells add only a thin dashed edge. Rejected pending cells return to fog. No gold cell fill and no legend for gold cells. |
+| NAV rules (confirmed 7 Dec 2026) | Native tabs stay visible and usable while an adventure is recording or paused. Switching tabs never pauses, finishes or discards it. Recording state (location subscription, active-time clock, sample writer, provisional discovery) lives in the session provider, not the Map route. Features in other tabs follow their own milestones. |
+| NAV banner (docs/09) | On every non-Map tab, show a persistent banner above the tab bar while an adventure is recording or paused, with status, live active time, distance and a control returning to the Map tab in the same state. Use the `NativeTabs` bottom accessory where available, otherwise a pinned view. |
+| New NAV scenarios | Given a recording adventure, when the player switches to Activity, Guild, Goals and Profile and back, then recording never paused, accepted samples kept counting, the banner showed live time and distance, and the Map shows the same adventure. Given a paused adventure, when the player switches tabs, then it stays paused with unchanged totals until Resume. Given any adventure, when the player switches tabs, no finish or discard happens without the explicit confirmation. |
+| NAV-03 (existing) | Unchanged; extend it to the recording state with the scenario above. |
+| STORE-01 / Activity (decided 7 Dec 2026) | Recovery is also offered on the Map after launch (M2-14) with two actions only: **Finish and save** (primary: stores the adventure as finished and queues it for sync, then shows M2-06) and **Discard** (destructive confirmation). No Continue in M2. Dev's Activity "Keep this walk" maps to Finish and save. Scenario: given an interrupted draft after relaunch, when the player chooses Finish and save, then the adventure is finished with totals up to the last accepted sample and queued once; the time away adds nothing. |
+| LIFE-01 / mode (decided 7 Dec 2026) | M2 has no mode sheet: Start adventure begins a Walk directly, requests location if needed and shows the GPS search (M2-11). Mode selection (M2-02) is built in M3 with running and cycling rules (D13). |
+| SYNC-04 | Player-facing notice when an adventure is split at the sample cap (`M2 / Map notice · sample-cap`). |
+| UI copy (decided 7 Dec 2026, audit A-18) | Player-facing activity term is **Adventure**; **Walk** is the activity type. Rename dev copy: "Start walk" → "Start adventure", "Finish walk" → "Finish adventure", "Keep this walk" → "Finish and save", "Discard this walk" → "Discard adventure…", "Walk interrupted…" → "Adventure interrupted…", and syncCopy's "walk" → "adventure". Type labels stay "Walk" ("Walk · Today, 18:20", "Recording · Walk"). Contracts keep *expedition*. |
+
+**To define:** the banner fallback below iOS 26 and on Android if the bottom accessory is unavailable; the
+pending-outline styling for the standard (non-pixel) basemap.

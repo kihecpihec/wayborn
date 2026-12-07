@@ -1,16 +1,17 @@
 {
   "version": 2,
   "designDirection": "native-experience-pixelated-world",
-  "designStatus": "canonical-native-pages-04-11",
+  "designStatus": "canonical-native-pages-04-11-plus-m2-package-04b",
   "documents": {
     "main": {
       "path": "wayborn.pen",
-      "role": "Canonical designs only: inventory, visual foundation, native design system and the eight canonical feature pages.",
+      "role": "Canonical designs only: inventory, visual foundation, native design system, the M2 movement and discovery package (04b) and the eight canonical feature pages.",
       "pages": [
         "01 Screen Inventory & Flows",
         "02 Visual Foundation",
         "03 Native Design System & Shared Components",
         "04 World Map & Adventure",
+        "04b M2 Movement & Discovery (build in M2)",
         "05 Authentication & Onboarding",
         "06 Activity & Adventure History",
         "07 Profile & Cosmetics",
@@ -2677,7 +2678,10 @@
         "title": "Refined Idle World Map",
         "export": "exports/app/MAP-01.png",
         "status": "superseded-established-flow"
-      }
+      },
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference: do not build in M2. M2 builds M2-01."
     },
     {
       "id": "MAP-02",
@@ -2706,7 +2710,10 @@
         "title": "Adventure Mode Selection",
         "export": "exports/app/MAP-02.png",
         "status": "superseded-established-flow"
-      }
+      },
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference: do not build in M2. M2 starts a Walk directly from M2-01; mode selection (M2-02) is built in M3."
     },
     {
       "id": "MAP-03",
@@ -2738,6 +2745,12 @@
       },
       "correctionsApplied": [
         "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference: do not build in M2. M2 builds M2-03.",
+      "pendingCorrections": [
+        "Show native tabs while recording or paused, per decision 10 (7 Dec 2026), before M4."
       ]
     },
     {
@@ -2770,7 +2783,10 @@
       },
       "correctionsApplied": [
         "Fog leak removed: outline clipped by fog, zone total and visible share hidden (7 Dec 2026)."
-      ]
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference (territory or capture). No M2 counterpart; build in M4."
     },
     {
       "id": "MAP-05",
@@ -2803,7 +2819,10 @@
       "correctionsApplied": [
         "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026).",
         "Discovery shown as area plus places: \"6 places\" (decision 4)."
-      ]
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference: do not build in M2. M2 builds M2-06/M2-07."
     },
     {
       "id": "MAP-24",
@@ -2833,7 +2852,10 @@
       "toDefine": [
         "Trigger timing: at the first valid loop closure or after server confirmation.",
         "Final copy length and localisation."
-      ]
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference (territory or capture). No M2 counterpart; build in M4."
     },
     {
       "id": "MAP-06",
@@ -2866,7 +2888,13 @@
         "title": "Paused adventure",
         "export": "exports/app/MAP-06.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference: do not build in M2. M2 builds M2-04.",
+      "pendingCorrections": [
+        "Show native tabs while recording or paused, per decision 10 (7 Dec 2026), before M4."
+      ]
     },
     {
       "id": "MAP-07",
@@ -2892,7 +2920,8 @@
       "routeProposal": "/map/map-07",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-12 on page 04b.",
+      "nativeM2Version": "M2-12"
     },
     {
       "id": "MAP-08",
@@ -2925,7 +2954,13 @@
         "title": "Close the loop",
         "export": "exports/app/MAP-08.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference (territory or capture). No M2 counterpart; build in M4.",
+      "pendingCorrections": [
+        "Show native tabs while recording or paused, per decision 10 (7 Dec 2026), before M4."
+      ]
     },
     {
       "id": "MAP-09",
@@ -2961,7 +2996,10 @@
       },
       "correctionsApplied": [
         "Copy covers capture reveal (7 Dec 2026)."
-      ]
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference (territory or capture). No M2 counterpart; build in M4."
     },
     {
       "id": "MAP-10",
@@ -2997,6 +3035,12 @@
       },
       "correctionsApplied": [
         "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ],
+      "milestone": "M4",
+      "buildInMilestone": "M4",
+      "milestoneNote": "Capture-era reference (territory or capture). No M2 counterpart; build in M4.",
+      "pendingCorrections": [
+        "Show native tabs while recording or paused, per decision 10 (7 Dec 2026), before M4."
       ]
     },
     {
@@ -3023,7 +3067,8 @@
       "routeProposal": "/map/map-11",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-05 on page 04b.",
+      "nativeM2Version": "M2-05"
     },
     {
       "id": "MAP-12",
@@ -3049,7 +3094,8 @@
       "routeProposal": "/map/map-12",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-13 on page 04b.",
+      "nativeM2Version": "M2-13"
     },
     {
       "id": "MAP-13",
@@ -3075,7 +3121,8 @@
       "routeProposal": "/map/map-13",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-06 on page 04b.",
+      "nativeM2Version": "M2-06"
     },
     {
       "id": "MAP-14",
@@ -3101,7 +3148,8 @@
       "routeProposal": "/map/map-14",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-07 on page 04b.",
+      "nativeM2Version": "M2-07"
     },
     {
       "id": "MAP-15",
@@ -3127,7 +3175,8 @@
       "routeProposal": "/map/map-15",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-14 on page 04b.",
+      "nativeM2Version": "M2-14"
     },
     {
       "id": "MAP-16",
@@ -3309,7 +3358,8 @@
       "routeProposal": "/map/map-22",
       "approval": "not-approved",
       "implementationReference": false,
-      "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+      "note": "Draft kept as history. The M2 native version is M2-11b on page 04b.",
+      "nativeM2Version": "M2-11b"
     },
     {
       "id": "MAP-23",
@@ -3336,6 +3386,445 @@
       "approval": "not-approved",
       "implementationReference": false,
       "note": "No canonical native design yet. Draft wireframe kept as a state reference; a native design is still required."
+    },
+    {
+      "id": "M2-01",
+      "title": "Idle world map",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "uPalE",
+      "board": "duzmE",
+      "export": "exports/m2-discovery/uPalE.png",
+      "features": [
+        "MAP",
+        "NAV",
+        "FOG",
+        "PROGRESS"
+      ],
+      "action": "Start adventure (begins a Walk directly; then M2-11)",
+      "implementation": "planned",
+      "routeProposal": "/",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "MAP-01"
+    },
+    {
+      "id": "M2-02",
+      "title": "Adventure mode selection (reserved for M3)",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M3",
+      "buildInMilestone": "M3",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "VsUab",
+      "board": "S4m64",
+      "export": "exports/m2-discovery/VsUab.png",
+      "features": [
+        "LIFE",
+        "SPECIALIZATION",
+        "GPS"
+      ],
+      "action": "Begin adventure",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": false,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "MAP-02",
+      "milestoneNote": "Decided 7 Dec 2026: M2 starts a Walk directly from M2-01 (no mode sheet). This sheet is built in M3 with running and cycling rules (D13)."
+    },
+    {
+      "id": "M2-03",
+      "title": "Active discovery adventure",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "bdwjH",
+      "board": "iY9F5",
+      "export": "exports/m2-discovery/bdwjH.png",
+      "features": [
+        "LIFE",
+        "GPS",
+        "FOG",
+        "XP",
+        "STORE",
+        "MAP"
+      ],
+      "action": "Pause",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "MAP-03"
+    },
+    {
+      "id": "M2-04",
+      "title": "Paused adventure",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "mzA16",
+      "board": "NM4e2",
+      "export": "exports/m2-discovery/mzA16.png",
+      "features": [
+        "LIFE",
+        "GPS",
+        "NAV"
+      ],
+      "action": "Resume",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "MAP-06"
+    },
+    {
+      "id": "M2-05",
+      "title": "Finish confirmation",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "UkCNJ",
+      "board": "q9vtTS",
+      "export": "exports/m2-discovery/UkCNJ.png",
+      "features": [
+        "NAV",
+        "STORE"
+      ],
+      "action": "Finish adventure",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-11"
+    },
+    {
+      "id": "M2-06",
+      "title": "Adventure complete, pending sync (discovery only)",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "hCP0s",
+      "board": "Vqumc",
+      "export": "exports/m2-discovery/hCP0s.png",
+      "features": [
+        "STORE",
+        "SYNC",
+        "XP",
+        "FOG",
+        "NAV"
+      ],
+      "action": "Done",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "MAP-05",
+      "replacesDraftReference": "MAP-13"
+    },
+    {
+      "id": "M2-07",
+      "title": "Confirmed result (server adjusted)",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "lnrdU",
+      "board": "Rwvgq",
+      "export": "exports/m2-discovery/lnrdU.png",
+      "features": [
+        "SYNC",
+        "XP",
+        "RECONCILE",
+        "PROGRESS",
+        "FOG"
+      ],
+      "action": "Done",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-14"
+    },
+    {
+      "id": "M2-08",
+      "title": "Rejected adventure",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "XnEFS",
+      "board": "WsIXD",
+      "export": "exports/m2-discovery/XnEFS.png",
+      "features": [
+        "SYNC",
+        "FOG",
+        "STORE"
+      ],
+      "action": "Keep on this device",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md"
+    },
+    {
+      "id": "M2-09",
+      "title": "Activity: adventures, sync states and active-adventure banner",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "OPh6w",
+      "board": "O8Zxr",
+      "export": "exports/m2-discovery/OPh6w.png",
+      "features": [
+        "NAV",
+        "SYNC",
+        "PROGRESS",
+        "ISOLATION"
+      ],
+      "action": "Open adventure",
+      "implementation": "planned",
+      "routeProposal": "/activity",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "m2VariantOf": "ACT-01"
+    },
+    {
+      "id": "M2-10",
+      "title": "Clock check (held clock_ahead)",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "AMN0z",
+      "board": "k4ngG",
+      "export": "exports/m2-discovery/AMN0z.png",
+      "features": [
+        "SYNC"
+      ],
+      "action": "Try again now",
+      "implementation": "planned",
+      "routeProposal": "Sheet over Activity",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md"
+    },
+    {
+      "id": "M2-11",
+      "title": "Waiting for a valid GPS fix",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "H4DJnE",
+      "board": "CXKTj",
+      "export": "exports/m2-discovery/H4DJnE.png",
+      "features": [
+        "LIFE",
+        "GPS"
+      ],
+      "action": "Cancel GPS search",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md"
+    },
+    {
+      "id": "M2-11b",
+      "title": "GPS unavailable or location off",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "SjCh9",
+      "board": "nnIey",
+      "export": "exports/m2-discovery/SjCh9.png",
+      "features": [
+        "LIFE",
+        "GPS",
+        "MAP",
+        "STORE"
+      ],
+      "action": "Start adventure",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-22"
+    },
+    {
+      "id": "M2-12",
+      "title": "Weak GPS while recording",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "kLdZr",
+      "board": "KiOHQ",
+      "export": "exports/m2-discovery/kLdZr.png",
+      "features": [
+        "GPS",
+        "FOG",
+        "LIFE"
+      ],
+      "action": "Pause",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-07"
+    },
+    {
+      "id": "M2-13",
+      "title": "Offline recording",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "mP14z",
+      "board": "QFApN",
+      "export": "exports/m2-discovery/mP14z.png",
+      "features": [
+        "SYNC",
+        "MAP",
+        "STORE"
+      ],
+      "action": "Pause",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-12"
+    },
+    {
+      "id": "M2-14",
+      "title": "Interrupted adventure recovery",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "PQi0Q",
+      "board": "YAbi4",
+      "export": "exports/m2-discovery/PQi0Q.png",
+      "features": [
+        "STORE",
+        "LIFE"
+      ],
+      "action": "Finish and save",
+      "implementation": "planned",
+      "routeProposal": "Map tab state or sheet (no separate route)",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "replacesDraftReference": "MAP-15",
+      "secondaryActions": [
+        "Discard adventure…"
+      ],
+      "decisionNote": "Decided 7 Dec 2026: recovery offers only Finish and save or Discard; no Continue in M2."
+    },
+    {
+      "id": "M2-15",
+      "title": "Another tab while recording (Guild placeholder)",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "milestone": "M2",
+      "buildInMilestone": "M2",
+      "document": "wayborn.pen",
+      "page": "04b M2 Movement & Discovery (build in M2)",
+      "node": "tv4Zj",
+      "board": "gOecg",
+      "export": "exports/m2-discovery/tv4Zj.png",
+      "features": [
+        "NAV",
+        "LIFE"
+      ],
+      "action": "Map (banner)",
+      "implementation": "planned",
+      "routeProposal": "/guild",
+      "approval": "not-approved",
+      "implementationReference": true,
+      "createdOn": "2026-12-07",
+      "doc": "M2-DESIGN-PACKAGE.md",
+      "note": "Pattern for every non-Map tab during an adventure: placeholder content where the feature's milestone has not arrived, plus the active-adventure banner."
     },
     {
       "id": "ACT-11",
@@ -3753,6 +4242,16 @@
           "Avatar / Equipped identity (uRuve)",
           "Avatar / World presence (nX5nw)"
         ]
+      },
+      "M2 discovery components (reusable)": {
+        "node": "CHaN0",
+        "components": [
+          "M2 / Sync status (mTyTe)",
+          "M2 / GPS status (s47vwe)",
+          "M2 / Active adventure banner (GgEO1)",
+          "M2 / Map notice (BFOjU)",
+          "M2 / Adventure card (KnOta)"
+        ]
       }
     },
     "note": "Cosmetics art lives in assets/cosmetics. Superseded pixel-HUD chrome components are archived (archive page 06)."
@@ -3778,7 +4277,163 @@
       "Capture-revealed terrain looks like walked terrain",
       "First capture gets a short visual explanation (MAP-24)",
       "Platform-native tabs with fallbacks",
-      "Usernames are unique, changeable, moderated display names"
+      "Usernames are unique, changeable, moderated display names",
+      "Native tabs stay accessible during recording and paused adventures; tab switches never change adventure state",
+      "M2 starts a Walk directly; mode selection in M3",
+      "Recovery offers Finish and save or Discard",
+      "Adventure in UI; Walk is the activity type",
+      "Pending discovery uses a thin dashed outline",
+      "Area in ha with one decimal; m² below 10,000 m²"
     ]
+  },
+  "m2DesignPackage": {
+    "date": "2026-12-07",
+    "doc": "M2-DESIGN-PACKAGE.md",
+    "page": "04b M2 Movement & Discovery (build in M2)",
+    "statusBoard": "BAdiz",
+    "inventoryBoard": "YWyy5",
+    "buildInM2": [
+      "M2-01",
+      "M2-03",
+      "M2-04",
+      "M2-05",
+      "M2-06",
+      "M2-07",
+      "M2-08",
+      "M2-09",
+      "M2-10",
+      "M2-11",
+      "M2-11b",
+      "M2-12",
+      "M2-13",
+      "M2-14",
+      "M2-15"
+    ],
+    "reservedForLaterMilestones": {
+      "M3": [
+        "M2-02 adventure mode selection (Walk, Run, Cycle)",
+        "MAP-02 Run and Cycle modes"
+      ],
+      "M4": [
+        "MAP-01",
+        "MAP-02",
+        "MAP-03",
+        "MAP-04",
+        "MAP-05",
+        "MAP-06",
+        "MAP-08",
+        "MAP-09",
+        "MAP-10",
+        "MAP-24"
+      ],
+      "M5+": [
+        "GOL-*",
+        "COS-*",
+        "SOC-*",
+        "GLD-*",
+        "PRF-01 coin balance"
+      ]
+    },
+    "components": {
+      "board": "CHaN0",
+      "page": "03 Native Design System & Shared Components",
+      "export": "exports/m2-discovery/components/CHaN0.png",
+      "variants": {
+        "M2 / Sync status": {
+          "node": "mTyTe",
+          "axis": "state",
+          "values": [
+            "waiting",
+            "saving",
+            "uploading",
+            "retrying",
+            "clock",
+            "signin",
+            "offline",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "M2 / GPS status": {
+          "node": "s47vwe",
+          "axis": "state",
+          "values": [
+            "good",
+            "acquiring",
+            "weak",
+            "lost",
+            "offline",
+            "paused"
+          ]
+        },
+        "M2 / Active adventure banner": {
+          "node": "GgEO1",
+          "axis": "state",
+          "values": [
+            "recording",
+            "paused",
+            "attention"
+          ],
+          "content": "status, active time, distance, Map capsule"
+        },
+        "M2 / Map notice": {
+          "node": "BFOjU",
+          "axis": "kind",
+          "values": [
+            "weak-gps",
+            "gps-lost",
+            "gps-unavailable",
+            "permission",
+            "offline",
+            "tiles",
+            "storage",
+            "sample-cap"
+          ]
+        },
+        "M2 / Adventure card": {
+          "node": "KnOta",
+          "axis": "state",
+          "values": [
+            "waiting",
+            "uploading",
+            "retrying",
+            "clock",
+            "signin",
+            "confirmed",
+            "rejected"
+          ]
+        }
+      }
+    },
+    "rules": [
+      "No territory, owner tags, capture, coins, guilds, goals or notifications",
+      "Pending discovery: revealed terrain with a thin dashed outline; confirmed: no edge; rejected: fog restored",
+      "xp-rules-v1: 10 XP per new place; 1 place = 1 H3 res-11 cell (about 0.2 ha)",
+      "Estimates carry an approximation sign and never enter confirmed totals",
+      "Native tabs stay visible during adventures; switching tabs never changes adventure state",
+      "Player-facing wording: Adventure for the activity, Walk for the activity type",
+      "Area: round to the nearest 100 m²; below 10,000 m² show m², otherwise ha with one decimal"
+    ],
+    "navigation": {
+      "decision": "DESIGN_GUIDELINES.md §9 decision 10 (7 Dec 2026)",
+      "rules": [
+        "Native tabs stay visible and usable while recording and paused",
+        "Switching tabs never pauses, finishes or discards an adventure",
+        "Persistent active-adventure banner above the tab bar on non-Map tabs: status, active time, distance, return to Map",
+        "Paused (M2-04) and recovery (M2-14) are non-modal panels above the tab bar",
+        "MAP-03, MAP-06, MAP-08, MAP-10 must adopt this before M4"
+      ]
+    },
+    "decisions": {
+      "date": "2026-12-07",
+      "record": "DESIGN_GUIDELINES.md §9 decisions 11-15",
+      "items": [
+        "11 Start adventure begins a Walk directly in M2; mode selection (M2-02) arrives in M3",
+        "12 Interrupted adventure recovery offers Finish and save (primary) or Discard; no Continue",
+        "13 Adventure is the player-facing activity term; Walk is the activity type",
+        "14 Pending discovery: thin dashed outline (2 px, 4 on 4 off) on revealed terrain; confirmed has no outline",
+        "15 Area: nearest 100 m²; m² below 10,000 m², otherwise ha with one decimal"
+      ]
+    }
   }
 }

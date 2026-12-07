@@ -1,5 +1,8 @@
 # World map and adventure gameplay (native direction)
 
+> **Milestone note (7 Dec 2026):** these screens include territory capture and are the **M4** reference. For M2
+> (walking and discovery only) implement page **04b M2 Movement & Discovery** instead; see `M2-DESIGN-PACKAGE.md`.
+
 Page **04 World Map & Adventure** in `wayborn.pen` (page 16 before the 7 Dec 2026 consolidation). Canonical references; they replace the superseded
 MAP-01 to MAP-05 and the matching drafts. 2x exports in `exports/world-map-adventure/`. Follows
 `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing was tested on a device.
@@ -34,7 +37,7 @@ pattern. Reuse these instead of redrawing chrome.
 2. **Mode (MAP-02):** medium-detent sheet. Walk, Run, Cycle default to the saved specialization and
    apply to this adventure only. Mode and rules version lock on start; switching means finish and
    start another. Selection tick, light impact on Begin.
-3. **Active (MAP-03):** recording mode hides the tab bar. Glass HUD with distance, active time and
+3. **Active (MAP-03):** *(superseded 7 Dec 2026: native tabs now stay visible while recording and paused, with the active-adventure banner on other tabs; see M2-03, M2-15 and `DESIGN_GUIDELINES.md` decision 10. Update before M4.)* Recording mode hides the tab bar. Glass HUD with distance, active time and
    the locked mode; fog clears along accepted movement; discovery XP is a dashed provisional chip;
    GPS chip; Pause primary, Finish secondary. Gaps are never bridged.
 4. **Closing the loop (MAP-08):** pulsing start point, "Close the loop" distance chip, dashed
@@ -65,7 +68,8 @@ pattern. Reuse these instead of redrawing chrome.
   timing and final copy are still to define.
 
 ## Not designed yet
-Weak GPS (MAP-07), Finish confirmation (MAP-11), offline recording, sync pending/confirmed,
-interruption recovery, map layers, map unavailable, browse preview, overlapping and invalid capture
-states, save failed, permission lost. They stay as draft state references and need native versions.
+Weak GPS, finish confirmation, offline recording, sync pending/confirmed/rejected, clock errors, GPS acquisition,
+permission lost and interruption recovery now have native M2 versions on page 04b (`M2-DESIGN-PACKAGE.md`).
+Still missing: map layers, map unavailable as a full state, browse preview, overlapping and invalid capture
+states, save failed. They stay as draft state references and need native versions.
 Haptics, motion, rotation of the heading cue and the real GPS marker behavior are unverified.

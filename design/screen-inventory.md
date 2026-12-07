@@ -2,10 +2,36 @@
 
 **Design direction: Native experience. Pixelated world.** (approved 2026-12-06, see `DESIGN_GUIDELINES.md`). Consolidated 2026-12-07.
 
-- `wayborn.pen` contains only canonical material: 01 Screen Inventory & Flows, 02 Visual Foundation, 03 Native Design System & Shared Components, and the eight canonical feature pages 04 to 11.
+- `wayborn.pen` contains only canonical material: 01 Screen Inventory & Flows, 02 Visual Foundation, 03 Native Design System & Shared Components, the M2 package page 04b, and the eight canonical feature pages 04 to 11.
+- **Milestones:** build page 04b (M2-01 to M2-14) in M2. Page 04 (MAP-01 to MAP-10, MAP-24) shows capture and is reserved for M4. See `M2-DESIGN-PACKAGE.md`.
 - `archive/wayborn-explorations.pen` holds superseded drafts, rejected concepts, explorations and unfinished state references (pages 05 to 20). Archived frames are never implementation references.
 - Screen IDs are stable. `screen-manifest.json` is the machine-readable source; this file is its readable index. Route proposals still need navigation-owner agreement.
 - Confirmed product decisions of 2026-12-07 (mandatory authentication, Cyclist, 8-character passwords, resendable codes, area and places, fog reveals terrain, native tabs, moderated unique usernames, first-capture explanation) are recorded in `DESIGN_GUIDELINES.md` §9 and applied to the canonical screens.
+
+## M2 movement and discovery package (16 frames: 15 to build in M2, M2-02 reserved for M3)
+
+Native tabs stay visible while an adventure is recording or paused; other tabs show the active-adventure banner (decision 10). Start adventure begins a Walk directly; recovery offers Finish and save or Discard; areas use m² below 10,000 m², otherwise ha with one decimal (decisions 11 to 15).
+
+Page `04b M2 Movement & Discovery (build in M2)`. Discovery only: no territory, capture, coins, guilds, goals or notifications. Components: page 03 board `CHaN0` (`M2 / Sync status`, `M2 / GPS status`, `M2 / Active adventure banner`, `M2 / Map notice`, `M2 / Adventure card`). Details: `M2-DESIGN-PACKAGE.md`.
+
+| ID | Screen | Node | Export | Relation |
+| --- | --- | --- | --- | --- |
+| M2-01 | Idle world map | `uPalE` | `exports/m2-discovery/uPalE.png` | M2 variant of MAP-01 |
+| M2-02 | Adventure mode selection · **reserved for M3, not built in M2** | `VsUab` | `exports/m2-discovery/VsUab.png` | M3 variant of MAP-02 |
+| M2-03 | Active discovery adventure | `bdwjH` | `exports/m2-discovery/bdwjH.png` | M2 variant of MAP-03 |
+| M2-04 | Paused adventure | `mzA16` | `exports/m2-discovery/mzA16.png` | M2 variant of MAP-06 |
+| M2-05 | Finish confirmation | `UkCNJ` | `exports/m2-discovery/UkCNJ.png` | Native version of draft MAP-11 |
+| M2-06 | Adventure complete, pending sync | `hCP0s` | `exports/m2-discovery/hCP0s.png` | M2 variant of MAP-05; replaces draft MAP-13 |
+| M2-07 | Confirmed result (server adjusted) | `lnrdU` | `exports/m2-discovery/lnrdU.png` | Replaces draft MAP-14 |
+| M2-08 | Rejected adventure | `XnEFS` | `exports/m2-discovery/XnEFS.png` | New |
+| M2-09 | Activity: adventures, sync states, banner | `OPh6w` | `exports/m2-discovery/OPh6w.png` | M2 variant of ACT-01 |
+| M2-10 | Clock check (held clock_ahead) | `AMN0z` | `exports/m2-discovery/AMN0z.png` | New |
+| M2-11 | Waiting for a valid GPS fix | `H4DJnE` | `exports/m2-discovery/H4DJnE.png` | New |
+| M2-11b | GPS unavailable or location off | `SjCh9` | `exports/m2-discovery/SjCh9.png` | Replaces draft MAP-22 |
+| M2-12 | Weak GPS while recording | `kLdZr` | `exports/m2-discovery/kLdZr.png` | Replaces draft MAP-07 |
+| M2-13 | Offline recording | `mP14z` | `exports/m2-discovery/mP14z.png` | Replaces draft MAP-12 |
+| M2-14 | Interrupted adventure recovery (Finish and save or Discard) | `PQi0Q` | `exports/m2-discovery/PQi0Q.png` | Replaces draft MAP-15 |
+| M2-15 | Another tab while recording (Guild placeholder) | `tv4Zj` | `exports/m2-discovery/tv4Zj.png` | New |
 
 ## Canonical screens (53)
 
