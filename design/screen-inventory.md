@@ -5,9 +5,9 @@
 - `wayborn.pen` contains only canonical material: 01 Screen Inventory & Flows, 02 Visual Foundation, 03 Native Design System & Shared Components, and the eight canonical feature pages 04 to 11.
 - `archive/wayborn-explorations.pen` holds superseded drafts, rejected concepts, explorations and unfinished state references (pages 05 to 20). Archived frames are never implementation references.
 - Screen IDs are stable. `screen-manifest.json` is the machine-readable source; this file is its readable index. Route proposals still need navigation-owner agreement.
-- Authentication is mandatory (decision of 2026-12-07); ENT screens that offer guest browsing are marked for correction in `REVIEW-CORRECTIONS.md` §3.
+- Confirmed product decisions of 2026-12-07 (mandatory authentication, Cyclist, 8-character passwords, resendable codes, area and places, fog reveals terrain, native tabs, moderated unique usernames, first-capture explanation) are recorded in `DESIGN_GUIDELINES.md` §9 and applied to the canonical screens.
 
-## Canonical screens (51)
+## Canonical screens (53)
 
 Every row is the single canonical reference. "Superseded reference" points to the older draft kept in the archive for history only.
 
@@ -15,29 +15,31 @@ Every row is the single canonical reference. "Superseded reference" points to th
 | --- | --- | --- | --- | --- | --- | --- |
 | MAP-01 | Idle world map | 04 World Map & Adventure | `fZwfz` | `exports/world-map-adventure/fZwfz.png` | 08 · `Evvel` | — |
 | MAP-02 | Adventure mode selection | 04 World Map & Adventure | `kxkXb` | `exports/world-map-adventure/kxkXb.png` | 08 · `pbYZE` | — |
-| MAP-03 | Active adventure tracking | 04 World Map & Adventure | `ruNT7` | `exports/world-map-adventure/ruNT7.png` | 08 · `oiqaF` | — |
-| MAP-04 | Rival territory details | 04 World Map & Adventure | `uUbkm` | `exports/world-map-adventure/uUbkm.png` | 08 · `LqwJR` | — |
-| MAP-05 | Adventure completion | 04 World Map & Adventure | `TPImf` | `exports/world-map-adventure/TPImf.png` | 08 · `Y7wS92` | — |
+| MAP-03 | Active adventure tracking | 04 World Map & Adventure | `ruNT7` | `exports/world-map-adventure/ruNT7.png` | 08 · `oiqaF` | Corrected 7 Dec 2026 |
+| MAP-04 | Rival territory details | 04 World Map & Adventure | `uUbkm` | `exports/world-map-adventure/uUbkm.png` | 08 · `LqwJR` | Corrected 7 Dec 2026 |
+| MAP-05 | Adventure completion | 04 World Map & Adventure | `TPImf` | `exports/world-map-adventure/TPImf.png` | 08 · `Y7wS92` | Corrected 7 Dec 2026 |
+| MAP-24 | First capture explanation | 04 World Map & Adventure | `cXicS` | `exports/world-map-adventure/cXicS.png` | — | Created 7 Dec 2026 (decision 7); trigger timing to define |
 | MAP-06 | Paused adventure | 04 World Map & Adventure | `DmeiF` | `exports/world-map-adventure/DmeiF.png` | 08 · `DBVEV` | — |
 | MAP-08 | Closing the loop | 04 World Map & Adventure | `vGDSb` | `exports/world-map-adventure/vGDSb.png` | 08 · `HP9cd` | — |
-| MAP-09 | Own territory details | 04 World Map & Adventure | `M9404I` | `exports/world-map-adventure/M9404I.png` | 08 · `tsFao` | — |
-| MAP-10 | Territory captured feedback | 04 World Map & Adventure | `eozek` | `exports/world-map-adventure/eozek.png` | 08 · `Ntp8c` | — |
-| ENT-01 | Welcome | 05 Authentication & Onboarding | `Be2Ru` | `exports/auth-onboarding/Be2Ru.png` | 07 · `TNfqD` | Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3). |
-| ENT-02 | Sign in | 05 Authentication & Onboarding | `uQLzt` | `exports/auth-onboarding/uQLzt.png` | 07 · `j0K3A` | Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3). |
+| MAP-09 | Own territory details | 04 World Map & Adventure | `M9404I` | `exports/world-map-adventure/M9404I.png` | 08 · `tsFao` | Corrected 7 Dec 2026 |
+| MAP-10 | Territory captured feedback | 04 World Map & Adventure | `eozek` | `exports/world-map-adventure/eozek.png` | 08 · `Ntp8c` | Corrected 7 Dec 2026 |
+| ENT-01 | Welcome | 05 Authentication & Onboarding | `Be2Ru` | `exports/auth-onboarding/Be2Ru.png` | 07 · `TNfqD` | Corrected 7 Dec 2026 |
+| ENT-02 | Sign in | 05 Authentication & Onboarding | `uQLzt` | `exports/auth-onboarding/uQLzt.png` | 07 · `j0K3A` | Corrected 7 Dec 2026 |
 | ENT-03 | Registration | 05 Authentication & Onboarding | `QElap` | `exports/auth-onboarding/QElap.png` | 07 · `gOmdL` | — |
 | ENT-04 | Choose username | 05 Authentication & Onboarding | `r8fUk` | `exports/auth-onboarding/r8fUk.png` | 07 · `C18my` | — |
 | ENT-05 | Choose specialization | 05 Authentication & Onboarding | `Ac1v2` | `exports/auth-onboarding/Ac1v2.png` | 07 · `lbe70` | — |
-| ENT-06 | Location permissions | 05 Authentication & Onboarding | `Y83ppM` | `exports/auth-onboarding/Y83ppM.png` | 07 · `n0SCEs` | 'Not now · browse the map first' must not bypass authentication (REVIEW-CORRECTIONS.md section 3). |
+| ENT-06 | Location permissions | 05 Authentication & Onboarding | `Y83ppM` | `exports/auth-onboarding/Y83ppM.png` | 07 · `n0SCEs` | Corrected 7 Dec 2026 |
 | ENT-07 | Intro 1 · Lift the fog | 05 Authentication & Onboarding | `yCQ3g` | `exports/auth-onboarding/yCQ3g.png` | 07 · `U0XkDW` | — |
 | ENT-10 | Intro 2 · Close the loop | 05 Authentication & Onboarding | `Bg4nu` | `exports/auth-onboarding/Bg4nu.png` | 07 · `ORsUF` | — |
 | ENT-11 | Intro 3 · Enter the world | 05 Authentication & Onboarding | `fRaRs` | `exports/auth-onboarding/fRaRs.png` | 07 · `su24F` | — |
-| ENT-16 | Verify email | 05 Authentication & Onboarding | `zxa3n` | `exports/auth-onboarding/zxa3n.png` | — | Dev verifies email with an emailed code, not a link (FINAL_DESIGN_AUDIT.md A-57). |
-| ENT-17 | Password recovery | 05 Authentication & Onboarding | `PHK0P` | `exports/auth-onboarding/PHK0P.png` | — | Dev resets passwords with an emailed code and a new-password step (FINAL_DESIGN_AUDIT.md A-57). |
-| ACT-01 | Your adventures | 06 Activity & Adventure History | `Fy8DV` | `exports/activity-history/Fy8DV.png` | 09 · `fhs8e` | — |
-| ACT-04 | Tivoli evening loop | 06 Activity & Adventure History | `W1DSa` | `exports/activity-history/W1DSa.png` | 09 · `OgxsK` | — |
+| ENT-16 | Verify email | 05 Authentication & Onboarding | `zxa3n` | `exports/auth-onboarding/zxa3n.png` | — | Corrected 7 Dec 2026 |
+| ENT-17 | Password recovery | 05 Authentication & Onboarding | `PHK0P` | `exports/auth-onboarding/PHK0P.png` | — | Corrected 7 Dec 2026 |
+| ENT-18 | Choose a new password | 05 Authentication & Onboarding | `agfs5` | `exports/auth-onboarding/agfs5.png` | — | Created 7 Dec 2026 (recovery step 2) |
+| ACT-01 | Your adventures | 06 Activity & Adventure History | `Fy8DV` | `exports/activity-history/Fy8DV.png` | 09 · `fhs8e` | Corrected 7 Dec 2026 |
+| ACT-04 | Tivoli evening loop | 06 Activity & Adventure History | `W1DSa` | `exports/activity-history/W1DSa.png` | 09 · `OgxsK` | Corrected 7 Dec 2026 |
 | SOC-01 | News from your world | 06 Activity & Adventure History | `y8l2H` | `exports/activity-history/y8l2H.png` | 13 · `SRgBT` | — |
-| ACT-11 | Rewards breakdown | 06 Activity & Adventure History | `aKhab` | `exports/activity-history/aKhab.png` | — | — |
-| PRF-01 | Main Profile | 07 Profile & Cosmetics | `S97fui` | `exports/profile-cosmetics/S97fui.png` | — | — |
+| ACT-11 | Rewards breakdown | 06 Activity & Adventure History | `aKhab` | `exports/activity-history/aKhab.png` | — | Corrected 7 Dec 2026 |
+| PRF-01 | Main Profile | 07 Profile & Cosmetics | `S97fui` | `exports/profile-cosmetics/S97fui.png` | — | Corrected 7 Dec 2026 |
 | COS-01 | Customize avatar | 07 Profile & Cosmetics | `VNqMN` | `exports/profile-cosmetics/VNqMN.png` | — | — |
 | COS-02 | Collection | 07 Profile & Cosmetics | `bKnRj` | `exports/profile-cosmetics/bKnRj.png` | — | — |
 | COS-03 | Cosmetics shop | 07 Profile & Cosmetics | `mJFUn` | `exports/profile-cosmetics/mJFUn.png` | — | — |
@@ -47,18 +49,18 @@ Every row is the single canonical reference. "Superseded reference" points to th
 | GLD-04 | Guild overview | 08 Guilds & Competition | `R7dPv` | `exports/guilds-competition/R7dPv.png` | 11 · `uK21K` | — |
 | GLD-07 | Guild details and members | 08 Guilds & Competition | `Yq6ev` | `exports/guilds-competition/Yq6ev.png` | 11 · `wIUQc` | — |
 | GLD-12 | Competition and leaderboard | 08 Guilds & Competition | `CsaQs` | `exports/guilds-competition/CsaQs.png` | 11 · `mvnwG` | — |
-| GOL-01 | Goals overview | 09 Goals & Rewards | `vEIfo` | `exports/goals-rewards/vEIfo.png` | 12 · `lwUJX` | — |
+| GOL-01 | Goals overview | 09 Goals & Rewards | `vEIfo` | `exports/goals-rewards/vEIfo.png` | 12 · `lwUJX` | Corrected 7 Dec 2026 |
 | GOL-02 | Goal details | 09 Goals & Rewards | `qRVG7` | `exports/goals-rewards/qRVG7.png` | 12 · `sKEYQ` | — |
-| GOL-03 | Claim reward | 09 Goals & Rewards | `IyBKE` | `exports/goals-rewards/IyBKE.png` | 12 · `Ayr2I` | — |
-| GOL-04 | Reward collected | 09 Goals & Rewards | `NmtsA` | `exports/goals-rewards/NmtsA.png` | 12 · `jlRYp` | — |
+| GOL-03 | Claim reward | 09 Goals & Rewards | `IyBKE` | `exports/goals-rewards/IyBKE.png` | 12 · `Ayr2I` | Corrected 7 Dec 2026 |
+| GOL-04 | Reward collected | 09 Goals & Rewards | `NmtsA` | `exports/goals-rewards/NmtsA.png` | 12 · `jlRYp` | Corrected 7 Dec 2026 |
 | GOL-05 | Completed goals | 09 Goals & Rewards | `JH8f1` | `exports/goals-rewards/JH8f1.png` | 12 · `S6R0U` | — |
-| SOC-02 | Territory loss details | 10 Social & Notifications | `DxlrG` | `exports/social-notifications/DxlrG.png` | 13 · `B3jMZ` | Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md).; 'Plan an adventure here' is a proposal (see REVIEW-CORRECTIONS.md). |
+| SOC-02 | Territory loss details | 10 Social & Notifications | `DxlrG` | `exports/social-notifications/DxlrG.png` | 13 · `B3jMZ` | Corrected 7 Dec 2026 |
 | SOC-03 | Friends | 10 Social & Notifications | `Fpsaa` | `exports/social-notifications/Fpsaa.png` | 13 · `YUjpc` | — |
 | SOC-04 | Find players and requests | 10 Social & Notifications | `T0jnb` | `exports/social-notifications/T0jnb.png` | 13 · `N9YrMH` | — |
-| SOC-13 | Notifications inbox | 10 Social & Notifications | `YKlyx` | `exports/social-notifications/YKlyx.png` | — | Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md). |
+| SOC-13 | Notifications inbox | 10 Social & Notifications | `YKlyx` | `exports/social-notifications/YKlyx.png` | — | Corrected 7 Dec 2026 |
 | SOC-14 | Public player profile | 10 Social & Notifications | `ShsZh` | `exports/social-notifications/ShsZh.png` | — | — |
 | SET-01 | Settings | 11 Settings & Account | `FrxIO` | `exports/settings-account/FrxIO.png` | 14 · `Owiq0` | — |
-| SET-02 | Account | 11 Settings & Account | `yxxCj` | `exports/settings-account/yxxCj.png` | 14 · `hmr84` | — |
+| SET-02 | Account | 11 Settings & Account | `yxxCj` | `exports/settings-account/yxxCj.png` | 14 · `hmr84` | Corrected 7 Dec 2026 |
 | SET-04 | Map & display | 11 Settings & Account | `eAzaC` | `exports/settings-account/eAzaC.png` | 14 · `yI3wi` | — |
 | SET-05 | Notifications | 11 Settings & Account | `nrsE0` | `exports/settings-account/nrsE0.png` | 14 · `VOvF5` | — |
 | SET-06 | Privacy and location | 11 Settings & Account | `t6n926` | `exports/settings-account/t6n926.png` | 14 · `K5YFl4` | — |

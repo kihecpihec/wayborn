@@ -62,6 +62,10 @@ Checked against the SDK 58 docs (https://docs.expo.dev/versions/v58.0.0/ and lin
 
 ## 3. Navigation
 
+**Confirmed 7 Dec 2026 (decision 8):** platform-native tabs with fallbacks for unsupported platform versions.
+The supported OS minimums and fallback styling are still to define. Dev currently uses the JavaScript `Tabs`
+from Expo Router (see `DEV-SPEC-CHANGES.md`).
+
 - Five tabs, in the existing order: Map, Activity, Guild, Goals, Profile. Five also fits the Android limit.
 - Implementation: `NativeTabs` from `expo-router/native-tabs`, one route group per tab, a `Stack`
   inside each tab. No custom tab bar.

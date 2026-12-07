@@ -2,6 +2,10 @@
 
 Approved designs are preserved as they are. Apply these corrections during the final review pass.
 
+**Status (7 Dec 2026 reconciliation, see `SPEC-RECONCILIATION.md`):** the mockup parts of §1, §2 and §3 are
+applied in `wayborn.pen`. The design-document parts are applied. The repository specification parts are
+listed in `DEV-SPEC-CHANGES.md` and are not applied on dev. The 2× exports were regenerated on 7 Dec 2026.
+
 ## 1. Visible territory ownership uses the in-game display name
 Confirmed gameplay rule (README, "Gameplay authority"): undiscovered areas hide territories and owners;
 **visible territories identify their current owner** by in-game display name.

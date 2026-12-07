@@ -13,6 +13,11 @@ nodes, manifests, application code or branches were changed. Nothing was committ
 > (flows and walkthrough labelled), A-62 (archive references recorded) and A-60 (README and inventory
 > rewritten). Findings are otherwise unchanged; approval metadata (A-58) is still open.
 
+> **Reconciliation status (7 December 2026).** See `SPEC-RECONCILIATION.md` for the findings resolved
+> or partly resolved in the mockups (A-30, A-31, A-32, A-35/A-42, A-45, part of A-36, A-57 and A-59), the
+> findings still open, and the decisions awaiting approval. Required dev specification changes are in
+> `DEV-SPEC-CHANGES.md`.
+
 ## Scope and method
 
 Audited material:

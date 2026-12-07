@@ -26,10 +26,11 @@ SET-04; SET-07 (privacy) into SET-06. SET-10 to SET-14 stay as state references.
   separate later permission (BACKGROUND).
 - Sign out: local work is partitioned by account and resumes only for the same account (ISOLATION).
 - Deletion clears private data and the local queue; server references follow a deliberate policy (DELETE).
-- Username is the in-game display name and is validated (PROFILE).
+- Username is the unique, changeable, moderated in-game display name (confirmed decision 9); validation rules,
+  moderation policy and change limits are to define (PROFILE).
 
 ## Proposals (marked in the designs)
-Sign-in method linking and passwords (auth flow not chosen), signed-in devices and remote sign out,
+Adding a password to a Google-only account (Google linking by verified email is implemented on dev, AUTH-07, and SET-02 says so since 7 Dec 2026), signed-in devices and remote sign out,
 hiding owner names, distance units, per-category alert choices and quiet-hour schedule UI, request and
 search controls, data export, the typed deletion confirmation and re-authentication, retention timing
 (D12), and the version label.

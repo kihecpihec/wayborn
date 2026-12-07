@@ -110,8 +110,8 @@
         "export": "exports/onboarding-review/K4fTcY.png",
         "status": "superseded-polished-pending-review"
       },
-      "reviewCorrections": [
-        "Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3)."
+      "correctionsApplied": [
+        "Guest browsing removed (7 Dec 2026)."
       ]
     },
     {
@@ -145,8 +145,8 @@
         "export": "exports/onboarding-review/d4IC3.png",
         "status": "superseded-polished-pending-review"
       },
-      "reviewCorrections": [
-        "Remove 'Explore the map first' (authentication is mandatory; REVIEW-CORRECTIONS.md section 3)."
+      "correctionsApplied": [
+        "Guest browsing removed (7 Dec 2026)."
       ]
     },
     {
@@ -211,7 +211,10 @@
         "title": "Choose username",
         "export": "exports/onboarding-review/nANCM.png",
         "status": "superseded-polished-pending-review"
-      }
+      },
+      "correctionsApplied": [
+        "Username helper states unique, moderated and changeable without inventing rules (decision 9)."
+      ]
     },
     {
       "id": "ENT-05",
@@ -243,7 +246,10 @@
         "title": "Choose specialization",
         "export": "exports/onboarding-review/kulY1.png",
         "status": "superseded-polished-pending-review"
-      }
+      },
+      "correctionsApplied": [
+        "Specialization label Cyclist (confirmed decision 1, 7 Dec 2026)."
+      ]
     },
     {
       "id": "ENT-06",
@@ -276,8 +282,8 @@
         "export": "exports/onboarding-review/EHcUu.png",
         "status": "superseded-polished-pending-review"
       },
-      "reviewCorrections": [
-        "'Not now · browse the map first' must not bypass authentication (REVIEW-CORRECTIONS.md section 3)."
+      "correctionsApplied": [
+        "'Not now' no longer bypasses authentication (7 Dec 2026)."
       ]
     },
     {
@@ -556,7 +562,10 @@
         "title": "Your adventures",
         "export": "exports/app/ACT-01.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "ACT-02",
@@ -638,7 +647,10 @@
         "title": "Tivoli evening loop",
         "export": "exports/app/ACT-04.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "ACT-05",
@@ -1673,7 +1685,10 @@
         "title": "A reason to wander",
         "export": "exports/app/GOL-01.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "GOL-02",
@@ -1735,7 +1750,10 @@
         "title": "Ready to collect",
         "export": "exports/app/GOL-03.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "GOL-04",
@@ -1766,7 +1784,10 @@
         "title": "Reward collected",
         "export": "exports/app/GOL-04.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "GOL-05",
@@ -1932,9 +1953,8 @@
         "export": "exports/app/SOC-02.png",
         "status": "superseded-draft-wireframe"
       },
-      "reviewCorrections": [
-        "Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md).",
-        "'Plan an adventure here' is a proposal (see REVIEW-CORRECTIONS.md)."
+      "correctionsApplied": [
+        "Owner shown by display name; Show on map is primary; planning action removed (7 Dec 2026)."
       ]
     },
     {
@@ -2257,7 +2277,11 @@
         "title": "Your account",
         "export": "exports/app/SET-02.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Sign-in methods copy updated: Google links automatically by verified email (AUTH-07) (7 Dec 2026).",
+        "Username copy: unique, changeable, moderated display name (decision 9)."
+      ]
     },
     {
       "id": "SET-03",
@@ -2449,7 +2473,10 @@
         "title": "Sign out?",
         "export": "exports/app/SET-08.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Account underlay copy updated with SET-02."
+      ]
     },
     {
       "id": "SET-09",
@@ -2483,7 +2510,10 @@
         "title": "Delete your account?",
         "export": "exports/app/SET-09.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Account underlay copy updated with SET-02."
+      ]
     },
     {
       "id": "SET-10",
@@ -2705,7 +2735,10 @@
         "title": "Active Adventure Tracking",
         "export": "exports/app/MAP-03.png",
         "status": "superseded-established-flow"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "MAP-04",
@@ -2734,7 +2767,10 @@
         "title": "Selected Rival Territory",
         "export": "exports/app/MAP-04.png",
         "status": "superseded-established-flow"
-      }
+      },
+      "correctionsApplied": [
+        "Fog leak removed: outline clipped by fog, zone total and visible share hidden (7 Dec 2026)."
+      ]
     },
     {
       "id": "MAP-05",
@@ -2763,7 +2799,41 @@
         "title": "Capture Results",
         "export": "exports/app/MAP-05.png",
         "status": "superseded-established-flow"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026).",
+        "Discovery shown as area plus places: \"6 places\" (decision 4)."
+      ]
+    },
+    {
+      "id": "MAP-24",
+      "title": "First capture explanation",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "04 World Map & Adventure",
+      "node": "cXicS",
+      "export": "exports/world-map-adventure/cXicS.png",
+      "kind": "sheet",
+      "features": [
+        "CAPTURE",
+        "TERRITORY",
+        "PRIVACY",
+        "FOG"
+      ],
+      "action": "Got it",
+      "implementation": "planned (M4)",
+      "routeProposal": "/map/first-capture",
+      "approval": "not-approved",
+      "implementationReference": false,
+      "correctionsApplied": [
+        "Created 7 Dec 2026 for confirmed decision 7 and D15 rule 10: one-time explanation of ownership visibility by display name, permanent discovery and overlap takeovers."
+      ],
+      "toDefine": [
+        "Trigger timing: at the first valid loop closure or after server confirmation.",
+        "Final copy length and localisation."
+      ]
     },
     {
       "id": "MAP-06",
@@ -2888,7 +2958,10 @@
         "title": "Your territory",
         "export": "exports/app/MAP-09.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Copy covers capture reveal (7 Dec 2026)."
+      ]
     },
     {
       "id": "MAP-10",
@@ -2921,7 +2994,10 @@
         "title": "Territory captured",
         "export": "exports/app/MAP-10.png",
         "status": "superseded-draft-wireframe"
-      }
+      },
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "MAP-11",
@@ -3282,7 +3358,10 @@
       "implementation": "planned",
       "routeProposal": "/activity/[id]/rewards",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "ENT-16",
@@ -3305,8 +3384,9 @@
       "routeProposal": "/auth/verify",
       "approval": "not-approved",
       "implementationReference": false,
-      "reviewCorrections": [
-        "Dev verifies email with an emailed code, not a link (FINAL_DESIGN_AUDIT.md A-57)."
+      "correctionsApplied": [
+        "Converted to the 6-digit code flow (7 Dec 2026).",
+        "Spam note shortened to fit one line (7 Dec 2026)."
       ]
     },
     {
@@ -3330,8 +3410,35 @@
       "routeProposal": "/auth/recover",
       "approval": "not-approved",
       "implementationReference": false,
-      "reviewCorrections": [
-        "Dev resets passwords with an emailed code and a new-password step (FINAL_DESIGN_AUDIT.md A-57)."
+      "correctionsApplied": [
+        "Converted to the reset-code flow, step 1 of 2 (7 Dec 2026).",
+        "Subtitle shortened to fit one line (7 Dec 2026)."
+      ]
+    },
+    {
+      "id": "ENT-18",
+      "title": "Choose a new password",
+      "canonical": true,
+      "designStatus": "canonical-native",
+      "status": "canonical-native-design",
+      "document": "wayborn.pen",
+      "page": "05 Authentication & Onboarding",
+      "node": "agfs5",
+      "export": "exports/auth-onboarding/agfs5.png",
+      "kind": "form",
+      "features": [
+        "AUTH",
+        "ACCESS",
+        "STARTUP"
+      ],
+      "action": "Reset password",
+      "implementation": "implemented-on-dev (reset mode in AccountGate)",
+      "routeProposal": "/ent/ent-18",
+      "approval": "not-approved",
+      "implementationReference": false,
+      "correctionsApplied": [
+        "Created 7 Dec 2026 as recovery step 2 to match dev: 6-digit code plus new password. Screen title reads \"New password\". No password-length rule is shown (open decision).",
+        "Password helper \"Use 8 or more characters\" (decision 2) and Resend code link (decision 3)."
       ]
     },
     {
@@ -3354,7 +3461,10 @@
       "implementation": "planned",
       "routeProposal": "/profile",
       "approval": "not-approved",
-      "implementationReference": false
+      "implementationReference": false,
+      "correctionsApplied": [
+        "Illustrative XP and level values aligned with xp-rules-v1 (D07) (7 Dec 2026)."
+      ]
     },
     {
       "id": "COS-01",
@@ -3466,8 +3576,8 @@
       "routeProposal": "/inbox",
       "approval": "not-approved",
       "implementationReference": false,
-      "reviewCorrections": [
-        "Visible territory owner must show the in-game display name (see REVIEW-CORRECTIONS.md)."
+      "correctionsApplied": [
+        "Territory event names the new owner (7 Dec 2026)."
       ]
     },
     {
@@ -3646,5 +3756,29 @@
       }
     },
     "note": "Cosmetics art lives in assets/cosmetics. Superseded pixel-HUD chrome components are archived (archive page 06)."
+  },
+  "reconciliation": {
+    "date": "2026-12-07",
+    "document": "SPEC-RECONCILIATION.md",
+    "devSpecChanges": "DEV-SPEC-CHANGES.md",
+    "note": "Corrections of 7 Dec 2026 applied and 2x exports regenerated; see SPEC-RECONCILIATION.md."
+  },
+  "productDecisions": {
+    "date": "2026-12-07",
+    "status": "confirmed",
+    "record": "DESIGN_GUIDELINES.md §9",
+    "devChanges": "DEV-SPEC-CHANGES.md",
+    "decisions": [
+      "Authentication is mandatory; no guest browsing",
+      "Specializations Walker, Runner and Cyclist",
+      "Minimum password length 8",
+      "Email codes can be resent with cooldown and rate limiting",
+      "Discovery shown as area and places (H3 cells)",
+      "Fog clears to pixel-art terrain; no solid gold cells",
+      "Capture-revealed terrain looks like walked terrain",
+      "First capture gets a short visual explanation (MAP-24)",
+      "Platform-native tabs with fallbacks",
+      "Usernames are unique, changeable, moderated display names"
+    ]
   }
 }

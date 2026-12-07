@@ -35,10 +35,10 @@ SOC-12 stay as state references, archived in `archive/wayborn-explorations.pen`,
 - No messaging, reactions or live location sharing.
 
 ## Review corrections
-See `REVIEW-CORRECTIONS.md`: visible territory owners must show their in-game display name (replaces the anonymous "Another explorer" in SOC-02), and "Plan an adventure here" is a proposal.
+Applied 7 Dec 2026 (`SPEC-RECONCILIATION.md`): SOC-02 names the current owner of the taken part by in-game display name (Luka M., with portrait), and its primary action is "Show on map" with a "View Luka M.'s profile" link. "Plan an adventure here" is removed. SOC-13 reads "Luka M. took part of River Bend".
 
 ## Proposals (not decided; marked in the designs)
-Identity visibility policy for other owners, which public stats appear (level, join year, shared
+Which public stats appear (level, join year, shared
 count), discoverability settings, player suggestions, request limits, inbox grouping beyond territory,
 and the "Plan an adventure here" action.
 

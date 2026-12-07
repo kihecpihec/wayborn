@@ -25,7 +25,7 @@ round them off, or replace them with generic vector illustrations.
 
 | Area | Rule |
 | --- | --- |
-| Navigation | System bottom tabs (Expo Router `NativeTabs`): Liquid Glass on iOS 26+, Material bar on Android. Five tabs: Map, Activity, Guild, Goals, Profile. Native stack push with the iOS edge-swipe back; Android back. No custom tab bar. |
+| Navigation | Platform-native bottom tabs (confirmed decision 8): Expo Router `NativeTabs`, Liquid Glass on iOS 26+, Material bar on Android, and the standard system tab bar tinted navy and gold on older supported versions. Five tabs: Map, Activity, Guild, Goals, Profile. Native stack push with the iOS edge-swipe back; Android back. No custom tab bar. |
 | Sheets | Contextual detail and purchase use native form sheets with detents and a grabber (territory details, item preview and buy, audience choice). The map stays interactive beside the medium detent. |
 | Controls | Segmented controls, pull-down menus, grouped list rows, capsule buttons, system switches and pickers. One gold primary action per surface. |
 | Icons | SF Symbols on iOS, Material Symbols on Android for interface icons. Lucide is only a mockup stand-in. Game icons (coin, items, markers) stay pixel art. |
@@ -45,6 +45,8 @@ round them off, or replace them with generic vector illustrations.
   line height. One focal point per screen.
 - **Color meaning:** green = mine/confirmed, blue = friends/guild, red = rivals, gold = accepted
   movement and primary action, pale fog blue = undiscovered. Do not reuse these for decoration.
+  Discovered ground is never tinted or covered with gold or coloured cells: the fog clears and the
+  pixel-art terrain shows (confirmed decision 5).
 - **Not a fitness app:** the map, fog, avatar and territory lead. No rings, medals dashboards or
   generic activity charts as the hero.
 
@@ -74,7 +76,7 @@ reference for each ID and, where one exists, its superseded archive reference.
 | 02 Visual Foundation | Palette, territory colors and typography (valid); its Lucide iconography and HUD component rules are superseded, as its banner says |
 | 03 Native Design System & Shared Components | Native components, Auth & onboarding components, Pixel world components (Owner Tag, Avatar / Equipped identity, Avatar / World presence) |
 | 04 World Map & Adventure | MAP-01 to MAP-06, MAP-08 to MAP-10 |
-| 05 Authentication & Onboarding | ENT-01 to ENT-07, ENT-10, ENT-11, ENT-16, ENT-17 (corrections pending, see `REVIEW-CORRECTIONS.md` §3) |
+| 05 Authentication & Onboarding | ENT-01 to ENT-07, ENT-10, ENT-11, ENT-16 to ENT-18 (corrected 7 Dec 2026 for mandatory authentication and email codes) |
 | 06 Activity & Adventure History | ACT-01, ACT-04, ACT-11, SOC-01 |
 | 07 Profile & Cosmetics | PRF-01, COS-01 to COS-04 |
 | 08 Guilds & Competition | GLD-01, GLD-03, GLD-04, GLD-07, GLD-12 |
@@ -135,3 +137,25 @@ cannot reach the World Map, any tab or any gameplay. Guest browsing is not suppo
 3. One gold primary action? 4. Pending, empty, error, offline states designed? 5. Private data
 shown only to its owner? 6. Reward values labeled illustrative and estimates marked? 7. Haptic and
 reduce-motion behavior stated? 8. Rendered screenshot inspected at 2x?
+
+## 9. Confirmed product decisions (7 December 2026)
+
+These are approved by the product owners and govern every design. Development changes they require are
+listed in `DEV-SPEC-CHANGES.md`. Items marked *to define* are implementation details that still need a
+recorded rule; designs must not invent them.
+
+| # | Decision | Design consequence |
+| --- | --- | --- |
+| A | Authentication is mandatory; no guest browsing. A returning player with a valid session skips login; new players complete onboarding. | No "Explore the map first" path. ENT-06 "Not now" opens the signed-in map without location. |
+| B | Specializations are changeable and set only the default activity. | Labels are **Walker, Runner, Cyclist** everywhere (decision 1). Activity modes stay Walk, Run, Cycle. |
+| C | Discovery is personal and permanent. Undiscovered areas hide territories and owners; visible territories show the current owner's in-game display name. | Nothing under fog is outlined, measured or named (MAP-04, SOC-02). |
+| D | A valid closed loop reveals the enclosed territory; an overlapping capture transfers only the overlap; recapturing your own territory awards no additional capture XP; discovery XP and capture XP are separate. | Capture estimates never apply to ground the player already owns. |
+| 2 | Minimum password length is 8 characters. | ENT-03 and ENT-18 show "Use 8 or more characters". |
+| 3 | Email codes can be resent with a cooldown and rate limiting. | ENT-16 shows "Resend code in 0:42"; ENT-18 offers "Resend code". *To define:* exact cooldown, attempts per hour, and the rate-limit message. |
+| 4 | Discovery is shown as both area and places (H3 cells), whichever is more meaningful in context. | Area for lifetime totals and journeys (PRF-01, ACT-04, MAP-05 headline), places for counts and XP (ACT-11, goals, MAP-05 detail "6 places"). 1 place = 1 res-11 cell, about 0.2 ha. |
+| 5 | Discovery clears the fog to reveal the actual pixel-art terrain; H3 is the underlying geography. | No solid gold or coloured discovery cells. Provisional discovery may only be marked subtly (for example a dashed edge), never by covering terrain. |
+| 6 | Capture-revealed terrain looks the same as terrain revealed by movement. | One visual for revealed ground; the discovery and capture mechanics stay separate in rewards and copy. |
+| 7 | The first capture gets a short visual explanation of territory ownership, permanent discovery and competitive ownership changes. | MAP-24 (`cXicS`), shown once at the first valid loop. *To define:* trigger timing (at loop closure or after server confirmation) and final copy. |
+| 8 | Platform-native tabs, with fallbacks for unsupported platform versions. | See §2. *To define:* supported minimum iOS and Android versions and the exact fallback styling. |
+| 9 | Usernames are unique, changeable and moderated in-game display names. | ENT-04 and SET-02 say so without inventing rules. *To define:* allowed characters and length, case rules, reserved words, moderation policy and appeal, change frequency, and the history shown to others. |
+

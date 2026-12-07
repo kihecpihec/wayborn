@@ -7,7 +7,9 @@ exploration is documented in PROFILE-EXPLORATION.md (archive page 15); canonical
 
 ## Navigation
 
-Five persistent destinations: Map, Activity, Guild, Goals, Profile. Selected icons
+Five persistent destinations: Map, Activity, Guild, Goals, Profile, as platform-native
+tabs with a system fallback on unsupported OS versions (confirmed decision 8). The app opens to
+account entry without a valid session; there is no guest browsing. Selected icons
 and labels use gold plus a semantic selected state. All targets must be at least
 48 logical pixels. Settings/shop/inbox are secondary destinations. Back restores
 previous camera, filters and activity state. Deep links first restore active work.
@@ -31,8 +33,8 @@ The external walkthrough demonstrates screen order, not native Pencil hotspots.
 
 ## Recording and synchronization
 
-Map → mode → prerequisites → valid fix → active. Sign-in is contextual; browsing
-never forces onboarding. Pause/resume, signal loss and restart create new segments.
+Map → mode → prerequisites → valid fix → active. The player is always signed in
+(confirmed decision A); location is requested contextually at the first start. Pause/resume, signal loss and restart create new segments.
 Pause and Finish are separate controls. Finish opens confirmation with Cancel;
 commit local draft/outbox before showing a saved summary. Save failure keeps the
 adventure open. Offline is not a GPS failure; unavailable tiles do not stop storage.
@@ -48,6 +50,17 @@ ownership. Invalid/self-crossing/gapped routes explain zero capture without inve
 rewards. Capture celebration may appear locally but must say pending until confirmed.
 Results retain historical geometry after later takeover/reset. Discovery XP and
 capture XP remain distinct, with server-confirmed totals replacing estimates.
+Recapturing ground you already own earns no capture XP. Revealed ground looks the same
+whether it was walked or captured: the fog clears to pixel-art terrain, never to coloured
+cells. The first valid capture shows the one-time MAP-24 explanation of ownership, permanent
+discovery and overlap takeovers. Discovery is reported as area and as places (H3 cells).
+
+## Accounts
+
+Passwords have at least 8 characters. Verification and reset use 6-digit email codes
+that can be resent after a visible cooldown, with server rate limiting. Usernames are
+unique, changeable and moderated in-game display names; their validation rules are not
+yet defined and must not be invented in UI copy.
 
 ## Social, guild and economy
 

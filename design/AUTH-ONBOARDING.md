@@ -1,6 +1,6 @@
 # Authentication and onboarding (native direction)
 
-Page **05 Authentication & Onboarding** in `wayborn.pen` (page 17 before the 7 Dec 2026 consolidation). Eleven screens; 2x exports in
+Page **05 Authentication & Onboarding** in `wayborn.pen` (page 17 before the 7 Dec 2026 consolidation). Twelve screens; 2x exports in
 `exports/auth-onboarding/`. Follows `DESIGN_GUIDELINES.md` (Native experience. Pixelated world.).
 No tab bar appears anywhere in this flow. Nothing was tested on a device.
 
@@ -10,7 +10,8 @@ No tab bar appears anywhere in this flow. Nothing was tested on a device.
 | ENT-02 | Sign in | uQLzt |
 | ENT-03 | Registration | QElap |
 | ENT-16 | Verify email (conditional) | zxa3n |
-| ENT-17 | Password recovery | PHK0P |
+| ENT-17 | Password recovery (step 1: send reset code) | PHK0P |
+| ENT-18 | Choose a new password (step 2: code plus new password; title "New password") | agfs5 |
 | ENT-04 | Choose username | r8fUk |
 | ENT-05 | Choose specialization | Ac1v2 |
 | ENT-06 | Location permissions | Y83ppM |
@@ -24,15 +25,20 @@ ENT-11 reuse draft IDs for the new intro pages (old drafts were "Discover. Enclo
 "Your first steps"); ENT-16 and ENT-17 are new. The superseded Entry & Onboarding page is archived as the art source in `archive/wayborn-explorations.pen`, page 07.
 
 ## What the repository supports
-The code has no authentication implementation. AUTH is `planned`; architecture names Supabase Auth, and
-the roadmap puts auth in M1 with two-user RLS tests. Methods are not decided, so email/password,
-verification and recovery are **design proposals**. Rules that are specified and reflected here:
+Dev (`4561766`) implements Supabase Auth with email/password and Google (browser OAuth with PKCE, automatic
+linking by verified email, AUTH-05 to AUTH-07). Sign-up verification and password recovery use a
+6-digit emailed code, valid for 1 hour. Recovery has two steps: email, then code plus new password.
+Authentication is mandatory (decision of 7 Dec 2026). Rules reflected here:
 - Identity derives from authentication; a single profile is created (AUTH-01).
 - Invalid credentials or an expired session give a useful error and preserve pending work (AUTH-02).
 - Recovery regains only the player's own account (AUTH-03).
-- Browsing never requires an account or a permission prompt; sign in is contextual (NAV, STARTUP).
-- Permission alone is not a valid fix; location is requested through the start flow and denial allows browsing (LIFE-01).
-- Specialization is free to change, preselects the default activity only, defaults to Walker if skipped (SPECIALIZATION).
+- There is no guest browsing: account entry comes before the map (AUTH-04). A returning player with a valid
+  session skips it, and new players complete onboarding. The NAV browse-first rule on dev is superseded (`DEV-SPEC-CHANGES.md` §1).
+- Permission alone is not a valid fix; location is requested through the start flow; denial still opens the signed-in map without recording (LIFE-01).
+- Specialization (Walker, Runner, Cyclist) is free to change, preselects the default activity only, defaults to Walker if skipped (SPECIALIZATION).
+- Passwords need at least 8 characters. Verification and reset codes can be resent after a visible cooldown with
+  server rate limiting; the exact cooldown is to define. Usernames are unique, changeable and moderated in-game
+  display names; character rules and moderation policy are to define (confirmed decisions, 7 Dec 2026).
 - Access: foreground location use and privacy are explained (ACCESS-01).
 
 ## Google branding
@@ -44,14 +50,16 @@ installable in Pencil, so Roboto stands in for the label; use Google's own butto
 No Sign in with Apple is drawn: no decision is recorded, and store requirements need checking.
 
 ## Flow
-Welcome (Google, email, Create account, Explore the map first) > Sign in or Registration > Verify email
-(only if the final flow verifies) > Username > Specialization > Location > Intro 1-3 > Map.
+Welcome (Google, email, Create account) > Sign in or Registration > Verify email with the 6-digit code
+(ENT-16, after email registration) > Username > Specialization > Location > Intro 1-3 > Map.
+Recovery: Sign in > Forgot password (ENT-17, send reset code) > Choose a new password (ENT-18, code plus
+new password) > Sign in.
 Existing players skip completed steps: a returning signed-in player with a username, specialization and
 a recorded location choice goes straight to the Map; partial setup resumes at the first missing step.
-Intro pages can be skipped; Location can be postponed ("Not now").
+Intro pages can be skipped; Location can be postponed ("Not now", which opens the signed-in map without location).
 
 ## Not designed yet
-Error and loading states (wrong credentials, offline, rate limit, username taken or invalid, expired
-reset link), reset-confirmation and set-new-password screens, permission-denied and limited-location
+Error and loading states (wrong credentials, offline, rate limit, username taken or invalid, wrong or
+expired code), resend-code behaviour (not on dev), permission-denied and limited-location
 states, notification permission, account-exists and Google-cancelled states. Motion and haptics follow
 the guidelines but were not prototyped.

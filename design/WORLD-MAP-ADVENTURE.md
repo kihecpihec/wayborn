@@ -15,6 +15,7 @@ MAP-01 to MAP-05 and the matching drafts. 2x exports in `exports/world-map-adven
 | MAP-04 | Rival territory details (sheet) | uUbkm |
 | MAP-09 | Own territory details (sheet) | M9404I |
 | MAP-05 | Adventure completion (sheet) | TPImf |
+| MAP-24 | First capture explanation (sheet, shown once) | cXicS |
 
 ## What is preserved
 Pixel basemap, stepped fog, territory colors and owner tags, the reveal ring and the equipped
@@ -44,13 +45,24 @@ pattern. Reuse these instead of redrawing chrome.
    rival zone transfers. Medium impact on closure; a success haptic only after server confirmation.
 6. **Paused (MAP-06):** small-detent sheet; trail ends at the pause point; paused time is shown and
    not counted. Resume keeps the mode. Finish adventure uses a native confirmation (not drawn).
-7. **Territory details (MAP-04, MAP-09):** medium-detent sheet, map stays interactive. Rival: owner,
-   visible area, zone total, how much you see; hidden owners stay hidden. Own: area held, capture
-   date, permanent discovery shown separately from mutable ownership.
+7. **Territory details (MAP-04, MAP-09; corrected 7 Dec 2026 so that nothing under fog is outlined or measured):** medium-detent sheet, map stays interactive. Rival: owner's
+   in-game display name and the area visible to you only; the outline is clipped by fog, and the zone's
+   total size or hidden share is never shown. Own: area held, capture date, and the permanently revealed
+   ground shown separately from mutable ownership. Recapturing your own zone earns no capture XP.
 8. **Completion (MAP-05):** adventure is persisted on the device before this sheet. Separate estimated
    discovery and capture lines, estimated total, confirmed level bar with a dashed not-yet-added
    estimate, "Saved on this device · syncing". Done returns to the map; the Journal shows the pending
    card. The server confirms or adjusts; retries are idempotent.
+
+## Confirmed decisions applied (7 Dec 2026, `DESIGN_GUIDELINES.md` §9)
+- Discovery clears the fog to the real pixel-art terrain; no solid gold or coloured discovery cells. Ground
+  revealed by capture looks the same as walked ground, while rewards stay separate.
+- Discovery is reported as area and as places (MAP-05 shows "1.3 ha newly discovered · 6 places").
+- Recapturing ground you already own earns no capture XP.
+- **MAP-24 First capture explanation:** a one-time large-detent sheet over the capture moment. It explains
+  that players who revealed the area see the territory under your display name, that discovery and
+  captured ground stay revealed, and that rivals can take only the part their loop overlaps. Trigger
+  timing and final copy are still to define.
 
 ## Not designed yet
 Weak GPS (MAP-07), Finish confirmation (MAP-11), offline recording, sync pending/confirmed,
