@@ -24,7 +24,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D14 | Open numeric balance: equal base first-discovery XP per eligible cell across modes; separate effort-balanced activity/goal rewards, cycling capture limits and mode-aware guild objectives. Define representative equal-duration fixtures, fairness tolerance, caps and exploit checks before formulas ship. No automatic multiplier merely for selecting a mode. | Hanan / Ismar | Mode limits M3; capture caps M4; rewards M5; competition scoring M8 | Representative walks/runs/rides, reviewed expected reward ranges, caps/replay tests and guild contribution playtests |
 | D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
-| D17 | Accepted 7 Dec 2026 by Ismar (Hanan to review in the PR): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
+| D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
 
 ## Decision record format
 
@@ -85,10 +85,12 @@ prose; the feature contracts change in a reviewed specification PR.
 
 ### D17 accepted: product decisions from the design system
 
-Status: accepted 7 December 2026 by Ismar; Hanan to review in the integration PR.
-The fog and reveal style was Hanan's call under item 11 of the
-[M2 work plan](../m2-work-plan.md), so his review of rule 6 below is required before
-the renderer changes. Source: `design/DESIGN_GUIDELINES.md` §9 and
+Status: accepted 7 December 2026 by Ismar; Hanan reviews, without blocking implementation.
+The fog and reveal style was originally Hanan's call under item 11 of the
+[M2 work plan](../m2-work-plan.md). On 8 December 2026 Ismar took ownership of the
+whole design implementation, including the fog renderer (see the ownership change in
+[the roadmap](../08-development-roadmap.md)). Hanan reviews the PRs, but his approval is
+not a prerequisite for implementing this visual direction. Source: `design/DESIGN_GUIDELINES.md` §9 and
 `design/DEV-SPEC-CHANGES.md`. Contract change record:
 `docs/specifications/changes/0020-design-system-decisions.json`.
 

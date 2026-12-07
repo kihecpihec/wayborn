@@ -33,21 +33,32 @@ does not change the [roadmap](08-development-roadmap.md) or the
 
 Each step is one PR with its specification scenarios, acceptance handlers written
 first, a side-by-side comparison with the design exports and a visual deviation
-list. Ownership follows the M2 work plan: Ismar owns shared contracts, package
-manifests, root navigation and migrations; Hanan owns geography and map layers.
+list.
+
+**Ownership (changed 8 December 2026, decided by Ismar).** Ismar owns the entire design
+implementation: every step below, including the World Map presentation (fog renderer,
+terrain reveal, pending outline, pixel avatar marker), the shared UI foundation, native
+navigation, and the authentication and onboarding screens. This replaces the earlier split
+in which Hanan owned renderer and map layers (roadmap and M2 work plan, both updated).
+Hanan keeps the GPS and geography rules module (`src/rules/`, the evaluator, H3
+traversal and the provisional discovery set the map consumes) and capture rules; UI
+work consumes those interfaces unchanged and any change to them is agreed with him.
+Hanan reviews UI PRs, but his approval is **not** a prerequisite for implementing the
+approved visual direction (D17). The feature catalog's owner fields name the rules
+owner and are unchanged.
 
 | # | Task | Owner | Designs | Scenarios | Depends on |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **World Map reveal and avatar marker** (recommended first) | Hanan | M2-01, M2-03, M2-07, component `Avatar / World presence` | FOG-04, FOG-05, MAP-01, MAP-03 | This PR merged, D17 rule 6 reviewed by Hanan |
+| 1 | **World Map reveal and avatar marker** (recommended first) | Ismar | M2-01, M2-03, M2-07, component `Avatar / World presence` | FOG-04, FOG-05, MAP-01, MAP-03 | This PR merged; `DiscoveryView` interface unchanged |
 | 2 | **UI foundations**: tokens module from `design/tokens.json`, root font loading (Pixelify Sans, Nunito), core components (primary and secondary button, glass round button, chips, stat, notice, sheet wrapper), "adventure" copy rename including `syncCopy.ts` | Ismar | Page 03 boards | Existing copy assertions updated by change record | This PR |
-| 3 | **Native navigation shell**: native tabs with symbols, tabs usable during an adventure, active-adventure banner on non-Map tabs | Ismar (root navigation, manifest) | M2-09, M2-15, `M2 / Active adventure banner` | NAV-06, NAV-07, NAV-03, NAV-04 | 2; Expo Router 58 native tabs docs; supported OS versions (open) |
+| 3 | **Native navigation shell**: native tabs with symbols, tabs usable during an adventure, active-adventure banner on non-Map tabs | Ismar | M2-09, M2-15, `M2 / Active adventure banner` | NAV-06, NAV-07, NAV-03, NAV-04 | 2; Expo Router 58 native tabs docs; supported OS versions (open) |
 | 4 | **Authentication and onboarding**: ENT screens over the existing `AccountGate` logic, 8-character minimum (client and `supabase/config.toml`), resend with cooldown, session bypass | Ismar | ENT-01..07, 10, 11, 16..18 (page 05) | AUTH-08, AUTH-09, AUTH-10, AUTH-04, AUTH-06 | 2; cooldown value and M2 onboarding steps (blockers) |
-| 5 | **Adventure tracking states**: GPS search, HUD, GPS status, weak GPS, offline, paused panel, finish confirmation, recovery with Finish and save or Discard | Hanan (map layers) and Ismar (session, storage) | M2-03, M2-04, M2-05, M2-11, M2-11b, M2-12, M2-13, M2-14 | LIFE-01..05, NAV-01, STORE-01 (wording aligned), GPS display | 1, 2, 3 |
+| 5 | **Adventure tracking states**: GPS search, HUD, GPS status, weak GPS, offline, paused panel, finish confirmation, recovery with Finish and save or Discard | Ismar (uses Hanan's GPS and rules interfaces) | M2-03, M2-04, M2-05, M2-11, M2-11b, M2-12, M2-13, M2-14 | LIFE-01..05, NAV-01, STORE-01 (wording aligned), GPS display | 1, 2, 3 |
 | 6 | **Completion and sync results**: pending, confirmed, rejected, clock check | Ismar | M2-06, M2-07, M2-08, M2-10, `M2 / Sync status` | NAV-02, SYNC-01..05 display, XP-03, PROGRESS-03 | 2, 5 |
 | 7 | **Activity**: adventure cards with sync states, banner, detail entry | Ismar | M2-09, `M2 / Adventure card`, ACT-01 states | NAV-02, NAV-03, NAV-05, PROGRESS-02, PROGRESS-03 | 3, 6 |
 | 8 | **Profile (M2, coin-free)**: confirmed level and XP bar, discovered area and places, sign out | Ismar | PRF-01 minus M5 content (no coin-free design, A-40) | PROGRESS-04, XP-03, PROGRESS-02 | 2, 6 |
 | 9 | **Supported settings**: account email and sign out, location permission status with a system-settings link, map attribution and licences, about | Ismar | SET-01 subset (page 11) | ISOLATION-02 on sign-out, MAP-03 attribution | 3, 8 |
-| 10 | **Integrated visual and device pass** on both reference phones | Both | All M2 frames | LIFE-02, NAV-06/07 device evidence | 1–9 |
+| 10 | **Integrated visual and device pass** on both reference phones | Ismar (Hanan reviews and assists with field walks) | All M2 frames | LIFE-02, NAV-06/07 device evidence | 1–9 |
 
 ### 1. World Map reveal and avatar marker (first task)
 
@@ -73,8 +84,9 @@ owner tags, capture previews, HUD restyling (step 5).
 
 ## Blockers and open decisions
 
-- **Hanan's review of D17**, especially the fog style (his call under M2 work plan
-  item 11) and the tab rule. Step 1 must not start before it.
+- Hanan's review of D17 is requested but **does not block** any step. Report his
+  comments as follow-ups; changes to the rules module or `DiscoveryView` still need
+  his agreement.
 - **Native tabs**: minimum supported iOS and Android versions, the fallback styling,
   and whether `expo-symbols` or `expo-glass-effect` are added (package owner).
   Confirm the native tabs and bottom accessory APIs in the Expo Router 58 docs before coding.

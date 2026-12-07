@@ -17,6 +17,17 @@ reliable; discovery XP does not depend on territory capture.
 Two developers work concurrently on different parts of the same milestone:
 **Hanan** owns GPS, geography, renderer/overlays and capture rules. **Ismar** owns
 navigation, accounts, persistence, backend, economy and social/event integration.
+
+**Ownership change (8 December 2026, decided by Ismar).** Ismar owns the whole design
+implementation: the World Map presentation (fog renderer, terrain reveal, pending
+outline, pixel avatar marker and map controls), the shared UI foundation, native
+navigation, authentication and onboarding screens, and every other screen built from
+`design/`. Hanan keeps GPS acquisition, the geography and rules module
+(`prototype/map/src/rules/`, the evaluator and H3 traversal), the provisional discovery
+set the map consumes, and capture rules. Hanan reviews UI PRs, but his approval is not a
+prerequisite for implementing the approved visual direction (D17). The owner fields in the
+feature catalog name the rules owner and are unchanged; see the
+[UI implementation plan](10-ui-implementation-plan.md).
 Each reviews the other's changes. Ownership is expertise, not a permanent integration
 queue: each PR includes its contract consumer and end-to-end acceptance evidence.
 
