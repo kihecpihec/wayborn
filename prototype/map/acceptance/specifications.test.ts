@@ -1,3 +1,4 @@
+import { exerciseSubmission } from "./exerciseSubmission.ts";
 import { exerciseSegmentCoverage } from "./exerciseSegmentCoverage";
 import { exerciseChunkEvaluation } from "./exerciseChunkEvaluation.ts";
 import { exerciseGeographyBoundary, exerciseGeographyParity } from "./exerciseGeographyParity";
@@ -200,12 +201,26 @@ executable["STORE-03"] = exerciseSchemaUpgrade;
 executable["STORE-04"] = exerciseWalkStorage;
 executable["ISOLATION-01"] = exerciseAccountIsolation;
 executable["ISOLATION-02"] = exerciseAccountIsolation;
-executable["GEO-01"] = exerciseGeographyParity;
+executable["GEO-01"] = async (scenario) => {
+  exerciseGeographyParity();
+  await exerciseSubmission(scenario);
+};
 executable["GEO-02"] = exerciseGeographyBoundary;
 executable["GEO-03"] = exerciseH3Trial;
 executable["GEO-04"] = exerciseVersionedGeography;
 executable["GEO-05"] = exerciseSegmentCoverage;
 executable["GEO-07"] = exerciseChunkEvaluation;
+executable["API-01"] = exerciseSubmission;
+executable["API-02"] = exerciseSubmission;
+executable["API-03"] = exerciseSubmission;
+executable["API-04"] = exerciseSubmission;
+executable["API-05"] = exerciseSubmission;
+executable["API-06"] = exerciseSubmission;
+executable["SYNC-01"] = exerciseSubmission;
+executable["SYNC-02"] = exerciseSubmission;
+executable["SYNC-03"] = exerciseSubmission;
+executable["SYNC-05"] = exerciseSubmission;
+executable["RECONCILE-01"] = exerciseSubmission;
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-01", "NAV-03", "NAV-04", "NAV-05",

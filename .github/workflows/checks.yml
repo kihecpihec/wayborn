@@ -44,6 +44,21 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Start local account backend
         working-directory: .
-        run: npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,edge-runtime,logflare,vector,supavisor
+        run: npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
+      - name: Serve the real submission function
+        working-directory: .
+        run: |
+          npx --yes supabase@2.122.1 functions serve expeditions --no-verify-jwt > /tmp/wayborn-functions.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:54321/functions/v1/expeditions -X OPTIONS > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/wayborn-functions.log
+          exit 1
+      - name: Check Deno imports and types
+        working-directory: .
+        run: npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
       - run: npm test
       - run: npm run build:web

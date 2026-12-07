@@ -14,7 +14,8 @@ import {
   type SyncReason,
   type SyncSnapshot,
 } from "./syncController";
-import { getSubmissionTransport } from "./submissionTransport";
+import { createSubmissionTransport } from "./submissionTransport";
+import { accounts } from "./auth";
 import { sharedWalkDatabase } from "./useAccountWalks";
 
 type Value = { snapshot: SyncSnapshot; trigger: (reason: SyncReason) => void };
@@ -32,7 +33,25 @@ export function SyncProvider({ children }: { children: ReactNode }) {
       createSyncController({
         accountId,
         openDatabase: sharedWalkDatabase,
-        getTransport: getSubmissionTransport,
+        getTransport: () => {
+          const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
+          const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+          if (!url || !key || !accounts) return null;
+          return createSubmissionTransport({
+            url,
+            key,
+            accountId,
+            session: async () => {
+              const { data, error } = await accounts!.auth.getSession();
+              return error || !data.session
+                ? null
+                : {
+                    accountId: data.session.user.id,
+                    accessToken: data.session.access_token,
+                  };
+            },
+          });
+        },
         sha256Hex,
         isCurrent: () => true,
       }),

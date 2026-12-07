@@ -78,7 +78,7 @@ export function createSyncController(options: {
         cached = {
           db, transport,
           worker: createSyncWorker({
-            accountId: options.accountId, db, transport, sha256Hex: options.sha256Hex, isCurrent: options.isCurrent, now,
+            accountId: options.accountId, db, transport, sha256Hex: options.sha256Hex, isCurrent: () => !disposed && options.isCurrent(), now,
           }),
         };
       }

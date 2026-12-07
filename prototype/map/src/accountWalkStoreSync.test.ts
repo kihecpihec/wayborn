@@ -94,3 +94,27 @@ test("only the player's discard removes a rejected walk, and the list follows", 
     assert.equal((await walkStorage(f.db, "account-a").samples("bad")).length, 0);
   } finally { f.close(); }
 });
+
+test("a commit whose progress pull was interrupted retains its preview until confirmed cells are durable", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    await finished(f.db, "account-a", "done", 2000);
+    const store = createAccountWalkStore("account-a", async () => f.db);
+    await store.load();
+    const preview = [...store.getSnapshot().provisional];
+    assert.ok(preview.length > 0);
+    const sync = syncStorage(f.db, "account-a");
+    await sync.begin("done", 3000);
+    await sync.confirm("done", 2, 3001);
+    await store.refresh();
+    assert.deepEqual([...store.getSnapshot().provisional], preview);
+    await sync.applyChanges({ changes: [
+      { cursor: 1, type: "discovery", cell: "8b7eb57221a2fff", expeditionId: "done" },
+      { cursor: 2, type: "expedition", result: result("done") },
+    ], nextCursor: 2, hasMore: false, totals: { xp: 30, level: 1, discoveredCells: 3 } });
+    await store.refresh();
+    assert.equal(store.getSnapshot().provisional.size, 0);
+    assert.deepEqual([...store.getSnapshot().confirmed], ["8b7eb57221a2fff"]);
+  } finally { f.close(); }
+});

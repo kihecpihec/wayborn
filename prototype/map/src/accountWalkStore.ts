@@ -1,5 +1,9 @@
 import type { ExpeditionResult } from "./contracts/expedition.ts";
-import { syncStorage, type SyncEntry, type SyncProgress } from "./syncStorage.ts";
+import {
+  syncStorage,
+  type SyncEntry,
+  type SyncProgress,
+} from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
 import { replayDiscovery } from "./discovery.ts";
 
@@ -51,21 +55,36 @@ export function createAccountWalkStore(
     snapshot = { ...snapshot, ...patch };
     listeners.forEach((listener) => listener());
   }
-  async function read(store: ReturnType<typeof walkStorage>, syncStore: ReturnType<typeof syncStorage>) {
-    const [drafts, pending, entries, results, progress, confirmed] = await Promise.all([
-      store.drafts(),
-      store.pending(),
-      syncStore.entries(),
-      syncStore.results(),
-      syncStore.progress(),
-      syncStore.confirmedCells(),
-    ]);
+  async function read(
+    store: ReturnType<typeof walkStorage>,
+    syncStore: ReturnType<typeof syncStorage>,
+  ) {
+    const [drafts, pending, entries, results, progress, confirmed] =
+      await Promise.all([
+        store.drafts(),
+        store.pending(),
+        syncStore.entries(),
+        syncStore.results(),
+        syncStore.progress(),
+        syncStore.confirmedCells(),
+      ]);
     const provisional = new Set<string>();
     let discoveryIncomplete = false;
-    for (const { id } of [...drafts, ...pending.filter(w => {
-      const state = entries.find(e => e.id === w.id)?.state.state;
-      return state !== "confirmed" && state !== "rejected";
-    })]) {
+    const settled = new Set(
+      entries
+        .filter(
+          ({ state }) =>
+            state.state === "rejected" ||
+            (state.state === "confirmed" && state.cursor <= progress.cursor),
+        )
+        .map(({ id }) => id),
+    );
+    // A commit may succeed while its progress page is lost. Keep the preview until
+    // the corresponding confirmed cells have been durably reconciled.
+    for (const { id } of [
+      ...drafts,
+      ...pending.filter((w) => !settled.has(w.id)),
+    ]) {
       try {
         const cells = replayDiscovery(await store.samples(id));
         if (cells) {
@@ -155,7 +174,8 @@ export function createAccountWalkStore(
         return removed;
       } catch {
         update({
-          error: "This walk could not be discarded. Try again. Your recorded data is kept.",
+          error:
+            "This walk could not be discarded. Try again. Your recorded data is kept.",
         });
         return false;
       } finally {
