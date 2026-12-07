@@ -1,0 +1,59 @@
+# World map and adventure gameplay (native direction)
+
+Page **16 World Map & Adventure** in `wayborn.pen`. Canonical references; they replace the superseded
+MAP-01 to MAP-05 and the matching drafts. 2x exports in `exports/world-map-adventure/`. Follows
+`DESIGN_GUIDELINES.md` (Native experience. Pixelated world.). Nothing was tested on a device.
+
+| ID | Screen | Node |
+| --- | --- | --- |
+| MAP-01 | Idle world map | fZwfz |
+| MAP-02 | Adventure mode selection (sheet) | kxkXb |
+| MAP-03 | Active adventure tracking | ruNT7 |
+| MAP-08 | Closing the loop | vGDSb |
+| MAP-10 | Territory captured feedback | eozek |
+| MAP-06 | Paused adventure (sheet) | DmeiF |
+| MAP-04 | Rival territory details (sheet) | uUbkm |
+| MAP-09 | Own territory details (sheet) | M9404I |
+| MAP-05 | Adventure completion (sheet) | TPImf |
+
+## What is preserved
+Pixel basemap, stepped fog, territory colors and owner tags, the reveal ring and the equipped
+avatar as the moving player marker (shared `Avatar / World presence` component with the heading
+wedge), trail and loop geometry, and every gameplay rule below. Page 04 remains the art source.
+
+## Native components (first board on page 16)
+`Native / Status bar`, `Home indicator`, `Glass round button`, `Chip · glass`, `Chip · gold`,
+`Primary button`, `Secondary button`, `Stat`, `Player chip`, `Tab bar · Map`. All screens instantiate
+them; override text, icon and fill per use. Sheets (grabber, 34px corners) share one construction
+pattern. Reuse these instead of redrawing chrome.
+
+## Flow and behavior
+1. **Idle (MAP-01):** map-first; one gold Start adventure; system tab bar. Browsing and panning never
+   start recording or grant progress.
+2. **Mode (MAP-02):** medium-detent sheet. Walk, Run, Cycle default to the saved specialization and
+   apply to this adventure only. Mode and rules version lock on start; switching means finish and
+   start another. Selection tick, light impact on Begin.
+3. **Active (MAP-03):** recording mode hides the tab bar. Glass HUD with distance, active time and
+   the locked mode; fog clears along accepted movement; discovery XP is a dashed provisional chip;
+   GPS chip; Pause primary, Finish secondary. Gaps are never bridged.
+4. **Closing the loop (MAP-08):** pulsing start point, "Close the loop" distance chip, dashed
+   provisional capture preview. Invalid, self-crossing, gapped or too-small loops explain zero capture
+   without inventing rewards.
+5. **Capture feedback (MAP-10):** route draws solid, the zone fills stepped in the owner color, pixel
+   sparks, dashed estimated callouts, banner "Zone captured · pending". Only the overlapped part of a
+   rival zone transfers. Medium impact on closure; a success haptic only after server confirmation.
+6. **Paused (MAP-06):** small-detent sheet; trail ends at the pause point; paused time is shown and
+   not counted. Resume keeps the mode. Finish adventure uses a native confirmation (not drawn).
+7. **Territory details (MAP-04, MAP-09):** medium-detent sheet, map stays interactive. Rival: owner,
+   visible area, zone total, how much you see; hidden owners stay hidden. Own: area held, capture
+   date, permanent discovery shown separately from mutable ownership.
+8. **Completion (MAP-05):** adventure is persisted on the device before this sheet. Separate estimated
+   discovery and capture lines, estimated total, confirmed level bar with a dashed not-yet-added
+   estimate, "Saved on this device · syncing". Done returns to the map; the Journal shows the pending
+   card. The server confirms or adjusts; retries are idempotent.
+
+## Not designed yet
+Weak GPS (MAP-07), Finish confirmation (MAP-11), offline recording, sync pending/confirmed,
+interruption recovery, map layers, map unavailable, browse preview, overlapping and invalid capture
+states, save failed, permission lost. They stay as draft state references and need native versions.
+Haptics, motion, rotation of the heading cue and the real GPS marker behavior are unverified.

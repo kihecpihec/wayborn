@@ -1,0 +1,29 @@
+{
+  "page": "12 Profile & Avatar Flow",
+  "mainProfile": {
+    "id": "PRF-01",
+    "node": "NJof8",
+    "base": "PRF2-B"
+  },
+  "wardrobe": {
+    "id": "AVT-01",
+    "node": "qQAoR",
+    "base": "PRF2-C"
+  },
+  "sharedAvatar": "uRuve",
+  "worldPresence": "nX5nw",
+  "navigation": "bfbMg",
+  "flow": [
+    "MAP-01",
+    "PRF-01",
+    "AVT-01",
+    "PRF-01",
+    "MAP-01"
+  ],
+  "status": "working-direction-review",
+  "proposals": [
+    "cosmetic categories",
+    "catalog and shop",
+    "save interaction"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "page": "11 Profile Exploration",
+  "status": "review-not-approved",
+  "concepts": [
+    {
+      "id": "PRF2-A",
+      "node": "AFogh",
+      "title": "In-world Adventurer"
+    },
+    {
+      "id": "PRF2-B",
+      "node": "XVJP3",
+      "title": "RPG Status Screen"
+    },
+    {
+      "id": "PRF2-C",
+      "node": "y0nsqN",
+      "title": "Wardrobe / Identity-first"
+    }
+  ],
+  "avatar": "assets/profile-player-v2.png",
+  "identity": "Same equipped personal avatar in profile, moving world-map presence and customization preview.",
+  "proposals": [
+    "Head / outfit / pack category taxonomy",
+    "Specific cosmetic inventory and shop flows",
+    "Illustrative medal names"
+  ],
+  "rejectedPage": "Archive / REJECTED Profile Pass 1"
+}
