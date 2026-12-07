@@ -1,4 +1,5 @@
 import { exerciseSegmentCoverage } from "./exerciseSegmentCoverage";
+import { exerciseChunkEvaluation } from "./exerciseChunkEvaluation.ts";
 import { exerciseGeographyBoundary, exerciseGeographyParity } from "./exerciseGeographyParity";
 import { exerciseH3Trial, exerciseVersionedGeography } from "./exerciseH3Trial";
 import { exerciseAccountIsolation, exerciseDraftRecovery, exerciseInterruptedFinish } from "./exerciseAccountIsolation";
@@ -204,6 +205,7 @@ executable["GEO-02"] = exerciseGeographyBoundary;
 executable["GEO-03"] = exerciseH3Trial;
 executable["GEO-04"] = exerciseVersionedGeography;
 executable["GEO-05"] = exerciseSegmentCoverage;
+executable["GEO-07"] = exerciseChunkEvaluation;
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-01", "NAV-03", "NAV-04", "NAV-05",
