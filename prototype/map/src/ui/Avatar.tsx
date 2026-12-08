@@ -86,14 +86,28 @@ export function AvatarIdentity({
  * used as the player marker. Drawn natively here for UI surfaces; the WebView map
  * renders the same artwork (plan step 1).
  */
-export function AvatarWorldPresence({ scale = 1 }: { scale?: number }) {
+export function AvatarWorldPresence({
+  scale = 1,
+  decorative = false,
+}: {
+  scale?: number;
+  /** Illustration only (onboarding art): hidden from screen readers. */
+  decorative?: boolean;
+}) {
   const s = (v: number) => v * scale;
   return (
     <View
       style={{ width: s(48), height: s(60) }}
-      accessible
-      accessibilityRole="image"
-      accessibilityLabel="Your position"
+      {...(decorative
+        ? {
+            accessibilityElementsHidden: true,
+            importantForAccessibility: "no-hide-descendants" as const,
+          }
+        : {
+            accessible: true,
+            accessibilityRole: "image" as const,
+            accessibilityLabel: "Your position",
+          })}
     >
       <View
         style={{
@@ -102,7 +116,8 @@ export function AvatarWorldPresence({ scale = 1 }: { scale?: number }) {
           top: s(45),
           width: s(36),
           height: s(11),
-          borderRadius: s(18),
+          // A true ellipse, as drawn (a pixel radius would give a capsule).
+          borderRadius: "50%",
           backgroundColor: color.avatarGroundBase,
           borderWidth: 2,
           borderColor: color.avatarGroundStroke,

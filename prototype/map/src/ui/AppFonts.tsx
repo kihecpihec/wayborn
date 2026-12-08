@@ -4,6 +4,8 @@ import {
   Nunito_700Bold,
   Nunito_800ExtraBold,
 } from "@expo-google-fonts/nunito";
+// One face only: the package root would bundle every Roboto weight.
+import { Roboto_500Medium } from "@expo-google-fonts/roboto/500Medium";
 import { useFonts } from "expo-font";
 import React, { type ReactNode } from "react";
 import { View } from "react-native";
@@ -17,6 +19,7 @@ export const appFonts = {
   [fontFamily.body600]: Nunito_600SemiBold,
   [fontFamily.body700]: Nunito_700Bold,
   [fontFamily.body800]: Nunito_800ExtraBold,
+  [fontFamily.googleBrand]: Roboto_500Medium,
 };
 
 /**
@@ -25,10 +28,10 @@ export const appFonts = {
  * `blocking` (default) waits for the fonts, or a load failure, before rendering the
  * children; a failure falls back to system fonts instead of blocking the app.
  *
- * The app root uses `blocking={false}`: children mount immediately and pick up the
- * fonts when they arrive. Delaying the mount of `AccountGate` made it subscribe to
- * Supabase after the startup token refresh had already failed, which lost the
- * "Your session expired" notice (AUTH-02). See docs/ui-foundation.md, L12.
+ * `blocking={false}` mounts the children immediately; they pick up the fonts when
+ * they arrive. The app root blocks: `AccountGate` orders auth events after the
+ * saved-account read (src/entry/sessionTracker.ts), so mounting it later no longer
+ * loses the "Your session expired" notice (AUTH-02, docs/ui-foundation.md L12).
  */
 export function AppFonts({
   children,

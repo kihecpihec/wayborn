@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "AUTH",
+      "before": "a831b3829ac590f8a60891ec59759cf186b7e7bae597f5684997f2340fb933f2",
+      "after": "ea59f41a7e4ca09edba989c29077f280c3ed16719d52fdfe85ec401a68399fd5",
+      "rationale": "Authentication and onboarding UI (plan step 4): D17 decision 1 requires new players to finish onboarding before the Map; the M2 content was undecided, so the rule records the M2 subset (location explanation and intro) and keeps display names (D15, M5 or later) and specialization (M3) out.",
+      "impact": "One rule and AUTH-11 (ui) added. AUTH-01..10 unchanged; feature stays planned. Cross-device onboarding state stays open (D17), so progress is per account per device.",
+      "review": "Check that onboarding never requests location without the explicit Allow choice, that no username or specialization step is required in M2, and that per-device storage is acceptable until the cross-device decision."
+    }
+  ]
+}

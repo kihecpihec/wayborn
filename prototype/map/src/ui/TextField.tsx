@@ -29,6 +29,8 @@ export type TextFieldProps = Omit<
   valid?: boolean;
   /** Password field with a show/hide toggle. */
   secure?: boolean;
+  /** Extra tracking for the value, e.g. the 6-digit code on ENT-16 and ENT-18. */
+  letterSpacing?: number;
   testID?: string;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
@@ -46,6 +48,7 @@ export function TextField({
   helper,
   valid,
   secure,
+  letterSpacing,
   testID,
   onFocus,
   onBlur,
@@ -97,7 +100,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={styles.input}
+          style={[styles.input, letterSpacing !== undefined && { letterSpacing }]}
         />
         {secure ? (
           <Pressable
@@ -125,13 +128,16 @@ export function TextField({
         )}
       </View>
       {helper && look && (
-        <View
-          style={styles.helper}
-          accessibilityLiveRegion={error ? "polite" : "none"}
-          accessibilityRole={error ? "alert" : undefined}
-        >
+        <View style={styles.helper}>
           <Icon name={look.icon} size={14} color={look.color} />
-          <AppText variant="caption" tone={look.tone} style={styles.helperText}>
+          {/* The alert role sits on the text only, so it announces exactly the message. */}
+          <AppText
+            variant="caption"
+            tone={look.tone}
+            style={styles.helperText}
+            accessibilityLiveRegion={error ? "polite" : "none"}
+            accessibilityRole={error ? "alert" : undefined}
+          >
             {helper.text}
           </AppText>
         </View>
@@ -163,6 +169,8 @@ const styles = StyleSheet.create({
     lineHeight: undefined,
     color: color.textPrimary,
     paddingVertical: 12,
+    // Web only: the field draws its own gold focus ring, so hide the browser's.
+    ...({ outlineStyle: "none" } as object),
   },
   trailing: { marginLeft: 4 },
   helper: { flexDirection: "row", alignItems: "center", gap: 6 },

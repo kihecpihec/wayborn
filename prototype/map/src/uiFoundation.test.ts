@@ -164,9 +164,18 @@ test("display styles use Pixelify Sans and functional styles use Nunito", () => 
     "stat",
     "level",
     "cardReward",
+    "wordmark",
+    "entryTitle",
+    "heroTitle",
+    "onboardingTitle",
   ];
   for (const [name, style] of Object.entries(typography)) {
-    const expected = display.includes(name) ? fontFamily.display : /^Nunito_/;
+    // Google's button label must use Google's own font (branding guidelines).
+    const expected = display.includes(name)
+      ? fontFamily.display
+      : name === "googleLabel"
+        ? fontFamily.googleBrand
+        : /^Nunito_/;
     if (typeof expected === "string")
       assert.equal(style.fontFamily, expected, name);
     else assert.match(style.fontFamily, expected, name);

@@ -20,8 +20,9 @@ export default function Layout() {
       </AppFonts>
     );
   return (
-    // Non-blocking: AccountGate must mount at once (see AppFonts).
-    <AppFonts blocking={false}>
+    // Blocks on the bundled fonts (a failure falls back to system fonts). Safe since
+    // AccountGate no longer depends on when it subscribes (docs/ui-foundation.md, L12).
+    <AppFonts>
       <AccountGate>
         <SyncProvider>
           <WalkSessionProvider>

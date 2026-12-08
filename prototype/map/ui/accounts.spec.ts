@@ -4,7 +4,9 @@ import { test, expect } from '@playwright/test';
 test('AUTH-04: direct links require sign-in', async ({ page }) => {
   for (const path of ['/', '/activity', '/profile']) {
     await page.goto(path);
-    await expect(page.getByRole('button', {name:'Sign in', exact:true})).toBeVisible();
+    // Account entry opens on Welcome (ENT-01): Google and email sign-in, nothing else.
+    await expect(page.getByRole('button', {name:'Continue with Google', exact:true})).toBeVisible();
+    await expect(page.getByRole('button', {name:'Sign in with email', exact:true})).toBeVisible();
     await expect(page.getByRole('tab')).toHaveCount(0);
   }
 });
@@ -35,10 +37,10 @@ test('AUTH-03: recover account using emailed code', async ({ page }) => {
   await page.getByRole('tab',{name:'Profile'}).click();
   await page.getByRole('button',{name:'Sign out'}).click();
   await page.getByRole('button',{name:'Forgot password?'}).click();
-  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Email',{exact:true}).fill(email);
   await page.getByRole('button',{name:'Send reset code'}).click();
-  await page.getByLabel('Email code').fill(await mailboxCode(email,'Reset your Wayborn password'));
-  await page.getByLabel('Password',{exact:true}).fill(password+'new');
+  await page.getByLabel('Code from your email',{exact:true}).fill(await mailboxCode(email,'Reset your Wayborn password'));
+  await page.getByLabel('New password',{exact:true}).fill(password+'new');
   await page.getByRole('button',{name:'Reset password'}).click();
   await page.getByLabel('Password',{exact:true}).fill(password);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();
