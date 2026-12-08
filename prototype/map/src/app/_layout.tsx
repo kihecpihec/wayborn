@@ -1,6 +1,6 @@
 import LocationSpikeScreen from "../LocationSpikeScreen";
 import React from "react";
-import { Tabs } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import App from "../../App";
 import { AccountGate } from "../AccountGate";
@@ -25,30 +25,13 @@ export default function Layout() {
       <AccountGate>
         <SyncProvider>
           <WalkSessionProvider>
+            {/* Default for account entry and the Map; navy tabs set "light" while focused. */}
             <StatusBar style="dark" />
-            <Tabs
-              screenOptions={{
-                headerShown: false,
-                tabBarActiveTintColor: "#141c30",
-                tabBarInactiveTintColor: "#50596d",
-                tabBarActiveBackgroundColor: "#ffcc43",
-                tabBarStyle: { backgroundColor: "#f4f2ec" },
-                tabBarIconStyle: { display: "none" },
-                tabBarLabelPosition: "below-icon",
-                tabBarLabelStyle: {
-                  fontSize: 13,
-                  fontWeight: "700",
-                  marginVertical: 8,
-                },
-              }}
-            >
-              <Tabs.Screen name="index" options={{ title: "Map" }} />
-              <Tabs.Screen name="activity" options={{ title: "Activity" }} />
-              <Tabs.Screen name="guild" options={{ title: "Guild" }} />
-              <Tabs.Screen name="goals" options={{ title: "Goals" }} />
-              <Tabs.Screen name="profile" options={{ title: "Profile" }} />
-              <Tabs.Screen name="auth/callback" options={{ href: null }} />
-            </Tabs>
+            {/* The tabs live in the (tabs) group; auth/callback stays outside the tab bar. */}
+            <Stack screenOptions={{ headerShown: false }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="auth/callback" />
+            </Stack>
           </WalkSessionProvider>
         </SyncProvider>
       </AccountGate>

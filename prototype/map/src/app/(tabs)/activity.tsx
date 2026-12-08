@@ -1,9 +1,9 @@
 import React from "react";
-import { Pressable, Text } from "react-native";
-import Destination from "../Destination";
-import { useSync } from "../SyncProvider";
-import { describeSyncEntry } from "../syncCopy";
-import { useWalkSession } from "../WalkSession";
+import { TabScreen } from "../../navigation/TabScreen";
+import { useSync } from "../../SyncProvider";
+import { describeSyncEntry } from "../../syncCopy";
+import { AppText as Text, Button } from "../../ui";
+import { useWalkSession } from "../../WalkSession";
 
 const labels = {
   idle: "No walk this session.",
@@ -17,7 +17,6 @@ const labels = {
 const when = (at: number) => new Date(at).toLocaleString();
 const clock = (at: number) =>
   new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const button = { minHeight: 44, justifyContent: "center" } as const;
 
 export default function Activity() {
   const {
@@ -32,7 +31,7 @@ export default function Activity() {
   const sync = useSync();
   const syncing = sync.snapshot.running;
   return (
-    <Destination title="Activity">
+    <TabScreen title="Activity">
       <Text accessibilityLiveRegion="polite">
         {saving ? "Saving walk…" : labels[phase]}
       </Text>
@@ -56,13 +55,12 @@ export default function Activity() {
         ])}
       {saveError !== "" && <Text accessibilityRole="alert">{saveError}</Text>}
       {saveError !== "" && phase !== "finished" && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          label="Retry saving walk"
           disabled={saving}
           onPress={() => void finish()}
-        >
-          <Text>Retry saving walk</Text>
-        </Pressable>
+        />
       )}
       {walks.status === "loading" && <Text>Opening saved walks…</Text>}
       {walks.status === "unavailable" && (
@@ -74,40 +72,36 @@ export default function Activity() {
         <Text accessibilityRole="alert">{walks.error}</Text>
       )}
       {walks.refreshFailed && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          label="Retry saved walks"
           onPress={() => void walks.refresh()}
-        >
-          <Text>Retry saved walks</Text>
-        </Pressable>
+        />
       )}
       {walks.status === "failed" && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          label="Retry storage"
           onPress={() => void walks.retry()}
-        >
-          <Text>Retry storage</Text>
-        </Pressable>
+        />
       )}
       {drafts
         .filter((draft) => draft.id !== activeWalkId)
         .map((draft) => (
           <React.Fragment key={draft.id}>
             <Text>Unfinished walk from {when(draft.at)}</Text>
-            <Pressable
-              accessibilityRole="button"
+            <Button
+              variant="secondary"
+              label="Keep this walk"
               disabled={walks.busy}
               onPress={() => void settle("recover", draft.id)}
-            >
-              <Text>Keep this walk</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
+            />
+            <Button
+              variant="secondary"
+              label="Discard"
               disabled={walks.busy}
               onPress={() => void settle("discard", draft.id)}
-            >
-              <Text>Discard</Text>
-            </Pressable>
+            />
           </React.Fragment>
         ))}
       {walks.progress.cursor > 0 && (
@@ -121,14 +115,12 @@ export default function Activity() {
         <Text accessibilityRole="alert">{sync.snapshot.error}</Text>
       )}
       {sync.snapshot.availability === "available" && (
-        <Pressable
-          accessibilityRole="button"
+        <Button
+          variant="secondary"
+          label={syncing ? "Syncing…" : "Sync now"}
           disabled={syncing}
-          style={button}
           onPress={() => sync.trigger("manual")}
-        >
-          <Text>{syncing ? "Syncing…" : "Sync now"}</Text>
-        </Pressable>
+        />
       )}
       {walks.entries.map((entry) => {
         const copy = describeSyncEntry(entry, {
@@ -143,18 +135,16 @@ export default function Activity() {
             </Text>
             {copy.detail !== null && <Text>{copy.detail}</Text>}
             {copy.canDiscard && (
-              <Pressable
-                accessibilityRole="button"
+              <Button
+                variant="secondary"
+                label="Discard this walk"
                 disabled={walks.busy}
-                style={button}
                 onPress={() => void walks.discardRejected(entry.id)}
-              >
-                <Text>Discard this walk</Text>
-              </Pressable>
+              />
             )}
           </React.Fragment>
         );
       })}
-    </Destination>
+    </TabScreen>
   );
 }

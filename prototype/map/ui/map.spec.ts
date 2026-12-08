@@ -97,7 +97,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await expect(activity.getByText('No walk this session.', { exact: true })).toBeVisible();
   await expect(activity.getByText(/^Completed · /)).toHaveCount(0);
   await page.getByRole('tab', { name: 'Guild', exact: true }).click();
-  await expect(page.getByTestId('guild-screen').getByText('Guilds are not available yet')).toBeVisible();
+  await expect(page.getByTestId('guild-screen').getByText('Guilds are on the way')).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   await expect(home(page).getByText('Ljubljana map preview', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);

@@ -70,6 +70,14 @@ export type ActiveAdventureBannerProps = {
   detail: string;
   onOpenMap: () => void;
   mapLabel?: string;
+  /** Replaces the variant icon (states page 03 does not draw, e.g. GPS search). */
+  icon?: IconName;
+  /**
+   * panel: the drawn glass panel pinned above the tab bar (iOS before 26, Android, web).
+   * accessory / inline: content of the iOS 26 tab bar bottom accessory, where the
+   * system draws the Liquid Glass capsule, so the banner draws no surface of its own.
+   */
+  placement?: "panel" | "accessory" | "inline";
   testID?: string;
 };
 
@@ -83,26 +91,34 @@ export function ActiveAdventureBanner({
   detail,
   onOpenMap,
   mapLabel = "Map",
+  icon,
+  placement = "panel",
   testID,
 }: ActiveAdventureBannerProps) {
   const look = bannerAppearance[state];
+  const inline = placement === "inline";
   return (
-    <View testID={testID} style={styles.banner}>
-      <IconTile icon={look.icon} tone={look.tone} />
+    <View
+      testID={testID}
+      style={placement === "panel" ? styles.banner : styles.bannerEmbedded}
+    >
+      {!inline && <IconTile icon={icon ?? look.icon} tone={look.tone} />}
       <View
         style={styles.bannerText}
         accessible
         accessibilityLabel={`${title}, ${detail}`}
         accessibilityLiveRegion="polite"
       >
-        <AppText
-          variant="bannerTitle"
-          tone={look.titleTone}
-          numberOfLines={1}
-          chrome
-        >
-          {title}
-        </AppText>
+        {!inline && (
+          <AppText
+            variant="bannerTitle"
+            tone={look.titleTone}
+            numberOfLines={1}
+            chrome
+          >
+            {title}
+          </AppText>
+        )}
         <AppText
           variant="bannerDetail"
           numberOfLines={1}
@@ -239,6 +255,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.strokeGlass,
     boxShadow: shadow.glass,
+  },
+  bannerEmbedded: {
+    flex: 1,
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 10,
   },
   bannerText: { flex: 1 },
   bannerAction: {
