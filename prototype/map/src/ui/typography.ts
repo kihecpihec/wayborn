@@ -54,6 +54,7 @@ export const typography = {
   totalReward: display(38), // completion sheet "+60 XP"
   title: display(28), // Settings title, sheet title
   stat: display(26), // Native / Stat value
+  hudStat: display(24), // M2-03 live HUD distance and active time
   level: display(18), // Player chip "LV 12"
   cardReward: display(20), // confirmed card XP
   wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"

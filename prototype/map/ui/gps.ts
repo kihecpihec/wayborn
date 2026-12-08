@@ -5,20 +5,29 @@ import type { Page } from '@playwright/test';
 // 'stream' keeps sending one every 700 ms until the watch is cleared. Unexpected
 // access can be made to throw, and 'deny' answers the permission probe the way a
 // browser does when refused.
-export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream' | 'deny') {
+// 'silent' grants access but never reports a fix; 'weak' sends two walking readings, then
+// readings with 80 m accuracy that the walking rules do not accept.
+export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak') {
   await page.addInitScript((mode) => {
     let reading = 0;
     let watches = 0;
     const streams = new Map<number, ReturnType<typeof setInterval>>();
     Object.defineProperty(navigator, 'geolocation', { value: {
       watchPosition(success: (p: unknown) => void) {
-        if (mode !== 'walk' && mode !== 'stream') throw new Error('Unexpected GPS watch: ' + mode);
+        if (mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak') throw new Error('Unexpected GPS watch: ' + mode);
         const send = () => {
           reading += 1;
           success({ timestamp: 1_000_000 + reading * 10_000, coords: { latitude: 46 + reading * 0.0001, longitude: 14, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
         };
         // expo-location tags events with this id, so each watch needs its own.
         const id = ++watches;
+        if (mode === 'silent') return id;
+        if (mode === 'weak') {
+          setTimeout(send, 50);
+          setTimeout(send, 150);
+          setTimeout(() => success({ timestamp: 1_000_000 + 99 * 10_000, coords: { latitude: 46.0005, longitude: 14, accuracy: 80, altitude: null, altitudeAccuracy: null, heading: null, speed: null } }), 600);
+          return id;
+        }
         if (mode === 'stream') {
           setTimeout(send, 50);
           streams.set(id, setInterval(send, 700));

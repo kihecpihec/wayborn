@@ -214,7 +214,7 @@ test("an unexpected failure is reported without crashing and the controller stay
       },
     });
     assert.equal(await c.trigger("manual"), null);
-    assert.match(c.getSnapshot().error, /walks are safe on this device/i);
+    assert.match(c.getSnapshot().error, /adventures are safe on this device/i);
     assert.equal(c.getSnapshot().running, false);
     broken = false;
     assert.notEqual(await c.trigger("manual"), null);

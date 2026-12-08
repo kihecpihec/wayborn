@@ -1,0 +1,172 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+import type { ExpeditionResult } from "./contracts/expedition.ts";
+import { resultModel } from "./adventureResult.ts";
+import { summarizeSamples } from "./adventureSummary.ts";
+import { fogLayerSource } from "./fogLayer.ts";
+import { mapScreen, type MapScreenInput } from "./mapScreen.ts";
+import { fixFromLocation } from "./locationFix.ts";
+import { worldPresenceSprite } from "./mapSprites.ts";
+import { adventureBanner } from "./navigation/adventureBanner.ts";
+import { discoveryHeadline, formatArea, levelBounds, placesArea } from "./progressDisplay.ts";
+import { nextTrail, segmentsFromSamples } from "./trail.ts";
+
+// Expected values are written by hand from the M2 design package and D07 / D17.
+
+const base: MapScreenInput = {
+  phase: "idle", notice: null, saving: false, saveError: "", storage: "ready",
+  online: true, discoveryIncomplete: false, recoveryDraft: false, hasFix: true,
+};
+
+test("the Map shows the player chip when idle and the HUD while an adventure is under way", () => {
+  assert.equal(mapScreen(base).top, "player");
+  assert.equal(mapScreen({ ...base, phase: "waiting" }).top, "player");
+  for (const phase of ["active", "paused", "interrupted"] as const) assert.equal(mapScreen({ ...base, phase }).top, "hud");
+  assert.equal(mapScreen({ ...base, recoveryDraft: true }).mode, "recovery");
+  assert.equal(mapScreen({ ...base, recoveryDraft: true }).hudStatus, "stopped");
+  assert.equal(mapScreen({ ...base, phase: "paused" }).hudStatus, "paused");
+  assert.equal(mapScreen({ ...base, phase: "active" }).hudStatus, "walk");
+});
+
+test("a search that stopped before any fix offers a new start, not Resume or Finish", () => {
+  const model = mapScreen({ ...base, phase: "interrupted", notice: "signal-timeout", hasFix: false });
+  assert.equal(model.mode, "idle");
+  assert.equal(model.top, "player");
+  assert.equal(model.notice?.title, "No GPS fix yet");
+  assert.equal(model.notice?.body, "Nothing was recorded. Try again where your phone can see the open sky.");
+});
+
+test("GPS chips follow M2-03 and M2-11; permission is not a fix", () => {
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Waiting for a valid GPS fix…" });
+  assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "GPS good · Recording" });
+  assert.equal(mapScreen({ ...base, phase: "waiting", notice: "weak-signal" }).gps?.state, "weak");
+  assert.equal(mapScreen(base).gps, null);
+});
+
+test("notices: denied location (M2-11b), lost signal (M2-12), offline (M2-13), storage", () => {
+  const blocked = mapScreen({ ...base, notice: "permission-blocked" }).notice!;
+  assert.equal(blocked.title, "Location is off for Wayborn");
+  assert.equal(blocked.action?.id, "settings");
+  assert.equal(mapScreen({ ...base, notice: "permission-denied" }).notice?.action, undefined);
+  assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "weak-signal" }).notice?.kind, "weak-gps");
+  assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "signal-timeout" }).notice?.kind, "gps-lost");
+  // Backgrounding shows the interrupted panel, not a notice.
+  assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "background" }).notice, null);
+  // A weak signal while recording is an interruption only in this session, never on the idle map.
+  assert.equal(mapScreen({ ...base, notice: "weak-signal" }).notice, null);
+  const offline = mapScreen({ ...base, phase: "active", online: false }).notice!;
+  assert.equal(offline.title, "You're offline");
+  assert.equal(offline.body, "Recording continues on this device. Map areas you haven't loaded may be blank.");
+  assert.equal(mapScreen({ ...base, storage: "failed" }).notice?.kind, "storage");
+  assert.equal(mapScreen({ ...base, saveError: "x", storage: "failed" }).notice?.action?.id, "retry-save");
+});
+
+const result = (newCellCount: number, xpAwarded: number) =>
+  ({ newCellCount, xpAwarded, finalizedAt: 5, distanceM: 2310 }) as ExpeditionResult;
+const input = { available: true, online: true, formatTime: (ms: number) => `T${ms}` };
+
+test("M2-06: a pending adventure shows its estimate separately from confirmed XP", () => {
+  const m = resultModel({ ...input, entry: { state: { state: "pending" } }, estimatedPlaces: 6, progress: { xp: 7480, level: 12 } });
+  assert.equal(m.kind, "pending");
+  if (m.kind !== "pending") return;
+  assert.equal(m.headline, "1.3 ha newly discovered");
+  assert.equal(m.detail, "6 places · pending · estimate");
+  assert.equal(m.xpLabel, "≈ +60 XP");
+  assert.deepEqual(m.sync, { state: "waiting", label: "Saved on this device · waiting to sync" });
+  // PROGRESS-04: level 12 runs 6,600 to 7,800; the bar uses confirmed XP only.
+  assert.deepEqual(m.level, { level: 12, start: 6600, end: 7800, confirmedXp: 7480, estimatedXp: 60 });
+});
+
+test("M2-07: the confirmed result replaces the estimate and explains a smaller count", () => {
+  const m = resultModel({
+    ...input, entry: { state: { state: "confirmed", cursor: 1 } }, result: result(5, 50),
+    estimatedPlaces: 6, progress: { xp: 7530, level: 12 },
+  });
+  assert.equal(m.kind, "confirmed");
+  if (m.kind !== "confirmed") return;
+  assert.equal(m.headline, "1.1 ha newly discovered");
+  assert.equal(m.detail, "5 places · confirmed · permanent");
+  assert.equal(m.xp, 50);
+  assert.equal(m.level.estimatedXp, 0);
+  assert.match(m.note ?? "", /^Estimated 6 places\. Wayborn confirmed 5;/);
+});
+
+test("M2-08 and M2-10: rejection keeps its reason; clock_ahead shows the clock check", () => {
+  const rejected = resultModel({ ...input, entry: { state: { state: "rejected", code: "unsupported_region" } }, estimatedPlaces: 6, progress: { xp: 0, level: 1 } });
+  assert.deepEqual(rejected, { kind: "rejected", title: "Adventure not accepted", reason: "It is outside the supported area.", code: "unsupported_region" });
+  const clock = resultModel({ ...input, entry: { state: { state: "held", code: "clock_ahead", nextAttemptAt: 9 } }, estimatedPlaces: 1, progress: { xp: 0, level: 1 } });
+  assert.deepEqual(clock, { kind: "clock", title: "Check your clock", retryAt: "T9" });
+  const none = resultModel({ ...input, entry: null, estimatedPlaces: 0, progress: { xp: 0, level: 1 } });
+  assert.equal(none.kind === "pending" && none.headline, "No new ground this time");
+  const unknown = resultModel({ ...input, entry: { state: { state: "pending" } }, estimatedPlaces: null, progress: { xp: 0, level: 1 } });
+  assert.equal(unknown.kind === "pending" && unknown.headline, "New ground pending");
+});
+
+test("area and level display (decision 15, D07 trial schedule)", () => {
+  assert.equal(formatArea(placesArea(4)), "8,600 m²");
+  assert.equal(formatArea(placesArea(6)), "1.3 ha");
+  assert.equal(discoveryHeadline(0), "No new ground this time");
+  assert.deepEqual(levelBounds(1), { start: 0, end: 100 });
+  assert.deepEqual(levelBounds(13), { start: 7800, end: 9100 });
+});
+
+test("the trail keeps segments apart and archives a segment when the path restarts", () => {
+  const a = { latitude: 0, longitude: 0 }, b = { latitude: 1, longitude: 0 }, c = { latitude: 5, longitude: 0 };
+  const first = [a], extended = [a, b];
+  assert.deepEqual(nextTrail([], first, extended), []);
+  assert.deepEqual(nextTrail([], extended, []), [[a, b]]);
+  assert.deepEqual(nextTrail([], extended, [c]), [[a, b]]);
+  assert.deepEqual(
+    segmentsFromSamples([{ segment: 0, ...a }, { segment: 0, ...b }, { segment: 1, ...c }]),
+    [[a, b], [c]],
+  );
+});
+
+test("a stored adventure's totals never count a gap between segments", () => {
+  const s = (sequence: number, segment: number, latitude: number, timestamp: number) =>
+    ({ sequence, segment, latitude, longitude: 0, accuracy: 5, timestamp });
+  // About 11 m in 10 s, a 5-minute pause, then another 11 m in 10 s far away.
+  const summary = summarizeSamples([s(0, 0, 0, 0), s(1, 0, 0.0001, 10_000), s(2, 1, 0.01, 310_000), s(3, 1, 0.0101, 320_000)])!;
+  assert.equal(summary.activeSeconds, 20);
+  assert.ok(summary.meters > 22 && summary.meters < 23, `distance ${summary.meters}`);
+  assert.equal(summary.startedAt, 0);
+  assert.equal(summarizeSamples([]), null);
+});
+
+test("the fog bands step out from revealed ground and pending ground gets an outline", () => {
+  const fog = runInNewContext(fogLayerSource);
+  const cols = 30, rows = 3;
+  const confirmed = new Uint8Array(cols * rows), pending = new Uint8Array(cols * rows);
+  confirmed[cols + 0] = 1;
+  pending[cols + 1] = 1;
+  const grid = fog.classify(confirmed, pending, cols, rows);
+  assert.equal(grid.kind[cols], fog.CONFIRMED);
+  assert.equal(grid.kind[cols + 1], fog.PENDING);
+  assert.equal(grid.band[cols + 3], fog.NEAR); // 2 squares from pending
+  assert.equal(grid.band[cols + 8], fog.MID); // 7 squares
+  assert.equal(grid.band[cols + 20], fog.DEEP); // 19 squares
+  const edges = fog.pendingEdges(grid.kind, cols, rows);
+  // Top, bottom and right sides of the pending square; none toward the confirmed square.
+  assert.deepEqual([...edges.map((e: number[]) => e.join(","))].sort(), ["1,1,2,1", "1,2,2,2", "2,1,2,2"]);
+});
+
+test("the active-adventure banner points to an interrupted adventure awaiting recovery", () => {
+  const banner = adventureBanner({ phase: "idle", elapsed: 0, meters: 0, hasFix: false, recovery: true });
+  assert.equal(banner?.title, "Interrupted · Walk");
+  assert.equal(adventureBanner({ phase: "idle", elapsed: 0, meters: 0, hasFix: false }), null);
+});
+
+test("the map avatar is the canonical World presence sprite, byte for byte", () => {
+  const asset = readFileSync(new URL("../assets/ui/mini-default.png", import.meta.url)).toString("base64");
+  assert.equal(worldPresenceSprite, `data:image/png;base64,${asset}`);
+});
+
+test("an iPhone reading's fractional millisecond time becomes a whole millisecond", () => {
+  // expo-location on iOS reports timeIntervalSince1970 * 1000.
+  const fix = fixFromLocation({ latitude: 46.05, longitude: 14.5, accuracy: 5 }, 1765201234567.891);
+  assert.equal(fix.timestamp, 1765201234567);
+  assert.ok(Number.isInteger(fix.timestamp));
+  assert.equal(fixFromLocation({ latitude: 0, longitude: 0, accuracy: 5 }, 2000).timestamp, 2000);
+});

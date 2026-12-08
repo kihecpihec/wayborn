@@ -1,19 +1,78 @@
-import React, { useMemo, useState } from "react";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+// World Map (Map tab): M2-01, M2-03, M2-04, M2-05, M2-11, M2-11b, M2-12, M2-13, M2-14.
+// The map fills the screen; native glass chrome floats above it. Recording state lives in
+// WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
+// adventure except the player's explicit actions.
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Linking,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type LayoutChangeEvent,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { usePathname, useRouter } from "expo-router";
+import * as Location from "expo-location";
 import MapView from "./MapView";
+import { contextualLocationRequest } from "./locationExplanation";
 import { useWalkSession } from "./WalkSession";
 import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
+import { mapScreen, hudStatusLabel } from "./mapScreen";
+import { useOnline } from "./useOnline";
+import { useStoredAdventures } from "./useStoredAdventure";
+import { newPlaces } from "./adventureSummary";
+import {
+  ESTIMATED_XP_PER_PLACE,
+  formatActiveTime,
+  formatDistance,
+  levelBounds,
+} from "./progressDisplay";
+import {
+  AdventurePanel,
+  Button,
+  DiscoveryEstimateChip,
+  GlassRoundButton,
+  GlassSurface,
+  GpsStatusChip,
+  MapHud,
+  MapNotice,
+  PlayerChip,
+  color,
+  confirmAction,
+  haptics,
+  layout,
+  shadow,
+} from "./ui";
+
+const clock = (at: number) =>
+  new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+/** Re-renders every second while `on` (paused time on M2-04). */
+function useNow(on: boolean) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!on) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [on]);
+  return now;
+}
 
 export default function MapHome() {
   const sync = useSync();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
+  const online = useOnline();
   const [pixel, setPixel] = useState(true);
   const [recenter, setRecenter] = useState(0);
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
+  const [controlsHeight, setControlsHeight] = useState(0);
+  const [lowerHeight, setLowerHeight] = useState(0);
+  const [busy, setBusy] = useState(false);
 
   const {
-    session: { phase, track, discovery },
+    session: { phase, track, discovery, completed },
     notice,
     dispatch,
     start,
@@ -22,261 +81,487 @@ export default function MapHome() {
     canStart,
     saveError,
     walks,
+    trail,
+    held,
+    activeWalkId,
   } = useWalkSession();
+
+  // An adventure left by an earlier app run (M2-14). The one being recorded now is never offered.
+  const draft = useMemo(
+    () => walks.drafts.filter((d) => d.id !== activeWalkId).at(-1) ?? null,
+    [walks.drafts, activeWalkId],
+  );
+  const stored = useStoredAdventures(walks.store, draft ? [draft.id] : []);
+  const recovery = draft ? stored[draft.id] : undefined;
+
+  const model = mapScreen({
+    phase,
+    notice,
+    saving,
+    saveError,
+    storage: walks.status,
+    online,
+    discoveryIncomplete: walks.discoveryIncomplete || discovery.unavailable,
+    recoveryDraft: draft !== null,
+    hasFix: track.position !== null,
+  });
+  const recovering = model.mode === "recovery";
+  /**
+   * ACCESS-03: onboarding explains location use; a player who chose "Not now" there hears the
+   * same explanation here, before the system request, and only while the permission is undecided.
+   */
+  async function beginAdventure() {
+    const status = await Location.getForegroundPermissionsAsync().then(
+      (permission) => permission.status,
+      () => Location.PermissionStatus.UNDETERMINED,
+    );
+    if (
+      status === Location.PermissionStatus.UNDETERMINED &&
+      !(await confirmAction(contextualLocationRequest))
+    )
+      return;
+    start();
+  }
+
   const overlay = useMemo(
     () =>
       discoveryOverlay({
         confirmed: walks.confirmed,
+        // Once finished, a stored adventure comes back through walks.provisional; without
+        // durable storage (browser) the session's own cells are its only record.
         provisional: new Set([
           ...walks.provisional,
-          ...(phase === "finished" ? [] : discovery.cells),
+          ...(phase === "finished" && walks.status === "ready"
+            ? []
+            : discovery.cells),
         ]),
       }),
-    [walks.confirmed, walks.provisional, discovery.cells, phase],
+    [walks.confirmed, walks.provisional, discovery.cells, phase, walks.status],
   );
-  const [confirmFinish, setConfirmFinish] = useState(false);
-  const hasWalk = track.position !== null;
-  const canFinish = hasWalk && phase !== "finished";
-  const status = saving
-    ? "Saving walk…"
-    : phase === "waiting"
-      ? "Waiting for a valid GPS fix…"
-      : phase === "active"
-        ? "Recording walk"
-        : phase === "paused"
-          ? "Walk paused"
-          : phase === "interrupted"
-            ? notice || "GPS signal lost. Resume when ready."
-            : phase === "finished"
-              ? "Walk finished"
-              : "Ljubljana map preview";
+
+  // What the map shows: the live adventure, or the restored draft while recovery is offered.
+  const recoveredTrail = recovering && recovery ? recovery.trail : null;
+  const lastPoint = recoveredTrail?.at(-1)?.at(-1) ?? null;
+  const point = recoveredTrail ? lastPoint : track.position;
+
+  const meters = recovering ? (recovery?.summary?.meters ?? 0) : track.meters;
+  const seconds = recovering
+    ? (recovery?.summary?.activeSeconds ?? 0)
+    : track.elapsed;
+  const distance = formatDistance(meters);
+  const activeTime = formatActiveTime(seconds);
+
+  const sessionPlaces = [...discovery.cells].filter(
+    (c) => !walks.confirmed.has(c),
+  ).length;
+  const recoveryPlaces = recovery?.summary
+    ? newPlaces(recovery.summary.cells, walks.confirmed)
+    : null;
+
+  const now = useNow(model.mode === "paused" || model.mode === "interrupted");
+  const heldMs =
+    held.totalMs + (held.since === null ? 0 : Math.max(0, now - held.since));
+
+  const level = Math.max(1, walks.progress.level);
+  const bounds = levelBounds(level);
+
+  async function finishAdventure() {
+    const id = activeWalkId ?? `session-${completed.length + 1}`;
+    if (!saveError) {
+      const confirmed = await confirmAction({
+        title: "Finish this adventure?",
+        message: `${distance} · ${activeTime} active. It is saved on this device first and syncs when you are online. A finished adventure can't be resumed.`,
+        confirmLabel: "Finish adventure",
+        cancelLabel: "Keep going",
+      });
+      if (!confirmed) return;
+      haptics.primaryAction();
+    }
+    // Only an adventure with an accepted fix is stored; never show a result for nothing.
+    const recorded = track.position !== null;
+    if ((await finish()) && recorded)
+      router.push({ pathname: "/adventure/[id]", params: { id } });
+  }
+
+  async function settleDraft(action: "recover" | "discard") {
+    if (!draft) return;
+    if (action === "discard") {
+      const confirmed = await confirmAction({
+        title: "Discard this adventure?",
+        message:
+          "Its recorded trail and pending places are deleted from this device. This can't be undone.",
+        confirmLabel: "Discard adventure",
+        cancelLabel: "Keep it",
+        destructive: true,
+      });
+      if (!confirmed) return;
+    }
+    setBusy(true);
+    const done = await walks
+      .settle(action, draft.id)
+      .finally(() => setBusy(false));
+    if (done && action === "recover") {
+      sync.trigger("finished");
+      router.push({ pathname: "/adventure/[id]", params: { id: draft.id } });
+    }
+  }
+
+  function onNoticeAction(
+    id: NonNullable<NonNullable<typeof model.notice>["action"]>["id"],
+  ) {
+    if (id === "settings") void Linking.openSettings();
+    else if (id === "retry-storage") void walks.retry();
+    else if (id === "retry-save") void finishAdventure();
+    else {
+      setRetryingDiscovery(true);
+      void walks.refresh().finally(() => setRetryingDiscovery(false));
+    }
+  }
+
+  const top = insets.top + 4;
+  // The completion sheet (a route above the tabs) covers the lower part of the Map; keep the
+  // player visible above it, as on M2-06 to M2-08.
+  const sheetRoute = usePathname().startsWith("/adventure/");
+  const { height: windowHeight } = useWindowDimensions();
+  const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
+  const chromeTop =
+    model.top === "hud" ? top + 66 + 10 + layout.chipHeight + 8 : top + 48 + 8;
+  const onControlsLayout = (e: LayoutChangeEvent) =>
+    setControlsHeight(e.nativeEvent.layout.height);
+
+  const placesLabel = `${sessionPlaces} new ${sessionPlaces === 1 ? "place" : "places"} · ≈ +${sessionPlaces * ESTIMATED_XP_PER_PLACE} XP · pending`;
+  const showToast =
+    (model.mode === "recording" ||
+      model.mode === "paused" ||
+      model.mode === "interrupted") &&
+    sessionPlaces > 0;
+
+  const panel = (() => {
+    switch (model.mode) {
+      case "paused":
+        return (
+          <AdventurePanel
+            testID="adventure-paused"
+            title="Adventure paused"
+            subtitle={
+              walks.status === "ready"
+                ? "Recording is stopped. Your trail is safe on this device."
+                : "Recording is stopped. This browser keeps your trail for this session only."
+            }
+            stats={[
+              { value: distance, label: "Distance" },
+              { value: activeTime, label: "Active time" },
+              {
+                value: formatActiveTime(heldMs / 1000),
+                label: "Paused, not counted",
+                muted: true,
+              },
+            ]}
+            info={{
+              icon: "shieldCheck",
+              text: "Pausing breaks your trail. The gap never adds distance, discovery or area.",
+            }}
+          >
+            <Button
+              label="Resume"
+              icon="play"
+              onPress={start}
+              disabled={!canStart}
+            />
+            <Button
+              variant="secondary"
+              label="Finish adventure"
+              icon="flag"
+              loading={saving}
+              onPress={() => void finishAdventure()}
+            />
+          </AdventurePanel>
+        );
+      case "interrupted":
+        if (model.notice) return null;
+        return (
+          <AdventurePanel
+            testID="adventure-interrupted"
+            title="Adventure interrupted"
+            subtitle={
+              notice === "background"
+                ? "Wayborn went into the background, so recording stopped."
+                : "Recording stopped at your last accepted point."
+            }
+            stats={[
+              { value: distance, label: "Distance" },
+              { value: activeTime, label: "Active time" },
+              {
+                value: formatActiveTime(heldMs / 1000),
+                label: "Stopped, not counted",
+                muted: true,
+              },
+            ]}
+            info={{
+              icon: "shieldCheck",
+              text: "The time away adds no distance, places or active time. Resume starts a new segment.",
+            }}
+          >
+            <Button
+              label="Resume"
+              icon="play"
+              onPress={start}
+              disabled={!canStart}
+            />
+            <Button
+              variant="secondary"
+              label="Finish adventure"
+              icon="flag"
+              loading={saving}
+              onPress={() => void finishAdventure()}
+            />
+          </AdventurePanel>
+        );
+      case "recovery":
+        return (
+          <AdventurePanel
+            testID="adventure-recovery"
+            title="Adventure interrupted"
+            subtitle={`From ${clock(recovery?.summary?.startedAt ?? draft!.at)}. Wayborn closed while it was recording.`}
+            stats={[
+              { value: distance, label: "Distance" },
+              { value: activeTime, label: "Active time" },
+              {
+                value: recoveryPlaces === null ? "–" : String(recoveryPlaces),
+                label: "New places (≈)",
+                muted: true,
+                accessibilityLabel: `About ${recoveryPlaces ?? 0} new places, estimate`,
+              },
+            ]}
+            info={{
+              icon: "shieldCheck",
+              text: "Saved up to the last accepted point. The time away adds no distance, places or active time.",
+            }}
+          >
+            <Button
+              label="Finish and save"
+              icon="flag"
+              loading={busy}
+              disabled={walks.busy}
+              onPress={() => void settleDraft("recover")}
+            />
+            <Button
+              variant="destructive"
+              label="Discard adventure…"
+              icon="trash"
+              disabled={busy || walks.busy}
+              onPress={() => void settleDraft("discard")}
+            />
+          </AdventurePanel>
+        );
+      default:
+        return null;
+    }
+  })();
 
   return (
-    <SafeAreaView
-      testID="map-home"
-      style={styles.home}
-      // The bottom inset keeps the controls above the native tab bar, which
-      // overlays the screen on iOS.
-      edges={["top", "left", "right", "bottom"]}
-    >
-      <View style={styles.header}>
-        <Image
-          source={require("../assets/wayborn-icon.png")}
-          style={styles.logo}
-          accessible={false}
-        />
-        <View style={styles.heading}>
-          <Text accessibilityRole="header" style={styles.title}>
-            Wayborn
-          </Text>
-          <Text style={styles.preview} accessibilityLiveRegion="polite">
-            {status}
-          </Text>
-        </View>
-      </View>
-      <View testID="map-screen" style={styles.map}>
+    <View testID="map-home" style={styles.home}>
+      <View testID="map-screen" style={StyleSheet.absoluteFill}>
         <MapView
-          point={track.position}
-          path={track.path}
+          point={point}
+          path={recoveredTrail ? [] : track.path}
+          segments={recoveredTrail ?? trail}
+          phase={recovering ? "interrupted" : phase}
+          weak={
+            model.mode === "interrupted" &&
+            (notice === "weak-signal" ||
+              notice === "signal-timeout" ||
+              notice === "gps-error")
+          }
+          insets={{
+            top: chromeTop,
+            bottom: controlsHeight + 8,
+            attribution: lowerHeight + Math.max(insets.bottom, 12) + 16,
+          }}
           recenter={recenter}
           pixel={pixel}
           discovery={overlay}
         />
       </View>
-      <View style={styles.legend}>
-        <Text style={styles.preview}>◆ Confirmed</Text>
-        <Text style={styles.preview}>◇ Provisional</Text>
-      </View>
-      <View style={styles.controls}>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityLabel="Pixel map"
-          accessibilityState={{ checked: pixel }}
-          onPress={() => setPixel((value) => !value)}
-          style={[styles.button, pixel && styles.selected]}
-        >
-          <Text style={styles.label}>
-            {pixel ? "Pixel map" : "Standard map"}
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setRecenter((value) => value + 1)}
-          style={styles.button}
-        >
-          <Text style={styles.label}>
-            {hasWalk ? "Recenter on walk" : "Recenter preview"}
-          </Text>
-        </Pressable>
-      </View>
-      <View style={styles.walk}>
-        {phase === "idle" && notice !== "" && (
-          <Text accessibilityRole="alert" style={styles.notice}>
-            {notice}
-          </Text>
-        )}
-        {phase === "idle" && (
+
+      <View style={[styles.top, { top }]} pointerEvents="box-none">
+        {model.top === "player" ? (
+          <PlayerChip
+            level={level}
+            confirmedXp={walks.progress.xp}
+            levelStartXp={bounds.start}
+            levelEndXp={bounds.end}
+          />
+        ) : (
           <>
-            <Text style={styles.preview}>
-              Wayborn uses your location only while a walk you started is
-              recording with the app open. Browsing the map never uses it.
-            </Text>
-            <Text style={styles.preview}>
-              Stay aware of your surroundings. Wayborn does not check whether a
-              route is safe or open to the public.
-            </Text>
+            <MapHud
+              testID="map-hud"
+              distance={distance}
+              activeTime={activeTime}
+              status={model.hudStatus}
+              statusLabel={hudStatusLabel(model.hudStatus)}
+            />
+            {showToast && (
+              <DiscoveryEstimateChip
+                testID="discovery-estimate"
+                label={placesLabel}
+              />
+            )}
           </>
         )}
-        {hasWalk && (
-          <Text style={styles.preview}>
-            {Math.round(track.meters)} m · {Math.floor(track.elapsed)} s active
-          </Text>
-        )}
-        <Text style={styles.preview}>
-          {walks.status === "ready"
-            ? sync.snapshot.availability === "available"
-              ? "Walks are saved on this device. Pending discovery syncs when connected."
-              : "Walks are saved on this device. Sync is unavailable."
-            : walks.status === "loading"
-              ? "Opening saved walks…"
-              : walks.status === "failed"
-                ? "Storage is unavailable. Retry before starting a walk."
-                : "Walks are kept for this browser session only."}
-        </Text>
-        {saveError !== "" && <Text accessibilityRole="alert">{saveError}</Text>}
-        {(walks.discoveryIncomplete || discovery.unavailable) && (
-          <Text style={styles.preview} accessibilityLiveRegion="polite">
-            Discovery preview is unavailable for some walks.
-          </Text>
-        )}
-        {walks.discoveryIncomplete && walks.status === "ready" && (
-          <Pressable
-            accessibilityRole="button"
-            disabled={retryingDiscovery}
-            style={styles.button}
-            onPress={() => {
-              setRetryingDiscovery(true);
-              void walks.refresh().finally(() => setRetryingDiscovery(false));
-            }}
-          >
-            <Text style={styles.label}>
-              {retryingDiscovery
-                ? "Refreshing discovery…"
-                : "Retry saved discovery"}
-            </Text>
-          </Pressable>
-        )}
-        {walks.status === "failed" && (
-          <Pressable
-            accessibilityRole="button"
-            style={styles.button}
-            onPress={() => void walks.retry()}
-          >
-            <Text style={styles.label}>Retry storage</Text>
-          </Pressable>
-        )}
-        <View style={styles.actions}>
-          <Pressable
-            accessibilityRole="button"
-            disabled={!canStart}
-            accessibilityState={{ disabled: !canStart }}
-            style={[styles.button, styles.selected]}
-            onPress={() => {
-              if (phase === "waiting") dispatch({ type: "cancel" });
-              else if (phase === "active") dispatch({ type: "pause" });
-              else start();
-            }}
-          >
-            <Text style={styles.label}>
-              {phase === "waiting"
-                ? "Cancel GPS search"
-                : phase === "active"
-                  ? "Pause walk"
-                  : canFinish
-                    ? "Resume walk"
-                    : "Start walk"}
-            </Text>
-          </Pressable>
-          {canFinish && (
-            <Pressable
-              accessibilityRole="button"
-              disabled={saving}
-              accessibilityState={{ disabled: saving }}
-              style={styles.button}
+      </View>
+
+      <View
+        style={[
+          styles.bottom,
+          { paddingBottom: Math.max(insets.bottom, 12) + 8 },
+        ]}
+        pointerEvents="box-none"
+        onLayout={onControlsLayout}
+      >
+        {!panel && (
+          <View style={styles.side} pointerEvents="box-none">
+            <GlassRoundButton
+              icon="layers"
+              accessibilityLabel={
+                pixel
+                  ? "Map style: pixel. Switch to standard map"
+                  : "Map style: standard. Switch to pixel map"
+              }
+              testID="map-style"
               onPress={() => {
-                if (confirmFinish || saveError) {
-                  void finish().then((saved) => {
-                    if (saved) setConfirmFinish(false);
-                  });
-                } else setConfirmFinish(true);
+                haptics.selection();
+                setPixel((value) => !value);
               }}
-            >
-              <Text style={styles.label}>
-                {saving
-                  ? "Saving walk…"
-                  : saveError
-                    ? "Retry saving walk"
-                    : confirmFinish
-                      ? "Confirm finish"
-                      : "Finish walk"}
-              </Text>
-            </Pressable>
+            />
+            <GlassRoundButton
+              icon="locate"
+              accessibilityLabel={
+                point ? "Recenter on your position" : "Recenter the map"
+              }
+              testID="map-recenter"
+              onPress={() => setRecenter((value) => value + 1)}
+            />
+          </View>
+        )}
+        <View
+          style={styles.lower}
+          pointerEvents="box-none"
+          onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
+        >
+          {model.gps && !model.notice && (
+            <GpsStatusChip
+              testID="gps-status"
+              state={model.gps.state}
+              label={model.gps.label}
+            />
           )}
-          {canFinish && confirmFinish && (
-            <Pressable
-              accessibilityRole="button"
-              style={styles.button}
-              onPress={() => setConfirmFinish(false)}
-            >
-              <Text style={styles.label}>Keep walk</Text>
-            </Pressable>
+          {model.notice &&
+            model.mode !== "paused" &&
+            model.mode !== "recovery" && (
+              <MapNotice
+                testID="map-notice"
+                kind={model.notice.kind}
+                title={model.notice.title}
+                body={model.notice.body}
+                action={
+                  model.notice.action && {
+                    label:
+                      model.notice.action.id === "retry-discovery" &&
+                      retryingDiscovery
+                        ? "Retrying…"
+                        : model.notice.action.label,
+                    onPress: () => onNoticeAction(model.notice!.action!.id),
+                  }
+                }
+              />
+            )}
+          {panel}
+          {(model.mode === "idle" || model.mode === "finished") && (
+            <Button
+              label="Start adventure"
+              icon="compass"
+              disabled={!canStart}
+              onPress={() => void beginAdventure()}
+            />
+          )}
+          {model.mode === "searching" && (
+            <Button
+              variant="secondary"
+              label="Cancel GPS search"
+              style={styles.darkCapsule}
+              icon="close"
+              onPress={() => dispatch({ type: "cancel" })}
+            />
+          )}
+          {(model.mode === "recording" ||
+            (model.mode === "interrupted" && model.notice)) && (
+            <View style={styles.row}>
+              {model.mode === "recording" ? (
+                <Button
+                  style={styles.grow}
+                  label="Pause"
+                  icon="pause"
+                  onPress={() => dispatch({ type: "pause" })}
+                />
+              ) : (
+                <Button
+                  style={styles.grow}
+                  label="Resume"
+                  icon="play"
+                  onPress={start}
+                  disabled={!canStart}
+                />
+              )}
+              <FinishFlag
+                busy={saving}
+                onPress={() => void finishAdventure()}
+              />
+            </View>
           )}
         </View>
       </View>
-    </SafeAreaView>
+    </View>
+  );
+}
+
+/** The flag button next to Pause (M2-03): opens the finish confirmation (M2-05). */
+function FinishFlag({ onPress, busy }: { onPress: () => void; busy: boolean }) {
+  return (
+    <View style={styles.flagShadow}>
+      <GlassSurface radius={28} tone="panel" style={styles.flag}>
+        <Button
+          variant="secondary"
+          label=""
+          accessibilityLabel="Finish adventure"
+          icon={busy ? undefined : "flag"}
+          loading={busy}
+          onPress={onPress}
+          style={styles.flagButton}
+        />
+      </GlassSurface>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  home: { flex: 1, backgroundColor: "#f4f2ec" },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+  home: { flex: 1, backgroundColor: color.background },
+  top: { position: "absolute", left: 16, right: 16, gap: 10 },
+  bottom: { position: "absolute", left: 16, right: 16, bottom: 0, gap: 12 },
+  side: { alignSelf: "flex-end", gap: 10, marginBottom: 2 },
+  lower: { gap: 12 },
+  // M2-11 draws Cancel as a dark navy capsule so it reads over pale fog.
+  darkCapsule: { backgroundColor: color.surfacePanel },
+  row: { flexDirection: "row", gap: 12 },
+  grow: { flex: 1 },
+  flagShadow: { borderRadius: 28, boxShadow: shadow.glass },
+  flag: { width: 64, height: layout.buttonHeight },
+  flagButton: {
+    minHeight: layout.buttonHeight,
+    paddingHorizontal: 0,
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    boxShadow: "none",
+    gap: 0,
   },
-  logo: { width: 44, height: 44, borderRadius: 10 },
-  heading: { flex: 1 },
-  title: { color: "#141c30", fontSize: 24, fontWeight: "800" },
-  preview: { color: "#444d60", fontSize: 14 },
-  notice: { color: "#141c30", fontSize: 14, fontWeight: "700" },
-  map: { flex: 1, backgroundColor: "#e4eadc" },
-  legend: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingTop: 6,
-  },
-  controls: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  walk: { paddingHorizontal: 16, paddingBottom: 12, gap: 6 },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  button: {
-    minHeight: 44,
-    justifyContent: "center",
-    borderWidth: 1,
-    borderColor: "#b8b5ac",
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    backgroundColor: "#fcfbf8",
-  },
-  selected: { backgroundColor: "#ffcc43", borderColor: "#c39215" },
-  label: { color: "#141c30", fontWeight: "700" },
 });

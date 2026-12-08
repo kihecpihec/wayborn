@@ -18,7 +18,7 @@ export type SyncSnapshot = {
 // Trial value: coming back to the app within 30 s of the last pass does not start another one.
 const FOREGROUND_MIN_MS = 30_000;
 const MIN_RETRY_DELAY_MS = 1_000;
-const UNEXPECTED = "Syncing hit a problem. Your walks are safe on this device. It will be tried again.";
+const UNEXPECTED = "Syncing hit a problem. Your adventures are safe on this device. It will be tried again.";
 
 export function createSyncController(options: {
   accountId: string;

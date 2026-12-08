@@ -162,6 +162,7 @@ test("display styles use Pixelify Sans and functional styles use Nunito", () => 
     "totalReward",
     "title",
     "stat",
+    "hudStat",
     "level",
     "cardReward",
     "wordmark",

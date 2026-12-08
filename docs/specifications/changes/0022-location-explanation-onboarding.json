@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "ACCESS",
+      "before": "9bc87a126af1c336ecc35e6938c5dfda4c525d3e2134100d07db2d94b55ea066",
+      "after": "b70dd0e45caa2604ec8017bd738034fa3ee0633fd26f0821ea003f75448f29e5",
+      "rationale": "M2 World Map (plan steps 1, 5 to 7): the canonical idle Map (M2-01) has no permanent location text, while ACCESS-03 required the Map itself to explain location use. Decided by Ismar on 8 December 2026 after the iPhone review: the explanation lives in onboarding (ENT-06 location step and the ENT-11 safety line), and a contextual explanation precedes any location request that onboarding did not settle (a player who chose Not now).",
+      "impact": "One ACCESS rule added; ACCESS-03 now covers a player who postponed location in onboarding: no permanent explanation on the idle Map, the same explanation in context before the system request, and labeled 44 px controls. ACCESS-01 and ACCESS-02 unchanged; feature stays implemented.",
+      "review": "Check that onboarding's location step says location is used only while an adventure the player started is recording with the app open, never while browsing; that the stay-aware line promises no safe routes; that the Map asks only when the permission is undetermined; and that no location request happens before that explanation."
+    }
+  ]
+}

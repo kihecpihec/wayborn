@@ -7,6 +7,7 @@
 // saved with the account (AuthSession.completeStep) before the next step appears;
 // finishing the last one makes the root layout open the app.
 import * as Location from "expo-location";
+import { locationUse, safetyLine } from "../locationExplanation";
 import { router } from "expo-router";
 import React, { useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -74,7 +75,7 @@ export function LocationRoute() {
           </StoryCard>
         </View>
         <View style={{ gap: 22, marginTop: 26 }}>
-          <FeatureRow icon="walk" title="Only while you adventure" detail="Used when you start one, never to browse." />
+          <FeatureRow icon="walk" title={locationUse.title} detail={locationUse.detail} />
           <FeatureRow icon="shieldCheck" title="Your route stays private" detail="Friends see only zone snapshots you share." />
           <FeatureRow icon="settings" title="You stay in control" detail="Change it any time in your phone's Settings." />
         </View>
@@ -157,7 +158,7 @@ export function WorldRoute() {
           </AppText>
         </View>
         <View style={{ gap: 16, marginTop: 20 }}>
-          <FeatureRow icon="shield" title="Walk safely and respect private land." />
+          <FeatureRow icon="shield" title={safetyLine} />
           <FeatureRow icon="verified" title="Panning the map earns nothing. Only real, valid movement counts." />
         </View>
         <View style={styles.fill} />

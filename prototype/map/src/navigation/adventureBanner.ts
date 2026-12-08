@@ -49,6 +49,8 @@ export function adventureBanner(session: {
   elapsed: number;
   meters: number;
   hasFix: boolean;
+  /** An adventure left by an earlier app run waits for Finish and save or Discard (M2-14). */
+  recovery?: boolean;
 }): AdventureBannerModel | null {
   const detail = `${formatActiveTime(session.elapsed)} · ${formatDistance(session.meters)}`;
   switch (session.phase) {
@@ -70,6 +72,8 @@ export function adventureBanner(session: {
         ? { state: "attention", title: `Interrupted · ${ACTIVITY_TYPE}`, detail }
         : null;
     default:
-      return null;
+      return session.recovery
+        ? { state: "attention", icon: "stopped", title: `Interrupted · ${ACTIVITY_TYPE}`, detail: "Finish or discard it on the Map" }
+        : null;
   }
 }

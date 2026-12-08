@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { AppText } from "./AppText";
+import { GlassSurface } from "./Glass";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -129,14 +130,14 @@ export function GlassRoundButton({
       onPress={onPress}
       // 44 pt visual, 48 pt hit area (tokens.json target-min).
       hitSlop={(layout.minTouchTarget - layout.glassButtonSize) / 2}
-      style={({ pressed }) => [
-        styles.round,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-        style,
-      ]}
+      style={[styles.roundHit, disabled && styles.disabled, style]}
     >
-      <Icon name={icon} size={22} color={color.textPrimary} />
+      {({ pressed }) => (
+        <GlassSurface radius={layout.glassButtonSize / 2} style={styles.round}>
+          <Icon name={icon} size={22} color={color.textPrimary} />
+          {pressed && <View pointerEvents="none" style={styles.pressedOverlay} />}
+        </GlassSurface>
+      )}
     </Pressable>
   );
 }
@@ -265,17 +266,19 @@ const styles = StyleSheet.create({
     borderColor: color.strokeGlass,
     boxShadow: shadow.glass,
   },
-  round: {
+  roundHit: {
     width: layout.glassButtonSize,
     height: layout.glassButtonSize,
     borderRadius: layout.glassButtonSize / 2,
-    backgroundColor: color.surfaceGlass,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
     boxShadow: shadow.glass,
+  },
+  round: {
+    width: layout.glassButtonSize,
+    height: layout.glassButtonSize,
     alignItems: "center",
     justifyContent: "center",
   },
+  pressedOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "#ffffff1f" },
   link: {
     minHeight: layout.minTouchTarget,
     justifyContent: "center",

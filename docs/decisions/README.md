@@ -134,6 +134,15 @@ account's Supabase user metadata) while location permission stays a per-device
 setting; the 8-character minimum applies when a password is set and never blocks an
 existing account from signing in. See [authentication and onboarding](../auth-onboarding.md).
 
+Decided by Ismar on 8 December 2026 (World Map and adventure step, after the iPhone
+review): the location and safety explanation lives in onboarding (ENT-06, ENT-11), and
+the Map shows the same explanation in context only before a location request onboarding
+did not settle, with no permanent text on the idle Map (ACCESS-03 changed, change record
+0022). Weak GPS keeps Hanan's existing behaviour: a fix the walking rules reject stops the
+adventure, which the player resumes (no M2-12 "keep recording" state). The adapted states
+for an interruption in the same session (M2-14 panel with Resume) and the "Interrupted ·
+Walk" recovery banner are approved. See [World Map and adventure](../m2-world-map-adventure.md).
+
 Still open (do not invent values): resend limits per hour, code invalidation on
 resend, any password rule beyond length, display-name
 rules (characters, length, normalisation, reserved words, moderation, change

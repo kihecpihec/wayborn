@@ -1495,7 +1495,8 @@
       "rules": [
         "Explain foreground location use and safe/private access boundaries.",
         "Use readable text, accessible labels and adequate targets.",
-        "Do not promise safe/public routing."
+        "Do not promise safe/public routing.",
+        "Onboarding's location step explains foreground-only location use and asks players to stay aware of their surroundings without promising safe routes; the idle Map shows no permanent explanation. A location request that onboarding did not settle is preceded by the same explanation in context (decided by Ismar, 8 December 2026)."
       ],
       "endResult": "Core flows usable with a screen reader and without continuous map attention.",
       "dependencies": [
@@ -1518,9 +1519,9 @@
         },
         {
           "id": "ACCESS-03",
-          "given": "A signed-in player on the map who has not started a walk",
+          "given": "A signed-in player on the map who postponed location in onboarding and has not started a walk",
           "when": "read the map screen, then start, pause and finish a walk using only labeled controls",
-          "then": "the map explains before any location request that location is used only during a walk the player starts, with the app open, and never while browsing; it asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high",
+          "then": "the idle map shows no permanent location explanation; before the location request an explanation says location is used only during a walk the player starts, with the app open, and never while browsing, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high",
           "level": "ui"
         }
       ]

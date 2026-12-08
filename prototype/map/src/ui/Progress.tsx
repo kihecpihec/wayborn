@@ -139,14 +139,25 @@ export function PageDots({
 }
 
 /** `Native / Stat`: Pixelify value over a Nunito label (HUD). */
-export function Stat({ value, label }: { value: string; label: string }) {
+export function Stat({
+  value,
+  label,
+  tone = "textPrimary",
+  accessibilityLabel,
+}: {
+  value: string;
+  label: string;
+  /** M2-04 draws the paused time, which is not counted, in mist. */
+  tone?: "textPrimary" | "textSecondary";
+  accessibilityLabel?: string;
+}) {
   return (
     <View
       style={styles.stat}
       accessible
-      accessibilityLabel={`${label}: ${value}`}
+      accessibilityLabel={accessibilityLabel ?? `${label}: ${value}`}
     >
-      <AppText variant="stat" chrome>
+      <AppText variant="stat" tone={tone} chrome style={{ fontVariant: ["tabular-nums"] }}>
         {value}
       </AppText>
       <AppText variant="caption" tone="textSecondary" chrome>

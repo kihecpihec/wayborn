@@ -207,7 +207,7 @@
       ]
     },
     "ACCESS": {
-      "digest": "9bc87a126af1c336ecc35e6938c5dfda4c525d3e2134100d07db2d94b55ea066",
+      "digest": "b70dd0e45caa2604ec8017bd738034fa3ee0633fd26f0821ea003f75448f29e5",
       "status": "implemented",
       "scenarios": [
         "ACCESS-01",

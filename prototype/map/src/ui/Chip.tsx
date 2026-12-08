@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { AppText } from "./AppText";
+import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import {
@@ -69,7 +70,13 @@ export function Chip({
       </AppText>
     </>
   );
-  const chipStyle = [styles.chip, surfaceStyle[surface], style];
+  const glass = surface === "glass";
+  const chipStyle = [styles.chip, !glass && surfaceStyle[surface], style];
+  const body = glass ? (
+    <GlassSurface radius={layout.chipHeight / 2} style={[styles.chip, styles.glassShadow, style]}>
+      {content}
+    </GlassSurface>
+  ) : null;
   if (onPress)
     return (
       <Pressable
@@ -78,9 +85,9 @@ export function Chip({
         accessibilityLabel={accessibilityLabel ?? label}
         onPress={onPress}
         hitSlop={(layout.minTouchTarget - layout.chipHeight) / 2}
-        style={({ pressed }) => [chipStyle, pressed && { opacity: 0.82 }]}
+        style={({ pressed }) => (glass ? styles.glassHit : [chipStyle, pressed && { opacity: 0.82 }])}
       >
-        {content}
+        {body ?? content}
       </Pressable>
     );
   return (
@@ -89,9 +96,9 @@ export function Chip({
       accessible
       accessibilityRole="text"
       accessibilityLabel={accessibilityLabel ?? label}
-      style={chipStyle}
+      style={glass ? styles.glassHit : chipStyle}
     >
-      {content}
+      {body ?? content}
     </View>
   );
 }
@@ -163,6 +170,8 @@ const styles = StyleSheet.create({
     maxWidth: "100%",
   },
   label: { flexShrink: 1 },
+  glassHit: { alignSelf: "flex-start", maxWidth: "100%" },
+  glassShadow: { boxShadow: shadow.glass, alignSelf: "auto" },
 });
 
 const surfaceStyle = StyleSheet.create({

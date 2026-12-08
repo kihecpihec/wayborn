@@ -23,6 +23,10 @@ import {
 import { Chip, GpsStatusChip, SyncStatusChip } from "./Chip";
 import { ActiveAdventureBanner, AdventureCard, MapNotice } from "./Discovery";
 import { haptics } from "./haptics";
+import { AdventurePanel, DiscoveryEstimateChip, MapHud } from "./WorldMap";
+import { AdventureResultView } from "../AdventureResult";
+import { resultModel } from "../adventureResult";
+import type { ExpeditionResult } from "../contracts/expedition";
 import {
   LargeTitleHeader,
   NavHeader,
@@ -589,10 +593,156 @@ function Showcase() {
         />
       </Section>
 
+      <Section title="World Map chrome" source="M2-03, M2-04, M2-14 (page 04b)">
+        <MapHud
+          distance="2.31 km"
+          activeTime="18:42"
+          status="walk"
+          statusLabel="Walk"
+        />
+        <MapHud
+          distance="2.31 km"
+          activeTime="18:42"
+          status="paused"
+          statusLabel="Paused"
+        />
+        <MapHud
+          distance="2.31 km"
+          activeTime="18:42"
+          status="stopped"
+          statusLabel="Stopped"
+        />
+        <DiscoveryEstimateChip label="6 new places · ≈ +60 XP · pending" />
+        <AdventurePanel
+          title="Adventure paused"
+          subtitle="Recording is stopped. Your trail is safe on this device."
+          stats={[
+            { value: "2.31 km", label: "Distance" },
+            { value: "18:42", label: "Active time" },
+            { value: "2:18", label: "Paused, not counted", muted: true },
+          ]}
+          info={{
+            icon: "shieldCheck",
+            text: "Pausing breaks your trail. The gap never adds distance, discovery or area.",
+          }}
+        >
+          <Button label="Resume" icon="play" onPress={() => undefined} />
+          <Button
+            variant="secondary"
+            label="Finish adventure"
+            icon="flag"
+            onPress={() => undefined}
+          />
+        </AdventurePanel>
+        <AdventurePanel
+          title="Adventure interrupted"
+          subtitle="From 18:20. Wayborn closed while it was recording."
+          stats={[
+            { value: "2.31 km", label: "Distance" },
+            { value: "18:42", label: "Active time" },
+            { value: "6", label: "New places (≈)", muted: true },
+          ]}
+          info={{
+            icon: "shieldCheck",
+            text: "Saved up to the last accepted point. The time away adds no distance, places or active time.",
+          }}
+        >
+          <Button
+            label="Finish and save"
+            icon="flag"
+            onPress={() => undefined}
+          />
+          <Button
+            variant="destructive"
+            label="Discard adventure…"
+            icon="trash"
+            onPress={() => undefined}
+          />
+        </AdventurePanel>
+      </Section>
+
+      <Section
+        title="Adventure results"
+        source="M2-06, M2-07, M2-08, M2-10 (illustrative values)"
+      >
+        {sampleResults.map(([name, model]) => (
+          <View key={name} style={{ marginHorizontal: -layout.screenMargin }}>
+            <AdventureResultView
+              key={name}
+              inline
+              model={model}
+              meters={2310}
+              seconds={1122}
+              startedAt={new Date(2026, 11, 8, 18, 20).getTime()}
+              bottomInset={0}
+              onClose={() => undefined}
+              onRetry={() => undefined}
+              retrying={false}
+              onDiscard={() => undefined}
+              discardDisabled={false}
+            />
+          </View>
+        ))}
+      </Section>
+
       <SheetPreview open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </ScrollView>
   );
 }
+
+const sampleTime = (ms: number) =>
+  new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const sampleBase = { available: true, online: true, formatTime: sampleTime };
+const sampleResults = [
+  [
+    "pending",
+    resultModel({
+      ...sampleBase,
+      entry: { state: { state: "pending" } },
+      estimatedPlaces: 6,
+      progress: { xp: 7480, level: 12 },
+    }),
+  ],
+  [
+    "confirmed",
+    resultModel({
+      ...sampleBase,
+      entry: { state: { state: "confirmed", cursor: 1 } },
+      result: {
+        newCellCount: 5,
+        revisitedCellCount: 1,
+        xpAwarded: 50,
+        finalizedAt: new Date(2026, 11, 8, 18, 47).getTime(),
+      } as ExpeditionResult,
+      estimatedPlaces: null,
+      progress: { xp: 7530, level: 12 },
+    }),
+  ],
+  [
+    "rejected",
+    resultModel({
+      ...sampleBase,
+      entry: { state: { state: "rejected", code: "unsupported_region" } },
+      estimatedPlaces: 6,
+      progress: { xp: 0, level: 1 },
+    }),
+  ],
+  [
+    "clock",
+    resultModel({
+      ...sampleBase,
+      entry: {
+        state: {
+          state: "held",
+          code: "clock_ahead",
+          nextAttemptAt: new Date(2026, 11, 8, 7, 55).getTime(),
+        },
+      },
+      estimatedPlaces: 4,
+      progress: { xp: 0, level: 1 },
+    }),
+  ],
+] as const;
 
 function Section({
   title,

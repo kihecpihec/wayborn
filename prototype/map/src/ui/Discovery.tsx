@@ -5,6 +5,7 @@ import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { SyncStatusChip } from "./Chip";
+import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import {
@@ -35,7 +36,7 @@ export function MapNotice({
 }: MapNoticeProps) {
   const look = mapNoticeAppearance[kind];
   return (
-    <View testID={testID} style={styles.notice} accessibilityRole="alert">
+    <GlassSurface radius={radius.notice} tone="panel" testID={testID} style={styles.notice} accessibilityRole="alert">
       <IconTile icon={look.icon} tone={look.tone} />
       <View style={styles.noticeText} accessible>
         <AppText variant="noticeTitle">{title}</AppText>
@@ -58,7 +59,7 @@ export function MapNotice({
           </AppText>
         </Pressable>
       )}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -97,11 +98,8 @@ export function ActiveAdventureBanner({
 }: ActiveAdventureBannerProps) {
   const look = bannerAppearance[state];
   const inline = placement === "inline";
-  return (
-    <View
-      testID={testID}
-      style={placement === "panel" ? styles.banner : styles.bannerEmbedded}
-    >
+  const content = (
+    <>
       {!inline && <IconTile icon={icon ?? look.icon} tone={look.tone} />}
       <View
         style={styles.bannerText}
@@ -144,6 +142,15 @@ export function ActiveAdventureBanner({
         </AppText>
         <Icon name="chevronRight" size={16} color={color.accent} />
       </Pressable>
+    </>
+  );
+  return placement === "panel" ? (
+    <GlassSurface testID={testID} radius={radius.notice} tone="panel" style={styles.banner}>
+      {content}
+    </GlassSurface>
+  ) : (
+    <View testID={testID} style={styles.bannerEmbedded}>
+      {content}
     </View>
   );
 }
@@ -228,10 +235,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 12,
     padding: 12,
-    borderRadius: radius.notice,
-    backgroundColor: color.surfacePanel,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
     boxShadow: shadow.glass,
   },
   noticeText: { flex: 1, gap: 2 },
@@ -250,10 +253,6 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: radius.notice,
-    backgroundColor: color.surfacePanel,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
     boxShadow: shadow.glass,
   },
   bannerEmbedded: {

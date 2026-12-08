@@ -1,13 +1,34 @@
 import { pixelRendererSource } from "./pixelRenderer";
 import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
+import { fogLayerSource, fogStyle } from "./fogLayer";
+import { worldPresenceSprite } from "./mapSprites";
 
+
+// World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
+// Native above this WebView; this page draws only the pixel world: basemap, fog, reveal,
+// pending edge, trail and the avatar marker, plus the provider attribution.
 const style = `
-html,body,#map{height:100%;margin:0;background:#e4eadc} .leaflet-container{font-family:system-ui,sans-serif}.leaflet-control-attribution{font-size:11px!important}.hero{width:28px;height:35px;filter:drop-shadow(0 2px 2px rgba(20,28,48,.3))}.halo{background:#ffcc4355;border:2px solid #eeb839;border-radius:50%}.leaflet-control-zoom{border:1px solid rgba(20,28,48,.1)!important;box-shadow:none!important;border-radius:10px!important;overflow:hidden}.leaflet-control-zoom a{color:#141c30!important;background:#fcfbf8!important}.leaflet-control-zoom a:hover{background:#f4f2ec!important}.leaflet-bottom.leaflet-left{bottom:40px}.leaflet-bottom.leaflet-right{bottom:12px}#map-feedback{position:absolute;top:12px;left:12px;right:12px;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box;z-index:1000;background:#fcfbf8;padding:10px 12px;border-left:4px solid #ffcc43;border-radius:8px;color:#141c30;font:14px system-ui}#map-feedback button{margin-left:8px;min-height:44px;color:#141c30;background:#ffcc43;border:0;border-radius:6px;padding:0 12px;font:inherit;cursor:pointer}
+html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
+.leaflet-container{font-family:Nunito,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
+.leaflet-control-attribution{font:600 11px/14px Nunito,system-ui,-apple-system,sans-serif!important;color:#16243e!important;background:#fffefbe0!important;padding:1px 5px!important;margin:0 0 0 12px!important;border-radius:0}
+.leaflet-control-attribution a{color:#16243e!important}
+.leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
+#map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Nunito,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
+#map-feedback[hidden]{display:none}
+#map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Nunito,system-ui,-apple-system,sans-serif;cursor:pointer}
 .pixel-tile{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
-.discovery-map .leaflet-tile-pane,.discovery-map .leaflet-pixel-pane{filter:saturate(.55) brightness(.89)}
-#pixel-status{position:absolute;left:12px;bottom:108px;z-index:1000;display:none;max-width:60%;background:#fcfbf8;color:#141c30;border:1px solid rgba(20,28,48,.1);border-radius:8px;padding:8px 12px;font:500 11px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.fog-layer{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
+.wb-avatar .ground{position:absolute;left:6px;top:45px;width:36px;height:11px;box-sizing:border-box;border-radius:50%;background:#0a1224e6;border:2px solid #f3f4ee}
+.wb-avatar img{position:absolute;left:8px;top:14px;width:33px;height:38px;image-rendering:pixelated;image-rendering:crisp-edges}
+.wb-avatar.held img{opacity:.72}
+.wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
+.wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
+.wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
+#pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Nunito,system-ui,-apple-system,sans-serif;pointer-events:none}
 `;
+
 
 /*
  * Early boot (before Leaflet loads): start the tile worker so the TileJSON, the
@@ -198,8 +219,15 @@ map.on('moveend',soonPlan);
 map.on('zoomend',()=>{showStatus();soonPlan()});
 `;
 
+/** Tiles never loaded while offline show plain fog blue with a label (M2-13). */
+const missingTile =
+  "data:image/svg+xml," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${fogStyle.near}"/><text x="128" y="132" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="13" font-weight="600" fill="#56698a">Map not loaded</text></svg>`,
+  );
+
 export const mapDocument = `<!doctype html>
-<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>${style}</style></head>
+<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>${style}</style></head>
 <body><div id="map"></div><div id="pixel-status"></div>
 <div id="map-feedback"><span id="map-status" role="status">Loading map…</span><button id="map-retry" type="button" hidden>Retry map</button></div>
 <script id="wb-renderer">${pixelRendererSource}</script><script id="wb-engine">${tileEngineSource}</script><script>${backendBoot}</script>
@@ -224,6 +252,10 @@ window.updateWayborn=data=>{
   }
   if(!data||data.type!=='wayborn-location')return;
   latest=data;
+  if(data.insets){
+    document.documentElement.style.setProperty('--wb-top',data.insets.top+'px');
+    document.documentElement.style.setProperty('--wb-bottom',(data.insets.attribution??data.insets.bottom)+'px');
+  }
   if(applyUpdate)applyUpdate(data);
 };
 window.addEventListener('message',e=>{
@@ -260,45 +292,134 @@ function loadMap(){
 retry.addEventListener('click',loadMap);
 function initializeMap(){
 const preview=[46.0514,14.506];
+// No zoom buttons: pinch and double-tap zoom; the native layers and recenter buttons sit above.
 const map=L.map('map',{zoomControl:false}).setView(preview,17);
 map.attributionControl.setPrefix(false);
-L.control.zoom({position:'bottomleft'}).addTo(map);
-const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
-tiles.on('tileload',loading.tileDrawn).addTo(map);
+map.attributionControl.setPosition('bottomleft');
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
+// The "Map not loaded" placeholder (M2-13) is not a drawable basemap tile (MAP-04).
+tiles.on('tileload',e=>{if(!String(e.tile.src).startsWith('data:'))loading.tileDrawn()}).addTo(map);
 redraw=()=>tiles.redraw();
 ${pixelController}
 window.wbPerf.backend=wbBackend.mode();setPixel(true);
-const discoveryCanvas=L.canvas();
-const confirmed=L.polygon([],{renderer:discoveryCanvas,interactive:false,color:'#8b5a10',weight:2,fillColor:'#ffc83d',fillOpacity:.42}).addTo(map);
-const provisional=L.polygon([],{renderer:discoveryCanvas,interactive:false,color:'#16243e',weight:2,dashArray:'4 4',fillColor:'#fff2bf',fillOpacity:.27}).addTo(map);
-function displayCells(rings){
-  const longitude=map.getCenter().lng;
-  return rings.map(ring=>{
-    const origin=ring[0][1];
-    const shift=Math.round((longitude-origin)/360)*360;
-    return [ring.map(([lat,lng])=>[lat,lng+Math.round((origin-lng)/360)*360+shift])];
-  });
+
+/* Fog of war (FOG-04/05, D17 decisions 5 and 14). One canvas in a pane above the basemap and
+   below the trail and avatar. Revealed squares are left transparent, so the terrain shows
+   unchanged; pending squares get only a dashed ink edge where they meet fog. */
+const Fog=${fogLayerSource};
+const STEP=${fogStyle.step},MARGIN=9,BAND=['${fogStyle.near}','${fogStyle.mid}','${fogStyle.deep}'];
+map.createPane('fog').style.zIndex=380;
+const fogCanvas=document.createElement('canvas');
+fogCanvas.className='fog-layer leaflet-zoom-animated';
+map.getPane('fog').appendChild(fogCanvas);
+let fogRings={zoom:null,source:null,confirmed:[],pending:[]},fogState=null,fogFrame=0;
+function project(rings,z){return rings.map(ring=>ring.map(p=>{const w=map.project([p[0],p[1]],z);return[w.x,w.y]}))}
+function drawFog(){
+  fogFrame=0;
+  const z=map.getZoom(),source=latestDiscovery||{confirmed:[],provisional:[]};
+  if(fogRings.zoom!==z||fogRings.source!==source)fogRings={zoom:z,source,confirmed:project(source.confirmed,z),pending:project(source.provisional,z)};
+  const size=map.getSize(),origin=map.getPixelOrigin(),tl=map.containerPointToLayerPoint([0,0]).add(origin);
+  const gx0=Math.floor(tl.x/STEP)-MARGIN,gy0=Math.floor(tl.y/STEP)-MARGIN;
+  const cols=Math.ceil(size.x/STEP)+2*MARGIN+1,rows=Math.ceil(size.y/STEP)+2*MARGIN+1;
+  const confirmed=Fog.rasterize(fogRings.confirmed,gx0,gy0,cols,rows,STEP);
+  const pending=Fog.rasterize(fogRings.pending,gx0,gy0,cols,rows,STEP);
+  const grid=Fog.classify(confirmed,pending,cols,rows);
+  const dpr=Math.min(2,window.devicePixelRatio||1),w=cols*STEP,h=rows*STEP;
+  if(fogCanvas.width!==Math.round(w*dpr)||fogCanvas.height!==Math.round(h*dpr)){
+    fogCanvas.width=Math.round(w*dpr);fogCanvas.height=Math.round(h*dpr);
+    fogCanvas.style.width=w+'px';fogCanvas.style.height=h+'px';
+  }
+  L.DomUtil.setPosition(fogCanvas,L.point(gx0*STEP-origin.x,gy0*STEP-origin.y));
+  const ctx=fogCanvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.imageSmoothingEnabled=false;
+  for(let b=0;b<3;b++){
+    ctx.fillStyle=BAND[b];
+    for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const i=y*cols+x;if(grid.kind[i]===Fog.FOG&&grid.band[i]===b)ctx.fillRect(x*STEP,y*STEP,STEP,STEP)}
+  }
+  ctx.fillStyle='${fogStyle.star}';
+  Fog.stars(grid.kind,grid.band,gx0,gy0,cols,rows).forEach(([x,y])=>{ctx.fillRect(x*STEP+4,y*STEP,4,12);ctx.fillRect(x*STEP,y*STEP+4,12,4)});
+  const edges=Fog.pendingEdges(grid.kind,cols,rows);
+  ctx.setLineDash([${fogStyle.pendingEdgeDash.join(",")}]);ctx.lineWidth=${fogStyle.pendingEdgeWidth};ctx.strokeStyle='${fogStyle.pendingEdge}';ctx.lineCap='butt';
+  ctx.beginPath();
+  edges.forEach(([x0,y0,x1,y1])=>{ctx.moveTo(x0*STEP,y0*STEP);ctx.lineTo(x1*STEP,y1*STEP)});
+  ctx.stroke();ctx.setLineDash([]);
+  fogState={gx0,gy0,cols,rows,zoom:z,kind:grid.kind,band:grid.band,edges,origin:L.point(gx0*STEP,gy0*STEP)};
 }
-applyDiscovery=()=>{
-  if(!latestDiscovery)return;
-  map.getContainer().classList.add('discovery-map');
-  confirmed.setLatLngs(displayCells(latestDiscovery.confirmed));
-  provisional.setLatLngs(displayCells(latestDiscovery.provisional));
+function soonFog(){if(!fogFrame)fogFrame=requestAnimationFrame(drawFog)}
+map.on('move zoomend viewreset resize',soonFog);
+map.on('zoomanim',e=>{
+  if(!fogState)return;
+  const nw=map.unproject(fogState.origin,fogState.zoom);
+  L.DomUtil.setTransform(fogCanvas,map._latLngToNewLayerPoint(nw,e.zoom,e.center),map.getZoomScale(e.zoom,fogState.zoom));
+});
+/* Read-only inspection for the FOG-04 browser test: what the fog shows at a place. */
+window.wbFog={
+  at(lat,lng){
+    if(!fogState)return null;
+    const p=map.project([lat,lng],fogState.zoom),x=Math.floor(p.x/STEP)-fogState.gx0,y=Math.floor(p.y/STEP)-fogState.gy0;
+    if(x<0||y<0||x>=fogState.cols||y>=fogState.rows)return null;
+    const i=y*fogState.cols+x,k=fogState.kind[i];
+    return k===Fog.CONFIRMED?'confirmed':k===Fog.PENDING?'pending':['fog-near','fog-mid','fog-deep'][fogState.band[i]];
+  },
+  pixel(x,y){
+    const r=fogCanvas.getBoundingClientRect(),dpr=fogCanvas.width/r.width;
+    return Array.from(fogCanvas.getContext('2d').getImageData(Math.floor((x-r.left)*dpr),Math.floor((y-r.top)*dpr),1,1).data);
+  },
+  edges(){
+    if(!fogState)return[];
+    const r=fogCanvas.getBoundingClientRect();
+    return fogState.edges.map(([x0,y0,x1,y1])=>[r.left+x0*STEP,r.top+y0*STEP,r.left+x1*STEP,r.top+y1*STEP]);
+  },
+  point(lat,lng){const p=map.latLngToContainerPoint([lat,lng]),c=map.getContainer().getBoundingClientRect();return[c.left+p.x,c.top+p.y]},
+  basemapFilter(){return getComputedStyle(map.getPane('tilePane')).filter+'|'+getComputedStyle(map.getPane('pixel')).filter},
 };
-map.on('moveend',applyDiscovery);
+applyDiscovery=()=>{if(latestDiscovery)soonFog()};
 applyDiscovery();
-const icon=L.divIcon({className:'',iconSize:[28,35],iconAnchor:[14,30],html:'<svg class="hero" viewBox="0 0 16 20" shape-rendering="crispEdges"><path fill="#182641" d="M4 0h8v2h2v9h-2v2h2v5h-3v2H9v-3H7v3H4v-2H2v-5h2v-2H2V2h2z"/><path fill="#ffcc43" d="M4 2h8v3H4z"/><path fill="#f6d69a" d="M4 5h8v6H4z"/><path fill="#182641" d="M5 6h1v2H5zm5 0h1v2h-1z"/><path fill="#65cba3" d="M4 12h8v4H4z"/><path fill="#ffcc43" d="M6 14h4v2H6z"/></svg>'});
-const halo=L.circleMarker([46.0514,14.506],{radius:25,color:'#e2ac28',weight:2,fillColor:'#ffcc43',fillOpacity:.2});
-const marker=L.marker([46.0514,14.506],{icon});
-const route=L.polyline([],{color:'#248a65',weight:5,dashArray:'2 10',lineCap:'square'}).addTo(map);
-let following=true,last=null,nonce=-1;map.on('dragstart',()=>{following=false});
+soonFog();
+
+/* Trail: ink casing with a gold line (M2-03), one polyline pair per segment, never joined
+   across a pause, interruption or GPS gap. */
+const casing=L.polyline([],{color:'#16243e',weight:10,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map);
+const line=L.polyline([],{color:'#ffcc43',weight:5,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map);
+const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="wb-start"></div>'})});
+const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
+/* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
+function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="${worldPresenceSprite}"></div>'})}
+const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
+let avatarHeld=false;
+/* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
+const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
+let following=true,last=null,nonce=-1,insets={top:0,bottom:0};
+map.on('dragstart',()=>{following=false});
+/* Keep the player in the visible part of the map between the HUD and the bottom controls. */
+function focus(latlng,animate){
+  const size=map.getSize(),visible=(insets.top+(size.y-insets.bottom))/2,shift=size.y/2-visible;
+  const target=map.unproject(map.project(latlng).add([0,shift]));
+  map.panTo(target,{animate});
+}
+function show(layer,on){if(on&&!map.hasLayer(layer))layer.addTo(map);if(!on&&map.hasLayer(layer))map.removeLayer(layer)}
 function update(data){if(!data||data.type!=='wayborn-location')return;
 setPixel(data.pixel);
+const reframed=!!data.insets&&(data.insets.top!==insets.top||data.insets.bottom!==insets.bottom);
+if(data.insets)insets=data.insets;
 const recentered=data.recenter!==nonce;
 const moved=data.point&&(!last||last[0]!==data.point.latitude||last[1]!==data.point.longitude);
 if(recentered){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false});nonce=data.recenter}
-if(data.point){last=[data.point.latitude,data.point.longitude];if(!map.hasLayer(marker)){halo.addTo(map);marker.addTo(map)}marker.setLatLng(last);halo.setLatLng(last);if(following&&(moved||recentered))map.panTo(last,{animate:true})}else{map.removeLayer(marker);map.removeLayer(halo)}
-pathPts=data.path.map(p=>[p.latitude,p.longitude]);route.setLatLngs(pathPts);if(pixelOn)soonPlan();}
+const held=data.phase==='paused'||data.phase==='interrupted';
+if(data.point){
+  last=[data.point.latitude,data.point.longitude];
+  if(held!==avatarHeld){avatarHeld=held;avatar.setIcon(avatarIcon(held))}
+  show(avatar,true);avatar.setLatLng(last);
+  show(uncertainty,!!data.weak);uncertainty.setLatLng(last);
+  if(following&&(moved||recentered||reframed))focus(last,true);
+}else{show(avatar,false);show(uncertainty,false)}
+const segments=(data.segments||[]).concat(data.path&&data.path.length?[data.path]:[]).map(s=>s.map(p=>[p.latitude,p.longitude])).filter(s=>s.length);
+pathPts=segments.length?segments[segments.length-1]:[];
+casing.setLatLngs(segments);line.setLatLngs(segments);
+show(startMarker,segments.length>0);if(segments.length)startMarker.setLatLng(segments[0][0]);
+const lastSegment=segments[segments.length-1];
+show(pauseMarker,held&&!!lastSegment);if(held&&lastSegment)pauseMarker.setLatLng(lastSegment[lastSegment.length-1]);
+if(pixelOn)soonPlan();}
 applyUpdate=update;if(latest)update(latest);
 window.addEventListener('resize',()=>map.invalidateSize());
 }

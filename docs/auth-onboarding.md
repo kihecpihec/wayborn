@@ -182,6 +182,12 @@ in Expo Go. Note the iOS version.
 8. **Google.** Cancel shows the message on the screen you started from; finishing signs in.
 9. Record device, iOS version, pass or fail per step and screenshots below.
 
+Later change (8 December 2026, World Map step, decided by Ismar): the ENT-06 location detail
+now reads "Only while it records with the app open. Never to browse." and the ENT-11 safety
+line "Stay aware. Routes aren't checked for safety or access.", because onboarding now
+carries the location explanation that ACCESS-03 used to require on the Map (change record
+0022, [World Map and adventure](m2-world-map-adventure.md)).
+
 ## Device evidence
 
 | Date | Device and build | What was checked | Result | Reviewer |

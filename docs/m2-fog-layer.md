@@ -5,6 +5,8 @@ Confirmed discovery comes from the signed-in account's discovery cache. Until
 the cache is connected, the confirmed set is empty. The two sets are passed to
 the renderer as `DiscoveryView`. Confirmed status takes precedence on overlap.
 
+**Implemented (8 December 2026, [World Map and adventure](m2-world-map-adventure.md)):** `src/fogLayer.ts` draws the stepped fog on a 12 pt world grid; revealed cells show the unchanged basemap, pending ground has only the dashed edge, and the same treatment applies to the standard basemap. FOG-04 and FOG-05 have acceptance cases; FOG stays planned until FOG-01..03 run against the backend.
+
 **Superseded rendering (D17, 7 December 2026).** The current renderer softens the
 basemap and draws confirmed cells in solid gold and provisional cells with a dashed
 navy outline and lighter fill. That treatment no longer matches the product decision
