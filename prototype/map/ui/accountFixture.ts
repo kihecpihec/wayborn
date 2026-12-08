@@ -28,20 +28,47 @@ export async function mailboxCode(email: string, subject: string) {
   return code;
 }
 
-export async function register(page: Page) {
+/** Creates and verifies an account from Welcome (ENT-01 > ENT-03 > ENT-16), stopping at onboarding. */
+export async function registerOnly(page: Page) {
   const email = randomUUID() + "@example.test";
   const password = randomUUID();
   await page.goto("/");
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await page.getByLabel("Email address", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Create account", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Begin your story" })).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel("Password", { exact: true }).filter({ visible: true }).last().fill(password);
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
   await page
-    .getByLabel("Email code")
+    .getByLabel("Code from your email", { exact: true }).filter({ visible: true })
     .fill(await mailboxCode(email, "Verify your Wayborn account"));
   await page.getByRole("button", { name: "Verify email" }).click();
-  await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
   return { email, password };
+}
+
+/** Postpones location and skips the intro (ENT-06 "Not now", ENT-07 "Skip"): no location request. */
+export async function finishOnboarding(page: Page) {
+  await page.getByRole("button", { name: "Not now", exact: true }).click();
+  await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+}
+
+/** Signs in with email and password from wherever account entry opened. */
+export async function signIn(page: Page, email: string, password: string) {
+  const fromWelcome = page.getByRole("button", { name: "Sign in with email", exact: true });
+  const signInTitle = page.getByRole("heading", { name: "Welcome back" });
+  // Entry opens on Welcome for a new device and on Sign in after a sign-out.
+  await expect(fromWelcome.or(signInTitle).first()).toBeVisible();
+  if (await fromWelcome.isVisible()) await fromWelcome.click();
+  await expect(signInTitle).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel("Password", { exact: true }).filter({ visible: true }).last().fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+}
+
+export async function register(page: Page) {
+  const account = await registerOnly(page);
+  await finishOnboarding(page);
+  await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
+  return account;
 }

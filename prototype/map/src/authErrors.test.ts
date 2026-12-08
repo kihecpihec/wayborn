@@ -9,7 +9,7 @@ const cases: [unknown, RegExp][] = [
   [{ code: "otp_expired", message: "Token has expired or is invalid" }, /code .*(wrong|expired)/i],
   [{ code: "over_request_rate_limit", status: 429, message: "x" }, /too many attempts/i],
   [{ code: "over_email_send_rate_limit", status: 429, message: "x" }, /too many attempts/i],
-  [{ code: "weak_password", message: "x" }, /stronger password/i],
+  [{ code: "weak_password", message: "x" }, /8 or more characters/],
   [{ code: "user_already_exists", message: "x" }, /already/i],
   [{ name: "AuthRetryableFetchError", status: 0, message: "Failed to fetch" }, /can.t reach wayborn/i],
   [new TypeError("Failed to fetch"), /can.t reach wayborn/i],

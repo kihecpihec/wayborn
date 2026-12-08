@@ -19,6 +19,12 @@ const storage =
 const storageKey = url
   ? `sb-${new URL(url).hostname.split(".")[0]}-auth-token`
   : "";
+/** The saved account as it was before Supabase started; see `savedAccountId`. */
+const savedAtStartup: Promise<SavedAccount | null> = url && key ? readSavedAccount() : Promise.resolve(null);
+
+/** The saved account and its user metadata (account-level onboarding progress lives there). */
+export type SavedAccount = { id: string; metadata: Record<string, unknown> };
+
 export const accounts =
   url && key
     ? createClient(url, key, {
@@ -83,22 +89,42 @@ export async function signOutOnRequest() {
  * saved session after refreshing an expired token over the network, so startup uses
  * this to open that account's map and local walks without waiting. It is never a
  * typed or submitted ID, and the server still authenticates every request itself.
+ *
+ * Read once, when this module loads and before the Supabase client initialises:
+ * a failed refresh of a revoked session removes it from storage, and reading it
+ * afterwards would hide that the player's session expired (AUTH-02, L12).
  */
-export async function savedAccountId(): Promise<string | null> {
-  if (!accounts) return null;
-  try {
-    const raw =
-      Platform.OS === "web"
-        ? globalThis.localStorage?.getItem(storageKey)
-        : await SecureStore.getItemAsync(storageKey);
-    const saved = raw ? JSON.parse(raw) : null;
-    return typeof saved?.user?.id === "string" &&
-      typeof saved.refresh_token === "string"
-      ? saved.user.id
-      : null;
-  } catch {
-    return null;
+export function savedAccount(): Promise<SavedAccount | null> {
+  return savedAtStartup;
+}
+
+function readSavedAccount(): Promise<SavedAccount | null> {
+  const parse = (raw: string | null | undefined): SavedAccount | null => {
+    try {
+      const saved = raw ? JSON.parse(raw) : null;
+      return typeof saved?.user?.id === "string" && typeof saved.refresh_token === "string"
+        ? {
+            id: saved.user.id as string,
+            metadata:
+              saved.user.user_metadata && typeof saved.user.user_metadata === "object"
+                ? (saved.user.user_metadata as Record<string, unknown>)
+                : {},
+          }
+        : null;
+    } catch {
+      return null;
+    }
+  };
+  if (Platform.OS === "web") {
+    // Synchronous, so it certainly runs before the client touches storage.
+    try {
+      return Promise.resolve(parse(globalThis.localStorage?.getItem(storageKey)));
+    } catch {
+      return Promise.resolve(null);
+    }
   }
+  // Started before createClient, so this read is queued ahead of any removal.
+  return SecureStore.getItemAsync(storageKey).then(parse, () => null);
 }
 
 export type GoogleOutcome =

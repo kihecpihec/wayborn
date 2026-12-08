@@ -1,9 +1,9 @@
 import React from "react";
-import { TabScreen } from "../../navigation/TabScreen";
-import { useSync } from "../../SyncProvider";
-import { describeSyncEntry } from "../../syncCopy";
-import { AppText as Text, Button } from "../../ui";
-import { useWalkSession } from "../../WalkSession";
+import { TabScreen } from "../../../navigation/TabScreen";
+import { useSync } from "../../../SyncProvider";
+import { describeSyncEntry } from "../../../syncCopy";
+import { AppText as Text, Button } from "../../../ui";
+import { useWalkSession } from "../../../WalkSession";
 
 const labels = {
   idle: "No walk this session.",

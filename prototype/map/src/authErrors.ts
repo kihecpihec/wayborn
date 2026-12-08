@@ -14,17 +14,18 @@ export function describeAuthError(error: unknown): string {
       return "Verify your email first. Use the code we sent you.";
     case "otp_expired":
     case "otp_disabled":
-      return "That code is wrong or expired. Request a new one." ;
+      return "That code is wrong or expired. Request a new one.";
     case "weak_password":
-      return "Choose a stronger password." + again;
+      return "Use 8 or more characters for your password.";
     case "user_already_exists":
     case "email_exists":
       return "An account with this email already exists. Sign in instead.";
     case "over_request_rate_limit":
     case "over_email_send_rate_limit":
-      return "Too many attempts. Wait a few minutes and try again.";
+      return "Too many attempts. Wait a few minutes and try again. Walks saved on this device are kept.";
   }
-  if (failure.status === 429) return "Too many attempts. Wait a few minutes and try again.";
+  if (failure.status === 429)
+    return "Too many attempts. Wait a few minutes and try again. Walks saved on this device are kept.";
   return "Something went wrong." + again;
 }
 

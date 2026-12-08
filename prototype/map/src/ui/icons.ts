@@ -64,6 +64,11 @@ export const icons = {
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user
   shield: symbol("shield", "shield"), // shield (Guild tab)
+  key: symbol("key", "key"), // key-round (code fields, ENT-16, ENT-18)
+  send: symbol("paperplane", "send"), // send (ENT-17 "Send reset code")
+  settings: symbol("gearshape", "settings"), // settings (ENT-06)
+  fogHidden: symbol("eye.slash", "visibility_off"), // eye-off (ENT-07 fog chip)
+  verified: symbol("checkmark.seal", "verified"), // badge-check (ENT-11)
 } as const satisfies Record<string, PlatformSymbol>;
 
 export type IconName = keyof typeof icons;

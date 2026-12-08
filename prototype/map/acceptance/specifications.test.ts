@@ -223,7 +223,7 @@ executable["SYNC-05"] = exerciseSubmission;
 executable["RECONCILE-01"] = exerciseSubmission;
 
 for (const id of [
-  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
+  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
   "MAP-01", "MAP-02", "MAP-03", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = async () => {

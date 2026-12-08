@@ -1,11 +1,10 @@
 import LocationSpikeScreen from "../LocationSpikeScreen";
 import React from "react";
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import App from "../../App";
-import { AccountGate } from "../AccountGate";
-import { SyncProvider } from "../SyncProvider";
-import { WalkSessionProvider } from "../WalkSession";
+import { AuthSessionProvider, useAuthSession } from "../entry/AuthSession";
+import { StartupScreen } from "../entry/StartupScreen";
+import { TestSafeArea } from "../entry/TestSafeArea";
 import { AppFonts } from "../ui/AppFonts";
 import ComponentShowcase from "../ui/ComponentShowcase";
 
@@ -20,21 +19,44 @@ export default function Layout() {
       </AppFonts>
     );
   return (
-    // Non-blocking: AccountGate must mount at once (see AppFonts).
-    <AppFonts blocking={false}>
-      <AccountGate>
-        <SyncProvider>
-          <WalkSessionProvider>
-            {/* Default for account entry and the Map; navy tabs set "light" while focused. */}
-            <StatusBar style="dark" />
-            {/* The tabs live in the (tabs) group; auth/callback stays outside the tab bar. */}
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="auth/callback" />
-            </Stack>
-          </WalkSessionProvider>
-        </SyncProvider>
-      </AccountGate>
+    // Blocks on the bundled fonts (a failure falls back to system fonts). Safe since
+    // auth events are ordered after the saved-account read (docs/ui-foundation.md, L12).
+    <AppFonts>
+      <TestSafeArea>
+        <AuthSessionProvider>
+          <RootNavigator />
+        </AuthSessionProvider>
+      </TestSafeArea>
     </AppFonts>
+  );
+}
+
+/**
+ * Mandatory authentication (D17) with Expo Router protected routes. Exactly one of
+ * the three groups is available: account entry without a session, onboarding for a
+ * signed-in player who has not finished it, and the app. Every screen is a native
+ * stack screen, so pushes animate natively and iOS swipe-back works.
+ */
+function RootNavigator() {
+  const auth = useAuthSession();
+  // Only at startup: the saved session and its onboarding progress are being read.
+  if (auth.status === "loading") return <StartupScreen />;
+  const signedIn = auth.status === "signedIn";
+  const onboarded = signedIn && auth.onboardingStep === null;
+  const home = !signedIn ? "/welcome" : onboarded ? "/" : "/onboarding";
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={onboarded} redirectTo={home}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && !onboarded} redirectTo={home}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn} redirectTo={home}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      {/* The Google callback stays reachable in every state. */}
+      <Stack.Screen name="auth/callback" />
+    </Stack>
   );
 }

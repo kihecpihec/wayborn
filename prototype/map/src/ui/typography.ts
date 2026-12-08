@@ -15,6 +15,8 @@ export const fontFamily = {
   body600: "Nunito_600SemiBold",
   body700: "Nunito_700Bold",
   body800: "Nunito_800ExtraBold",
+  /** Google's sign-in button label only (Google branding guidelines: Roboto Medium). */
+  googleBrand: "Roboto_500Medium",
 } as const;
 
 export type FontFamily = (typeof fontFamily)[keyof typeof fontFamily];
@@ -54,6 +56,10 @@ export const typography = {
   stat: display(26), // Native / Stat value
   level: display(18), // Player chip "LV 12"
   cardReward: display(20), // confirmed card XP
+  wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"
+  entryTitle: display(34), // ENT-02/03/16/17/18 screen titles, ENT-11
+  heroTitle: { ...display(33), lineHeight: 38 }, // ENT-01 headline, ENT-07 title
+  onboardingTitle: { ...display(32), lineHeight: 37 }, // ENT-06 title
   // Functional (Nunito)
   primaryButton: body(800, 18, 1.25),
   secondaryButton: body(800, 17, 1.25),
@@ -65,7 +71,8 @@ export const typography = {
   noticeTitle: body(800, 15),
   rowLabel: body(700, 16),
   fieldValue: body(600, 16),
-  googleLabel: body(600, 16),
+  // Google's approved label font; never use it for Wayborn's own text.
+  googleLabel: { fontFamily: fontFamily.googleBrand, fontSize: 16, lineHeight: 22 },
   rowValue: body(600, 15),
   chip: body(800, 13),
   status: body(700, 13),
@@ -88,6 +95,18 @@ export const typography = {
     textTransform: "uppercase",
   },
   body: body(600, 15, 1.4),
+  entrySubtitle: body(600, 15), // auth screen subtitle, prompts
+  introBody: body(600, 16, 1.4), // ENT-07 and ENT-11 body
+  featureTitle: body(800, 15), // ENT-06 reasons, "Your adventures are safe"
+  featureDetail: body(600, 13, 1.4),
+  promise: body(700, 14, 1.35), // ENT-11 safety lines
+  linkSmall: body(800, 14), // "Forgot password?"
+  quietLink: body(700, 14), // ENT-06 "Not now"
+  tagline: {
+    ...body(800, 12),
+    letterSpacing: 2.2,
+    textTransform: "uppercase",
+  }, // ENT-01 brand promise
   placeholderBody: body(400, 16, 1.45), // M2-15 placeholder explanation
 } as const satisfies Record<string, TypeStyle>;
 

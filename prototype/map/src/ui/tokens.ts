@@ -85,6 +85,7 @@ export const color = {
   // Surfaces
   background: palette.ink,
   backgroundGlow: "#22396a",
+  backgroundDeep: palette.abyss, // story card backing (ENT-06, ENT-07)
   surfaceRaised: "#ffffff12",
   surfaceCard: "#1d3254",
   surfaceGlass: "#12203ab8",
@@ -117,6 +118,10 @@ export const color = {
   accentTint: "#ffcc4329",
   accentEstimate: "#ffcc4366",
   dangerTint: "#dd5f4733",
+  successTint: "#69d7a02e", // ENT-17/18 "Your adventures are safe" tile
+  stageRingOuter: "#ffcc4344", // ENT-11 entry glow (dashed)
+  stageRingInner: "#ffcc4388",
+  locationPulse: "#ffcc4366", // ENT-06 dashed pulse under the avatar
   success: palette.green,
   danger: palette.rivalSoft,
   // Progress
