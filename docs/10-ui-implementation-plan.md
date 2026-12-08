@@ -15,7 +15,8 @@ does not change the [roadmap](08-development-roadmap.md) or the
 - `AccountGate.tsx` is a single-screen email/password and Google flow with
   `login | register | verify | forgot | reset` modes. There is no onboarding step.
 - Navigation is the JavaScript `Tabs` with a light bar and hidden icons; the design
-  requires native tabs (D17).
+  requires native tabs (D17). Replaced in step 3 by `NativeTabs` (see
+  [native navigation](native-navigation.md)).
 - Recording already lives above the tabs in `WalkSession.tsx`
   (`useForegroundWalk`, `walkRecorder`, account walk store). `useForegroundWalk`
   interrupts on backgrounding, as LIFE-02 requires. This is the right place for the
@@ -51,7 +52,7 @@ owner and are unchanged.
 | --- | --- | --- | --- | --- | --- |
 | 1 | **World Map reveal and avatar marker** (recommended first) | Ismar | M2-01, M2-03, M2-07, component `Avatar / World presence` | FOG-04, FOG-05, MAP-01, MAP-03 | This PR merged; `DiscoveryView` interface unchanged |
 | 2 | **UI foundations** (implemented and approved 8 Dec 2026, see [UI foundation](ui-foundation.md); copy rename deferred to steps 5 to 7): tokens module from `design/tokens.json`, root font loading (Pixelify Sans, Nunito), core components (primary and secondary button, glass round button, chips, stat, notice, sheet wrapper), "adventure" copy rename including `syncCopy.ts` | Ismar | Page 03 boards | Existing copy assertions updated by change record | This PR |
-| 3 | **Native navigation shell**: native tabs with symbols, tabs usable during an adventure, active-adventure banner on non-Map tabs | Ismar | M2-09, M2-15, `M2 / Active adventure banner` | NAV-06, NAV-07, NAV-03, NAV-04 | 2; Expo Router 58 native tabs docs; supported OS versions (open) |
+| 3 | **Native navigation shell** (implemented and approved on iPhone 8 Dec 2026, see [native navigation](native-navigation.md)): native tabs with symbols, tabs usable during an adventure, active-adventure banner on non-Map tabs | Ismar | M2-09, M2-15, `M2 / Active adventure banner` | NAV-06, NAV-07, NAV-03, NAV-04 | 2; Expo Router 58 native tabs docs; supported OS versions (open) |
 | 4 | **Authentication and onboarding**: ENT screens over the existing `AccountGate` logic, 8-character minimum (client and `supabase/config.toml`), resend with cooldown, session bypass | Ismar | ENT-01..07, 10, 11, 16..18 (page 05) | AUTH-08, AUTH-09, AUTH-10, AUTH-04, AUTH-06 | 2; cooldown value and M2 onboarding steps (blockers) |
 | 5 | **Adventure tracking states**: GPS search, HUD, GPS status, weak GPS, offline, paused panel, finish confirmation, recovery with Finish and save or Discard | Ismar (uses Hanan's GPS and rules interfaces) | M2-03, M2-04, M2-05, M2-11, M2-11b, M2-12, M2-13, M2-14 | LIFE-01..05, NAV-01, STORE-01 (wording aligned), GPS display | 1, 2, 3 |
 | 6 | **Completion and sync results**: pending, confirmed, rejected, clock check | Ismar | M2-06, M2-07, M2-08, M2-10, `M2 / Sync status` | NAV-02, SYNC-01..05 display, XP-03, PROGRESS-03 | 2, 5 |

@@ -25,12 +25,15 @@ export type TypeStyle = {
   lineHeight: number;
   letterSpacing?: number;
   textTransform?: "uppercase";
+  fontVariant?: "no-common-ligatures"[];
 };
 
 const display = (fontSize: number): TypeStyle => ({
   fontFamily: fontFamily.display,
   fontSize,
   lineHeight: Math.round(fontSize * 1.2),
+  // Pixelify Sans draws "fi" as one wide glyph ("Proﬁle"); M2-DESIGN-PACKAGE.md.
+  fontVariant: ["no-common-ligatures"],
 });
 
 const body = (
@@ -56,6 +59,7 @@ export const typography = {
   secondaryButton: body(800, 17, 1.25),
   bannerDetail: body(800, 17, 1.25),
   rewardValue: body(800, 17, 1.25),
+  placeholderTitle: body(800, 20), // M2-15 "Guilds are on the way"
   cardTitle: body(800, 16),
   sectionHeader: body(800, 15),
   noticeTitle: body(800, 15),
@@ -84,6 +88,7 @@ export const typography = {
     textTransform: "uppercase",
   },
   body: body(600, 15, 1.4),
+  placeholderBody: body(400, 16, 1.45), // M2-15 placeholder explanation
 } as const satisfies Record<string, TypeStyle>;
 
 export type TypographyVariant = keyof typeof typography;

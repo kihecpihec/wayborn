@@ -1,0 +1,75 @@
+// What the active-adventure banner shows (M2 / Active adventure banner, M2-09, M2-15).
+// Pure: no react-native imports, so Node unit tests load it. The banner only reads the
+// session; it never pauses, finishes or discards anything (NAV rules, D17 decision 10).
+import type { IconName } from "../ui/icons";
+import type { BannerState } from "../ui/statusAppearance";
+
+export type AdventurePhase =
+  | "idle"
+  | "waiting"
+  | "active"
+  | "paused"
+  | "interrupted"
+  | "finished";
+
+export type AdventureBannerModel = {
+  state: BannerState;
+  /** Overrides the variant icon for states page 03 does not draw (GPS search). */
+  icon?: IconName;
+  title: string;
+  detail: string;
+};
+
+/** Activity type label (D17 decision 13). M2 records walks only; Run and Cycle are M3. */
+const ACTIVITY_TYPE = "Walk";
+
+/** Active time as m:ss, or h:mm:ss from one hour ("18:42", "1:02:05"). */
+export function formatActiveTime(seconds: number): string {
+  const total = Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : 0;
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+/** Distance in kilometres with two decimals, as on the banner and cards ("0.96 km"). */
+export function formatDistance(meters: number): string {
+  const value = Number.isFinite(meters) && meters > 0 ? meters : 0;
+  return `${(value / 1000).toFixed(2)} km`;
+}
+
+/**
+ * The banner for the current adventure, or null when there is none to return to.
+ * Shown while the adventure waits for a fix, records, is paused or was interrupted
+ * and awaits Resume or Finish; hidden when idle or finished.
+ */
+export function adventureBanner(session: {
+  phase: AdventurePhase;
+  elapsed: number;
+  meters: number;
+  hasFix: boolean;
+}): AdventureBannerModel | null {
+  const detail = `${formatActiveTime(session.elapsed)} · ${formatDistance(session.meters)}`;
+  switch (session.phase) {
+    case "waiting":
+      // Permission is not a fix (M2-11): no timer or distance until the first sample.
+      return {
+        state: "paused",
+        icon: "gpsAcquiring",
+        title: `Waiting for GPS · ${ACTIVITY_TYPE}`,
+        detail: "Not recording yet",
+      };
+    case "active":
+      return { state: "recording", title: `Recording · ${ACTIVITY_TYPE}`, detail };
+    case "paused":
+      return { state: "paused", title: `Paused · ${ACTIVITY_TYPE}`, detail };
+    case "interrupted":
+      // GPS lost or the app went to the background: nothing counts until Resume.
+      return session.hasFix
+        ? { state: "attention", title: `Interrupted · ${ACTIVITY_TYPE}`, detail }
+        : null;
+    default:
+      return null;
+  }
+}

@@ -63,6 +63,7 @@ export const icons = {
   trash: symbol("trash", "delete"), // trash-2
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user
+  shield: symbol("shield", "shield"), // shield (Guild tab)
 } as const satisfies Record<string, PlatformSymbol>;
 
 export type IconName = keyof typeof icons;

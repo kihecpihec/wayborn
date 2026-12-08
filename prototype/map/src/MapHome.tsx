@@ -55,7 +55,9 @@ export default function MapHome() {
     <SafeAreaView
       testID="map-home"
       style={styles.home}
-      edges={["top", "left", "right"]}
+      // The bottom inset keeps the controls above the native tab bar, which
+      // overlays the screen on iOS.
+      edges={["top", "left", "right", "bottom"]}
     >
       <View style={styles.header}>
         <Image
