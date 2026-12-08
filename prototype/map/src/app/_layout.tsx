@@ -20,7 +20,8 @@ export default function Layout() {
       </AppFonts>
     );
   return (
-    <AppFonts>
+    // Non-blocking: AccountGate must mount at once (see AppFonts).
+    <AppFonts blocking={false}>
       <AccountGate>
         <SyncProvider>
           <WalkSessionProvider>

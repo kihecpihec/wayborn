@@ -20,13 +20,25 @@ export const appFonts = {
 };
 
 /**
- * Loads the design-system fonts once at the root. Children render as soon as the
- * fonts are ready or loading fails; a font failure falls back to system fonts instead
- * of blocking the app (account, walk and sync state must stay reachable).
+ * Loads the design-system fonts once.
+ *
+ * `blocking` (default) waits for the fonts, or a load failure, before rendering the
+ * children; a failure falls back to system fonts instead of blocking the app.
+ *
+ * The app root uses `blocking={false}`: children mount immediately and pick up the
+ * fonts when they arrive. Delaying the mount of `AccountGate` made it subscribe to
+ * Supabase after the startup token refresh had already failed, which lost the
+ * "Your session expired" notice (AUTH-02). See docs/ui-foundation.md, L12.
  */
-export function AppFonts({ children }: { children: ReactNode }) {
+export function AppFonts({
+  children,
+  blocking = true,
+}: {
+  children: ReactNode;
+  blocking?: boolean;
+}) {
   const [loaded, error] = useFonts(appFonts);
-  if (!loaded && !error)
+  if (blocking && !loaded && !error)
     return (
       <View
         testID="app-fonts-loading"

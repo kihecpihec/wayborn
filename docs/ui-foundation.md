@@ -13,7 +13,7 @@ look until their own plan step adopts these components.
 | --- | --- | --- |
 | `tokens.ts` | `design/tokens.json` plus component values | Raw palette and spacing mirror `tokens.json` (a unit test fails on drift). Semantic roles (`color`, `radius`, `layout`, `shadow`) are what components use. |
 | `typography.ts` | Type used by page 03, M2, auth and settings frames | One font family per weight (Android ignores `fontWeight` on custom fonts). Pixelify Sans SemiBold for display, Nunito 400/600/700/800 for everything functional. `assertDisplaySafe` blocks "≈" in Pixelify. |
-| `AppFonts.tsx` | — | Loads all design-system fonts at the root (`src/app/_layout.tsx`). A font failure falls back to system fonts instead of blocking the app. |
+| `AppFonts.tsx` | — | Loads all design-system fonts at the root (`src/app/_layout.tsx`) without blocking it (see L12); the showcase uses the blocking mode. A font failure falls back to system fonts. |
 | `icons.ts`, `Icon.tsx` | Lucide stand-ins in the mockups | SF Symbols on iOS, Material Symbols on Android and web (`expo-symbols`). Each entry names the Lucide icon it replaces. Names are type-checked against both symbol sets. |
 | `haptics.ts` | DESIGN_GUIDELINES §2 | selection, primary action (light impact), confirmed (success, server-confirmed only), failure. No-ops on web and never throw. |
 | `AppText.tsx` | — | The text primitive: variant, semantic tone, Dynamic Type caps for fixed-height chrome. |
@@ -88,6 +88,7 @@ Each item names the plan step expected to resolve or re-check it. Steps refer to
 | L9 | No launch or font-loading screen design; the font loader shows plain navy. | 3 or 4 | Use the nearest canonical pattern when the launch/restore screen is built (listed as not designed). |
 | L10 | Existing screens (map HUD, Activity, Profile, AccountGate) still use the old light styling and were not migrated. | 4 to 9 | Each screen step adopts `src/ui` components and attaches its own 2× comparison. |
 | L11 | "Walk" to "adventure" copy rename including `syncCopy.ts` is still pending. | 5 to 7 | Change the copy with its assertions and a change record when the screens adopt the new components. |
+| L12 | Fonts load without blocking at the app root, so design-system text can show the system font for a moment on a cold start. A blocking gate is not possible yet: `AccountGate` sets `signedIn` only after `savedAccountId()` resolves, so if its Supabase subscription starts after the startup token refresh has failed, the "Your session expired" notice is lost (AUTH-02 "reopening with a revoked saved session", caught by CI on this PR). | 4 (authentication) | Make the saved-account check independent of mount timing (for example read it before subscribing), add a regression case, then the root may block on fonts or show the designed launch screen. |
 
 ## Not done in this step (deferred)
 
@@ -122,7 +123,11 @@ It reads no account, walk or sync data. Release builds never show it.
 From `prototype/map`: `npm run typecheck`, `npm run lint`, `npm run test:unit` (168
 passing, including 12 new tests in `src/uiFoundation.test.ts`), `npm run build:web`.
 From the repository root: `check_docs.py`, `specifications.py`, `check_baseline.py`,
-`test_baseline.py`. `npm run test:acceptance` has 14 backend failures (API, AUTH-02,
-GEO-01, SYNC, RECONCILE, real Edge HTTP) that also fail on unmodified `origin/dev` in this
-environment: the shared local Supabase stack runs without its Edge runtime. No
-specification contract changed; the frozen baseline is untouched.
+`test_baseline.py`, `check_contract.py`, `check_runtime_compat.py`, and all 21 Playwright
+UI specs (`ui/`) against the local backend. Locally, 13 backend acceptance cases (API,
+GEO-01, SYNC, RECONCILE, real Edge HTTP) fail because the local Supabase stack runs
+without the Edge function; SYNC-01 fails the same way on unmodified `origin/dev`, and CI
+serves the function itself. The first CI run also failed AUTH-02 ("reopening with a
+revoked saved session"): a real regression from blocking the root on font loading,
+fixed by the non-blocking root mode (L12). No specification contract changed;
+the frozen baseline is untouched.
