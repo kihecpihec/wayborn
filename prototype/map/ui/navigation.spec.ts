@@ -123,13 +123,16 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await expect(banner(page, title)).toBeVisible();
     await expect(banner(page, title).getByText('Recording · Walk', { exact: true })).toBeVisible();
-    // Active time and distance keep moving while this tab is open: samples are still accepted.
+    // While this tab is open the clock keeps running and new samples keep being
+    // accepted. Each is awaited on its own: a clock tick can land before a reading.
     const first = await bannerDetail(page, title);
     expect(first).toMatch(/^\d+:\d\d · \d+\.\d\d km$/);
-    await expect.poll(() => bannerDetail(page, title), { timeout: 5000 }).not.toBe(first);
-    const km = Number.parseFloat((await bannerDetail(page, title)).split(' · ')[1]);
-    expect(km).toBeGreaterThan(previous);
-    previous = km;
+    const time = async () => (await bannerDetail(page, title)).split(' · ')[0];
+    const km = async () => Number.parseFloat((await bannerDetail(page, title)).split(' · ')[1]);
+    await expect.poll(time, { timeout: 5000 }).not.toBe(first.split(' · ')[0]);
+    const floor = Math.max(previous, Number.parseFloat(first.split(' · ')[1]));
+    await expect.poll(km, { timeout: 5000 }).toBeGreaterThan(floor);
+    previous = await km();
   }
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   // Same adventure, still recording: never paused, finished or saved by a tab switch.
