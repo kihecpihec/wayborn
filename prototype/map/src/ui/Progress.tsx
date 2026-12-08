@@ -1,0 +1,167 @@
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { AppText } from "./AppText";
+import { color, radius } from "./tokens";
+import { xpBarSegments, type XpBarInput } from "./xpBar";
+
+export type XpBarProps = XpBarInput & {
+  /** compact: 5 pt (player chip). regular: 8 pt (completion sheet). */
+  size?: "compact" | "regular";
+  /** Spoken summary, e.g. "Level 12, 7,480 of 7,800 XP confirmed". */
+  accessibilityLabel: string;
+  width?: number;
+};
+
+/**
+ * Level progress. Confirmed XP is a solid gold fill; a pending estimate is a separate
+ * dashed translucent segment and is never added to the confirmed fill.
+ */
+export function XpBar({
+  size = "regular",
+  accessibilityLabel,
+  width,
+  ...input
+}: XpBarProps) {
+  const { confirmed, estimate } = xpBarSegments(input);
+  const compact = size === "compact";
+  const height = compact ? 5 : 8;
+  const r = compact ? radius.barCompact : radius.bar;
+  return (
+    <View
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{
+        min: input.levelStartXp,
+        max: input.levelEndXp,
+        now: Math.min(
+          input.levelEndXp,
+          Math.max(input.levelStartXp, input.confirmedXp),
+        ),
+      }}
+      style={[
+        styles.track,
+        {
+          height,
+          borderRadius: r,
+          width,
+          backgroundColor: compact
+            ? color.progressTrackCompact
+            : color.progressTrack,
+        },
+      ]}
+    >
+      <View
+        style={{
+          width: `${confirmed * 100}%`,
+          height,
+          borderRadius: r,
+          backgroundColor: color.accent,
+        }}
+      />
+      {estimate > 0 && (
+        <View
+          testID="xp-bar-estimate"
+          style={{
+            width: `${estimate * 100}%`,
+            height,
+            borderRadius: r,
+            backgroundColor: color.accentEstimate,
+            borderWidth: 1,
+            borderStyle: "dashed",
+            borderColor: color.accent,
+          }}
+        />
+      )}
+    </View>
+  );
+}
+
+/** `Native / Step progress` (onboarding steps). */
+export function StepProgress({
+  total,
+  current,
+}: {
+  total: number;
+  current: number;
+}) {
+  return (
+    <View
+      style={styles.row6}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={`Step ${current} of ${total}`}
+      accessibilityValue={{ min: 1, max: total, now: current }}
+    >
+      {Array.from({ length: total }, (_, i) => (
+        <View
+          key={i}
+          style={[
+            styles.step,
+            {
+              backgroundColor:
+                i < current ? color.accent : color.indicatorInactive,
+            },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** `Native / Page dots` (intro pages). The active page is a wide gold capsule. */
+export function PageDots({
+  total,
+  current,
+}: {
+  total: number;
+  current: number;
+}) {
+  return (
+    <View
+      style={styles.row8}
+      accessible
+      accessibilityLabel={`Page ${current} of ${total}`}
+    >
+      {Array.from({ length: total }, (_, i) => (
+        <View
+          key={i}
+          style={[
+            styles.dot,
+            i === current - 1
+              ? styles.dotActive
+              : { backgroundColor: color.dotInactive },
+          ]}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** `Native / Stat`: Pixelify value over a Nunito label (HUD). */
+export function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View
+      style={styles.stat}
+      accessible
+      accessibilityLabel={`${label}: ${value}`}
+    >
+      <AppText variant="stat" chrome>
+        {value}
+      </AppText>
+      <AppText variant="caption" tone="textSecondary" chrome>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  track: { flexDirection: "row", overflow: "hidden" },
+  row6: { flexDirection: "row", gap: 6 },
+  row8: { flexDirection: "row", gap: 8, alignItems: "center" },
+  step: { width: 34, height: 5, borderRadius: 3 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  dotActive: { width: 22, backgroundColor: color.accent },
+  stat: { gap: 2 },
+});
