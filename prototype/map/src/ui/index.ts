@@ -18,3 +18,6 @@ export * from "./List";
 export * from "./Progress";
 export * from "./Avatar";
 export * from "./Discovery";
+export * from "./Glass";
+export * from "./WorldMap";
+export * from "./Confirm";

@@ -1,0 +1,46 @@
+import { useEffect, useState } from "react";
+import { summarizeSamples, type AdventureSummary } from "./adventureSummary";
+import { segmentsFromSamples, type Trail } from "./trail";
+import type { walkStorage } from "./walkStorage";
+
+type Store = Pick<ReturnType<typeof walkStorage>, "samples">;
+export type StoredAdventure = { summary: AdventureSummary | null; trail: Trail };
+
+// A finished or abandoned adventure's samples never change, so each is read once per store.
+const cache = new WeakMap<Store, Map<string, Promise<StoredAdventure>>>();
+
+export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdventure> {
+  let byId = cache.get(store);
+  if (!byId) cache.set(store, (byId = new Map()));
+  let loading = byId.get(id);
+  if (!loading) {
+    loading = store.samples(id).then((samples) => ({
+      summary: summarizeSamples(samples),
+      trail: segmentsFromSamples(samples),
+    }));
+    byId.set(id, loading);
+    // A failed read is retried next time instead of being remembered.
+    loading.catch(() => byId!.delete(id));
+  }
+  return loading;
+}
+
+/** Stored adventures by id; an entry is undefined while loading and null when unreadable. */
+export function useStoredAdventures(store: Store | null, ids: readonly string[]) {
+  const [loaded, setLoaded] = useState<Record<string, StoredAdventure | null>>({});
+  const key = ids.join("|");
+  useEffect(() => {
+    if (!store) return;
+    let live = true;
+    for (const id of key ? key.split("|") : []) {
+      loadStoredAdventure(store, id).then(
+        (value) => live && setLoaded((all) => (all[id] === value ? all : { ...all, [id]: value })),
+        () => live && setLoaded((all) => ({ ...all, [id]: null })),
+      );
+    }
+    return () => {
+      live = false;
+    };
+  }, [store, key]);
+  return loaded;
+}

@@ -7,6 +7,8 @@ import { exerciseAccountIsolation, exerciseDraftRecovery, exerciseInterruptedFin
 import { exerciseWalkStorage } from "./exerciseWalkStorage";
 import { exerciseSchemaUpgrade } from "./exerciseSchemaUpgrade";
 import { requireDeviceEvidence } from "./deviceEvidence";
+import { exerciseFogRejection } from "./exerciseFogRejection";
+import { discoveryHeadline, formatArea } from "../src/progressDisplay";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -221,10 +223,19 @@ executable["SYNC-02"] = exerciseSubmission;
 executable["SYNC-03"] = exerciseSubmission;
 executable["SYNC-05"] = exerciseSubmission;
 executable["RECONCILE-01"] = exerciseSubmission;
+executable["FOG-05"] = exerciseFogRejection;
+// PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
+executable["PROGRESS-03"] = () => {
+  assert.deepEqual(
+    [2150, 8600, 9940, 9960, 12900].map(formatArea),
+    ["2,200 m²", "8,600 m²", "9,900 m²", "1.0 ha", "1.3 ha"],
+  );
+  assert.equal(discoveryHeadline(0), "No new ground this time");
+};
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
-  "MAP-01", "MAP-02", "MAP-03", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
+  "MAP-01", "MAP-02", "MAP-03", "FOG-04", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = async () => {
     try {

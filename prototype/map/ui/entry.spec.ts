@@ -32,7 +32,7 @@ test('AUTH-08: a returning player opens the Map without account entry or a locat
   await expect(page.getByRole('button', { name: 'Sign in with email' })).toHaveCount(0);
   await expect(page.getByLabel('Email', { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
-  await expect(page.getByText('Recording walk', { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('map-hud')).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
 });
 
@@ -165,7 +165,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await expect(page.getByText(/Walker/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Enter the world' }).click();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await expect(page.getByText('Recording walk', { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('map-hud')).toHaveCount(0);
 
   // Finished onboarding never returns: not after a restart, not after signing in again.
   await page.reload();

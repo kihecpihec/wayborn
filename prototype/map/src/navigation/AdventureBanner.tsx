@@ -15,12 +15,15 @@ export const bannerInTabBarAccessory = supportsTabBarAccessory(
 export function useAdventureBanner() {
   const {
     session: { phase, track },
+    walks,
+    activeWalkId,
   } = useWalkSession();
   return adventureBanner({
     phase,
     elapsed: track.elapsed,
     meters: track.meters,
     hasFix: track.position !== null,
+    recovery: walks.drafts.some((d) => d.id !== activeWalkId),
   });
 }
 

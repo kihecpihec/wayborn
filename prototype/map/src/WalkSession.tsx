@@ -15,6 +15,7 @@ import { useSync } from "./SyncProvider";
 import { useAccountWalks } from "./useAccountWalks";
 import { useForegroundWalk } from "./useForegroundWalk";
 import { createWalkRecorder } from "./walkRecorder";
+import { nextTrail, type Trail } from "./trail";
 
 type Value = ReturnType<typeof useForegroundWalk> & {
   walks: ReturnType<typeof useAccountWalks>;
@@ -23,14 +24,39 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   canStart: boolean;
   activeWalkId: string | null;
   finish: () => Promise<boolean>;
+  /** Earlier trail segments of the current adventure (display only; never joined). */
+  trail: Trail;
+  /** Time spent paused or interrupted in this adventure; not counted as active time. */
+  held: { since: number | null; totalMs: number };
+  /** The adventure finished last in this session: its stored id (null where nothing is stored). */
+  lastFinished: { id: string | null; number: number; at: number } | null;
+  /** When each adventure of this session finished, by its number. */
+  finishedAt: Record<number, number>;
 };
 const WalkSession = createContext<Value | null>(null);
 
 export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const accountId = useAccountId();
   const recorderRef = useRef<ReturnType<typeof createWalkRecorder> | null>(null);
+  const [trail, setTrail] = useState<Trail>([]);
+  const [held, setHeld] = useState<{ since: number | null; totalMs: number }>({ since: null, totalMs: 0 });
+  const [lastFinished, setLastFinished] = useState<Value["lastFinished"]>(null);
+  const [finishedAt, setFinishedAt] = useState<Record<number, number>>({});
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
     recorderRef.current?.observe(previous, next);
+    // Display state for the Map; the domain session above stays the only source of totals.
+    const fresh = next.phase === "waiting" && (previous.phase === "idle" || previous.phase === "finished");
+    if (fresh) {
+      setTrail([]);
+      setHeld({ since: null, totalMs: 0 });
+    } else if (next.track.path !== previous.track.path) {
+      setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
+    }
+    const wasHeld = previous.phase === "paused" || previous.phase === "interrupted";
+    const isHeld = next.phase === "paused" || next.phase === "interrupted";
+    if (!wasHeld && isHeld) setHeld((h) => ({ ...h, since: Date.now() }));
+    if (wasHeld && !isHeld)
+      setHeld((h) => ({ since: null, totalMs: h.totalMs + (h.since === null ? 0 : Date.now() - h.since) }));
   }, []);
   const walk = useForegroundWalk(observe);
   const { dispatch } = walk;
@@ -48,7 +74,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         now: Date.now,
         onError: () => {
           setSaveError(
-            "This walk could not be fully saved. Retry saving before leaving this session.",
+            "This adventure could not be fully saved. Retry saving before leaving this session.",
           );
           dispatch({ type: "interrupt" });
         },
@@ -73,6 +99,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     )
       return false;
     finishing.current = true;
+    const id = recorder?.activeId ?? null;
     setSaving(true);
     setSaveError("");
     // Stop accepting fixes before waiting for outstanding disk operations.
@@ -80,12 +107,16 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     try {
       await recorder?.finish();
       dispatch({ type: "finish" });
+      const number = walk.session.completed.length + 1;
+      const at = Date.now();
+      setLastFinished({ id, number, at });
+      setFinishedAt((all) => ({ ...all, [number]: at }));
       await refresh();
       sync.trigger("finished");
       return true;
     } catch {
       setSaveError(
-        "This walk could not be fully saved. Retry saving before leaving this session.",
+        "This adventure could not be fully saved. Retry saving before leaving this session.",
       );
       return false;
     } finally {
@@ -101,6 +132,10 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         saveError,
         saving,
         finish,
+        trail,
+        held,
+        lastFinished,
+        finishedAt,
         canStart: walks.canStart && !saving && !saveError,
         activeWalkId: recorder?.activeId ?? null,
         start() {

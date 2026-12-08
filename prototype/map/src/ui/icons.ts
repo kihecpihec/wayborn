@@ -69,6 +69,10 @@ export const icons = {
   settings: symbol("gearshape", "settings"), // settings (ENT-06)
   fogHidden: symbol("eye.slash", "visibility_off"), // eye-off (ENT-07 fog chip)
   verified: symbol("checkmark.seal", "verified"), // badge-check (ENT-11)
+  layers: symbol("square.3.layers.3d", "layers"), // layers (map style, M2-01)
+  stopped: symbol("clock.arrow.circlepath", "history"), // history (M2-14 "Stopped")
+  archive: symbol("archivebox", "archive"), // archive (M2-08 "Keep on this device")
+  retry: symbol("arrow.clockwise", "refresh"), // refresh-cw (M2-10 "Try again now")
 } as const satisfies Record<string, PlatformSymbol>;
 
 export type IconName = keyof typeof icons;

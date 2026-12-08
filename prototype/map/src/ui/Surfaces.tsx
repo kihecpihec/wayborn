@@ -7,6 +7,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { AppText } from "./AppText";
+import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import type { NoticeTone } from "./statusAppearance";
@@ -51,9 +52,9 @@ export function RaisedSurface({ children, style, ...rest }: SurfaceProps) {
  */
 export function FloatingPanel({ children, style, ...rest }: SurfaceProps) {
   return (
-    <View {...rest} style={[styles.panel, style]}>
+    <GlassSurface {...rest} radius={radius.panel} tone="panel" style={[styles.panel, style]}>
       {children}
-    </View>
+    </GlassSurface>
   );
 }
 
@@ -153,10 +154,6 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   panel: {
-    backgroundColor: color.surfaceSheet,
-    borderRadius: radius.panel,
-    borderWidth: 1,
-    borderColor: color.strokeSheet,
     boxShadow: shadow.sheet,
     padding: layout.screenMargin,
     gap: 12,

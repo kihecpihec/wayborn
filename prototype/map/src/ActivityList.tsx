@@ -1,0 +1,222 @@
+// Activity (M2-09): finished adventures with their sync states, newest first, grouped into
+// Today and Earlier. A card opens the same result sheet as the Map (NAV-02). The active
+// adventure is not listed here; the banner above the tab bar shows it (NAV-03, NAV-06).
+import React from "react";
+import { StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { TabScreen } from "./navigation/TabScreen";
+import { useSync } from "./SyncProvider";
+import { syncChip, type SyncChip } from "./syncCopy";
+import { useWalkSession } from "./WalkSession";
+import { useOnline } from "./useOnline";
+import { useStoredAdventures } from "./useStoredAdventure";
+import { newPlaces } from "./adventureSummary";
+import {
+  ESTIMATED_XP_PER_PLACE,
+  formatActiveTime,
+  formatArea,
+  formatDistance,
+  formatPlaces,
+  placesArea,
+} from "./progressDisplay";
+import { AdventureCard, AppText, Button, MapNotice, SectionHeader, type IconName } from "./ui";
+
+const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const sameDay = (a: Date, b: Date) =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+/** "Today, 18:20" or "Sun 6 Dec, 17:10". */
+export function cardDate(at: number, now = Date.now()) {
+  const d = new Date(at);
+  if (sameDay(d, new Date(now))) return `Today, ${time(at)}`;
+  const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  return `${day}, ${time(at)}`;
+}
+
+type Card = {
+  key: string;
+  id: string;
+  at: number;
+  meters: number | null;
+  seconds: number | null;
+  places: { count: number; estimate: boolean } | null;
+  rejected: boolean;
+  xp: { value: string; state: "estimate" | "confirmed" | "none" };
+  sync: SyncChip;
+};
+
+export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
+  const router = useRouter();
+  const { walks, session, lastFinished, finishedAt, saveError, saving, finish, activeWalkId } = useWalkSession();
+  const sync = useSync();
+  const online = useOnline();
+  const available = sync.snapshot.availability !== "unavailable";
+  const stored = useStoredAdventures(walks.store, walks.entries.map((e) => e.id));
+  const syncing = sync.snapshot.running;
+  const interrupted = walks.drafts.some((d) => d.id !== activeWalkId);
+
+  const cards: Card[] =
+    walks.status === "unavailable"
+      ? // A browser keeps this session's adventures in memory only.
+        session.completed.map((walk) => {
+          const latest = lastFinished?.number === walk.number && session.phase === "finished";
+          const places = latest ? [...session.discovery.cells].filter((c) => !walks.confirmed.has(c)).length : null;
+          return {
+            key: `session-${walk.number}`,
+            id: `session-${walk.number}`,
+            at: finishedAt[walk.number] ?? 0,
+            meters: walk.meters,
+            seconds: walk.elapsed,
+            places: places === null ? null : { count: places, estimate: true },
+            rejected: false,
+            xp: { value: `≈ +${(places ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
+            sync: { state: "waiting", label: "Kept in this browser session · not synced" },
+          };
+        })
+      : walks.entries.map((entry) => {
+          const summary = stored[entry.id]?.summary ?? null;
+          const result = walks.results[entry.id];
+          const confirmed = entry.state.state === "confirmed" && result;
+          const rejected = entry.state.state === "rejected";
+          const estimate = summary ? newPlaces(summary.cells, walks.confirmed) : null;
+          return {
+            key: entry.id,
+            id: entry.id,
+            at: summary?.startedAt ?? entry.finishedAt,
+            meters: confirmed ? result.distanceM : (summary?.meters ?? null),
+            seconds: summary?.activeSeconds ?? null,
+            places: confirmed
+              ? { count: result.newCellCount, estimate: false }
+              : rejected || estimate === null
+                ? null
+                : { count: estimate, estimate: true },
+            rejected,
+            xp: confirmed
+              ? { value: `+${result.xpAwarded} XP`, state: "confirmed" }
+              : rejected
+                ? { value: "0 XP", state: "none" }
+                : { value: `≈ +${(estimate ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
+            sync: syncChip(entry, { available, online, result, formatTime: time }),
+          };
+        });
+  cards.sort((a, b) => b.at - a.at);
+  const today = cards.filter((c) => sameDay(new Date(c.at), new Date()));
+  const earlier = cards.filter((c) => !sameDay(new Date(c.at), new Date()));
+  const waiting = walks.entries.some((e) => e.state.state !== "confirmed" && e.state.state !== "rejected");
+
+  const renderCard = (card: Card) => {
+    const stats: { icon: IconName; label: string; accessibilityLabel?: string }[] = [];
+    if (card.meters !== null) stats.push({ icon: "route", label: formatDistance(card.meters) });
+    if (card.seconds !== null) stats.push({ icon: "timer", label: `${formatActiveTime(card.seconds)} active` });
+    if (card.rejected) stats.push({ icon: "place", label: "No places added" });
+    else if (card.places)
+      stats.push({
+        icon: "place",
+        label: `${card.places.estimate ? "≈ " : ""}${formatPlaces(card.places.count)}${card.places.count ? ` · ${formatArea(placesArea(card.places.count))}` : ""}`,
+        accessibilityLabel: `${card.places.estimate ? "about " : ""}${formatPlaces(card.places.count)}`,
+      });
+    return (
+      <AdventureCard
+        key={card.key}
+        testID="adventure-card"
+        title={`Walk · ${cardDate(card.at)}`}
+        xp={card.xp.value}
+        xpState={card.xp.state}
+        stats={stats}
+        sync={card.sync}
+        onPress={() => onOpen(card.id)}
+      />
+    );
+  };
+
+  return (
+    <TabScreen
+      title="Activity"
+      subtitle={
+        walks.status === "unavailable"
+          ? "Private to you · kept in this browser session"
+          : "Private to you · synced across your devices"
+      }
+    >
+      {saveError !== "" && session.phase !== "finished" && (
+        <MapNotice
+          kind="storage"
+          title="Adventure not fully saved"
+          body={saveError}
+          action={{ label: saving ? "Saving…" : "Retry", onPress: () => void finish() }}
+        />
+      )}
+      {walks.status === "failed" && (
+        <MapNotice
+          kind="storage"
+          title="Storage unavailable"
+          body={walks.error}
+          action={{ label: "Retry", onPress: () => void walks.retry() }}
+        />
+      )}
+      {walks.refreshFailed && (
+        <MapNotice
+          kind="storage"
+          title="List not refreshed"
+          body={walks.error}
+          action={{ label: "Retry", onPress: () => void walks.refresh() }}
+        />
+      )}
+      {walks.error !== "" && !walks.refreshFailed && walks.status !== "failed" && (
+        <AppText accessibilityRole="alert" tone="textDanger">
+          {walks.error}
+        </AppText>
+      )}
+      {interrupted && (
+        <MapNotice
+          kind="gps-lost"
+          title="An adventure was interrupted"
+          body="Finish and save it or discard it on the Map."
+          action={{ label: "Map", onPress: () => router.navigate("/") }}
+        />
+      )}
+      {sync.snapshot.error !== "" && (
+        <AppText accessibilityRole="alert" tone="textDanger">
+          {sync.snapshot.error}
+        </AppText>
+      )}
+      {walks.status === "loading" && (
+        <AppText tone="textSecondary" accessibilityLiveRegion="polite">
+          Opening saved adventures…
+        </AppText>
+      )}
+      {walks.status !== "loading" && cards.length === 0 && (
+        <View style={styles.empty}>
+          <AppText variant="placeholderTitle" align="center">
+            No adventures yet
+          </AppText>
+          <AppText variant="placeholderBody" tone="textSecondary" align="center">
+            Start an adventure on the Map. Finished adventures appear here.
+          </AppText>
+        </View>
+      )}
+      {today.length > 0 && <SectionHeader title="Today" />}
+      {today.map(renderCard)}
+      {earlier.length > 0 && <SectionHeader title="Earlier" />}
+      {earlier.map(renderCard)}
+      {available && waiting && (
+        <Button
+          variant="secondary"
+          icon="uploading"
+          label={syncing ? "Syncing…" : "Sync now"}
+          loading={syncing}
+          onPress={() => sync.trigger("manual")}
+        />
+      )}
+      {walks.progress.cursor > 0 && (
+        <AppText variant="subtitle" tone="textSecondary" align="center">
+          {`Confirmed so far: ${walks.progress.xp.toLocaleString("en")} XP · Level ${walks.progress.level}`}
+        </AppText>
+      )}
+    </TabScreen>
+  );
+}
+
+const styles = StyleSheet.create({
+  empty: { paddingVertical: 48, gap: 10, alignItems: "center" },
+});

@@ -68,7 +68,7 @@ Steps refer to the [UI implementation plan](10-ui-implementation-plan.md).
 | N5 | Banner states that are not designed: waiting for GPS and interrupted (deviations 3 and 4). | Design task; 5 (M2-12, M2-14) | Draw the variants or confirm the copy, then align. |
 | N6 | Goals placeholder copy reuses the M2-15 pattern; Profile has only Sign out (deviation 5). | Design confirmation; 8 (Profile) | Confirm the copy; build the coin-free profile. |
 | N7 | The minimum Android version is still the open decision 8 item; iOS is handled from 16.4 (Expo SDK 58) to 26+. | Product decision | Record the minimums in the decision register. |
-| N8 | Native form sheets with detents (foundation L2) are not added; the root `Stack` now allows `formSheet` routes. | 6 | Present M2-06, M2-07, M2-08 and M2-10 as form sheets. |
+| N8 | Native form sheets with detents (foundation L2) are not added; the root `Stack` now allows `formSheet` routes. | 6 | Present M2-06, M2-07, M2-08 and M2-10 as form sheets. Done: `/adventure/[id]` is a `formSheet` with `fitToContents` ([World Map and adventure](m2-world-map-adventure.md)). |
 | N9 | VoiceOver labels on the tabs and banner, the largest Dynamic Type size and the tab haptic were not reported individually. | 10 | Check per step 7 below and record. |
 | N10 | Map tab, Activity content and copy ("walk" to "adventure") are not restyled (deviations 6 and 8). | 1, 5, 7 | Adopt the components and rename copy with its change record. |
 | N11 | Browser tests exercise the web fallback (`AppTabs.web.tsx`), not `NativeTabs`; native tab behaviour has only device evidence. | Ongoing | Keep NAV-06 and NAV-07 device rows current when navigation changes. |

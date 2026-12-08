@@ -117,7 +117,7 @@ export function createAccountWalkStore(
       if (current === generation)
         update({
           error:
-            "Saved walks could not be refreshed. Retry the list. Your recorded data is kept.",
+            "Saved adventures could not be refreshed. Retry the list. Your recorded data is kept.",
           refreshFailed: true,
         });
     }
@@ -159,7 +159,7 @@ export function createAccountWalkStore(
             status: "failed",
             canStart: false,
             error:
-              "Saved walks could not be opened on this device. Retry storage to continue.",
+              "Saved adventures could not be opened on this device. Retry storage to continue.",
           });
       }
     },
@@ -175,7 +175,7 @@ export function createAccountWalkStore(
       } catch {
         update({
           error:
-            "This walk could not be discarded. Try again. Your recorded data is kept.",
+            "This adventure could not be discarded. Try again. Your recorded data is kept.",
         });
         return false;
       } finally {
@@ -193,7 +193,7 @@ export function createAccountWalkStore(
       } catch {
         update({
           error:
-            "This saved walk could not be updated. Retry the action. Your recorded data is kept.",
+            "This saved adventure could not be updated. Retry the action. Your recorded data is kept.",
         });
         return false;
       } finally {

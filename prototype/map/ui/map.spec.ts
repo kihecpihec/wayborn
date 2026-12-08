@@ -3,41 +3,32 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { register } from './accountFixture';
 import { stubGps } from './gps';
+import { finishFromMap, home, hudDistance, map, pressStart, startAdventure } from './adventure';
 
-const map = (page: Page) => page.frameLocator('iframe[title="Wayborn map"]');
-const home = (page: Page) => page.getByTestId('map-home');
-const distance = async (page: Page) =>
-  Number((await home(page).getByText(/^\d+ m · /).innerText()).split(' ')[0]);
 const tilePng = readFileSync(join(__dirname, '../assets/wayborn-icon.png'));
 const tileHosts = /tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass|maps\.mail\.ru/;
-
-// Records two walking readings and waits until the second has been accepted.
-async function startWalk(page: Page) {
-  await home(page).getByRole('button', { name: 'Start walk', exact: true }).click();
-  await expect(home(page).getByText('Recording walk', { exact: true })).toBeVisible();
-  await expect(home(page).getByText(/^1\d m · /)).toBeVisible();
-}
+const styleButton = (page: Page) => home(page).getByTestId('map-style');
 
 test('MAP-01: panning, switching style and recentering leave the walk unchanged', async ({ page }) => {
   await stubGps(page, 'walk');
   await register(page);
-  await startWalk(page);
-  const before = await distance(page);
+  await startAdventure(page);
+  const before = await hudDistance(page);
   const box = (await page.getByTestId('map-screen').boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 - 150, box.y + box.height / 2 + 120, { steps: 8 });
   await page.mouse.up();
-  await home(page).getByRole('switch', { name: 'Pixel map' }).click();
-  await expect(home(page).getByText('Standard map', { exact: true })).toBeVisible();
-  await home(page).getByRole('switch', { name: 'Pixel map' }).click();
-  await expect(home(page).getByText('Pixel map', { exact: true })).toBeVisible();
-  await home(page).getByRole('button', { name: 'Recenter on walk' }).click();
-  await expect(home(page).getByText('Recording walk', { exact: true })).toBeVisible();
-  expect(await distance(page)).toBe(before);
-  await home(page).getByRole('button', { name: 'Pause walk', exact: true }).click();
-  await expect(home(page).getByRole('button', { name: 'Resume walk', exact: true })).toBeVisible();
-  expect(await distance(page)).toBe(before);
+  await styleButton(page).click();
+  await expect(styleButton(page)).toHaveAccessibleName(/standard\. Switch to pixel/);
+  await styleButton(page).click();
+  await expect(styleButton(page)).toHaveAccessibleName(/pixel\. Switch to standard/);
+  await home(page).getByRole('button', { name: 'Recenter on your position' }).click();
+  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  expect(await hudDistance(page)).toBe(before);
+  await home(page).getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(home(page).getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
+  expect(await hudDistance(page)).toBe(before);
 });
 
 test('MAP-02: unavailable tiles show retry and the walk is still recorded', async ({ page }) => {
@@ -50,15 +41,15 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   await register(page);
   await expect(map(page).getByText('Map tiles unavailable. Check your connection.')).toBeVisible({ timeout: 10000 });
   await expect(map(page).getByRole('button', { name: 'Retry map' })).toBeVisible();
-  await startWalk(page);
-  const walked = await distance(page);
-  await home(page).getByRole('button', { name: 'Pause walk', exact: true }).click();
-  await home(page).getByRole('button', { name: 'Finish walk', exact: true }).click();
-  await home(page).getByRole('button', { name: 'Confirm finish', exact: true }).click();
+  await startAdventure(page);
+  const walked = await hudDistance(page);
+  await home(page).getByRole('button', { name: 'Pause', exact: true }).click();
+  await finishFromMap(page);
+  await page.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
-  await expect(activity.getByRole('heading', { name: 'Walk 1', exact: true })).toBeVisible();
-  await expect(activity.getByText(new RegExp(`^Completed · ${walked} m · `))).toBeVisible();
+  await expect(activity.getByTestId('adventure-card')).toHaveCount(1);
+  await expect(activity.getByTestId('adventure-card').getByText(walked, { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   tilesUp = true;
   await map(page).getByRole('button', { name: 'Retry map' }).click();
@@ -74,8 +65,8 @@ test('MAP-03: both map styles keep provider attribution', async ({ page }) => {
   await expect(attribution).toContainText('OpenStreetMap contributors');
   await expect(attribution).toContainText('OpenMapTiles');
   await expect(attribution).toContainText('OpenFreeMap');
-  await home(page).getByRole('switch', { name: 'Pixel map' }).click();
-  await expect(home(page).getByText('Standard map', { exact: true })).toBeVisible();
+  await styleButton(page).click();
+  await expect(styleButton(page)).toHaveAccessibleName(/standard\. Switch to pixel/);
   await expect(attribution).toContainText('OpenStreetMap contributors');
   await expect(attribution).toBeVisible();
 });
@@ -85,21 +76,23 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
-  await home(page).getByRole('button', { name: 'Start walk', exact: true }).click();
-  await expect(home(page).getByRole('alert')).toHaveText(
-    'Location access was not allowed. You can keep browsing the map; allow location to record a walk.');
-  await expect(home(page).getByRole('button', { name: 'Start walk', exact: true })).toBeEnabled();
-  await expect(home(page).getByRole('button', { name: 'Finish walk', exact: true })).toHaveCount(0);
-  await expect(home(page).getByText(/ m · /)).toHaveCount(0);
+  await pressStart(page);
+  const notice = home(page).getByTestId('map-notice');
+  await expect(notice).toHaveAttribute('role', 'alert');
+  await expect(notice).toContainText('Location access was not allowed');
+  await expect(notice).toContainText('Allow location while using the app to start an adventure. The map stays available.');
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeEnabled();
+  await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
+  await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
   await expect(page.getByTestId('map-screen')).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
-  await expect(activity.getByText('No walk this session.', { exact: true })).toBeVisible();
-  await expect(activity.getByText(/^Completed · /)).toHaveCount(0);
+  await expect(activity.getByText('No adventures yet', { exact: true })).toBeVisible();
+  await expect(activity.getByTestId('adventure-card')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Guild', exact: true }).click();
   await expect(page.getByTestId('guild-screen').getByText('Guilds are on the way')).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(home(page).getByText('Ljubljana map preview', { exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -108,35 +101,49 @@ test('LIFE-03: waiting on the idle map accrues no time or walk', async ({ page }
   await page.clock.install();
   await register(page);
   await page.clock.runFor(120_000);
-  await expect(home(page).getByText('Ljubljana map preview', { exact: true })).toBeVisible();
-  await expect(home(page).getByText(/ m · /)).toHaveCount(0);
-  await expect(home(page).getByRole('button', { name: 'Start walk', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
+  await expect(home(page).getByTestId('discovery-estimate')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(page.getByTestId('activity-screen').getByText('No walk this session.', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('activity-screen').getByText('No adventures yet', { exact: true })).toBeVisible();
 });
 
 test('ACCESS-03: location use is explained before any request and walk controls are labeled', async ({ page }) => {
   await stubGps(page, 'walk');
   await register(page);
-  await expect(home(page).getByText(
-    'Wayborn uses your location only while a walk you started is recording with the app open. Browsing the map never uses it.',
-    { exact: true })).toBeVisible();
-  await expect(home(page).getByText(
-    'Stay aware of your surroundings. Wayborn does not check whether a route is safe or open to the public.',
-    { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes)).toBeUndefined();
-  const tall = async (name: string) => {
-    const button = home(page).getByRole('button', { name, exact: true });
+  const probes = () => page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes);
+  // Onboarding explains location; the idle Map shows no permanent explanation.
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByText(/uses your location only/)).toHaveCount(0);
+  expect(await probes()).toBeUndefined();
+  const tall = async (name: string, scope = home(page)) => {
+    const button = scope.getByRole('button', { name, exact: true });
     await expect(button).toBeVisible();
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     return button;
   };
-  await (await tall('Start walk')).click();
-  await expect(home(page).getByText(/^1\d m · /)).toBeVisible();
-  await (await tall('Pause walk')).click();
-  await (await tall('Finish walk')).click();
-  await (await tall('Confirm finish')).click();
-  await expect(home(page).getByText('Walk finished', { exact: true })).toBeVisible();
+  await (await tall('Start adventure')).click();
+  // Before the request: the same explanation in context, and still no location request.
+  const sheet = page.getByTestId('confirm-sheet');
+  await expect(sheet).toContainText(
+    'Wayborn uses your location only while an adventure you started is recording with the app open, never while you browse.');
+  await expect(sheet).toContainText(
+    "Stay aware of your surroundings and respect private land. Wayborn doesn't check whether a route is safe or open to the public.");
+  expect(await probes()).toBeUndefined();
+  // Not now keeps the player browsing without any request.
+  await (await tall('Not now', sheet)).click();
+  expect(await probes()).toBeUndefined();
+  await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
+  await (await tall('Start adventure')).click();
+  await (await tall('Continue', sheet)).click();
+  await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
+  expect(await probes()).toBeGreaterThanOrEqual(1);
+  await (await tall('Pause')).click();
+  await (await tall('Finish adventure', home(page).getByTestId('adventure-paused'))).click();
+  await (await tall('Finish adventure', page.getByTestId('confirm-sheet'))).click();
+  await expect(page.getByTestId('adventure-result').getByRole('heading', { name: 'Adventure complete' })).toBeVisible();
+  await (await tall('Done', page.getByTestId('adventure-result'))).click();
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
 });
 
 test('STARTUP-01: a returning player opens to the map within 3 s on a slow network', async ({ page }) => {
@@ -154,9 +161,8 @@ test('STARTUP-01: a returning player opens to the map within 3 s on a slow netwo
   });
   const opened = Date.now();
   await page.reload();
-  await expect(home(page).getByText('Ljubljana map preview', { exact: true })).toBeVisible({ timeout: 3000 });
+  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible({ timeout: 3000 });
   expect(Date.now() - opened).toBeLessThan(3000);
-  await expect(home(page).getByRole('button', { name: 'Start walk', exact: true })).toBeVisible();
   await expect(page.getByLabel('Email', { exact: true }).filter({ visible: true })).toHaveCount(0);
-  await expect(home(page).getByText('Recording walk', { exact: true })).toHaveCount(0);
+  await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
 });

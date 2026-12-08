@@ -1,16 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { MapProps } from "./MapView";
+import { locationMessage, type MapProps } from "./mapMessages";
 import { mapDocument } from "./mapDocument";
-export default function MapView({ point, path, recenter, pixel, discovery }: MapProps) {
+export default function MapView(props: MapProps) {
+  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery } = props;
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const top = insets?.top;
+  const bottom = insets?.bottom;
+  const attribution = insets?.attribution;
   useEffect(() => {
     if (loaded)
       frame.current?.contentWindow?.postMessage(
-        { type: "wayborn-location", point, path, recenter, pixel },
+        locationMessage({
+          point, path, segments, phase, weak, recenter, pixel,
+          insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution },
+        }),
         "*",
       );
-  }, [point, path, recenter, pixel, loaded]);
+  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, pixel, loaded]);
   useEffect(() => {
     if (loaded && discovery)
       frame.current?.contentWindow?.postMessage({ type: "wayborn-discovery", discovery }, "*");
