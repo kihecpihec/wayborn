@@ -1,0 +1,118 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test, expect, type Page } from '@playwright/test';
+import { register } from './accountFixture';
+import { home, map, startAdventure } from './adventure';
+import { stubGps } from './gps';
+
+// M2 Profile and Settings (plan steps 8 and 9). The browser build has no durable storage, so
+// confirmed progress itself is covered by the storage-backed acceptance cases (PROGRESS-04/05);
+// these cases check the screens, navigation and sign-out sheet that the browser can render.
+const tilePng = readFileSync(join(__dirname, '../assets/wayborn-icon.png'));
+const profile = (page: Page) => page.getByTestId('profile-screen');
+const settings = (page: Page) => page.getByTestId('settings-screen');
+const back = (page: Page, screen: string) => page.getByTestId(screen).getByRole('button', { name: 'Back', exact: true }).click();
+
+async function openSettings(page: Page) {
+  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+  await profile(page).getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(settings(page).getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+}
+
+test('PROGRESS-06: the browser build says progress is unavailable instead of showing zero totals', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+  const state = profile(page).getByTestId('profile-state');
+  await expect(state).toContainText("Progress isn't available here");
+  // No confirmed level, XP or totals are drawn.
+  await expect(profile(page).getByText(/^LV \d+$/)).toHaveCount(0);
+  await expect(profile(page).getByText(/ XP$/)).toHaveCount(0);
+  await expect(profile(page).getByText('Discovered, lifetime')).toHaveCount(0);
+  // The default character is shown; nothing from later milestones is.
+  await expect(profile(page).getByRole('img', { name: 'Your character' }).first()).toBeVisible();
+  for (const absent of [/coin/i, /Customize/i, /Collection/i, /Walker/i, /territory/i, /Achievements/i])
+    await expect(profile(page).getByText(absent)).toHaveCount(0);
+});
+
+test('NAV-08: Settings, Account, Location, Map & display and Map data open and return', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  await openSettings(page);
+  await expect(settings(page).getByTestId('settings-account')).toContainText(email);
+  await expect(settings(page).getByTestId('settings-account')).toContainText('Email and password');
+  await expect(settings(page).getByTestId('app-version')).toHaveText(/^Version \d+\.\d+/);
+  for (const absent of [/Specialization/, /Notifications/, /Blocked/, /Guild/, /territory/i, /coin/i, /Delete account/])
+    await expect(settings(page).getByText(absent)).toHaveCount(0);
+
+  await settings(page).getByTestId('settings-account').click();
+  const account = page.getByTestId('account-screen');
+  await expect(account.getByTestId('account-email')).toContainText(email);
+  await expect(account.getByTestId('account-password')).toContainText('Set');
+  await expect(account.getByTestId('account-google')).toContainText('Not connected');
+  await back(page, 'account-screen');
+
+  await settings(page).getByRole('button', { name: /^Location, / }).click();
+  const location = page.getByTestId('location-screen');
+  await expect(location.getByTestId('location-status')).toHaveText(/While using|Not allowed|Not asked yet|Unknown/);
+  await expect(location.getByText('Used only during an adventure you start. Browsing never records.')).toBeVisible();
+  await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
+  await back(page, 'location-screen');
+
+  await settings(page).getByRole('button', { name: 'Map & display, Pixel' }).click();
+  await expect(page.getByTestId('map-display-screen').getByRole('radio', { name: 'Pixel map' })).toBeChecked();
+  await back(page, 'map-display-screen');
+
+  await settings(page).getByRole('button', { name: 'Map data and licences' }).click();
+  const about = page.getByTestId('about-screen');
+  for (const name of ['OpenStreetMap contributors, ODbL', 'OpenFreeMap, Tiles', 'OpenMapTiles, Schema'])
+    await expect(about.getByRole('button', { name })).toBeVisible();
+  await expect(about.getByText('Open Database License', { exact: false })).toBeVisible();
+  await back(page, 'about-screen');
+
+  await back(page, 'settings-screen');
+  await expect(profile(page).getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByTestId('active-adventure-banner')).toHaveCount(0);
+});
+
+test('MAP-06: the standard style chosen in Settings applies to the Map and survives a reload', async ({ page }) => {
+  await page.context().route(/tile\.openstreetmap\.org/, (route) => route.fulfill({ contentType: 'image/png', body: tilePng }));
+  await stubGps(page, 'forbid');
+  await register(page);
+  await openSettings(page);
+  await settings(page).getByRole('button', { name: 'Map & display, Pixel' }).click();
+  await page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' }).click();
+  await expect(page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' })).toBeChecked();
+  const styleButton = home(page).getByTestId('map-style');
+  const attribution = map(page).locator('.leaflet-control-attribution');
+  for (const reload of [false, true]) {
+    if (reload) await page.reload();
+    await page.getByRole('tab', { name: 'Map', exact: true }).click();
+    await expect(styleButton).toHaveAccessibleName(/standard\. Switch to pixel/);
+    // The map document loads Leaflet over the network; give it longer than the default 5 s.
+    await expect(attribution).toContainText('OpenStreetMap contributors', { timeout: 20000 });
+    await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+    await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
+  }
+  // The Map's own control and Settings agree.
+  await styleButton.click();
+  await openSettings(page);
+  await expect(settings(page).getByRole('button', { name: 'Map & display, Pixel' })).toBeVisible();
+});
+
+test('ISOLATION-04: sign-out is not offered while an adventure records', async ({ page }) => {
+  await stubGps(page, 'walk');
+  await register(page);
+  await startAdventure(page);
+  await openSettings(page);
+  await settings(page).getByTestId('settings-sign-out').click();
+  const sheet = page.getByTestId('sign-out-sheet');
+  await expect(sheet.getByRole('heading', { name: 'Finish your adventure first' })).toBeVisible();
+  await expect(sheet.getByTestId('confirm-sign-out')).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Go to the Map', exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  // Still recording on the Map, nothing finished.
+  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
+});

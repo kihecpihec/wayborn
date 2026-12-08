@@ -12,7 +12,7 @@
 10. [Decisions](decisions/README.md)
 11. [Delivery and test workflow](testing/README.md)
 12. [Feature specifications and test baseline](specifications/README.md)
-13. [UI implementation plan](10-ui-implementation-plan.md); latest step: [M2 World Map and adventure](m2-world-map-adventure.md)
+13. [UI implementation plan](10-ui-implementation-plan.md); latest steps: [M2 World Map and adventure](m2-world-map-adventure.md), [M2 Profile and Settings](m2-profile-settings.md)
 
 The canonical design system ("Native experience. Pixelated world.") is in
 [`design/`](../design/README.md); see the root `AGENTS.md` before any UI work.

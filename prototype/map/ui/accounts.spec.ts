@@ -1,4 +1,4 @@
-import { register, mailboxCode } from './accountFixture';
+import { register, mailboxCode, signOutFromProfile } from './accountFixture';
 import { test, expect } from '@playwright/test';
 
 test('AUTH-04: direct links require sign-in', async ({ page }) => {
@@ -34,8 +34,7 @@ test('AUTH-01: verified account restores and sees only its own profile', async (
 });
 test('AUTH-03: recover account using emailed code', async ({ page }) => {
   const {email,password} = await register(page);
-  await page.getByRole('tab',{name:'Profile'}).click();
-  await page.getByRole('button',{name:'Sign out'}).click();
+  await signOutFromProfile(page);
   await page.getByRole('button',{name:'Forgot password?'}).click();
   await expect(page.getByRole('heading', { name: 'Forgot password?' })).toBeVisible();
   await page.getByLabel('Email',{exact:true}).filter({ visible: true }).last().fill(email);

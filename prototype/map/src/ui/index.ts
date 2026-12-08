@@ -21,3 +21,4 @@ export * from "./Discovery";
 export * from "./Glass";
 export * from "./WorldMap";
 export * from "./Confirm";
+export * from "./Profile";

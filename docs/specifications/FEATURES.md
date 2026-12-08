@@ -18,6 +18,7 @@ Rules:
 - Map opening does not start recording. Show labeled preview without a valid permitted fix.
 - The first Expo entry slice opens a Ljubljana preview in pixel mode without requesting location or creating a walk.
 - Give the initial basemap attempt 3 seconds to show a drawable raster or pixel tile, then offer retry. Keep the preview shell usable throughout.
+- The map style chosen in Map & display or on the Map is kept per account on the device and applies to the Map (approved by Ismar in the iPhone review on 8 December 2026); style never changes position or rewards.
 
 End result: A usable map with explicit loading/error states and independently controlled camera.
 
@@ -30,6 +31,7 @@ Acceptance scenarios:
 - **MAP-03** (ui): Given A loaded map; when switch between pixel and normal styles; then both styles retain provider attribution.
 - **MAP-04** (domain): Given An initial basemap attempt with no drawable tiles; when 3 seconds pass; then offer retry; retry begins a fresh loading attempt and the first visible tile clears the message.
 - **MAP-05** (domain): Given The first drawable raster or pixel tile arrives before the deadline; when the initial deadline passes; then keep the map visible without an unavailable message.
+- **MAP-06** (ui): Given A player chose the standard style in Map & display; when open the Map, then reload the app; then the Map shows the standard style with provider attribution both times, the Map's own style control agrees, and no adventure starts.
 
 ## AUTH: Accounts and session recovery
 
@@ -81,6 +83,7 @@ Rules:
 - Primary tabs stay visible and usable while an adventure is waiting for a fix, recording, paused or awaiting recovery; only an open finish confirmation blocks them (D17). Switching tabs never pauses, finishes or discards an adventure. The location subscription, active-time clock, durable sample writer and provisional discovery live in the session layer above the tabs, never in the Map route. Backgrounding the app is separate and still interrupts the foreground alpha (LIFE-02).
 - On every tab except Map, a persistent active-adventure banner above the tab bar shows the adventure status, live active time and distance, and returns to the Map tab in the same state. The Map tab shows its own recording controls instead of the banner.
 - Player-facing copy calls the activity an adventure and names its type (Walk; Run and Cycle from M3); contracts and storage keep expedition (D17). Existing scenario wording that says walk refers to the Walk type.
+- Profile opens Settings inside the Profile tab, so the tabs and the active-adventure banner stay available. M2 Settings contains only working items: the account (email and sign-in methods), location permission status with a link to the system settings, map style, map data and licences, the version and sign-out. Settings for later milestones are not shown.
 
 End result: Entry, map, permission, summary, territory and profile routes share one consistent state.
 
@@ -95,6 +98,7 @@ Acceptance scenarios:
 - **NAV-05** (ui): Given A signed-in player on the full-height Map; when start, pause and finish a walk, open Activity, then record and finish a second walk; then Activity lists both completed walks from this session in order, and the Map keeps its Start walk control.
 - **NAV-06** (ui): Given A recording adventure on Map; when switch to Activity, Guild, Goals and Profile and then back to Map; then recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state.
 - **NAV-07** (ui): Given A paused adventure; when switch between tabs, use the banner to return to Map, and wait; then the adventure stays paused with unchanged totals until Resume, and nothing finishes or is discarded without the explicit confirmation.
+- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version; no coins, cosmetics, specialization, notifications, guild or territory settings appear, and going back returns to Profile.
 
 ## GEO: Versioned geographic rules
 
@@ -229,6 +233,8 @@ Rules:
 
 - Partition local data by account.
 - Never submit under the wrong session.
+- Signing out never deletes or submits local work. Before signing out, the player sees, listed apart, how many finished adventures of this account are waiting to sync (waiting, uploading or retrying) and how many interrupted adventures need recovery (finish and save or discard on the Map), and can sync first or sign out anyway; both stay on the device for this account only. Sync now signs out only when nothing is left to sync (approved by Ismar in the iPhone review on 8 December 2026).
+- Sign-out is not offered while an adventure is waiting for a fix, recording or paused; the player finishes it first (approved by Ismar in the iPhone review on 8 December 2026; sign-out with pending work has no design).
 
 End result: Switching accounts does not leak or lose another account’s data.
 
@@ -238,6 +244,8 @@ Acceptance scenarios:
 
 - **ISOLATION-01** (integration): Given Account A has a pending walk; when sign out and enter account B; then B cannot read or submit A’s walk.
 - **ISOLATION-02** (integration): Given A has preserved pending work; when sign back into A; then A can resume synchronization of the same expedition ID.
+- **ISOLATION-03** (integration): Given Account A has two finished adventures not synced yet and one interrupted adventure on this device; when A opens Sign out, chooses Sign out anyway, B signs in, then A signs in again; then the sheet listed '2 finished adventures waiting to sync' apart from '1 interrupted adventure needs recovery' and offered Sync now, then sign out; B sees none of A's adventures; A again has the same three adventures with the same IDs, the finished ones ready to sync and the interrupted one ready to recover; with only the interrupted adventure left, the sheet asks for recovery and offers no sync.
+- **ISOLATION-04** (ui): Given An adventure is recording or paused; when open Profile, Settings and Sign out; then sign-out is not offered until the adventure is finished, and the adventure keeps its lifecycle state and totals.
 
 ## FOG: Persistent personal discovery
 
@@ -925,6 +933,7 @@ Rules:
 - Basic private history can exist without capture cards, coins or cosmetics.
 - Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.
 - The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.
+- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, specialization, display name, territory or achievements before their milestones.
 
 End result: A durable confirmed profile total and private expedition result history.
 
@@ -936,6 +945,8 @@ Acceptance scenarios:
 - **PROGRESS-02** (integration): Given Confirmed progress on one device; when sign in on a second device; then show the same confirmed XP and history without needing a new local walk.
 - **PROGRESS-03** (domain): Given Discovered areas of 2,150, 8,600, 9,940, 9,960 and 12,900 square metres, and an adventure with zero new places; when format them for display; then they read '2,200 m²', '8,600 m²', '9,900 m²', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'.
 - **PROGRESS-04** (ui): Given A player with 7,480 confirmed XP and a pending adventure estimated at 60 XP; when view their level progress; then they are level 12 with the bar filled from confirmed XP only (880 of 1,200 XP toward level 13), and the 60 XP estimate is shown separately.
+- **PROGRESS-05** (ui): Given Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed; when open Profile; then show LV 12, '7,480 / 7,800 XP', '320 to level 13', '2.1 ha' discovered lifetime, '10 places', 3 adventures completed and '4.21 km' confirmed distance, and separately '1 adventure waiting to sync · ≈ +60 XP'; no confirmed value includes the estimate.
+- **PROGRESS-06** (ui): Given A build without durable storage, a fresh device whose first progress download has not finished, and stored progress that cannot be read; when open Profile in each case; then the browser build says progress is not available here, the fresh device says it is loading (or waits for a connection when offline), the read failure offers Retry, and none of them shows level 1 or zero totals as confirmed progress.
 
 ## SPECIALIZATION: Changeable player and guild activity specialization
 

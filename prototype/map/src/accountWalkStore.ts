@@ -21,6 +21,8 @@ type Snapshot = {
   progress: SyncProgress;
   confirmed: ReadonlySet<string>;
   provisional: ReadonlySet<string>;
+  /** Cells of finished adventures that are not settled yet (no drafts): the Profile estimate. */
+  waitingCells: ReadonlySet<string>;
   discoveryIncomplete: boolean;
   error: string;
   busy: boolean;
@@ -43,6 +45,7 @@ export function createAccountWalkStore(
     progress: { cursor: 0, xp: 0, level: 1, discoveredCells: 0 },
     confirmed: new Set(),
     provisional: new Set(),
+    waitingCells: new Set(),
     discoveryIncomplete: false,
     error: "",
     busy: false,
@@ -69,6 +72,7 @@ export function createAccountWalkStore(
         syncStore.confirmedCells(),
       ]);
     const provisional = new Set<string>();
+    const waitingCells = new Set<string>();
     let discoveryIncomplete = false;
     const settled = new Set(
       entries
@@ -81,6 +85,7 @@ export function createAccountWalkStore(
     );
     // A commit may succeed while its progress page is lost. Keep the preview until
     // the corresponding confirmed cells have been durably reconciled.
+    const draftIds = new Set(drafts.map((d) => d.id));
     for (const { id } of [
       ...drafts,
       ...pending.filter((w) => !settled.has(w.id)),
@@ -88,7 +93,10 @@ export function createAccountWalkStore(
       try {
         const cells = replayDiscovery(await store.samples(id));
         if (cells) {
-          for (const cell of cells) provisional.add(cell);
+          for (const cell of cells) {
+            provisional.add(cell);
+            if (!draftIds.has(id)) waitingCells.add(cell);
+          }
         } else discoveryIncomplete = true;
       } catch {
         discoveryIncomplete = true;
@@ -102,6 +110,7 @@ export function createAccountWalkStore(
       progress,
       confirmed: new Set(confirmed),
       provisional,
+      waitingCells,
       discoveryIncomplete,
     };
   }

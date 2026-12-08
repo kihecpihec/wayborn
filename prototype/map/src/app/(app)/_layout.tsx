@@ -6,7 +6,23 @@ import { AccountProvider } from "../../AccountContext";
 import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { WalkSessionProvider } from "../../WalkSession";
+import { MapStyleProvider } from "../../settings/MapStyle";
 import { ConfirmHost, color } from "../../ui";
+
+const sheetOptions =
+  Platform.OS === "web"
+    ? ({
+        presentation: "transparentModal",
+        animation: "fade",
+        contentStyle: { backgroundColor: "transparent" },
+      } as const)
+    : ({
+        presentation: "formSheet",
+        sheetAllowedDetents: "fitToContents",
+        sheetGrabberVisible: true,
+        sheetCornerRadius: 34,
+        contentStyle: { backgroundColor: color.surfaceSheet },
+      } as const);
 
 // The signed-in app. The root layout only makes this group available with a session
 // and finished onboarding (Stack.Protected). Recording state lives here, above the
@@ -22,28 +38,19 @@ export default function SignedInLayout() {
       <AccountProvider userId={accountId}>
         <SyncProvider>
           <WalkSessionProvider>
-            {/* Default for the Map; navy tabs set "light" while focused. */}
-            <StatusBar style="dark" />
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="(tabs)" />
-              {/* Completion and sync results (M2-06..M2-08, M2-10): a native form sheet over
+            <MapStyleProvider>
+              {/* Default for the Map; navy tabs set "light" while focused. */}
+              <StatusBar style="dark" />
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="(tabs)" />
+                {/* Completion and sync results (M2-06..M2-08, M2-10): a native form sheet over
                   the Map. The browser has no form sheet; the content draws its own there. */}
-              <Stack.Screen
-                name="adventure/[id]"
-                options={
-                  Platform.OS === "web"
-                    ? { presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: "transparent" } }
-                    : {
-                        presentation: "formSheet",
-                        sheetAllowedDetents: "fitToContents",
-                        sheetGrabberVisible: true,
-                        sheetCornerRadius: 34,
-                        contentStyle: { backgroundColor: color.surfaceSheet },
-                      }
-                }
-              />
-            </Stack>
-            <ConfirmHost />
+                <Stack.Screen name="adventure/[id]" options={sheetOptions} />
+                {/* Sign out (SET-08): a native form sheet over Profile and Settings. */}
+                <Stack.Screen name="sign-out" options={sheetOptions} />
+              </Stack>
+              <ConfirmHost />
+            </MapStyleProvider>
           </WalkSessionProvider>
         </SyncProvider>
       </AccountProvider>

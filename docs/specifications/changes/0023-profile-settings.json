@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "PROGRESS",
+      "before": "8aeddc58411038c660a5423620373d3d72055d27a057ad6b32effa5ca1c6b440",
+      "after": "ffdfb51f347c166c0e528df66a60f518ceb480e2918ab5da45be9830ed968c8e",
+      "rationale": "M2 Profile and Settings (plan steps 8 and 9). PRF-01 has no coin-free design (A-40); Ismar asked on 8 December 2026 for the M2 Profile with confirmed progress, discovered area, adventure statistics and the default avatar, and no future mechanics. The rule says which confirmed values Profile shows, how pending work is labelled and what Profile says when confirmed progress is not known.",
+      "impact": "One PROGRESS rule and two scenarios added: PROGRESS-05 (Profile values from confirmed progress with a separate estimate) and PROGRESS-06 (unavailable, loading or offline, and read-failure states never shown as zero confirmed progress). PROGRESS-04 gains a storage-backed handler. Feature stays planned (PROGRESS-01/02 need integration evidence).",
+      "review": "Check that every Profile number comes from the cached server totals or confirmed results, that the estimate counts only finished, unsettled adventures and is never added to a confirmed value, and that no coin, cosmetic, specialization, display name, territory or achievement appears."
+    },
+    {
+      "feature": "ISOLATION",
+      "before": "14cb1518ab74eec7674fba2b19ecbd3eef43683d361aed8c41be465d2a586bb0",
+      "after": "dfdc118908809ddd488145fefcefc301cd197aad67f1c8a330e224d760a31aa9",
+      "rationale": "Sign-out with pending work had no design (M2 package, not designed: draft MAP-23). SET-08 is the closest canonical pattern. Proposed with plan step 9 and approved by Ismar in the iPhone review on 8 December 2026: sign-out lists finished adventures waiting to sync apart from interrupted adventures needing recovery, offers syncing first and signs out after it only when nothing is left, never deletes or submits local work, and is not offered while an adventure is waiting for a fix, recording or paused.",
+      "impact": "Two ISOLATION rules and scenarios ISOLATION-03 (finished-waiting and interrupted-recovery counts shown apart, Sync now then sign out, nothing lost or shared across accounts) and ISOLATION-04 (no sign-out during an adventure) added. ISOLATION-01/02 unchanged; feature stays planned.",
+      "review": "Check that signing out removes nothing from the walk database, that finished adventures (waiting, uploading, held) and interrupted adventures of this account only are counted separately, that Sync now is offered only for finished adventures and signs out only when nothing is left, and that the sheet cannot sign out during a waiting, recording or paused adventure."
+    },
+    {
+      "feature": "NAV",
+      "before": "5472345a61e9f331abee6e3666ec5dcf65912fb5ced26222a3e4ada3ec8b8976",
+      "after": "f6bc47272b7ad9e6f920995133abccbd64f03cd57a79b0cf3143a8772ad79de3",
+      "rationale": "Settings (SET-01 subset, plan step 9) is pushed inside the Profile tab so the tabs and the active-adventure banner stay available, matching decision 10. Only items that work in M2 are shown.",
+      "impact": "One NAV rule and NAV-08 added (Settings, Account, Location, Map & display, Map data and licences, version; nothing from later milestones). Existing NAV scenarios unchanged; the NAV-04 browser check now expects the Profile state text instead of a Sign out button.",
+      "review": "Check that Settings lists only working items, that the account email is the signed-in account's own, that the location screen reads the permission without requesting it, and that the licence list matches the map providers in mapDocument.ts."
+    },
+    {
+      "feature": "MAP",
+      "before": "67888ac2c3e2452702073887424c8977f81fb6a18e57bac0fdc6b0a5bb97b481",
+      "after": "9d9a884d7dde9408995d86d058d03f057dd514ae3f4675a21762a7bda8877297",
+      "rationale": "SET-04 Map & display: the map style becomes a setting kept per account on the device instead of resetting to pixel on every launch. Per-account storage approved by Ismar in the iPhone review on 8 December 2026.",
+      "impact": "One MAP rule and MAP-06 added with a browser handler. MAP-01 to MAP-05 unchanged; feature stays implemented.",
+      "review": "Check that the style is display only, that both styles keep attribution, that the Map's style button and Settings share one value, and that the stored key is partitioned by account."
+    }
+  ]
+}

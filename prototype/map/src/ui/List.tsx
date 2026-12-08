@@ -29,10 +29,14 @@ export type ListRowProps = {
   iconFill?: string;
   /** Destructive rows use rival-soft text. */
   destructive?: boolean;
+  /** Value colour; Privacy draws a granted permission in green (SET-06). */
+  valueTone?: "textSecondary" | "textSuccess" | "textDanger";
   onPress?: () => void;
   /** Shows the disclosure chevron; defaults to true when the row navigates. */
   chevron?: boolean;
   accessibilityHint?: string;
+  /** Spoken label when the visible text needs more context. */
+  accessibilityLabel?: string;
   testID?: string;
 };
 
@@ -42,9 +46,11 @@ export function ListRow({
   icon,
   iconFill,
   destructive,
+  valueTone = "textSecondary",
   onPress,
   chevron = !!onPress,
   accessibilityHint,
+  accessibilityLabel,
   testID,
 }: ListRowProps) {
   const content = (
@@ -60,7 +66,7 @@ export function ListRow({
       {value !== undefined && (
         <AppText
           variant="rowValue"
-          tone="textSecondary"
+          tone={valueTone}
           numberOfLines={1}
           style={styles.value}
         >
@@ -82,7 +88,7 @@ export function ListRow({
     <Pressable
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={value ? `${label}, ${value}` : label}
+      accessibilityLabel={accessibilityLabel ?? (value ? `${label}, ${value}` : label)}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -92,7 +98,17 @@ export function ListRow({
   );
 }
 
+/** Explanation under a grouped list (SET-02 "Your username is…", SET-06). */
+export function ListFootnote({ text }: { text: string }) {
+  return (
+    <AppText variant="footnote" tone="textTertiary" style={styles.footnote}>
+      {text}
+    </AppText>
+  );
+}
+
 const styles = StyleSheet.create({
+  footnote: { paddingHorizontal: 16, marginTop: -2 },
   row: {
     minHeight: layout.listRowHeight,
     flexDirection: "row",

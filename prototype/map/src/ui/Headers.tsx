@@ -8,15 +8,21 @@ import { layout } from "./tokens";
 export function LargeTitleHeader({
   title,
   subtitle,
+  accessory,
 }: {
   title: string;
   subtitle?: string;
+  /** Trailing control on the title row, e.g. the Settings button on Profile (PRF-01). */
+  accessory?: React.ReactNode;
 }) {
   return (
     <View style={styles.large}>
-      <AppText variant="largeTitle" accessibilityRole="header">
-        {title}
-      </AppText>
+      <View style={styles.titleRow}>
+        <AppText variant="largeTitle" accessibilityRole="header" style={styles.grow}>
+          {title}
+        </AppText>
+        {accessory}
+      </View>
       {subtitle && (
         <AppText
           variant="subtitle"
@@ -92,6 +98,8 @@ export function SectionLabel({ title }: { title: string }) {
 
 const styles = StyleSheet.create({
   large: { gap: 8, paddingHorizontal: layout.screenMargin },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  grow: { flex: 1 },
   subtitle: { marginLeft: 2 },
   nav: {
     flexDirection: "row",

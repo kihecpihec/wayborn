@@ -23,7 +23,7 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
-  for (const [title, text] of [['Activity', 'No adventures yet'], ['Guild', 'Guilds are on the way'], ['Goals', 'Goals are on the way'], ['Profile', 'Sign out']]) {
+  for (const [title, text] of [['Activity', 'No adventures yet'], ['Guild', 'Guilds are on the way'], ['Goals', 'Goals are on the way'], ['Profile', "Progress isn't available here"]]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
     await expect(page.getByText(text).first()).toBeVisible();

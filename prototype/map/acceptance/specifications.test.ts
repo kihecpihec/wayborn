@@ -8,6 +8,7 @@ import { exerciseWalkStorage } from "./exerciseWalkStorage";
 import { exerciseSchemaUpgrade } from "./exerciseSchemaUpgrade";
 import { requireDeviceEvidence } from "./deviceEvidence";
 import { exerciseFogRejection } from "./exerciseFogRejection";
+import { exerciseProfileProgress, exerciseProfileStates, exerciseSignOutDuringAdventure, exerciseSignOutWithUnsynced } from "./exerciseProfile";
 import { discoveryHeadline, formatArea } from "../src/progressDisplay";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -233,9 +234,14 @@ executable["PROGRESS-03"] = () => {
   assert.equal(discoveryHeadline(0), "No new ground this time");
 };
 
+// M2 Profile and sign-out (plan steps 8 and 9): real storage and the screens' models.
+executable["PROGRESS-04"] = exerciseProfileProgress;
+executable["PROGRESS-05"] = exerciseProfileProgress;
+executable["ISOLATION-03"] = exerciseSignOutWithUnsynced;
+
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
-  "MAP-01", "MAP-02", "MAP-03", "FOG-04", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
+  "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = async () => {
     try {
@@ -262,6 +268,15 @@ executable["LIFE-01"] = async (scenario) => {
   await lifeBrowser(scenario);
   requireDeviceEvidence("LIFE-01");
 };
+
+// The models cover every state; the browser cases check the screens that render them.
+for (const [id, model] of [["PROGRESS-06", exerciseProfileStates], ["ISOLATION-04", exerciseSignOutDuringAdventure]] as const) {
+  const browser = executable[id];
+  executable[id] = async (scenario) => {
+    await model();
+    await browser(scenario);
+  };
+}
 
 const authBrowser = executable["AUTH-06"];
 executable["AUTH-06"] = async (scenario) => {

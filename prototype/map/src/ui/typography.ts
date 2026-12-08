@@ -56,6 +56,8 @@ export const typography = {
   stat: display(26), // Native / Stat value
   hudStat: display(24), // M2-03 live HUD distance and active time
   level: display(18), // Player chip "LV 12"
+  profileLevel: display(24), // PRF-01 "LV 12"
+  sheetTitle: display(25), // SET-08 "Sign out of …?"
   cardReward: display(20), // confirmed card XP
   wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"
   entryTitle: display(34), // ENT-02/03/16/17/18 screen titles, ENT-11
@@ -75,6 +77,7 @@ export const typography = {
   // Google's approved label font; never use it for Wayborn's own text.
   googleLabel: { fontFamily: fontFamily.googleBrand, fontSize: 16, lineHeight: 22 },
   rowValue: body(600, 15),
+  footnote: body(600, 12, 1.35), // grouped-list footnotes (SET-02, SET-04, SET-06)
   chip: body(800, 13),
   status: body(700, 13),
   fieldLabel: body(700, 13),
