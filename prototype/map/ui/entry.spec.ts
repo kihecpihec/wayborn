@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
-import { finishOnboarding, mailboxCode, register, registerOnly, signIn } from './accountFixture';
+import { finishOnboarding, mailboxCode, register, registerOnly, signIn, signOutFromProfile } from './accountFixture';
 import { emulateSafeArea, iPhones } from './device';
 import { stubGps } from './gps';
 
@@ -170,8 +170,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   // Finished onboarding never returns: not after a restart, not after signing in again.
   await page.reload();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOutFromProfile(page);
   await signIn(page, email, password);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toHaveCount(0);

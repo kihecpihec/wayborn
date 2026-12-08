@@ -14,12 +14,18 @@ import {
   type SyncReason,
   type SyncSnapshot,
 } from "./syncController";
+import type { SyncReport } from "./syncWorker";
 import { createSubmissionTransport } from "./submissionTransport";
 import { accounts } from "./auth";
 import { createSyncAuthListener } from "./syncAuth";
 import { sharedWalkDatabase } from "./useAccountWalks";
 
-type Value = { snapshot: SyncSnapshot; trigger: (reason: SyncReason) => void };
+type Value = {
+  snapshot: SyncSnapshot;
+  trigger: (reason: SyncReason) => void;
+  /** Runs (or joins) a pass and resolves when it ends; null when nothing ran. */
+  run: (reason: SyncReason) => Promise<SyncReport | null>;
+};
 const SyncContext = createContext<Value | null>(null);
 
 /**
@@ -78,7 +84,11 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     };
   }, [controller, accountId]);
   const value = useMemo<Value>(
-    () => ({ snapshot, trigger: (reason) => void controller.trigger(reason) }),
+    () => ({
+      snapshot,
+      trigger: (reason) => void controller.trigger(reason),
+      run: (reason) => controller.trigger(reason),
+    }),
     [snapshot, controller],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

@@ -3,6 +3,7 @@
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
 import React, { useEffect, useMemo, useState } from "react";
+import { useMapStyle } from "./settings/MapStyle";
 import {
   Linking,
   StyleSheet,
@@ -64,7 +65,8 @@ export default function MapHome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const online = useOnline();
-  const [pixel, setPixel] = useState(true);
+  const { style: mapStyle, setStyle: setMapStyle } = useMapStyle();
+  const pixel = mapStyle === "pixel";
   const [recenter, setRecenter] = useState(0);
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
   const [controlsHeight, setControlsHeight] = useState(0);
@@ -431,7 +433,7 @@ export default function MapHome() {
               testID="map-style"
               onPress={() => {
                 haptics.selection();
-                setPixel((value) => !value);
+                setMapStyle(pixel ? "standard" : "pixel");
               }}
             />
             <GlassRoundButton

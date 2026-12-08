@@ -5,15 +5,14 @@ import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 import { openSqlite } from '../acceptance/sqliteFixture';
 import { migrateWalkStorage, walkStorage } from '../src/walkStorage';
-import { register } from './accountFixture';
+import { register, signOutFromProfile } from './accountFixture';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL!;
 const admin = () => createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
 
 test('AUTH-02: wrong password is refused with a useful message', async ({ page }) => {
   const { email } = await register(page);
-  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOutFromProfile(page);
   await page.getByLabel('Email', { exact: true }).filter({ visible: true }).last().fill(email);
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -24,8 +23,7 @@ test('AUTH-02: wrong password is refused with a useful message', async ({ page }
 
 test('AUTH-02: a deliberate sign-out is not reported as an expired session', async ({ page }) => {
   await register(page);
-  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signOutFromProfile(page);
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 });

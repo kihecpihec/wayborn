@@ -2,14 +2,15 @@
   "version": 1,
   "features": {
     "MAP": {
-      "digest": "67888ac2c3e2452702073887424c8977f81fb6a18e57bac0fdc6b0a5bb97b481",
+      "digest": "9d9a884d7dde9408995d86d058d03f057dd514ae3f4675a21762a7bda8877297",
       "status": "implemented",
       "scenarios": [
         "MAP-01",
         "MAP-02",
         "MAP-03",
         "MAP-04",
-        "MAP-05"
+        "MAP-05",
+        "MAP-06"
       ]
     },
     "AUTH": {
@@ -30,7 +31,7 @@
       ]
     },
     "NAV": {
-      "digest": "5472345a61e9f331abee6e3666ec5dcf65912fb5ced26222a3e4ada3ec8b8976",
+      "digest": "f6bc47272b7ad9e6f920995133abccbd64f03cd57a79b0cf3143a8772ad79de3",
       "status": "planned",
       "scenarios": [
         "NAV-01",
@@ -39,7 +40,8 @@
         "NAV-04",
         "NAV-05",
         "NAV-06",
-        "NAV-07"
+        "NAV-07",
+        "NAV-08"
       ]
     },
     "GEO": {
@@ -100,11 +102,13 @@
       ]
     },
     "ISOLATION": {
-      "digest": "14cb1518ab74eec7674fba2b19ecbd3eef43683d361aed8c41be465d2a586bb0",
+      "digest": "dfdc118908809ddd488145fefcefc301cd197aad67f1c8a330e224d760a31aa9",
       "status": "planned",
       "scenarios": [
         "ISOLATION-01",
-        "ISOLATION-02"
+        "ISOLATION-02",
+        "ISOLATION-03",
+        "ISOLATION-04"
       ]
     },
     "FOG": {
@@ -375,13 +379,15 @@
       ]
     },
     "PROGRESS": {
-      "digest": "8aeddc58411038c660a5423620373d3d72055d27a057ad6b32effa5ca1c6b440",
+      "digest": "ffdfb51f347c166c0e528df66a60f518ceb480e2918ab5da45be9830ed968c8e",
       "status": "planned",
       "scenarios": [
         "PROGRESS-01",
         "PROGRESS-02",
         "PROGRESS-03",
-        "PROGRESS-04"
+        "PROGRESS-04",
+        "PROGRESS-05",
+        "PROGRESS-06"
       ]
     },
     "SPECIALIZATION": {

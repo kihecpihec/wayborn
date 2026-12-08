@@ -7,6 +7,7 @@ import {
   AppText,
   Icon,
   LargeTitleHeader,
+  NavHeader,
   ScreenBackground,
   color,
   layout,
@@ -24,10 +25,12 @@ import { bannerInTabBarAccessory, SessionAdventureBanner } from "./AdventureBann
 export function TabScreen({
   title,
   subtitle,
+  headerAccessory,
   children,
 }: {
   title: string;
   subtitle?: string;
+  headerAccessory?: ReactNode;
   children?: ReactNode;
 }) {
   // All tabs stay mounted, so only the focused one may set the status bar style.
@@ -45,8 +48,42 @@ export function TabScreen({
           style={styles.scroll}
           contentContainerStyle={styles.content}
         >
-          <LargeTitleHeader title={title} subtitle={subtitle} />
+          <LargeTitleHeader title={title} subtitle={subtitle} accessory={headerAccessory} />
           <View style={styles.body}>{children}</View>
+        </ScrollView>
+        {!bannerInTabBarAccessory && (
+          <View style={styles.bannerSlot}>
+            <SessionAdventureBanner />
+          </View>
+        )}
+      </SafeAreaView>
+    </ScreenBackground>
+  );
+}
+
+/**
+ * A screen pushed inside a tab's stack (Settings and its pages, SET-01..SET-06): glass back
+ * button and Pixelify title. The tabs and the active-adventure banner stay available.
+ */
+export function PushedScreen({
+  title,
+  testID,
+  onBack,
+  children,
+}: {
+  title: string;
+  testID: string;
+  onBack: () => void;
+  children?: ReactNode;
+}) {
+  const focused = useIsFocused();
+  return (
+    <ScreenBackground>
+      {focused && <StatusBar style="light" />}
+      <SafeAreaView testID={testID} style={styles.safe} edges={["top", "left", "right", "bottom"]}>
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.pushedContent}>
+          <NavHeader title={title} onBack={onBack} />
+          <View style={styles.pushedBody}>{children}</View>
         </ScrollView>
         {!bannerInTabBarAccessory && (
           <View style={styles.bannerSlot}>
@@ -92,6 +129,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenMargin,
     gap: 12,
   },
+  pushedContent: { flexGrow: 1, paddingTop: 4, paddingBottom: 28, gap: 14 },
+  pushedBody: { paddingHorizontal: layout.screenMargin, gap: 10 },
   bannerSlot: { paddingHorizontal: 16, paddingBottom: 10 },
   placeholder: {
     flexGrow: 1,

@@ -26,6 +26,10 @@ import { haptics } from "./haptics";
 import { AdventurePanel, DiscoveryEstimateChip, MapHud } from "./WorldMap";
 import { AdventureResultView } from "../AdventureResult";
 import { resultModel } from "../adventureResult";
+import { ProfileBody } from "../profile/ProfileScreen";
+import { profileModel } from "../profile/profileModel";
+import { SignOutSheetView } from "../profile/SignOutSheet";
+import { signOutModel } from "../profile/signOutModel";
 import type { ExpeditionResult } from "../contracts/expedition";
 import {
   LargeTitleHeader,
@@ -685,6 +689,40 @@ function Showcase() {
         ))}
       </Section>
 
+      <Section title="Profile" source="PRF-01, M2 coin-free (illustrative values)">
+        {sampleProfiles.map(([name, model]) => (
+          <View key={name} testID={`showcase-profile-${name}`} style={styles.profileSample}>
+            <LargeTitleHeader
+              title="Profile"
+              accessory={<GlassRoundButton icon="settings" accessibilityLabel="Settings" onPress={() => undefined} />}
+            />
+            <View style={styles.profileBody}>
+              <ProfileBody model={model} onPending={() => undefined} onRetry={() => undefined} />
+            </View>
+          </View>
+        ))}
+      </Section>
+
+      <Section title="Sign out" source="SET-08 (illustrative values)">
+        {sampleSignOut.map(([name, model]) => (
+          <View key={name} testID={`showcase-sign-out-${name}`} style={{ marginHorizontal: -layout.screenMargin }}>
+            <SignOutSheetView
+              inline
+              model={model}
+              email="traveler@example.com"
+              busy={null}
+              error=""
+              afterSync={null}
+              bottomInset={0}
+              onCancel={() => undefined}
+              onGoToMap={() => undefined}
+              onSync={() => undefined}
+              onSignOut={() => undefined}
+            />
+          </View>
+        ))}
+      </Section>
+
       <SheetPreview open={sheetOpen} onClose={() => setSheetOpen(false)} />
     </ScrollView>
   );
@@ -742,6 +780,44 @@ const sampleResults = [
       progress: { xp: 0, level: 1 },
     }),
   ],
+] as const;
+
+const sampleProgress = {
+  status: "ready" as const,
+  progress: { cursor: 40, xp: 7480, level: 12, discoveredCells: 58 },
+  results: Object.fromEntries(
+    Array.from({ length: 18 }, (_, i) => [`sample-${i}`, { distanceM: 2340 } as ExpeditionResult]),
+  ),
+  entries: [{ id: "waiting", finishedAt: 0, attempts: 0, state: { state: "pending" as const } }],
+  confirmed: new Set<string>(),
+  waitingCells: new Set(["a", "b", "c", "d", "e", "f"]),
+  discoveryIncomplete: false,
+  sync: { availability: "available" as const, downloaded: true },
+  online: true,
+};
+const sampleProfiles = [
+  ["ready", profileModel(sampleProgress)],
+  ["loading", profileModel({ ...sampleProgress, progress: { cursor: 0, xp: 0, level: 1, discoveredCells: 0 }, results: {}, sync: { availability: "available", downloaded: false } })],
+  ["failed", profileModel({ ...sampleProgress, status: "failed" })],
+] as const;
+const signOutBase = {
+  status: "ready" as const,
+  entries: [
+    { id: "a", finishedAt: 0, attempts: 0, state: { state: "pending" as const } },
+    { id: "b", finishedAt: 0, attempts: 1, state: { state: "held" as const, code: "server_error" as const, nextAttemptAt: 0 } },
+  ],
+  drafts: [],
+  phase: "idle" as const,
+  sessionAdventures: 0,
+  syncAvailable: true,
+  online: true,
+};
+const sampleSignOut = [
+  ["unsynced", signOutModel({ ...signOutBase, drafts: [{ id: "c" }] })],
+  ["recovery", signOutModel({ ...signOutBase, entries: [], drafts: [{ id: "c" }] })],
+  ["offline", signOutModel({ ...signOutBase, online: false })],
+  ["clear", signOutModel({ ...signOutBase, entries: [] })],
+  ["adventure", signOutModel({ ...signOutBase, phase: "active" })],
 ] as const;
 
 function Section({
@@ -845,6 +921,8 @@ function SheetPreview({
 const styles = StyleSheet.create({
   scroll: { paddingTop: 16, paddingBottom: 64, gap: 32 },
   section: { gap: 12, paddingHorizontal: layout.screenMargin },
+  profileSample: { marginHorizontal: -layout.screenMargin, paddingVertical: 24, gap: 20, backgroundColor: color.background },
+  profileBody: { paddingHorizontal: layout.screenMargin, gap: 12 },
   sectionHead: { gap: 2 },
   sectionBody: { gap: 12 },
   swatches: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
