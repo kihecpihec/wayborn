@@ -1,0 +1,170 @@
+import React, { useState, type ComponentRef, type Ref } from "react";
+import {
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputProps,
+} from "react-native";
+import { AppText } from "./AppText";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+import { color, layout, radius } from "./tokens";
+import { maxFontScale, typography } from "./typography";
+
+export type FieldHelper = {
+  text: string;
+  /** info (mist), success (green check) or error (not drawn in the design; rival-soft). */
+  tone: "info" | "success" | "error";
+};
+
+export type TextFieldProps = Omit<
+  TextInputProps,
+  "style" | "secureTextEntry"
+> & {
+  label: string;
+  leadingIcon?: IconName;
+  helper?: FieldHelper;
+  /** Shows the green check from ENT-03 when the value has been validated. */
+  valid?: boolean;
+  /** Password field with a show/hide toggle. */
+  secure?: boolean;
+  testID?: string;
+  ref?: Ref<ComponentRef<typeof TextInput>>;
+};
+
+const helperLook = {
+  info: { icon: "info", color: color.textSecondary, tone: "textSecondary" },
+  success: { icon: "check", color: color.success, tone: "textSuccess" },
+  error: { icon: "alert", color: color.danger, tone: "textDanger" },
+} as const;
+
+/** `Native / Text field` (NDa7p): label, 54 pt field, optional helper row. */
+export function TextField({
+  label,
+  leadingIcon,
+  helper,
+  valid,
+  secure,
+  testID,
+  onFocus,
+  onBlur,
+  editable = true,
+  ref,
+  ...input
+}: TextFieldProps) {
+  const [focused, setFocused] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const error = helper?.tone === "error";
+  const look = helper && helperLook[helper.tone];
+  return (
+    <View style={styles.container} testID={testID}>
+      <AppText
+        variant="fieldLabel"
+        tone="textSecondary"
+        nativeID={testID && `${testID}-label`}
+      >
+        {label}
+      </AppText>
+      <View
+        style={[
+          styles.field,
+          focused && styles.focused,
+          error && styles.error,
+          !editable && styles.readOnly,
+        ]}
+      >
+        {leadingIcon && (
+          <Icon name={leadingIcon} size={20} color={color.textSecondary} />
+        )}
+        <TextInput
+          ref={ref}
+          {...input}
+          editable={editable}
+          accessibilityLabel={label}
+          accessibilityHint={helper?.text}
+          accessibilityState={{ disabled: !editable }}
+          secureTextEntry={secure && !revealed}
+          placeholderTextColor={color.textTertiary}
+          selectionColor={color.accent}
+          cursorColor={color.accent}
+          maxFontSizeMultiplier={maxFontScale.chrome}
+          onFocus={(e) => {
+            setFocused(true);
+            onFocus?.(e);
+          }}
+          onBlur={(e) => {
+            setFocused(false);
+            onBlur?.(e);
+          }}
+          style={styles.input}
+        />
+        {secure ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={revealed ? "Hide password" : "Show password"}
+            onPress={() => setRevealed((v) => !v)}
+            hitSlop={12}
+            style={styles.trailing}
+          >
+            <Icon
+              name={revealed ? "hide" : "show"}
+              size={20}
+              color={color.textSecondary}
+            />
+          </Pressable>
+        ) : (
+          valid && (
+            <Icon
+              name="check"
+              size={20}
+              color={color.success}
+              style={styles.trailing}
+            />
+          )
+        )}
+      </View>
+      {helper && look && (
+        <View
+          style={styles.helper}
+          accessibilityLiveRegion={error ? "polite" : "none"}
+          accessibilityRole={error ? "alert" : undefined}
+        >
+          <Icon name={look.icon} size={14} color={look.color} />
+          <AppText variant="caption" tone={look.tone} style={styles.helperText}>
+            {helper.text}
+          </AppText>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { alignSelf: "stretch", gap: 8 },
+  field: {
+    minHeight: layout.fieldHeight,
+    borderRadius: radius.field,
+    backgroundColor: color.surfaceRaised,
+    borderWidth: 1.5,
+    borderColor: color.strokeField,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  focused: { borderWidth: 2, borderColor: color.accent },
+  error: { borderWidth: 2, borderColor: color.danger },
+  readOnly: { opacity: 0.6 },
+  input: {
+    flex: 1,
+    alignSelf: "stretch",
+    ...typography.fieldValue,
+    lineHeight: undefined,
+    color: color.textPrimary,
+    paddingVertical: 12,
+  },
+  trailing: { marginLeft: 4 },
+  helper: { flexDirection: "row", alignItems: "center", gap: 6 },
+  helperText: { flexShrink: 1 },
+});

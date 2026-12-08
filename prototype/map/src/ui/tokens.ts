@@ -1,0 +1,230 @@
+// Wayborn design tokens.
+//
+// `palette`, `space` and the raw numbers mirror design/tokens.json, which is exported
+// from the Pencil variables in design/wayborn.pen. Do not edit values here by hand:
+// change the Pencil variable, re-export tokens.json, then update this file. The unit
+// test src/uiTokens.test.ts fails when the two drift apart.
+//
+// Components use the semantic roles below (`color`, `radius`, `layout`), never raw hex.
+// Several roles are translucent component values read from the page 03 components
+// (for example the glass fill #12203aB8). They are not Pencil variables yet; see
+// docs/ui-foundation.md for the list reported as a design follow-up.
+//
+// This module must stay free of react-native imports so Node unit tests can load it.
+
+export const palette = {
+  ink: "#16243e",
+  muted: "#56698a",
+  gold: "#ffcc43",
+  goldDeep: "#e08a1e",
+  green: "#69d7a0",
+  greenDeep: "#3f7a58",
+  paper: "#f3f4ee",
+  sage: "#e8eee1",
+  card: "#fffefb",
+  line: "#dce3da",
+  fog: "#e2e9ef",
+  night: "#12203a",
+  abyss: "#0a1224",
+  star: "#7fa2d6",
+  mist: "#c3d4ea",
+  frost: "#eaf2fb",
+  rival: "#dd5f47",
+  rivalSoft: "#ffb4a6",
+  territoryMine: "#69d7a0",
+  territoryGuild: "#7fa2d6",
+  territoryRival: "#dd5f47",
+  territoryContested: "#ffcc43",
+  inkScrim: "#16243ed9",
+  inkScrimSoft: "#16243e8c",
+  territoryMineFill: "#69d7a066",
+  territoryGuildFill: "#7fa2d673",
+  territoryRivalFill: "#dd5f4766",
+  territoryMineEdge: "#2f6b4a",
+  territoryGuildEdge: "#2f4f86",
+  territoryRivalEdge: "#8f2e1c",
+  surfaceDefault: "#f3f4ee",
+  surfaceOverlay: "#16243e",
+  textPrimary: "#16243e",
+  textSecondary: "#56698a",
+  textOnDark: "#f3f4ee",
+  actionPrimary: "#ffcc43",
+  statusSuccess: "#3f7a58",
+  statusDanger: "#8f2e1c",
+  focusRing: "#16243e",
+  fogNear: "#e4edf7",
+  fogMid: "#c3d4ea",
+  fogDeep: "#9db3d0",
+} as const;
+
+export const space = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 40,
+} as const;
+
+/** Raw numeric variables from tokens.json that are not spacing. */
+export const tokenNumbers = {
+  borderHud: 3,
+  sheetRadius: 0,
+  targetMin: 48,
+} as const;
+
+export const fontFamilyTokens = {
+  display: "Pixelify Sans",
+  body: "Nunito",
+} as const;
+
+/**
+ * Semantic colour roles for the dark native chrome ("Native experience. Pixelated
+ * world."). Values come from the page 03 component boards.
+ */
+export const color = {
+  // Surfaces
+  background: palette.ink,
+  backgroundGlow: "#22396a",
+  surfaceRaised: "#ffffff12",
+  surfaceCard: "#1d3254",
+  surfaceGlass: "#12203ab8",
+  surfacePanel: "#12203aeb",
+  /**
+   * The design draws sheets and floating panels at #16243ef7 over a 30 pt backdrop
+   * blur. Without a blur view the 3% translucency only lets content ghost through,
+   * so the app uses the opaque base until a blur or glass material is adopted.
+   */
+  surfaceSheet: palette.ink,
+  surfaceSecondaryAction: "#ffffff1f",
+  // Strokes and separators
+  strokeGlass: "#ffffff33",
+  strokeCard: "#ffffff1a",
+  strokeSheet: "#ffffff1f",
+  strokeField: "#ffffff2e",
+  separator: "#ffffff14",
+  // Text on dark surfaces
+  textPrimary: "#ffffff",
+  textSecondary: palette.mist,
+  textTertiary: "#8ea3c6",
+  textOnGold: palette.ink,
+  textOnGreen: palette.ink,
+  textAccent: palette.gold,
+  textDanger: palette.rivalSoft,
+  textSuccess: palette.green,
+  // Actions and accents
+  actionPrimary: palette.gold,
+  accent: palette.gold,
+  accentTint: "#ffcc4329",
+  accentEstimate: "#ffcc4366",
+  dangerTint: "#dd5f4733",
+  success: palette.green,
+  danger: palette.rivalSoft,
+  // Progress
+  progressTrack: "#ffffff24",
+  progressTrackCompact: "#ffffff33",
+  // Indicators
+  indicatorInactive: "#ffffff33",
+  dotInactive: "#ffffff40",
+  grabber: "#ffffff66",
+  // Settings icon tiles
+  tileGreen: palette.greenDeep,
+  tileBlue: palette.territoryGuildEdge,
+  tileRed: "#c0392b",
+  tileNeutral: palette.muted,
+  // Pixel world
+  avatarPortraitFill: "#263b58",
+  avatarGroundBase: "#0a1224e6",
+  avatarGroundStroke: palette.paper,
+  // Shadows
+  shadowGlass: "#0a122459",
+  shadowSheet: "#0a122466",
+  shadowGold: "#ffcc4366",
+  // Google brand (Google's approved colours; never recolour)
+  googleSurface: "#ffffff",
+  googleStroke: "#747775",
+  googleLabel: "#1f1f1f",
+} as const;
+
+export type ColorRole = keyof typeof color;
+
+export const radius = {
+  sheet: 34,
+  panel: 28,
+  rewardCard: 24,
+  card: 22,
+  group: 20,
+  notice: 20,
+  field: 16,
+  tile: 12,
+  tileSmall: 9,
+  bar: 4,
+  barCompact: 3,
+  pill: 999,
+} as const;
+
+export const layout = {
+  /** Screen side margin (DESIGN_GUIDELINES §3). */
+  screenMargin: 20,
+  /** Gap between cards. */
+  cardGap: 12,
+  /**
+   * Minimum touch target. tokens.json says 48; the guidelines say at least 44.
+   * Use the stricter token value.
+   */
+  minTouchTarget: tokenNumbers.targetMin,
+  buttonHeight: 56,
+  chipHeight: 32,
+  fieldHeight: 54,
+  glassButtonSize: 44,
+  listRowHeight: 52,
+  bannerHeight: 60,
+} as const;
+
+export const shadow = {
+  glass: `0px 8px 24px 0px ${color.shadowGlass}`,
+  gold: `0px 8px 22px 0px ${color.shadowGold}`,
+  sheet: `0px -6px 30px 0px ${color.shadowSheet}`,
+} as const;
+
+/** Composite an 8-digit hex colour over an opaque 6-digit hex background. */
+export function compositeOver(foreground: string, background: string): string {
+  const fg = parseHex(foreground);
+  const bg = parseHex(background);
+  if (bg.a !== 1) throw new Error(`background must be opaque: ${background}`);
+  const mix = (f: number, b: number) => Math.round(f * fg.a + b * (1 - fg.a));
+  return toHex(mix(fg.r, bg.r), mix(fg.g, bg.g), mix(fg.b, bg.b));
+}
+
+/** WCAG 2.x contrast ratio between two colours; translucent text is composited first. */
+export function contrastRatio(text: string, background: string): number {
+  const bg = parseHex(background);
+  if (bg.a !== 1) throw new Error(`background must be opaque: ${background}`);
+  const fg = parseHex(text).a === 1 ? text : compositeOver(text, background);
+  const [l1, l2] = [luminance(fg), luminance(background)].sort((a, b) => b - a);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+
+function parseHex(hex: string) {
+  const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(hex);
+  if (!m) throw new Error(`invalid hex colour: ${hex}`);
+  const n = parseInt(m[1], 16);
+  return {
+    r: (n >> 16) & 255,
+    g: (n >> 8) & 255,
+    b: n & 255,
+    a: m[2] ? parseInt(m[2], 16) / 255 : 1,
+  };
+}
+
+function toHex(r: number, g: number, b: number) {
+  return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
+function luminance(hex: string) {
+  const { r, g, b } = parseHex(hex);
+  const channel = (v: number) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}

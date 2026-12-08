@@ -1,0 +1,748 @@
+// Development-only design system showcase. Mounted by src/app/_layout.tsx only when
+// __DEV__ and EXPO_PUBLIC_UI_SHOWCASE=1 (npm run showcase:iphone). It has no account,
+// walk or sync access. All names, numbers and copy are illustrative design samples,
+// never seed data or production rules.
+import { StatusBar } from "expo-status-bar";
+import React, { useState, type ReactNode } from "react";
+import { Alert, Modal, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { AppText } from "./AppText";
+import {
+  AvatarIdentity,
+  AvatarPortrait,
+  AvatarWorldPresence,
+  PlayerChip,
+} from "./Avatar";
+import {
+  Button,
+  GlassRoundButton,
+  GoogleButton,
+  OrDivider,
+  TextLink,
+} from "./Button";
+import { Chip, GpsStatusChip, SyncStatusChip } from "./Chip";
+import { ActiveAdventureBanner, AdventureCard, MapNotice } from "./Discovery";
+import { haptics } from "./haptics";
+import {
+  LargeTitleHeader,
+  NavHeader,
+  SectionHeader,
+  SectionLabel,
+} from "./Headers";
+import { ListGroup, ListRow } from "./List";
+import { PageDots, StepProgress, Stat, XpBar } from "./Progress";
+import {
+  FloatingPanel,
+  IconTile,
+  RaisedSurface,
+  ScreenBackground,
+  SheetSurface,
+} from "./Surfaces";
+import { TextField } from "./TextField";
+import { color, layout, palette } from "./tokens";
+import { typography, type TypographyVariant } from "./typography";
+import type {
+  GpsStatusState,
+  MapNoticeKind,
+  SyncStatusState,
+} from "./statusAppearance";
+
+const note = () => {};
+
+// Copy as drawn on page 03 (board CHaN0). Production sync copy comes from syncCopy.ts.
+const SYNC_SAMPLES: [SyncStatusState, string][] = [
+  ["waiting", "Saved on this device · waiting to sync"],
+  ["saving", "Saving on this device…"],
+  ["uploading", "Uploading to Wayborn…"],
+  ["retrying", "Couldn't sync yet · retrying at 18:52"],
+  ["clock", "Check your phone's date and time"],
+  ["signin", "Sign in again to continue syncing"],
+  ["offline", "Offline · syncs when connected"],
+  ["confirmed", "Confirmed · 5 new places · +50 XP"],
+  ["rejected", "Not accepted · still on this device"],
+];
+
+const GPS_SAMPLES: [GpsStatusState, string][] = [
+  ["good", "GPS good · Recording"],
+  ["acquiring", "Waiting for a valid GPS fix…"],
+  ["weak", "Weak GPS · not counting"],
+  ["lost", "GPS lost · not counting"],
+  ["offline", "Offline · recording on this device"],
+  ["paused", "Paused · not recording"],
+];
+
+const NOTICE_SAMPLES: [MapNoticeKind, string, string, string?][] = [
+  [
+    "weak-gps",
+    "Weak GPS signal",
+    "Movement isn't counted until the signal improves. The gap is never filled in.",
+  ],
+  [
+    "gps-lost",
+    "GPS signal lost",
+    "Your adventure is paused. Resume when you have a clear signal.",
+    "Resume",
+  ],
+  [
+    "gps-unavailable",
+    "GPS unavailable",
+    "No valid fix yet. Try again when you have a clear view of the sky.",
+    "Try again",
+  ],
+  [
+    "permission",
+    "Location is off for Wayborn",
+    "Allow location while using the app to start an adventure. The map stays available.",
+    "Settings",
+  ],
+  [
+    "offline",
+    "You're offline",
+    "Recording continues on this device. Map areas you haven't loaded may be blank.",
+  ],
+  [
+    "tiles",
+    "Map tiles unavailable",
+    "Your adventure is still recording. The map retries on its own.",
+    "Retry",
+  ],
+  [
+    "storage",
+    "Storage is unavailable",
+    "Wayborn can't save adventures right now. Retry before starting one.",
+    "Retry",
+  ],
+  [
+    "sample-cap",
+    "Long adventure continued",
+    "The first part was saved for upload and a new adventure started here. No ground between them counts.",
+  ],
+];
+
+const TYPE_SAMPLES: [TypographyVariant, string][] = [
+  ["largeTitle", "Activity"],
+  ["totalReward", "+60 XP"],
+  ["title", "Adventure complete"],
+  ["stat", "2.31 km"],
+  ["level", "LV 12"],
+  ["primaryButton", "Primary button · Nunito 800"],
+  ["cardTitle", "Walk · Today, 18:20"],
+  ["rowLabel", "Row label · Nunito 700"],
+  ["fieldValue", "traveler@example.com"],
+  ["body", "Body · ≈ 6 places · 1.3 ha"],
+  ["subtitle", "Private to you · synced across your devices"],
+  ["caption", "Level 12 · 7,480 / 7,800 XP confirmed"],
+  ["sectionLabel", "Section label"],
+  ["overline", "Total · estimate (≈)"],
+];
+
+const SWATCHES: [string, string][] = [
+  ["ink", palette.ink],
+  ["night", palette.night],
+  ["abyss", palette.abyss],
+  ["card", color.surfaceCard],
+  ["gold", palette.gold],
+  ["gold-deep", palette.goldDeep],
+  ["green", palette.green],
+  ["green-deep", palette.greenDeep],
+  ["mist", palette.mist],
+  ["star", palette.star],
+  ["rival", palette.rival],
+  ["rival-soft", palette.rivalSoft],
+  ["fog-near", palette.fogNear],
+  ["fog-mid", palette.fogMid],
+  ["fog-deep", palette.fogDeep],
+  ["paper", palette.paper],
+];
+
+const LEVEL = { levelStartXp: 6600, levelEndXp: 7800, confirmedXp: 7480 };
+
+export default function ComponentShowcase() {
+  return (
+    <SafeAreaProvider>
+      <StatusBar style="light" />
+      <ScreenBackground>
+        <SafeAreaView style={{ flex: 1 }} edges={["top", "left", "right"]}>
+          <Showcase />
+        </SafeAreaView>
+      </ScreenBackground>
+    </SafeAreaProvider>
+  );
+}
+
+function Showcase() {
+  const [email, setEmail] = useState("traveler@example.com");
+  const [password, setPassword] = useState("trailkeeper");
+  const [code, setCode] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [page, setPage] = useState(1);
+  const passwordOk = password.length >= 8;
+
+  return (
+    <ScrollView
+      testID="ui-showcase"
+      contentContainerStyle={styles.scroll}
+      contentInsetAdjustmentBehavior="automatic"
+    >
+      <LargeTitleHeader
+        title="Wayborn UI"
+        subtitle="Development showcase · sample values are illustrative"
+      />
+
+      <Section title="Colour tokens" source="design/tokens.json">
+        <View style={styles.swatches}>
+          {SWATCHES.map(([name, hex]) => (
+            <View key={name} style={styles.swatch}>
+              <View style={[styles.swatchColor, { backgroundColor: hex }]} />
+              <AppText variant="caption" tone="textSecondary" chrome>
+                {name}
+              </AppText>
+            </View>
+          ))}
+        </View>
+      </Section>
+
+      <Section title="Typography" source="Pixelify Sans 600 · Nunito 400–800">
+        {TYPE_SAMPLES.map(([variant, sample]) => (
+          <View key={variant} style={styles.typeRow}>
+            <AppText variant="caption" tone="textTertiary" chrome>
+              {`${variant} · ${typography[variant].fontSize}`}
+            </AppText>
+            <AppText variant={variant}>{sample}</AppText>
+          </View>
+        ))}
+      </Section>
+
+      <Section title="Buttons" source="Native / Primary · Secondary button">
+        <Button label="Start adventure" icon="play" onPress={note} />
+        <Button
+          label="Finish adventure"
+          icon="flag"
+          variant="secondary"
+          onPress={note}
+        />
+        <Button
+          label="Discard adventure…"
+          icon="trash"
+          variant="destructive"
+          onPress={note}
+        />
+        <Button
+          label="Create account"
+          icon="arrowRight"
+          loading={loading}
+          onPress={() => {
+            setLoading(true);
+            setTimeout(() => setLoading(false), 1500);
+          }}
+        />
+        <Button label="Disabled primary" icon="play" disabled onPress={note} />
+        <GoogleButton label="Continue with Google" onPress={note} />
+        <OrDivider />
+        <View style={styles.rowCenter}>
+          <AppText variant="body" tone="textSecondary">
+            Already a traveler?
+          </AppText>
+          <TextLink label="Sign in" onPress={note} />
+        </View>
+        <TextLink label="Sign out" tone="textDanger" onPress={note} />
+      </Section>
+
+      <Section title="Glass round buttons" source="Native / Glass round button">
+        <View style={styles.row}>
+          <GlassRoundButton
+            icon="back"
+            accessibilityLabel="Back"
+            onPress={note}
+          />
+          <GlassRoundButton
+            icon="locate"
+            accessibilityLabel="Center on my position"
+            onPress={note}
+          />
+          <GlassRoundButton
+            icon="pause"
+            accessibilityLabel="Pause adventure"
+            onPress={note}
+          />
+          <GlassRoundButton
+            icon="flag"
+            accessibilityLabel="Finish adventure"
+            onPress={note}
+          />
+          <GlassRoundButton
+            icon="close"
+            accessibilityLabel="Close"
+            disabled
+            onPress={note}
+          />
+        </View>
+      </Section>
+
+      <Section title="Chips" source="Native / Chip · glass · gold">
+        <Chip
+          label="Walk · 18:42 active · 2.31 km"
+          icon="walk"
+          surface="glass"
+        />
+        <Chip
+          label="Walk · 18:42 active · 2.31 km"
+          icon="walk"
+          surface="outline"
+        />
+        <Chip label="Chip label" icon="flag" surface="gold" />
+        <Chip
+          label="Tappable chip"
+          icon="compass"
+          onPress={() => haptics.selection()}
+        />
+      </Section>
+
+      <Section title="Sync status" source="M2 / Sync status (9 states)">
+        {SYNC_SAMPLES.map(([state, label]) => (
+          <SyncStatusChip key={state} state={state} label={label} />
+        ))}
+        <SyncStatusChip
+          state="waiting"
+          label="Saved on this device · waiting to sync"
+          surface="gold"
+        />
+      </Section>
+
+      <Section title="GPS status" source="M2 / GPS status (6 states)">
+        {GPS_SAMPLES.map(([state, label]) => (
+          <GpsStatusChip key={state} state={state} label={label} />
+        ))}
+      </Section>
+
+      <Section title="Text fields" source="Native / Text field">
+        <TextField
+          label="Email"
+          leadingIcon="mail"
+          value={email}
+          onChangeText={setEmail}
+          valid={/^\S+@\S+\.\S+$/.test(email)}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+        />
+        <TextField
+          label="Password"
+          leadingIcon="lock"
+          secure
+          value={password}
+          onChangeText={setPassword}
+          textContentType="newPassword"
+          helper={{
+            text: "Use 8 or more characters",
+            tone: passwordOk ? "success" : "info",
+          }}
+        />
+        <TextField
+          label="Code"
+          value={code}
+          onChangeText={setCode}
+          placeholder="6-digit code"
+          keyboardType="number-pad"
+          textContentType="oneTimeCode"
+          maxLength={6}
+          helper={{
+            text: "That code is wrong or expired. Request a new one.",
+            tone: "error",
+          }}
+        />
+        <TextField
+          label="Read-only"
+          value="traveler@example.com"
+          editable={false}
+          leadingIcon="mail"
+        />
+      </Section>
+
+      <Section title="Headers and lists" source="SET-01 · M2-09">
+        <View style={styles.bleed}>
+          <NavHeader title="Settings" onBack={note} />
+        </View>
+        <SectionHeader title="Today" />
+        <SectionLabel title="Play" />
+        <ListGroup>
+          <ListRow
+            label="Specialization"
+            value="Walker"
+            icon="walk"
+            iconFill={color.tileGreen}
+            onPress={note}
+          />
+          <ListRow
+            label="Map & display"
+            value="Pixel"
+            icon="map"
+            iconFill={color.tileBlue}
+            onPress={note}
+          />
+        </ListGroup>
+        <SectionLabel title="Support" />
+        <ListGroup>
+          <ListRow
+            label="Location"
+            value="While using"
+            icon="location"
+            iconFill={color.tileBlue}
+            onPress={note}
+          />
+          <ListRow label="Help and safety" icon="info" onPress={note} />
+          <ListRow label="Version" value="1.0" />
+        </ListGroup>
+      </Section>
+
+      <Section
+        title="Progress"
+        source="Player chip · completion sheet · onboarding"
+      >
+        <AppText variant="caption" tone="textSecondary">
+          Confirmed XP only
+        </AppText>
+        <XpBar
+          {...LEVEL}
+          accessibilityLabel="Level 12, 7,480 of 7,800 XP confirmed"
+        />
+        <AppText variant="caption" tone="textSecondary">
+          Confirmed plus a separate ≈ +60 XP estimate (dashed, never merged)
+        </AppText>
+        <XpBar
+          {...LEVEL}
+          estimatedXp={60}
+          accessibilityLabel="Level 12, 7,480 of 7,800 XP confirmed, about 60 XP pending"
+        />
+        <View style={styles.rowBetween}>
+          <StepProgress total={3} current={page} />
+          <PageDots total={3} current={page} />
+          <Button
+            label="Next"
+            variant="secondary"
+            style={styles.smallButton}
+            onPress={() => {
+              haptics.selection();
+              setPage((p) => (p % 3) + 1);
+            }}
+          />
+        </View>
+        <View style={styles.row}>
+          <Stat value="2.31 km" label="Distance" />
+          <Stat value="18:42" label="Active" />
+          <Stat value="6" label="Places" />
+        </View>
+      </Section>
+
+      <Section
+        title="Avatar"
+        source="Player chip · Avatar / Equipped identity · World presence"
+      >
+        <PlayerChip level={12} {...LEVEL} />
+        <View style={styles.rowBottom}>
+          <AvatarPortrait size={40} />
+          <AvatarPortrait size={60} />
+          <AvatarWorldPresence />
+          <AvatarWorldPresence scale={2} />
+          <AvatarIdentity width={96} height={135} />
+        </View>
+      </Section>
+
+      <Section title="Map notices" source="M2 / Map notice (8 kinds)">
+        {NOTICE_SAMPLES.map(([kind, title, body, action]) => (
+          <MapNotice
+            key={kind}
+            kind={kind}
+            title={title}
+            body={body}
+            action={action ? { label: action, onPress: note } : undefined}
+          />
+        ))}
+      </Section>
+
+      <Section
+        title="Active adventure banner"
+        source="M2 / Active adventure banner"
+      >
+        <ActiveAdventureBanner
+          state="recording"
+          title="Recording · Walk"
+          detail="18:42 · 2.31 km"
+          onOpenMap={note}
+        />
+        <ActiveAdventureBanner
+          state="paused"
+          title="Paused · Walk"
+          detail="18:42 · 2.31 km"
+          onOpenMap={note}
+        />
+        <ActiveAdventureBanner
+          state="attention"
+          title="Recording · weak GPS"
+          detail="18:42 · 2.31 km"
+          onOpenMap={note}
+        />
+      </Section>
+
+      <Section title="Adventure cards" source="M2 / Adventure card">
+        <AdventureCard
+          title="Walk · Today, 18:20"
+          xp="≈ +60 XP"
+          xpState="estimate"
+          stats={[
+            { icon: "route", label: "2.31 km" },
+            { icon: "timer", label: "18:42 active" },
+            { icon: "place", label: "≈ 6 places · 1.3 ha" },
+          ]}
+          sync={{
+            state: "waiting",
+            label: "Saved on this device · waiting to sync",
+          }}
+          onPress={note}
+        />
+        <AdventureCard
+          title="Walk · Sun 6 Dec, 17:10"
+          xp="+50 XP"
+          xpState="confirmed"
+          stats={[
+            { icon: "route", label: "2.31 km" },
+            { icon: "timer", label: "18:42 active" },
+            { icon: "place", label: "5 places · 1.1 ha" },
+          ]}
+          sync={{
+            state: "confirmed",
+            label: "Confirmed · 5 new places · +50 XP",
+          }}
+          onPress={note}
+        />
+        <AdventureCard
+          title="Walk · Sat 5 Dec, 16:02"
+          xp="0 XP"
+          xpState="none"
+          stats={[
+            { icon: "route", label: "3.40 km" },
+            { icon: "timer", label: "41:05 active" },
+            { icon: "place", label: "No places added" },
+          ]}
+          sync={{
+            state: "rejected",
+            label: "Not accepted · still on this device",
+          }}
+          onPress={note}
+        />
+      </Section>
+
+      <Section
+        title="Sheets and panels"
+        source="M2-06 sheet · M2-14 floating panel"
+      >
+        <FloatingPanel>
+          <AppText variant="title">Adventure interrupted</AppText>
+          <AppText variant="body" tone="textSecondary">
+            Floating panel above the tab bar. The map and tabs stay usable.
+          </AppText>
+          <Button label="Finish and save" icon="flag" onPress={note} />
+          <Button
+            label="Discard adventure…"
+            icon="trash"
+            variant="destructive"
+            onPress={note}
+          />
+        </FloatingPanel>
+        <Button
+          label="Open sheet preview"
+          variant="secondary"
+          onPress={() => setSheetOpen(true)}
+        />
+      </Section>
+
+      <Section title="Haptics" source="DESIGN_GUIDELINES §2 (device only)">
+        <View style={styles.row}>
+          <Chip label="Selection" onPress={() => haptics.selection()} />
+          <Chip label="Light impact" onPress={() => haptics.primaryAction()} />
+        </View>
+        <View style={styles.row}>
+          <Chip label="Success" onPress={() => haptics.confirmed()} />
+          <Chip label="Error" onPress={() => haptics.failure()} />
+        </View>
+      </Section>
+
+      <Section title="Native alert" source="M2-05 finish confirmation pattern">
+        <Button
+          label="Show system alert"
+          variant="secondary"
+          onPress={() =>
+            Alert.alert(
+              "Finish this adventure?",
+              "Your adventure is saved on this device first.",
+              [
+                { text: "Keep going", style: "cancel" },
+                {
+                  text: "Finish adventure",
+                  onPress: () => haptics.primaryAction(),
+                },
+              ],
+            )
+          }
+        />
+      </Section>
+
+      <SheetPreview open={sheetOpen} onClose={() => setSheetOpen(false)} />
+    </ScrollView>
+  );
+}
+
+function Section({
+  title,
+  source,
+  children,
+}: {
+  title: string;
+  source: string;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.section}>
+      <View style={styles.sectionHead}>
+        <AppText
+          variant="overline"
+          tone="textTertiary"
+          accessibilityRole="header"
+        >
+          {title}
+        </AppText>
+        <AppText variant="caption" tone="textTertiary">
+          {source}
+        </AppText>
+      </View>
+      <View style={styles.sectionBody}>{children}</View>
+    </View>
+  );
+}
+
+/**
+ * Approximates the M2-06 completion sheet with a transparent modal. Real sheets will
+ * be native form sheets with detents once native navigation lands (plan step 3).
+ */
+function SheetPreview({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <Modal
+      visible={open}
+      transparent
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View style={styles.modalBackdrop}>
+        <SheetSurface title="Adventure complete" style={styles.sheet}>
+          <Chip
+            label="Walk · 18:42 active · 2.31 km"
+            icon="walk"
+            surface="outline"
+          />
+          <SyncStatusChip
+            state="waiting"
+            label="Saved on this device · waiting to sync"
+            surface="gold"
+          />
+          <RaisedSurface style={styles.reward}>
+            <IconTile icon="compass" />
+            <View style={{ flex: 1 }}>
+              <AppText variant="noticeTitle">1.3 ha newly discovered</AppText>
+              <AppText variant="caption" tone="textSecondary">
+                6 places · pending · estimate
+              </AppText>
+            </View>
+            <AppText variant="rewardValue" tone="textAccent">
+              ≈ +60 XP
+            </AppText>
+          </RaisedSurface>
+          <View style={styles.rowBetween}>
+            <AppText variant="overline" tone="textSecondary">
+              Total · estimate (≈)
+            </AppText>
+            <AppText variant="totalReward" tone="textAccent">
+              +60 XP
+            </AppText>
+          </View>
+          <XpBar
+            {...LEVEL}
+            estimatedXp={60}
+            accessibilityLabel="Level 12, 7,480 of 7,800 XP confirmed, about 60 XP pending"
+          />
+          <View style={styles.rowBetween}>
+            <AppText variant="captionStrong" tone="textSecondary">
+              Level 12 · 7,480 / 7,800 XP confirmed
+            </AppText>
+            <AppText variant="caption" tone="textSecondary">
+              estimate not added yet
+            </AppText>
+          </View>
+          <Button label="Done" icon="check" onPress={onClose} />
+        </SheetSurface>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  scroll: { paddingTop: 16, paddingBottom: 64, gap: 32 },
+  section: { gap: 12, paddingHorizontal: layout.screenMargin },
+  sectionHead: { gap: 2 },
+  sectionBody: { gap: 12 },
+  swatches: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  swatch: { width: 72, gap: 4 },
+  swatchColor: {
+    height: 44,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: color.strokeGlass,
+  },
+  typeRow: { gap: 2 },
+  row: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 16,
+    alignItems: "center",
+  },
+  rowCenter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  rowBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  rowBottom: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: 16,
+    flexWrap: "wrap",
+  },
+  smallButton: { alignSelf: "auto", minHeight: 44, paddingHorizontal: 16 },
+  modalBackdrop: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: palette.inkScrimSoft,
+  },
+  sheet: { paddingBottom: 40 },
+  // Headers own the screen margin; undo the section padding.
+  bleed: { marginHorizontal: -layout.screenMargin },
+  reward: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: 14,
+    gap: 12,
+    borderRadius: 24,
+  },
+});

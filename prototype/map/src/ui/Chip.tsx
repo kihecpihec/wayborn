@@ -1,0 +1,178 @@
+import React from "react";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { AppText } from "./AppText";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+import {
+  gpsStatusAppearance,
+  syncStatusAppearance,
+  type ChipSurface,
+  type GpsStatusState,
+  type SyncStatusState,
+} from "./statusAppearance";
+import { color, layout, shadow, type ColorRole } from "./tokens";
+
+export type ChipProps = {
+  label: string;
+  icon?: IconName;
+  iconTone?: ColorRole;
+  /** glass (`Native / Chip · glass`), gold (`Native / Chip · gold`), green (confirmed), outline. */
+  surface?: ChipSurface;
+  /** Status chips are read as one element; pass `onPress` only for a real action. */
+  onPress?: () => void;
+  accessibilityLabel?: string;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+const labelTone: Record<ChipSurface, ColorRole> = {
+  glass: "textPrimary",
+  outline: "textPrimary",
+  gold: "textOnGold",
+  green: "textOnGreen",
+};
+
+export function Chip({
+  label,
+  icon,
+  iconTone,
+  surface = "glass",
+  onPress,
+  accessibilityLabel,
+  testID,
+  style,
+}: ChipProps) {
+  const tone = labelTone[surface];
+  const content = (
+    <>
+      {icon && (
+        <Icon
+          name={icon}
+          size={15}
+          color={color[iconTone ?? defaultIconTone(surface)]}
+        />
+      )}
+      <AppText
+        variant="chip"
+        tone={tone}
+        numberOfLines={1}
+        chrome
+        style={styles.label}
+      >
+        {label}
+      </AppText>
+    </>
+  );
+  const chipStyle = [styles.chip, surfaceStyle[surface], style];
+  if (onPress)
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        onPress={onPress}
+        hitSlop={(layout.minTouchTarget - layout.chipHeight) / 2}
+        style={({ pressed }) => [chipStyle, pressed && { opacity: 0.82 }]}
+      >
+        {content}
+      </Pressable>
+    );
+  return (
+    <View
+      testID={testID}
+      accessible
+      accessibilityRole="text"
+      accessibilityLabel={accessibilityLabel ?? label}
+      style={chipStyle}
+    >
+      {content}
+    </View>
+  );
+}
+
+function defaultIconTone(surface: ChipSurface): ColorRole {
+  return surface === "glass" || surface === "outline"
+    ? "accent"
+    : labelTone[surface];
+}
+
+/** `M2 / Sync status`. The label comes from syncCopy.ts. */
+export function SyncStatusChip({
+  state,
+  label,
+  surface,
+  testID,
+}: {
+  state: SyncStatusState;
+  label: string;
+  /** M2-06 shows the waiting state as a gold chip on the completion sheet. */
+  surface?: ChipSurface;
+  testID?: string;
+}) {
+  const look = syncStatusAppearance[state];
+  const chosen = surface ?? look.surface;
+  return (
+    <Chip
+      testID={testID}
+      label={label}
+      icon={look.icon}
+      iconTone={chosen === look.surface ? look.iconTone : undefined}
+      surface={chosen}
+    />
+  );
+}
+
+/** `M2 / GPS status`. */
+export function GpsStatusChip({
+  state,
+  label,
+  testID,
+}: {
+  state: GpsStatusState;
+  label: string;
+  testID?: string;
+}) {
+  const look = gpsStatusAppearance[state];
+  return (
+    <Chip
+      testID={testID}
+      label={label}
+      icon={look.icon}
+      iconTone={look.iconTone}
+      surface={look.surface}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  chip: {
+    alignSelf: "flex-start",
+    minHeight: layout.chipHeight,
+    borderRadius: layout.chipHeight / 2,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    maxWidth: "100%",
+  },
+  label: { flexShrink: 1 },
+});
+
+const surfaceStyle = StyleSheet.create({
+  glass: {
+    backgroundColor: color.surfaceGlass,
+    borderWidth: 1,
+    borderColor: color.strokeGlass,
+    boxShadow: shadow.glass,
+  },
+  outline: { borderWidth: 1, borderColor: color.strokeGlass },
+  gold: { backgroundColor: color.actionPrimary },
+  green: { backgroundColor: color.success },
+});

@@ -1,0 +1,171 @@
+import React from "react";
+import {
+  Image,
+  StyleSheet,
+  View,
+  type ImageSourcePropType,
+} from "react-native";
+import { AppText } from "./AppText";
+import { XpBar } from "./Progress";
+import { color, shadow } from "./tokens";
+import type { XpBarInput } from "./xpBar";
+
+// Canonical artwork copied unchanged from design/assets (default look). Equipped
+// cosmetics replace these sources in M5; appearance never changes gameplay.
+const art = {
+  portrait: require("../../assets/ui/char-default.png"),
+  identity: require("../../assets/ui/profile-player-v2.png"),
+  worldPresence: require("../../assets/ui/mini-default.png"),
+};
+
+/**
+ * Circular head crop of the equipped character with a gold ring (player chip,
+ * settings identity card). `size` is the outer diameter.
+ */
+export function AvatarPortrait({
+  size = 40,
+  source = art.portrait,
+}: {
+  size?: number;
+  source?: ImageSourcePropType;
+}) {
+  // Crop geometry from the Player chip: a 52x64 sprite at (-6, 0) inside a 40 pt circle.
+  const k = size / 40;
+  return (
+    <View
+      style={[
+        styles.portrait,
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          borderWidth: Math.max(2, 2 * k),
+        },
+      ]}
+    >
+      <Image
+        source={source}
+        resizeMode="stretch"
+        style={{
+          position: "absolute",
+          left: -6 * k,
+          top: 0,
+          width: 52 * k,
+          height: 64 * k,
+        }}
+      />
+    </View>
+  );
+}
+
+/** `Avatar / Equipped identity` (uRuve): the full equipped sprite, contained. */
+export function AvatarIdentity({
+  width = 128,
+  height = 180,
+  source = art.identity,
+  accessibilityLabel = "Your character",
+}: {
+  width?: number;
+  height?: number;
+  source?: ImageSourcePropType;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Image
+      source={source}
+      resizeMode="contain"
+      accessibilityRole="image"
+      accessibilityLabel={accessibilityLabel}
+      style={{ width, height }}
+    />
+  );
+}
+
+/**
+ * `Avatar / World presence` (nX5nw): the gameplay-scale sprite on a ground ellipse,
+ * used as the player marker. Drawn natively here for UI surfaces; the WebView map
+ * renders the same artwork (plan step 1).
+ */
+export function AvatarWorldPresence({ scale = 1 }: { scale?: number }) {
+  const s = (v: number) => v * scale;
+  return (
+    <View
+      style={{ width: s(48), height: s(60) }}
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel="Your position"
+    >
+      <View
+        style={{
+          position: "absolute",
+          left: s(6),
+          top: s(45),
+          width: s(36),
+          height: s(11),
+          borderRadius: s(18),
+          backgroundColor: color.avatarGroundBase,
+          borderWidth: 2,
+          borderColor: color.avatarGroundStroke,
+        }}
+      />
+      <Image
+        source={art.worldPresence}
+        resizeMode="stretch"
+        style={{
+          position: "absolute",
+          left: s(8),
+          top: s(14),
+          width: s(33),
+          height: s(38),
+        }}
+      />
+    </View>
+  );
+}
+
+export type PlayerChipProps = Omit<XpBarInput, "estimatedXp"> & {
+  level: number;
+  portrait?: ImageSourcePropType;
+};
+
+/**
+ * `Native / Player chip`: portrait, level and confirmed XP. Shows confirmed values only;
+ * estimates never reach it.
+ */
+export function PlayerChip({ level, portrait, ...xp }: PlayerChipProps) {
+  const label = `Level ${level}, ${xp.confirmedXp.toLocaleString("en")} of ${xp.levelEndXp.toLocaleString("en")} XP`;
+  return (
+    <View style={styles.chip} accessible accessibilityLabel={label}>
+      <AvatarPortrait size={40} source={portrait} />
+      <View style={styles.chipText}>
+        <AppText variant="level" tone="textAccent" chrome>
+          {`LV ${level}`}
+        </AppText>
+        <XpBar size="compact" width={96} accessibilityLabel={label} {...xp} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  portrait: {
+    overflow: "hidden",
+    backgroundColor: color.avatarPortraitFill,
+    borderColor: color.accent,
+  },
+  chip: {
+    alignSelf: "flex-start",
+    height: 48,
+    borderRadius: 24,
+    paddingLeft: 4,
+    paddingRight: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: color.surfaceGlass,
+    borderWidth: 1,
+    borderColor: color.strokeGlass,
+    boxShadow: shadow.glass,
+  },
+  chipText: { gap: 4 },
+});

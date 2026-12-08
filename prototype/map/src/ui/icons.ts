@@ -1,0 +1,68 @@
+// Semantic interface icons. The mockups use Lucide as a stand-in; the app uses SF Symbols
+// on iOS and Material Symbols on Android and web (DESIGN_GUIDELINES §2). The comment on
+// each entry names the Lucide icon it replaces in design/wayborn.pen.
+// Game icons (coin, items, map markers) stay pixel art and are not listed here.
+// Type-only import: this module stays loadable in Node unit tests.
+import type { SymbolViewProps } from "expo-symbols";
+
+type PlatformSymbol = Required<Exclude<SymbolViewProps["name"], string>>;
+
+const symbol = (
+  ios: PlatformSymbol["ios"],
+  material: PlatformSymbol["android"],
+): PlatformSymbol => ({ ios, android: material, web: material });
+
+export const icons = {
+  play: symbol("play", "play_arrow"), // play
+  flag: symbol("flag", "flag"), // flag
+  locate: symbol("scope", "my_location"), // locate-fixed
+  back: symbol("chevron.left", "arrow_back"), // chevron-left
+  chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right
+  arrowRight: symbol("arrow.right", "arrow_forward"), // arrow-right
+  close: symbol("xmark", "close"), // x
+  map: symbol("map", "map"), // map
+  compass: symbol("safari", "explore"), // compass
+  check: symbol("checkmark", "check"), // check
+  mail: symbol("envelope", "mail"), // mail
+  lock: symbol("lock", "lock"), // lock
+  show: symbol("eye", "visibility"), // eye
+  hide: symbol("eye.slash", "visibility_off"), // eye-off
+  info: symbol("info.circle", "info"), // info
+  alert: symbol("exclamationmark.circle", "error"), // circle-alert
+  confirmed: symbol("checkmark.circle", "check_circle"), // circle-check
+  cloudUpload: symbol("icloud.and.arrow.up", "cloud_upload"), // cloud-upload
+  saving: symbol("arrow.down.doc", "download"), // hard-drive-download
+  uploading: symbol("arrow.triangle.2.circlepath", "sync"), // refresh-cw
+  retrying: symbol("clock.badge.exclamationmark", "schedule"), // clock-alert
+  clock: symbol("calendar.badge.clock", "event"), // calendar-clock
+  signIn: symbol("person.crop.circle.badge.exclamationmark", "login"), // log-in
+  offline: symbol("wifi.slash", "wifi_off"), // wifi-off
+  gpsGood: symbol("cellularbars", "signal_cellular_alt"), // signal
+  gpsAcquiring: symbol("hourglass", "hourglass_empty"), // loader
+  gpsWeak: symbol("exclamationmark.triangle", "signal_cellular_alt_2_bar"), // signal-low
+  gpsLost: symbol(
+    "antenna.radiowaves.left.and.right.slash",
+    "signal_cellular_off",
+  ), // signal-zero
+  satellite: symbol("dot.radiowaves.left.and.right", "satellite_alt"), // satellite
+  gpsUnavailable: symbol(
+    "antenna.radiowaves.left.and.right",
+    "location_searching",
+  ), // satellite-dish
+  location: symbol("location", "location_on"), // map-pin
+  locationOff: symbol("location.slash", "location_off"), // map-pin-off
+  storage: symbol("externaldrive.badge.exclamationmark", "storage"), // hard-drive
+  split: symbol("arrow.triangle.branch", "call_split"), // split
+  pause: symbol("pause", "pause"), // pause
+  recording: symbol("record.circle", "radio_button_checked"), // circle-dot
+  route: symbol("point.topleft.down.to.point.bottomright.curvepath", "route"), // route
+  timer: symbol("stopwatch", "timer"), // timer
+  place: symbol("hexagon", "hexagon"), // hexagon
+  shieldCheck: symbol("checkmark.shield", "verified_user"), // shield-check
+  walk: symbol("shoeprints.fill", "footprint"), // footprints
+  trash: symbol("trash", "delete"), // trash-2
+  bell: symbol("bell", "notifications"), // bell
+  person: symbol("person", "person"), // user
+} as const satisfies Record<string, PlatformSymbol>;
+
+export type IconName = keyof typeof icons;
