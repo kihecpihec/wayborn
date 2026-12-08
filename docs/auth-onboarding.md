@@ -4,8 +4,10 @@ Status: implemented on branch `t3/auth-onboarding-ui`. First round: visual quali
 approved by Ismar on his iPhone on 8 December 2026. Second round (this revision, same
 day, from that review): 30-second resend cooldown matched on the hosted server, the
 8-character minimum on the hosted server, native Expo Router transitions with iOS
-swipe-back, account-level onboarding, and fixed (non-scrolling) screens. Awaiting the
-second iPhone review; not merged. This is step 4 of the
+swipe-back, account-level onboarding, and fixed (non-scrolling) screens. The second
+round was tested and approved by Ismar on his iPhone on 8 December 2026 ("everything
+works great") and merged into `dev` through its pull request after CI passed. The limitations below stay
+open. This is step 4 of the
 [UI implementation plan](10-ui-implementation-plan.md). It builds on the
 [UI foundation](ui-foundation.md) and the [native navigation shell](native-navigation.md).
 
@@ -98,7 +100,7 @@ Compared at 390×844 points and 2× with the exports, with iPhone 14 safe areas 
 
 | # | Limitation | What to do |
 | --- | --- | --- |
-| A1 | Second-round changes are not yet seen on a device: native transitions, swipe-back, the group switches, Allow on ENT-06, cross-device onboarding, keyboard scrolling. Google sign-in (AUTH-05, AUTH-07) is device-only. | Run the checklist below. |
+| A1 | Approved on one iPhone (iOS version not recorded). Not individually reported: second-device onboarding, VoiceOver, largest text size, Google sign-in (AUTH-05, AUTH-07, device-only); Android not tested. | Cover in the integrated device pass (plan step 10) and record in the device evidence record. |
 | A2 | Resend limits per hour and code invalidation stay open (D17). The hosted project allows 30 emails per hour (`rate_limit_email_sent`). | Record a decision when needed. |
 | A3 | Consent line and Terms/Privacy documents. | Product decision before any public release. |
 | A4 | Onboarding progress in user metadata is writable by the player's own session (by design for this flag). If onboarding ever gates rewards, move it to a validated server path. | Revisit if its meaning changes. |
@@ -185,4 +187,10 @@ in Expo Go. Note the iOS version.
 | Date | Device and build | What was checked | Result | Reviewer |
 | --- | --- | --- | --- | --- |
 | 8 December 2026 | Ismar's iPhone (iOS version not recorded), Expo Go SDK 58 via Expo tunnel, hosted development backend | Round 1: visual quality of the authentication screens | Passed: visual quality approved | Ismar |
-| — | — | Round 2: transitions, fixed screens, 30 s resend, account-level onboarding | Not yet reported | — |
+| 8 December 2026 | Ismar's iPhone (iOS version not recorded), Expo Go SDK 58 via Expo tunnel, hosted development backend | Round 2: native transitions and swipe-back, fixed screens, 30 s resend, account-level onboarding, the updated sign-in and onboarding flow | Passed: "everything works great", approved | Ismar |
+
+Not reported individually in either round: the iOS version, VoiceOver, the largest
+text size, the second-device check (AUTH-11) and Google sign-in (AUTH-05, AUTH-07), and
+Android, which was not tested. This approval is device evidence for the authentication
+and onboarding UI only; it does not complete the AUTH feature or any device-level
+scenario in [the device evidence record](testing/m1-device-evidence.md).
