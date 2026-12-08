@@ -1,15 +1,19 @@
 // Shared frame for the account entry and onboarding screens (design page 05):
-// navy page, artwork backdrop that scrolls with the content, glass back button,
-// keyboard avoidance and light status bar. No tab bar appears in this flow.
+// navy page, artwork backdrop, glass back button, keyboard avoidance and light status
+// bar. No tab bar appears in this flow. Screens are fixed like native screens: they
+// scroll only when their content does not fit (keyboard, small display, large text).
 import { StatusBar } from "expo-status-bar";
-import React, { type ReactNode } from "react";
+import React, { useEffect, useState, type ReactNode } from "react";
 import {
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
+  type StyleProp,
+  type ViewStyle,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -35,10 +39,73 @@ export type Backdrop =
   /** ENT-06, ENT-07: the backdrop glow. */
   | { kind: "glow" };
 
+/**
+ * Space below the header row (back button), for placing content at an absolute
+ * design position under full-bleed art: `max(0, designY * k - useHeaderBottom())`.
+ */
+export function useHeaderBottom() {
+  const insets = useSafeAreaInsets();
+  return Math.max(insets.top, 20) + 4 + layout.glassButtonSize;
+}
+
 /** Width scale against the 390 pt design frame, capped so tablets stay composed. */
 export function useDesignScale() {
   const { width } = useWindowDimensions();
   return Math.min(width, 430) / DESIGN_WIDTH;
+}
+
+/** True while the software keyboard is shown. */
+function useKeyboardShown() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => setShown(true));
+    const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setShown(false));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return shown;
+}
+
+/**
+ * A screen-sized container that behaves like a fixed native screen: scrolling,
+ * bouncing and the indicator are off while the content fits, and turn on only when
+ * it does not (a small display, a large accessibility text size) or while the
+ * keyboard is up, so every field and action stays reachable.
+ */
+export function FitScrollView({
+  children,
+  contentContainerStyle,
+  testID = "entry-scroll",
+}: {
+  children: ReactNode;
+  contentContainerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const [viewport, setViewport] = useState(0);
+  const [content, setContent] = useState(0);
+  const keyboard = useKeyboardShown();
+  const overflow = viewport > 0 && content > viewport + 1;
+  const scrollable = overflow || keyboard;
+  return (
+    <ScrollView
+      testID={testID}
+      scrollEnabled={scrollable}
+      bounces={scrollable}
+      alwaysBounceVertical={false}
+      overScrollMode="never"
+      showsVerticalScrollIndicator={overflow}
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="interactive"
+      contentInsetAdjustmentBehavior="never"
+      onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+      onContentSizeChange={(_w, h) => setContent(h)}
+      contentContainerStyle={[styles.scroll, contentContainerStyle]}
+    >
+      {children}
+    </ScrollView>
+  );
 }
 
 export function EntryScaffold({
@@ -46,6 +113,7 @@ export function EntryScaffold({
   onBack,
   backLabel = "Back",
   topRight,
+  bottomSpace = 16,
   children,
   testID,
 }: {
@@ -53,6 +121,8 @@ export function EntryScaffold({
   onBack?: () => void;
   backLabel?: string;
   topRight?: ReactNode;
+  /** Space above the home indicator; screens with a pinned primary action use less. */
+  bottomSpace?: number;
   children: ReactNode;
   testID?: string;
 }) {
@@ -64,15 +134,7 @@ export function EntryScaffold({
         style={styles.page}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="interactive"
-          contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={[
-            styles.scroll,
-            { paddingBottom: Math.max(insets.bottom, 20) + 40 },
-          ]}
-        >
+        <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + bottomSpace }}>
           <BackdropArt backdrop={backdrop} />
           <View style={[styles.header, { marginTop: Math.max(insets.top, 20) + 4 }]}>
             {onBack ? (
@@ -83,7 +145,7 @@ export function EntryScaffold({
             {topRight}
           </View>
           {children}
-        </ScrollView>
+        </FitScrollView>
       </KeyboardAvoidingView>
     </View>
   );

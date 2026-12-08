@@ -1,162 +1,188 @@
 # Authentication and onboarding UI (plan step 4)
 
-Status: implemented on branch `t3/auth-onboarding-ui`, awaiting Ismar's review and
-iPhone test. Not merged. This is step 4 of the [UI implementation plan](10-ui-implementation-plan.md).
-It builds on the [UI foundation](ui-foundation.md) and the [native navigation shell](native-navigation.md).
+Status: implemented on branch `t3/auth-onboarding-ui`. First round: visual quality
+approved by Ismar on his iPhone on 8 December 2026. Second round (this revision, same
+day, from that review): 30-second resend cooldown matched on the hosted server, the
+8-character minimum on the hosted server, native Expo Router transitions with iOS
+swipe-back, account-level onboarding, and fixed (non-scrolling) screens. Awaiting the
+second iPhone review; not merged. This is step 4 of the
+[UI implementation plan](10-ui-implementation-plan.md). It builds on the
+[UI foundation](ui-foundation.md) and the [native navigation shell](native-navigation.md).
 
 Designs: page 05 Authentication & Onboarding (`design/AUTH-ONBOARDING.md`): ENT-01 (`Be2Ru`),
 ENT-02 (`uQLzt`), ENT-03 (`QElap`), ENT-16 (`zxa3n`), ENT-17 (`PHK0P`), ENT-18 (`agfs5`),
 ENT-06 (`Y83ppM`), ENT-07 (`yCQ3g`), ENT-11 (`fRaRs`). Scenarios: AUTH-01..04, AUTH-06,
-AUTH-08, AUTH-09, AUTH-10 and the new AUTH-11. Decisions: D17 items 1, 2, 3 and 9.
+AUTH-08, AUTH-09, AUTH-10 and the new AUTH-11. Decisions: D17 items 1, 2, 3 and 9, and
+the 8 December 2026 decisions recorded under D17 in the [decision register](decisions/README.md).
+
+## Navigation
+
+All of account entry and onboarding are Expo Router routes on native stacks, so screens
+push with the platform animation and iOS edge-swipe goes back. The root layout
+(`src/app/_layout.tsx`) uses `Stack.Protected` so exactly one group is available:
+
+| Group | Available when | Routes (URL) |
+| --- | --- | --- |
+| `(auth)` | No session | `/welcome` (ENT-01), `/sign-in` (ENT-02), `/register` (ENT-03), `/verify` (ENT-16), `/forgot-password` (ENT-17), `/new-password` (ENT-18) |
+| `onboarding` | Signed in, onboarding not finished | `/onboarding` (resumes at the first missing step), `/onboarding/location` (ENT-06), `/onboarding/intro` (ENT-07), `/onboarding/world` (ENT-11) |
+| `(app)` | Signed in, onboarding finished | The tabs, moved to `src/app/(app)/(tabs)/`; URLs unchanged (`/`, `/activity`, …) |
+
+`auth/callback` stays outside the guards. Opening a protected URL redirects to the
+current group's start (`redirectTo`). `src/app/(app)/_layout.tsx` now holds
+`AccountProvider → SyncProvider → WalkSessionProvider`, keyed by account, still above
+the tab routes, so tab switching never touches recording. `src/entry/AuthSession.tsx`
+replaces `AccountGate` and keeps its rules (saved session opens at once; unrequested
+loss of a session is an expiry).
+
+Within entry: Welcome pushes Sign in or Registration; Sign in and Registration swap
+with each other (replace, so the stack does not grow); Forgot password and New
+password push; "Back to sign in" and a finished reset dismiss back to Sign in. After a
+sign-out or an expired session, Sign in is pushed over Welcome, so Back returns to
+Welcome. Within onboarding: Location replaces itself with the intro once answered (a
+finished explanation is not swiped back to); the second intro page is pushed and can
+be swiped back. Finishing onboarding switches to the app group.
 
 ## What changed
 
 | Area | Change |
 | --- | --- |
-| Account entry | `src/entry/AccountEntry.tsx` replaces the single-card `AccountEntry` in `AccountGate.tsx`. Six screens: Welcome, Sign in, Registration, Verify email, Forgot password, New password. Same Supabase calls as before (`src/auth.ts`); only presentation, validation and resend are new. A session from any path still unmounts entry, so no screen navigates to the Map itself. |
-| Where entry opens | First launch: Welcome. After a sign-out or an expired session, and after a Google redirect that came back with an error: Sign in, where the message belongs (`src/entry/entryFlow.ts`). |
-| Passwords (D17-2) | 8 characters minimum, client (`src/entry/authRules.ts`) and server (`supabase/config.toml` `minimum_password_length = 8`). A shorter password is refused on the device before any request: no account, no email. The server's `weak_password` error names the same minimum. |
-| Resend (D17-3) | "Resend code" on Verify email and New password, unavailable with a visible countdown ("Resend code in 0:42"). Trial cooldown 60 s (see decisions below). When the server answers 429 with its own wait ("after N seconds"), the countdown uses that wait. The rate-limit message says saved walks are kept. Verify email uses `auth.resend({ type: "signup" })`; New password repeats `resetPasswordForEmail`. |
-| Unverified sign-in | Signing in to an unverified account opens Verify email with "Verify your email first…" and resend available at once (nothing was sent from this screen). |
-| Onboarding (new AUTH-11) | `src/entry/Onboarding.tsx`: after sign-in, before any tab: ENT-06 Location (Allow or Not now), then the intro (ENT-07 Lift the fog, ENT-11 Your world awaits; Skip on the first page). Progress is stored per account on the device (`src/entry/onboardingStorage.ts`, SecureStore on phones, localStorage on web) and resumes at the first missing step; once finished it never shows again for that account on that device. |
-| Location permission | Requested only when the player taps Allow location access: a permission request, no position read, no walk. Not now requests nothing. Browsing and recording behave exactly as before (LIFE-01, ACCESS-03 unchanged). |
-| Session expiry (L12) | `src/entry/sessionTracker.ts` orders every auth event after the saved-account read, and `src/auth.ts` reads the saved account once at module load, before the Supabase client starts. A revoked saved session is now reported regardless of mount timing, so the root blocks on fonts again (`AppFonts` default) and no system-font flash appears. |
-| Launch view (L9) | `StartupScreen` restyled to the navy design-system look (icon, Pixelify "Wayborn", "Opening your map…"). Still not designed. |
-| Google label (L5) | `@expo-google-fonts/roboto` (only the 500 Medium face is bundled) for the Google button label, as Google's branding guidelines require. |
-| Field errors (L4) | Text field helper error: the alert role is on the message text only, so screen readers and tests read exactly the message. `FormNotice` shows server errors and confirmations above the primary action. |
-| Shared components | `TextField` gained `letterSpacing` (code fields) and hides the browser focus ring on web; `AvatarWorldPresence` gained `decorative` and draws a true ellipse; new icons `key`, `send`, `settings`, `fogHidden`, `verified`; new type variants and colour roles for the entry screens. |
-| Artwork | Canonical art copied unchanged into `prototype/map/assets/onboarding/`: `first-trail`, `band-mountains`, `band-village`, `band-forest`, `intro-fog`, `mail` (design/assets/onboarding) and `stage-detail` (design/assets/cosmetics). Sparks, rings and positions come from the Pencil frames. |
+| Account entry | `src/entry/EntryScreens.tsx`: the six approved screens unchanged in artwork and layout, now one route each with a small `EntryProvider` that carries the email address and resend timing between screens. Same Supabase calls as before (`src/auth.ts`). |
+| Passwords (D17-2) | 8 characters minimum on the client (`src/entry/authRules.ts`), in `supabase/config.toml` and on the hosted project (`password_min_length` 8, set 8 December 2026). The minimum applies when a password is set; sign-in never checks length, so older shorter passwords keep working (tested). |
+| Resend (D17-3) | 30 s cooldown (`RESEND_COOLDOWN_SECONDS`), the same as the server's minimum interval between emails to one address: local `max_frequency = "30s"`, hosted `smtp_max_frequency` 30. The server enforces it independently (tested), and a wait the server reports overrides the countdown. The rate-limit message says saved walks are kept. |
+| Hosted email codes | The hosted project sent **8-digit** codes (`mailer_otp_length` 8), contradicting D17's 6-digit codes and the app; set to 6 on 8 December 2026, matching `config.toml`. |
+| Onboarding | `src/entry/Onboarding.tsx` routes. Progress belongs to the account: stored in the account's Supabase user metadata (`wayborn_onboarding`, only which explanations were finished), written after a small per-account device copy so a step finished offline is not lost and is uploaded on a later start (`src/entry/onboardingStorage.ts`). A player who finished on one phone never sees it on another; an unfinished onboarding resumes at its first missing step anywhere. |
+| Location permission | Device-specific and never stored with the account. Allow requests the operating-system permission only (no position, no walk); Not now requests nothing. The start flow still asks and explains refusal as before (LIFE-01). |
+| Fixed screens | `FitScrollView` (`src/entry/EntryScaffold.tsx`): scrolling, bounce and the indicator are off while a screen fits, and turn on only when it does not (small display, large text) or while the keyboard is up. Spacing was tightened to the drawn values so every screen fits the reference iPhones. |
+| Session expiry (L12) | Unchanged from round 1: the saved account (now with its metadata) is read before the Supabase client starts and auth events wait for it. |
+| Test support | `src/entry/TestSafeArea.tsx`: development web builds only, lets browser tests supply an iPhone's safe-area insets (Expo Router's web root always reports zero). Never read on phones or in release builds. |
 
 ## Milestone scope and decisions taken
 
 | Item | What was built | Why |
 | --- | --- | --- |
-| ENT-04 Username | Not built. | M2 creates no display name (m2-work-plan, D15). Naming rules are still open (D17). |
-| ENT-05 Specialization | Not built. | SPECIALIZATION is M3 (wave 3). |
-| ENT-10 Close the loop | Not built; the intro has two pages. | It explains territory capture (M4). AGENTS.md forbids loop and capture previews before M4. |
-| ENT-11 "Trailkeeper · Walker" chip | Omitted. | Needs a display name and a specialization. |
-| ENT-06 back button and "Step 3 of 3" | Omitted. | No earlier onboarding step exists in M2, so there is nothing to go back to and nothing to count. |
-| ENT-06 "Not now" | Continues to the intro, then the Map without location. | The flow order is Location > Intro > Map; "opens the signed-in map without location" is read as the end state. Needs product confirmation. |
-| ENT-03 consent line ("By creating an account you accept the Terms and the Privacy Policy.") | Omitted. | No Terms or Privacy Policy exists in the repository; the app must not claim acceptance of documents that do not exist. Product decision needed before release. |
-| Resend cooldown | `RESEND_COOLDOWN_SECONDS = 60`, marked as a trial value. | D17 leaves it open. 60 s is Supabase Auth's hosted default minimum interval between emails to one address, so the client never offers a resend the server would refuse; the server's own reported wait overrides it. Local `max_frequency` stays 1 s for the tests. |
-| Onboarding across devices | Stored per account per device. | D17 leaves cross-device onboarding state open; nothing is sent to the server. Consequence: a player who already used the app before this change, or signs in on a new device, sees the location explanation and intro once (both skippable). |
+| ENT-04 Username, ENT-05 Specialization, ENT-10 Close the loop, the "Trailkeeper · Walker" chip, ENT-06 back button and "Step 3 of 3" | Not built | Display names (D15) are not M2, specialization is M3, capture is M4; with no earlier step in M2 there is nothing to go back to or count. |
+| ENT-06 "Not now" | Continues to the intro, then the Map without location. | Flow order Location > Intro > Map. Needs product confirmation. |
+| ENT-03 consent line | Omitted. | No Terms or Privacy Policy exists. Product decision needed before release. |
+| Resend cooldown | 30 s | Decided by Ismar, 8 December 2026. |
+| Onboarding across devices | Account-level | Decided by Ismar, 8 December 2026. Stored in Supabase user metadata (user-writable, harmless: it only skips explanations and grants nothing). A `profiles` column would need a migration and a validated write path; not needed for this flag. |
 
 ## Visual deviations
 
-Compared at 390×844 points and 2× with the exports: `docs/testing/auth-onboarding/compare-ENT-*.png`
-(nine screens), plus error states `web-ENT-02-sign-in-error.png`,
-`web-ENT-03-register-short-password.png`, `web-ENT-16-verify-wrong-code.png`. These are
-**web renders, not device evidence**.
+Compared at 390×844 points and 2× with the exports, with iPhone 14 safe areas emulated:
+`docs/testing/auth-onboarding/compare-ENT-*.png` (nine screens), plus error states
+`web-ENT-02-sign-in-error.png`, `web-ENT-03-register-short-password.png`,
+`web-ENT-16-verify-wrong-code.png`. These are **web renders, not device evidence**.
 
 | # | Deviation | Reason | Needs decision? |
 | --- | --- | --- | --- |
-| 1 | Web renders have no status bar or safe-area inset, so headers and titles sit about 34 pt higher than in the exports. On a phone the back button sits 4 pt below the safe area, as drawn. | Browser surface. | No. Check on device. |
-| 2 | ENT-03 has no consent line. | No Terms or Privacy Policy exists (see above). | Product. |
-| 3 | ENT-06 has no back button or step progress; ENT-11 has no "Trailkeeper · Walker" chip; the intro has two page dots, not three. | Milestone scope (see above). | No; returns with M3 and later steps. |
-| 4 | Error, success and loading states (wrong credentials, wrong code, rate limit, offline, "We sent a new code.", "Password updated…", button spinners) are not designed. They use the text field helper pattern (`rival-soft` for errors, green for success) above the primary action. | Page 05 lists them as not designed (L4). | Design: draw the states. |
-| 5 | Disabled buttons use 45% opacity; the running resend countdown keeps full gold as drawn on ENT-16, with a disabled accessibility state. | Disabled styles not designed (L4). | Design: confirm. |
-| 6 | Wordmark uses Pixelify Sans SemiBold; the frame specifies weight 700. | Only the 600 face is bundled (foundation). | No. |
-| 7 | Back icon is SF `chevron.left` on iOS and Material `arrow_back` on Android and web; the reason icons are SF/Material equivalents of Lucide `footprints`, `shield-check`, `settings`, `shield`, `badge-check`, `key-round`, `send`, `eye-off`. | Lucide is a mockup stand-in (L3). | Covered by the icon review. |
-| 8 | Screen changes inside account entry and onboarding are instant state changes, not native stack pushes; there is no iOS edge-swipe back. Android hardware back steps back through entry. | Entry renders outside the router (`AccountGate` wraps the navigator). Moving entry into Expo Router routes (`Stack.Protected`) would move the session providers and is a separate navigation change. | Product/tech: decide whether to move entry into routes. |
-| 9 | Intro pages change with Next and Skip; there is no horizontal swipe between them. | Not specified; kept simple. | Design: confirm. |
-| 10 | Text field focus ring is drawn by the component; Android shows its system cursor colour from `cursorColor` (gold). | Platform. | No. |
+| 1 | ENT-03 has no consent line. | No Terms or Privacy Policy exists. | Product. |
+| 2 | ENT-06 has no back button or step progress; ENT-11 has no "Trailkeeper · Walker" chip; the intro has two page dots. | Milestone scope. | No; returns with M3 and later steps. |
+| 3 | Error, success and loading states are not designed; they use the text field helper pattern (`rival-soft` errors, green success) above the primary action. | Page 05 lists them as not designed (L4). | Design: draw the states. |
+| 4 | Disabled buttons use 45% opacity; the running resend countdown keeps full gold as drawn, with a disabled accessibility state. | Not designed (L4). | Design: confirm. |
+| 5 | Wordmark uses Pixelify Sans SemiBold (frame: 700). | Only the 600 face is bundled. | No. |
+| 6 | SF/Material symbols replace the Lucide stand-ins (back chevron, footprints, shield-check, settings, shield, badge-check, key-round, send, eye-off). | L3. | Icon review. |
+| 7 | Verify email and New password: the link row sits 10 pt closer to the button than its 44 pt touch target would place it; ENT-11's button sits 8 pt lower than drawn. | Keeps 44 pt targets while every screen fits the reference iPhones without scrolling. | No. |
+| 8 | The intro pages change with Next (push) and swipe-back, not a horizontal pager. | Not specified. | Design: confirm. |
+| 9 | The switch between groups (entry → onboarding → app) is the router's redirect, not a designed transition. | Not designed; behaviour on iOS to be checked in the review. | Check on device. |
 
 ## Limitations from the UI foundation
 
-| Foundation item | Result in this step |
+| Foundation item | Result |
 | --- | --- |
-| L4 error, disabled and pressed states | Built with the closest canonical pattern and reported (deviations 4 and 5). Still needs a design task. |
-| L5 Google label font | Resolved: Roboto Medium bundled for the Google label only. |
-| L9 launch screen | Restyled to the design system; a designed launch screen is still missing. |
-| L12 font-blocking root | Resolved: saved-account read before the client starts plus ordered auth events; regression cases in `src/authOnboarding.test.ts` and AUTH-02 browser cases; the root blocks on fonts again. |
+| L4 error, disabled and pressed states | Built with the closest canonical pattern and reported; design task still open. |
+| L5 Google label font | Resolved: Roboto Medium for the Google label only. |
+| L9 launch screen | Restyled; a designed launch screen is still missing. |
+| L12 font-blocking root | Resolved. |
 
 ## Remaining limitations
 
 | # | Limitation | What to do |
 | --- | --- | --- |
-| A1 | No device evidence yet. Google sign-in (AUTH-05, AUTH-07) and the permission prompt on ENT-06 behave differently on phones and are only device-testable. | Run the iPhone checklist below and record the results. |
-| A2 | The hosted Supabase project still needs `minimum_password_length` 8 (Auth > Providers > Email) to match `config.toml`; until then the hosted server accepts 6 and 7 characters from other clients. | Change the hosted setting (owner of the hosted project). |
-| A3 | Resend cooldown, limits and code invalidation remain open D17 items; 60 s is a trial value. | Record the decision, then change `RESEND_COOLDOWN_SECONDS`. |
-| A4 | Cross-device onboarding state is open (per device for now). | Decide in D17; store server-side if needed. |
-| A5 | Consent line and Terms/Privacy documents. | Product decision before any public release. |
-| A6 | Entry is not on the native stack (deviation 8). | Decide whether to move entry into Expo Router routes. |
+| A1 | Second-round changes are not yet seen on a device: native transitions, swipe-back, the group switches, Allow on ENT-06, cross-device onboarding, keyboard scrolling. Google sign-in (AUTH-05, AUTH-07) is device-only. | Run the checklist below. |
+| A2 | Resend limits per hour and code invalidation stay open (D17). The hosted project allows 30 emails per hour (`rate_limit_email_sent`). | Record a decision when needed. |
+| A3 | Consent line and Terms/Privacy documents. | Product decision before any public release. |
+| A4 | Onboarding progress in user metadata is writable by the player's own session (by design for this flag). If onboarding ever gates rewards, move it to a validated server path. | Revisit if its meaning changes. |
+| A5 | Hosted auth settings are changed through the Supabase Management API, not from `config.toml` (pushing the whole file would overwrite the hosted SMTP and redirect settings). | Keep both in step by hand; values listed above. |
 
 ## Tests and checks
 
-Written first: `src/authOnboarding.test.ts` (unit: 8-character rule and helper, resend
-countdown and server wait, countdown format, rate-limit wording, where entry opens,
-onboarding resume and M2 steps, three L12 ordering cases) and `ui/entry.spec.ts`
-(browser, real local Supabase and mail): AUTH-08, AUTH-09 (client refusal, server
-`weak_password`, no email for 7 characters, registration and reset), AUTH-10
-(countdown 1:00 and 0:30 with a fake clock, resend after 60 s sends a second email,
-server 429 shows the server's wait and the kept-walks message, newest code verifies),
-AUTH-11 (onboarding before tabs, resume after reload, Allow makes exactly one
-permission probe, finished onboarding not shown after reload or a new sign-in) and a
-Not now case with GPS forbidden. AUTH-08..11 are registered in
-`acceptance/specifications.test.ts`.
+Unit (`src/authOnboarding.test.ts`): 8-character rule and helper, 30 s cooldown and
+countdown, server wait, countdown format, rate-limit wording, where entry opens,
+onboarding resume, account-level progress that never records a permission result,
+offline progress that must reach the account, M2 steps, three L12 ordering cases.
 
-Changed existing browser cases (selectors only, same assertions): the sign-up fixture
-now goes Welcome > Create account > Verify > Not now > Skip intro; field labels are
-the designed "Email", "Code from your email" and "New password"; AUTH-04 checks for the
-Welcome actions ("Continue with Google", "Sign in with email") instead of the old
-single "Sign in" button.
+Browser (`ui/entry.spec.ts`, real local Supabase and mail):
 
-Contract change: AUTH gains one rule and AUTH-11 (`docs/specifications/changes/0021-auth-onboarding.json`,
-baseline updated). AUTH stays planned.
+- AUTH-08: returning player opens the Map with no entry, onboarding or location request.
+- AUTH-09: 7 characters refused on registration and reset (client and server
+  `weak_password`, no email, no change); 8 proceed. New: an account whose 6-character
+  password predates the minimum still signs in.
+- AUTH-10: countdown 0:30 and 0:15 under a fake clock; the server itself refuses an
+  early resend (429); after 30 s a second email is sent; a server 429 shows its own wait
+  and the kept-walks message; the newest code verifies.
+- AUTH-11: onboarding before any tab; resume after reload; Allow makes exactly one
+  permission probe; the account metadata holds only `{version, location: "done", intro:
+  "done"}`; a second browser context (another device) signs in straight to the Map;
+  onboarding started on one device resumes on another at the intro; Not now with GPS
+  forbidden.
+- Entry layout, on iPhone 14 (390×844, 47/34), iPhone 15 (393×852, 59/34) and iPhone 16
+  Pro (402×874, 62/34) with emulated safe areas: Welcome, Sign in, Forgot password, New
+  password, Registration, Verify email, Location, both intro pages fit and are locked
+  (no scrolling); at 320×480 the same screen scrolls and its action stays reachable.
 
-Results on 8 December 2026 (local, Supabase restarted with `minimum_password_length = 8`):
-`npm run typecheck`, `npm run lint`, `npm run test:unit` (186 passing),
-`npm run build:web`, all 28 Playwright UI specs, and from the repository root
-`check_docs.py`, `specifications.py`, `check_baseline.py --base-ref origin/dev`,
+Changed existing browser cases (selectors only, same assertions): fields are found
+among visible elements (the web stack keeps earlier screens mounted but hidden), and a
+few steps wait for the next screen's heading before typing (web transition timing).
+
+Contract: AUTH rules updated and AUTH-11 extended to a second device
+(`docs/specifications/changes/0021-auth-onboarding.json`, baseline updated). AUTH stays
+planned.
+
+Results on 8 December 2026 (local Supabase restarted with `minimum_password_length = 8`
+and `max_frequency = "30s"`): `npm run typecheck`, `npm run lint`, `npm run test:unit`
+(188 passing), `npm run build:web`, all 33 Playwright UI specs, and from the repository
+root `check_docs.py`, `specifications.py`, `check_baseline.py --base-ref origin/dev`,
 `test_baseline.py`, `check_contract.py`, `check_runtime_compat.py`.
-`npm run test:acceptance`: 92 passing, 91 TODO, 13 failing: the same backend cases as
-on dev (GEO-01, API-01..06, SYNC-01/02/03/05, RECONCILE-01, real Edge HTTP) because the
-local stack runs without the Edge runtime. CI serves the function.
+`npm run test:acceptance`: 92 passing, 91 TODO, 13 failing; the failures are the backend cases that need the Edge runtime
+(GEO-01, API-01..06, SYNC-01/02/03/05, RECONCILE-01, real Edge HTTP) fail locally as on
+dev because the local stack runs without it. CI serves the function.
+
+Hosted checks (8 December 2026): `password_min_length` 8, `smtp_max_frequency` 30,
+`mailer_otp_length` 6 read back from the Management API; a 7-character sign-up is
+refused with `weak_password`; an existing account signs in.
 
 ## Testing on an iPhone
 
-One new package, `@expo-google-fonts/roboto` (a font, no native code), so Expo Go for
-SDK 58 and existing development builds both work.
+No new native module since round 1 (`@expo-google-fonts/roboto` is a font), so Expo Go
+for SDK 58 works. From `prototype/map`: `npm ci`, `npm run start:iphone`, open the QR code
+in Expo Go. Note the iOS version.
 
-1. From `prototype/map`: `npm ci`, then `npm run start:iphone`; scan the QR code with the
-   Camera and open it in Expo Go. To see entry from the start, sign out first (Profile).
-   Note the iOS version.
-2. **Welcome (ENT-01).** Compare with `design/exports/auth-onboarding/Be2Ru.png`: wordmark
-   under the Dynamic Island, the first-trail art, gold sparks, avatar on the path, crisp
-   pixel edges. Status bar text is white.
-3. **Registration (ENT-03, AUTH-09).** Create account with a fresh email you can read and
-   a 7-character password: the field turns red with "Use 8 or more characters", a light
-   error haptic, no email arrives. Use 8 or more characters: Verify email opens. Check
-   that iOS offers a strong password and the keyboard "next" moves to the password.
-4. **Verify (ENT-16, AUTH-10).** "Resend code in 1:00" counts down each second and cannot
-   be tapped. iOS should offer the emailed code above the keyboard (one-time code). After
-   0:00 tap Resend code: "We sent a new code." and a second email. Enter the newest code.
-5. **Onboarding (ENT-06, AUTH-11).** "Walk the world, privately." appears with no tab bar.
-   Kill the app from the app switcher and reopen: it returns to this screen. Tap Allow
-   location access: the iOS "Allow While Using App" prompt appears; choose either answer.
-   Lift the fog. appears; kill and reopen: it resumes at Lift the fog. Next, then Enter
-   the world: the Map opens with tabs, nothing recording. Kill and reopen: the Map opens
-   directly (AUTH-08).
-6. **Sign in (ENT-02, AUTH-02).** Sign out from Profile: Sign in opens (not Welcome). Wrong
-   password: "The email or password is incorrect." Correct password: the Map, no onboarding.
-7. **Recovery (ENT-17, ENT-18, AUTH-03).** Sign out, Forgot password?, Send reset code,
-   enter the code and a 7-character password (refused), then 8 or more: "Password
-   updated…", sign in with it.
-8. **Google (AUTH-05, AUTH-06).** Continue with Google on Welcome, cancel the sheet:
-   "Google sign-in was cancelled…" stays on Welcome. Try again and finish: a new account
-   goes through onboarding, an existing one opens the Map. Check the button label font.
-9. **Not now path.** With a second new account choose Not now and Skip: the Map opens;
-   Start walk asks for location then, as before.
-10. **Accessibility.** VoiceOver: each screen title is a heading, fields read their labels,
-    errors are announced, the art is skipped, Resend reads "available in N seconds".
-    Largest text size: every screen scrolls and nothing is cut off. Small phone if
-    available.
-11. Record device, iOS version, Expo Go or build, pass or fail per step and screenshots in
-    the table below; AUTH-05 and AUTH-07 rows also belong in
-    [the device evidence record](testing/m1-device-evidence.md).
+1. **Transitions.** From Welcome tap Sign in with email: Sign in slides in from the right.
+   Swipe from the left edge: back to Welcome, following your finger. Same for Create
+   account, Forgot password?, and from Verify email back to Registration. "Already a
+   traveler? Sign in" swaps screens without growing the stack.
+2. **Fixed screens.** On every entry and onboarding screen, dragging up or down does
+   nothing (no bounce). Tap a field: the keyboard appears and the screen can now scroll to
+   the button. Largest text size: screens scroll instead of cutting off.
+3. **Registration and 30 s resend.** New email you can read, 7 characters refused, 8 or
+   more proceed. Verify shows "Resend code in 0:30" counting down; resend after 0:00
+   sends a second email; verify with the newest code.
+4. **Onboarding.** Location appears after Verify (check how the switch animates). Allow shows the iOS prompt; then
+   Lift the fog. Next slides to Your world awaits; swipe back returns to Lift the fog.
+   Kill and reopen mid-way: it resumes. Enter the world opens the Map.
+5. **Another device.** Sign in to the same account on a second phone or after deleting
+   and reinstalling Expo Go: the Map opens directly, no onboarding. Location is asked
+   only when you start an adventure there.
+6. **Sign out and in.** Sign out: Sign in appears (Back goes to Welcome). Wrong password
+   shows the error; the right one opens the Map with no onboarding.
+7. **Recovery.** Forgot password?, Send reset code, code plus a new password; "Password
+   updated…" on Sign in.
+8. **Google.** Cancel shows the message on the screen you started from; finishing signs in.
+9. Record device, iOS version, pass or fail per step and screenshots below.
 
 ## Device evidence
 
 | Date | Device and build | What was checked | Result | Reviewer |
 | --- | --- | --- | --- | --- |
-| — | — | Not yet tested on a device | Not yet reported | — |
+| 8 December 2026 | Ismar's iPhone (iOS version not recorded), Expo Go SDK 58 via Expo tunnel, hosted development backend | Round 1: visual quality of the authentication screens | Passed: visual quality approved | Ismar |
+| — | — | Round 2: transitions, fixed screens, 30 s resend, account-level onboarding | Not yet reported | — |

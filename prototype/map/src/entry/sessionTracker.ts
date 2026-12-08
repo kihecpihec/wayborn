@@ -5,24 +5,24 @@
 // has read which account was saved on this device. Every auth event therefore waits
 // for that read, in order, so "Your session expired" is never lost to a race.
 
-export type TrackedSession = { session: string | null; expired: boolean };
+export type TrackedSession<T> = { session: T | null; expired: boolean };
 
-export function createSessionTracker(
-  savedAccount: Promise<string | null>,
+export function createSessionTracker<T>(
+  savedAccount: Promise<unknown>,
   takeRequestedSignOut: () => boolean,
-  publish: (state: TrackedSession) => void,
+  publish: (state: TrackedSession<T>) => void,
 ) {
   let signedIn = false;
   let first = true;
   let queue: Promise<unknown> = savedAccount.then(
     (id) => {
       // A saved session counts as signed in until Supabase says otherwise.
-      signedIn = id !== null;
+      signedIn = id !== null && id !== undefined;
     },
     () => undefined,
   );
   return {
-    onAuthChange(session: string | null) {
+    onAuthChange(session: T | null) {
       queue = queue.then(() => {
         // Read at event time: a sign-out the player asked for is flagged just before it.
         const expired = !session && signedIn && !takeRequestedSignOut();

@@ -3,13 +3,16 @@ import test from "node:test";
 import { describeAuthError } from "./authErrors.ts";
 import {
   MIN_PASSWORD_LENGTH,
+  RESEND_COOLDOWN_SECONDS,
   checkPassword,
   formatCountdown,
   resendStatus,
   serverWaitSeconds,
 } from "./entry/authRules.ts";
-import { initialEntryScreen } from "./entry/entryFlow.ts";
+import { startsOnSignIn } from "./entry/entryFlow.ts";
 import {
+  accountIsBehind,
+  mergeOnboarding,
   nextOnboardingStep,
   parseOnboarding,
   recordStep,
@@ -62,6 +65,16 @@ test("AUTH-10: resend is blocked with a countdown during the cooldown", () => {
   assert.equal(resendStatus({ sentAt: sent, waitSeconds: 60 }, sent - 90_000).remaining, 60);
 });
 
+test("AUTH-10: the resend cooldown is 30 seconds (decided 8 December 2026)", () => {
+  assert.equal(RESEND_COOLDOWN_SECONDS, 30);
+  const sent = 5_000;
+  assert.deepEqual(resendStatus({ sentAt: sent, waitSeconds: RESEND_COOLDOWN_SECONDS }, sent + 12_000), {
+    available: false,
+    remaining: 18,
+  });
+  assert.equal(resendStatus({ sentAt: sent, waitSeconds: RESEND_COOLDOWN_SECONDS }, sent + 30_000).available, true);
+});
+
 test("AUTH-10: countdown text matches the design format", () => {
   assert.equal(formatCountdown(42), "0:42");
   assert.equal(formatCountdown(60), "1:00");
@@ -89,24 +102,40 @@ test("AUTH-10: the rate-limit message says to wait and keeps saved walks", () =>
 });
 
 test("account entry opens on Welcome, or on Sign in for a returning player", () => {
-  assert.equal(initialEntryScreen({ expired: false, notice: "", signedOutThisRun: false }), "welcome");
-  assert.equal(initialEntryScreen({ expired: true, notice: "", signedOutThisRun: true }), "signIn");
-  assert.equal(initialEntryScreen({ expired: false, notice: "", signedOutThisRun: true }), "signIn");
+  assert.equal(startsOnSignIn({ expired: false, notice: "", returning: false }), false);
+  assert.equal(startsOnSignIn({ expired: true, notice: "", returning: true }), true);
+  assert.equal(startsOnSignIn({ expired: false, notice: "", returning: true }), true);
   // A Google sign-in that came back with an error (web redirect) shows it on Sign in (AUTH-06).
-  assert.equal(initialEntryScreen({ expired: false, notice: "Google sign-in was cancelled.", signedOutThisRun: false }), "signIn");
+  assert.equal(startsOnSignIn({ expired: false, notice: "Google sign-in was cancelled.", returning: false }), true);
 });
 
 test("AUTH-11: onboarding resumes at the first unfinished M2 step", () => {
   const fresh = parseOnboarding(null);
   assert.equal(nextOnboardingStep(fresh), "location");
-  const located = recordStep(fresh, "location", "postponed");
+  const located = recordStep(fresh, "location");
   assert.equal(nextOnboardingStep(located), "intro");
-  assert.equal(nextOnboardingStep(recordStep(fresh, "location", "allowed")), "intro");
-  assert.equal(nextOnboardingStep(recordStep(located, "intro", "done")), null);
-  // Stored state survives a round trip; corrupt or unknown data restarts safely.
+  assert.equal(nextOnboardingStep(recordStep(located, "intro")), null);
+  // Stored as JSON text (device copy) or as the account's metadata object.
   assert.equal(nextOnboardingStep(parseOnboarding(JSON.stringify(located))), "intro");
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
+  // Corrupt or unknown data restarts safely.
   assert.equal(nextOnboardingStep(parseOnboarding("{not json")), "location");
-  assert.equal(nextOnboardingStep(parseOnboarding(JSON.stringify({ version: 99, intro: "done" }))), "location");
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 99, location: "done", intro: "done" })), "location");
+});
+
+test("AUTH-11: onboarding progress belongs to the account and never records location permission", () => {
+  const done = recordStep(recordStep(parseOnboarding(null), "location"), "intro");
+  // Exactly what is stored with the account: which explanations were finished.
+  assert.deepEqual(done, { version: 1, location: "done", intro: "done" });
+  // A permission result from an older device copy is not carried into the account.
+  assert.deepEqual(parseOnboarding({ version: 1, location: "allowed", intro: "done" }), { version: 1, intro: "done" });
+  // Another device: the account copy alone finishes onboarding.
+  assert.equal(nextOnboardingStep(mergeOnboarding(done, parseOnboarding(null))), null);
+  // Progress made offline on this device is kept and must reach the account.
+  const offline = recordStep(parseOnboarding(null), "location");
+  assert.equal(accountIsBehind(parseOnboarding(null), offline), true);
+  assert.equal(accountIsBehind(done, offline), false);
+  assert.deepEqual(mergeOnboarding(parseOnboarding(null), offline), { version: 1, location: "done" });
 });
 
 test("AUTH-11: username and specialization are not M2 onboarding steps", () => {
@@ -114,7 +143,7 @@ test("AUTH-11: username and specialization are not M2 onboarding steps", () => {
   let state = parseOnboarding(null);
   for (let step = nextOnboardingStep(state); step; step = nextOnboardingStep(state)) {
     steps.push(step);
-    state = recordStep(state, step, step === "location" ? "postponed" : "done");
+    state = recordStep(state, step);
   }
   assert.deepEqual(steps, ["location", "intro"]);
 });
@@ -123,7 +152,7 @@ test("L12: a revoked saved session is reported even if the refresh fails before 
   let resolveSaved!: (id: string | null) => void;
   const saved = new Promise<string | null>((resolve) => (resolveSaved = resolve));
   const seen: { expired: boolean; session: string | null }[] = [];
-  const tracker = createSessionTracker(saved, () => false, (s) => seen.push(s));
+  const tracker = createSessionTracker<string>(saved, () => false, (s) => seen.push(s));
   // Supabase reports the failed startup refresh before the saved session has been read.
   tracker.onAuthChange(null);
   resolveSaved("account-a");
@@ -133,12 +162,12 @@ test("L12: a revoked saved session is reported even if the refresh fails before 
 
 test("L12: a deliberate sign-out and a first launch are not reported as expired", async () => {
   const seen: { expired: boolean; session: string | null }[] = [];
-  const first = createSessionTracker(Promise.resolve(null), () => false, (s) => seen.push(s));
+  const first = createSessionTracker<string>(Promise.resolve(null), () => false, (s) => seen.push(s));
   first.onAuthChange(null);
   await first.settled();
   assert.deepEqual(seen.at(-1), { expired: false, session: null });
 
-  const signedOut = createSessionTracker(Promise.resolve("account-a"), () => true, (s) => seen.push(s));
+  const signedOut = createSessionTracker<string>(Promise.resolve("account-a"), () => true, (s) => seen.push(s));
   signedOut.onAuthChange("account-a");
   signedOut.onAuthChange(null);
   await signedOut.settled();
@@ -147,7 +176,7 @@ test("L12: a deliberate sign-out and a first launch are not reported as expired"
 
 test("L12: losing a live session the player did not end is reported as expired", async () => {
   const seen: { expired: boolean; session: string | null }[] = [];
-  const tracker = createSessionTracker(Promise.resolve(null), () => false, (s) => seen.push(s));
+  const tracker = createSessionTracker<string>(Promise.resolve(null), () => false, (s) => seen.push(s));
   tracker.onAuthChange("account-a");
   tracker.onAuthChange(null);
   await tracker.settled();

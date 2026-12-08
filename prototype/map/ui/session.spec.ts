@@ -14,12 +14,12 @@ test('AUTH-02: wrong password is refused with a useful message', async ({ page }
   const { email } = await register(page);
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill('not-the-password');
+  await page.getByLabel('Email', { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('not-the-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('The email or password is incorrect.');
   await expect(page.getByRole('tab')).toHaveCount(0);
-  await expect(page.getByLabel('Password', { exact: true })).toHaveValue('not-the-password');
+  await expect(page.getByLabel('Password', { exact: true }).filter({ visible: true }).last()).toHaveValue('not-the-password');
 });
 
 test('AUTH-02: a deliberate sign-out is not reported as an expired session', async ({ page }) => {
@@ -43,8 +43,8 @@ test('AUTH-02: an expired session returns to sign-in and says so', async ({ page
   await expect(page.getByRole('alert')).toContainText('Your session expired');
   await expect(page.getByRole('alert')).toContainText('kept');
   await expect(page.getByRole('tab')).toHaveCount(0);
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Email', { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
 });
@@ -62,8 +62,8 @@ test('AUTH-02: reopening with a revoked saved session returns to sign-in and say
   await page.reload();
   await expect(page.getByRole('alert')).toContainText('Your session expired');
   await expect(page.getByRole('tab')).toHaveCount(0);
-  await page.getByLabel('Email', { exact: true }).fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
+  await page.getByLabel('Email', { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
 });

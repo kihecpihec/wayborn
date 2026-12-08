@@ -13,7 +13,7 @@
       ]
     },
     "AUTH": {
-      "digest": "ea59f41a7e4ca09edba989c29077f280c3ed16719d52fdfe85ec401a68399fd5",
+      "digest": "b4799a64e92546b9c0211a323f0406e9392a96b3acf72a7371e91fc7a61dc118",
       "status": "planned",
       "scenarios": [
         "AUTH-01",

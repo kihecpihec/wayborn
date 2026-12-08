@@ -127,8 +127,15 @@ not a prerequisite for implementing this visual direction. Source: `design/DESIG
     shows a one-time ownership explanation (design MAP-24), persisted per account.
 11. **Native tabs.** Platform-native tabs with fallbacks on unsupported OS versions.
 
-Still open (do not invent values): resend cooldown and limits, code invalidation on
-resend, any password rule beyond length, onboarding state across devices, display-name
+Decided by Ismar on 8 December 2026 (authentication step, after the first iPhone
+review): the resend cooldown is 30 seconds, matched by the hosted project's minimum
+interval between emails; onboarding progress belongs to the account (stored in the
+account's Supabase user metadata) while location permission stays a per-device
+setting; the 8-character minimum applies when a password is set and never blocks an
+existing account from signing in. See [authentication and onboarding](../auth-onboarding.md).
+
+Still open (do not invent values): resend limits per hour, code invalidation on
+resend, any password rule beyond length, display-name
 rules (characters, length, normalisation, reserved words, moderation, change
 frequency), minimum supported iOS and Android versions and the fallback tab and banner
 styling, first-capture trigger timing and copy, and which surfaces use area or places

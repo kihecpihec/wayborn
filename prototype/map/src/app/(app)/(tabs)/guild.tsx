@@ -1,5 +1,5 @@
 import React from "react";
-import { TabPlaceholder, TabScreen } from "../../navigation/TabScreen";
+import { TabPlaceholder, TabScreen } from "../../../navigation/TabScreen";
 
 // M2-15: Guilds arrive in M5; the tab explains that and keeps the adventure banner.
 export default function Guild() {

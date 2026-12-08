@@ -1,5 +1,5 @@
 import React from "react";
-import { TabPlaceholder, TabScreen } from "../../navigation/TabScreen";
+import { TabPlaceholder, TabScreen } from "../../../navigation/TabScreen";
 
 // No Goals placeholder is designed (A-09): it reuses the M2-15 pattern.
 export default function Goals() {

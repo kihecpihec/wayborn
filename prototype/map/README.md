@@ -80,7 +80,7 @@ adapter takes the authenticated account ID and an open SQLite connection. Run th
 migration once when opening that connection, before starting reads or writes.
 
 The on-disk acceptance test uses Node SQLite and checks reopen, cross-account
-access, a failed completion write and a retried finish. The native UI opens SQLite before permitting recording. AccountGate supplies the signed-in
+access, a failed completion write and a retried finish. The native UI opens SQLite before permitting recording. The (app) route group supplies the signed-in
 user ID, and Activity offers explicit keep/discard recovery for interrupted drafts.
 Finish pauses recording and waits for all sample writes plus the outbox insert before
 showing a completed walk. Failed writes remain retryable in the same session; after

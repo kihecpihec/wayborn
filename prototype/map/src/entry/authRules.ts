@@ -7,13 +7,13 @@ export const MIN_PASSWORD_LENGTH = 8;
 /**
  * Seconds before a verification or reset code can be resent from this screen.
  *
- * TRIAL VALUE, not a recorded decision: D17 leaves the cooldown open. 60 s is
- * Supabase Auth's own default minimum interval between emails to one address
- * (hosted `max_frequency`), so the client never offers a resend the server would
- * refuse. When the server reports a different wait, that wait is used instead
- * (`serverWaitSeconds`). Change it only with the D17 decision.
+ * Decided 8 December 2026 by Ismar: 30 s. The hosted Supabase project uses the same
+ * minimum interval between emails to one address (Auth `smtp_max_frequency` 30 s,
+ * `max_frequency` in supabase/config.toml), so the client never offers a resend the
+ * server would refuse. When the server still reports a wait (its hourly email limit
+ * or a clock difference), that wait is shown instead (`serverWaitSeconds`).
  */
-export const RESEND_COOLDOWN_SECONDS = 60;
+export const RESEND_COOLDOWN_SECONDS = 30;
 
 export type HelperTone = "info" | "success" | "error";
 export type PasswordCheck = {

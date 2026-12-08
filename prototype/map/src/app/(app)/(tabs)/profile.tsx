@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import { signOutOnRequest } from "../../auth";
-import { TabScreen } from "../../navigation/TabScreen";
-import { AppText, Button } from "../../ui";
+import { signOutOnRequest } from "../../../auth";
+import { TabScreen } from "../../../navigation/TabScreen";
+import { AppText, Button } from "../../../ui";
 
 // The coin-free M2 profile is not designed yet (A-40, plan step 8); only sign-out exists.
 export default function Profile() {

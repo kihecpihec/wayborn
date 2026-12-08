@@ -29,7 +29,7 @@ export const appFonts = {
  * children; a failure falls back to system fonts instead of blocking the app.
  *
  * `blocking={false}` mounts the children immediately; they pick up the fonts when
- * they arrive. The app root blocks: `AccountGate` orders auth events after the
+ * they arrive. The app root blocks: `AuthSessionProvider` orders auth events after the
  * saved-account read (src/entry/sessionTracker.ts), so mounting it later no longer
  * loses the "Your session expired" notice (AUTH-02, docs/ui-foundation.md L12).
  */

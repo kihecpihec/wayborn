@@ -20,7 +20,10 @@ const storageKey = url
   ? `sb-${new URL(url).hostname.split(".")[0]}-auth-token`
   : "";
 /** The saved account as it was before Supabase started; see `savedAccountId`. */
-const savedAtStartup: Promise<string | null> = url && key ? readSavedAccount() : Promise.resolve(null);
+const savedAtStartup: Promise<SavedAccount | null> = url && key ? readSavedAccount() : Promise.resolve(null);
+
+/** The saved account and its user metadata (account-level onboarding progress lives there). */
+export type SavedAccount = { id: string; metadata: Record<string, unknown> };
 
 export const accounts =
   url && key
@@ -91,16 +94,22 @@ export async function signOutOnRequest() {
  * a failed refresh of a revoked session removes it from storage, and reading it
  * afterwards would hide that the player's session expired (AUTH-02, L12).
  */
-export function savedAccountId(): Promise<string | null> {
+export function savedAccount(): Promise<SavedAccount | null> {
   return savedAtStartup;
 }
 
-function readSavedAccount(): Promise<string | null> {
-  const parse = (raw: string | null | undefined) => {
+function readSavedAccount(): Promise<SavedAccount | null> {
+  const parse = (raw: string | null | undefined): SavedAccount | null => {
     try {
       const saved = raw ? JSON.parse(raw) : null;
       return typeof saved?.user?.id === "string" && typeof saved.refresh_token === "string"
-        ? (saved.user.id as string)
+        ? {
+            id: saved.user.id as string,
+            metadata:
+              saved.user.user_metadata && typeof saved.user.user_metadata === "object"
+                ? (saved.user.user_metadata as Record<string, unknown>)
+                : {},
+          }
         : null;
     } catch {
       return null;

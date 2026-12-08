@@ -3,10 +3,10 @@
     {
       "feature": "AUTH",
       "before": "a831b3829ac590f8a60891ec59759cf186b7e7bae597f5684997f2340fb933f2",
-      "after": "ea59f41a7e4ca09edba989c29077f280c3ed16719d52fdfe85ec401a68399fd5",
-      "rationale": "Authentication and onboarding UI (plan step 4): D17 decision 1 requires new players to finish onboarding before the Map; the M2 content was undecided, so the rule records the M2 subset (location explanation and intro) and keeps display names (D15, M5 or later) and specialization (M3) out.",
-      "impact": "One rule and AUTH-11 (ui) added. AUTH-01..10 unchanged; feature stays planned. Cross-device onboarding state stays open (D17), so progress is per account per device.",
-      "review": "Check that onboarding never requests location without the explicit Allow choice, that no username or specialization step is required in M2, and that per-device storage is acceptable until the cross-device decision."
+      "after": "b4799a64e92546b9c0211a323f0406e9392a96b3acf72a7371e91fc7a61dc118",
+      "rationale": "Authentication and onboarding UI (plan step 4): D17 decision 1 requires new players to finish onboarding before the Map; the M2 content was undecided, so the rule records the M2 subset (location explanation and intro) and keeps display names (D15) and specialization (M3) out. Decided by Ismar on 8 December 2026 after the first iPhone review: resend cooldown 30 s, matched on the hosted server; onboarding progress belongs to the account, while location permission stays per device; the 8-character minimum never blocks existing accounts from signing in.",
+      "impact": "Password/code rule rewritten (30 s cooldown decided; per-hour limits and code invalidation stay open), one onboarding rule and AUTH-11 (ui) added. AUTH-01..10 unchanged; feature stays planned.",
+      "review": "Check that onboarding never requests location without the explicit Allow choice, that the account copy stores only finished explanations (no permission result), that no username or specialization step is required in M2, and that 30 s matches the hosted smtp_max_frequency."
     }
   ]
 }

@@ -35,13 +35,13 @@ export async function registerOnly(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Begin your story" })).toBeVisible();
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByLabel("Email", { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel("Password", { exact: true }).filter({ visible: true }).last().fill(password);
   await page
     .getByRole("button", { name: "Create account", exact: true })
     .click();
   await page
-    .getByLabel("Code from your email", { exact: true })
+    .getByLabel("Code from your email", { exact: true }).filter({ visible: true })
     .fill(await mailboxCode(email, "Verify your Wayborn account"));
   await page.getByRole("button", { name: "Verify email" }).click();
   return { email, password };
@@ -56,9 +56,13 @@ export async function finishOnboarding(page: Page) {
 /** Signs in with email and password from wherever account entry opened. */
 export async function signIn(page: Page, email: string, password: string) {
   const fromWelcome = page.getByRole("button", { name: "Sign in with email", exact: true });
+  const signInTitle = page.getByRole("heading", { name: "Welcome back" });
+  // Entry opens on Welcome for a new device and on Sign in after a sign-out.
+  await expect(fromWelcome.or(signInTitle).first()).toBeVisible();
   if (await fromWelcome.isVisible()) await fromWelcome.click();
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
+  await expect(signInTitle).toBeVisible();
+  await page.getByLabel("Email", { exact: true }).filter({ visible: true }).last().fill(email);
+  await page.getByLabel("Password", { exact: true }).filter({ visible: true }).last().fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 

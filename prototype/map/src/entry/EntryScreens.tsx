@@ -1,12 +1,25 @@
 // Account entry (design page 05): ENT-01 Welcome, ENT-02 Sign in, ENT-03 Registration,
 // ENT-16 Verify email, ENT-17 Password recovery, ENT-18 New password.
-// The authentication calls are the existing Supabase flows from src/auth.ts; this
-// module only presents them. A session from any path unmounts this screen
-// (AccountGate), so no screen navigates to the Map itself.
-import { StatusBar } from "expo-status-bar";
-import React, { useEffect, useRef, useState, type ComponentRef } from "react";
-import { BackHandler, Image, ScrollView, StyleSheet, TextInput, View } from "react-native";
+// Each screen is an Expo Router route in src/app/(auth), on a native stack, so pushes
+// animate natively and iOS swipe-back works. The authentication calls are the
+// existing Supabase flows from src/auth.ts. A session from any path makes the root
+// layout's protected groups switch to onboarding or the app, so no screen navigates
+// to the Map itself.
+import { router, useFocusEffect } from "expo-router";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
+import { Image, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { describeAuthError, describeGoogleFailure } from "../authErrors";
 import { accounts, resetPassword, signInWithGoogle } from "../auth";
 import {
@@ -21,6 +34,7 @@ import {
   layout,
   type GoogleButtonProps,
 } from "../ui";
+import { useAuthSession } from "./AuthSession";
 import {
   RESEND_COOLDOWN_SECONDS,
   checkPassword,
@@ -35,76 +49,102 @@ import { ArtLayer, Fade, PlacedAvatar, Sparks, entryArt } from "./EntryArt";
 import {
   EntryScaffold,
   EntryTitle,
+  FitScrollView,
   FormNotice,
   InlineLink,
   SafeWorkCard,
   SwitchPrompt,
   entryStyles,
   useDesignScale,
+  useHeaderBottom,
 } from "./EntryScaffold";
-import { entryBack, initialEntryScreen, type EntryScreen } from "./entryFlow";
+import { startsOnSignIn } from "./entryFlow";
 
 type Notice = { text: string; tone: "error" | "success" | "info" };
 const none: Notice = { text: "", tone: "error" };
 
-export function AccountEntry({
-  ready,
-  expired,
-  notice: initialNotice,
-  returning,
-}: {
-  /** False until Supabase has reported the startup session. */
-  ready: boolean;
-  expired: boolean;
-  /** Result of a Google sign-in that returned to this page (web). */
-  notice: string;
-  /** The player was signed in earlier in this run (sign-out or expiry). */
-  returning: boolean;
-}) {
-  const [screen, setScreen] = useState<EntryScreen>(() =>
-    initialEntryScreen({ expired, notice: initialNotice, signedOutThisRun: returning }),
-  );
+type Entry = {
+  email: string;
+  setEmail: (email: string) => void;
+  /** When the last code was sent from entry, for the resend countdown. */
+  codeSent: CodeSent | null;
+  setCodeSent: (sent: CodeSent | null) => void;
+  /** A message handed to the next screen (for example "Password updated."). */
+  flash: (notice: Notice) => void;
+  takeFlash: () => Notice;
+  /** True once per signed-out period: the first time entry should open on Sign in. */
+  takeSignInStart: () => boolean;
+};
+const EntryContext = createContext<Entry | null>(null);
+
+function useEntry() {
+  const entry = useContext(EntryContext);
+  if (!entry) throw new Error("EntryProvider is missing");
+  return entry;
+}
+
+/** Form state shared by the entry routes: the address carries from screen to screen. */
+export function EntryProvider({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [code, setCode] = useState("");
-  const [attempted, setAttempted] = useState(false);
-  const [busy, setBusy] = useState<"" | "google" | "submit" | "resend">("");
   const [codeSent, setCodeSent] = useState<CodeSent | null>(null);
-  const [notice, setNotice] = useState<Notice>(
-    initialNotice
-      ? { text: initialNotice, tone: "error" }
-      : expired
-        ? { text: "Your session expired. Sign in again. Walks saved on this device are kept.", tone: "error" }
-        : none,
+  const flashRef = useRef<Notice>(none);
+  const startHandled = useRef(false);
+  const value = useMemo<Entry>(
+    () => ({
+      email,
+      setEmail,
+      codeSent,
+      setCodeSent,
+      flash: (notice) => (flashRef.current = notice),
+      takeFlash: () => {
+        const notice = flashRef.current;
+        flashRef.current = none;
+        return notice;
+      },
+      takeSignInStart: () => {
+        if (startHandled.current) return false;
+        startHandled.current = true;
+        return true;
+      },
+    }),
+    [email, codeSent],
   );
-  const available = !!accounts && ready;
+  return <EntryContext.Provider value={value}>{children}</EntryContext.Provider>;
+}
 
-  function go(next: EntryScreen, keep: Notice = none) {
-    setScreen(next);
-    setNotice(keep);
-    setAttempted(false);
-    setPassword("");
-    if (next !== "verify" && next !== "reset") setCode("");
-  }
+/** Back with the native animation; to Welcome when entry opened deeper (deep link, expiry). */
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/welcome");
+}
 
-  // Android back steps back through entry instead of leaving the app.
-  useEffect(() => {
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      const target = entryBack[screen];
-      if (!target || busy) return !!busy;
-      go(target);
-      return true;
-    });
-    return () => sub.remove();
-  });
+/** Back to Sign in, dismissing the screens above it (recovery finished or abandoned). */
+function backToSignIn() {
+  router.dismissTo("/sign-in");
+}
 
-  function fail(error: unknown) {
-    haptics.failure();
-    setNotice({ text: describeAuthError(error), tone: "error" });
-  }
-
-  async function google() {
-    if (busy || !available) return;
+/** Busy flag, error notice and the shared error handling of one entry screen. */
+function useAction(initial: Notice = none) {
+  const [busy, setBusy] = useState<"" | "google" | "submit" | "resend">("");
+  const [notice, setNotice] = useState<Notice>(initial);
+  const run = async (kind: "submit" | "resend", action: () => Promise<void>, onWait?: (seconds: number) => void) => {
+    if (busy || !accounts) return;
+    setBusy(kind);
+    setNotice(none);
+    try {
+      await action();
+    } catch (error) {
+      // Respect the server's own interval when it reports one.
+      const wait = serverWaitSeconds(error);
+      if (wait !== null) onWait?.(wait);
+      haptics.failure();
+      setNotice({ text: describeAuthError(error), tone: "error" });
+    } finally {
+      setBusy("");
+    }
+  };
+  const google = async () => {
+    if (busy || !accounts) return;
     setBusy("google");
     setNotice(none);
     const outcome = await signInWithGoogle();
@@ -112,177 +152,262 @@ export function AccountEntry({
       haptics.failure();
       setNotice({ text: describeGoogleFailure(outcome.reason), tone: "error" });
     }
-    // A signed-in session unmounts this screen; a web redirect leaves the page.
+    // A signed-in session switches the route group; a web redirect leaves the page.
     if (outcome.type !== "redirecting") setBusy("");
-  }
+  };
+  return { busy, notice, setNotice, run, google };
+}
 
-  async function run(kind: "submit" | "resend", action: () => Promise<void>) {
-    if (busy || !accounts) return;
-    setBusy(kind);
-    setNotice(none);
-    try {
-      await action();
-    } catch (error) {
-      const wait = serverWaitSeconds(error);
-      if (wait !== null) setCodeSent({ sentAt: Date.now(), waitSeconds: wait });
-      fail(error);
-    } finally {
-      setBusy("");
-    }
-  }
+/** ENT-01 route. A returning player (sign-out, expiry, Google error) opens Sign in. */
+export function WelcomeRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const action = useAction();
+  const opensSignIn = startsOnSignIn(auth);
+  useEffect(() => {
+    // Pushed over Welcome, so Back and swipe-back return to it. A Google redirect
+    // result can arrive after Welcome mounted, so this also runs when it changes.
+    if (opensSignIn && entry.takeSignInStart()) router.push("/sign-in");
+  }, [opensSignIn, entry]);
+  return (
+    <Welcome
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      onGoogle={() => void action.google()}
+      onEmail={() => router.push("/sign-in")}
+      onCreate={() => router.push("/register")}
+    />
+  );
+}
 
-  const address = email.trim();
-  const sent = () => setCodeSent({ sentAt: Date.now(), waitSeconds: RESEND_COOLDOWN_SECONDS });
-
+/** ENT-02 route. */
+export function SignInRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const [initial] = useState<Notice>(() => {
+    const flashed = entry.takeFlash();
+    if (flashed.text) return flashed;
+    if (auth.notice) return { text: auth.notice, tone: "error" };
+    if (auth.expired)
+      return { text: "Your session expired. Sign in again. Walks saved on this device are kept.", tone: "error" };
+    return none;
+  });
+  const action = useAction(initial);
+  const [password, setPassword] = useState("");
+  const { setNotice } = action;
+  // Returning here from recovery (dismissTo) reuses this screen: show its message.
+  useFocusEffect(
+    useCallback(() => {
+      const flashed = entry.takeFlash();
+      if (flashed.text) {
+        setNotice(flashed);
+        setPassword("");
+      }
+    }, [entry, setNotice]),
+  );
   const signIn = () =>
-    run("submit", async () => {
-      const { data, error } = await accounts!.auth.signInWithPassword({ email: address, password });
+    action.run("submit", async () => {
+      const { data, error } = await accounts!.auth.signInWithPassword({ email: entry.email.trim(), password });
       if (error?.code === "email_not_confirmed") {
         // Nothing was sent from here, so resend is offered at once.
-        setCodeSent(null);
-        go("verify", { text: describeAuthError(error), tone: "info" });
+        entry.setCodeSent(null);
+        entry.flash({ text: describeAuthError(error), tone: "info" });
+        router.push("/verify");
         return;
       }
       if (error) throw error;
-      if (!data.session) go("verify");
+      if (!data.session) router.push("/verify");
     });
+  return (
+    <Credentials
+      mode="signIn"
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      email={entry.email}
+      password={password}
+      attempted={false}
+      onEmail={entry.setEmail}
+      onPassword={setPassword}
+      onBack={goBack}
+      onGoogle={() => void action.google()}
+      onSubmit={() => void signIn()}
+      onSwitch={() => router.replace("/register")}
+      onForgot={() => router.push("/forgot-password")}
+    />
+  );
+}
 
+/** ENT-03 route. */
+export function RegisterRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const action = useAction();
+  const [password, setPassword] = useState("");
+  const [attempted, setAttempted] = useState(false);
   const register = () => {
     if (!checkPassword(password, true).ok) {
-      // AUTH-09: rejected on the device; no account is created and no email sent.
+      // AUTH-09: refused on the device; no account is created and no email sent.
       setAttempted(true);
       haptics.failure();
       return;
     }
-    return run("submit", async () => {
-      const { data, error } = await accounts!.auth.signUp({ email: address, password });
+    return action.run("submit", async () => {
+      const { data, error } = await accounts!.auth.signUp({ email: entry.email.trim(), password });
       if (error) throw error;
       if (data.session) return;
-      sent();
-      go("verify");
+      entry.setCodeSent({ sentAt: Date.now(), waitSeconds: RESEND_COOLDOWN_SECONDS });
+      setPassword("");
+      setAttempted(false);
+      router.push("/verify");
     });
   };
+  return (
+    <Credentials
+      mode="register"
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      email={entry.email}
+      password={password}
+      attempted={attempted}
+      onEmail={entry.setEmail}
+      onPassword={setPassword}
+      onBack={goBack}
+      onGoogle={() => void action.google()}
+      onSubmit={() => void register()}
+      onSwitch={() => router.replace("/sign-in")}
+      onForgot={() => router.push("/forgot-password")}
+    />
+  );
+}
 
+/** ENT-16 route. */
+export function VerifyRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const [initial] = useState(() => entry.takeFlash());
+  const action = useAction(initial);
+  const [code, setCode] = useState("");
+  const address = entry.email.trim();
+  const wait = (seconds: number) => entry.setCodeSent({ sentAt: Date.now(), waitSeconds: seconds });
   const verify = () =>
-    run("submit", async () => {
-      const { error } = await accounts!.auth.verifyOtp({
-        email: address,
-        token: normaliseCode(code),
-        type: "signup",
-      });
+    action.run("submit", async () => {
+      const { error } = await accounts!.auth.verifyOtp({ email: address, token: normaliseCode(code), type: "signup" });
       if (error) throw error;
     });
+  const resend = () =>
+    action.run(
+      "resend",
+      async () => {
+        const { error } = await accounts!.auth.resend({ type: "signup", email: address });
+        if (error) throw error;
+        wait(RESEND_COOLDOWN_SECONDS);
+        action.setNotice({ text: "We sent a new code.", tone: "success" });
+      },
+      wait,
+    );
+  return (
+    <Verify
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      email={address}
+      code={code}
+      onCode={setCode}
+      codeSent={entry.codeSent}
+      onBack={goBack}
+      onSubmit={() => void verify()}
+      onResend={() => void resend()}
+      onDifferentEmail={goBack}
+    />
+  );
+}
 
-  const resendVerification = () =>
-    run("resend", async () => {
-      const { error } = await accounts!.auth.resend({ type: "signup", email: address });
-      if (error) throw error;
-      sent();
-      setNotice({ text: "We sent a new code.", tone: "success" });
-    });
+/** ENT-17 route. */
+export function ForgotRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const action = useAction();
+  const wait = (seconds: number) => entry.setCodeSent({ sentAt: Date.now(), waitSeconds: seconds });
+  const send = () =>
+    action.run(
+      "submit",
+      async () => {
+        const { error } = await accounts!.auth.resetPasswordForEmail(entry.email.trim());
+        if (error) throw error;
+        wait(RESEND_COOLDOWN_SECONDS);
+        router.push("/new-password");
+      },
+      wait,
+    );
+  return (
+    <Forgot
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      email={entry.email}
+      onEmail={entry.setEmail}
+      onBack={goBack}
+      onSubmit={() => void send()}
+      onSignIn={backToSignIn}
+    />
+  );
+}
 
-  const sendReset = (resend: boolean) =>
-    run(resend ? "resend" : "submit", async () => {
-      const { error } = await accounts!.auth.resetPasswordForEmail(address);
-      if (error) throw error;
-      sent();
-      if (resend) setNotice({ text: "We sent a new code.", tone: "success" });
-      else go("reset");
-    });
-
+/** ENT-18 route. */
+export function NewPasswordRoute() {
+  const auth = useAuthSession();
+  const entry = useEntry();
+  const action = useAction();
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const address = entry.email.trim();
+  const wait = (seconds: number) => entry.setCodeSent({ sentAt: Date.now(), waitSeconds: seconds });
   const reset = () => {
     if (!checkPassword(password, true).ok) {
       setAttempted(true);
       haptics.failure();
       return;
     }
-    return run("submit", async () => {
+    return action.run("submit", async () => {
       await resetPassword(address, normaliseCode(code), password);
-      setCodeSent(null);
-      go("signIn", { text: "Password updated. Sign in with your new password.", tone: "success" });
+      entry.setCodeSent(null);
+      entry.flash({ text: "Password updated. Sign in with your new password.", tone: "success" });
+      backToSignIn();
     });
   };
-
-  const back = () => {
-    const target = entryBack[screen];
-    if (target) go(target);
-  };
-  const common = { busy, available, notice };
-
-  switch (screen) {
-    case "welcome":
-      return (
-        <Welcome
-          {...common}
-          onGoogle={google}
-          onEmail={() => go("signIn")}
-          onCreate={() => go("register")}
-        />
-      );
-    case "signIn":
-    case "register":
-      return (
-        <Credentials
-          {...common}
-          mode={screen}
-          email={email}
-          password={password}
-          attempted={attempted}
-          onEmail={setEmail}
-          onPassword={setPassword}
-          onBack={back}
-          onGoogle={google}
-          onSubmit={() => void (screen === "signIn" ? signIn() : register())}
-          onSwitch={() => go(screen === "signIn" ? "register" : "signIn")}
-          onForgot={() => go("forgot")}
-        />
-      );
-    case "verify":
-      return (
-        <Verify
-          {...common}
-          email={address}
-          code={code}
-          onCode={setCode}
-          codeSent={codeSent}
-          onBack={back}
-          onSubmit={() => void verify()}
-          onResend={() => void resendVerification()}
-          onDifferentEmail={() => {
-            setCodeSent(null);
-            go("register");
-          }}
-        />
-      );
-    case "forgot":
-      return (
-        <Forgot
-          {...common}
-          email={email}
-          onEmail={setEmail}
-          onBack={back}
-          onSubmit={() => void sendReset(false)}
-          onSignIn={() => go("signIn")}
-        />
-      );
-    case "reset":
-      return (
-        <Reset
-          {...common}
-          email={address}
-          code={code}
-          password={password}
-          attempted={attempted}
-          codeSent={codeSent}
-          onCode={setCode}
-          onPassword={setPassword}
-          onBack={back}
-          onSubmit={() => void reset()}
-          onResend={() => void sendReset(true)}
-          onSignIn={() => go("signIn")}
-        />
-      );
-  }
+  const resend = () =>
+    action.run(
+      "resend",
+      async () => {
+        const { error } = await accounts!.auth.resetPasswordForEmail(address);
+        if (error) throw error;
+        wait(RESEND_COOLDOWN_SECONDS);
+        action.setNotice({ text: "We sent a new code.", tone: "success" });
+      },
+      wait,
+    );
+  return (
+    <Reset
+      busy={action.busy}
+      available={!!accounts && auth.ready}
+      notice={action.notice}
+      email={address}
+      code={code}
+      password={password}
+      attempted={attempted}
+      codeSent={entry.codeSent}
+      onCode={setCode}
+      onPassword={setPassword}
+      onBack={goBack}
+      onSubmit={() => void reset()}
+      onResend={() => void resend()}
+      onSignIn={backToSignIn}
+    />
+  );
 }
 
 type Common = { busy: string; available: boolean; notice: Notice };
@@ -301,10 +426,7 @@ function Welcome({
   return (
     <View style={styles.page} testID="welcome-screen">
       <StatusBar style="light" />
-      <ScrollView
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: Math.max(insets.bottom, 20) + 42 }}
-      >
+      <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 20 }}>
         <View style={{ height: 470 * k }}>
           <ArtLayer>
             <Image
@@ -352,7 +474,7 @@ function Welcome({
             <SwitchPrompt prompt="New to Wayborn?" action="Create account" onPress={onCreate} disabled={!!busy || !accounts} />
           </View>
         </View>
-      </ScrollView>
+      </FitScrollView>
     </View>
   );
 }
@@ -566,10 +688,12 @@ function Verify({
   onDifferentEmail: () => void;
 }) {
   const k = useDesignScale();
+  const headerBottom = useHeaderBottom();
   const ready = normaliseCode(code).length === 6;
   return (
-    <EntryScaffold backdrop={{ kind: "stage", scene: "mail" }} onBack={onBack} testID="verify-screen">
-      <View style={[entryStyles.body, { marginTop: Math.max(0, 448 * k - 102) }]}>
+    <EntryScaffold backdrop={{ kind: "stage", scene: "mail" }} onBack={onBack} testID="verify-screen" bottomSpace={0}>
+      {/* The title sits at its design position (448 pt) under the stage art. */}
+      <View style={[entryStyles.body, { marginTop: Math.max(0, 448 * k - headerBottom) }]}>
         <EntryTitle
           title="Check your inbox"
           align="center"
@@ -593,7 +717,8 @@ function Verify({
           disabled={!ready || !available || (!!busy && busy !== "submit")}
           loading={busy === "submit"}
         />
-        <View style={styles.linkRow}>
+        {/* Links keep 44 pt targets; the negative margins keep the drawn spacing. */}
+        <View style={[styles.linkRow, { marginTop: -10, marginBottom: -4 }]}>
           <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />
           <AppText variant="link" tone="textAccent" accessible={false}>
             ·
@@ -731,7 +856,7 @@ function Reset({
           disabled={!ready || !available || (!!busy && busy !== "submit")}
           loading={busy === "submit"}
         />
-        <View style={styles.linkRow}>
+        <View style={[styles.linkRow, { marginTop: -10, marginBottom: -4 }]}>
           <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />
           <AppText variant="link" tone="textAccent" accessible={false}>
             ·

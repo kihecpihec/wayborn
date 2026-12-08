@@ -157,6 +157,6 @@ test('STARTUP-01: a returning player opens to the map within 3 s on a slow netwo
   await expect(home(page).getByText('Ljubljana map preview', { exact: true })).toBeVisible({ timeout: 3000 });
   expect(Date.now() - opened).toBeLessThan(3000);
   await expect(home(page).getByRole('button', { name: 'Start walk', exact: true })).toBeVisible();
-  await expect(page.getByLabel('Email', { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel('Email', { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(home(page).getByText('Recording walk', { exact: true })).toHaveCount(0);
 });
