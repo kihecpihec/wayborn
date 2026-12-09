@@ -66,7 +66,7 @@ jobs:
   # Starts only after every check above passed on a push to dev. Expo decides whether the tested
   # commit needs new native builds (fingerprint changed) or only an over-the-air update.
   beta-distribution:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev'
     needs: [documentation, map-prototype]
     runs-on: ubuntu-latest
     concurrency:
@@ -95,7 +95,12 @@ jobs:
         id: paths
         if: steps.token.outputs.present == 'true'
         working-directory: .
-        run: python3 scripts/beta_paths.py "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "distribute=true" >> "$GITHUB_OUTPUT"   # a manual run always distributes
+          else
+            python3 scripts/beta_paths.py "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
         if: steps.paths.outputs.distribute == 'true'
         with:
