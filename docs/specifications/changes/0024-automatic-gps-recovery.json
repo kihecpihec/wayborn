@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "LIFE",
+      "before": "5bd255f6244b3525e1551486e5e6a4c248aade6d380fe6b3334c80007e86a905",
+      "after": "3d289aa9e6db0116e3e2caed07b6b3a6b0b4a6a768e0fd99a22bc940653037d2",
+      "rationale": "D18, decided by Ismar on 9 December 2026 as an approved product decision: one rejected GPS reading under trees or between buildings stopped the whole adventure until the player tapped Resume, and 15 s without a fix did the same. Weak or temporarily unavailable GPS now never stops the foreground watcher; tracking recovers automatically without bridging gaps.",
+      "impact": "Five LIFE rules and five scenarios added (LIFE-06..09 domain, LIFE-10 browser); the endResult names automatic recovery. Existing rules and LIFE-01..05 are unchanged; LIFE stays implemented. GPS sample rules (D05), the walking reducer, discovery, storage, the submission contract and the server are unchanged. The M2-12 weak-GPS state now continues recording, as drawn.",
+      "review": "Check that rejected samples and gaps never add distance, discovery or XP and always start a new segment; that 15 s without a fix shows signal lost and 60 s of unreliable reception notifies while the search continues; that active time counts only within 15 s of the last valid fix; that manual pause and backgrounding still stop tracking until Resume; and that the watcher is never stopped for weak or missing GPS."
+    }
+  ]
+}

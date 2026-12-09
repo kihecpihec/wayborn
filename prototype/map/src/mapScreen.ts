@@ -2,6 +2,7 @@
 // M2-12, M2-13, M2-14). Pure: no react-native imports, so Node unit tests load it.
 // It reads the session; it never changes it.
 import type { AdventurePhase } from "./navigation/adventureBanner";
+import type { SignalState } from "./foregroundWalk";
 import type { WalkNotice } from "./useForegroundWalk";
 import type { GpsStatusState, MapNoticeKind } from "./ui/statusAppearance";
 
@@ -32,6 +33,10 @@ export type MapScreenInput = {
   recoveryDraft: boolean;
   /** At least one GPS fix was accepted in this adventure. */
   hasFix: boolean;
+  /** GPS reception while searching or recording (D18); ignored otherwise. */
+  signal?: SignalState;
+  /** Unreliable reception for 60 s: the player is told and the search continues. */
+  signalAlert?: boolean;
 };
 
 export type MapScreenModel = {
@@ -60,27 +65,42 @@ const interruption: Record<WalkNotice, MapNoticeModel | null> = {
   },
   // The background case uses the interrupted panel instead of a notice.
   background: null,
-  "signal-timeout": {
-    kind: "gps-lost",
-    title: "GPS signal lost",
-    body: "Recording stopped at your last accepted point. Resume when the signal is back; the gap is never filled in.",
-  },
-  "gps-error": {
-    kind: "gps-unavailable",
-    title: "GPS unavailable",
-    body: "Recording stopped at your last accepted point. Check that location is on, then resume.",
-  },
-  "location-error": {
-    kind: "gps-unavailable",
-    title: "Location unavailable",
-    body: "Check your location settings and try again. The map stays available.",
-  },
-  "weak-signal": {
-    kind: "weak-gps",
-    title: "Weak GPS signal",
-    body: "Recording stopped at your last accepted point. Resume when the signal improves; the gap is never filled in.",
-  },
 };
+
+/**
+ * D18 reception notices while recording (M2-12) or searching (M2-11). Weak or lost GPS
+ * never stops the adventure; tracking resumes by itself with the next valid fix.
+ */
+function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boolean): MapNoticeModel | null {
+  if (mode === "searching")
+    return alert
+      ? {
+          kind: "gps-lost",
+          title: "Still searching for GPS",
+          body: "Nothing is recorded until a valid fix. Try where your phone can see the open sky, or cancel the search.",
+        }
+      : null;
+  if (mode !== "recording") return null;
+  if (alert)
+    return {
+      kind: "gps-lost",
+      title: "Still no reliable GPS",
+      body: "Wayborn keeps searching and resumes by itself. Nothing is counted meanwhile; you can pause or finish.",
+    };
+  if (signal === "lost")
+    return {
+      kind: "gps-lost",
+      title: "GPS signal lost",
+      body: "Searching for a signal. Nothing is counted until it returns, and the gap is never filled in.",
+    };
+  if (signal === "weak")
+    return {
+      kind: "weak-gps",
+      title: "Weak GPS signal",
+      body: "Movement isn't counted until the signal improves. The gap is never filled in.",
+    };
+  return null;
+}
 
 export function mapScreen(input: MapScreenInput): MapScreenModel {
   const mode: MapMode =
@@ -102,19 +122,25 @@ export function mapScreen(input: MapScreenInput): MapScreenModel {
     mode,
     top: underway ? "hud" : "player",
     hudStatus: mode === "paused" ? "paused" : mode === "interrupted" || mode === "recovery" ? "stopped" : "walk",
-    gps: gpsChip(mode, input.notice),
+    gps: gpsChip(mode, input.signal),
     notice: notice(mode, input),
   };
 }
 
-function gpsChip(mode: MapMode, notice: WalkNotice | null): MapScreenModel["gps"] {
+function gpsChip(mode: MapMode, signal: SignalState | undefined): MapScreenModel["gps"] {
   switch (mode) {
     case "searching":
-      return notice === "weak-signal"
+      return signal === "weak"
         ? { state: "weak", label: "Weak GPS · waiting for a valid fix…" }
-        : { state: "acquiring", label: "Waiting for a valid GPS fix…" };
+        : signal === "lost"
+          ? { state: "lost", label: "No GPS fix yet · still searching…" }
+          : { state: "acquiring", label: "Waiting for a valid GPS fix…" };
     case "recording":
-      return { state: "good", label: "GPS good · Recording" };
+      return signal === "weak"
+        ? { state: "weak", label: "Weak GPS · not counting" }
+        : signal === "lost"
+          ? { state: "lost", label: "GPS signal lost · searching…" }
+          : { state: "good", label: "GPS good · Recording" };
     default:
       return null;
   }
@@ -135,18 +161,20 @@ function notice(mode: MapMode, input: MapScreenInput): MapNoticeModel | null {
       body: "Saved adventures could not be opened on this device. Retry before starting an adventure.",
       action: { label: "Retry", id: "retry-storage" },
     };
-  // The search stopped before any accepted fix: nothing was recorded, so nothing can be finished.
+  // The search was interrupted (the app went to the background) before any accepted fix:
+  // nothing was recorded, so nothing can be finished.
   if (mode === "idle" && input.phase === "interrupted")
     return {
       kind: "gps-lost",
       title: "No GPS fix yet",
-      body: "Nothing was recorded. Try again where your phone can see the open sky.",
+      body: "Nothing was recorded. Start the adventure again when you're ready.",
     };
   if ((mode === "idle" || mode === "interrupted") && input.notice) {
     const message = interruption[input.notice];
-    if (message && (mode === "interrupted" || input.notice.startsWith("permission") || input.notice === "location-error"))
-      return message;
+    if (message) return message;
   }
+  const reception = signalNotice(mode, input.signal, input.signalAlert ?? false);
+  if (reception) return reception;
   if (!input.online)
     return {
       kind: "offline",

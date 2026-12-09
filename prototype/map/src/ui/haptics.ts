@@ -20,6 +20,11 @@ export const haptics = {
     fire(() =>
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success),
     ),
+  /** GPS still unreliable after 60 s (D18): the search continues. */
+  attention: () =>
+    fire(() =>
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning),
+    ),
   failure: () =>
     fire(() =>
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error),

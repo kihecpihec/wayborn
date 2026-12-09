@@ -48,6 +48,25 @@ export function useReduceTransparency() {
   return reduce;
 }
 
+/**
+ * True while the system asks for reduced motion (iOS, Android and the browser's
+ * prefers-reduced-motion). Game motion then becomes an instant change (DESIGN_GUIDELINES,
+ * Motion): the map camera jumps instead of gliding, and tiles and zoom do not animate.
+ */
+export function useReduceMotion() {
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((on) => live && setReduce(on), () => undefined);
+    const sub = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduce);
+    return () => {
+      live = false;
+      sub.remove();
+    };
+  }, []);
+  return reduce;
+}
+
 export type GlassSurfaceProps = ViewProps & {
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;

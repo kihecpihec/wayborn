@@ -139,7 +139,8 @@ export function AvatarWorldPresence({
 }
 
 export type PlayerChipProps = Omit<XpBarInput, "estimatedXp"> & {
-  level: number;
+  /** null while this device has no confirmed progress yet: no level or XP is drawn. */
+  level: number | null;
   portrait?: ImageSourcePropType;
 };
 
@@ -148,15 +149,18 @@ export type PlayerChipProps = Omit<XpBarInput, "estimatedXp"> & {
  * estimates never reach it.
  */
 export function PlayerChip({ level, portrait, ...xp }: PlayerChipProps) {
-  const label = `Level ${level}, ${xp.confirmedXp.toLocaleString("en")} of ${xp.levelEndXp.toLocaleString("en")} XP`;
+  const label =
+    level === null
+      ? "Level not loaded yet"
+      : `Level ${level}, ${xp.confirmedXp.toLocaleString("en")} of ${xp.levelEndXp.toLocaleString("en")} XP`;
   return (
     <View style={styles.chip} accessible accessibilityLabel={label}>
       <AvatarPortrait size={40} source={portrait} />
       <View style={styles.chipText}>
         <AppText variant="level" tone="textAccent" chrome>
-          {`LV ${level}`}
+          {level === null ? "LV –" : `LV ${level}`}
         </AppText>
-        <XpBar size="compact" width={96} accessibilityLabel={label} {...xp} />
+        {level === null ? null : <XpBar size="compact" width={96} accessibilityLabel={label} {...xp} />}
       </View>
     </View>
   );

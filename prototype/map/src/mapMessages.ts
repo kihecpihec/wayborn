@@ -18,10 +18,12 @@ export type MapProps = {
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
   pixel: boolean;
   discovery?: DiscoveryOverlay;
+  /** Reduce Motion: the camera jumps instead of gliding; no tile fade or zoom animation. */
+  reduceMotion?: boolean;
 };
 
 export function locationMessage(props: MapProps) {
-  const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel } = props;
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, pixel };
+  const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel, reduceMotion = false } = props;
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, pixel, reduceMotion };
 }
 

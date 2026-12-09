@@ -30,18 +30,19 @@ test("the Map shows the player chip when idle and the HUD while an adventure is 
   assert.equal(mapScreen({ ...base, phase: "active" }).hudStatus, "walk");
 });
 
-test("a search that stopped before any fix offers a new start, not Resume or Finish", () => {
-  const model = mapScreen({ ...base, phase: "interrupted", notice: "signal-timeout", hasFix: false });
+test("a search interrupted before any fix offers a new start, not Resume or Finish", () => {
+  const model = mapScreen({ ...base, phase: "interrupted", notice: "background", hasFix: false });
   assert.equal(model.mode, "idle");
   assert.equal(model.top, "player");
   assert.equal(model.notice?.title, "No GPS fix yet");
-  assert.equal(model.notice?.body, "Nothing was recorded. Try again where your phone can see the open sky.");
+  assert.equal(model.notice?.body, "Nothing was recorded. Start the adventure again when you're ready.");
 });
 
 test("GPS chips follow M2-03 and M2-11; permission is not a fix", () => {
   assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Waiting for a valid GPS fix…" });
   assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "GPS good · Recording" });
-  assert.equal(mapScreen({ ...base, phase: "waiting", notice: "weak-signal" }).gps?.state, "weak");
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "weak" }).gps, { state: "weak", label: "Weak GPS · waiting for a valid fix…" });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet · still searching…" });
   assert.equal(mapScreen(base).gps, null);
 });
 
@@ -50,17 +51,49 @@ test("notices: denied location (M2-11b), lost signal (M2-12), offline (M2-13), s
   assert.equal(blocked.title, "Location is off for Wayborn");
   assert.equal(blocked.action?.id, "settings");
   assert.equal(mapScreen({ ...base, notice: "permission-denied" }).notice?.action, undefined);
-  assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "weak-signal" }).notice?.kind, "weak-gps");
-  assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "signal-timeout" }).notice?.kind, "gps-lost");
   // Backgrounding shows the interrupted panel, not a notice.
   assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "background" }).notice, null);
-  // A weak signal while recording is an interruption only in this session, never on the idle map.
-  assert.equal(mapScreen({ ...base, notice: "weak-signal" }).notice, null);
   const offline = mapScreen({ ...base, phase: "active", online: false }).notice!;
   assert.equal(offline.title, "You're offline");
   assert.equal(offline.body, "Recording continues on this device. Map areas you haven't loaded may be blank.");
   assert.equal(mapScreen({ ...base, storage: "failed" }).notice?.kind, "storage");
   assert.equal(mapScreen({ ...base, saveError: "x", storage: "failed" }).notice?.action?.id, "retry-save");
+});
+
+test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the alert", () => {
+  const weak = mapScreen({ ...base, phase: "active", signal: "weak" });
+  assert.equal(weak.mode, "recording");
+  assert.equal(weak.hudStatus, "walk");
+  assert.deepEqual(weak.gps, { state: "weak", label: "Weak GPS · not counting" });
+  assert.deepEqual(weak.notice, {
+    kind: "weak-gps",
+    title: "Weak GPS signal",
+    body: "Movement isn't counted until the signal improves. The gap is never filled in.",
+  });
+  const lost = mapScreen({ ...base, phase: "active", signal: "lost" });
+  assert.equal(lost.mode, "recording");
+  assert.deepEqual(lost.gps, { state: "lost", label: "GPS signal lost · searching…" });
+  assert.equal(lost.notice?.title, "GPS signal lost");
+  assert.equal(lost.notice?.body, "Searching for a signal. Nothing is counted until it returns, and the gap is never filled in.");
+  const alert = mapScreen({ ...base, phase: "active", signal: "lost", signalAlert: true }).notice!;
+  assert.equal(alert.kind, "gps-lost");
+  assert.equal(alert.title, "Still no reliable GPS");
+  assert.equal(alert.body, "Wayborn keeps searching and resumes by itself. Nothing is counted meanwhile; you can pause or finish.");
+  const search = mapScreen({ ...base, phase: "waiting", signal: "lost", signalAlert: true }).notice!;
+  assert.equal(search.title, "Still searching for GPS");
+  // Good reception or a paused adventure shows none of these.
+  assert.equal(mapScreen({ ...base, phase: "active", signal: "good" }).notice, null);
+  assert.equal(mapScreen({ ...base, phase: "paused", signal: "weak" }).notice, null);
+  // Reception notices outrank the offline notice: the player needs to know nothing counts.
+  assert.equal(mapScreen({ ...base, phase: "active", signal: "weak", online: false }).notice?.kind, "weak-gps");
+});
+
+test("D18: the banner keeps recording with the attention variant while GPS is weak or lost", () => {
+  const banner = (signal: "good" | "weak" | "lost") =>
+    adventureBanner({ phase: "active", elapsed: 75, meters: 960, hasFix: true, signal });
+  assert.deepEqual(banner("good"), { state: "recording", title: "Recording · Walk", detail: "1:15 · 0.96 km" });
+  assert.deepEqual(banner("weak"), { state: "attention", title: "Recording · weak GPS", detail: "1:15 · 0.96 km" });
+  assert.deepEqual(banner("lost"), { state: "attention", icon: "gpsLost", title: "Recording · GPS lost", detail: "1:15 · 0.96 km" });
 });
 
 const result = (newCellCount: number, xpAwarded: number) =>
@@ -169,4 +202,28 @@ test("an iPhone reading's fractional millisecond time becomes a whole millisecon
   assert.equal(fix.timestamp, 1765201234567);
   assert.ok(Number.isInteger(fix.timestamp));
   assert.equal(fixFromLocation({ latitude: 0, longitude: 0, accuracy: 5 }, 2000).timestamp, 2000);
+});
+
+test("MAP-02: the map document carries Leaflet itself and loads no script or style from the network", async () => {
+  const { mapDocument } = await import("./mapDocument.ts");
+  const { leafletCss, leafletJs, leafletVersion } = await import("./vendor/leafletSource.ts");
+  // The inlined copy is exactly the pinned package (regenerate with scripts/vendor-leaflet.mjs).
+  const pkg = JSON.parse(readFileSync(new URL("../node_modules/leaflet/package.json", import.meta.url), "utf8"));
+  assert.equal(leafletVersion, "1.9.4");
+  assert.equal(pkg.version, leafletVersion);
+  assert.equal(leafletJs, readFileSync(new URL("../node_modules/leaflet/dist/leaflet.js", import.meta.url), "utf8"));
+  assert.equal(leafletCss, readFileSync(new URL("../node_modules/leaflet/dist/leaflet.css", import.meta.url), "utf8"));
+  assert.ok(mapDocument.includes(leafletJs));
+  assert.doesNotMatch(mapDocument, /unpkg\.com|<script[^>]+\bsrc=|<link[^>]+stylesheet/);
+});
+
+test("Reduce Motion reaches the map document, which then stops camera and tile animation", async () => {
+  const { locationMessage } = await import("./mapMessages.ts");
+  const { mapDocument } = await import("./mapDocument.ts");
+  const base = { point: null, path: [], recenter: 0, pixel: true };
+  assert.equal(locationMessage(base).reduceMotion, false);
+  assert.equal(locationMessage({ ...base, reduceMotion: true }).reduceMotion, true);
+  assert.match(mapDocument, /if\(still!==!!data\.reduceMotion\)\{still=!still;L\.DomUtil\[still\?'addClass':'removeClass'\]\(map\.getContainer\(\),'wb-still'\)\}/);
+  assert.match(mapDocument, /panTo\(target,\{animate:animate&&!still\}\)/);
+  assert.match(mapDocument, /\.wb-still [^{]*\{transition:none!important\}/);
 });

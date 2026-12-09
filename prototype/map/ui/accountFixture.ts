@@ -66,10 +66,29 @@ export async function signIn(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
+/**
+ * Waits until the account's onboarding progress is in the saved session. The upload
+ * finishes after the Map appears, and its response rewrites the saved session, so a
+ * test that edits or revokes the session before then races it (AUTH-02, STARTUP-01).
+ */
+export async function onboardingSaved(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const key = Object.keys(localStorage).find((k) => k.endsWith("-auth-token"));
+        const saved = key ? JSON.parse(localStorage.getItem(key)!) : null;
+        const progress = saved?.user?.user_metadata?.wayborn_onboarding;
+        return progress?.location === "done" && progress?.intro === "done";
+      }),
+    )
+    .toBe(true);
+}
+
 export async function register(page: Page) {
   const account = await registerOnly(page);
   await finishOnboarding(page);
   await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
+  await onboardingSaved(page);
   return account;
 }
 

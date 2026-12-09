@@ -7,7 +7,7 @@ import { fogStyle } from "./fogLayer";
 export type { MapProps } from "./mapMessages";
 
 export default function MapView(props: MapProps) {
-  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery } = props;
+  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery, reduceMotion } = props;
   const ref = useRef<WebView<object>>(null);
   const [loaded, setLoaded] = useState(false);
   const top = insets?.top;
@@ -18,12 +18,12 @@ export default function MapView(props: MapProps) {
       ref.current?.injectJavaScript(
         `window.updateWayborn && window.updateWayborn(${JSON.stringify(
           locationMessage({
-            point, path, segments, phase, weak, recenter, pixel,
+            point, path, segments, phase, weak, recenter, pixel, reduceMotion,
             insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution },
           }),
         )});true;`,
       );
-  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, pixel, loaded]);
+  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, pixel, reduceMotion, loaded]);
   useEffect(() => {
     if (loaded && discovery)
       ref.current?.injectJavaScript(

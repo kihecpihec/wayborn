@@ -10,6 +10,7 @@ type Probe = {
   point(lat: number, lng: number): [number, number];
   edges(): [number, number, number, number][];
   basemapFilter(): string;
+  redraws(): number;
 };
 const mapFrame = (page: Page) => page.frames().find((f) => f.url() === 'about:srcdoc') as Frame;
 const probe = <T,>(page: Page, fn: (p: Probe, arg: any) => T, arg?: unknown) =>
@@ -76,5 +77,42 @@ test('FOG-04: revealed ground shows unchanged terrain, only pending ground is ou
   // Standard style: same fog, reveal and outline.
   await home(page).getByTestId('map-style').click();
   await expect(home(page).getByTestId('map-style')).toHaveAccessibleName(/standard\. Switch to pixel/);
+  await expectFogRendering(page);
+});
+
+test('FOG-04: panning moves the drawn fog with the map and redraws it only near its margin', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await expect.poll(() => mapFrame(page)?.evaluate(() => !!(window as any).wbFog?.at)).toBe(true);
+  await mapFrame(page).evaluate((discovery) => {
+    const w = window as any;
+    const update = w.updateWayborn;
+    update({ type: 'wayborn-discovery', discovery });
+    w.updateWayborn = (data: { type: string }) => data?.type !== 'wayborn-discovery' && update(data);
+  }, { confirmed: [cellToBoundary(confirmedCell)], provisional: [cellToBoundary(pendingCell)] });
+  await expectFogRendering(page);
+  const box = (await page.getByTestId('map-screen').boundingBox())!;
+  const drag = async (dx: number, dy: number) => {
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, { steps: 10 });
+    await page.mouse.up();
+    // Leaflet keeps gliding after the release (inertia); measure once the map has stopped.
+    let last = '';
+    await expect.poll(async () => {
+      const now = JSON.stringify(await probe(page, (p, a) => p.point(a[0], a[1]), fogPoint));
+      const still = now === last;
+      last = now;
+      return still;
+    }, { intervals: [150] }).toBe(true);
+  };
+  // A short pan (2 grid squares) stays inside the drawn margin: no redraw, fog still in place.
+  const before = await probe(page, (p) => p.redraws());
+  await drag(24, -24);
+  expect(await probe(page, (p) => p.redraws())).toBe(before);
+  await expectFogRendering(page);
+  // A long pan leaves it: the fog is redrawn and the same ground keeps the same state.
+  await drag(-140, 120);
+  await expect.poll(() => probe(page, (p) => p.redraws())).toBeGreaterThan(before);
   await expectFogRendering(page);
 });

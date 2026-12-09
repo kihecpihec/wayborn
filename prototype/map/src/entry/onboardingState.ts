@@ -67,3 +67,37 @@ export function accountIsBehind(account: OnboardingState, device: OnboardingStat
 export function onboardingKey(accountId: string) {
   return `wayborn.onboarding.v1.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
 }
+
+/**
+ * One upload at a time per account, always of the newest merged progress.
+ *
+ * Two `updateUser` calls in flight at once can land in either order, and the account
+ * keeps whichever arrives last, so an older state could erase a finished step. Calls
+ * made while an upload runs join it; the loop then sends their merged progress once.
+ * Progress is never merged across accounts.
+ */
+export function createOnboardingUploader(
+  send: (accountId: string, state: OnboardingState) => Promise<boolean>,
+) {
+  type Lane = { sent: OnboardingState; wanted: OnboardingState; running: Promise<boolean> | null };
+  const lanes = new Map<string, Lane>();
+  async function drain(accountId: string, lane: Lane) {
+    try {
+      while (accountIsBehind(lane.sent, lane.wanted)) {
+        const next = lane.wanted;
+        if (!(await send(accountId, next))) return false;
+        lane.sent = mergeOnboarding(lane.sent, next);
+      }
+      return true;
+    } finally {
+      lane.running = null;
+    }
+  }
+  return (accountId: string, state: OnboardingState): Promise<boolean> => {
+    let lane = lanes.get(accountId);
+    if (!lane) lanes.set(accountId, (lane = { sent: { version: 1 }, wanted: { version: 1 }, running: null }));
+    lane.wanted = mergeOnboarding(lane.wanted, state);
+    if (!lane.running) lane.running = drain(accountId, lane);
+    return lane.running;
+  };
+}

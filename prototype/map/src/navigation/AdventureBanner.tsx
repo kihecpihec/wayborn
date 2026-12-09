@@ -14,7 +14,7 @@ export const bannerInTabBarAccessory = supportsTabBarAccessory(
 /** The banner for the session above the tabs; null when no adventure is under way. */
 export function useAdventureBanner() {
   const {
-    session: { phase, track },
+    session: { phase, track, signal },
     walks,
     activeWalkId,
   } = useWalkSession();
@@ -23,6 +23,7 @@ export function useAdventureBanner() {
     elapsed: track.elapsed,
     meters: track.meters,
     hasFix: track.position !== null,
+    signal: signal.state,
     recovery: walks.drafts.some((d) => d.id !== activeWalkId),
   });
 }

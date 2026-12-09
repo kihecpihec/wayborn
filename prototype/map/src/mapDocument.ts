@@ -3,6 +3,7 @@ import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
 import { fogLayerSource, fogStyle } from "./fogLayer";
 import { worldPresenceSprite } from "./mapSprites";
+import { leafletCss, leafletJs } from "./vendor/leafletSource";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
@@ -16,6 +17,7 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
 #map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Nunito,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
 #map-feedback[hidden]{display:none}
+.wb-still .leaflet-tile,.wb-still .leaflet-zoom-animated,.wb-still .leaflet-pane{transition:none!important}
 #map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Nunito,system-ui,-apple-system,sans-serif;cursor:pointer}
 .pixel-tile{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .fog-layer{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
@@ -227,10 +229,10 @@ const missingTile =
   );
 
 export const mapDocument = `<!doctype html>
-<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>${style}</style></head>
+<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><style>${leafletCss}</style><style>${style}</style></head>
 <body><div id="map"></div><div id="pixel-status"></div>
 <div id="map-feedback"><span id="map-status" role="status">Loading map…</span><button id="map-retry" type="button" hidden>Retry map</button></div>
-<script id="wb-renderer">${pixelRendererSource}</script><script id="wb-engine">${tileEngineSource}</script><script>${backendBoot}</script>
+<script id="wb-leaflet">${leafletJs}</script><script id="wb-renderer">${pixelRendererSource}</script><script id="wb-engine">${tileEngineSource}</script><script>${backendBoot}</script>
 <script>
 const feedback=document.getElementById('map-feedback');
 const message=document.getElementById('map-status');
@@ -262,32 +264,12 @@ window.addEventListener('message',e=>{
   if(e.source!==window.parent)return;
   try{window.updateWayborn(typeof e.data==='string'?JSON.parse(e.data):e.data)}catch{}
 });
-const leafletUrl='https://unpkg.com/leaflet@1.9.4/dist/';
-let leafletStyle;
-let leafletScript;
+// Leaflet is inlined (src/vendor/leafletSource.ts), so the map, fog, trail and avatar
+// appear without a connection; only the basemap tiles need the network.
 let redraw;
-function initializeWhenReady(){
-  if(!redraw&&window.L&&leafletStyle?.sheet)initializeMap();
-}
 function loadMap(){
   loading.begin();
-  if(redraw){redraw();return}
-  if(!leafletStyle?.sheet){
-    leafletStyle?.remove();
-    leafletStyle=document.createElement('link');
-    leafletStyle.rel='stylesheet';
-    leafletStyle.href=leafletUrl+'leaflet.css';
-    leafletStyle.onload=initializeWhenReady;
-    document.head.append(leafletStyle);
-  }
-  if(!window.L){
-    leafletScript?.remove();
-    leafletScript=document.createElement('script');
-    leafletScript.src=leafletUrl+'leaflet.js';
-    leafletScript.onload=initializeWhenReady;
-    document.head.append(leafletScript);
-  }
-  initializeWhenReady();
+  if(redraw)redraw();else initializeMap();
 }
 retry.addEventListener('click',loadMap);
 function initializeMap(){
@@ -307,20 +289,28 @@ window.wbPerf.backend=wbBackend.mode();setPixel(true);
    below the trail and avatar. Revealed squares are left transparent, so the terrain shows
    unchanged; pending squares get only a dashed ink edge where they meet fog. */
 const Fog=${fogLayerSource};
-const STEP=${fogStyle.step},MARGIN=9,BAND=['${fogStyle.near}','${fogStyle.mid}','${fogStyle.deep}'];
+/* The canvas covers the view plus MARGIN squares on each side and moves with the map pane, so
+   panning redraws nothing until the view has moved SLACK squares from where it was drawn. The
+   view always keeps MARGIN-SLACK (9) squares of context, enough for the near and mid bands. */
+const STEP=${fogStyle.step},SLACK=4,MARGIN=13,BAND=['${fogStyle.near}','${fogStyle.mid}','${fogStyle.deep}'];
 map.createPane('fog').style.zIndex=380;
 const fogCanvas=document.createElement('canvas');
 fogCanvas.className='fog-layer leaflet-zoom-animated';
 map.getPane('fog').appendChild(fogCanvas);
-let fogRings={zoom:null,source:null,confirmed:[],pending:[]},fogState=null,fogFrame=0;
+let fogRings={zoom:null,source:null,confirmed:[],pending:[]},fogState=null,fogFrame=0,fogForce=false,fogRedraws=0;
 function project(rings,z){return rings.map(ring=>ring.map(p=>{const w=map.project([p[0],p[1]],z);return[w.x,w.y]}))}
 function drawFog(){
   fogFrame=0;
+  const force=fogForce;fogForce=false;
   const z=map.getZoom(),source=latestDiscovery||{confirmed:[],provisional:[]};
-  if(fogRings.zoom!==z||fogRings.source!==source)fogRings={zoom:z,source,confirmed:project(source.confirmed,z),pending:project(source.provisional,z)};
   const size=map.getSize(),origin=map.getPixelOrigin(),tl=map.containerPointToLayerPoint([0,0]).add(origin);
   const gx0=Math.floor(tl.x/STEP)-MARGIN,gy0=Math.floor(tl.y/STEP)-MARGIN;
   const cols=Math.ceil(size.x/STEP)+2*MARGIN+1,rows=Math.ceil(size.y/STEP)+2*MARGIN+1;
+  // Still covered by the drawn canvas: nothing to do while panning (W4).
+  if(!force&&fogState&&fogState.zoom===z&&fogState.source===source&&fogState.cols===cols&&fogState.rows===rows&&
+    Math.abs(gx0-fogState.gx0)<=SLACK&&Math.abs(gy0-fogState.gy0)<=SLACK)return;
+  fogRedraws++;
+  if(fogRings.zoom!==z||fogRings.source!==source)fogRings={zoom:z,source,confirmed:project(source.confirmed,z),pending:project(source.provisional,z)};
   const confirmed=Fog.rasterize(fogRings.confirmed,gx0,gy0,cols,rows,STEP);
   const pending=Fog.rasterize(fogRings.pending,gx0,gy0,cols,rows,STEP);
   const grid=Fog.classify(confirmed,pending,cols,rows);
@@ -343,10 +333,12 @@ function drawFog(){
   ctx.beginPath();
   edges.forEach(([x0,y0,x1,y1])=>{ctx.moveTo(x0*STEP,y0*STEP);ctx.lineTo(x1*STEP,y1*STEP)});
   ctx.stroke();ctx.setLineDash([]);
-  fogState={gx0,gy0,cols,rows,zoom:z,kind:grid.kind,band:grid.band,edges,origin:L.point(gx0*STEP,gy0*STEP)};
+  fogState={gx0,gy0,cols,rows,zoom:z,source,kind:grid.kind,band:grid.band,edges,origin:L.point(gx0*STEP,gy0*STEP)};
 }
 function soonFog(){if(!fogFrame)fogFrame=requestAnimationFrame(drawFog)}
-map.on('move zoomend viewreset resize',soonFog);
+function redrawFog(){fogForce=true;soonFog()}
+map.on('move',soonFog);
+map.on('zoomend viewreset resize',redrawFog);
 map.on('zoomanim',e=>{
   if(!fogState)return;
   const nw=map.unproject(fogState.origin,fogState.zoom);
@@ -372,8 +364,9 @@ window.wbFog={
   },
   point(lat,lng){const p=map.latLngToContainerPoint([lat,lng]),c=map.getContainer().getBoundingClientRect();return[c.left+p.x,c.top+p.y]},
   basemapFilter(){return getComputedStyle(map.getPane('tilePane')).filter+'|'+getComputedStyle(map.getPane('pixel')).filter},
+  redraws(){return fogRedraws},
 };
-applyDiscovery=()=>{if(latestDiscovery)soonFog()};
+applyDiscovery=()=>{if(latestDiscovery)redrawFog()};
 applyDiscovery();
 soonFog();
 
@@ -395,11 +388,14 @@ map.on('dragstart',()=>{following=false});
 function focus(latlng,animate){
   const size=map.getSize(),visible=(insets.top+(size.y-insets.bottom))/2,shift=size.y/2-visible;
   const target=map.unproject(map.project(latlng).add([0,shift]));
-  map.panTo(target,{animate});
+  map.panTo(target,{animate:animate&&!still});
 }
 function show(layer,on){if(on&&!map.hasLayer(layer))layer.addTo(map);if(!on&&map.hasLayer(layer))map.removeLayer(layer)}
+let still=false;
 function update(data){if(!data||data.type!=='wayborn-location')return;
 setPixel(data.pixel);
+// Reduce Motion: instant camera and no tile fade or zoom transition.
+if(still!==!!data.reduceMotion){still=!still;L.DomUtil[still?'addClass':'removeClass'](map.getContainer(),'wb-still')}
 const reframed=!!data.insets&&(data.insets.top!==insets.top||data.insets.bottom!==insets.bottom);
 if(data.insets)insets=data.insets;
 const recentered=data.recenter!==nonce;

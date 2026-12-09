@@ -140,7 +140,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
     if (!account || !deviceState || uploading.current) return;
     if (!accountIsBehind(accountState, deviceState)) return;
     uploading.current = true;
-    void uploadOnboarding(mergeOnboarding(accountState, deviceState)).finally(() => {
+    void uploadOnboarding(account.id, mergeOnboarding(accountState, deviceState)).finally(() => {
       uploading.current = false;
     });
   }, [account, accountState, deviceState]);
@@ -153,7 +153,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       // show the next step; the account copy follows and is retried on a later start.
       await writeDeviceOnboarding(accountId, next);
       setDevice({ id: accountId, state: next });
-      void uploadOnboarding(next);
+      void uploadOnboarding(accountId, next);
     },
     [accountId, onboarding],
   );

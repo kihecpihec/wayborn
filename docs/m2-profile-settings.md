@@ -99,7 +99,7 @@ are from the running web app. These are **web renders, not device evidence**.
 | `npm run build:web` | Pass |
 | After the iPhone review (recovery split): `typecheck`, `lint`, `test:unit` (203 of 203) and the ISOLATION, PROGRESS, NAV-04, NAV-08 and MAP-06 acceptance cases (11 pass, 2 TODO, 0 fail) | Pass; the full suite runs in CI on the PR |
 
-MAP-03 is a pre-existing flaky browser case. Its first attribution check waits the default
+MAP-03 was a pre-existing flaky browser case (root cause, fixed 9 Dec 2026: Leaflet came from unpkg at runtime; it is now inlined, see W8 in [World Map and adventure](m2-world-map-adventure.md)). Its first attribution check waits the default
 5 s for the map document, which loads Leaflet over the network. On the unmodified base
 commit it failed in 3 of 4 repeated runs, the same as on this branch. MAP-06 hit the same
 wait and now allows 20 s for the map to load (6 of 6 repeated runs pass); the assertion
@@ -140,7 +140,7 @@ local stack had it stopped, which gives a 500 on every request, so the suite was
 | # | Limitation | Next |
 | --- | --- | --- |
 | R1 | Device evidence is one iPhone review; the split sign-out notices (added after it) are verified by ISOLATION-03 and the web render, not on the device. No Android evidence. | Check the split notices in the next iPhone review; Android in step 10. |
-| R2 | The Map's player chip still shows level 1 and 0 XP before the first sync, and in the browser build (existing behaviour, deviation 6 of the World Map work). | Align with the PROGRESS-06 states in step 10. |
+| R2 | Resolved 9 Dec 2026: until this device has confirmed progress (the same rule as Profile, `confirmedProgressKnown`), the Map's player chip shows "LV –" without an XP bar (VoiceOver: "Level not loaded yet"). Not designed; closest pattern. | Design: confirm the unknown chip. |
 | R3 | Distance and adventure counts come from confirmed results cached on this device. A second device shows them after its first progress download (PROGRESS-02). | Covered by PROGRESS-02 integration evidence. |
 | R4 | Help, Terms and Privacy policy have no pages, so they are not shown. | Product: provide URLs. |
 | R5 | Account deletion (DELETE) is not implemented. | Before external beta (D12). |

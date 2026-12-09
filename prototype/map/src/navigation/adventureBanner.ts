@@ -49,6 +49,8 @@ export function adventureBanner(session: {
   elapsed: number;
   meters: number;
   hasFix: boolean;
+  /** GPS reception while recording (D18): weak or lost shows the attention variant. */
+  signal?: "searching" | "good" | "weak" | "lost";
   /** An adventure left by an earlier app run waits for Finish and save or Discard (M2-14). */
   recovery?: boolean;
 }): AdventureBannerModel | null {
@@ -63,11 +65,16 @@ export function adventureBanner(session: {
         detail: "Not recording yet",
       };
     case "active":
-      return { state: "recording", title: `Recording · ${ACTIVITY_TYPE}`, detail };
+      // Weak or lost GPS keeps recording (D18); the attention variant as drawn on page 03.
+      return session.signal === "weak"
+        ? { state: "attention", title: "Recording · weak GPS", detail }
+        : session.signal === "lost"
+          ? { state: "attention", icon: "gpsLost", title: "Recording · GPS lost", detail }
+          : { state: "recording", title: `Recording · ${ACTIVITY_TYPE}`, detail };
     case "paused":
       return { state: "paused", title: `Paused · ${ACTIVITY_TYPE}`, detail };
     case "interrupted":
-      // GPS lost or the app went to the background: nothing counts until Resume.
+      // The app went to the background (LIFE-02): nothing counts until Resume.
       return session.hasFix
         ? { state: "attention", title: `Interrupted · ${ACTIVITY_TYPE}`, detail }
         : null;

@@ -69,6 +69,17 @@ const grouped = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d
 const adventuresWord = (n: number) => `${grouped(n)} ${n === 1 ? "adventure" : "adventures"}`;
 const WAITING = new Set(["pending", "uploading", "held"]);
 
+/**
+ * Whether this device holds the account's confirmed progress: a downloaded progress page, a
+ * confirmed result, or a finished progress download this run. Until then a level or total
+ * would be a guess (zero), never a confirmed value (PROGRESS-06). Shared by Profile and the
+ * Map's player chip.
+ */
+export function confirmedProgressKnown(input: Pick<ProfileInput, "status" | "progress" | "results" | "sync">) {
+  if (input.status !== "ready" || input.sync.availability === "unavailable") return false;
+  return input.progress.cursor > 0 || Object.keys(input.results).length > 0 || input.sync.downloaded;
+}
+
 export function profileModel(input: ProfileInput): ProfileModel {
   if (input.status === "unavailable" || input.sync.availability === "unavailable")
     return {
@@ -83,8 +94,7 @@ export function profileModel(input: ProfileInput): ProfileModel {
       body: "Wayborn couldn't open what's saved on this device. Nothing was deleted. Try again.",
     };
   const results = Object.values(input.results);
-  const known = input.progress.cursor > 0 || results.length > 0 || input.sync.downloaded;
-  if (input.status === "loading" || !known)
+  if (!confirmedProgressKnown(input))
     return input.online || input.status === "loading"
       ? { kind: "loading", offline: false, title: "Loading your progress…", body: "Getting your confirmed level and discoveries from Wayborn." }
       : {

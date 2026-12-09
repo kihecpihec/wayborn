@@ -25,6 +25,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
 | D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
+| D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment; 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
 
 ## Decision record format
 
@@ -83,6 +84,40 @@ Spec changes this requires: TERRITORY rules and TERRITORY-01, PRIVACY rule 2 and
 PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 in
 prose; the feature contracts change in a reviewed specification PR.
 
+### D18 accepted: automatic GPS recovery (foreground walking)
+
+Status: accepted 9 December 2026 by Ismar as a product decision; implemented without
+waiting for Hanan's approval, which does not block it. Ismar also approved the 15 s active-time
+grace period and the new GPS warning copy on 9 December 2026. Supersedes the 8 December choice
+(recorded under D17) that a rejected fix stops the adventure. Contract change record:
+`docs/specifications/changes/0024-automatic-gps-recovery.json`.
+
+Rules (lifecycle only; the D05 sample rules, `validWalkFix`, the walking reducer and the
+server's recomputation are unchanged):
+
+1. Weak or temporarily unavailable GPS never stops the foreground location watcher or ends
+   recording. A watcher error or a failed start is retried while the adventure records or
+   searches.
+2. A sample the D05 rules reject is not counted and breaks the route segment.
+3. 15 s without any fix: the adventure shows signal lost and the segment is broken
+   explicitly (D05: more than 15 s is a new segment).
+4. 60 s of unreliable reception (rejected samples or no fix): the player is notified
+   (map notice and a warning haptic); the search continues. The same applies to the GPS
+   search before the first fix, which no longer gives up after 15 s.
+5. The first valid fix resumes tracking automatically on a new segment. A gap never
+   earns distance, discovery or XP (no bridging).
+6. Active time counts only within 15 s of the last valid fix (the D05 gap tolerance). During
+   sustained unreliable reception it stops, and it resumes with the next valid fix. The
+   clock never runs backwards.
+7. Manual pause and the M2 background interruption are unchanged: tracking stops until the
+   player resumes, and resuming waits for a valid fix.
+
+Alternatives considered: stopping the adventure on a rejected fix (previous behaviour; one
+bad reading under trees ended recording), and requiring several consecutive valid fixes
+before resuming (not adopted: the first valid fix already starts an unbridged segment, and
+the server recomputes everything). Evidence still required: a field walk under cover and in
+a dense street on both reference phones, recording segments, active time and cells.
+
 ### D17 accepted: product decisions from the design system
 
 Status: accepted 7 December 2026 by Ismar; Hanan reviews, without blocking implementation.
@@ -138,8 +173,8 @@ Decided by Ismar on 8 December 2026 (World Map and adventure step, after the iPh
 review): the location and safety explanation lives in onboarding (ENT-06, ENT-11), and
 the Map shows the same explanation in context only before a location request onboarding
 did not settle, with no permanent text on the idle Map (ACCESS-03 changed, change record
-0022). Weak GPS keeps Hanan's existing behaviour: a fix the walking rules reject stops the
-adventure, which the player resumes (no M2-12 "keep recording" state). The adapted states
+0022). Weak GPS kept Hanan's existing behaviour at the time (a rejected fix stopped the
+adventure); superseded on 9 December 2026 by D18 (automatic recovery). The adapted states
 for an interruption in the same session (M2-14 panel with Resume) and the "Interrupted ·
 Walk" recovery banner are approved. See [World Map and adventure](../m2-world-map-adventure.md).
 
