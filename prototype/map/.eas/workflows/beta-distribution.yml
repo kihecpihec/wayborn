@@ -1,0 +1,85 @@
+# Beta distribution: fingerprint the native runtime, then either ship an over-the-air update
+# (a build with this fingerprint already exists) or build once and send iOS to TestFlight.
+# Started by the beta-distribution job in .github/workflows/checks.yml after CI passes on dev. Keep APP_VARIANT and the
+# EXPO_PUBLIC_* values identical to the beta profiles in eas.json (checked by npm test).
+name: Beta distribution
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: preview
+    env:
+      APP_VARIANT: beta
+
+  get_android_build:
+    name: Existing Android build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      profile: beta-android
+      wait_for_in_progress: true
+
+  get_ios_build:
+    name: Existing iOS build
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.ios_fingerprint_hash }}
+      profile: beta
+      wait_for_in_progress: true
+
+  build_android:
+    name: Build Android (internal APK)
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: beta-android
+
+  build_ios:
+    name: Build iOS
+    needs: [get_ios_build]
+    if: ${{ !needs.get_ios_build.outputs.build_id }}
+    type: build
+    params:
+      platform: ios
+      profile: beta
+
+  submit_ios:
+    name: Submit iOS to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: beta
+
+  publish_android_update:
+    name: Publish Android update
+    needs: [get_android_build]
+    if: ${{ needs.get_android_build.outputs.build_id }}
+    type: update
+    environment: preview
+    env:
+      APP_VARIANT: beta
+      EXPO_PUBLIC_SUPABASE_URL: https://hltnlqwlfswepktnkcvp.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_87On8atz12cu3RnixbLAFg_uA5YK7Jn
+    params:
+      channel: beta
+      platform: android
+
+  publish_ios_update:
+    name: Publish iOS update
+    needs: [get_ios_build]
+    if: ${{ needs.get_ios_build.outputs.build_id }}
+    type: update
+    environment: preview
+    env:
+      APP_VARIANT: beta
+      EXPO_PUBLIC_SUPABASE_URL: https://hltnlqwlfswepktnkcvp.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_87On8atz12cu3RnixbLAFg_uA5YK7Jn
+    params:
+      channel: beta
+      platform: ios
