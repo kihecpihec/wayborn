@@ -6,7 +6,6 @@ import { buildConfig, resolveVariant } from "../app.config.ts";
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const base = JSON.parse(read("app.json")).expo;
 const eas = JSON.parse(read("eas.json"));
-const workflow = read(".eas/workflows/beta-distribution.yml");
 
 test("beta and production are separate apps from the development client", () => {
   const apps = (["development", "beta", "production"] as const).map((v) => buildConfig(base, v));
@@ -45,16 +44,8 @@ test("beta builds use the beta channel and the hosted dev backend; production sh
   assert.notEqual(eas.build.production.environment, eas.build["beta-base"].environment);
 });
 
-test("the beta workflow repeats the build profile values exactly, or fingerprints would not match", () => {
-  const env = eas.build["beta-base"].env;
-  assert.equal([...workflow.matchAll(/APP_VARIANT: beta/g)].length, 3);
-  for (const key of ["EXPO_PUBLIC_SUPABASE_URL", "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY"]) {
-    assert.equal([...workflow.matchAll(new RegExp(`${key}: ${env[key]}\\n`, "g"))].length, 2, key);
-  }
-});
-
 test("no secret material is committed in distribution config", () => {
-  const all = [read("eas.json"), workflow, read("app.config.ts")].join("\n");
+  const all = [read("eas.json"), read("app.config.ts"), read("../../scripts/beta_distribute.py")].join("\n");
   assert.doesNotMatch(all, /sb_secret_|service_role|BEGIN [A-Z ]*PRIVATE KEY|EXPO_TOKEN\s*[:=]\s*\S{8,}/);
   assert.match(all, /sb_publishable_/); // the only committed key is the public, RLS-protected one
 });

@@ -21,22 +21,29 @@ Expo `production` environment when a production backend exists, so beta can neve
 ## How a push to `dev` reaches testers
 
 1. The `Baseline checks` workflow passes on a push to `dev`.
-2. Its `beta-distribution` job starts `.eas/workflows/beta-distribution.yml` on Expo (skipped with a
-   notice while the `EXPO_TOKEN` secret does not exist).
-3. The workflow computes the native fingerprint of the commit for each platform.
-4. If a beta build with that fingerprint exists, it publishes an OTA update to the `beta` channel
-   (seconds, no build cost). Otherwise it builds once and, for iOS, submits to TestFlight.
+2. Its `beta-distribution` job runs `scripts/beta_distribute.py` (skipped with a notice while the
+   `EXPO_TOKEN` secret is missing, and for pushes that only touch docs, design, backend, CI, scripts
+   or tests; see `scripts/beta_paths.py`). A manual run of the workflow on `dev` always distributes.
+3. For each platform the script computes the native fingerprint of the commit and looks for a beta
+   build with that fingerprint, finished or still being built.
+4. If one exists it publishes an OTA update to the `beta` channel (seconds, no build cost). Otherwise it
+   starts one native build, and iOS is submitted to TestFlight (App Store Connect app 6844953743) when
+   the build finishes. A build already underway is never started twice, and the job queue runs one
+   distribution at a time.
 5. Android builds are internal APKs, installed from the Expo build page link.
+
+Expo Workflows (`eas workflow:run` with the `fingerprint` job) was tried first. Its jobs never
+started in this project (a bare fingerprint job stayed in progress for 20 minutes with no logs), so the
+orchestration is plain GitHub Actions plus EAS CLI. `.easignore` keeps upload archives small.
 
 `runtimeVersion` uses the `fingerprint` policy, so a binary only receives updates built against the
 same native runtime. A JS-only change never costs a native build; a new native module, plugin,
-permission or config change produces a new fingerprint and therefore a new build. Adding
-`expo-updates` itself changes the fingerprint, so the first beta needs one build per platform.
+permission or config change produces a new fingerprint and therefore a new build.
 
-`EXPO_PUBLIC_*` and `APP_VARIANT` values are repeated in the workflow because inline values must
-match between build profile, fingerprint and update jobs; `src/appConfig.test.ts` fails if they drift.
-The Supabase URL and publishable key are public client values (as in the existing `development`
-profile). Never put a secret key, Google client secret or signing key in these files.
+The beta environment values (`APP_VARIANT`, `EXPO_PUBLIC_*`) live only in the `beta-base` profile of
+`eas.json`; builds and the script's updates both use them. The Supabase URL and publishable key are
+public client values (as in the existing `development` profile). Never put a secret key, Google client
+secret or signing key in these files.
 
 ## Authentication, deep links, location
 

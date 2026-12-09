@@ -21,7 +21,7 @@ jobs:
       - run: python scripts/check_baseline.py
       - run: python scripts/check_contract.py
       - run: python scripts/check_runtime_compat.py
-      - run: python -m unittest discover -s scripts -p 'test_beta_paths.py'
+      - run: python -m unittest discover -s scripts -p 'test_beta_*.py'
       - name: Review specification changes against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -106,11 +106,9 @@ jobs:
         if: steps.paths.outputs.distribute == 'true'
         with:
           node-version: '22'
-      - uses: expo/expo-github-action@v8
+      - name: Ship to beta testers (OTA update, or one native build when the fingerprint changed)
         if: steps.paths.outputs.distribute == 'true'
-        with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-      - name: Start the Expo beta workflow
-        if: steps.paths.outputs.distribute == 'true'
-        run: eas workflow:run .eas/workflows/beta-distribution.yml --non-interactive
+        working-directory: .
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: python3 scripts/beta_distribute.py
