@@ -106,6 +106,11 @@ jobs:
         if: steps.paths.outputs.distribute == 'true'
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: prototype/map/package-lock.json
+      - name: Install app dependencies (Expo config plugins and the fingerprint need them)
+        if: steps.paths.outputs.distribute == 'true'
+        run: npm ci
       - name: Ship to beta testers (OTA update, or one native build when the fingerprint changed)
         if: steps.paths.outputs.distribute == 'true'
         working-directory: .
