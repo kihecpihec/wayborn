@@ -12,6 +12,7 @@ import {
 import { startsOnSignIn } from "./entry/entryFlow.ts";
 import {
   accountIsBehind,
+  createOnboardingUploader,
   mergeOnboarding,
   nextOnboardingStep,
   parseOnboarding,
@@ -184,4 +185,52 @@ test("L12: losing a live session the player did not end is reported as expired",
     { expired: false, session: "account-a" },
     { expired: true, session: null },
   ]);
+});
+
+test("AUTH-11: onboarding uploads run one at a time, never send an older state last and never mix accounts", async () => {
+  const sent: { account: string; state: object }[] = [];
+  const pending: ((ok: boolean) => void)[] = [];
+  let inFlight = 0;
+  let maxInFlight = 0;
+  const upload = createOnboardingUploader((account, state) => {
+    sent.push({ account, state });
+    inFlight += 1;
+    maxInFlight = Math.max(maxInFlight, inFlight);
+    return new Promise<boolean>((resolve) => pending.push((ok) => { inFlight -= 1; resolve(ok); }));
+  });
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  // Location finished, then the intro while the first upload is still on its way.
+  const first = upload("a", { version: 1, location: "done" });
+  const second = upload("a", { version: 1, location: "done", intro: "done" });
+  const other = upload("b", { version: 1, intro: "done" });
+  await tick();
+  assert.deepEqual(sent, [
+    { account: "a", state: { version: 1, location: "done" } },
+    { account: "b", state: { version: 1, intro: "done" } },
+  ]);
+  pending.shift()!(true);
+  await tick();
+  // The newer state follows only after the first answered, so it is the one the account keeps.
+  assert.deepEqual(sent[2], { account: "a", state: { version: 1, location: "done", intro: "done" } });
+  pending.shift()!(true);
+  pending.shift()!(true);
+  assert.equal(await first, true);
+  assert.equal(await second, true);
+  assert.equal(await other, true);
+  assert.equal(maxInFlight, 2); // one per account
+  // Already uploaded: nothing is sent again.
+  assert.equal(await upload("a", { version: 1, location: "done" }), true);
+  assert.equal(sent.length, 3);
+});
+
+test("AUTH-11: a failed onboarding upload is retried by the next call", async () => {
+  const results = [false, true];
+  const sent: object[] = [];
+  const upload = createOnboardingUploader(async (_account, state) => {
+    sent.push(state);
+    return results.shift()!;
+  });
+  assert.equal(await upload("a", { version: 1, location: "done" }), false);
+  assert.equal(await upload("a", { version: 1 }), true);
+  assert.deepEqual(sent, [{ version: 1, location: "done" }, { version: 1, location: "done" }]);
 });

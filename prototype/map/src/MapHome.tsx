@@ -17,6 +17,7 @@ import * as Location from "expo-location";
 import MapView from "./MapView";
 import { contextualLocationRequest } from "./locationExplanation";
 import { useWalkSession } from "./WalkSession";
+import { confirmedProgressKnown } from "./profile/profileModel";
 import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
 import { mapScreen, hudStatusLabel } from "./mapScreen";
@@ -44,6 +45,7 @@ import {
   haptics,
   layout,
   shadow,
+  useReduceMotion,
 } from "./ui";
 
 const clock = (at: number) =>
@@ -74,7 +76,7 @@ export default function MapHome() {
   const [busy, setBusy] = useState(false);
 
   const {
-    session: { phase, track, discovery, completed },
+    session: { phase, track, discovery, completed, signal },
     notice,
     dispatch,
     start,
@@ -106,6 +108,8 @@ export default function MapHome() {
     discoveryIncomplete: walks.discoveryIncomplete || discovery.unavailable,
     recoveryDraft: draft !== null,
     hasFix: track.position !== null,
+    signal: signal.state,
+    signalAlert: signal.alert,
   });
   const recovering = model.mode === "recovery";
   /**
@@ -166,6 +170,16 @@ export default function MapHome() {
 
   const level = Math.max(1, walks.progress.level);
   const bounds = levelBounds(level);
+  // The chip shows confirmed values only; before the first progress download there are none.
+  const progressKnown = confirmedProgressKnown({
+    status: walks.status,
+    progress: walks.progress,
+    results: walks.results,
+    sync: {
+      availability: sync.snapshot.availability,
+      downloaded: sync.snapshot.lastReport !== null && sync.snapshot.lastReport.paused === null,
+    },
+  });
 
   async function finishAdventure() {
     const id = activeWalkId ?? `session-${completed.length + 1}`;
@@ -223,6 +237,7 @@ export default function MapHome() {
   const top = insets.top + 4;
   // The completion sheet (a route above the tabs) covers the lower part of the Map; keep the
   // player visible above it, as on M2-06 to M2-08.
+  const reduceMotion = useReduceMotion();
   const sheetRoute = usePathname().startsWith("/adventure/");
   const { height: windowHeight } = useWindowDimensions();
   const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
@@ -370,26 +385,25 @@ export default function MapHome() {
           segments={recoveredTrail ?? trail}
           phase={recovering ? "interrupted" : phase}
           weak={
-            model.mode === "interrupted" &&
-            (notice === "weak-signal" ||
-              notice === "signal-timeout" ||
-              notice === "gps-error")
+            model.mode === "recording" &&
+            (signal.state === "weak" || signal.state === "lost")
           }
           insets={{
             top: chromeTop,
-            bottom: controlsHeight + 8,
+            bottom: Math.max(controlsHeight + 8, sheetCover),
             attribution: lowerHeight + Math.max(insets.bottom, 12) + 16,
           }}
           recenter={recenter}
           pixel={pixel}
           discovery={overlay}
+          reduceMotion={reduceMotion}
         />
       </View>
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {model.top === "player" ? (
           <PlayerChip
-            level={level}
+            level={progressKnown ? level : null}
             confirmedXp={walks.progress.xp}
             levelStartXp={bounds.start}
             levelEndXp={bounds.end}

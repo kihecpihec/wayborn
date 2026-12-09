@@ -187,8 +187,13 @@ Rules:
 - Permission alone is not a valid fix.
 - Pause, signal loss and actual tracking interruptions break segments. The M1 foreground alpha interrupts on backgrounding; validated M3 background recording may continue across screen lock without inventing gap samples.
 - Separate active time from wall-clock duration.
+- Weak or temporarily unavailable GPS never stops the foreground location watcher or ends the adventure (D18). A sample the GPS rules reject is not counted and breaks the segment.
+- After 15 s without any fix the adventure shows signal lost and breaks the segment; after 60 s of unreliable reception the player is notified and the search continues.
+- The first valid fix after weak or lost reception resumes tracking automatically on a new segment; no distance, discovery or XP spans the gap.
+- Active time counts only within 15 s of the last valid fix: during sustained unreliable reception (weak samples or no fix) it stops, and it resumes with the next valid fix.
+- Manual pause and the M2 background interruption keep their behaviour: tracking stops until the player resumes, and resuming waits for a valid fix.
 
-End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics.
+End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics; weak or lost GPS recovers automatically without bridging gaps or counting unreliable time.
 
 Dependencies: GPS, NAV.
 
@@ -199,6 +204,11 @@ Acceptance scenarios:
 - **LIFE-03** (ui): Given An idle screen; when wait before explicitly starting; then no expedition time, discovery or XP accrues.
 - **LIFE-04** (domain): Given The walk is idle; when submit a sample, then explicitly start and receive poor followed by usable GPS; then stay idle until start and start recording only on the usable sample.
 - **LIFE-05** (domain): Given An active walk with about 11 metres recorded; when interrupt, wait, resume and receive a fix far away; then preserve distance, exclude interrupted time and begin a new display segment.
+- **LIFE-06** (domain): Given An active walk with about 11 metres recorded; when receive inaccurate samples for 10 s, then a valid fix far away, then a valid fix about 11 metres further; then stay active with the watcher running, count nothing across the gap, keep counting the 10 s of active time, start a new segment on the first valid fix and resume counting distance from it.
+- **LIFE-07** (domain): Given An active walk with about 11 metres recorded; when receive no fix for 15 s, then for 60 s in total, then a valid fix; then show signal lost at 15 s with the segment broken, notify at 60 s while still active, exclude the lost time from active time and resume tracking on a new segment.
+- **LIFE-08** (domain): Given An active walk with about 11 metres recorded; when receive an inaccurate sample every 2 s for 70 s; then stay active with weak status, count no distance or discovery, stop active time 15 s after the last valid fix and notify after 60 s.
+- **LIFE-09** (domain): Given An active walk with weak reception; when pause, wait, resume and receive a valid fix; then search with no fix for 60 s; then pause stops tracking and time as before; resuming waits for a valid fix and starts a new segment; a search without a fix keeps searching and notifies at 60 s.
+- **LIFE-10** (ui): Given An adventure recording in the browser; when the GPS turns inaccurate, the player visits another tab, and valid readings return; then the Map shows weak GPS and the banner says Recording · weak GPS, recording never stops, and tracking and distance resume with the valid readings.
 
 ## STORE: Durable drafts and migrations
 

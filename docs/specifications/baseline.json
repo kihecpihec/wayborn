@@ -81,14 +81,19 @@
       ]
     },
     "LIFE": {
-      "digest": "5bd255f6244b3525e1551486e5e6a4c248aade6d380fe6b3334c80007e86a905",
+      "digest": "3d289aa9e6db0116e3e2caed07b6b3a6b0b4a6a768e0fd99a22bc940653037d2",
       "status": "implemented",
       "scenarios": [
         "LIFE-01",
         "LIFE-02",
         "LIFE-03",
         "LIFE-04",
-        "LIFE-05"
+        "LIFE-05",
+        "LIFE-06",
+        "LIFE-07",
+        "LIFE-08",
+        "LIFE-09",
+        "LIFE-10"
       ]
     },
     "STORE": {

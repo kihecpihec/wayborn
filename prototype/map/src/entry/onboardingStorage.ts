@@ -2,6 +2,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { accounts } from "../auth";
 import {
+  createOnboardingUploader,
   ONBOARDING_METADATA_KEY,
   onboardingKey,
   parseOnboarding,
@@ -41,18 +42,27 @@ export function accountOnboarding(metadata: Record<string, unknown> | undefined)
   return parseOnboarding(metadata?.[ONBOARDING_METADATA_KEY]);
 }
 
-/**
- * Saves progress to the account. Supabase keeps the other metadata keys and stores
- * the updated user in the saved session, so the next start knows it without the
- * network. Returns false when the account could not be updated (offline); the device
- * copy keeps the progress and it is uploaded on a later start.
- */
-export async function uploadOnboarding(state: OnboardingState): Promise<boolean> {
+const uploader = createOnboardingUploader(async (accountId, state) => {
   if (!accounts) return false;
   try {
+    // Never write one account's progress into another account's session.
+    const { data } = await accounts.auth.getSession();
+    if (data.session?.user.id !== accountId) return false;
     const { error } = await accounts.auth.updateUser({ data: { [ONBOARDING_METADATA_KEY]: state } });
     return !error;
   } catch {
     return false;
   }
+});
+
+/**
+ * Saves progress to the account. Supabase keeps the other metadata keys and stores
+ * the updated user in the saved session, so the next start knows it without the
+ * network. Uploads for one account run one at a time with the newest merged progress
+ * (see createOnboardingUploader). Returns false when the account could not be updated
+ * (offline, or another account is signed in); the device copy keeps the progress and
+ * it is uploaded on a later start.
+ */
+export function uploadOnboarding(accountId: string, state: OnboardingState): Promise<boolean> {
+  return uploader(accountId, state);
 }

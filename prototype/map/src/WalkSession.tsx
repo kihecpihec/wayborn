@@ -16,6 +16,7 @@ import { useAccountWalks } from "./useAccountWalks";
 import { useForegroundWalk } from "./useForegroundWalk";
 import { createWalkRecorder } from "./walkRecorder";
 import { nextTrail, type Trail } from "./trail";
+import { haptics } from "./ui/haptics";
 
 type Value = ReturnType<typeof useForegroundWalk> & {
   walks: ReturnType<typeof useAccountWalks>;
@@ -52,6 +53,8 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     } else if (next.track.path !== previous.track.path) {
       setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
     }
+    // D18: tell the player once when GPS has been unreliable for 60 s; the search goes on.
+    if (next.signal.alert && !previous.signal.alert) haptics.attention();
     const wasHeld = previous.phase === "paused" || previous.phase === "interrupted";
     const isHeld = next.phase === "paused" || next.phase === "interrupted";
     if (!wasHeld && isHeld) setHeld((h) => ({ ...h, since: Date.now() }));

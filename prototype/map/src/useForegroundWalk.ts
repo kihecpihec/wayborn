@@ -2,51 +2,56 @@ import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import * as Location from "expo-location";
 import { createWalkDispatcher, idleWalk } from "./foregroundWalk";
-import { validWalkFix } from "./rules/walkFix.ts";
 import { fixFromLocation } from "./locationFix";
 
 /**
  * Why the last adventure stopped or could not start. Presentation only: the lifecycle
- * reducer decides what happens; this tells the Map which notice to show (M2-11b, M2-12).
+ * reducer decides what happens; this tells the Map which notice to show (M2-11b).
+ * Weak or missing GPS is not here: it never stops an adventure (D18) and is the
+ * session's `signal` state instead.
  */
 export type WalkNotice =
   | "permission-denied" // the system prompt was refused; it can be asked again
   | "permission-blocked" // location is off for Wayborn; only Settings can change it
-  | "background" // the app went to the background (LIFE-02 foreground alpha)
-  | "signal-timeout" // no fix for 15 s
-  | "gps-error" // the location service reported an error
-  | "location-error" // the location service could not start
-  | "weak-signal"; // a fix arrived that the walking rules do not accept (accuracy or range)
+  | "background"; // the app went to the background (LIFE-02 foreground alpha)
+
+/** Delay before the location watcher is started again after an error (D18). */
+const WATCH_RETRY_MS = 3000;
 
 export function useForegroundWalk(observe: Parameters<typeof createWalkDispatcher>[1]) {
   const [session, setSession] = useState(idleWalk);
   const [dispatch] = useState(() => createWalkDispatcher(setSession, observe));
   const [notice, setNotice] = useState<WalkNotice | null>(null);
   const watching = session.phase === "waiting" || session.phase === "active";
+  const recording = session.phase === "active";
 
   useEffect(() => {
     if (!watching) return;
     let stopped = false;
-    let signalDeadline: ReturnType<typeof setTimeout> | undefined;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     let subscription: Location.LocationSubscription | undefined;
     function stop() {
       stopped = true;
-      clearTimeout(signalDeadline);
+      clearTimeout(retry);
       subscription?.remove();
-    }
-    function fail(reason: WalkNotice) {
-      if (stopped) return;
-      stop();
-      setNotice(reason);
-      dispatch({ type: "interrupt" });
+      subscription = undefined;
     }
     const listener = AppState.addEventListener("change", (state) => {
-      if (state === "background") fail("background");
+      // LIFE-02 foreground alpha: backgrounding still interrupts the adventure.
+      if (state !== "background" || stopped) return;
+      stop();
+      setNotice("background");
+      dispatch({ type: "interrupt" });
     });
 
-    function awaitSignal() {
-      clearTimeout(signalDeadline);
-      signalDeadline = setTimeout(() => fail("signal-timeout"), 15000);
+    // D18: weak or temporarily unavailable GPS never stops the watcher. An error or a
+    // failed start only restarts it; the session shows weak or lost reception meanwhile.
+    function restartSoon() {
+      if (stopped) return;
+      subscription?.remove();
+      subscription = undefined;
+      clearTimeout(retry);
+      retry = setTimeout(() => void watch(), WATCH_RETRY_MS);
     }
 
     async function watch() {
@@ -60,25 +65,19 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
           dispatch({ type: "cancel" });
           return;
         }
-        awaitSignal();
         const watcher = await Location.watchPositionAsync(
           { accuracy: Location.Accuracy.High, timeInterval: 2000 },
           ({ coords, timestamp }) => {
             if (stopped) return;
-            awaitSignal();
-            const fix = fixFromLocation(coords, timestamp);
-            // A fix the rules reject means a weak signal; an accepted one clears that notice.
-            setNotice((current) =>
-              !validWalkFix(fix) ? "weak-signal" : current === "weak-signal" ? null : current,
-            );
-            dispatch({ type: "fix", fix });
+            // The walking rules decide whether the fix counts; a rejected one is weak GPS.
+            dispatch({ type: "fix", fix: fixFromLocation(coords, timestamp) });
           },
-          () => fail("gps-error"),
+          () => restartSoon(),
         );
         if (stopped) watcher.remove();
         else subscription = watcher;
       } catch {
-        fail("location-error");
+        restartSoon();
       }
     }
     void watch();
@@ -88,8 +87,10 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
     };
   }, [dispatch, watching]);
 
+  // Ticks drive active time and the signal-lost and alert timers (D18), so they also run
+  // during the GPS search; the reducer counts active time only while recording.
   useEffect(() => {
-    if (session.phase !== "active") return;
+    if (!watching) return;
     let last = performance.now();
     const timer = setInterval(() => {
       const now = performance.now();
@@ -97,7 +98,8 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
       last = now;
     }, 1000);
     return () => clearInterval(timer);
-  }, [dispatch, session.phase]);
+    // Restarted when recording begins, so no search time reaches the first active tick.
+  }, [dispatch, watching, recording]);
 
   return {
     session,
