@@ -158,8 +158,10 @@ must be rebuilt.
     dashed ring, recording continues (Walk chip, Pause); distance stops; after 15 s without a
     fix "GPS signal lost"; after 60 s a warning haptic and "Still no reliable GPS"; back in the
     open, tracking resumes by itself on a new trail segment.
-11. **Background and recovery (M2-14).** While recording, background the app and return:
-    Adventure interrupted panel with Resume. Then force-quit while recording and reopen:
+11. **Background and recovery (M2-14, D19).** While recording on a native build, lock the phone, then
+    open another app, and return: recording continued (iOS shows the location indicator, Android a
+    notification) and nothing was lost. In the browser, hiding the page shows the Adventure
+    interrupted panel with Resume. Then force-quit while recording and reopen:
     the recovery panel with Finish and save or Discard adventure… (confirmation); other tabs
     show the "Interrupted · Walk" banner.
 12. **Location denied (M2-11b).** Deny location for Wayborn in Settings, Start adventure:

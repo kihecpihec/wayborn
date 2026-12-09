@@ -29,7 +29,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wayborn uses your location to follow your walk and show your trail on OpenStreetMap."
+          "locationWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
+          "locationAlwaysAndWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false
         }
       ],
       "expo-router",

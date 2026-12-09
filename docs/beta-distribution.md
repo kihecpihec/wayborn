@@ -42,8 +42,11 @@ profile). Never put a secret key, Google client secret or signing key in these f
 
 - Google sign-in uses Supabase PKCE. The app opens the system browser and returns to
   `wayborn-beta://auth/callback`; the Google client secret stays in Supabase.
-- Location is foreground only (when-in-use). Android `ACCESS_BACKGROUND_LOCATION` is blocked.
-  Screen-lock tracking is not promised by this build (see the roadmap).
+- Location uses while-using access only. An active adventure keeps recording with the screen locked
+  or another app open (D19): an iOS location task with the status-bar indicator, an Android foreground
+  service notification. Android `ACCESS_BACKGROUND_LOCATION` stays blocked. Changing the location
+  plugin options changes the native fingerprint, so such a change ships as a new TestFlight build, not
+  an OTA update.
 
 ## Manual steps (cannot be done from the repository)
 

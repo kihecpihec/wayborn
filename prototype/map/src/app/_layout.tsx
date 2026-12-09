@@ -1,3 +1,4 @@
+import "../locationTracker"; // defines the adventure location task before any screen exists
 import LocationSpikeScreen from "../LocationSpikeScreen";
 import React from "react";
 import { Stack } from "expo-router";

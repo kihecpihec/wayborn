@@ -168,7 +168,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet).toContainText(
-    'Wayborn uses your location only while an adventure you started is recording with the app open, never while you browse.');
+    'Wayborn uses your location only while an adventure you started is recording, even when your screen is locked or another app is open, never while you browse.');
   await expect(sheet).toContainText(
     "Stay aware of your surroundings and respect private land. Wayborn doesn't check whether a route is safe or open to the public.");
   expect(await probes()).toBeUndefined();

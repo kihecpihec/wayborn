@@ -185,15 +185,18 @@ Rules:
 
 - Start idle and request permission only through the start flow.
 - Permission alone is not a valid fix.
-- Pause, signal loss and actual tracking interruptions break segments. The M1 foreground alpha interrupts on backgrounding; validated M3 background recording may continue across screen lock without inventing gap samples.
+- Pause, signal loss and actual tracking interruptions break segments. On native builds recording continues while the screen is locked or another app is open (D19) without inventing gap samples; only the browser still interrupts when its page is hidden.
 - Separate active time from wall-clock duration.
 - Weak or temporarily unavailable GPS never stops the foreground location watcher or ends the adventure (D18). A sample the GPS rules reject is not counted and breaks the segment.
 - After 15 s without any fix the adventure shows signal lost and breaks the segment; after 60 s of unreliable reception the player is notified and the search continues.
 - The first valid fix after weak or lost reception resumes tracking automatically on a new segment; no distance, discovery or XP spans the gap.
 - Active time counts only within 15 s of the last valid fix: during sustained unreliable reception (weak samples or no fix) it stops, and it resumes with the next valid fix.
-- Manual pause and the M2 background interruption keep their behaviour: tracking stops until the player resumes, and resuming waits for a valid fix.
+- Manual pause keeps its behaviour: tracking stops until the player resumes, and resuming waits for a valid fix. In the browser, hiding the page interrupts the same way.
+- Location is collected only between an explicit start or resume and the next pause, finish or interruption (D19). A reading that arrives at any other time, such as a late batch after a pause or a task left by an earlier process, is discarded and never recorded.
+- Resuming after a pause or interruption never asks for location again while access is still granted; access revoked meanwhile ends tracking visibly at the last accepted point instead of retrying silently. Only while-using access is requested, never always or background-location access.
+- After the operating system or the player force-quits the app, no tracking task keeps running into the next launch; the persisted draft is offered for recovery and the missing interval is never connected.
 
-End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics; weak or lost GPS recovers automatically without bridging gaps or counting unreliable time.
+End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics; weak or lost GPS recovers automatically without bridging gaps or counting unreliable time. Record only deliberately started walking, including with the screen locked on native builds.
 
 Dependencies: GPS, NAV.
 
@@ -209,6 +212,9 @@ Acceptance scenarios:
 - **LIFE-08** (domain): Given An active walk with about 11 metres recorded; when receive an inaccurate sample every 2 s for 70 s; then stay active with weak status, count no distance or discovery, stop active time 15 s after the last valid fix and notify after 60 s.
 - **LIFE-09** (domain): Given An active walk with weak reception; when pause, wait, resume and receive a valid fix; then search with no fix for 60 s; then pause stops tracking and time as before; resuming waits for a valid fix and starts a new segment; a search without a fix keeps searching and notifies at 60 s.
 - **LIFE-10** (ui): Given An adventure recording in the browser; when the GPS turns inaccurate, the player visits another tab, and valid readings return; then the Map shows weak GPS and the banner says Recording · weak GPS, recording never stops, and tracking and distance resume with the valid readings.
+- **LIFE-11** (domain): Given An adventure that was started, paused and resumed; when location readings arrive before the start, while recording, after the pause and again after the resume; then only the readings that arrive while recording are delivered to the walk; readings before the start and during the pause are dropped.
+- **LIFE-12** (domain): Given Location access that is granted, undetermined, askable-denied or blocked; when an adventure starts or resumes; then granted never asks again; undetermined or askable-denied asks once; a refusal is reported as denied when it can be asked again and blocked when it cannot.
+- **LIFE-13** (domain): Given A tracking task left running by a previous process and a quick pause followed by a resume; when the app launches and the walk then pauses and resumes rapidly; then the stale task is stopped before anything is recorded and rapid pause and resume never leaves tracking running while paused.
 
 ## STORE: Durable drafts and migrations
 
@@ -521,7 +527,7 @@ Acceptance scenarios:
 
 - **ACCESS-01** (device): Given A new player; when complete onboarding with a screen reader; then understand location use and safety; reach start/pause/finish controls.
 - **ACCESS-02** (device): Given Large text or a narrow screen; when open all core screens; then essential text and actions remain readable and reachable.
-- **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location is used only during a walk the player starts, with the app open, and never while browsing, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
+- **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location is used only during a walk the player starts, even when the screen is locked or another app is open, and never while browsing, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
 
 ## RELEASE: Operational release readiness
 
@@ -725,7 +731,7 @@ Dependencies: LIFE, STORE, MODE.
 Acceptance scenarios:
 
 - **BACKGROUND-01** (device): Given An active permitted native run; when lock for ten minutes, unlock and finish; then retain accepted samples and correct stats without duplicate segments or rewards.
-- **BACKGROUND-02** (device): Given Background access is denied or revoked; when start or continue recording; then explain foreground-only/interrupted behavior and retain prior samples.
+- **BACKGROUND-02** (device): Given Location access is revoked during an adventure, or was never granted; when start or continue recording; then explain that nothing is recorded, end tracking at the last accepted point without silent retries, and retain prior samples.
 - **BACKGROUND-03** (device): Given OS terminates the app; when reopen; then recover persisted draft without connecting the missing interval.
 
 ## TERRITORY: Public territory map and detail
