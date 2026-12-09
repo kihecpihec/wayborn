@@ -1,6 +1,6 @@
 """Ship the current commit to Wayborn Beta testers, spending native builds only when needed.
 
-For each platform: compute the native fingerprint, look for a beta build with that fingerprint
+For each distributed platform (iOS only): compute the native fingerprint, look for a beta build with that fingerprint
 (finished or still being built), then either publish an over-the-air update to the `beta` channel
 (a compatible build exists) or start one native build (iOS also submits to TestFlight).
 EXPO_TOKEN must be in the environment. The beta environment values come from the `beta-base`
@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 MAP = Path(__file__).resolve().parents[1] / 'prototype/map'
-PLATFORMS = {'ios': 'beta', 'android': 'beta-android'}
+# iOS only for now: Android beta builds are intentionally not distributed automatically. Add
+# 'android': 'beta-android' here to turn them back on (the profile still exists in eas.json).
+PLATFORMS = {'ios': 'beta'}
 USABLE = {'NEW', 'IN_QUEUE', 'IN_PROGRESS', 'FINISHED'}  # a build exists or will exist: no new build
 FINGERPRINT = re.compile(r'Fingerprint generated: ([0-9a-f]{40})')
 

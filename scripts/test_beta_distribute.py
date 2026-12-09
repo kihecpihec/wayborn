@@ -1,5 +1,5 @@
 import unittest
-from beta_distribute import beta_env, has_usable_build
+from beta_distribute import PLATFORMS, beta_env, has_usable_build
 
 
 class BetaDistribute(unittest.TestCase):
@@ -10,6 +10,9 @@ class BetaDistribute(unittest.TestCase):
     def test_builds_when_none_is_usable(self):
         self.assertFalse(has_usable_build([]))
         self.assertFalse(has_usable_build([{'status': 'ERRORED'}, {'status': 'CANCELED'}]))
+
+    def test_only_ios_is_distributed_automatically(self):
+        self.assertEqual(list(PLATFORMS), ['ios'])
 
     def test_updates_use_the_beta_profile_environment(self):
         env = beta_env()

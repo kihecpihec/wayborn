@@ -30,7 +30,9 @@ Expo `production` environment when a production backend exists, so beta can neve
    starts one native build, and iOS is submitted to TestFlight (App Store Connect app 6844953743) when
    the build finishes. A build already underway is never started twice, and the job queue runs one
    distribution at a time.
-5. Android builds are internal APKs, installed from the Expo build page link.
+5. Only iOS is distributed automatically. Android beta builds (`beta-android`, internal APK) are
+   disabled for now; run `eas build -p android --profile beta-android` by hand or re-add Android to
+   `PLATFORMS` in `scripts/beta_distribute.py` when needed.
 
 Expo Workflows (`eas workflow:run` with the `fingerprint` job) was tried first. Its jobs never
 started in this project (a bare fingerprint job stayed in progress for 20 minutes with no logs), so the
