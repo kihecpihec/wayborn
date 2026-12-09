@@ -26,6 +26,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
 | D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
 | D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment; 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
+| D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
 
 ## Decision record format
 
@@ -117,6 +118,42 @@ bad reading under trees ended recording), and requiring several consecutive vali
 before resuming (not adopted: the first valid fix already starts an unbridged segment, and
 the server recomputes everything). Evidence still required: a field walk under cover and in
 a dense street on both reference phones, recording segments, active time and cells.
+
+### D19 accepted: background adventure tracking
+
+Status: accepted 9 December 2026 by Ismar after beta testing on a real iPhone, where leaving the app
+stopped tracking and resuming after a pause asked for location again. Supersedes the foreground-only
+limitation of D01 and M2 for native builds. Contract change record:
+`docs/specifications/changes/0025-background-adventure-tracking.json`.
+
+Rules (the D05 sample rules, D18 recovery, the walking reducer, discovery, storage, the submission
+contract and server-side recomputation are unchanged):
+
+1. Native builds keep recording while the screen is locked or another app is open, using Expo
+   Location's background task with Expo TaskManager. The browser cannot, and still interrupts the
+   adventure when the page is hidden.
+2. Only "while using" access is requested. The tracking task is started by the player's explicit
+   start or resume (iOS shows its status-bar location indicator; Android runs a visible foreground
+   service). Wayborn never requests "Always" or Android background-location access, so ACCESS_BACKGROUND_LOCATION
+   stays blocked and the Play background-location review is not triggered. A foreground service
+   declaration is still needed for a Play release.
+3. Location is collected only between an explicit start or resume and the next pause, finish or
+   interruption. Readings that arrive at any other time are discarded unrecorded.
+4. Resume after a pause never asks for location again while access is granted. Access revoked
+   meanwhile ends tracking visibly at the last accepted point (no silent retry loop).
+5. Pause, signal loss, jumps and gaps still break segments; background time earns nothing unless
+   valid fixes arrive, and a gap is never bridged.
+6. Force-quit, crash or operating-system termination ends tracking. A task left by the earlier
+   process is stopped at launch before anything is recorded; the persisted draft is offered for
+   recovery as an interrupted adventure and the missing interval is never connected. Android may
+   kill the process when the app is swiped from recents on some vendors (dontkillmyapp.com).
+
+Alternatives considered: asking for "Always" access (rejected: a bigger permission, an Android store
+review, and not needed because a user-started task works with while-using access), and a
+silent-push or significant-change relaunch to continue after termination (not adopted: termination
+is recoverable, not uninterrupted, per D01). Evidence still required: lock-screen and other-app
+walks on both reference phones, battery measurements, and force-quit recovery traces
+(BACKGROUND-01..03).
 
 ### D17 accepted: product decisions from the design system
 

@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "LIFE",
+      "before": "3d289aa9e6db0116e3e2caed07b6b3a6b0b4a6a768e0fd99a22bc940653037d2",
+      "after": "ba77e0c3d877b88d42173a176e667ac373bf1080866a883677c53449e24f96d8",
+      "rationale": "D19, decided by Ismar on 9 December 2026 after real iPhone testing: leaving the app stopped tracking and resuming after a pause asked for location again. Native builds now record in the background during an explicitly started adventure, using only while-using access through a user-started task (iOS indicator, Android foreground service).",
+      "impact": "LIFE rules 3 and 9 reworded; three rules and LIFE-11..13 (domain) added; LIFE-02 is unchanged, so its recorded device evidence stays valid (pause, background, return, resume still earns no gap progress); background-recording device evidence is tracked under BACKGROUND-01..03; endResult names screen-locked recording. GPS sample rules (D05), D18 recovery, the walking reducer, discovery, storage, submission contract and server are unchanged.",
+      "review": "Check that readings outside an active adventure are never delivered, that resume never prompts while access is granted, that a leftover task is stopped at launch, and that D18 recovery, manual pause and segment breaking behave as before."
+    },
+    {
+      "feature": "ACCESS",
+      "before": "b70dd0e45caa2604ec8017bd738034fa3ee0633fd26f0821ea003f75448f29e5",
+      "after": "a35fb7c5e4b13d8c1dc79c18aa9c2d9fcadcb22ce884aec346aab7b2c3a506e8",
+      "rationale": "D19: the location explanation (ACCESS-03) said location is used with the app open; it now says it is used only while an adventure records, even when the screen is locked or another app is open.",
+      "impact": "Only the wording of the ACCESS-03 expectation changed; ACCESS-01 and 02 and the controls requirement are unchanged.",
+      "review": "Check the copy is honest about background recording and still promises no use while browsing."
+    },
+    {
+      "feature": "BACKGROUND",
+      "before": "996e6e64c37420d29f100550033350e6da3f1e0028d56749b5dab2621c150b97",
+      "after": "97a3f851553b5e34b232a2c28cfe705d419466c43b0e6e96449ed83dc828704c",
+      "rationale": "D19 introduces background recording now with while-using access, so BACKGROUND-02 no longer depends on a separate background permission.",
+      "impact": "BACKGROUND-02 given and then reworded for revoked or missing access; the feature stays planned and its device scenarios remain unproven.",
+      "review": "Check the device matrix (lock, other app, termination) is still required before BACKGROUND is marked implemented."
+    }
+  ]
+}

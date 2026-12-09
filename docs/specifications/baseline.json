@@ -81,7 +81,7 @@
       ]
     },
     "LIFE": {
-      "digest": "3d289aa9e6db0116e3e2caed07b6b3a6b0b4a6a768e0fd99a22bc940653037d2",
+      "digest": "ba77e0c3d877b88d42173a176e667ac373bf1080866a883677c53449e24f96d8",
       "status": "implemented",
       "scenarios": [
         "LIFE-01",
@@ -93,7 +93,10 @@
         "LIFE-07",
         "LIFE-08",
         "LIFE-09",
-        "LIFE-10"
+        "LIFE-10",
+        "LIFE-11",
+        "LIFE-12",
+        "LIFE-13"
       ]
     },
     "STORE": {
@@ -216,7 +219,7 @@
       ]
     },
     "ACCESS": {
-      "digest": "b70dd0e45caa2604ec8017bd738034fa3ee0633fd26f0821ea003f75448f29e5",
+      "digest": "a35fb7c5e4b13d8c1dc79c18aa9c2d9fcadcb22ce884aec346aab7b2c3a506e8",
       "status": "implemented",
       "scenarios": [
         "ACCESS-01",
@@ -295,7 +298,7 @@
       ]
     },
     "BACKGROUND": {
-      "digest": "996e6e64c37420d29f100550033350e6da3f1e0028d56749b5dab2621c150b97",
+      "digest": "97a3f851553b5e34b232a2c28cfe705d419466c43b0e6e96449ed83dc828704c",
       "status": "planned",
       "scenarios": [
         "BACKGROUND-01",

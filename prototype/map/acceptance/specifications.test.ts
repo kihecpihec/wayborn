@@ -9,6 +9,7 @@ import { exerciseSchemaUpgrade } from "./exerciseSchemaUpgrade";
 import { requireDeviceEvidence } from "./deviceEvidence";
 import { exerciseFogRejection } from "./exerciseFogRejection";
 import { exerciseAutomaticRecovery, exercisePauseDuringWeakSignal, exerciseProlongedSignalLoss, exerciseRepeatedInaccurateSamples } from "./exerciseGpsRecovery";
+import { exerciseAccessLifecycle, exerciseDeliveryOnlyWhileRecording, exerciseStaleTaskAndRapidResume } from "./exerciseTracking";
 import { exerciseProfileProgress, exerciseProfileStates, exerciseSignOutDuringAdventure, exerciseSignOutWithUnsynced } from "./exerciseProfile";
 import { discoveryHeadline, formatArea } from "../src/progressDisplay";
 import assert from "node:assert/strict";
@@ -204,6 +205,10 @@ executable["LIFE-06"] = exerciseAutomaticRecovery;
 executable["LIFE-07"] = exerciseProlongedSignalLoss;
 executable["LIFE-08"] = exerciseRepeatedInaccurateSamples;
 executable["LIFE-09"] = exercisePauseDuringWeakSignal;
+// D19 background adventure tracking: delivery gating, access lifecycle, stale task cleanup.
+executable["LIFE-11"] = exerciseDeliveryOnlyWhileRecording;
+executable["LIFE-12"] = exerciseAccessLifecycle;
+executable["LIFE-13"] = exerciseStaleTaskAndRapidResume;
 
 executable["STORE-01"] = exerciseDraftRecovery;
 executable["STORE-02"] = exerciseInterruptedFinish;

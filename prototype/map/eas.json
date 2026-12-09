@@ -1,4 +1,8 @@
 {
+  "cli": {
+    "version": ">= 18.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
       "developmentClient": true,
@@ -13,6 +17,40 @@
       "distribution": "internal",
       "env": {
         "EXPO_PUBLIC_LOCATION_SPIKE": "1"
+      }
+    },
+    "beta-base": {
+      "channel": "beta",
+      "environment": "preview",
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "beta",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://hltnlqwlfswepktnkcvp.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_87On8atz12cu3RnixbLAFg_uA5YK7Jn"
+      }
+    },
+    "beta": {
+      "extends": "beta-base",
+      "distribution": "store"
+    },
+    "beta-android": {
+      "extends": "beta-base",
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "channel": "production",
+      "environment": "production",
+      "autoIncrement": true,
+      "env": {
+        "APP_VARIANT": "production"
+      }
+    }
+  },
+  "submit": {
+    "beta": {
+      "ios": {
+        "ascAppId": "6844953743"
       }
     }
   }
