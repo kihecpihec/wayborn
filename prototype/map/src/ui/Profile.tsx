@@ -1,7 +1,7 @@
 // Profile and Settings components (page 07 PRF-01, page 11 SET-01, SET-04, SET-08). Presentational:
 // they take display strings and callbacks only and read no session, sync or progress state.
 import React from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AppText } from "./AppText";
 import { AvatarPortrait, AvatarWorldPresence } from "./Avatar";
 import { Icon } from "./Icon";
@@ -18,22 +18,32 @@ const art = {
 
 export type HeroStat = { value: string; label: string; accessibilityLabel?: string };
 
-/**
- * PRF-01 hero card (FewRP): the saved character on its stage with up to three Pixelify stats.
- * M2 shows the default look; equipped cosmetics replace the artwork in M5.
- */
-export function ProfileHeroCard({ stats, testID }: { stats: HeroStat[]; testID?: string }) {
+/** PRF-01 hero card (FewRP): the saved character on its stage with up to three Pixelify stats. */
+export function ProfileHeroCard({
+  stats,
+  testID,
+  character = art.character,
+  chip,
+}: {
+  stats: HeroStat[];
+  testID?: string;
+  /** The saved (equipped) look. */
+  character?: ImageSourcePropType;
+  /** "Equipped · Saved", once the server has confirmed the look. */
+  chip?: React.ReactNode;
+}) {
   return (
     <View style={styles.hero} testID={testID}>
       <Image source={art.stage} resizeMode="cover" style={styles.stage} accessibilityIgnoresInvertColors />
       <Image
-        source={art.character}
+        source={character}
         resizeMode="stretch"
         accessibilityRole="image"
         accessibilityLabel="Your character"
         style={styles.character}
       />
       <View style={styles.scrim} pointerEvents="none" />
+      {chip ? <View style={styles.chip}>{chip}</View> : null}
       <View style={styles.stats}>
         {stats.map((stat, i) => (
           <View
@@ -57,11 +67,13 @@ export function ProfileHeroCard({ stats, testID }: { stats: HeroStat[]; testID?:
 
 /** SET-01 account identity card (kTs2D): portrait, title and detail, opens Account. */
 export function IdentityCard({
+  portrait,
   title,
   detail,
   onPress,
   testID,
 }: {
+  portrait?: ImageSourcePropType;
   title: string;
   detail: string;
   onPress: () => void;
@@ -75,7 +87,7 @@ export function IdentityCard({
       onPress={onPress}
       style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
     >
-      <AvatarPortrait size={60} />
+      <AvatarPortrait size={60} source={portrait} />
       <View style={styles.identityText}>
         <AppText variant="cardTitle" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
           {title}
@@ -185,6 +197,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, justifyContent: "center", gap: 0 },
   statDivider: { borderTopWidth: 1, borderTopColor: color.progressTrack },
   tabular: { fontVariant: ["tabular-nums"] },
+  chip: { position: "absolute", left: 12, top: 12 },
   identity: {
     minHeight: 88,
     flexDirection: "row",

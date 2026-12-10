@@ -63,6 +63,14 @@ export const icons = {
   walk: symbol("shoeprints.fill", "footprint"), // footprints
   run: symbol("figure.run", "directions_run"), // person-standing (running)
   cycle: symbol("bicycle", "directions_bike"), // bike
+  shirt: symbol("tshirt", "apparel"), // shirt (Customize avatar)
+  shop: symbol("storefront", "storefront"), // store
+  history: symbol("clock.arrow.circlepath", "history"), // history (GOL-01)
+  link: symbol("link", "link"), // link (PRF-01 match note)
+  sparkles: symbol("sparkles", "auto_awesome"), // sparkles
+  owned: symbol("shippingbox", "inventory_2"), // package-check
+  chevronUpDown: symbol("chevron.up.chevron.down", "unfold_more"), // chevrons-up-down
+  star: symbol("star", "star"), // star
   trash: symbol("trash", "delete"), // trash-2
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user

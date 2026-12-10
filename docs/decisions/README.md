@@ -29,6 +29,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
 | D20 | Provisionally accepted for beta testing on 10 Dec 2026 (Ismar; adjustable on real-world evidence, not validated): per-mode movement rules and the mode on the wire. Walking keeps D05. Running (`h3-run-segments-v1`): 50 m accuracy, 3 m jitter, 8 m/s, 15 s gap. Cycling (`h3-cycle-segments-v1`): 50 m accuracy, 3 m jitter, 15 m/s, 10 s gap. The mode is sent with every chunk and the commit; a mode is valid only with its own rules version; conflicts under one expedition ID are refused. First-discovery XP is identical in every mode (D14). See the D20 record. | Hanan / Ismar | Walk/Run/Cycle trial before M3 device testing; final values before M3 exit | MODE-01..09, CYCLING-01; representative walks, runs and rides on both reference phones (GPS speed noise, stop-and-go, tunnels, vehicle rejection); CYCLING-02 device budgets |
 | D22 | Agreed 10 Dec 2026 as provisional beta values: territory capture rules `capture-rules-v1`, identical in every mode. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..13, CLAIM-01..06, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
+| D23 | Proposed 10 Dec 2026, **awaiting review**: M5 economy `economy-v1` (goal targets and rewards, shop prices, achievement unlocks, UTC windows, 6 h grace). Built with these trial values so they can be tried; not accepted production balance. See the D23 record. | Ismar / Hanan | Before M5 release | WALLET-01..03, GOALS-01..05, COSMETIC-01..03, CHALLENGE-01; playtest pacing |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -494,3 +495,18 @@ them. Falsified clocks remain the accepted anti-cheat limit (D16).
 
 Superseded in the earlier draft: a 150 m minimum loop, per-mode area limits (1 and 2 km²), 5 XP once per
 UTC day, and closing detected as loops cut from the path, which missed a second loop sharing a side.
+
+### D23 proposed: M5 economy `economy-v1`
+
+Status: proposed on 10 December 2026 and **not accepted**. The amounts come from the illustrative values in
+`design/GOALS-REWARDS.md` and `design/PROFILE-COSMETICS.md`, completed where the designs have none. The full
+catalog and contract are in [M5 progression and economy](../m5-economy.md).
+
+1. Coins are earned from goals and achievements only; no real money. Cosmetics change appearance only.
+2. Goals use confirmed adventures and the recorded mode. All four launch goals accept every mode.
+3. A perfect week earns about 306 coins and 1,440 XP; buying all eight shop items costs 1,780 coins.
+4. Windows are UTC. A reward can be synced and claimed until 6 hours after the window closes.
+5. Open for review: the amounts, whether cycling should count towards the distance goal (D14),
+   the grace period and reset time, whether achievements pay coins, and the price scale.
+
+MODE_REWARDS stays planned: mode fairness needs an approved tolerance (D14).

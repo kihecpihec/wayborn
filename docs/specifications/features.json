@@ -1866,6 +1866,13 @@
           "when": "attempt to equip by API",
           "then": "reject without changing gameplay or selection",
           "level": "integration"
+        },
+        {
+          "id": "COSMETIC-03",
+          "given": "A signed-in player on the default look with enough coins for a shop item",
+          "when": "preview and buy it, equip it in Customize and reload",
+          "then": "buying charges the server price once without equipping, a preview changes nothing until saved, and the saved look persists on Profile and in the collection",
+          "level": "ui"
         }
       ]
     },
@@ -2330,6 +2337,13 @@
           "when": "change specialization to Runner and replay the event",
           "then": "do not make the walking expedition eligible or grant another reward",
           "level": "integration"
+        },
+        {
+          "id": "GOALS-05",
+          "given": "A player whose confirmed walk completed daily goals",
+          "when": "claim one goal, then open its history, achievements and records",
+          "then": "the XP and coins are shown once, the claimed goal cannot be claimed again, and the history, unlocked achievement and confirmed distance are listed",
+          "level": "ui"
         }
       ]
     },

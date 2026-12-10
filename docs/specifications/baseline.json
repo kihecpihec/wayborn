@@ -261,11 +261,12 @@
       ]
     },
     "COSMETIC": {
-      "digest": "aae10053d75430e18edea3ef9072bbed4122d6a683eefa86cf7004a600c74af9",
+      "digest": "5c64ad18ea0a15f7e590d3d7b8cf25735f16ce601ea9c75028166364e515cacb",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
-        "COSMETIC-02"
+        "COSMETIC-02",
+        "COSMETIC-03"
       ]
     },
     "CHEST": {
@@ -354,13 +355,14 @@
       ]
     },
     "GOALS": {
-      "digest": "142c440f1b9209262c9d52a910c3d04877f640d588fb76252353cf94b0249af8",
+      "digest": "fa4585eccb75ab0905d9f86b34c8d045858b277cffd48a7272fb1981476f7672",
       "status": "planned",
       "scenarios": [
         "GOALS-01",
         "GOALS-02",
         "GOALS-03",
-        "GOALS-04"
+        "GOALS-04",
+        "GOALS-05"
       ]
     },
     "FRIENDS": {

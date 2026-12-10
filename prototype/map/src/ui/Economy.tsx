@@ -1,0 +1,326 @@
+// Coin, cosmetic and goal components (page 07 PRF-01 and COS-01..04, page 09 GOL-01..05).
+// Presentational: they take display values and callbacks only.
+import React from "react";
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { AppText } from "./AppText";
+import { haptics } from "./haptics";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+import { color, radius } from "./tokens";
+
+const art = { coin: require("../../assets/ui/coin.png") };
+
+export function Coin({ size = 20 }: { size?: number }) {
+  return <Image source={art.coin} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
+}
+
+/** `Coin balance` chip. "–" until the server has answered once on this device. */
+export function CoinBalance({
+  balance,
+  onPress,
+  size = "regular",
+  testID = "coin-balance",
+}: {
+  balance: number | null;
+  onPress?: () => void;
+  size?: "regular" | "small";
+  testID?: string;
+}) {
+  const value = balance === null ? "–" : balance.toLocaleString("en");
+  return (
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : "text"}
+      accessibilityLabel={balance === null ? "Coins not loaded yet" : `${value} coins`}
+      accessibilityHint={onPress ? "Opens your coin history" : undefined}
+      hitSlop={8}
+      onPress={onPress}
+      style={({ pressed }) => [styles.balance, size === "small" && styles.balanceSmall, pressed && styles.pressed]}
+    >
+      <Coin size={size === "small" ? 16 : 20} />
+      <AppText variant={size === "small" ? "coinSmall" : "coinValue"} tone="textAccent" chrome>
+        {value}
+      </AppText>
+    </Pressable>
+  );
+}
+
+export function CoinAmount({ amount, size = 20, muted = false }: { amount: number; size?: number; muted?: boolean }) {
+  return (
+    <View style={styles.row} accessible accessibilityLabel={`${amount} coins`}>
+      <Coin size={size} />
+      <AppText variant="coinValue" tone={muted ? "textTertiary" : "textAccent"} chrome>
+        {amount.toLocaleString("en")}
+      </AppText>
+    </View>
+  );
+}
+
+/** Native segmented control look (PRF-01 segments, COS category tabs). */
+export function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: readonly { value: T; label: string; marked?: boolean }[];
+  value: T;
+  onChange: (value: T) => void;
+  label: string;
+}) {
+  return (
+    <View style={styles.segmented} accessibilityRole="tablist" accessibilityLabel={label}>
+      {options.map((option) => {
+        const selected = option.value === value;
+        return (
+          <Pressable
+            key={option.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            aria-selected={selected}
+            onPress={() => {
+              haptics.selection();
+              onChange(option.value);
+            }}
+            style={[styles.segment, selected && styles.segmentSelected]}
+          >
+            <AppText variant={selected ? "link" : "rowValue"} tone={selected ? "textPrimary" : "textSecondary"} chrome>
+              {option.label}
+            </AppText>
+            {option.marked ? <View style={styles.mark} /> : null}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+/** Capsule chip: gold for a state that matters (Preview, Equipped), glass for information. */
+export function Capsule({
+  label,
+  icon,
+  tone = "glass",
+  testID,
+  style,
+}: {
+  label: string;
+  icon?: IconName;
+  tone?: "glass" | "gold";
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const gold = tone === "gold";
+  return (
+    <View testID={testID} style={[styles.capsule, gold && styles.capsuleGold, style]}>
+      {icon && <Icon name={icon} size={15} color={gold ? color.textOnGold : color.accent} />}
+      <AppText variant="chip" tone={gold ? "textOnGold" : "textPrimary"} chrome>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+export type ItemTileState = "equipped" | "owned" | "preview" | "for_sale" | "locked" | "unaffordable";
+
+/** Inventory slot: equipped (green check), owned, preview (gold), locked (dashed). */
+export function ItemTile({
+  source,
+  name,
+  caption,
+  state,
+  onPress,
+  size = "regular",
+  testID,
+}: {
+  source: ImageSourcePropType;
+  name: string;
+  caption?: string;
+  state: ItemTileState;
+  onPress?: () => void;
+  /** small: Customize and PRF-01 rows, name read by screen readers only. */
+  size?: "regular" | "small";
+  testID?: string;
+}) {
+  const small = size === "small";
+  const locked = state === "locked";
+  return (
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : "image"}
+      accessibilityLabel={caption ? `${name}, ${caption}` : name}
+      accessibilityState={onPress ? { selected: state === "preview" || state === "equipped" } : undefined}
+      onPress={onPress}
+      style={({ pressed }) => [small ? styles.slotSmall : styles.slot, pressed && styles.pressed]}
+    >
+      <View
+        style={[
+          styles.tile,
+          small && styles.tileSmall,
+          state === "equipped" && styles.tileEquipped,
+          state === "preview" && styles.tilePreview,
+          locked && styles.tileLocked,
+        ]}
+      >
+        <Image
+          source={source}
+          resizeMode="contain"
+          style={[small ? styles.itemSmall : styles.item, locked && styles.itemLocked]}
+          accessibilityIgnoresInvertColors
+        />
+        {locked && (
+          <View style={styles.lock}>
+            <Icon name="lock" size={22} color={color.textSecondary} />
+          </View>
+        )}
+        {state === "equipped" && (
+          <View style={styles.check}>
+            <Icon name="check" size={13} color={color.textPrimary} weight="bold" />
+          </View>
+        )}
+        {!small && (
+          <>
+            <AppText variant="link" align="center" numberOfLines={2} chrome tone={locked ? "textSecondary" : "textPrimary"}>
+              {name}
+            </AppText>
+            {caption ? (
+              <AppText
+                variant="caption"
+                align="center"
+                numberOfLines={1}
+                chrome
+                tone={state === "equipped" ? "textSuccess" : locked ? "textAccent" : "textSecondary"}
+              >
+                {caption}
+              </AppText>
+            ) : null}
+          </>
+        )}
+      </View>
+      {small && caption ? (
+        <AppText
+          variant="captionStrong"
+          align="center"
+          numberOfLines={1}
+          chrome
+          tone={state === "equipped" ? "textSuccess" : state === "preview" ? "textAccent" : "textSecondary"}
+        >
+          {caption}
+        </AppText>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Goal and achievement progress. `pending` is waiting to sync: dashed and never counted. */
+export function ProgressTrack({
+  value,
+  max,
+  pending = 0,
+  tone = "gold",
+  label,
+}: {
+  value: number;
+  max: number;
+  pending?: number;
+  tone?: "gold" | "green";
+  label: string;
+}) {
+  const share = (n: number) => (max > 0 ? Math.min(1, Math.max(0, n / max)) : 0);
+  return (
+    <View
+      style={styles.track}
+      accessible
+      accessibilityRole="progressbar"
+      accessibilityLabel={label}
+      accessibilityValue={{ min: 0, max, now: Math.min(value, max) }}
+    >
+      {pending > 0 && <View style={[styles.pendingFill, { width: `${share(value + pending) * 100}%` }]} />}
+      <View
+        style={[
+          styles.fill,
+          { width: `${share(value) * 100}%`, minWidth: 6, backgroundColor: tone === "green" ? color.success : color.accent },
+        ]}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  pressed: { opacity: 0.82 },
+  balance: {
+    height: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 9,
+    borderRadius: 18,
+    backgroundColor: color.surfaceSecondaryAction,
+    borderWidth: 1,
+    borderColor: color.strokeGlass,
+  },
+  balanceSmall: { height: 30, borderRadius: 15, borderWidth: 0, paddingHorizontal: 12 },
+  segmented: { flexDirection: "row", padding: 3, borderRadius: 20, backgroundColor: color.separator },
+  segment: { flex: 1, minHeight: 34, borderRadius: 17, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
+  segmentSelected: { backgroundColor: color.surfaceSecondaryAction, borderWidth: 1, borderColor: color.strokeGlass },
+  mark: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
+  capsule: {
+    alignSelf: "flex-start",
+    height: 32,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: color.surfaceGlass,
+    borderWidth: 1,
+    borderColor: color.strokeGlass,
+  },
+  capsuleGold: { backgroundColor: color.accent, borderColor: color.accent },
+  slot: { flex: 1 },
+  slotSmall: { width: 76, gap: 6 },
+  tile: {
+    minHeight: 123,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: "#7c97c2",
+    backgroundColor: "#3a5683",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 8,
+  },
+  tileSmall: { width: 76, height: 76, minHeight: 76, borderRadius: 18, padding: 2 },
+  tileEquipped: { borderWidth: 2, borderColor: color.success },
+  tilePreview: { borderWidth: 2.5, borderColor: color.accent },
+  tileLocked: { backgroundColor: "transparent", borderStyle: "dashed", borderColor: "#ffffff4d" },
+  item: { width: 72, height: 66, marginBottom: 4 },
+  itemSmall: { width: 66, height: 66 },
+  itemLocked: { opacity: 0.35 },
+  lock: { position: "absolute", top: 30 },
+  check: {
+    position: "absolute",
+    top: 6,
+    right: 6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: "#3f7a58",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  track: { height: 8, borderRadius: 4, backgroundColor: color.progressTrack, overflow: "hidden" },
+  fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 4 },
+  pendingFill: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 4,
+    backgroundColor: color.accentEstimate,
+    borderWidth: 1,
+    borderStyle: "dashed",
+    borderColor: color.accent,
+  },
+});

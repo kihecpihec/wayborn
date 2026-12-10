@@ -416,7 +416,8 @@ const line=L.polyline([],{color:'#ffcc43',weight:5,lineJoin:'round',lineCap:'rou
 const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="wb-start"></div>'})});
 const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
-function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="${worldPresenceSprite}"></div>'})}
+let avatarSprite="${worldPresenceSprite}";
+function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="'+avatarSprite+'"></div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
@@ -441,6 +442,8 @@ const recentered=data.recenter!==nonce;
 const moved=data.point&&(!last||last[0]!==data.point.latitude||last[1]!==data.point.longitude);
 if(recentered){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false});nonce=data.recenter}
 const held=data.phase==='paused'||data.phase==='interrupted';
+// A new look swaps only the marker's icon; the document and the marker position stay.
+if(data.sprite&&data.sprite!==avatarSprite){avatarSprite=data.sprite;avatar.setIcon(avatarIcon(avatarHeld))}
 if(data.point){
   last=[data.point.latitude,data.point.longitude];
   if(held!==avatarHeld){avatarHeld=held;avatar.setIcon(avatarIcon(held))}

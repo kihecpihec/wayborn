@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "aae10053d75430e18edea3ef9072bbed4122d6a683eefa86cf7004a600c74af9",
+      "after": "5c64ad18ea0a15f7e590d3d7b8cf25735f16ce601ea9c75028166364e515cacb",
+      "rationale": "M5 adds the shop, customization and the equipped look; the existing scenarios only covered the API.",
+      "impact": "Adds browser scenario COSMETIC-03. Existing expected results are unchanged; status stays planned.",
+      "review": "Review the trial economy-v1 amounts in docs/m5-economy.md before marking the feature implemented."
+    },
+    {
+      "feature": "GOALS",
+      "before": "142c440f1b9209262c9d52a910c3d04877f640d588fb76252353cf94b0249af8",
+      "after": "fa4585eccb75ab0905d9f86b34c8d045858b277cffd48a7272fb1981476f7672",
+      "rationale": "M5 adds goal claiming, history, achievements and records screens.",
+      "impact": "Adds browser scenario GOALS-05. Existing expected results are unchanged; status stays planned while targets and rewards are trial values.",
+      "review": "Review the trial economy-v1 amounts in docs/m5-economy.md before marking the feature implemented."
+    }
+  ]
+}

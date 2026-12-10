@@ -15,6 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
+import { largeSprite } from "./avatar/sprites";
+import { useEconomy } from "./economy/EconomyProvider";
 import { contextualLocationRequest } from "./locationExplanation";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { cellsArea, territoryDetail, territoryOverlay } from "./territory/overlay";
@@ -131,6 +133,7 @@ export default function MapHome() {
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
+  const { look } = useEconomy();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
   const territory = useMemo(() => territoryOverlay(walks.territory.cells), [walks.territory]);
   const detail = selected && territoryDetail(walks.territory.cells, selected);
@@ -420,6 +423,7 @@ export default function MapHome() {
     <View testID="map-home" style={styles.home}>
       <View testID="map-screen" style={StyleSheet.absoluteFill}>
         <MapView
+          look={look}
           point={point}
           path={recoveredTrail ? [] : track.path}
           segments={recoveredTrail ?? trail}
@@ -446,6 +450,7 @@ export default function MapHome() {
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {model.top === "player" ? (
           <PlayerChip
+          portrait={largeSprite(look)}
             level={progressKnown ? level : null}
             confirmedXp={walks.progress.xp}
             levelStartXp={bounds.start}

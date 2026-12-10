@@ -1,0 +1,119 @@
+// How the economy reads on screen. Display only: balances, ownership, progress and rewards are the
+// server's; nothing here computes an amount the server then trusts. Pure; no react-native.
+import { formatDistance } from "../navigation/adventureBanner";
+import type { Appearance, CatalogItem, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
+
+export const SLOTS: readonly CosmeticSlot[] = ["head", "outfit", "pack"];
+export const SLOT_LABELS: Record<CosmeticSlot, string> = { head: "Head", outfit: "Outfit", pack: "Pack" };
+
+export const grouped = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+
+export type ItemState = "equipped" | "owned" | "for_sale" | "locked";
+
+export function itemState(item: CatalogItem, owned: ReadonlySet<string>, saved: Appearance): ItemState {
+  if (saved[item.slot] === item.id) return "equipped";
+  if (owned.has(item.id)) return "owned";
+  return item.price === null ? "locked" : "for_sale";
+}
+
+export const sameLook = (a: Appearance, b: Appearance) => SLOTS.every((slot) => a[slot] === b[slot]);
+
+/** "Gold cap · Trail jacket · Daypack" */
+export function lookLabel(look: Appearance, catalog: readonly CatalogItem[]): string {
+  return SLOTS.map((slot) => catalog.find((item) => item.id === look[slot])?.name ?? look[slot]).join(" · ");
+}
+
+/** Coins still needed for an item, or 0 when affordable. */
+export const shortfall = (price: number, balance: number) => Math.max(0, price - balance);
+
+/** Time left on the server's clock: "6h 12m", "4d 06h", "12m". */
+export function timeLeft(end: number, serverNow: number): string {
+  const minutes = Math.max(0, Math.ceil((end - serverNow) / 60_000));
+  const d = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  const m = minutes % 60;
+  if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h`;
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+
+/** "3.0 / 3 km", "12 / 20", "3 / 5 days". Progress never reads past the target. */
+export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">): string {
+  const done = Math.min(goal.progress, goal.target);
+  if (goal.metric === "distance_m") {
+    // Rounded down, so an unfinished goal never reads as reached.
+    return `${(Math.floor(done / 100) / 10).toFixed(1)} / ${formatTargetKm(goal.target)} km`;
+  }
+  return `${grouped(done)} / ${grouped(goal.target)}${goal.metric === "active_days" ? " days" : ""}`;
+}
+const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
+export { formatDistance };
+
+export const goalKey = (goalId: string, windowStart: number) => `${goalId}:${windowStart}`;
+
+export type GoalCard = { goal: Goal; window: GoalWindow };
+
+/**
+ * The Goals tab: the running daily and weekly windows, plus completed but unclaimed goals of the
+ * previous window while the server still accepts the claim.
+ */
+export function goalSections(view: GoalsView): { daily: GoalCard[]; weekly: GoalCard[]; earlier: GoalCard[] } {
+  const cards = (window: GoalWindow) => window.goals.map((goal) => ({ goal, window }));
+  const current = (cadence: string) => view.windows.filter((w) => w.current && w.cadence === cadence).flatMap(cards);
+  return {
+    daily: current("daily"),
+    weekly: current("weekly"),
+    earlier: view.windows.filter((w) => !w.current).flatMap(cards).filter((c) => c.goal.status === "complete"),
+  };
+}
+
+export const findGoal = (view: GoalsView | null, goalId: string, windowStart: number): GoalCard | null => {
+  const window = view?.windows.find((w) => w.start === windowStart && w.goals.some((g) => g.id === goalId));
+  const goal = window?.goals.find((g) => g.id === goalId);
+  return window && goal ? { goal, window } : null;
+};
+
+const DAY = 86_400_000;
+export const weekStart = (time: number) => {
+  const day = Math.floor(time / DAY);
+  // 1 January 1970 was a Thursday; weeks start on Monday (UTC).
+  return (day - ((day + 3) % 7)) * DAY;
+};
+
+/** GOL-05: one week of history, with totals of what was actually collected. */
+export function historyWeek(entries: readonly HistoryEntry[], serverNow: number, weeksAgo: 0 | 1) {
+  const from = weekStart(serverNow) - weeksAgo * 7 * DAY;
+  const inWeek = entries.filter((e) => e.windowStart >= from && e.windowStart < from + 7 * DAY);
+  const claimed = inWeek.filter((e) => e.status === "claimed");
+  return {
+    rows: inWeek.filter((e) => e.status !== "missed"),
+    claimed: claimed.length,
+    unclaimed: inWeek.filter((e) => e.status === "complete" || e.status === "lapsed").length,
+    xp: claimed.reduce((sum, e) => sum + e.xp, 0),
+    coins: claimed.reduce((sum, e) => sum + e.coins, 0),
+    days: Array.from({ length: 7 }, (_, i) => {
+      const start = from + i * DAY;
+      const daily = inWeek.filter((e) => e.cadence === "daily" && e.windowStart === start);
+      return {
+        start,
+        today: serverNow >= start && serverNow < start + DAY,
+        future: start > serverNow,
+        done: daily.filter((e) => e.status === "claimed").length,
+        waiting: daily.filter((e) => e.status === "complete" || e.status === "lapsed").length,
+        total: Math.max(3, daily.length),
+      };
+    }),
+  };
+}
+
+export const HISTORY_STATUS: Record<HistoryEntry["status"], string> = {
+  claimed: "Collected",
+  complete: "Complete · not claimed",
+  lapsed: "Not claimed in time",
+  late: "Synced late · not eligible",
+  in_progress: "In progress",
+  missed: "Not reached",
+};
+
+/** The signed-in player's idempotency key for one purchase attempt. */
+export const purchaseKey = (itemId: string, now: number, random: number) =>
+  `${itemId.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 24)}-${now.toString(36)}-${Math.floor(random * 1e9).toString(36)}`;

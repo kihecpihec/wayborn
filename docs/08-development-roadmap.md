@@ -272,6 +272,10 @@ showing the confirmed captured shape, area and duration.
 
 ## Milestone 5 — Progression, coins, cosmetics and goals
 
+**M5 implementation status (10 December 2026, in review):** built and covered locally against the real backend and a
+browser; economy values are proposed (D23), the migration is not deployed and nothing was tried on a phone. See
+[M5 progression and economy](m5-economy.md).
+
 Required feature IDs: `PROFILE, CHALLENGE, COSMETIC, WALLET, GOALS, MODE_REWARDS`.
 
 **Outcome:** Profile has confirmed XP/coins, inventory/shop and achievements; Goals

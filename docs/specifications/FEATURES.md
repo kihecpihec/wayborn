@@ -617,6 +617,7 @@ Acceptance scenarios:
 
 - **COSMETIC-01** (integration): Given An unlocked cosmetic; when equip then sign in on another device; then show the same selection.
 - **COSMETIC-02** (integration): Given A locked item; when attempt to equip by API; then reject without changing gameplay or selection.
+- **COSMETIC-03** (ui): Given A signed-in player on the default look with enough coins for a shop item; when preview and buy it, equip it in Customize and reload; then buying charges the server price once without equipping, a preview changes nothing until saved, and the saved look persists on Profile and in the collection.
 
 ## CHEST: Exploration chests
 
@@ -855,6 +856,7 @@ Acceptance scenarios:
 - **GOALS-02** (integration): Given A client changes timezone/clock across rollover; when claim rewards; then server windows prevent duplicate daily/weekly rewards.
 - **GOALS-03** (integration): Given An offline expedition arrives after a goal cutoff; when submit; then apply the published late-arrival rule and explain eligibility.
 - **GOALS-04** (integration): Given A running goal and a completed walking expedition; when change specialization to Runner and replay the event; then do not make the walking expedition eligible or grant another reward.
+- **GOALS-05** (ui): Given A player whose confirmed walk completed daily goals; when claim one goal, then open its history, achievements and records; then the XP and coins are shown once, the claimed goal cannot be claimed again, and the history, unlocked achievement and confirmed distance are listed.
 
 ## FRIENDS: Friendship and social access
 

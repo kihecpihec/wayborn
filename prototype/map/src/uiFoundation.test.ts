@@ -171,6 +171,12 @@ test("display styles use Pixelify Sans and functional styles use Nunito", () => 
     "onboardingTitle",
     "profileLevel",
     "sheetTitle",
+    "coinValue",
+    "coinSmall",
+    "goalsTitle",
+    "profileName",
+    "goalLevel",
+    "windowHeading",
   ];
   for (const [name, style] of Object.entries(typography)) {
     // Google's button label must use Google's own font (branding guidelines).

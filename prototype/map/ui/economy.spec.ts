@@ -1,0 +1,157 @@
+// M5 browser cases against the real local backend: wallet, shop, customization, the map avatar and goal
+// claims. The service role only prepares confirmed data (coins, finished expeditions); everything under
+// test goes through the player's own session. Expected values come from docs/m5-economy.md.
+import { createClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
+import { test, expect, type Page } from '@playwright/test';
+import { gridDisk, latLngToCell } from 'h3-js';
+import { register } from './accountFixture';
+import { home } from './adventure';
+import { stubGps } from './gps';
+
+const admin = () =>
+  createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const profile = (page: Page) => page.getByTestId('profile-screen');
+const tab = (page: Page, name: string) => page.getByRole('tab', { name, exact: true }).click();
+const shots = process.env.M5_SCREENSHOTS;
+const shot = async (page: Page, name: string) => {
+  if (shots) await page.screenshot({ path: `${shots}/${name}.png` });
+};
+
+async function userId(email: string) {
+  const client = admin();
+  for (let page = 1; ; page++) {
+    const { data, error } = await client.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw error;
+    const user = data.users.find((u) => u.email === email);
+    if (user) return user.id;
+    if (!data.users.length) throw new Error('account not found');
+  }
+}
+async function fund(id: string, coins: number) {
+  const { error } = await admin().from('wallets').update({ balance: coins }).eq('user_id', id);
+  if (error) throw error;
+}
+/** A confirmed 3.2 km walk that finished a minute ago with 21 new places. */
+async function walk(id: string) {
+  const finishedAt = Date.now() - 60_000;
+  const cells = gridDisk(latLngToCell(12 + Math.random(), -31 - Math.random(), 11), 3).slice(0, 21);
+  const { error } = await admin().rpc('finalize_expedition', {
+    p_user: id, p_id: randomUUID(), p_content_hash: 'a'.repeat(64), p_mode: 'walk',
+    p_rules_version: 'h3-walk-segments-v1', p_started_at: finishedAt - 3_000_000, p_finished_at: finishedAt,
+    p_distance_m: 3200, p_accepted_samples: 300, p_rejected_samples: {}, p_cells: cells,
+  });
+  if (error) throw error;
+}
+async function reopen(page: Page, name: string) {
+  await page.goto('/');
+  await tab(page, name);
+}
+
+test('COSMETIC-03: buying and equipping an item changes Profile and the map, and persists', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  await tab(page, 'Profile');
+  await expect(profile(page).getByTestId('coin-balance')).toHaveText('0');
+  await expect(profile(page).getByRole('button', { name: 'Collection, 3 of 14 collected' })).toBeVisible();
+  await shot(page, 'profile-new');
+
+  // Not affordable: the price stays visible, nothing can be bought.
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  const customize = page.getByTestId('customize-screen');
+  await customize.getByTestId('open-shop').click();
+  const shop = page.getByTestId('shop-screen');
+  await expect(shop.getByTestId('shop-star_beanie')).toContainText('120 more');
+  await shop.getByTestId('shop-star_beanie').click();
+  const sheet = page.getByTestId('item-sheet');
+  await expect(sheet.getByTestId('buy-item')).toBeDisabled();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+
+  await fund(await userId(email), 410);
+  await reopen(page, 'Profile');
+  await expect(profile(page).getByTestId('coin-balance')).toHaveText('410');
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  await customize.getByTestId('open-shop').click();
+  await shot(page, 'shop');
+  await shop.getByTestId('shop-star_beanie').click();
+  await expect(sheet.getByTestId('price-panel')).toContainText('290');
+  await shot(page, 'item-sheet');
+  await sheet.getByTestId('buy-item').click();
+  await expect(sheet.getByTestId('item-owned')).toBeVisible();
+  await sheet.getByRole('button', { name: 'Close' }).click();
+  await expect(shop.getByTestId('coin-balance')).toHaveText('290');
+
+  // Buying does not equip; previewing does not save.
+  await reopen(page, 'Profile');
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  await expect(customize.getByTestId('active-look')).toContainText('Gold cap · Trail jacket · Daypack');
+  await customize.getByTestId('slot-star_beanie').click();
+  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+  await expect(customize.getByTestId('active-look')).toContainText('Gold cap');
+  await shot(page, 'customize-preview');
+  await customize.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(customize.getByTestId('active-look')).toContainText('Star beanie · Trail jacket · Daypack');
+  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+
+  await page.goto('/');
+  await expect(home(page)).toBeVisible();
+  await tab(page, 'Profile');
+  await profile(page).getByTestId('open-collection').click();
+  const collection = page.getByTestId('collection-screen');
+  await expect(collection.getByTestId('collection-count')).toHaveText('4 / 14');
+  await expect(collection.getByRole('button', { name: 'Star beanie, Equipped' })).toBeVisible();
+  await shot(page, 'collection');
+  await collection.getByRole('button', { name: 'Back', exact: true }).click();
+  await profile(page).getByTestId('coin-balance').click();
+  await expect(page.getByTestId('wallet-screen')).toContainText('Bought Star beanie');
+});
+
+test('GOALS-05: completed goals are claimed once and shown in the history', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  await tab(page, 'Goals');
+  const goals = page.getByTestId('goals-screen');
+  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('0.0 / 3 km');
+  await expect(goals.getByTestId('window-daily')).toContainText('Resets in');
+  await shot(page, 'goals-empty');
+
+  await walk(await userId(email));
+  await reopen(page, 'Goals');
+  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('3.0 / 3 km · complete');
+  await expect(goals.getByTestId('goal-daily_new_places_20')).toContainText('20 / 20 · complete');
+  await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5 days');
+  await shot(page, 'goals-complete');
+  await goals.getByTestId('claim-daily_walk_3km').click();
+  const sheet = page.getByTestId('claim-sheet');
+  await expect(sheet).toContainText('+40 XP');
+  await shot(page, 'claim');
+  await sheet.getByTestId('collect-reward').click();
+  const collected = page.getByTestId('collected-screen');
+  // 210 discovery XP + 40 goal XP.
+  await expect(collected).toContainText('210 → 250');
+  await expect(collected).toContainText('Coin balance');
+  await shot(page, 'collected');
+  await collected.getByRole('button', { name: 'Back to goals' }).click();
+  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('collected');
+  await expect(goals.getByTestId('claim-daily_walk_3km')).toHaveCount(0);
+
+  await goals.getByTestId('goal-daily_new_places_20').getByRole('button', { name: /^Discover 20 new places/ }).first().click();
+  const detail = page.getByTestId('goal-screen');
+  await expect(detail).toContainText('Places you discover for the first time');
+  await shot(page, 'goal-detail');
+  await detail.getByRole('button', { name: 'Back', exact: true }).click();
+
+  await goals.getByTestId('goal-history').click();
+  const history = page.getByTestId('history-screen');
+  await expect(history.getByTestId('history-daily_walk_3km-claimed')).toContainText('+40 XP');
+  await shot(page, 'history');
+
+  await page.goto('/');
+  await tab(page, 'Profile');
+  await profile(page).getByRole('tab', { name: 'Achievements' }).click();
+  await expect(profile(page).getByTestId('achievement-first_steps')).toContainText('Unlocked');
+  await shot(page, 'achievements');
+  await profile(page).getByRole('tab', { name: 'Records' }).click();
+  await expect(profile(page).getByTestId('profile-distance')).toContainText('3.20 km');
+  await shot(page, 'records');
+});
