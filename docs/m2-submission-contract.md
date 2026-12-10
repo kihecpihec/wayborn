@@ -64,8 +64,15 @@ Bodies are JSON with at most 256 KB (`payload_too_large` otherwise). Errors use 
 
 ```json
 { "schema": "wayborn.expedition.v1", "index": 0, "firstSequence": 0,
-  "samples": [[0,0,46.0500000,14.5000000,8.5,1796551200000]], "sha256": "<chunk hash>" }
+  "samples": [[0,0,46.0500000,14.5000000,8.5,1796551200000]], "sha256": "<chunk hash>",
+  "mode": "walk" }
 ```
+
+`mode` (M3, D20) is `walk`, `run` or `cycle`: the rules version that evaluates the chunk is that
+mode's own (`h3-walk-segments-v1`, `h3-run-segments-v1`, `h3-cycle-segments-v1`). It is optional only
+so M2 clients keep working: absent means `walk`. It is not part of the chunk hash. A chunk or commit
+that names a different mode than the one the expedition was started with is `id_conflict` and changes
+nothing that was staged or stored.
 
 Response `200`: `{ "index": 0, "sampleCount": 1000, "nextIndex": 1 }`.
 
@@ -98,7 +105,7 @@ Response `200`: `{ "index": 0, "sampleCount": 1000, "nextIndex": 1 }`.
 Checks, in this order; the first failure is returned and nothing is stored:
 
 1. `unsupported_schema`, `invalid_payload` (unknown or forbidden fields), `unsupported_mode`
-   (only `walk` in M2), `unsupported_rules_version`.
+   (M3: `walk`, `run` or `cycle`, D20), `unsupported_rules_version` (a mode with another mode's version).
 2. Result lookup: if `(user, id)` is already accepted with the same content hash, start and
    finish times, mode and rules version, return the stored result unchanged (`200`). A different
    content hash, or any of those fields differing, is `id_conflict`.
@@ -167,8 +174,8 @@ the HTTP status is informational.
 | --- | --- | --- | --- |
 | `invalid_payload` | 400 | no | Malformed body, unknown or forbidden field |
 | `unsupported_schema` | 400 | no | Unknown `schema` |
-| `unsupported_mode` | 422 | no | Mode other than `walk` |
-| `unsupported_rules_version` | 422 | no | Unknown rules version |
+| `unsupported_mode` | 422 | no | Mode other than `walk`, `run` or `cycle` (D20) |
+| `unsupported_rules_version` | 422 | no | Unknown rules version, or one that does not belong to the mode |
 | `payload_too_large` | 413 | no | Body over 256 KB |
 | `too_many_samples` | 422 | no | Chunk over 2,000 or expedition over 100,000 samples |
 | `sample_density_exceeded` | 422 | no | Over 2 samples per second on average |

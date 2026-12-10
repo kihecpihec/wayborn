@@ -112,6 +112,8 @@ export function createSyncWorker(options: {
     async function upload(entry: SyncEntry, attempts: number) {
       const id = entry.id;
       const stored = await walks.samples(id);
+      // The mode was fixed when the walk started and is sent unchanged on every retry (MODE-04).
+      const { mode } = await walks.meta(id);
       let plan = await storage.plan(id);
       if (!plan) {
         const planned = await planExpedition(
@@ -128,7 +130,7 @@ export function createSyncWorker(options: {
       for (const chunk of plan.chunks) {
         guard();
         if (done.has(chunk.index)) continue;
-        const body = chunkBody(plan, samples, chunk.index);
+        const body = chunkBody(plan, samples, chunk.index, mode);
         // The stored plan must still describe these samples; if not, sending would only be refused.
         const verdict = await validateChunk(body, sha256Hex);
         if (!verdict.ok || body.sha256 !== chunk.sha256) return reject(id, "content_hash_mismatch");
@@ -137,7 +139,7 @@ export function createSyncWorker(options: {
         await storage.chunkAcknowledged(id, chunk.index);
       }
       guard();
-      await settle(id, await transport.commit(id, commitBody(plan)));
+      await settle(id, await transport.commit(id, commitBody(plan, mode)));
     }
 
     async function processWalk(entry: SyncEntry) {

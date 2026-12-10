@@ -2,6 +2,7 @@
 // over the Map (src/app/(app)/adventure/[id].tsx). It appears only after the adventure and
 // its queue entry are stored (finish() resolved), and reads everything from storage and
 // sync state, so reopening it later shows the same adventure (NAV-02).
+import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
 import React, { useEffect, useRef } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -71,6 +72,8 @@ export function AdventureResult({ id }: { id: string }) {
 
   const meters = sessionWalk?.meters ?? walks.results[id]?.distanceM ?? summary?.meters ?? 0;
   const seconds = sessionWalk?.elapsed ?? summary?.activeSeconds ?? 0;
+  // The mode the adventure was recorded in: the server result once confirmed, else this device's record.
+  const mode: ActivityMode = sessionWalk?.mode ?? walks.results[id]?.mode ?? walks.modes[id] ?? "walk";
   const startedAt = summary?.startedAt ?? entry?.finishedAt ?? (sessionNumber === null ? 0 : (finishedAt[sessionNumber] ?? 0));
 
   // Success only when the server confirms while this sheet is open; error on a rejection.
@@ -87,6 +90,7 @@ export function AdventureResult({ id }: { id: string }) {
   return (
     <AdventureResultView
       model={model}
+      mode={mode}
       meters={meters}
       seconds={seconds}
       startedAt={startedAt}
@@ -111,6 +115,8 @@ export function AdventureResult({ id }: { id: string }) {
 
 export type AdventureResultViewProps = {
   model: ResultModel;
+  /** Recorded activity; Walk when omitted. */
+  mode?: ActivityMode;
   meters: number;
   seconds: number;
   startedAt: number;
@@ -127,6 +133,7 @@ export type AdventureResultViewProps = {
 /** Presentational sheet content; the showcase renders it with illustrative values. */
 export function AdventureResultView({
   model,
+  mode = "walk",
   meters,
   seconds,
   startedAt,
@@ -138,7 +145,8 @@ export function AdventureResultView({
   discardDisabled,
   inline = false,
 }: AdventureResultViewProps) {
-  const summaryChip = `Walk · ${formatActiveTime(seconds)} active · ${formatDistance(meters)}`;
+  const rate = modeStat(mode, meters, seconds);
+  const summaryChip = `${modeLabel(mode)} · ${formatActiveTime(seconds)} active · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
 
   let body: React.ReactNode;
   switch (model.kind) {
@@ -148,7 +156,7 @@ export function AdventureResultView({
       const lv = model.level;
       body = (
         <>
-          <Chip label={summaryChip} icon="walk" surface="outline" />
+          <Chip label={summaryChip} icon={mode} surface="outline" />
           {pending ? (
             <SyncStatusChip testID="result-sync" state={model.sync.state} label={model.sync.label} surface={model.sync.state === "waiting" ? "gold" : undefined} />
           ) : (

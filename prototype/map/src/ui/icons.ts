@@ -60,6 +60,8 @@ export const icons = {
   place: symbol("hexagon", "hexagon"), // hexagon
   shieldCheck: symbol("checkmark.shield", "verified_user"), // shield-check
   walk: symbol("shoeprints.fill", "footprint"), // footprints
+  run: symbol("figure.run", "directions_run"), // person-standing (running)
+  cycle: symbol("bicycle", "directions_bike"), // bike
   trash: symbol("trash", "delete"), // trash-2
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user

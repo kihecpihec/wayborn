@@ -10,6 +10,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { randomUUID } from "expo-crypto";
+import type { ActivityMode } from "./contracts/expedition.ts";
 import { useAccountId } from "./AccountContext";
 import { useSync } from "./SyncProvider";
 import { useAccountWalks } from "./useAccountWalks";
@@ -141,8 +142,8 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         finishedAt,
         canStart: walks.canStart && !saving && !saveError,
         activeWalkId: recorder?.activeId ?? null,
-        start() {
-          if (walks.canStart && !finishing.current && !saveError) walk.start();
+        start(mode?: ActivityMode) {
+          if (walks.canStart && !finishing.current && !saveError) walk.start(mode);
         },
       }}
     >

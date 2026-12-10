@@ -27,6 +27,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
 | D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment; 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
 | D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
+| D20 | Trial 10 Dec 2026 (proposed by the M3 implementation; Ismar and Hanan to approve before the rules are called validated): per-mode movement rules and the mode on the wire. Walking keeps D05. Running (`h3-run-segments-v1`): 50 m accuracy, 3 m jitter, 8 m/s, 15 s gap. Cycling (`h3-cycle-segments-v1`): 50 m accuracy, 3 m jitter, 15 m/s, 10 s gap. The mode is sent with every chunk and the commit; a mode is valid only with its own rules version; conflicts under one expedition ID are refused. First-discovery XP is identical in every mode (D14). See the D20 record. | Hanan / Ismar | Walk/Run/Cycle trial before M3 device testing; final values before M3 exit | MODE-01..09, CYCLING-01; representative walks, runs and rides on both reference phones (GPS speed noise, stop-and-go, tunnels, vehicle rejection); CYCLING-02 device budgets |
 
 ## Decision record format
 
@@ -401,3 +402,49 @@ coverage function and checks the separate Node evaluator against the same result
 
 The implementation is ready for later client/server integration. It does not
 change the current phone map's saved progress, which still awaits M2 discovery.
+
+### D20 trial: running and cycling rules, and the mode on the wire
+
+Status: trial values proposed on 10 December 2026 by the M3 implementation, which Ismar asked to
+be built autonomously. Nothing here is validated: D05 requires field data for running and cycling
+before M3 exit. Contract change record: `docs/specifications/changes/0026-m3-activity-modes.json`.
+
+| Rules version | Mode | Accuracy | Jitter | Max speed | Max gap between valid fixes |
+| --- | --- | --- | --- | --- | --- |
+| `h3-walk-segments-v1` (D05, unchanged) | Walk | 50 m | 3 m | 4 m/s (14.4 km/h) | 15 s |
+| `h3-run-segments-v1` | Run | 50 m | 3 m | 8 m/s (28.8 km/h) | 15 s |
+| `h3-cycle-segments-v1` | Cycle | 50 m | 3 m | 15 m/s (54 km/h) | 10 s |
+
+Rules:
+
+1. One shared module (`src/rules/modeRules.ts`) holds these values for the phone reducer, the
+   discovery preview, the Activity summaries and the server evaluator, so they cannot drift.
+2. A pair of fixes faster than the mode's limit is a jump that breaks the segment; a longer gap is a
+   new segment. Nothing is bridged and nothing is reclassified: an implausible trace is rejected
+   under its selected mode and is never moved to a more lucrative one.
+3. Cycling has a shorter gap because one pair at speed already spans up to about 150 m. The geometry
+   bound of the evaluator (`coverage_limit`) is checked against that worst case by `modeRules.test.ts`.
+4. The mode travels with every chunk (`mode`, optional; absent means walk so M2 clients keep working)
+   and with the commit. The server evaluates each chunk under the mode's rules version, refuses a later
+   chunk or the commit that names another mode or rules version as `id_conflict` without changing the
+   staged or stored expedition, and refuses a mode paired with another mode's rules version
+   (`unsupported_rules_version`) and unknown modes (`unsupported_mode`).
+5. Rewards: first-discovery XP is 10 XP per new cell in every mode (D07, D14). No mode multiplier
+   exists. Effort-balanced activity rewards and cycling capture limits stay with M4/M5.
+6. A specialization is only a preselected default (D13). It is stored on the account (user metadata
+   `wayborn_specialization`, newest change wins) with a device cache for offline changes. It never
+   enters a payload, a reward or a permission.
+7. Pace (Walk and Run, min/km) and speed (Cycle, km/h) are averages over active time, shown once at
+   least 50 m and 10 s of active movement exist. They are presentation only.
+
+Alternatives considered: speed limits from published world records (rejected: GPS speed noise makes
+the margin above human limits the meaningful number), a minimum speed for running or cycling to prevent
+a slow walker labelling an activity Run (rejected: selecting a mode is not proof of effort and not a
+reward multiplier, so it needs no gate; rewards stay equal across modes until M5), a mode in the
+URL or a header instead of the chunk body (rejected: the body already owns the hashed payload fields),
+and adding a mode column to chunk staging (not needed: the evaluator checkpoint already records the
+rules version of the expedition).
+
+Open points for approval: the three speed limits and the 10 s cycling gap; whether Run needs a
+separate accuracy limit; the device energy budgets for CYCLING-02 (D10); and whether a mode label
+on a rejected walk should be editable (currently it cannot be).

@@ -1,16 +1,7 @@
 import type { Fix } from "../geo.ts";
+import { MODE_RULES, validFix } from "./modeRules.ts";
 
+/** The walking sample rule (D05). Running and cycling use `validFix` with their own rules (D20). */
 export function validWalkFix(fix: Fix): boolean {
-  return (
-    Number.isFinite(fix.timestamp) &&
-    fix.timestamp >= 0 &&
-    Number.isFinite(fix.latitude) &&
-    Math.abs(fix.latitude) <= 90 &&
-    Number.isFinite(fix.longitude) &&
-    Math.abs(fix.longitude) <= 180 &&
-    fix.accuracy !== null &&
-    Number.isFinite(fix.accuracy) &&
-    fix.accuracy >= 0 &&
-    fix.accuracy <= 50
-  );
+  return validFix(fix, MODE_RULES.walk);
 }

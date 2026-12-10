@@ -165,6 +165,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
     return button;
   };
   await (await tall('Start adventure')).click();
+  await (await tall('Begin adventure')).click();
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet).toContainText(
@@ -176,7 +177,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   await (await tall('Not now', sheet)).click();
   expect(await probes()).toBeUndefined();
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
-  await (await tall('Start adventure')).click();
+  await (await tall('Begin adventure')).click(); // the chooser stays open after Not now
   await (await tall('Continue', sheet)).click();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
   expect(await probes()).toBeGreaterThanOrEqual(1);

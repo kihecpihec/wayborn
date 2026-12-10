@@ -2,8 +2,8 @@
 // submission contract (docs/m2-submission-contract.md). Pure: hashing is injected, so the phone
 // uses expo-crypto (src/sha256.ts) and tests use Node. Nothing here changes or deletes samples.
 import {
-  EXPEDITION_SCHEMA, LIMITS, RULES_VERSION, SAMPLE_PRECISION,
-  type ChunkUpload, type CommitRequest, type ErrorCode, type Sample,
+  EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION,
+  type ActivityMode, type ChunkUpload, type CommitRequest, type ErrorCode, type Sample,
 } from "./contracts/expedition.ts";
 import { canonicalText, validateChunk, type Sha256Hex } from "./contracts/validate.ts";
 
@@ -83,19 +83,22 @@ export async function planExpedition(
 }
 
 /** The PUT body of one planned chunk. */
-export function chunkBody(plan: ExpeditionPlan, samples: readonly Sample[], index: number): ChunkUpload {
+export function chunkBody(
+  plan: ExpeditionPlan, samples: readonly Sample[], index: number, mode: ActivityMode = "walk",
+): ChunkUpload {
   const chunk = plan.chunks[index];
   if (!Number.isInteger(index) || !chunk) throw new RangeError(`The plan has no chunk ${index}`);
   return {
     schema: EXPEDITION_SCHEMA, index, firstSequence: chunk.firstSequence,
     samples: samples.slice(chunk.firstSequence, chunk.firstSequence + chunk.sampleCount), sha256: chunk.sha256,
+    mode,
   };
 }
 
-/** The POST body of the commit. Walking is the only mode in M2 (D13, D14). */
-export function commitBody(plan: ExpeditionPlan): CommitRequest {
+/** The POST body of the commit: the mode the walk was recorded in and that mode's rules version (D13). */
+export function commitBody(plan: ExpeditionPlan, mode: ActivityMode = "walk"): CommitRequest {
   return {
-    schema: EXPEDITION_SCHEMA, mode: "walk", rulesVersion: RULES_VERSION, startedAt: plan.startedAt,
+    schema: EXPEDITION_SCHEMA, mode, rulesVersion: RULES_VERSION_BY_MODE[mode], startedAt: plan.startedAt,
     finishedAt: plan.finishedAt, sampleCount: plan.sampleCount, chunkCount: plan.chunks.length, contentHash: plan.contentHash,
   };
 }

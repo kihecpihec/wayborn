@@ -11,6 +11,7 @@ import { useWalkSession } from "./WalkSession";
 import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
 import { newPlaces } from "./adventureSummary";
+import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
 import {
   ESTIMATED_XP_PER_PLACE,
   formatActiveTime,
@@ -36,6 +37,7 @@ export function cardDate(at: number, now = Date.now()) {
 type Card = {
   key: string;
   id: string;
+  mode: ActivityMode;
   at: number;
   meters: number | null;
   seconds: number | null;
@@ -64,6 +66,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
           return {
             key: `session-${walk.number}`,
             id: `session-${walk.number}`,
+            mode: walk.mode,
             at: finishedAt[walk.number] ?? 0,
             meters: walk.meters,
             seconds: walk.elapsed,
@@ -82,6 +85,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
           return {
             key: entry.id,
             id: entry.id,
+            // A confirmed result carries the mode the server recorded; otherwise the one stored on this device.
+            mode: (confirmed ? result.mode : walks.modes[entry.id]) ?? "walk",
             at: summary?.startedAt ?? entry.finishedAt,
             meters: confirmed ? result.distanceM : (summary?.meters ?? null),
             seconds: summary?.activeSeconds ?? null,
@@ -108,6 +113,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
     const stats: { icon: IconName; label: string; accessibilityLabel?: string }[] = [];
     if (card.meters !== null) stats.push({ icon: "route", label: formatDistance(card.meters) });
     if (card.seconds !== null) stats.push({ icon: "timer", label: `${formatActiveTime(card.seconds)} active` });
+    const rate = card.meters !== null && card.seconds !== null ? modeStat(card.mode, card.meters, card.seconds) : null;
+    if (rate) stats.push({ icon: "timer", label: rate.value, accessibilityLabel: `${rate.label} ${rate.value}` });
     if (card.rejected) stats.push({ icon: "place", label: "No places added" });
     else if (card.places)
       stats.push({
@@ -119,7 +126,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
       <AdventureCard
         key={card.key}
         testID="adventure-card"
-        title={`Walk · ${cardDate(card.at)}`}
+        title={`${modeLabel(card.mode)} · ${cardDate(card.at)}`}
         xp={card.xp.value}
         xpState={card.xp.state}
         stats={stats}

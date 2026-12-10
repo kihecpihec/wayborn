@@ -1,4 +1,4 @@
-import type { ExpeditionResult } from "./contracts/expedition.ts";
+import type { ActivityMode, ExpeditionResult } from "./contracts/expedition.ts";
 import {
   syncStorage,
   type SyncEntry,
@@ -19,6 +19,8 @@ type Snapshot = {
   /** Confirmed results by walk id, including walks recorded on another device. */
   results: Record<string, ExpeditionResult>;
   progress: SyncProgress;
+  /** The recorded mode of every stored walk by id (walk where nothing is recorded, decision 6). */
+  modes: Readonly<Record<string, ActivityMode>>;
   confirmed: ReadonlySet<string>;
   provisional: ReadonlySet<string>;
   /** Cells of finished adventures that are not settled yet (no drafts): the Profile estimate. */
@@ -43,6 +45,7 @@ export function createAccountWalkStore(
     entries: [],
     results: {},
     progress: { cursor: 0, xp: 0, level: 1, discoveredCells: 0 },
+    modes: {},
     confirmed: new Set(),
     provisional: new Set(),
     waitingCells: new Set(),
@@ -62,7 +65,7 @@ export function createAccountWalkStore(
     store: ReturnType<typeof walkStorage>,
     syncStore: ReturnType<typeof syncStorage>,
   ) {
-    const [drafts, pending, entries, results, progress, confirmed] =
+    const [drafts, pending, entries, results, progress, confirmed, modes] =
       await Promise.all([
         store.drafts(),
         store.pending(),
@@ -70,6 +73,7 @@ export function createAccountWalkStore(
         syncStore.results(),
         syncStore.progress(),
         syncStore.confirmedCells(),
+        store.modes(),
       ]);
     const provisional = new Set<string>();
     const waitingCells = new Set<string>();
@@ -91,7 +95,7 @@ export function createAccountWalkStore(
       ...pending.filter((w) => !settled.has(w.id)),
     ]) {
       try {
-        const cells = replayDiscovery(await store.samples(id));
+        const cells = replayDiscovery(await store.samples(id), modes[id] ?? "walk");
         if (cells) {
           for (const cell of cells) {
             provisional.add(cell);
@@ -108,6 +112,7 @@ export function createAccountWalkStore(
       entries,
       results: Object.fromEntries(results.map((result) => [result.id, result])),
       progress,
+      modes,
       confirmed: new Set(confirmed),
       provisional,
       waitingCells,

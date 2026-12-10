@@ -240,6 +240,13 @@ supported native builds. Background execution is limited to an explicitly active
   fails, remain a clearly labeled foreground alpha; do not ship full v1 as a running app.
 - Cycling has its own required M3 validation gate. Do not loosen walking rules to accommodate running or cycling.
 
+**M3 implementation status (10 December 2026, in review, nothing on a device yet):** the mode chooser,
+per-mode rules (D20 trial values), mode on the wire and in storage, Walker/Runner/Cyclist specialization in
+Settings, per-mode statistics and the mode on Activity cards are built and covered by executable cases
+(MODE-01..09, CYCLING-01, SPECIALIZATION-01..03). Still open: every device row of
+[the M3 evidence record](testing/m3-device-evidence.md), the onboarding specialization step (ENT-05), approval of the D20
+values, and the cycling validation gate. See [M3 activity modes](m3-activity-modes.md).
+
 ## Milestone 4 — Territory capture and activity cards
 
 Required feature IDs: `CAPTURE, CLAIM, TERRITORY, ACTIVITY`.

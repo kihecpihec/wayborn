@@ -240,10 +240,32 @@ describe("finalize_expedition", () => {
     assert.equal((await rows("progress", p.id)).length === 0 || (await rows("progress", p.id))[0].xp === 0, true);
   });
 
+  test("a mode must be paired with its own rules version, and run and cycle are accepted (D13, D20)", async () => {
+    const p = await player();
+    const call = (mode: string, version: string, cells: string[]) =>
+      admin.rpc("finalize_expedition", {
+        p_user: p.id, p_id: randomUUID(), p_content_hash: HASH, p_mode: mode, p_rules_version: version,
+        p_started_at: start, p_finished_at: start + 1000, p_distance_m: 10, p_accepted_samples: 3,
+        p_rejected_samples: {}, p_cells: cells,
+      });
+    assert.match((await call("run", "h3-walk-segments-v1", take(1))).error?.message ?? "", /unsupported_rules_version/);
+    assert.match((await call("walk", "h3-cycle-segments-v1", take(1))).error?.message ?? "", /unsupported_rules_version/);
+    assert.equal((await rows("expeditions", p.id)).length, 0);
+    const run = await call("run", "h3-run-segments-v1", take(2));
+    assert.equal(run.error, null);
+    assert.equal((run.data as { mode: string }).mode, "run");
+    const ride = await call("cycle", "h3-cycle-segments-v1", take(1));
+    assert.equal(ride.error, null);
+    assert.equal((ride.data as { mode: string }).mode, "cycle");
+    // Mode never changes the reward: 10 XP per new cell (D07, D14).
+    assert.equal((run.data as { xpAwarded: number }).xpAwarded, 20);
+    assert.equal((ride.data as { xpAwarded: number }).xpAwarded, 10);
+  });
+
   test("an unsupported mode or malformed hash is refused with nothing stored", async () => {
     const p = await player();
     const bad = await admin.rpc("finalize_expedition", {
-      p_user: p.id, p_id: randomUUID(), p_content_hash: HASH, p_mode: "run",
+      p_user: p.id, p_id: randomUUID(), p_content_hash: HASH, p_mode: "hover",
       p_rules_version: "h3-walk-segments-v1", p_started_at: start, p_finished_at: start + 1,
       p_distance_m: 0, p_accepted_samples: 0, p_rejected_samples: {}, p_cells: take(1),
     });

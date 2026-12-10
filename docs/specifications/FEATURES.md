@@ -98,7 +98,7 @@ Acceptance scenarios:
 - **NAV-05** (ui): Given A signed-in player on the full-height Map; when start, pause and finish a walk, open Activity, then record and finish a second walk; then Activity lists both completed walks from this session in order, and the Map keeps its Start walk control.
 - **NAV-06** (ui): Given A recording adventure on Map; when switch to Activity, Guild, Goals and Profile and then back to Map; then recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state.
 - **NAV-07** (ui): Given A paused adventure; when switch between tabs, use the banner to return to Map, and wait; then the adventure stays paused with unchanged totals until Resume, and nothing finishes or is discarded without the explicit confirmation.
-- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version; no coins, cosmetics, specialization, notifications, guild or territory settings appear, and going back returns to Profile.
+- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; no coins, cosmetics, notifications, guild or territory settings appear, and going back returns to Profile.
 
 ## GEO: Versioned geographic rules
 
@@ -655,6 +655,8 @@ Rules:
 - Lock activity mode and rules version on start; v1 mode changes require finishing the expedition and starting another. No mid-session relabeling or implicit mixed-mode segments.
 - Persist the chosen mode through pause, interruption, offline submission and retry. Reject conflicting mode changes under the same expedition ID.
 - Selecting a mode is not proof of effort and never grants a reward multiplier on its own.
+- Walking, running and cycling are evaluated by three separate rule sets (D05 for walking, D20 trial values for running and cycling), each with its own rules version: h3-walk-segments-v1 (4 m/s, 15 s gap), h3-run-segments-v1 (8 m/s, 15 s gap) and h3-cycle-segments-v1 (15 m/s, 10 s gap), all with the 50 m accuracy limit and 3 m jitter filter. The phone preview and the server share the same limits, a mode is only valid with its own rules version, and walking's limits never loosen to admit running or cycling.
+- The mode is sent with every uploaded chunk and the commit; a chunk without a mode (an M2 client) is walking. A request that names another mode or rules version under an existing expedition ID is refused as a conflict and changes neither the stored mode nor its rewards.
 
 End result: Correct mode-specific progress without weakening walking checks.
 
@@ -667,6 +669,10 @@ Acceptance scenarios:
 - **MODE-03** (ui): Given A player whose preferred specialization is Walker; when choose Cycle before starting; then record a cycling expedition while the saved specialization remains Walker.
 - **MODE-04** (integration): Given A started Run expedition saved offline; when change mode in a retry payload under the same ID; then reject the conflicting payload without changing original mode or rewards.
 - **MODE-05** (ui): Given A paused Run expedition; when resume or try changing mode; then resume as Run; require finish and a new expedition to switch.
+- **MODE-06** (integration): Given Run paired with the walking rules version, Walk paired with the cycling rules version, and a chunk from an M2 client that names no mode; when commit them; then the mismatched pairs are refused as unsupported_rules_version without rewards, and the chunk without a mode is evaluated and stored as walking.
+- **MODE-07** (domain): Given The same fixes recorded as Walk, Run and Cycle at 3.6, 5.56, 10 and 20 metres per second, and a 12 second gap between fixes; when the phone previews each mode; then each mode counts only speeds up to its own limit (4, 8 and 15 m/s) and a gap longer than its own maximum (15, 15 and 10 s) starts a new segment that adds no distance.
+- **MODE-08** (integration): Given A Cycle expedition recorded on the device, the app restarted, and the first commit response lost after the server accepted it; when synchronize and retry; then the stored mode and rules version survive the restart, belong only to the recording account, and every chunk and commit of every attempt carries Cycle unchanged.
+- **MODE-09** (domain): Given A 5 km run in 25:00 active, a 1 km walk in 12:30, an 18 km ride in 60:00, and a trace with too little movement; when format the mode statistics; then they read 'Avg pace 5:00 /km', 'Avg pace 12:30 /km' and 'Avg speed 18.0 km/h', and too little movement shows no rate.
 
 ## EVENT: Ownership-reset events
 

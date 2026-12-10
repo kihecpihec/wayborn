@@ -3,7 +3,18 @@
 // The normative text is docs/m2-submission-contract.md; keep the two in step.
 
 export const EXPEDITION_SCHEMA = "wayborn.expedition.v1";
-export const RULES_VERSION = "h3-walk-segments-v1"; // provisional, D02/D05
+/** The three movement modes of full v1 (D13). A mode is chosen per expedition and never changes. */
+export const ACTIVITY_MODES = ["walk", "run", "cycle"] as const;
+export type ActivityMode = (typeof ACTIVITY_MODES)[number];
+/** One independently versioned rule set per mode (D05, D20). Walking's version is unchanged since M2. */
+export const RULES_VERSION_BY_MODE = {
+  walk: "h3-walk-segments-v1", // provisional, D02/D05
+  run: "h3-run-segments-v1", // trial, D20
+  cycle: "h3-cycle-segments-v1", // trial, D20
+} as const satisfies Record<ActivityMode, string>;
+export const RULES_VERSION = RULES_VERSION_BY_MODE.walk;
+export const isActivityMode = (value: unknown): value is ActivityMode =>
+  typeof value === "string" && (ACTIVITY_MODES as readonly string[]).includes(value);
 export const XP_RULES_VERSION = "xp-rules-v1"; // trial, D07
 
 /** All limits are trial values (D06, D16) until CPU and finalization are measured. */
@@ -75,14 +86,20 @@ export type ChunkUpload = {
   firstSequence: number;
   samples: Sample[];
   sha256: string;
+  /**
+   * The mode whose rules evaluate this chunk (D13/D20). Chunks are evaluated as they arrive, before the
+   * commit, so the mode travels with them. Absent means walk, which keeps M2 clients working. The server
+   * rejects a later chunk or the commit that names another mode under the same expedition id.
+   */
+  mode?: ActivityMode;
 };
 export type ChunkAck = { index: number; sampleCount: number; nextIndex: number };
 
 /** POST /expeditions/{id}/commit. No user, XP, owner or cell fields exist; extra fields are rejected. */
 export type CommitRequest = {
   schema: typeof EXPEDITION_SCHEMA;
-  mode: "walk";
-  rulesVersion: typeof RULES_VERSION;
+  mode: ActivityMode;
+  rulesVersion: (typeof RULES_VERSION_BY_MODE)[ActivityMode];
   startedAt: number;
   finishedAt: number;
   sampleCount: number;
@@ -97,7 +114,7 @@ export type ExpeditionResult = {
   id: string;
   status: "accepted";
   schema: typeof EXPEDITION_SCHEMA;
-  mode: "walk";
+  mode: ActivityMode;
   rulesVersion: string;
   xpRulesVersion: string;
   distanceM: number;

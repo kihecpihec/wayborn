@@ -1,5 +1,5 @@
 import { cellKey, Coordinate, distance, Fix } from "./geo";
-import { validWalkFix } from "./rules/walkFix.ts";
+import { MODE_RULES, validFix, type ModeRules } from "./rules/modeRules.ts";
 
 export { validWalkFix } from "./rules/walkFix.ts";
 
@@ -32,7 +32,13 @@ export const initial: Walk = {
   position: null,
   lastTimestamp: null,
 };
-export function walkReducer(state: Walk, action: WalkAction, demoCells = true): Walk {
+/** `rules` defaults to walking (D05); running and cycling pass their own rules (D20). */
+export function walkReducer(
+  state: Walk,
+  action: WalkAction,
+  demoCells = true,
+  rules: ModeRules = MODE_RULES.walk,
+): Walk {
   if (action.type === "reset") return { ...initial };
   if (state.ended) return state;
   if (action.type === "interrupt") return { ...state, last: null, path: [] };
@@ -53,18 +59,18 @@ export function walkReducer(state: Walk, action: WalkAction, demoCells = true): 
   if (state.lastTimestamp !== null && fix.timestamp <= state.lastTimestamp)
     return state;
   const observed = { ...state, lastTimestamp: fix.timestamp };
-  if (!validWalkFix(fix))
+  if (!validFix(fix, rules))
     return { ...observed, last: null, path: [] };
   // D05 trial: silence is an interruption even without an explicit error callback.
   const baseline =
-    state.last && fix.timestamp - state.last.timestamp <= 15000
+    state.last && fix.timestamp - state.last.timestamp <= rules.maxGapMs
       ? state.last
       : null;
   const meters = baseline ? distance(baseline, fix) : 0;
   // Filter GPS jitter and impossible walking jumps. A teleport establishes a new baseline.
   const seconds = baseline ? (fix.timestamp - baseline.timestamp) / 1000 : 0;
-  if (baseline && meters < 3) return observed;
-  const jump = baseline && meters / seconds > 4;
+  if (baseline && meters < rules.jitterM) return observed;
+  const jump = baseline && meters / seconds > rules.maxSpeedMps;
   if (jump) return { ...observed, last: fix, path: [] };
   const key = demoCells ? cellKey(fix) : null;
   return {

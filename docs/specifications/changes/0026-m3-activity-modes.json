@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "MODE",
+      "before": "2265492cd7446f4d780a29a1ea36773f19662ad97c83ad4328cd08d2a9ab77b1",
+      "after": "ebe442c7983af7938dd2c06af558645c54883d13bad9265be8517948b32c2967",
+      "rationale": "M3 (D13, D20): running and cycling are now supported modes. D20 records trial rule sets per mode, so MODE gains two rules (separate rule sets and rules versions; the mode travels with every chunk and the commit, with conflicts refused) and four scenarios (MODE-06..09). The existing MODE-01..05 scenarios and every expectation in them are unchanged.",
+      "impact": "Contract additions only: two rules and MODE-06 (version pairing and legacy chunks), MODE-07 (per-mode speed and gap limits), MODE-08 (stored mode survives restart and retry) and MODE-09 (pace and speed statistics). MODE stays planned because its device validation rule is not yet evidenced. Walking's limits and rules version h3-walk-segments-v1 are unchanged. Also changed outside the catalog: the error fixture unsupported_mode now uses an unknown mode ('hover') instead of 'run', because run is supported; a run_with_walking_rules case was added.",
+      "review": "Check that the new rules add modes without loosening walking, that expected distances in MODE-01 and CYCLING-01 are independent geometry rather than computed by the evaluator, and that the D20 limits are labelled trial values pending field tests."
+    },
+    {
+      "feature": "NAV",
+      "before": "f6bc47272b7ad9e6f920995133abccbd64f03cd57a79b0cf3143a8772ad79de3",
+      "after": "68868aa8fda17c873a02a0709482a688efc491efe91c541e652a3235581c4eaa",
+      "rationale": "M3 adds the Specialization setting (SPECIALIZATION, D13). NAV-08 listed specialization among the settings that must not appear in M2.",
+      "impact": "Only the NAV-08 expectation changed: Settings now also shows a Specialization row with the saved choice. Every other absent item (coins, cosmetics, notifications, guild, territory) is still required to be absent, and every other step of the scenario is unchanged.",
+      "review": "Check that no later-milestone setting was admitted along with Specialization."
+    }
+  ]
+}

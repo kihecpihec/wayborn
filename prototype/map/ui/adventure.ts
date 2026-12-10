@@ -9,12 +9,19 @@ export async function hudDistance(page: Page) {
   return (await home(page).getByTestId('map-hud').getByText(/^\d+\.\d\d km$/).innerText()).trim();
 }
 
+/** Opens the mode chooser (M2-02), optionally picks a mode, and presses Begin adventure. */
+export async function chooseMode(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
+  await home(page).getByRole('button', { name: 'Start adventure', exact: true }).click();
+  if (mode) await home(page).getByTestId(`mode-option-${mode.toLowerCase()}`).click();
+  await home(page).getByRole('button', { name: 'Begin adventure', exact: true }).click();
+}
+
 /**
- * Presses Start adventure and accepts the contextual location explanation, which the browser
+ * Presses Start adventure, chooses the mode and accepts the contextual location explanation, which the browser
  * always shows because its permission is undecided (players who postponed it in onboarding).
  */
-export async function pressStart(page: Page) {
-  await home(page).getByRole('button', { name: 'Start adventure', exact: true }).click();
+export async function pressStart(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
+  await chooseMode(page, mode);
   await page.getByTestId('confirm-sheet').getByRole('button', { name: 'Continue', exact: true }).click();
 }
 

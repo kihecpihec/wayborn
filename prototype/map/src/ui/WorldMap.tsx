@@ -21,11 +21,13 @@ export type MapHudProps = {
   /** walk: glass activity chip. paused / stopped: gold chip (M2-04, M2-14). */
   status: "walk" | "paused" | "stopped";
   statusLabel: string;
+  /** Icon of the active chip: the mode the adventure was started with (default Walk). */
+  activityIcon?: IconName;
   testID?: string;
 };
 
 /** `Live HUD` on M2-03, M2-04, M2-12 to M2-14: distance, active time and the activity chip. */
-export function MapHud({ distance, activeTime, status, statusLabel, testID }: MapHudProps) {
+export function MapHud({ distance, activeTime, status, statusLabel, activityIcon = "walk", testID }: MapHudProps) {
   return (
     <GlassSurface radius={24} style={styles.hud} testID={testID}>
       <View style={[styles.hudStat, styles.hudDistance]} accessible accessibilityLabel={`Distance: ${distance}`}>
@@ -49,7 +51,7 @@ export function MapHud({ distance, activeTime, status, statusLabel, testID }: Ma
       <Chip
         testID="map-hud-status"
         label={statusLabel}
-        icon={status === "walk" ? "walk" : status === "paused" ? "pause" : "stopped"}
+        icon={status === "walk" ? activityIcon : status === "paused" ? "pause" : "stopped"}
         surface={status === "walk" ? "glass" : "gold"}
       />
     </GlassSurface>

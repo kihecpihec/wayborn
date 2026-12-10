@@ -1,4 +1,4 @@
-import { RULES_VERSION } from "./contracts/expedition.ts";
+import { RULES_VERSION_BY_MODE, isActivityMode, type ActivityMode } from "./contracts/expedition.ts";
 
 type Value = string | number;
 export interface WalkDatabase {
@@ -112,20 +112,37 @@ const V2_SCHEMA = `
   );
 `;
 
+// Version 3 (M3): walk_meta may hold walk, run or cycle (D13, D20). SQLite cannot alter a CHECK, so the
+// table is rebuilt with every row copied unchanged: existing walks keep their mode and rules version.
+const V3_SCHEMA = `
+  CREATE TABLE walk_meta_v3 (
+    account_id TEXT NOT NULL,
+    walk_id TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('walk', 'run', 'cycle')),
+    rules_version TEXT NOT NULL CHECK (rules_version <> ''),
+    PRIMARY KEY (account_id, walk_id),
+    FOREIGN KEY (account_id, walk_id) REFERENCES walk(account_id, id)
+  );
+  INSERT INTO walk_meta_v3 SELECT account_id, walk_id, mode, rules_version FROM walk_meta;
+  DROP TABLE walk_meta;
+  ALTER TABLE walk_meta_v3 RENAME TO walk_meta;
+`;
+
 export async function migrateWalkStorage(db: WalkDatabase) {
   await db.exec("PRAGMA foreign_keys = ON");
   await db.exec("BEGIN IMMEDIATE");
   try {
     const [{ user_version: version }] = await db.all<{ user_version: number }>("PRAGMA user_version");
-    if (version === 2) {
+    if (version === 3) {
       await db.exec("COMMIT");
       return;
     }
-    if (version !== 0 && version !== 1) throw new Error("Unsupported walk database version");
-    // One transaction from whatever version is found to version 2: no partial upgrade.
+    if (version < 0 || version > 2) throw new Error("Unsupported walk database version");
+    // One transaction from whatever version is found to version 3: no partial upgrade.
     if (version === 0) await db.exec(V1_SCHEMA);
-    await db.exec(V2_SCHEMA);
-    await db.exec("PRAGMA user_version = 2");
+    if (version < 2) await db.exec(V2_SCHEMA);
+    await db.exec(V3_SCHEMA);
+    await db.exec("PRAGMA user_version = 3");
     await db.exec("COMMIT");
   } catch (error) {
     await db.exec("ROLLBACK");
@@ -146,18 +163,33 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
   if (!accountId.trim()) throw new Error("An account is required for walk storage");
   const store = {
     // The walk and the mode and rules version it starts with are fixed together (D13).
-    async start(id: string, startedAt: number) {
+    async start(id: string, startedAt: number, mode: ActivityMode = "walk") {
+      if (!isActivityMode(mode)) throw new Error("Unsupported activity mode");
       await db.exec("BEGIN IMMEDIATE");
       try {
         await db.run("INSERT INTO walk (account_id, id, started_at) VALUES (?, ?, ?)", accountId, id, startedAt);
         await db.run(
-          "INSERT INTO walk_meta (account_id, walk_id, mode, rules_version) VALUES (?, ?, 'walk', ?)",
-          accountId, id, RULES_VERSION);
+          "INSERT INTO walk_meta (account_id, walk_id, mode, rules_version) VALUES (?, ?, ?, ?)",
+          accountId, id, mode, RULES_VERSION_BY_MODE[mode]);
         await db.exec("COMMIT");
       } catch (error) {
         await db.exec("ROLLBACK");
         throw error;
       }
+    },
+    /** The mode and rules version a walk was started with. Walks without a row are walking (decision 6). */
+    async meta(id: string): Promise<{ mode: ActivityMode; rulesVersion: string }> {
+      const [row] = await db.all<{ mode: string; rulesVersion: string }>(
+        "SELECT mode, rules_version AS rulesVersion FROM walk_meta WHERE account_id = ? AND walk_id = ?", accountId, id);
+      return row && isActivityMode(row.mode)
+        ? { mode: row.mode, rulesVersion: row.rulesVersion }
+        : { mode: "walk", rulesVersion: RULES_VERSION_BY_MODE.walk };
+    },
+    /** Every walk's mode for this account, for lists that show many adventures at once. */
+    async modes(): Promise<Record<string, ActivityMode>> {
+      const rows = await db.all<{ id: string; mode: string }>(
+        "SELECT walk_id AS id, mode FROM walk_meta WHERE account_id = ?", accountId);
+      return Object.fromEntries(rows.filter((r) => isActivityMode(r.mode)).map((r) => [r.id, r.mode as ActivityMode]));
     },
     async append(id: string, sample: WalkSample) {
       const result = await db.run(`
@@ -234,7 +266,7 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
   // order so a discard cannot commit or roll back another recorder's writes.
   return {
     ...store,
-    start: (id: string, at: number) => write(db, () => store.start(id, at)),
+    start: (id: string, at: number, mode: ActivityMode = "walk") => write(db, () => store.start(id, at, mode)),
     append: (id: string, sample: WalkSample) => write(db, () => store.append(id, sample)),
     finish: (id: string, at: number) => write(db, () => store.finish(id, at)),
     discard: (id: string) => write(db, () => store.discard(id)),

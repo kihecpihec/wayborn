@@ -1,7 +1,7 @@
 import {
   ERROR_CODES,
   LIMITS,
-  RULES_VERSION,
+  RULES_VERSION_BY_MODE,
   type ErrorCode,
   type ExpeditionResult,
   type Sample,
@@ -157,6 +157,15 @@ Deno.serve(async (request: Request) => {
       const chunk = verdict.value;
       if (chunk.index !== Number(match[3])) fail("invalid_payload");
       const staged = await rpc<Staged>("staged_expedition", who);
+      // D13/D20: the mode is fixed by the first chunk. A different mode under the same id never
+      // changes the stored expedition or its rewards, and never discards what was staged.
+      const mode = chunk.mode ?? "walk";
+      const rulesVersion = RULES_VERSION_BY_MODE[mode];
+      if (
+        (staged?.status === "accepted" && staged.result.mode !== mode) ||
+        (staged?.status === "open" && staged.lastState.rulesVersion !== rulesVersion)
+      )
+        fail("id_conflict");
       // Let the locked staging function decide duplicate/conflict cases. It never uses the
       // supplied evaluator output for a duplicate and never appends to a committed expedition.
       if (
@@ -183,7 +192,7 @@ Deno.serve(async (request: Request) => {
       )
         fail("out_of_order");
       const previous = staged?.status === "open" ? staged.lastState : null;
-      const evaluated = evaluateChunk(RULES_VERSION, previous, chunk.samples);
+      const evaluated = evaluateChunk(rulesVersion, previous, chunk.samples);
       if ("reason" in evaluated) {
         await rpc("reject_submission", { p_user: user.id, p_id: id });
         fail(evaluated.reason);
@@ -229,6 +238,8 @@ Deno.serve(async (request: Request) => {
         staged.chunks.some((chunk, index) => chunk.index !== index)
       )
         fail("chunk_missing");
+      // The commit must name the mode the chunks were evaluated under (MODE-04).
+      if (staged.lastState.rulesVersion !== commit.rulesVersion) fail("id_conflict");
       if (
         staged.chunks.reduce((count, chunk) => count + chunk.sampleCount, 0) !==
         commit.sampleCount

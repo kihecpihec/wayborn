@@ -2,8 +2,9 @@ import { cellToBoundary, gridDisk, latLngToCell } from "h3-js";
 import type { Sample } from "../contracts/expedition.ts";
 import { distance } from "../geo.ts";
 import type { Coordinate, Fix } from "../geo.ts";
-import { validWalkFix } from "./walkFix.ts";
+import { rulesForVersion, validFix, type ModeRules } from "./modeRules.ts";
 
+/** Walking's version, kept under its M2 name. Running and cycling versions come from modeRules. */
 export const SEGMENT_RULES_VERSION = "h3-walk-segments-v1";
 export type SegmentFix = Fix & { segment: string };
 type Result = { cells: string[]; reason: null } |
@@ -12,7 +13,7 @@ type CoverageFailure = "unsupported_region" | "coverage_limit";
 type SampleRejection = "invalid_fix" | "out_of_order" | "jump" | "jitter";
 
 type Summary = {
-  rulesVersion: typeof SEGMENT_RULES_VERSION;
+  rulesVersion: string;
   distanceM: number;
   acceptedSamples: number;
   rejected: Record<string, number>;
@@ -55,7 +56,7 @@ function crossedCells(start: Coordinate, end: Coordinate): string[] | null {
   const queue = [first];
   const seen = new Set<string>();
   const crossed: string[] = [];
-  // A reliable pair spans at most 60 metres under D05. This bound is a guard
+  // A reliable pair spans at most 60 metres on foot (D05) and 150 metres cycling (D20). This bound is a guard
   // against malformed geometry, not an activity-length limit.
   for (let index = 0; index < queue.length; index++) {
     const cell = queue[index];
@@ -75,11 +76,12 @@ function crossedCells(start: Coordinate, end: Coordinate): string[] | null {
 }
 
 function evaluateSegments<Segment extends string | number>(
+  rules: ModeRules,
   checkpoint: SegmentState<Segment> | null,
   samples: Iterable<Fix & { segment: Segment }>,
 ): { state: SegmentState<Segment>; cells: string[] } | { reason: CoverageFailure } {
   const state: SegmentState<Segment> = checkpoint ? { ...checkpoint, rejected: { ...checkpoint.rejected } } : {
-    rulesVersion: SEGMENT_RULES_VERSION,
+    rulesVersion: rules.rulesVersion,
     lastFix: null,
     lastSegment: null,
     lastTimestamp: null,
@@ -97,7 +99,7 @@ function evaluateSegments<Segment extends string | number>(
   }
 
   for (const sample of samples) {
-    if (!validWalkFix(sample) || sample.segment === "") {
+    if (!validFix(sample, rules) || sample.segment === "") {
       reject("invalid_fix");
       continue;
     }
@@ -110,13 +112,13 @@ function evaluateSegments<Segment extends string | number>(
     // become the last accepted fix. Continuity and distance use that fix.
     state.lastTimestamp = sample.timestamp;
     const previous = state.lastFix;
-    if (previous && sample.segment === state.lastSegment && sample.timestamp - previous.timestamp <= 15000) {
+    if (previous && sample.segment === state.lastSegment && sample.timestamp - previous.timestamp <= rules.maxGapMs) {
       const metres = distance(previous, sample);
-      if (metres / ((sample.timestamp - previous.timestamp) / 1000) > 4) {
+      if (metres / ((sample.timestamp - previous.timestamp) / 1000) > rules.maxSpeedMps) {
         reject("jump");
         continue;
       }
-      if (metres < 3) {
+      if (metres < rules.jitterM) {
         reject("jitter");
         continue;
       }
@@ -147,10 +149,9 @@ export function evaluateChunk(
   state: EvaluatorState | null,
   samples: readonly Sample[],
 ): { state: EvaluatorState; cells: string[] } | { reason: "unsupported_rules_version" | CoverageFailure } {
-  if (version !== SEGMENT_RULES_VERSION || (state && state.rulesVersion !== version)) {
-    return { reason: "unsupported_rules_version" };
-  }
-  return evaluateSegments(state, sampleFixes(samples));
+  const rules = rulesForVersion(version);
+  if (!rules || (state && state.rulesVersion !== version)) return { reason: "unsupported_rules_version" };
+  return evaluateSegments(rules, state, sampleFixes(samples));
 }
 
 export function summarize(state: EvaluatorState): Summary {
@@ -159,8 +160,9 @@ export function summarize(state: EvaluatorState): Summary {
 }
 
 export function segmentCells(version: string, samples: readonly SegmentFix[]): Result {
-  if (version !== SEGMENT_RULES_VERSION) return { cells: [], reason: "unsupported_version" };
-  const result = evaluateSegments(null, samples);
+  const rules = rulesForVersion(version);
+  if (!rules) return { cells: [], reason: "unsupported_version" };
+  const result = evaluateSegments(rules, null, samples);
   if ("reason" in result) return { cells: [], reason: result.reason };
   return { cells: result.cells, reason: null };
 }

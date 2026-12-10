@@ -2,7 +2,7 @@
 // No react-native, expo or Node imports, explicit .ts extensions: the Deno edge runtime imports
 // this file directly. Hashing is injected because the phone and the server hash differently.
 import {
-  ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION, SAMPLE_PRECISION,
+  ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION, isActivityMode,
   type ChunkUpload, type CommitRequest, type ErrorBody, type ErrorCode, type Sample,
 } from "./expedition.ts";
 
@@ -48,8 +48,13 @@ function validSample(value: unknown): value is Sample {
 export async function validateChunk(body: unknown, sha256Hex: Sha256Hex): Promise<Verdict<ChunkUpload>> {
   if (!isObject(body)) return fail("invalid_payload");
   if (body.schema !== EXPEDITION_SCHEMA) return fail(typeof body.schema === "string" ? "unsupported_schema" : "invalid_payload");
-  if (!hasExactly(body, ["schema", "index", "firstSequence", "samples", "sha256"])) return fail("invalid_payload");
+  // `mode` is optional so a chunk from an M2 client (walking only) stays valid; every other key is required.
+  const base = ["schema", "index", "firstSequence", "samples", "sha256"];
+  if (!hasExactly(body, "mode" in body ? [...base, "mode"] : base)) return fail("invalid_payload");
   const { index, firstSequence, samples, sha256 } = body;
+  if ("mode" in body && !isActivityMode(body.mode)) {
+    return fail(typeof body.mode === "string" ? "unsupported_mode" : "invalid_payload");
+  }
   if (!isCount(index) || !isCount(firstSequence) || !Array.isArray(samples)) return fail("invalid_payload");
   if (typeof sha256 !== "string" || !HEX64.test(sha256)) return fail("invalid_payload");
   if (samples.length === 0) return fail("invalid_payload");
@@ -62,7 +67,9 @@ export async function validateChunk(body: unknown, sha256Hex: Sha256Hex): Promis
     if (i > 0 && (typed[i][1] < typed[i - 1][1] || typed[i][5] <= typed[i - 1][5])) return fail("out_of_order");
   }
   if ((await sha256Hex(canonicalText(typed))) !== sha256) return fail("content_hash_mismatch");
-  return { ok: true, value: { schema: EXPEDITION_SCHEMA, index, firstSequence, samples: typed, sha256 } };
+  const value: ChunkUpload = { schema: EXPEDITION_SCHEMA, index, firstSequence, samples: typed, sha256 };
+  if ("mode" in body) value.mode = body.mode as ChunkUpload["mode"];
+  return { ok: true, value };
 }
 
 /** Commit step 1: schema, forbidden fields, mode and rules version. */
@@ -76,8 +83,9 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   if (!isCount(sampleCount) || sampleCount < 1 || !isCount(chunkCount) || chunkCount < 1) return fail("invalid_payload");
   if (typeof contentHash !== "string" || !HEX64.test(contentHash)) return fail("invalid_payload");
   if (typeof mode !== "string" || typeof rulesVersion !== "string") return fail("invalid_payload");
-  if (mode !== "walk") return fail("unsupported_mode");
-  if (rulesVersion !== RULES_VERSION) return fail("unsupported_rules_version");
+  if (!isActivityMode(mode)) return fail("unsupported_mode");
+  // The rules version must be the one this mode was recorded under: a mismatch is never reinterpreted.
+  if (rulesVersion !== RULES_VERSION_BY_MODE[mode]) return fail("unsupported_rules_version");
   return { ok: true, value: { schema: EXPEDITION_SCHEMA, mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash } };
 }
 
@@ -112,7 +120,7 @@ export const checkBodyBytes = (bytes: number): ErrorCode | null => (bytes > LIMI
 const MESSAGES: Record<ErrorCode, string> = {
   invalid_payload: "The request is malformed or contains fields that are not allowed.",
   unsupported_schema: "This schema version is not supported.",
-  unsupported_mode: "This activity mode is not supported yet.",
+  unsupported_mode: "This activity mode is not supported.",
   unsupported_rules_version: "This rules version is not supported.",
   payload_too_large: "The request body is too large.",
   too_many_samples: "There are too many samples in this upload.",
