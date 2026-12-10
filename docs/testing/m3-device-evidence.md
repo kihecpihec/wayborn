@@ -19,6 +19,9 @@ enough). Record device, OS, build, rules versions (`h3-walk-segments-v1`, `h3-ru
 | 9 | Stats | Compare the in-app pace and speed with a watch or another app. | Within normal GPS error. |
 | 10 | Rejection | A Run recorded in a car or a Cycle recorded on a plane or train. | Rejected movement earns no distance or places; it is never reclassified to another mode. |
 | 11 | D10 | Two-hour Walk, Run and Cycle with the screen locked, matched with an idle phone. | Battery at most 10 points above idle; no steady memory growth. |
+| 12 | OTA update | Before updating: leave one walk unsynced (flight mode, Finish) on beta build 3. Then reconnect only after the update has applied (open the app twice). | Mode chooser appears without a new TestFlight build; the saved walk is still listed and syncs as Walk. |
+| 13 | SPECIALIZATION-04 | Existing account: open the updated app. | Map opens directly; no onboarding screen. |
+| 14 | SPECIALIZATION-04 | New account: choose Runner on "Find your stride.", finish onboarding, Start adventure. | Run is preselected. Note whether the "You are here" chip shows on the location step. |
 
 ## Evidence
 
@@ -28,4 +31,4 @@ enough). Record device, OS, build, rules versions (`h3-walk-segments-v1`, `h3-ru
 
 | Row | Result |
 | --- | --- |
-| 1 to 11 | Not yet reported |
+| 1 to 14 | Not yet reported |

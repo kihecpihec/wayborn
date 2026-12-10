@@ -1,7 +1,8 @@
 # M3: Walk, Run and Cycle
 
-Status: implemented for review on branch `t3/m3-running-cycling` (10 December 2026). Not merged,
-not deployed, and not tested on a device. Read with D13, D19 and D20 in the
+Status: in review for `dev` (10 December 2026). Not merged, the hosted backend is not updated, and
+nothing has been tested on a device. D20 limits are accepted provisionally for beta testing. Deploy
+with the [hosted runbook](testing/m3-hosted-deployment.md) before the app reaches anyone. Read with D13, D19 and D20 in the
 [decision register](decisions/README.md), the MODE, SPECIALIZATION, CYCLING and BACKGROUND
 [specifications](specifications/FEATURES.md) and the [M3 device test](testing/m3-device-evidence.md).
 
@@ -13,6 +14,8 @@ not deployed, and not tested on a device. Read with D13, D19 and D20 in the
   explanation keeps the chooser open.
 - **The mode is fixed once the adventure starts.** Pause, interruption, resume, restart and recovery
   keep it. Resume never offers a mode; switching means finishing and starting another adventure.
+- **Onboarding** (ENT-05, "Find your stride."): a new player chooses or skips a specialization before
+  the location step. A player who already finished the location step or the intro is never shown it.
 - **Specialization** (Walker, Runner, Cyclist): Profile, Settings, Specialization. Free to change, never
   forced (Walker when never chosen), stored on the account and cached on the device. It changes only
   the default of the next adventure; a running adventure keeps its mode.
@@ -38,27 +41,60 @@ not deployed, and not tested on a device. Read with D13, D19 and D20 in the
 No native dependency or Expo config changed, so an over-the-air update can carry this milestone.
 The existing background task, automatic GPS recovery (D18) and sync infrastructure are reused as is.
 
-## Deviations from the design and open items
+## Backward compatibility with M2
 
-- **M2-02 copy and options.** The design says "Walking is the mode in this early version" and greys out
-  Run and Cycle as "Coming later". Those lines are removed because all three modes work; the lock note
-  now names the mode ("Run is fixed once you start. Your Runner preference only sets the default.").
-  The design has no Cancel; a secondary Cancel button was added so the chooser can be dismissed.
-  Needs a design decision.
-- **Layout.** The chooser is the app's floating adventure panel above the tab bar (as for the paused
-  panel), not a system sheet with detents. Needs a design decision.
-- **Mode artwork** is cropped unchanged from the approved ENT-05 export
-  (`design/exports/auth-onboarding/Ac1v2.png`, 160 px tiles, 2x), not exported from Pencil. Swap in the
-  Pencil assets when exported.
-- **Rate statistics, mode icons and the Specialization settings row are not designed.** Rate chips use
-  the existing glass chip, icons are SF Symbols `figure.run` and `bicycle` (Material `directions_run`,
-  `directions_bike`), and the settings row uses the existing grouped list row. Needs a design pass.
-- **ENT-05 (specialization during onboarding) is not built.** The player can choose in Settings, and the
-  default is Walker when nothing was chosen (SPECIALIZATION-03). Adding the onboarding step changes the
-  AUTH-11 contract and every entry-flow test, so it is left for a decision.
-- **Statuses.** MODE, SPECIALIZATION, CYCLING and BACKGROUND stay `planned`: MODE requires physical
-  device validation, CYCLING-02 and BACKGROUND-01..03 are device scenarios, and SPECIALIZATION-03's and
-  MODE-03/05's UI cases run in the browser build only. Their executable cases run and pass.
+Checked on 10 December 2026 by running the M2 client code from `dev` (`c2a3bd7`) against the local
+stack with the M3 migration and function (one-off script, not committed):
+
+| Case | Result |
+| --- | --- |
+| Unchanged M2 client records and syncs a walk | Confirmed |
+| M2 database with a half-uploaded (3 of 3 chunks, commit lost), a never-sent and an unfinished walk, upgraded to M3 | All three confirmed as walking, no sample lost |
+| M2 client downloads progress that includes a Run | Downloads and stores it |
+| M2 backend tests: old function on the new schema (the state between the two deployment steps) | 33 of 33 pass |
+| M2 code opens a database that M3 upgraded | Refused (`Unsupported walk database version`), rows untouched |
+
+MODE-10 keeps the upgrade case in the acceptance suite, with the M2 schema frozen in
+`acceptance/walkStorageV2.sql`.
+
+**No rollback below M3 on a phone.** The last row means that once a phone has run M3, publishing the
+M2 JavaScript again as an update would leave saved walks unreadable there until M3 returns. Nothing is
+deleted, but fix forward instead of rolling the update back.
+
+## Over-the-air update
+
+The iOS beta fingerprint of this branch is `4cb426315d3bbfd7f921f98ad7dd7a1256d639c6`, the same as
+beta build 3 (`f0f8207`, the latest TestFlight build), computed with `eas fingerprint:generate
+--platform ios --environment preview` and `APP_VARIANT=beta`. A merge to `dev` therefore publishes an
+update to the `beta` channel instead of starting a build. This is the project's first real update test.
+
+The development client from 6 December has an older fingerprint (it predates background location), so
+reviewing through Metro needs a new development build.
+
+## Design adaptations
+
+Approved by Ismar on 10 December 2026:
+
+- M2-02 drops the "early version" and "Coming later" lines, names the mode in the lock note, and has a
+  Cancel button.
+- The chooser is the floating adventure panel above the tab bar, not a system sheet.
+- Mode artwork is cropped unchanged from the ENT-05 export (160 px tiles, 2x).
+- Rate chips, mode icons (`figure.run`, `bicycle`) and the Specialization settings row, which are not
+  designed.
+
+New with the onboarding screen, for review ([comparison](testing/m3-onboarding/compare-ENT-05.png)):
+
+- "Step 1 of 2" and "Step 2 of 2" instead of 2 of 3 and 3 of 3, and no back button: the username step
+  is not built. The location step shows its number only after ENT-05, not to returning M2 players.
+- The swap icon is the platform symbol, not Lucide's `repeat`.
+
+Found while comparing, already on `dev` and not changed here: on web, the "You are here" chip on the
+location step renders with no width (an absolutely positioned glass chip). Check it on the iPhone.
+
+## Open
+
+- **Statuses.** MODE, SPECIALIZATION, CYCLING and BACKGROUND stay `planned` until the device rows are
+  filled in.
 - **No Android evidence and no battery numbers.** Both are D10/CYCLING-02 gates.
 
 ## Not in M3

@@ -657,6 +657,7 @@ Rules:
 - Selecting a mode is not proof of effort and never grants a reward multiplier on its own.
 - Walking, running and cycling are evaluated by three separate rule sets (D05 for walking, D20 trial values for running and cycling), each with its own rules version: h3-walk-segments-v1 (4 m/s, 15 s gap), h3-run-segments-v1 (8 m/s, 15 s gap) and h3-cycle-segments-v1 (15 m/s, 10 s gap), all with the 50 m accuracy limit and 3 m jitter filter. The phone preview and the server share the same limits, a mode is only valid with its own rules version, and walking's limits never loosen to admit running or cycling.
 - The mode is sent with every uploaded chunk and the commit; a chunk without a mode (an M2 client) is walking. A request that names another mode or rules version under an existing expedition ID is refused as a conflict and changes neither the stored mode nor its rewards.
+- Updating an M2 install keeps every stored adventure and queued or half-uploaded submission; they stay walking under h3-walk-segments-v1 and complete against the updated server, which keeps accepting the M2 request shape.
 
 End result: Correct mode-specific progress without weakening walking checks.
 
@@ -673,6 +674,7 @@ Acceptance scenarios:
 - **MODE-07** (domain): Given The same fixes recorded as Walk, Run and Cycle at 3.6, 5.56, 10 and 20 metres per second, and a 12 second gap between fixes; when the phone previews each mode; then each mode counts only speeds up to its own limit (4, 8 and 15 m/s) and a gap longer than its own maximum (15, 15 and 10 s) starts a new segment that adds no distance.
 - **MODE-08** (integration): Given A Cycle expedition recorded on the device, the app restarted, and the first commit response lost after the server accepted it; when synchronize and retry; then the stored mode and rules version survive the restart, belong only to the recording account, and every chunk and commit of every attempt carries Cycle unchanged.
 - **MODE-09** (domain): Given A 5 km run in 25:00 active, a 1 km walk in 12:30, an 18 km ride in 60:00, and a trace with too little movement; when format the mode statistics; then they read 'Avg pace 5:00 /km', 'Avg pace 12:30 /km' and 'Avg speed 18.0 km/h', and too little movement shows no rate.
+- **MODE-10** (integration): Given An M2 install holding a half-uploaded walk, a never-sent walk and an unfinished walk; when the app is updated to M3 and synchronizes; then all three are confirmed as walking with their rules version and rewards, no sample is lost, and the chunk M2 had already uploaded without a mode is accepted.
 
 ## EVENT: Ownership-reset events
 
@@ -983,6 +985,7 @@ Rules:
 - Use the preference to preselect the next activity mode, but allow any supported mode before starting.
 - Guilds display this specialization separately from permission roles. An ongoing activity retains its original mode after preference changes.
 - Specialization is descriptive, not an administrative permission, reward entitlement or retroactive competition category.
+- New players choose or skip on the ENT-05 onboarding screen, before the location step. A player who finished the location step or the intro before M3 is never sent back to it and changes specialization in Settings.
 
 End result: A durable, freely changeable specialization displayed on profile and guild roster, with independent activity choice.
 
@@ -993,6 +996,7 @@ Acceptance scenarios:
 - **SPECIALIZATION-01** (integration): Given A player with XP, coins, inventory and history; when change Walker to Runner then sign in on another device; then retain all progress and show Runner as the saved preference.
 - **SPECIALIZATION-02** (integration): Given A running expedition is active; when change the saved specialization to Cyclist; then keep the current expedition Run and default the next expedition to Cycle.
 - **SPECIALIZATION-03** (ui): Given A player without a chosen specialization; when open activity setup; then show Walk as the editable default without forcing onboarding.
+- **SPECIALIZATION-04** (ui): Given A new player, and a player who finished onboarding before M3; when each signs in; then the new player sees 'Find your stride.' before the location step, with Walker preselected, and choosing Runner is saved and preselects Run; the existing player opens the Map without it and finds Specialization in Settings.
 
 ## MODE_REWARDS: Effort-balanced mode rewards and capture limits
 

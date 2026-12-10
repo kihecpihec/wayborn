@@ -1,7 +1,7 @@
-// M2 onboarding after sign-in (AUTH-11): ENT-06 Location, then the intro (ENT-07
-// Lift the fog, ENT-11 Your world awaits). ENT-04 Username and ENT-05 Specialization
-// are not M2 (display names: D15 / m2-work-plan; specialization: M3), and ENT-10
-// explains territory capture (M4), so none of them is shown. See onboardingState.ts.
+// Onboarding after sign-in (AUTH-11): ENT-05 Specialization (new players only, M3), ENT-06
+// Location, then the intro (ENT-07 Lift the fog, ENT-11 Your world awaits). ENT-04 Username is
+// not built yet (display names: D15), and ENT-10 explains territory capture (M4), so neither is
+// shown. See onboardingState.ts.
 //
 // Each step is a route in src/app/onboarding on a native stack. Finishing a step is
 // saved with the account (AuthSession.completeStep) before the next step appears;
@@ -10,8 +10,10 @@ import * as Location from "expo-location";
 import { locationUse, safetyLine } from "../locationExplanation";
 import { router } from "expo-router";
 import React, { useState, type ReactNode } from "react";
-import { Image, StyleSheet, View, useWindowDimensions } from "react-native";
-import { AppText, Button, Chip, PageDots, color, layout } from "../ui";
+import { Image, Pressable, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
+import { saveFirstSpecialization } from "../specialization/storage";
+import { AppText, Button, Chip, Icon, PageDots, color, haptics, layout, radius } from "../ui";
 import { useAuthSession } from "./AuthSession";
 import { PlacedAvatar, entryArt } from "./EntryArt";
 import { EntryScaffold, FeatureRow, InlineLink, entryStyles, useDesignScale, useHeaderBottom } from "./EntryScaffold";
@@ -34,9 +36,125 @@ function useStepAction() {
   return { busy, run };
 }
 
+// The ENT-05 art, cropped unchanged from the approved export (the same files the mode chooser uses).
+const specializationArt: Record<Specialization, ImageSourcePropType> = {
+  walker: require("../../assets/ui/mode-walk.png"),
+  runner: require("../../assets/ui/mode-run.png"),
+  cyclist: require("../../assets/ui/mode-cycle.png"),
+};
+
+/** "Step 1 of 2" with its bar: the design's three steps without the unbuilt username step. */
+function StepBar({ step }: { step: 1 | 2 }) {
+  return (
+    <View style={styles.stepBar} accessible={false}>
+      {[1, 2].map((n) => (
+        <View key={n} style={[styles.stepSegment, n <= step && styles.stepDone]} />
+      ))}
+    </View>
+  );
+}
+
+function StepCount({ step }: { step: 1 | 2 }) {
+  return (
+    <AppText variant="footnote" tone="textSecondary" style={styles.stepCount}>
+      Step {step} of 2
+    </AppText>
+  );
+}
+
+/** ENT-05 Choose specialization (new players only). */
+export function SpecializationRoute() {
+  const { accountId, completeStep } = useAuthSession();
+  const { busy, run } = useStepAction();
+  const [chosen, setChosen] = useState<Specialization>("walker");
+  const finish = async () => {
+    await completeStep("specialization");
+    router.replace("/onboarding/location");
+  };
+  const keep = () =>
+    run(async () => {
+      if (accountId) await saveFirstSpecialization(accountId, chosen);
+      await finish();
+    });
+  return (
+    <EntryScaffold
+      backdrop={{ kind: "glow" }}
+      testID="onboarding-specialization"
+      topCenter={<StepBar step={1} />}
+      topRight={<StepCount step={1} />}
+      bottomSpace={4}
+    >
+      <View style={[styles.column, { marginTop: 22 }]}>
+        <View style={{ gap: 7 }}>
+          <AppText variant="entryTitle" accessibilityRole="header">
+            Find your stride.
+          </AppText>
+          <AppText variant="entrySubtitle" tone="textSecondary">
+            Choose how you like to move.
+          </AppText>
+        </View>
+        <View accessibilityRole="radiogroup" style={styles.choices}>
+          {SPECIALIZATIONS.map((value) => {
+            const active = value === chosen;
+            const activity = `Default activity: ${modeLabel(defaultModeFor(value))}`;
+            return (
+              <Pressable
+                key={value}
+                accessibilityRole="radio"
+                aria-checked={active}
+                accessibilityLabel={`${specializationLabel(value)}. ${activity}`}
+                disabled={busy}
+                onPress={() => {
+                  haptics.selection();
+                  setChosen(value);
+                }}
+                style={({ pressed }) => [styles.choice, active && styles.choiceActive, pressed && { opacity: 0.85 }]}
+              >
+                <Image source={specializationArt[value]} style={styles.choiceArt} resizeMode="stretch" />
+                <View style={styles.choiceText}>
+                  <AppText variant="cardTitle" tone={active ? "textAccent" : "textPrimary"}>
+                    {specializationLabel(value)}
+                  </AppText>
+                  <AppText variant="featureDetail" tone="textSecondary">
+                    {activity}
+                  </AppText>
+                </View>
+                <View style={[styles.radio, active && styles.radioActive]}>
+                  {active && <Icon name="check" size={16} color={color.textOnGold} />}
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+        <View style={styles.note} accessible>
+          <View style={styles.noteTile}>
+            <Icon name="switch" size={20} color={color.accent} />
+          </View>
+          <View style={styles.choiceText}>
+            <AppText variant="featureTitle">Change it any time</AppText>
+            <AppText variant="featureDetail" tone="textSecondary">
+              In Profile settings. It sets your default activity only. Rewards, limits and progress stay the same.
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.fill} />
+        <Button label={`Continue as ${specializationLabel(chosen)}`} icon="arrowRight" onPress={keep} loading={busy} style={{ marginTop: 20 }} />
+        <InlineLink
+          label="Skip for now · you will start as Walker"
+          variant="quietLink"
+          tone="textSecondary"
+          align="center"
+          disabled={busy}
+          onPress={() => run(finish)}
+        />
+      </View>
+    </EntryScaffold>
+  );
+}
+
 /** ENT-06 Location permissions. */
 export function LocationRoute() {
-  const { completeStep } = useAuthSession();
+  const { completeStep, choseSpecialization } = useAuthSession();
   const { busy, run } = useStepAction();
   const card = useCard(350 / 262);
   const next = async () => {
@@ -57,7 +175,13 @@ export function LocationRoute() {
       await next();
     });
   return (
-    <EntryScaffold backdrop={{ kind: "glow" }} testID="onboarding-location" bottomSpace={4}>
+    <EntryScaffold
+      backdrop={{ kind: "glow" }}
+      testID="onboarding-location"
+      bottomSpace={4}
+      topCenter={choseSpecialization ? <StepBar step={2} /> : undefined}
+      topRight={choseSpecialization ? <StepCount step={2} /> : undefined}
+    >
       <View style={[styles.column, { marginTop: 22 }]}>
         <AppText variant="onboardingTitle" accessibilityRole="header">
           Walk the world, privately.
@@ -206,4 +330,49 @@ const styles = StyleSheet.create({
   },
   column: { ...entryStyles.body, gap: 0, flexGrow: 1 },
   dots: { alignItems: "center", marginTop: 12, marginBottom: 34 },
+  stepBar: { flexDirection: "row", gap: 6 },
+  stepSegment: { width: 34, height: 5, borderRadius: 3, backgroundColor: color.strokeCard },
+  stepDone: { backgroundColor: color.accent },
+  stepCount: { minWidth: layout.glassButtonSize, textAlign: "right" },
+  choices: { gap: 12, marginTop: 24 },
+  choice: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    padding: 11,
+    paddingRight: 17,
+    borderRadius: radius.card,
+    borderWidth: 1.5,
+    borderColor: color.strokeCard,
+    backgroundColor: color.surfaceRaised,
+  },
+  choiceActive: { borderColor: color.accent, backgroundColor: color.accentTint },
+  choiceArt: { width: 80, height: 80, borderRadius: radius.tile },
+  choiceText: { flex: 1, gap: 3 },
+  radio: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 1.5,
+    borderColor: color.strokeCard,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioActive: { borderColor: color.accent, backgroundColor: color.accent },
+  note: {
+    flexDirection: "row",
+    gap: 14,
+    padding: 16,
+    marginTop: 22,
+    borderRadius: radius.card,
+    backgroundColor: color.surfaceRaised,
+  },
+  noteTile: {
+    width: 36,
+    height: 36,
+    borderRadius: 11,
+    backgroundColor: color.accentTint,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 });

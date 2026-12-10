@@ -4,13 +4,14 @@
 // 111.19 km), so one such step per second is 5.56 m/s, above walking's 4 m/s limit and below
 // running's 8 m/s; 0.00009 degrees per second is 10.0 m/s, above running's limit and below cycling's 15.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import type { ActivityMode, ExpeditionResult, Sample } from "../src/contracts/expedition.ts";
 import { fixture } from "./exerciseSubmission.ts";
+import { chunkBody, planExpedition } from "../src/expeditionPlan.ts";
 import { TransportError, createSyncWorker } from "../src/syncWorker.ts";
 import { createSubmissionTransport } from "../src/submissionTransport.ts";
 import { migrateWalkStorage, walkStorage } from "../src/walkStorage.ts";
@@ -335,6 +336,74 @@ export async function exerciseSpecializationAccount() {
     });
     assert.deepEqual((await second.progressChanges(0, 1000)).totals, progress, "XP and discovery are untouched");
   } finally {
+    await f.close();
+  }
+}
+
+/**
+ * MODE-10: an M2 install receives M3 (over the air) with adventures still on the phone. The database is
+ * built from the frozen version 1 and 2 schemas, and the half-finished upload is sent to the real backend
+ * in the M2 request shape, which names no mode.
+ */
+export async function exerciseM2Upgrade() {
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), "utf8");
+  const f = await fixture();
+  const dir = mkdtempSync(join(tmpdir(), "wayborn-m2-upgrade-"));
+  const path = join(dir, "walks.sqlite");
+  const local = openSqlite(path);
+  try {
+    local.sqlite.exec(read("./walkStorageV1.sql"));
+    local.sqlite.exec(read("./walkStorageV2.sql"));
+    // Walking-pace points a few metres apart, as M2 stored them.
+    const points = (longitude: number, start: number): Sample[] =>
+      Array.from({ length: 4 }, (_, i) => [i, 0, 0.002, longitude + i * 0.00009, 5, start + i * 5000]);
+    const walks = { half: points(0.001, at), unsent: points(0.01, at + 60000), draft: points(0.02, at + 120000) };
+    const ids = { half: randomUUID(), unsent: randomUUID(), draft: randomUUID() };
+    for (const name of ["half", "unsent", "draft"] as const) {
+      await local.db.run("INSERT INTO walk VALUES (?, ?, ?)", f.accountId, ids[name], walks[name][0][5]);
+      await local.db.run("INSERT INTO walk_meta VALUES (?, ?, 'walk', 'h3-walk-segments-v1')", f.accountId, ids[name]);
+      for (const [sequence, segment, latitude, longitude, accuracy, timestamp] of walks[name]) {
+        await local.db.run("INSERT INTO walk_sample VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+          f.accountId, ids[name], sequence, segment, latitude, longitude, accuracy, timestamp);
+      }
+      if (name !== "draft")
+        await local.db.run("INSERT INTO walk_outbox VALUES (?, ?, ?)", f.accountId, ids[name], walks[name][3][5]);
+    }
+    // M2 planned the first walk, uploaded its first chunk and lost the connection.
+    const planned = await planExpedition(
+      { id: ids.half, startedAt: at, finishedAt: walks.half[3][5] },
+      walks.half.map(([sequence, segment, latitude, longitude, accuracy, timestamp]) =>
+        ({ sequence, segment, latitude, longitude, accuracy, timestamp })), sha, 2);
+    assert.ok(planned.ok);
+    const { plan } = planned;
+    await local.db.run("INSERT INTO walk_plan VALUES (?, ?, ?, ?, ?, ?)",
+      f.accountId, ids.half, plan.contentHash, plan.sampleCount, plan.startedAt, plan.finishedAt);
+    for (const chunk of plan.chunks) {
+      await local.db.run("INSERT INTO walk_chunk VALUES (?, ?, ?, ?, ?, ?, ?)",
+        f.accountId, ids.half, chunk.index, chunk.firstSequence, chunk.sampleCount, chunk.sha256, chunk.index === 0 ? 1 : 0);
+    }
+    await local.db.run("INSERT INTO walk_sync VALUES (?, ?, 'held', 'server_error', 1, 0, NULL, ?)", f.accountId, ids.half, at);
+    const { mode: _omitted, ...m2Body } = chunkBody(plan, planned.samples, 0);
+    await f.transport.putChunk(ids.half, m2Body);
+
+    await migrateWalkStorage(local.db);
+    const store = walkStorage(local.db, f.accountId);
+    assert.deepEqual(await store.modes(), { [ids.half]: "walk", [ids.unsent]: "walk", [ids.draft]: "walk" });
+    assert.equal(await store.finish(ids.draft, walks.draft[3][5]), true);
+    const report = await createSyncWorker({
+      accountId: f.accountId, db: local.db, transport: f.transport, sha256Hex: sha, now: () => at + 600000,
+    }).run();
+    assert.deepEqual([...report.confirmed].sort(), Object.values(ids).sort(), JSON.stringify(report));
+    for (const [name, id] of Object.entries(ids)) {
+      const result = await f.transport.result(id);
+      assert.equal(result.status, "accepted");
+      assert.ok("mode" in result && result.mode === "walk" && result.rulesVersion === "h3-walk-segments-v1", name);
+      assert.ok("xpAwarded" in result && result.xpAwarded > 0, name);
+      assert.equal((await store.samples(id)).length, 4, "no sample is dropped");
+    }
+  } finally {
+    local.sqlite.close();
+    rmSync(dir, { recursive: true, force: true });
     await f.close();
   }
 }

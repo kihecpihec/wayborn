@@ -1,5 +1,6 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
 import {
+  exerciseM2Upgrade,
   exerciseModeLimits, exerciseModePersistence, exerciseModeSession, exerciseModeStats,
   exerciseModeSubmission, exerciseSpecializationAccount,
 } from "./exerciseModes.ts";
@@ -247,6 +248,8 @@ for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"
 executable["MODE-07"] = exerciseModeLimits;
 executable["MODE-08"] = exerciseModePersistence;
 executable["MODE-09"] = exerciseModeStats;
+executable["MODE-10"] = exerciseM2Upgrade;
+executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
 executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {

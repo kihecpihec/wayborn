@@ -19,6 +19,7 @@ export const icons = {
   back: symbol("chevron.left", "arrow_back"), // chevron-left
   chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right
   arrowRight: symbol("arrow.right", "arrow_forward"), // arrow-right
+  switch: symbol("arrow.left.arrow.right", "swap_horiz"), // repeat
   close: symbol("xmark", "close"), // x
   map: symbol("map", "map"), // map
   compass: symbol("safari", "explore"), // compass

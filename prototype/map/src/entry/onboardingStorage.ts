@@ -1,5 +1,6 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
+import { inMetadataOrder } from "../accountMetadata";
 import { accounts } from "../auth";
 import {
   createOnboardingUploader,
@@ -42,7 +43,7 @@ export function accountOnboarding(metadata: Record<string, unknown> | undefined)
   return parseOnboarding(metadata?.[ONBOARDING_METADATA_KEY]);
 }
 
-const uploader = createOnboardingUploader(async (accountId, state) => {
+const uploader = createOnboardingUploader((accountId, state) => inMetadataOrder(async () => {
   if (!accounts) return false;
   try {
     // Never write one account's progress into another account's session.
@@ -53,7 +54,7 @@ const uploader = createOnboardingUploader(async (accountId, state) => {
   } catch {
     return false;
   }
-});
+}));
 
 /**
  * Saves progress to the account. Supabase keeps the other metadata keys and stores

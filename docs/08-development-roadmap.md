@@ -244,7 +244,7 @@ supported native builds. Background execution is limited to an explicitly active
 per-mode rules (D20 trial values), mode on the wire and in storage, Walker/Runner/Cyclist specialization in
 Settings, per-mode statistics and the mode on Activity cards are built and covered by executable cases
 (MODE-01..09, CYCLING-01, SPECIALIZATION-01..03). Still open: every device row of
-[the M3 evidence record](testing/m3-device-evidence.md), the onboarding specialization step (ENT-05), approval of the D20
+[the M3 evidence record](testing/m3-device-evidence.md), the hosted deployment, field evidence for the provisional D20
 values, and the cycling validation gate. See [M3 activity modes](m3-activity-modes.md).
 
 ## Milestone 4 — Territory capture and activity cards
