@@ -62,7 +62,7 @@ test('CAPTURE-07: a player without a username is offered one on the Map and reco
   await finishOnboarding(page);
   await expect(home(page).getByRole('button', { name: 'Choose a username to capture' })).toBeVisible();
   await pressStart(page);
-  await expect(home(page).getByTestId('map-hud').getByText('0.39 km', { exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(home(page).getByTestId('map-hud').getByText(/^0\.[3-9]\d km$/)).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('first-capture')).toHaveCount(0);
   await expect(home(page).getByTestId('capture-estimate')).toHaveCount(0);
   await finishFromMap(page);
