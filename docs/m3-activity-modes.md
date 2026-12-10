@@ -1,8 +1,8 @@
 # M3: Walk, Run and Cycle
 
-Status: in review for `dev` (10 December 2026). Not merged, the hosted backend is not updated, and
-nothing has been tested on a device. D20 limits are accepted provisionally for beta testing. Deploy
-with the [hosted runbook](testing/m3-hosted-deployment.md) before the app reaches anyone. Read with D13, D19 and D20 in the
+Status: 10 December 2026. The hosted backend is migrated and deployed; nothing has been tested on a
+device. D20 limits are accepted provisionally for beta testing. Deployment
+record: [hosted runbook](testing/m3-hosted-deployment.md). Read with D13, D19 and D20 in the
 [decision register](decisions/README.md), the MODE, SPECIALIZATION, CYCLING and BACKGROUND
 [specifications](specifications/FEATURES.md) and the [M3 device test](testing/m3-device-evidence.md).
 

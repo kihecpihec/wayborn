@@ -1,6 +1,6 @@
 # M3 hosted deployment
 
-Prepared 10 December 2026. **Not applied.** Same project and rules as the
+Prepared and **applied 10 December 2026** with Ismar's approval, from commit `84dfb3c` ([results](#applied-10-december-2026)). Same project and rules as the
 [M2 runbook](m2-hosted-deployment.md): `hltnlqwlfswepktnkcvp`, the development project that Wayborn
 Beta uses.
 
@@ -48,3 +48,16 @@ unauthenticated request returns 401 `session_expired`.
 Redeploy `expeditions` from the previous `dev` commit only if no M3 app has been distributed. Keep the
 migration: it accepts everything M2 sends. Once M3 apps exist, fix forward, because the M2 function
 rejects Run and Cycle permanently. Never reset the hosted database.
+
+## Applied 10 December 2026
+
+| Check | Result |
+| --- | --- |
+| Migration | `202612100001` on remote; `db lint --linked` clean |
+| Function | `expeditions` version 2, active, `verify_jwt: false`; unauthenticated request 401 `session_expired` |
+| Existing data | Row count and checksum of discoveries, chunks, expeditions, profiles, progress, XP events and account ids identical before and after |
+| Unchanged M2 client | Records and confirms a walk against hosted |
+| M2 database upgraded to M3 | The half-uploaded M2 walk confirms as walking; a new Cycle confirms as cycling |
+
+The client checks used one temporary synthetic account with walks in open ocean. It was deleted
+afterwards, and the checksums matched the pre-deployment ones again.
