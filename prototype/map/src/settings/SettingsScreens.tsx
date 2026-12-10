@@ -146,7 +146,7 @@ export function LocationScreen() {
             </AppText>
           </View>
           <AppText variant="body" tone="textSecondary">
-            Used only during an adventure you start. Browsing never records.
+            Shows you on the map while Wayborn is open. Routes are recorded only during an adventure you start.
           </AppText>
           {access.state === "granted" && !access.precise && (
             <AppText variant="body" tone="textDanger">
@@ -155,7 +155,7 @@ export function LocationScreen() {
           )}
           {access.state === "undetermined" && (
             <AppText variant="body" tone="textSecondary">
-              Wayborn asks when you start your first adventure.
+              Wayborn asks when you start your first adventure or recenter the map.
             </AppText>
           )}
           {canOpenSettings ? (
@@ -167,10 +167,7 @@ export function LocationScreen() {
           )}
         </View>
       </ListGroup>
-      <ListGroup>
-        <ListRow icon="lock" iconFill={color.tileNeutral} label="Screen-lock recording" value="Later release" />
-      </ListGroup>
-      <ListFootnote text="Recording with the screen locked arrives in a later release and will ask separately." />
+      <ListFootnote text="During an adventure the phone app keeps recording with the screen locked or another app open. The position shown on an idle map is never recorded." />
       <ListFootnote text="Your adventures, routes and discoveries are private to your account." />
     </PushedScreen>
   );

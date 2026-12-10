@@ -12,7 +12,8 @@ import { haptics } from "./haptics";
 import { color, radius } from "./tokens";
 import { ACTIVITY_MODES, modeLabel, type ActivityMode } from "../activityMode";
 
-// Art cropped unchanged from the approved ENT-05 export (design/exports/auth-onboarding/Ac1v2.png).
+// Pixel pictograms (design/assets/activity-icons), cut from the ENT-05 export tiles. They stand in
+// for character artwork until it is redesigned.
 const art: Record<ActivityMode, ImageSourcePropType> = {
   walk: require("../../assets/ui/mode-walk.png"),
   run: require("../../assets/ui/mode-run.png"),

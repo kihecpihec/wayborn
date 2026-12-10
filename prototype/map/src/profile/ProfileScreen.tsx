@@ -5,6 +5,8 @@ import React from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
+import { defaultModeFor, specializationLabel } from "../activityMode";
+import { useSpecialization } from "../specialization/SpecializationProvider";
 import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
 import { useWalkSession } from "../WalkSession";
@@ -27,6 +29,7 @@ export function ProfileScreen() {
   const { walks } = useWalkSession();
   const sync = useSync();
   const online = useOnline();
+  const { specialization } = useSpecialization();
   const model = profileModel({
     status: walks.status,
     progress: walks.progress,
@@ -56,6 +59,21 @@ export function ProfileScreen() {
 
   return (
     <TabScreen title="Profile" headerAccessory={settings}>
+      <ListGroup>
+        <ListRow
+          testID="profile-specialization"
+          icon={defaultModeFor(specialization)}
+          iconFill={color.tileGreen}
+          label={specializationLabel(specialization)}
+          value="Change"
+          accessibilityLabel={`Specialization: ${specializationLabel(specialization)}. Change`}
+          accessibilityHint="Opens the specialization choice"
+          onPress={() => {
+            haptics.selection();
+            router.push("/profile/specialization");
+          }}
+        />
+      </ListGroup>
       <ProfileBody model={model} onPending={() => router.navigate("/activity")} onRetry={() => void walks.retry()} />
     </TabScreen>
   );

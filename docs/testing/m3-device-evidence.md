@@ -1,6 +1,6 @@
 # M3 device evidence: Walk, Run, Cycle and specialization
 
-Nothing below has been run on a phone. A row stays "Not yet reported" until a person has run it on a
+The numbered rows have not been reported as run on a phone. A row stays "Not yet reported" until a person has run it on a
 build that contains this milestone (JavaScript only: an over-the-air update of the D19 beta build is
 enough). Record device, OS, build, rules versions (`h3-walk-segments-v1`, `h3-run-segments-v1`,
 `h3-cycle-segments-v1`), date and a sanitized result. Pair with the
@@ -23,6 +23,18 @@ enough). Record device, OS, build, rules versions (`h3-walk-segments-v1`, `h3-ru
 | 13 | SPECIALIZATION-04 | Existing account: open the updated app. | Map opens directly; no onboarding screen. |
 | 14 | SPECIALIZATION-04 | New account: choose Runner on "Find your stride.", finish onboarding, Start adventure. | Run is preselected. Note whether the "You are here" chip shows on the location step. |
 
+| 15 | MAP-07 | Permission granted, no adventure: open the app, move around, check Activity. | The avatar is shown and centred and follows you; no route, no new revealed ground, no XP, no activity. |
+| 16 | MAP-08 | Pan away; press recenter. Pan away again; switch tabs and return. | The camera returns to you both times. |
+| 17 | MAP-07, battery and privacy | Leave the Map open, then lock the phone or switch apps without an adventure. | No location indicator stays on in the background. |
+| 18 | MAP-10 | With location set to "Ask Next Time", press recenter. | An explanation, then the system prompt, then the avatar. Note the system prompt's text. |
+| 19 | SPECIALIZATION-05 | Profile, Change, pick another, go back. | Profile shows it and the next adventure preselects its mode. |
+
+## Confirmed delivery
+
+| What | Evidence |
+| --- | --- |
+| Over-the-air delivery of M3 to a physical iPhone | Confirmed by Ismar on 10 December 2026 (update `01a25f87`, merge `d360863`, onto TestFlight build 3). Device model and iOS version not reported. This confirms that the update arrived, not any row above. |
+
 ## Evidence
 
 | Build | Device | OS | Tester | Reviewer | Date |
@@ -31,4 +43,4 @@ enough). Record device, OS, build, rules versions (`h3-walk-segments-v1`, `h3-ru
 
 | Row | Result |
 | --- | --- |
-| 1 to 14 | Not yet reported |
+| 1 to 19 | Not yet reported |

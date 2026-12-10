@@ -1,0 +1,52 @@
+{
+  "changes": [
+    {
+      "feature": "MAP",
+      "before": "9d9a884d7dde9408995d86d058d03f057dd514ae3f4675a21762a7bda8877297",
+      "after": "d8d873a02c6848ddd1675d034ab4e8cda1680267dd3863049c1eb583d48617bd",
+      "rationale": "The player must see themselves on the Map without an adventure (requested by Ismar after the first iPhone review of M3).",
+      "impact": "Two statements about location on Map opening changed: opening may now read the position when permission is already granted; it still never prompts or records. Three rules and MAP-07..10 added.",
+      "review": "Check that no path lets an idle position reach the adventure session, storage, fog or XP, and that nothing prompts without a player action."
+    },
+    {
+      "feature": "LIFE",
+      "before": "ba77e0c3d877b88d42173a176e667ac373bf1080866a883677c53449e24f96d8",
+      "after": "ad4600fc2eb94fa212c02987d80900789e5049348ebbe9dba4dd0190209be3b5",
+      "rationale": "D21 separates idle display positioning from adventure recording.",
+      "impact": "Two rules reworded: recenter may ask for permission, and the collection limit applies to adventures; background collection stays adventure-only. Scenarios unchanged.",
+      "review": "Check that no path lets an idle position reach the adventure session, storage, fog or XP, and that nothing prompts without a player action."
+    },
+    {
+      "feature": "ACCESS",
+      "before": "a35fb7c5e4b13d8c1dc79c18aa9c2d9fcadcb22ce884aec346aab7b2c3a506e8",
+      "after": "34a0fe02db411ece4576a9b7d9c0464637318f20a4f316d56e94eed0fae234d0",
+      "rationale": "The explanation must stay truthful now that the open Map reads the position.",
+      "impact": "ACCESS-03 no longer says location is never used while browsing; it must say browsing position is not recorded.",
+      "review": "Check that no path lets an idle position reach the adventure session, storage, fog or XP, and that nothing prompts without a player action."
+    },
+    {
+      "feature": "AUTH",
+      "before": "b4799a64e92546b9c0211a323f0406e9392a96b3acf72a7371e91fc7a61dc118",
+      "after": "1c490c982245bc3a4c74e170a6be2ff3cecb9e51c530f058c81738d99ee3f3a9",
+      "rationale": "A granted permission is now used to show the player when the Map opens.",
+      "impact": "AUTH-08 now forbids a permission request, not reading an already granted position.",
+      "review": "Check that no path lets an idle position reach the adventure session, storage, fog or XP, and that nothing prompts without a player action."
+    },
+    {
+      "feature": "SPECIALIZATION",
+      "before": "94e6b89983f1868cc50d37b0184b7aebc03acf2865724440c0d1263ee67b7d47",
+      "after": "86750e26bdc26f733ec14b325c8d68d60a43c8de9aae0f175cf3b93f259ed06f",
+      "rationale": "Specialization is shown on Profile.",
+      "impact": "One rule and SPECIALIZATION-05 added.",
+      "review": "Check that no path lets an idle position reach the adventure session, storage, fog or XP, and that nothing prompts without a player action."
+    },
+    {
+      "feature": "PROGRESS",
+      "before": "ffdfb51f347c166c0e528df66a60f518ceb480e2918ab5da45be9830ed968c8e",
+      "after": "9df1d3d74336d52d3f382ed6c1b653a944ce756c476a974988343afd14f0b4e6",
+      "rationale": "Ismar asked for the specialization on Profile; its milestone (M3) has arrived.",
+      "impact": "One word left the list of things Profile must not show. Progress totals and states are unchanged; PROGRESS-06 scenario is unchanged.",
+      "review": "Check that nothing from M4 or later was admitted."
+    }
+  ]
+}

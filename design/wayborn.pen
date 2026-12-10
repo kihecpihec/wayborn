@@ -9065,7 +9065,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-default.png",
+                                "url": "assets/activity-icons/walk.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -9164,7 +9164,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-run.png",
+                                "url": "assets/activity-icons/run.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -9241,7 +9241,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-cycle.png",
+                                "url": "assets/activity-icons/cycle.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -17911,7 +17911,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-default.png",
+                                "url": "assets/activity-icons/walk.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -18011,7 +18011,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-run.png",
+                                "url": "assets/activity-icons/run.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -18089,7 +18089,7 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "assets/cosmetics/char-cycle.png",
+                                "url": "assets/activity-icons/cycle.png",
                                 "mode": "contain"
                               },
                               "width": 80,
@@ -29299,7 +29299,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/cosmetics/char-default.png",
+                            "url": "assets/activity-icons/walk.png",
                             "mode": "contain"
                           },
                           "width": 80,
@@ -29392,7 +29392,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/cosmetics/char-run.png",
+                            "url": "assets/activity-icons/run.png",
                             "mode": "contain"
                           },
                           "width": 80,
@@ -29474,7 +29474,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "assets/cosmetics/char-cycle.png",
+                            "url": "assets/activity-icons/cycle.png",
                             "mode": "contain"
                           },
                           "width": 80,

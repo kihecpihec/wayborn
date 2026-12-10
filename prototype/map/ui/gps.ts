@@ -8,14 +8,14 @@ import type { Page } from '@playwright/test';
 // 'silent' grants access but never reports a fix; 'weak' sends two walking readings, then
 // readings with 80 m accuracy that the walking rules do not accept. 'controlled' streams like
 // 'stream', with the accuracy the test sets through setGpsAccuracy (5 m until then).
-export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled') {
+export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
   await page.addInitScript((mode) => {
     let reading = 0;
     let watches = 0;
     const streams = new Map<number, ReturnType<typeof setInterval>>();
     Object.defineProperty(navigator, 'geolocation', { value: {
       watchPosition(success: (p: unknown) => void) {
-        if (mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled') throw new Error('Unexpected GPS watch: ' + mode);
+        if (mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled' && mode !== 'still') throw new Error('Unexpected GPS watch: ' + mode);
         const send = () => {
           reading += 1;
           const accuracy = (window as unknown as { gpsAccuracy?: number }).gpsAccuracy ?? 5;
@@ -24,6 +24,13 @@ export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream
         // expo-location tags events with this id, so each watch needs its own.
         const id = ++watches;
         if (mode === 'silent') return id;
+        // The same place again and again: a player standing still.
+        if (mode === 'still') {
+          const here = () => success({ timestamp: 1_000_000 + ++reading * 1_000, coords: { latitude: 46.5, longitude: 14.5, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+          setTimeout(here, 50);
+          streams.set(id, setInterval(here, 700));
+          return id;
+        }
         if (mode === 'weak') {
           setTimeout(send, 50);
           setTimeout(send, 150);

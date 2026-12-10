@@ -16,9 +16,12 @@ Rules:
 - Camera changes never change gameplay position or rewards.
 - Unavailable tiles must not lose recorded walks.
 - Map opening does not start recording. Show labeled preview without a valid permitted fix.
-- The first Expo entry slice opens a Ljubljana preview in pixel mode without requesting location or creating a walk.
+- The Map never asks for location by being opened. Without permission it shows the Ljubljana preview in pixel mode and creates no walk.
 - Give the initial basemap attempt 3 seconds to show a drawable raster or pixel tile, then offer retry. Keep the preview shell usable throughout.
 - The map style chosen in Map & display or on the Map is kept per account on the device and applies to the Map (approved by Ismar in the iPhone review on 8 December 2026); style never changes position or rewards.
+- With location permission granted, opening the Map (including returning to it or to the app) centres on the player and shows the pixel avatar, with or without an adventure (D21).
+- Idle positioning is separate from adventure recording: it reads the position only while the Map tab is open with the app in the foreground and no adventure is under way, keeps it in memory for display, and never records a route, reveals fog or awards XP (D21).
+- Recenter works without an adventure. While the permission is undecided or refused, pressing it explains location use before asking; a blocked permission points to the system settings.
 
 End result: A usable map with explicit loading/error states and independently controlled camera.
 
@@ -32,6 +35,10 @@ Acceptance scenarios:
 - **MAP-04** (domain): Given An initial basemap attempt with no drawable tiles; when 3 seconds pass; then offer retry; retry begins a fresh loading attempt and the first visible tile clears the message.
 - **MAP-05** (domain): Given The first drawable raster or pixel tile arrives before the deadline; when the initial deadline passes; then keep the map visible without an unavailable message.
 - **MAP-06** (ui): Given A player chose the standard style in Map & display; when open the Map, then reload the app; then the Map shows the standard style with provider attribution both times, the Map's own style control agrees, and no adventure starts.
+- **MAP-07** (ui): Given A signed-in player with location permission granted and no adventure; when open the Map; then the pixel avatar is shown at the current position in the centre of the map without any prompt; readings move it, and no adventure, route, revealed ground, XP or Activity entry results.
+- **MAP-08** (ui): Given The idle Map with permission granted, panned away from the player; when press recenter, or pan away again and return from another tab; then the map centres on the player both times without starting an adventure.
+- **MAP-09** (domain): Given Every combination of permission, Map visibility, app state and adventure state; when decide whether to read the idle position and which position the Map shows; then idle reading happens only with permission granted, the Map visible, the app in the foreground and no adventure searching, recording, paused, interrupted or awaiting recovery; an adventure under way shows its last accepted point and never the idle position.
+- **MAP-10** (ui): Given A player whose location permission is undecided; when open the Map, then press recenter; then opening asks nothing; recenter first explains that location shows the player on the map and is recorded only during adventures, asks only after Continue, then shows and centres the avatar without starting an adventure.
 
 ## AUTH: Accounts and session recovery
 
@@ -62,7 +69,7 @@ Acceptance scenarios:
 - **AUTH-05** (device): Given A signed-out player whose Google account is allowed to sign in; when choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app; then the map opens under exactly one profile and the same account is restored after the restart.
 - **AUTH-06** (ui): Given The Google sign-in is cancelled, closed, or returns an error or no authorization code; when the app receives the result; then the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept.
 - **AUTH-07** (device): Given A verified email/password account with a saved walk, and a Google account with the same verified email; when sign in with Google on a phone; then the same account opens with its saved walk and no second profile is created.
-- **AUTH-08** (ui): Given A returning player with a valid saved session; when launch the app; then the Map opens without account entry, no walk starts and no location request is made before the player starts an adventure.
+- **AUTH-08** (ui): Given A returning player with a valid saved session; when launch the app; then the Map opens without account entry, no walk starts and no location permission is requested before the player starts an adventure or presses recenter.
 - **AUTH-09** (integration): Given A signed-out player registering or resetting a password; when submit a 7-character password, then an 8-character password; then the 7-character password is rejected with a message naming the 8-character minimum and changes no account, and the 8-character password proceeds to the code step.
 - **AUTH-10** (ui): Given A verification or reset code was just sent; when ask to resend during the cooldown, after the cooldown, and beyond the server rate limit; then resend is unavailable with a visible countdown during the cooldown, a new code is sent after it, and the rate limit shows a useful message while saved walks are kept.
 - **AUTH-11** (ui): Given A player who has just created and verified an account; when sign-in completes, the app is reopened before onboarding is finished, onboarding is finished, the app is reopened again, and the player signs in on a second device; then the location explanation and intro appear before any tab, reopening resumes at the first unfinished step, finished onboarding is not shown again for that account on any device, no location request is made unless the player chooses Allow location access, and the account stores no location permission.
@@ -183,7 +190,7 @@ Goal: Record only deliberately started foreground walking.
 
 Rules:
 
-- Start idle and request permission only through the start flow.
+- Start idle and request permission only through the start flow or an explicit recenter on the Map; opening a screen never asks.
 - Permission alone is not a valid fix.
 - Pause, signal loss and actual tracking interruptions break segments. On native builds recording continues while the screen is locked or another app is open (D19) without inventing gap samples; only the browser still interrupts when its page is hidden.
 - Separate active time from wall-clock duration.
@@ -192,7 +199,7 @@ Rules:
 - The first valid fix after weak or lost reception resumes tracking automatically on a new segment; no distance, discovery or XP spans the gap.
 - Active time counts only within 15 s of the last valid fix: during sustained unreliable reception (weak samples or no fix) it stops, and it resumes with the next valid fix.
 - Manual pause keeps its behaviour: tracking stops until the player resumes, and resuming waits for a valid fix. In the browser, hiding the page interrupts the same way.
-- Location is collected only between an explicit start or resume and the next pause, finish or interruption (D19). A reading that arrives at any other time, such as a late batch after a pause or a task left by an earlier process, is discarded and never recorded.
+- Location is collected for an adventure only between an explicit start or resume and the next pause, finish or interruption (D19). A reading that arrives at any other time, such as a late batch after a pause or a task left by an earlier process, is discarded and never recorded. Background collection happens only during an adventure; idle Map positioning (D21) is foreground-only and never enters an adventure.
 - Resuming after a pause or interruption never asks for location again while access is still granted; access revoked meanwhile ends tracking visibly at the last accepted point instead of retrying silently. Only while-using access is requested, never always or background-location access.
 - After the operating system or the player force-quits the app, no tracking task keeps running into the next launch; the persisted draft is offered for recovery and the missing interval is never connected.
 
@@ -514,10 +521,10 @@ Goal: Support understandable walking without unsafe attention demands.
 
 Rules:
 
-- Explain foreground location use and safe/private access boundaries.
+- Explain location use (showing the player while the app is open, recording only during adventures) and safe/private access boundaries.
 - Use readable text, accessible labels and adequate targets.
 - Do not promise safe/public routing.
-- Onboarding's location step explains foreground-only location use and asks players to stay aware of their surroundings without promising safe routes; the idle Map shows no permanent explanation. A location request that onboarding did not settle is preceded by the same explanation in context (decided by Ismar, 8 December 2026).
+- Onboarding's location step explains that location shows the player on the open Map and records only during an adventure, and asks players to stay aware of their surroundings without promising safe routes; the idle Map shows no permanent explanation. A location request that onboarding did not settle is preceded by the same explanation in context (decided by Ismar, 8 December 2026, updated for D21).
 
 End result: Core flows usable with a screen reader and without continuous map attention.
 
@@ -527,7 +534,7 @@ Acceptance scenarios:
 
 - **ACCESS-01** (device): Given A new player; when complete onboarding with a screen reader; then understand location use and safety; reach start/pause/finish controls.
 - **ACCESS-02** (device): Given Large text or a narrow screen; when open all core screens; then essential text and actions remain readable and reachable.
-- **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location is used only during a walk the player starts, even when the screen is locked or another app is open, and never while browsing, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
+- **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location shows the player on the map while Wayborn is open without being recorded, that the route is recorded only during an adventure the player starts, even when the screen is locked or another app is open, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
 
 ## RELEASE: Operational release readiness
 
@@ -957,7 +964,7 @@ Rules:
 - Basic private history can exist without capture cards, coins or cosmetics.
 - Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.
 - The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.
-- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, specialization, display name, territory or achievements before their milestones.
+- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05).
 
 End result: A durable confirmed profile total and private expedition result history.
 
@@ -986,6 +993,7 @@ Rules:
 - Guilds display this specialization separately from permission roles. An ongoing activity retains its original mode after preference changes.
 - Specialization is descriptive, not an administrative permission, reward entitlement or retroactive competition category.
 - New players choose or skip on the ENT-05 onboarding screen, before the location step. A player who finished the location step or the intro before M3 is never sent back to it and changes specialization in Settings.
+- Profile shows the current specialization with a Change action that opens the same selection as Settings.
 
 End result: A durable, freely changeable specialization displayed on profile and guild roster, with independent activity choice.
 
@@ -997,6 +1005,7 @@ Acceptance scenarios:
 - **SPECIALIZATION-02** (integration): Given A running expedition is active; when change the saved specialization to Cyclist; then keep the current expedition Run and default the next expedition to Cycle.
 - **SPECIALIZATION-03** (ui): Given A player without a chosen specialization; when open activity setup; then show Walk as the editable default without forcing onboarding.
 - **SPECIALIZATION-04** (ui): Given A new player, and a player who finished onboarding before M3; when each signs in; then the new player sees 'Find your stride.' before the location step, with Walker preselected, and choosing Runner is saved and preselects Run; the existing player opens the Map without it and finds Specialization in Settings.
+- **SPECIALIZATION-05** (ui): Given A signed-in Walker; when open Profile, choose Change and select Cyclist; then Profile shows Cyclist after going back and the next adventure preselects Cycle.
 
 ## MODE_REWARDS: Effort-balanced mode rewards and capture limits
 

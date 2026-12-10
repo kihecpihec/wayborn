@@ -2,7 +2,7 @@
   "version": 1,
   "features": {
     "MAP": {
-      "digest": "9d9a884d7dde9408995d86d058d03f057dd514ae3f4675a21762a7bda8877297",
+      "digest": "d8d873a02c6848ddd1675d034ab4e8cda1680267dd3863049c1eb583d48617bd",
       "status": "implemented",
       "scenarios": [
         "MAP-01",
@@ -10,11 +10,15 @@
         "MAP-03",
         "MAP-04",
         "MAP-05",
-        "MAP-06"
+        "MAP-06",
+        "MAP-07",
+        "MAP-08",
+        "MAP-09",
+        "MAP-10"
       ]
     },
     "AUTH": {
-      "digest": "b4799a64e92546b9c0211a323f0406e9392a96b3acf72a7371e91fc7a61dc118",
+      "digest": "1c490c982245bc3a4c74e170a6be2ff3cecb9e51c530f058c81738d99ee3f3a9",
       "status": "planned",
       "scenarios": [
         "AUTH-01",
@@ -81,7 +85,7 @@
       ]
     },
     "LIFE": {
-      "digest": "ba77e0c3d877b88d42173a176e667ac373bf1080866a883677c53449e24f96d8",
+      "digest": "ad4600fc2eb94fa212c02987d80900789e5049348ebbe9dba4dd0190209be3b5",
       "status": "implemented",
       "scenarios": [
         "LIFE-01",
@@ -219,7 +223,7 @@
       ]
     },
     "ACCESS": {
-      "digest": "a35fb7c5e4b13d8c1dc79c18aa9c2d9fcadcb22ce884aec346aab7b2c3a506e8",
+      "digest": "34a0fe02db411ece4576a9b7d9c0464637318f20a4f316d56e94eed0fae234d0",
       "status": "implemented",
       "scenarios": [
         "ACCESS-01",
@@ -392,7 +396,7 @@
       ]
     },
     "PROGRESS": {
-      "digest": "ffdfb51f347c166c0e528df66a60f518ceb480e2918ab5da45be9830ed968c8e",
+      "digest": "9df1d3d74336d52d3f382ed6c1b653a944ce756c476a974988343afd14f0b4e6",
       "status": "planned",
       "scenarios": [
         "PROGRESS-01",
@@ -404,13 +408,14 @@
       ]
     },
     "SPECIALIZATION": {
-      "digest": "94e6b89983f1868cc50d37b0184b7aebc03acf2865724440c0d1263ee67b7d47",
+      "digest": "86750e26bdc26f733ec14b325c8d68d60a43c8de9aae0f175cf3b93f259ed06f",
       "status": "planned",
       "scenarios": [
         "SPECIALIZATION-01",
         "SPECIALIZATION-02",
         "SPECIALIZATION-03",
-        "SPECIALIZATION-04"
+        "SPECIALIZATION-04",
+        "SPECIALIZATION-05"
       ]
     },
     "MODE_REWARDS": {
