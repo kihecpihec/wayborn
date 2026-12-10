@@ -7,6 +7,7 @@ import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
 import { defaultModeFor, specializationLabel } from "../activityMode";
 import { useSpecialization } from "../specialization/SpecializationProvider";
+import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
 import { useWalkSession } from "../WalkSession";
@@ -30,6 +31,7 @@ export function ProfileScreen() {
   const sync = useSync();
   const online = useOnline();
   const { specialization } = useSpecialization();
+  const { displayName } = useTerritoryProfile();
   const model = profileModel({
     status: walks.status,
     progress: walks.progress,
@@ -60,6 +62,17 @@ export function ProfileScreen() {
   return (
     <TabScreen title="Profile" headerAccessory={settings}>
       <ListGroup>
+        <ListRow
+          testID="profile-username"
+          icon="person"
+          iconFill={color.tileBlue}
+          label="Username"
+          value={displayName === undefined ? "…" : (displayName ?? "Choose")}
+          onPress={() => {
+            haptics.selection();
+            router.push("/username");
+          }}
+        />
         <ListRow
           testID="profile-specialization"
           icon={defaultModeFor(specialization)}

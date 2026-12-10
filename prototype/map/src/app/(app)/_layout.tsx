@@ -8,6 +8,7 @@ import { SyncProvider } from "../../SyncProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
 import { SpecializationProvider } from "../../specialization/SpecializationProvider";
+import { TerritoryProfileProvider } from "../../territory/TerritoryProfileProvider";
 import { ConfirmHost, color } from "../../ui";
 
 const sheetOptions =
@@ -38,6 +39,7 @@ export default function SignedInLayout() {
     <React.Fragment key={accountId}>
       <AccountProvider userId={accountId}>
         <SyncProvider>
+          <TerritoryProfileProvider>
           <WalkSessionProvider>
             <MapStyleProvider>
               <SpecializationProvider>
@@ -50,11 +52,13 @@ export default function SignedInLayout() {
                 <Stack.Screen name="adventure/[id]" options={sheetOptions} />
                 {/* Sign out (SET-08): a native form sheet over Profile and Settings. */}
                 <Stack.Screen name="sign-out" options={sheetOptions} />
+                <Stack.Screen name="username" options={{ presentation: "modal" }} />
               </Stack>
               <ConfirmHost />
               </SpecializationProvider>
             </MapStyleProvider>
           </WalkSessionProvider>
+          </TerritoryProfileProvider>
         </SyncProvider>
       </AccountProvider>
     </React.Fragment>

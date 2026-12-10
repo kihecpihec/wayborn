@@ -168,6 +168,8 @@ export type AdventureCardProps = {
   stats: { icon: IconName; label: string; accessibilityLabel?: string }[];
   sync: { state: SyncStatusState; label: string };
   onPress?: () => void;
+  /** Zone thumbnail above the card text. */
+  art?: React.ReactNode;
   testID?: string;
 };
 
@@ -180,9 +182,11 @@ export function AdventureCard({
   sync,
   onPress,
   testID,
+  art,
 }: AdventureCardProps) {
   const body = (
     <Card>
+      {art}
       <View style={styles.cardHeader}>
         <AppText variant="cardTitle" style={styles.cardTitle}>
           {title}

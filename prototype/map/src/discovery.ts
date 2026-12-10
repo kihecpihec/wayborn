@@ -3,6 +3,7 @@ import { RULES_VERSION_BY_MODE, SAMPLE_PRECISION } from "./contracts/expedition.
 import type { ActivityMode, Sample } from "./contracts/expedition.ts";
 import { evaluateChunk } from "./rules/evaluator.ts";
 import type { EvaluatorState } from "./rules/evaluator.ts";
+import { evaluateCapture } from "./rules/capture.ts";
 
 export type DiscoveryView = {
   confirmed: ReadonlySet<string>;
@@ -33,6 +34,11 @@ function canonicalFix(fix: RecordedFix): Sample {
 export function replayDiscovery(fixes: readonly RecordedFix[], mode: ActivityMode = "walk"): string[] | null {
   const result = evaluateChunk(RULES_VERSION_BY_MODE[mode], null, fixes.map(canonicalFix));
   return "cells" in result ? result.cells : null;
+}
+
+/** What a stored adventure would capture (D22). A preview: the server decides. */
+export function replayCapture(fixes: readonly RecordedFix[], mode: ActivityMode = "walk") {
+  return evaluateCapture(mode, fixes.map(canonicalFix));
 }
 
 type LiveDiscovery = {

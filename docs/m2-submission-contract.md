@@ -164,6 +164,15 @@ has no gaps and later changes always have a higher number than earlier ones, reg
 commit timing. A second device starts at 0 and pages until `hasMore` is false. Applying the
 same page twice changes nothing. Discoveries are never removed by a later change.
 
+### M4 additions (D22)
+
+- The commit may carry `captureRules: "capture-rules-v1"`. The server then evaluates loops from the
+  staged samples, takes the claim time from the last sample, and adds `capture` to the result. Without it nothing changes.
+- `progress_changes` may return `{ type: "capture", expeditionId, cells, takenCells }`.
+- `rpc/set_display_name(p_name)` returns `{ status, displayName?, nextChangeAt? }`.
+- `rpc/territory_view(p_after)` returns `{ cells: [[cell, owner, mine, since]], next, asOf }` for the
+  caller's revealed cells only.
+
 ## 4. Errors
 
 Every failure is `{ "error": { "code", "retryable", "message" } }`. The message is generic and

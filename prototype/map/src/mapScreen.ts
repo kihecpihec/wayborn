@@ -55,12 +55,12 @@ const interruption: Record<WalkNotice, MapNoticeModel | null> = {
   "permission-denied": {
     kind: "permission",
     title: "Location access was not allowed",
-    body: "Allow location while using the app to start an adventure. The map stays available.",
+    body: "Allow location to start an adventure. The map still works.",
   },
   "permission-blocked": {
     kind: "permission",
     title: "Location is off for Wayborn",
-    body: "Allow location while using the app to start an adventure. The map stays available.",
+    body: "Allow location to start an adventure. The map still works.",
     action: { label: "Settings", id: "settings" },
   },
   // The background case uses the interrupted panel instead of a notice.
@@ -77,7 +77,7 @@ function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boo
       ? {
           kind: "gps-lost",
           title: "Still searching for GPS",
-          body: "Nothing is recorded until a valid fix. Try where your phone can see the open sky, or cancel the search.",
+          body: "Nothing is recorded yet. Try open sky, or cancel.",
         }
       : null;
   if (mode !== "recording") return null;
@@ -85,19 +85,19 @@ function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boo
     return {
       kind: "gps-lost",
       title: "Still no reliable GPS",
-      body: "Wayborn keeps searching and resumes by itself. Nothing is counted meanwhile; you can pause or finish.",
+      body: "Nothing counts until it returns. You can pause or finish.",
     };
   if (signal === "lost")
     return {
       kind: "gps-lost",
       title: "GPS signal lost",
-      body: "Searching for a signal. Nothing is counted until it returns, and the gap is never filled in.",
+      body: "Nothing counts until it returns.",
     };
   if (signal === "weak")
     return {
       kind: "weak-gps",
       title: "Weak GPS signal",
-      body: "Movement isn't counted until the signal improves. The gap is never filled in.",
+      body: "Movement counts again when the signal improves.",
     };
   return null;
 }

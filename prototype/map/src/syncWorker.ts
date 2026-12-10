@@ -9,7 +9,7 @@
 // response without a second commit.
 import {
   ERROR_CODES, type ChunkAck, type ChunkUpload, type CommitRequest, type ErrorCode, type ExpeditionResult,
-  type OpenExpedition, type ProgressPage,
+  type OpenExpedition, type ProgressPage, type TerritoryCell, type TerritoryPage,
 } from "./contracts/expedition.ts";
 import { validateChunk, type Sha256Hex } from "./contracts/validate.ts";
 import { chunkBody, commitBody, planExpedition, toContractSamples, type ExpeditionPlan } from "./expeditionPlan.ts";
@@ -29,6 +29,8 @@ export type SyncTransport = {
   /** The stored result, or the staged chunks of an open upload; throws TransportError("not_found") otherwise. */
   result(walkId: string): Promise<ExpeditionResult | OpenExpedition>;
   progressChanges(afterCursor: number, pageSize: number): Promise<ProgressPage>;
+  /** Territory inside the player's revealed map, one page after the given cell. */
+  territory?(after: string): Promise<TerritoryPage>;
 };
 export type SyncReport = {
   confirmed: string[];
@@ -114,6 +116,7 @@ export function createSyncWorker(options: {
       const stored = await walks.samples(id);
       // The mode was fixed when the walk started and is sent unchanged on every retry (MODE-04).
       const { mode } = await walks.meta(id);
+      const capture = await walks.captures(id);
       let plan = await storage.plan(id);
       if (!plan) {
         const planned = await planExpedition(
@@ -139,7 +142,7 @@ export function createSyncWorker(options: {
         await storage.chunkAcknowledged(id, chunk.index);
       }
       guard();
-      await settle(id, await transport.commit(id, commitBody(plan, mode)));
+      await settle(id, await transport.commit(id, commitBody(plan, mode, capture)));
     }
 
     async function processWalk(entry: SyncEntry) {
@@ -175,12 +178,36 @@ export function createSyncWorker(options: {
       }
     }
 
+    /** Replaces the cached territory with the current projection. A failure keeps the last one. */
+    async function pullTerritory() {
+      if (!transport.territory) return;
+      try {
+        const cells: TerritoryCell[] = [];
+        let after = "";
+        let asOf = 0;
+        for (let page = 0; page < 25; page++) {
+          guard();
+          const next = await transport.territory(after);
+          cells.push(...next.cells);
+          asOf ||= next.asOf;
+          if (!next.next) break;
+          after = next.next;
+        }
+        guard();
+        await storage.saveTerritory({ asOf, cells });
+      } catch (error) {
+        if (error instanceof Stop) throw error;
+        // Territory is a refreshable view: it never holds or fails an adventure.
+      }
+    }
+
     try {
       for (const entry of await storage.queue(now())) {
         guard();
         await processWalk(entry);
       }
       await pull();
+      await pullTerritory();
     } catch (error) {
       if (error instanceof Stop) report.paused = error.reason;
       else if (error instanceof TransportError) {

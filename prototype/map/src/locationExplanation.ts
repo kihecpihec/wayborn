@@ -11,7 +11,7 @@ export const locationUse = {
 export const safetyLine = "Stay aware. Routes aren't checked for safety or access.";
 
 const explanation =
-  "While Wayborn is open, your location shows you on the map; that position is not recorded. Your route is recorded only during an adventure you start, even when your screen is locked or another app is open. Stay aware of your surroundings and respect private land. Wayborn doesn't check whether a route is safe or open to the public.";
+  "Shows you on the map while Wayborn is open, without recording. Your route is recorded only during an adventure you start, even with the screen locked or in another app. Stay aware and respect private land; routes aren't checked.";
 
 /** Shown before the system location request when the permission is still undecided. */
 export const contextualLocationRequest = {
@@ -30,7 +30,7 @@ export const contextualMapLocationRequest = {
 /** Recenter with a permission only the system settings can change. */
 export const blockedMapLocation = {
   title: "Location is off for Wayborn",
-  message: "Allow location while using the app in your phone's Settings to see yourself on the map.",
+  message: "Allow location in Settings to see yourself on the map.",
   confirmLabel: "Open Settings",
   cancelLabel: "Not now",
 } as const;
@@ -42,6 +42,6 @@ export const blockedMapLocation = {
 export const advertisedLocationUse = {
   notification: {
     notificationTitle: "Wayborn is recording your adventure",
-    notificationBody: "Open Wayborn to pause or finish. Location is used only until you finish.",
+    notificationBody: "Open Wayborn to pause or finish.",
   },
 } as const;

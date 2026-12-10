@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { WebView } from "react-native-webview";
 import { mapDocument } from "./mapDocument";
-import { locationMessage, type MapProps } from "./mapMessages";
+import { locationMessage, territoryPress, type MapProps } from "./mapMessages";
 import { fogStyle } from "./fogLayer";
 
 export type { MapProps } from "./mapMessages";
 
 export default function MapView(props: MapProps) {
-  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery, reduceMotion } = props;
+  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery, reduceMotion, territory, capture, onTerritoryPress } = props;
   const ref = useRef<WebView<object>>(null);
   const [loaded, setLoaded] = useState(false);
   const top = insets?.top;
@@ -30,6 +30,12 @@ export default function MapView(props: MapProps) {
         `window.updateWayborn && window.updateWayborn(${JSON.stringify({ type: "wayborn-discovery", discovery })});true;`,
       );
   }, [discovery, loaded]);
+  useEffect(() => {
+    if (loaded)
+      ref.current?.injectJavaScript(
+        `window.updateWayborn && window.updateWayborn(${JSON.stringify({ type: "wayborn-territory-layer", territory: territory ?? [], capture: capture ?? null })});true;`,
+      );
+  }, [territory, capture, loaded]);
   return (
     <WebView<object>
       ref={ref}
@@ -37,6 +43,10 @@ export default function MapView(props: MapProps) {
       source={{ html: mapDocument, baseUrl: "https://wayborn.demo/" }}
       onLoadStart={() => setLoaded(false)}
       onLoadEnd={() => setLoaded(true)}
+      onMessage={(event) => {
+        const owner = territoryPress(event.nativeEvent.data);
+        if (owner) onTerritoryPress?.(owner);
+      }}
       originWhitelist={["https://*"]}
       javaScriptEnabled
       scrollEnabled={false}

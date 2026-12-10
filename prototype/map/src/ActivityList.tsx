@@ -20,6 +20,8 @@ import {
   formatPlaces,
   placesArea,
 } from "./progressDisplay";
+import { cellsArea } from "./territory/overlay";
+import { ZoneImage } from "./territory/ZoneImage";
 import { AdventureCard, AppText, Button, MapNotice, SectionHeader, type IconName } from "./ui";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -45,11 +47,13 @@ type Card = {
   rejected: boolean;
   xp: { value: string; state: "estimate" | "confirmed" | "none" };
   sync: SyncChip;
+  /** The captured zone: confirmed cells, or the pending preview. */
+  zone: { cells: string[]; estimate: boolean } | null;
 };
 
 export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const router = useRouter();
-  const { walks, session, lastFinished, finishedAt, saveError, saving, finish, activeWalkId } = useWalkSession();
+  const { walks, session, lastFinished, finishedAt, saveError, saving, finish, activeWalkId, capturePreview } = useWalkSession();
   const sync = useSync();
   const online = useOnline();
   const available = sync.snapshot.availability !== "unavailable";
@@ -74,6 +78,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             rejected: false,
             xp: { value: `≈ +${(places ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
             sync: { state: "waiting", label: "Kept in this browser session · not synced" },
+            zone: latest && capturePreview.cells.size ? { cells: [...capturePreview.cells], estimate: true } : null,
           };
         })
       : walks.entries.map((entry) => {
@@ -102,6 +107,11 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
                 ? { value: "0 XP", state: "none" }
                 : { value: `≈ +${(estimate ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
             sync: syncChip(entry, { available, online, result, formatTime: time }),
+            zone: confirmed
+              ? walks.captures[entry.id]?.length ? { cells: walks.captures[entry.id], estimate: false } : null
+              : !rejected && stored[entry.id]?.capture?.cells.length
+                ? { cells: stored[entry.id]!.capture!.cells, estimate: true }
+                : null,
           };
         });
   cards.sort((a, b) => b.at - a.at);
@@ -122,6 +132,13 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         label: `${card.places.estimate ? "≈ " : ""}${formatPlaces(card.places.count)}${card.places.count ? ` · ${formatArea(placesArea(card.places.count))}` : ""}`,
         accessibilityLabel: `${card.places.estimate ? "about " : ""}${formatPlaces(card.places.count)}`,
       });
+    const zoneArea = card.zone ? formatArea(cellsArea(card.zone.cells)) : null;
+    if (card.zone)
+      stats.push({
+        icon: "flag",
+        label: `${card.zone.estimate ? "≈ " : ""}${zoneArea} zone`,
+        accessibilityLabel: `${card.zone.estimate ? "about " : ""}${zoneArea} captured zone`,
+      });
     return (
       <AdventureCard
         key={card.key}
@@ -131,6 +148,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         xpState={card.xp.state}
         stats={stats}
         sync={card.sync}
+        art={card.zone ? <ZoneImage cells={card.zone.cells} label={`Zone of ${zoneArea}`} /> : undefined}
         onPress={() => onOpen(card.id)}
       />
     );

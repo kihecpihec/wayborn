@@ -78,5 +78,7 @@ export function createSubmissionTransport(options: {
         after_cursor: after,
         page_size: size,
       }),
+    territory: (after) =>
+      request("/rest/v1/rpc/territory_view", "POST", { p_after: after }),
   };
 }

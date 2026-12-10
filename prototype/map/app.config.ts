@@ -10,6 +10,30 @@ import type { ConfigContext, ExpoConfig } from "expo/config";
  */
 export type AppVariant = "development" | "beta" | "production";
 
+/**
+ * Corrected iOS location purpose string, waiting for the next native build. Changing it changes the
+ * native fingerprint, which would stop over-the-air updates to installed apps, so it applies only
+ * with WAYBORN_NATIVE_NEXT=1 (docs/beta-distribution.md).
+ */
+export const pendingLocationDescription =
+  "Wayborn shows you on the map while open, and records your route only during adventures you start, even with the screen locked.";
+
+export function applyPendingNative(config: Partial<ExpoConfig>, enabled: boolean): Partial<ExpoConfig> {
+  if (!enabled) return config;
+  return {
+    ...config,
+    plugins: (config.plugins ?? []).map((plugin) =>
+      Array.isArray(plugin) && plugin[0] === "expo-location"
+        ? ["expo-location", {
+          ...plugin[1],
+          locationWhenInUsePermission: pendingLocationDescription,
+          locationAlwaysAndWhenInUsePermission: pendingLocationDescription,
+        }]
+        : plugin,
+    ),
+  };
+}
+
 const projectId = "0bfd9468-d134-4fb5-872c-6eaf677f9b36";
 
 const variants: Record<AppVariant, { name: string; id: string; scheme: string }> = {
@@ -79,4 +103,7 @@ function locationSpikeConfig({ config }: ConfigContext): ExpoConfig {
 export default (context: ConfigContext): ExpoConfig =>
   process.env.EXPO_PUBLIC_LOCATION_SPIKE === "1"
     ? locationSpikeConfig(context)
-    : buildConfig(context.config, resolveVariant(process.env.APP_VARIANT));
+    : buildConfig(
+      applyPendingNative(context.config, process.env.WAYBORN_NATIVE_NEXT === "1"),
+      resolveVariant(process.env.APP_VARIANT),
+    );

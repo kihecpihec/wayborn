@@ -16,6 +16,12 @@ import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import { contextualLocationRequest } from "./locationExplanation";
+import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
+import { cellsArea, territoryDetail, territoryOverlay } from "./territory/overlay";
+import { FirstCaptureSheet, TerritoryPanel } from "./territory/CaptureSheets";
+import { CLOSE_HINT_M } from "./territory/preview";
+import { explanationNeeded } from "./locationAccess";
+import { markLocationExplained, wasLocationExplained } from "./locationExplained";
 import { useWalkSession } from "./WalkSession";
 import { useSpecialization } from "./specialization/SpecializationProvider";
 import { modeLabel, modeStat, specializationLabel, type ActivityMode } from "./activityMode";
@@ -31,6 +37,7 @@ import { newPlaces } from "./adventureSummary";
 import {
   ESTIMATED_XP_PER_PLACE,
   formatActiveTime,
+  formatArea,
   formatDistance,
   levelBounds,
 } from "./progressDisplay";
@@ -96,6 +103,7 @@ export default function MapHome() {
     saveError,
     walks,
     trail,
+    capturePreview,
     held,
     activeWalkId,
   } = useWalkSession();
@@ -122,45 +130,49 @@ export default function MapHome() {
     signalAlert: signal.alert,
   });
   const recovering = model.mode === "recovery";
+  const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
+  const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
+  const territory = useMemo(() => territoryOverlay(walks.territory.cells), [walks.territory]);
+  const detail = selected && territoryDetail(walks.territory.cells, selected);
   // D21: the player is shown without an adventure too. Display only.
   const idle = useIdlePosition(model.mode);
   // The mode shown for the adventure on screen: the live one, or the interrupted draft being recovered.
   const shownMode: ActivityMode = recovering && draft ? (walks.modes[draft.id] ?? "walk") : sessionMode;
   const startMode = chosen ?? defaultMode;
   /**
-   * ACCESS-03: onboarding explains location use; a player who chose "Not now" there hears the
-   * same explanation here, before the system request, and only while the permission is undecided.
+   * ACCESS-03/04: onboarding explains location use; a player who chose "Not now" there hears the
+   * same explanation here, before the system request, once per phone.
    */
   async function beginAdventure(mode: ActivityMode) {
-    const status = await Location.getForegroundPermissionsAsync().then(
-      (permission) => permission.status,
-      () => Location.PermissionStatus.UNDETERMINED,
+    const undecided = await Location.getForegroundPermissionsAsync().then(
+      (permission) => permission.status === Location.PermissionStatus.UNDETERMINED,
+      () => true,
     );
-    if (
-      status === Location.PermissionStatus.UNDETERMINED &&
-      !(await confirmAction(contextualLocationRequest))
-    )
-      return;
+    if (explanationNeeded(undecided, await wasLocationExplained())) {
+      if (!(await confirmAction(contextualLocationRequest))) return;
+      await markLocationExplained();
+    }
     setChoosing(false);
     setChosen(null);
     start(mode);
   }
 
-  const overlay = useMemo(
-    () =>
-      discoveryOverlay({
-        confirmed: walks.confirmed,
-        // Once finished, a stored adventure comes back through walks.provisional; without
-        // durable storage (browser) the session's own cells are its only record.
-        provisional: new Set([
-          ...walks.provisional,
-          ...(phase === "finished" && walks.status === "ready"
-            ? []
-            : discovery.cells),
-        ]),
-      }),
-    [walks.confirmed, walks.provisional, discovery.cells, phase, walks.status],
-  );
+  const overlay = useMemo(() => {
+    // Once finished, a stored adventure comes back through walks.provisional; without
+    // durable storage (browser) the session's own cells are its only record.
+    const sessionOnly = !(phase === "finished" && walks.status === "ready");
+    return discoveryOverlay({
+      // Ground revealed by captures looks like walked ground (D15); rewards stay separate.
+      confirmed: new Set([...walks.confirmed, ...walks.revealed]),
+      provisional: new Set([
+        ...walks.provisional,
+        ...walks.provisionalCaptures,
+        ...(sessionOnly ? discovery.cells : []),
+        ...(sessionOnly ? capturePreview.cells : []),
+      ]),
+    });
+  }, [walks.confirmed, walks.revealed, walks.provisional, walks.provisionalCaptures, walks.status, discovery.cells,
+    capturePreview.cells, phase]);
 
   // What the map shows: the live adventure, or the restored draft while recovery is offered.
   const recoveredTrail = recovering && recovery ? recovery.trail : null;
@@ -174,6 +186,16 @@ export default function MapHome() {
   const distance = formatDistance(meters);
   const rate = modeStat(shownMode, meters, seconds);
   const activeTime = formatActiveTime(seconds);
+
+  // The pending capture of the adventure on screen (D22).
+  const underway = model.mode === "recording" || model.mode === "paused" || model.mode === "interrupted";
+  const loopStart = underway && capturePreview.open && capturePreview.open.distanceM <= CLOSE_HINT_M
+    ? capturePreview.open : null;
+  const captureMarks = useMemo(
+    () => (underway ? { loops: capturePreview.loops, start: loopStart?.start ?? null } : undefined),
+    [underway, capturePreview.loops, loopStart?.start],
+  );
+  const capturedArea = underway && capturePreview.cells.size ? formatArea(cellsArea(capturePreview.cells)) : null;
 
   const sessionPlaces = [...discovery.cells].filter(
     (c) => !walks.confirmed.has(c),
@@ -294,7 +316,7 @@ export default function MapHome() {
             ]}
             info={{
               icon: "shieldCheck",
-              text: "Pausing breaks your trail. The gap never adds distance, discovery or area.",
+              text: "The paused gap never counts.",
             }}
           >
             <Button
@@ -334,7 +356,7 @@ export default function MapHome() {
             ]}
             info={{
               icon: "shieldCheck",
-              text: "The time away adds no distance, places or active time. Resume starts a new segment.",
+              text: "Time away never counts.",
             }}
           >
             <Button
@@ -370,7 +392,7 @@ export default function MapHome() {
             ]}
             info={{
               icon: "shieldCheck",
-              text: "Saved up to the last accepted point. The time away adds no distance, places or active time.",
+              text: "Saved up to your last point. Time away never counts.",
             }}
           >
             <Button
@@ -414,6 +436,9 @@ export default function MapHome() {
           recenter={recenter + idle.openings}
           pixel={pixel}
           discovery={overlay}
+          territory={territory}
+          capture={captureMarks}
+          onTerritoryPress={setSelected}
           reduceMotion={reduceMotion}
         />
       </View>
@@ -438,6 +463,12 @@ export default function MapHome() {
             />
             {rate && (
               <Chip testID="mode-rate" label={`${rate.label} ${rate.value}`} icon="timer" surface="glass" />
+            )}
+            {capturedArea && (
+              <DiscoveryEstimateChip testID="capture-estimate" label={`Preview ≈ ${capturedArea} · pending`} />
+            )}
+            {loopStart && (
+              <Chip testID="close-loop" label={`Close the loop · ${Math.round(loopStart.distanceM)} m`} icon="route" surface="gold" />
             )}
             {showToast && (
               <DiscoveryEstimateChip
@@ -518,8 +549,30 @@ export default function MapHome() {
                 }
               />
             )}
+          {/* Said while recording, so no effort is lost without the player knowing (D22). */}
+          {underway && capturePreview.oversized && !model.notice && model.mode !== "paused" && (
+            <MapNotice
+              testID="capture-too-large"
+              // The page 03 "split" notice: the way out is to split the area.
+              kind="sample-cap"
+              title="Loop too large to capture"
+              body="Over 4 km². Capture it as smaller loops, on safe paths."
+            />
+          )}
           {panel}
-          {(model.mode === "idle" || model.mode === "finished") &&
+          {model.mode === "idle" && !choosing && detail && (
+            <TerritoryPanel detail={detail} onClose={() => setSelected(null)} />
+          )}
+          {model.mode === "idle" && !choosing && !detail && displayName === null && (
+            <Button
+              variant="secondary"
+              label="Choose a username to capture"
+              icon="flag"
+              style={styles.darkCapsule}
+              onPress={() => router.push("/username")}
+            />
+          )}
+          {(model.mode === "idle" || model.mode === "finished") && !(model.mode === "idle" && detail) &&
             (choosing ? (
               <ModeChooser
                 testID="mode-chooser"
@@ -581,6 +634,9 @@ export default function MapHome() {
           )}
         </View>
       </View>
+      {needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
+        <FirstCaptureSheet name={displayName} onDone={markExplained} />
+      )}
     </View>
   );
 }

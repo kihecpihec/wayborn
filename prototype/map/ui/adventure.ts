@@ -17,12 +17,14 @@ export async function chooseMode(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
 }
 
 /**
- * Presses Start adventure, chooses the mode and accepts the contextual location explanation, which the browser
- * always shows because its permission is undecided (players who postponed it in onboarding).
+ * Presses Start adventure, chooses the mode and accepts the contextual location explanation when it is shown:
+ * the browser's permission stays undecided, but the explanation appears only once per device (ACCESS-04).
  */
 export async function pressStart(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
   await chooseMode(page, mode);
-  await page.getByTestId('confirm-sheet').getByRole('button', { name: 'Continue', exact: true }).click();
+  const sheet = page.getByTestId('confirm-sheet');
+  await expect(sheet.or(home(page).getByTestId('map-hud')).first()).toBeVisible();
+  if (await sheet.isVisible()) await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
 }
 
 /** Starts an adventure and waits until the second walking reading (about 11 m) is accepted. */

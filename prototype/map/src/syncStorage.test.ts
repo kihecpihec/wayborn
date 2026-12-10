@@ -41,19 +41,19 @@ async function plannedWalk(db: ReturnType<typeof openSqlite>["db"], account: str
   return result.plan;
 }
 
-test("a new database is created at the current version 3 and reopening it changes nothing", async () => {
+test("a new database is created at the current version 4 and reopening it changes nothing", async () => {
   const f = fixture();
   try {
     await migrateWalkStorage(f.db);
     const version = () => (f.sqlite.prepare("PRAGMA user_version").get() as { user_version: number }).user_version;
-    assert.equal(version(), 3);
+    assert.equal(version(), 4);
     const tables = () => (f.sqlite.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all() as { name: string }[]).map((t) => t.name);
     assert.deepEqual(tables(), [
-      "confirmed_cell", "confirmed_result", "sync_progress", "walk", "walk_chunk", "walk_meta",
-      "walk_outbox", "walk_plan", "walk_sample", "walk_sync",
+      "confirmed_capture", "confirmed_cell", "confirmed_result", "revealed_cell", "sync_progress", "territory_cache",
+      "walk", "walk_chunk", "walk_meta", "walk_outbox", "walk_plan", "walk_sample", "walk_sync",
     ]);
     await migrateWalkStorage(f.db);
-    assert.equal(version(), 3);
+    assert.equal(version(), 4);
   } finally { f.close(); }
 });
 
@@ -351,7 +351,7 @@ test("the upgrade from version 1 keeps every row, backfills metadata and is atom
     sqlite.close();
     ({ sqlite, db } = openSqlite(path));
     await migrateWalkStorage(db);
-    assert.equal((sqlite.prepare("PRAGMA user_version").get() as { user_version: number }).user_version, 3);
+    assert.equal((sqlite.prepare("PRAGMA user_version").get() as { user_version: number }).user_version, 4);
     assert.deepEqual(snapshot(sqlite), before, "no stored walk row changes");
     // Walks recorded before version 2 are treated as walking under the version 1 rules (decision 6).
     assert.deepEqual(sqlite.prepare("SELECT account_id, walk_id, mode, rules_version FROM walk_meta ORDER BY 1, 2").all().map((r) => ({ ...r })), [

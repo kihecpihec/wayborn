@@ -8,11 +8,14 @@
 // finishing the last one makes the root layout open the app.
 import * as Location from "expo-location";
 import { locationUse, safetyLine } from "../locationExplanation";
+import { markLocationExplained } from "../locationExplained";
 import { router } from "expo-router";
 import React, { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
 import { saveFirstSpecialization } from "../specialization/storage";
+import { DisplayNameForm } from "../territory/DisplayNameForm";
+import { saveDisplayName } from "../territory/profileStorage";
 import { AppText, Button, Chip, Icon, PageDots, color, haptics, layout, radius } from "../ui";
 import { useAuthSession } from "./AuthSession";
 import { PlacedAvatar, entryArt } from "./EntryArt";
@@ -43,22 +46,61 @@ const specializationArt: Record<Specialization, ImageSourcePropType> = {
   cyclist: require("../../assets/ui/mode-cycle.png"),
 };
 
-/** "Step 1 of 2" with its bar: the design's three steps without the unbuilt username step. */
-function StepBar({ step }: { step: 1 | 2 }) {
+/** "Step 1 of 3" with its bar (username, specialization, location). */
+function StepBar({ step }: { step: 1 | 2 | 3 }) {
   return (
     <View style={styles.stepBar} accessible={false}>
-      {[1, 2].map((n) => (
+      {[1, 2, 3].map((n) => (
         <View key={n} style={[styles.stepSegment, n <= step && styles.stepDone]} />
       ))}
     </View>
   );
 }
 
-function StepCount({ step }: { step: 1 | 2 }) {
+function StepCount({ step }: { step: 1 | 2 | 3 }) {
   return (
     <AppText variant="footnote" tone="textSecondary" style={styles.stepCount}>
-      Step {step} of 2
+      Step {step} of 3
     </AppText>
+  );
+}
+
+/** ENT-04 Choose username (new players only, D22). The name is what territory shows. */
+export function UsernameRoute() {
+  const { accountId, completeStep } = useAuthSession();
+  const { busy, run } = useStepAction();
+  const next = async () => {
+    await completeStep("username");
+    router.replace("/onboarding/specialization");
+  };
+  return (
+    <EntryScaffold
+      backdrop={{ kind: "glow" }}
+      testID="onboarding-username"
+      topCenter={<StepBar step={1} />}
+      topRight={<StepCount step={1} />}
+      bottomSpace={4}
+    >
+      <View style={[styles.column, { marginTop: 22, gap: 18 }]}>
+        <AppText variant="entryTitle" accessibilityRole="header">
+          What will the world call you?
+        </AppText>
+        <DisplayNameForm
+          confirmLabel="That's me"
+          save={(name) => (accountId ? saveDisplayName(accountId, name) : Promise.resolve({ status: "offline" as const }))}
+          onSaved={() => run(next)}
+        />
+        <View style={styles.fill} />
+        <InlineLink
+          label="Choose a name later"
+          variant="quietLink"
+          tone="textSecondary"
+          align="center"
+          disabled={busy}
+          onPress={() => run(next)}
+        />
+      </View>
+    </EntryScaffold>
   );
 }
 
@@ -80,8 +122,8 @@ export function SpecializationRoute() {
     <EntryScaffold
       backdrop={{ kind: "glow" }}
       testID="onboarding-specialization"
-      topCenter={<StepBar step={1} />}
-      topRight={<StepCount step={1} />}
+      topCenter={<StepBar step={2} />}
+      topRight={<StepCount step={2} />}
       bottomSpace={4}
     >
       <View style={[styles.column, { marginTop: 22 }]}>
@@ -164,6 +206,7 @@ export function LocationRoute() {
   };
   const allow = () =>
     run(async () => {
+      await markLocationExplained(); // this screen is the explanation (ACCESS-04)
       try {
         // Permission only, on this device: no position is read and nothing about the
         // answer is stored with the account. A fix is taken only when the player starts
@@ -179,8 +222,8 @@ export function LocationRoute() {
       backdrop={{ kind: "glow" }}
       testID="onboarding-location"
       bottomSpace={4}
-      topCenter={choseSpecialization ? <StepBar step={2} /> : undefined}
-      topRight={choseSpecialization ? <StepCount step={2} /> : undefined}
+      topCenter={choseSpecialization ? <StepBar step={3} /> : undefined}
+      topRight={choseSpecialization ? <StepCount step={3} /> : undefined}
     >
       <View style={[styles.column, { marginTop: 22 }]}>
         <AppText variant="onboardingTitle" accessibilityRole="header">

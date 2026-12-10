@@ -13,16 +13,17 @@
 // a per-device operating-system setting and is never stored here: the location step
 // being finished says nothing about whether this phone allows location.
 
-export type OnboardingStep = "specialization" | "location" | "intro";
+export type OnboardingStep = "username" | "specialization" | "location" | "intro";
 
 export type OnboardingState = {
   version: 1;
+  username?: "done";
   specialization?: "done";
   location?: "done";
   intro?: "done";
 };
 
-export const ONBOARDING_STEPS: readonly OnboardingStep[] = ["specialization", "location", "intro"];
+export const ONBOARDING_STEPS: readonly OnboardingStep[] = ["username", "specialization", "location", "intro"];
 
 /** Key in the account's user metadata. */
 export const ONBOARDING_METADATA_KEY = "wayborn_onboarding";
@@ -46,8 +47,9 @@ export function parseOnboarding(raw: unknown): OnboardingState {
 
 export function nextOnboardingStep(state: OnboardingState): OnboardingStep | null {
   // A player who already passed the location step or the intro is not new (they onboarded before M3).
+  // Existing players are asked for a username on the Map and in Settings instead (D22).
   const passed = state.location === "done" || state.intro === "done";
-  return ONBOARDING_STEPS.find((step) => state[step] !== "done" && !(step === "specialization" && passed)) ?? null;
+  return ONBOARDING_STEPS.find((step) => state[step] !== "done" && !((step === "specialization" || step === "username") && passed) && !(step === "username" && state.specialization === "done")) ?? null;
 }
 
 export function recordStep(state: OnboardingState, step: OnboardingStep): OnboardingState {

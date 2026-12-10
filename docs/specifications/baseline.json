@@ -147,23 +147,34 @@
       ]
     },
     "CAPTURE": {
-      "digest": "1b6409be6f87e5e0715da66272b93b27d83082832d2672aef7bb0cc9a8e6dcc8",
+      "digest": "342c4ccce510cdbaa40279cb25b1ea11234c529999f497682d3eb43b7689d473",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
         "CAPTURE-02",
         "CAPTURE-03",
         "CAPTURE-04",
-        "CAPTURE-05"
+        "CAPTURE-05",
+        "CAPTURE-06",
+        "CAPTURE-07",
+        "CAPTURE-08",
+        "CAPTURE-09",
+        "CAPTURE-10",
+        "CAPTURE-11",
+        "CAPTURE-12",
+        "CAPTURE-13"
       ]
     },
     "CLAIM": {
-      "digest": "053304dcbd6bef005b71c7d35a5e8c35a5364e0b7be8284aa275ae2393a5ffcb",
+      "digest": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
       "status": "planned",
       "scenarios": [
         "CLAIM-01",
         "CLAIM-02",
-        "CLAIM-03"
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06"
       ]
     },
     "XP": {
@@ -223,12 +234,13 @@
       ]
     },
     "ACCESS": {
-      "digest": "34a0fe02db411ece4576a9b7d9c0464637318f20a4f316d56e94eed0fae234d0",
+      "digest": "f029817b1fde8003303a41bee6d147a0e62cf1bf735d34dceccffc5bd5ecb8cc",
       "status": "implemented",
       "scenarios": [
         "ACCESS-01",
         "ACCESS-02",
-        "ACCESS-03"
+        "ACCESS-03",
+        "ACCESS-04"
       ]
     },
     "RELEASE": {
@@ -316,7 +328,7 @@
       ]
     },
     "TERRITORY": {
-      "digest": "0ec16e97bf859bce6026cbd27e63fc12d0dc804675fbd0d734522aafd6b024f7",
+      "digest": "41cbf0654b5d0d2d7e6c285d186761513da9ba646d8c53a25fc9079b410db37b",
       "status": "planned",
       "scenarios": [
         "TERRITORY-01",
@@ -324,7 +336,7 @@
       ]
     },
     "ACTIVITY": {
-      "digest": "265828518dcbb5773f7ed9500b43bbb70e78208fba0d1dff9eeb36b2742bcccb",
+      "digest": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
       "status": "planned",
       "scenarios": [
         "ACTIVITY-01",

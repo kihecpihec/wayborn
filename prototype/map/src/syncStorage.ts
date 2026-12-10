@@ -2,10 +2,11 @@
 // chunk plan, each finished walk's sync state, and the confirmed cache built from progress pages.
 // No state and no error here deletes a recorded sample (D16): only discardRejected, which the
 // player must ask for, removes a walk, and only a rejected one.
-import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage } from "./contracts/expedition.ts";
+import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage, type TerritoryCell } from "./contracts/expedition.ts";
 import type { ExpeditionPlan } from "./expeditionPlan.ts";
 import { inWriteOrder, type WalkDatabase } from "./walkStorage";
 
+export type Territory = { asOf: number; cells: TerritoryCell[] };
 export type SyncEntry = { id: string; finishedAt: number; attempts: number; state: LocalSyncState };
 export type SyncProgress = { cursor: number; xp: number; level: number; discoveredCells: number };
 
@@ -179,7 +180,14 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
         const stored = await store.progress();
         if (page.nextCursor < stored.cursor) return { applied: false };
         for (const change of page.changes) {
-          if (change.type === "discovery") {
+          if (change.type === "capture") {
+            for (const cell of change.cells) {
+              await db.run("INSERT OR IGNORE INTO revealed_cell (account_id, cell) VALUES (?, ?)", accountId, cell);
+            }
+            await db.run(
+              "INSERT OR REPLACE INTO confirmed_capture (account_id, walk_id, cells_json) VALUES (?, ?, ?)",
+              accountId, change.expeditionId, JSON.stringify(change.cells));
+          } else if (change.type === "discovery") {
             await db.run("INSERT OR IGNORE INTO confirmed_cell (account_id, cell) VALUES (?, ?)", accountId, change.cell);
           } else if (change.type === "expedition") {
             await db.run(
@@ -215,6 +223,33 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
       return (await db.all<{ cell: string }>(
         "SELECT cell FROM confirmed_cell WHERE account_id = ? ORDER BY cell", accountId)).map((row) => row.cell);
     },
+    /** Ground revealed by captures. Fog shows it like discovered ground; it is never counted as discovery. */
+    async revealedCells(): Promise<string[]> {
+      return (await db.all<{ cell: string }>(
+        "SELECT cell FROM revealed_cell WHERE account_id = ? ORDER BY cell", accountId)).map((row) => row.cell);
+    },
+    /** What each adventure captured, as confirmed then; later takeovers never change it. */
+    async captures(): Promise<Record<string, string[]>> {
+      const rows = await db.all<{ id: string; json: string }>(
+        "SELECT walk_id AS id, cells_json AS json FROM confirmed_capture WHERE account_id = ?", accountId);
+      return Object.fromEntries(rows.map((row) => [row.id, JSON.parse(row.json) as string[]]));
+    },
+    /** Replaces the cached territory unless a newer projection is already stored (TERRITORY-02). */
+    saveTerritory(territory: Territory): Promise<boolean> {
+      return inWriteOrder(db, () => transaction(async () => {
+        if (territory.asOf < (await store.territory()).asOf) return false;
+        await db.run("INSERT OR REPLACE INTO territory_cache (account_id, as_of, cells_json) VALUES (?, ?, ?)",
+          accountId, territory.asOf, JSON.stringify(territory.cells));
+        return true;
+      }));
+    },
+    /** The last territory seen inside the player's revealed map (shown offline too). */
+    async territory(): Promise<Territory> {
+      const [row] = await db.all<{ asOf: number; json: string }>(
+        "SELECT as_of AS asOf, cells_json AS json FROM territory_cache WHERE account_id = ?", accountId);
+      return row ? { asOf: row.asOf, cells: JSON.parse(row.json) as TerritoryCell[] } : { asOf: 0, cells: [] };
+    },
+
     /** Confirmed results, oldest first. Includes walks recorded on another device. */
     async results(): Promise<ExpeditionResult[]> {
       return (await db.all<{ json: string }>(

@@ -251,6 +251,9 @@ values, and the cycling validation gate. See [M3 activity modes](m3-activity-mod
 
 Required feature IDs: `CAPTURE, CLAIM, TERRITORY, ACTIVITY`.
 
+**M4 implementation status (10 December 2026, in review):** built and covered locally against the real
+backend and a browser; not deployed and not tried on a phone. See [M4 territory capture](m4-territory-capture.md).
+
 **Outcome:** run/walk to capture cells, see competitors' territory, and review a card
 showing the confirmed captured shape, area and duration.
 

@@ -13,6 +13,9 @@ import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
 import { newPlaces } from "./adventureSummary";
 import { resultModel, type ResultModel } from "./adventureResult";
+import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
+import { ZoneImage } from "./territory/ZoneImage";
+import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
 import {
   AppText,
@@ -40,7 +43,7 @@ export function AdventureResult({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const sync = useSync();
   const online = useOnline();
-  const { walks, session, lastFinished, finishedAt } = useWalkSession();
+  const { walks, session, lastFinished, finishedAt, capturePreview } = useWalkSession();
 
   // In a browser nothing is stored: the summary of this session's adventure is the only record.
   const sessionNumber = id.startsWith("session-") ? Number(id.slice(8)) : null;
@@ -58,6 +61,21 @@ export function AdventureResult({ id }: { id: string }) {
       : summary
         ? newPlaces(summary.cells, walks.confirmed)
         : null;
+  const confirmedCapture = walks.results[id]?.capture;
+  const captureCells = walks.captures[id];
+  // A browser keeps nothing: only the latest adventure of this session still has its preview.
+  const { displayName } = useTerritoryProfile();
+  const preview = sessionNumber === null
+    ? (stored?.capture ?? null)
+    : isLatestSession && displayName
+      ? { cells: [...capturePreview.cells], rejected: (capturePreview.oversized ? { too_large: 1 } : {}) as Record<string, number> }
+      : null;
+  const previewCells = preview?.cells ?? null;
+  const captureLine = confirmedCapture
+    ? confirmedCaptureLine(confirmedCapture, captureCells)
+    : entry?.state.state !== "confirmed" && preview
+      ? pendingCaptureLine(preview, walks.territory.cells)
+      : null;
   // Cells confirmed by this adventure are now in the confirmed set; the estimate is only
   // meaningful before confirmation, so a confirmed result never compares against it.
   const model = resultModel({
@@ -65,6 +83,7 @@ export function AdventureResult({ id }: { id: string }) {
     result: walks.results[id],
     estimatedPlaces: entry?.state.state === "confirmed" ? null : estimatedPlaces,
     progress: walks.progress,
+    capture: captureLine,
     available: sync.snapshot.availability !== "unavailable",
     online,
     formatTime: clock,
@@ -90,6 +109,10 @@ export function AdventureResult({ id }: { id: string }) {
   return (
     <AdventureResultView
       model={model}
+      zone={captureCells ?? previewCells}
+      duration={walks.results[id] ? durationLabel(seconds, walks.results[id].finishedAt - walks.results[id].startedAt)
+        : summary ? durationLabel(seconds, summary.endedAt - summary.startedAt) : null}
+      held={captureCells?.length ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
       meters={meters}
       seconds={seconds}
@@ -115,6 +138,12 @@ export function AdventureResult({ id }: { id: string }) {
 
 export type AdventureResultViewProps = {
   model: ResultModel;
+  /** The captured zone's cells, drawn when there are any. */
+  zone?: string[] | null;
+  /** Active and elapsed time, shown under the zone. */
+  duration?: string | null;
+  /** What the player holds of it now. */
+  held?: string | null;
   /** Recorded activity; Walk when omitted. */
   mode?: ActivityMode;
   meters: number;
@@ -133,6 +162,9 @@ export type AdventureResultViewProps = {
 /** Presentational sheet content; the showcase renders it with illustrative values. */
 export function AdventureResultView({
   model,
+  zone = null,
+  held = null,
+  duration = null,
   mode = "walk",
   meters,
   seconds,
@@ -180,6 +212,26 @@ export function AdventureResultView({
               <AppText variant="rewardValue" tone="textAccent">{`+${model.xp} XP`}</AppText>
             )}
           </View>
+          {model.capture && (
+            <View style={styles.reward} testID="result-capture" accessible accessibilityLabel={`${model.capture.headline}. ${model.capture.detail}. ${pending ? "about " : ""}${model.capture.xp} capture XP`}>
+              <IconTile icon="flag" tone="neutral" />
+              <View style={styles.rewardText}>
+                <AppText variant="cardTitle" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {model.capture.headline}
+                </AppText>
+                <AppText variant="subtitle" tone="textSecondary">
+                  {held ?? model.capture.detail}
+                </AppText>
+              </View>
+              {model.capture.xp > 0 && (
+                <AppText variant="rewardValue" tone="textAccent">{`${pending ? "≈ " : ""}+${model.capture.xp} XP`}</AppText>
+              )}
+            </View>
+          )}
+          {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
+          {!!zone?.length && duration && (
+            <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
+          )}
           <View style={styles.total}>
             <AppText variant="overline" tone="textSecondary" style={styles.grow}>
               {pending ? "Total · estimate (≈)" : "Total · confirmed"}

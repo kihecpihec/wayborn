@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "CAPTURE",
+      "before": "1b6409be6f87e5e0715da66272b93b27d83082832d2672aef7bb0cc9a8e6dcc8",
+      "after": "342c4ccce510cdbaa40279cb25b1ea11234c529999f497682d3eb43b7689d473",
+      "rationale": "D15's open capture rules are resolved by D22, revised to the gameplay rules agreed on 10 December 2026.",
+      "impact": "Enclosure anywhere replaces loops back to the start; one rule set for all modes; 4 km\u00b2 limit with a warning; 10 XP with a rolling 24-hour cooldown; username required. CAPTURE-02 no longer expects a path band; CAPTURE-06..13 added. Cells are those centred inside the walked loop (no boundary inflation), the adventure limit never removes an earlier loop, and the oversized warning asks for smaller loops on safe paths.",
+      "review": "Hanan: review the grid method and the limits. They are provisional beta values with no field evidence."
+    },
+    {
+      "feature": "CLAIM",
+      "before": "053304dcbd6bef005b71c7d35a5e8c35a5364e0b7be8284aa275ae2393a5ffcb",
+      "after": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
+      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
+      "impact": "Ordering is by the last recorded fix's time, bounded by finish and receipt, ties by adventure ID. CLAIM-04..06 added.",
+      "review": "Check the ordering rule against competition rules (D09)."
+    },
+    {
+      "feature": "TERRITORY",
+      "before": "0ec16e97bf859bce6026cbd27e63fc12d0dc804675fbd0d734522aafd6b024f7",
+      "after": "41cbf0654b5d0d2d7e6c285d186761513da9ba646d8c53a25fc9079b410db37b",
+      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
+      "impact": "The projection is revealed-cell filtered, paged and rate limited; viewport and guild filters are not built.",
+      "review": "Two-user visibility is covered by TERRITORY-01 and PRIVACY-01."
+    },
+    {
+      "feature": "ACTIVITY",
+      "before": "265828518dcbb5773f7ed9500b43bbb70e78208fba0d1dff9eeb36b2742bcccb",
+      "after": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
+      "rationale": "Zone images are generated on the owner's device, so there is no thumbnail URL to protect before sharing exists (M6).",
+      "impact": "ACTIVITY-03 now checks the data behind the image instead of a URL; audience revocation moves with sharing to M6.",
+      "review": "This changes an expected result; confirm that is acceptable."
+    }
+  ]
+}

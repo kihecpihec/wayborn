@@ -58,7 +58,7 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await settings(page).getByRole('button', { name: /^Location, / }).click();
   const location = page.getByTestId('location-screen');
   await expect(location.getByTestId('location-status')).toHaveText(/While using|Not allowed|Not asked yet|Unknown/);
-  await expect(location.getByText('Shows you on the map while Wayborn is open. Routes are recorded only during an adventure you start.')).toBeVisible();
+  await expect(location.getByText('Shows you on the map while open. Records routes only during adventures.')).toBeVisible();
   await expect(location.getByText('Later release')).toHaveCount(0);
   await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
   await back(page, 'location-screen');

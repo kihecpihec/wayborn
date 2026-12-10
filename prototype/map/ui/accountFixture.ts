@@ -47,11 +47,17 @@ export async function registerOnly(page: Page) {
   return { email, password };
 }
 
-/** Skips the specialization (ENT-05), location (ENT-06 "Not now") and intro (ENT-07 "Skip") steps. */
+/** Skips the username (ENT-04), specialization (ENT-05), location (ENT-06 "Not now") and intro (ENT-07 "Skip") steps. */
 export async function finishOnboarding(page: Page) {
+  await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+}
+
+/** ENT-04 "Choose a name later". */
+export async function skipUsername(page: Page) {
+  await page.getByRole("button", { name: "Choose a name later", exact: true }).click();
 }
 
 /** ENT-05 "Skip for now": the player starts as Walker. */
