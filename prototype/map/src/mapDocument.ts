@@ -28,6 +28,7 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
 .wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
+.wb-owner{transform:translate(-50%,-50%);white-space:nowrap;border:0;border-radius:2px;padding:4px 10px;font:800 12px/16px Nunito,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 #pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Nunito,system-ui,-apple-system,sans-serif;pointer-events:none}
 `;
 
@@ -246,10 +247,17 @@ let latest;
 let applyUpdate;
 let latestDiscovery;
 let applyDiscovery;
+let latestTerritory;
+let applyTerritory;
 window.updateWayborn=data=>{
   if(data?.type==='wayborn-discovery'){
     latestDiscovery=data.discovery;
     if(applyDiscovery)applyDiscovery();
+    return;
+  }
+  if(data?.type==='wayborn-territory-layer'){
+    latestTerritory=data;
+    if(applyTerritory)applyTerritory();
     return;
   }
   if(!data||data.type!=='wayborn-location')return;
@@ -369,6 +377,37 @@ window.wbFog={
 applyDiscovery=()=>{if(latestDiscovery)redrawFog()};
 applyDiscovery();
 soonFog();
+
+/* Territory (M4): owner colours and tags above the fog. The data holds only ground inside the
+   revealed map. Pending capture is a dashed outline, never a solid fill. */
+map.createPane('territory').style.zIndex=390;
+const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map);
+const TERRITORY={mine:{fill:'#69d7a0',edge:'#2f6b4a',tag:'#69d7a0',text:'#16243e'},rival:{fill:'#dd5f47',edge:'#8f2e1c',tag:'#dd5f47',text:'#ffffff'}};
+function press(owner){
+  const message=JSON.stringify({type:'wayborn-territory',name:owner.name,mine:owner.mine});
+  if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(message);else if(window.parent!==window)window.parent.postMessage(message,'*');
+}
+applyTerritory=()=>{
+  territoryLayer.clearLayers();captureLayer.clearLayers();
+  const data=latestTerritory;if(!data)return;
+  (data.territory||[]).forEach(owner=>{
+    const look=owner.mine?TERRITORY.mine:TERRITORY.rival;
+    L.polygon(owner.polygons,{pane:'territory',color:look.edge,weight:3,fillColor:look.fill,fillOpacity:.38}).on('click',()=>press(owner)).addTo(territoryLayer);
+    // Names are other players' input: set as text, never as markup.
+    const tag=document.createElement('button');tag.type='button';tag.className='wb-owner';
+    tag.textContent=owner.mine?'You':owner.name;tag.style.background=look.tag;tag.style.color=look.text;
+    tag.setAttribute('aria-label',owner.mine?'Your territory':'Territory held by '+owner.name);
+    L.marker(owner.label,{keyboard:false,zIndexOffset:200,icon:L.divIcon({className:'wb-owner-anchor',iconSize:[0,0],html:tag})}).on('click',()=>press(owner)).addTo(territoryLayer);
+  });
+  if(data.capture){
+    data.capture.loops.forEach(ring=>L.polygon(ring.map(p=>[p.latitude,p.longitude]),{pane:'territory',color:'#16243e',weight:2,dashArray:'4 4',fill:false,interactive:false}).addTo(captureLayer));
+    const s=data.capture.start;
+    if(s)L.circleMarker([s.latitude,s.longitude],{pane:'territory',radius:16,color:'#ffcc43',weight:4,fill:false,interactive:false}).addTo(captureLayer);
+  }
+};
+applyTerritory();
+/* Read-only inspection for browser tests. */
+window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),loops:()=>latestTerritory&&latestTerritory.capture?latestTerritory.capture.loops.length:0};
 
 /* Trail: ink casing with a gold line (M2-03), one polyline pair per segment, never joined
    across a pause, interruption or GPS gap. */

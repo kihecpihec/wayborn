@@ -48,7 +48,7 @@ function intersects(a: Point, b: Point, c: Point, d: Point) {
     orientation(c, d, a) * orientation(c, d, b) <= 0;
 }
 
-function crossedCells(start: Coordinate, end: Coordinate): string[] | null {
+export function crossedCells(start: Coordinate, end: Coordinate): string[] | null {
   const first = latLngToCell(start.latitude, start.longitude, 11);
   const last = latLngToCell(end.latitude, end.longitude, 11);
   const a: Point = [start.longitude, start.latitude];
@@ -79,6 +79,10 @@ function evaluateSegments<Segment extends string | number>(
   rules: ModeRules,
   checkpoint: SegmentState<Segment> | null,
   samples: Iterable<Fix & { segment: Segment }>,
+  // Called for every accepted fix; `continues` is false when it starts a new segment (capture, D22).
+  onAccept?: (fix: Coordinate, continues: boolean) => void,
+  // False when only the accepted fixes are wanted: cell coverage is by far the costliest step.
+  cover = true,
 ): { state: SegmentState<Segment>; cells: string[] } | { reason: CoverageFailure } {
   const state: SegmentState<Segment> = checkpoint ? { ...checkpoint, rejected: { ...checkpoint.rejected } } : {
     rulesVersion: rules.rulesVersion,
@@ -122,12 +126,14 @@ function evaluateSegments<Segment extends string | number>(
         reject("jitter");
         continue;
       }
-      const crossed = crossedCells(previous, sample);
+      const crossed = cover ? crossedCells(previous, sample) : [];
       if (!crossed) return { reason: "coverage_limit" };
       for (const cell of crossed) cells.add(cell);
       state.distanceM += metres;
+      onAccept?.(sample, true);
     } else {
-      cells.add(latLngToCell(sample.latitude, sample.longitude, 11));
+      onAccept?.(sample, false);
+      if (cover) cells.add(latLngToCell(sample.latitude, sample.longitude, 11));
     }
     const { latitude, longitude, accuracy, timestamp } = sample;
     state.lastFix = { latitude, longitude, accuracy, timestamp };
@@ -137,7 +143,7 @@ function evaluateSegments<Segment extends string | number>(
   return { state, cells: [...cells].sort() };
 }
 
-function* sampleFixes(samples: readonly Sample[]): Iterable<Fix & { segment: number }> {
+function* sampleFixes(samples: Iterable<Sample>): Iterable<Fix & { segment: number }> {
   for (const [, segment, latitude, longitude, accuracy, timestamp] of samples) {
     yield { segment, latitude, longitude, accuracy, timestamp };
   }
@@ -152,6 +158,16 @@ export function evaluateChunk(
   const rules = rulesForVersion(version);
   if (!rules || (state && state.rulesVersion !== version)) return { reason: "unsupported_rules_version" };
   return evaluateSegments(rules, state, sampleFixes(samples));
+}
+
+/** The fixes the movement rules accept, with where the track is continuous. Capture reads these. */
+export function acceptedFixes(version: string, samples: Iterable<Sample>): (Coordinate & { continues: boolean })[] {
+  const rules = rulesForVersion(version);
+  const fixes: (Coordinate & { continues: boolean })[] = [];
+  if (!rules) return fixes;
+  evaluateSegments(rules, null, sampleFixes(samples), ({ latitude, longitude }, continues) =>
+    fixes.push({ latitude, longitude, continues }), false);
+  return fixes;
 }
 
 export function summarize(state: EvaluatorState): Summary {

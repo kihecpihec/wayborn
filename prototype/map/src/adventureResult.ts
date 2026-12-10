@@ -3,6 +3,7 @@
 // and progress; the estimate is shown separately and never added to them (PROGRESS, XP-03).
 import type { ErrorCode, ExpeditionResult } from "./contracts/expedition.ts";
 import type { SyncEntry } from "./syncStorage.ts";
+import type { CaptureLine } from "./territory/captureSummary";
 import { rejectionReason, syncChip, type SyncChip } from "./syncCopy";
 import {
   ESTIMATED_XP_PER_PLACE,
@@ -18,6 +19,8 @@ export type ResultInput = {
   /** Places the adventure adds beyond confirmed discovery, per the walking evaluator; null if unknown. */
   estimatedPlaces: number | null;
   progress: { xp: number; level: number };
+  /** Capture wording for this adventure (confirmed or estimated); absent without capture. */
+  capture?: CaptureLine | null;
   available: boolean;
   online: boolean;
   formatTime: (ms: number) => string;
@@ -36,6 +39,7 @@ export type ResultModel =
       totalXp: number;
       level: Level;
       note: string;
+      capture?: CaptureLine;
     }
   | {
       kind: "clock";
@@ -51,6 +55,7 @@ export type ResultModel =
       xp: number;
       level: Level;
       note: string | null;
+      capture?: CaptureLine;
     }
   | { kind: "rejected"; title: "Adventure not accepted"; reason: string; code: ErrorCode };
 
@@ -77,6 +82,7 @@ export function resultModel(input: ResultInput): ResultModel {
       headline: discoveryHeadline(places),
       detail: `${formatPlaces(places)} · confirmed · permanent`,
       xp: result.xpAwarded,
+      ...(input.capture && { capture: input.capture }),
       level: level(input.progress, 0),
       note:
         estimate !== null && estimate > places
@@ -99,8 +105,9 @@ export function resultModel(input: ResultInput): ResultModel {
     headline: known ? discoveryHeadline(places) : "New ground pending",
     detail: known ? `${formatPlaces(places)} · pending · estimate` : "Wayborn confirms the places",
     xpLabel: known ? `≈ +${xp} XP` : "≈ … XP",
-    totalXp: xp,
-    level: level(input.progress, xp),
+    totalXp: xp + (input.capture?.xp ?? 0),
+    ...(input.capture && { capture: input.capture }),
+    level: level(input.progress, xp + (input.capture?.xp ?? 0)),
     note: input.entry
       ? "Wayborn's server confirms the final places and XP. Your adventure is stored on this phone until then."
       : "This browser keeps the adventure for this session only. Use the app on your phone to save and sync it.",

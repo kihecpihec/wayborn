@@ -2,7 +2,7 @@
 // No react-native, expo or Node imports, explicit .ts extensions: the Deno edge runtime imports
 // this file directly. Hashing is injected because the phone and the server hash differently.
 import {
-  ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION, isActivityMode,
+  CAPTURE_RULES_ID, ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION, isActivityMode,
   type ChunkUpload, type CommitRequest, type ErrorBody, type ErrorCode, type Sample,
 } from "./expedition.ts";
 
@@ -77,7 +77,11 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   if (!isObject(body)) return fail("invalid_payload");
   if (body.schema !== EXPEDITION_SCHEMA) return fail(typeof body.schema === "string" ? "unsupported_schema" : "invalid_payload");
   const keys = ["schema", "mode", "rulesVersion", "startedAt", "finishedAt", "sampleCount", "chunkCount", "contentHash"];
-  if (!hasExactly(body, keys)) return fail("invalid_payload");
+  // `captureRules` is optional so a commit from a client without capture stays valid.
+  if (!hasExactly(body, "captureRules" in body ? [...keys, "captureRules"] : keys)) return fail("invalid_payload");
+  if ("captureRules" in body && body.captureRules !== CAPTURE_RULES_ID) {
+    return fail(typeof body.captureRules === "string" ? "unsupported_rules_version" : "invalid_payload");
+  }
   const { mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash } = body;
   if (!isCount(startedAt) || !isCount(finishedAt)) return fail("invalid_payload");
   if (!isCount(sampleCount) || sampleCount < 1 || !isCount(chunkCount) || chunkCount < 1) return fail("invalid_payload");
@@ -86,7 +90,9 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   if (!isActivityMode(mode)) return fail("unsupported_mode");
   // The rules version must be the one this mode was recorded under: a mismatch is never reinterpreted.
   if (rulesVersion !== RULES_VERSION_BY_MODE[mode]) return fail("unsupported_rules_version");
-  return { ok: true, value: { schema: EXPEDITION_SCHEMA, mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash } };
+  const value: CommitRequest = { schema: EXPEDITION_SCHEMA, mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash };
+  if ("captureRules" in body) value.captureRules = CAPTURE_RULES_ID;
+  return { ok: true, value };
 }
 
 /** Commit step 4: the staged samples must hash to the content hash the phone declared. */

@@ -1,4 +1,5 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
+import * as capture from "./exerciseCapture.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
   exerciseM2Upgrade,
@@ -264,6 +265,26 @@ executable["PROGRESS-03"] = () => {
 };
 
 // M2 Profile and sign-out (plan steps 8 and 9): real storage and the screens' models.
+// M4 capture: real backend cases, the shared card model and the browser views.
+executable["CAPTURE-01"] = capture.exerciseLoopCapture;
+executable["CAPTURE-02"] = capture.exerciseOpenAndLargeRoutes;
+executable["CAPTURE-03"] = capture.exerciseCrossedAndInterrupted;
+executable["CAPTURE-05"] = capture.exerciseRecapture;
+for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07"]) executable[id] = () => runBrowser(id);
+executable["CAPTURE-08"] = capture.exerciseOldClientsAndUnnamed;
+executable["CAPTURE-09"] = capture.exerciseDisplayNames;
+executable["CLAIM-01"] = capture.exercisePartialTakeover;
+executable["CLAIM-02"] = capture.exerciseConcurrentClaims;
+executable["CLAIM-03"] = capture.exerciseCaptureRollback;
+executable["CLAIM-04"] = capture.exerciseLateUpload;
+executable["TERRITORY-01"] = capture.exerciseRevealedTerritory;
+executable["TERRITORY-02"] = capture.exerciseStaleTerritory;
+executable["PRIVACY-01"] = capture.exerciseRevealedTerritory;
+executable["PRIVACY-02"] = capture.exerciseForbiddenWrites;
+executable["ACTIVITY-01"] = capture.exerciseHistoricalCard;
+executable["ACTIVITY-02"] = capture.exerciseHistoricalCard;
+executable["ACTIVITY-03"] = capture.exercisePrivateCapture;
+
 executable["PROGRESS-04"] = exerciseProfileProgress;
 executable["PROGRESS-05"] = exerciseProfileProgress;
 executable["ISOLATION-03"] = exerciseSignOutWithUnsynced;
@@ -282,7 +303,7 @@ async function runBrowser(id: string) {
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
-  "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01",
+  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01",
 ]) {
   executable[id] = () => runBrowser(id);
 }

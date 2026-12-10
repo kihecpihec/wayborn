@@ -8,14 +8,14 @@ import type { Page } from '@playwright/test';
 // 'silent' grants access but never reports a fix; 'weak' sends two walking readings, then
 // readings with 80 m accuracy that the walking rules do not accept. 'controlled' streams like
 // 'stream', with the accuracy the test sets through setGpsAccuracy (5 m until then).
-export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
+export async function stubGps(page: Page, behaviour: 'loop' | 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
   await page.addInitScript((mode) => {
     let reading = 0;
     let watches = 0;
     const streams = new Map<number, ReturnType<typeof setInterval>>();
     Object.defineProperty(navigator, 'geolocation', { value: {
       watchPosition(success: (p: unknown) => void) {
-        if (mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled' && mode !== 'still') throw new Error('Unexpected GPS watch: ' + mode);
+        if (mode !== 'loop' && mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled' && mode !== 'still') throw new Error('Unexpected GPS watch: ' + mode);
         const send = () => {
           reading += 1;
           const accuracy = (window as unknown as { gpsAccuracy?: number }).gpsAccuracy ?? 5;
@@ -24,6 +24,20 @@ export async function stubGps(page: Page, behaviour: 'forbid' | 'walk' | 'stream
         // expo-location tags events with this id, so each watch needs its own.
         const id = ++watches;
         if (mode === 'silent') return id;
+        // A square of 100 m sides back to the start, one reading per 700 ms, then silence.
+        if (mode === 'loop') {
+          const metre = 1 / 111_320;
+          let step = 0;
+          const next = () => {
+            if (step > 36) return;
+            const side = Math.min(3, Math.floor(step / 9)), along = ((step - side * 9) / 9) * 100;
+            const [x, y] = [[along, 0], [100, along], [100 - along, 100], [0, 100 - along]][side];
+            success({ timestamp: 1_000_000 + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+          };
+          setTimeout(next, 50);
+          streams.set(id, setInterval(next, 150));
+          return id;
+        }
         // The same place again and again: a player standing still.
         if (mode === 'still') {
           const here = () => success({ timestamp: 1_000_000 + ++reading * 1_000, coords: { latitude: 46.5, longitude: 14.5, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });

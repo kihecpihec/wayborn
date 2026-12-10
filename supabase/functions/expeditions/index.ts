@@ -20,6 +20,10 @@ import {
   summarize,
   type EvaluatorState,
 } from "../../../prototype/map/src/rules/evaluator.ts";
+import {
+  CAPTURE_RULES_VERSION,
+  evaluateCapture,
+} from "../../../prototype/map/src/rules/capture.ts";
 
 const base = Deno.env.get("SUPABASE_URL")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -271,6 +275,10 @@ Deno.serve(async (request: Request) => {
       );
       if (timeError) fail(timeError);
       const summary = summarize(chunks[chunks.length - 1].state);
+      // D22: capture is evaluated here from the staged samples, never from anything the phone claims.
+      const capture = commit.captureRules
+        ? { rules: CAPTURE_RULES_VERSION, ...evaluateCapture(commit.mode, samples) }
+        : null;
       return json(
         await rpc("commit_submission", {
           p_user: user.id,
@@ -282,6 +290,8 @@ Deno.serve(async (request: Request) => {
           p_rejected_samples: summary.rejected,
           p_cells: [...new Set(chunks.flatMap((chunk) => chunk.cells))].sort(),
           p_received_at: Date.now(),
+          // Omitted without capture, so this function also works before the M4 migration.
+          ...(capture && { p_capture: capture }),
         }),
       );
     }

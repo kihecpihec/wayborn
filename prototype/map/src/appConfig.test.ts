@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { buildConfig, resolveVariant } from "../app.config.ts";
+import { applyPendingNative, buildConfig, pendingLocationDescription, resolveVariant } from "../app.config.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const base = JSON.parse(read("app.json")).expo;
@@ -48,4 +48,12 @@ test("no secret material is committed in distribution config", () => {
   const all = [read("eas.json"), read("app.config.ts"), read("../../scripts/beta_distribute.py")].join("\n");
   assert.doesNotMatch(all, /sb_secret_|service_role|BEGIN [A-Z ]*PRIVATE KEY|EXPO_TOKEN\s*[:=]\s*\S{8,}/);
   assert.match(all, /sb_publishable_/); // the only committed key is the public, RLS-protected one
+});
+
+test("the corrected location description waits for the next native build", () => {
+  const description = (config: ReturnType<typeof applyPendingNative>) =>
+    (config.plugins?.find((p) => Array.isArray(p) && p[0] === "expo-location") as [string, Record<string, string>])[1]
+      .locationWhenInUsePermission;
+  assert.notEqual(description(applyPendingNative(base, false)), pendingLocationDescription);
+  assert.equal(description(applyPendingNative(base, true)), pendingLocationDescription);
 });

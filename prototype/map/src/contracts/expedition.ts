@@ -15,6 +15,8 @@ export const RULES_VERSION_BY_MODE = {
 export const RULES_VERSION = RULES_VERSION_BY_MODE.walk;
 export const isActivityMode = (value: unknown): value is ActivityMode =>
   typeof value === "string" && (ACTIVITY_MODES as readonly string[]).includes(value);
+/** Territory capture rules (D22). Named by the commit of an adventure that was started with capture. */
+export const CAPTURE_RULES_ID = "capture-rules-v1";
 export const XP_RULES_VERSION = "xp-rules-v1"; // trial, D07
 
 /** All limits are trial values (D06, D16) until CPU and finalization are measured. */
@@ -105,6 +107,22 @@ export type CommitRequest = {
   sampleCount: number;
   chunkCount: number;
   contentHash: string;
+  /** D22: present when this adventure may capture territory. Absent keeps discovery only. */
+  captureRules?: typeof CAPTURE_RULES_ID;
+};
+
+/** What an adventure captured, as the server applied it. Present only when capture was requested. */
+export type CaptureResult = {
+  rules: typeof CAPTURE_RULES_ID;
+  status: "captured" | "none" | "no_display_name";
+  loops: number;
+  /** Cells inside this adventure's loops; all are revealed to the player for good. */
+  cells: number;
+  /** Cells newly transferred to the player. Ground already owned is not counted. */
+  takenCells: number;
+  fromRivals: { name: string; cells: number }[];
+  rejected: Record<string, number>;
+  xp: number;
 };
 
 export type Totals = { xp: number; level: number; discoveredCells: number };
@@ -129,7 +147,12 @@ export type ExpeditionResult = {
   receivedAt: number;
   finalizedAt: number;
   cursor: number;
+  capture?: CaptureResult;
 };
+
+/** territory_view: [cell, owner display name, is mine, captured at (own cells only)]. */
+export type TerritoryCell = [cell: string, owner: string, mine: boolean, since: number | null];
+export type TerritoryPage = { cells: TerritoryCell[]; next: string | null; asOf: number };
 
 /** GET /expeditions/{id} before commit, so a client can resume after a lost response. */
 export type OpenExpedition = {
@@ -141,7 +164,8 @@ export type OpenExpedition = {
 /** progress_changes(after_cursor, page_size): owner-only, ordered by cursor. */
 export type ProgressChange =
   | { cursor: number; type: "discovery"; cell: string; expeditionId: string }
-  | { cursor: number; type: "xp"; reason: "first_discovery"; key: string; amount: number; xpRulesVersion: string; expeditionId: string }
+  | { cursor: number; type: "xp"; reason: "first_discovery" | "capture_area"; key: string; amount: number; xpRulesVersion: string; expeditionId: string }
+  | { cursor: number; type: "capture"; expeditionId: string; cells: string[]; takenCells: number }
   | { cursor: number; type: "expedition"; result: ExpeditionResult };
 export type ProgressPage = {
   changes: ProgressChange[];

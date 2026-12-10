@@ -13,6 +13,15 @@ export function nextStep(reading: PermissionReading): "proceed" | "ask" | "block
   return reading.canAskAgain ? "ask" : "blocked";
 }
 
+/**
+ * Whether Wayborn's own explanation precedes the system prompt (ACCESS-03, ACCESS-04): only
+ * while the permission is undecided and only once per phone. iOS returns an "Allow Once"
+ * permission to undecided when the app closes; the system prompt alone is enough then.
+ */
+export function explanationNeeded(undecided: boolean, explained: boolean) {
+  return undecided && !explained;
+}
+
 /** The outcome after the system prompt was shown (or could not be shown). */
 export function afterPrompt(reading: PermissionReading): LocationAccessResult {
   if (reading.granted) return "granted";

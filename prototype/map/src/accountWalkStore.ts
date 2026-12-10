@@ -3,9 +3,10 @@ import {
   syncStorage,
   type SyncEntry,
   type SyncProgress,
+  type Territory,
 } from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
-import { replayDiscovery } from "./discovery.ts";
+import { replayCapture, replayDiscovery } from "./discovery.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {
@@ -26,6 +27,13 @@ type Snapshot = {
   /** Cells of finished adventures that are not settled yet (no drafts): the Profile estimate. */
   waitingCells: ReadonlySet<string>;
   discoveryIncomplete: boolean;
+  /** Ground revealed by confirmed captures (D15 rule 8). Not discovery: never counted or rewarded. */
+  revealed: ReadonlySet<string>;
+  /** Confirmed capture cells by walk id. */
+  captures: Readonly<Record<string, string[]>>;
+  /** Cells that waiting adventures may capture (preview, not owned). */
+  provisionalCaptures: ReadonlySet<string>;
+  territory: Territory;
   error: string;
   busy: boolean;
   refreshFailed: boolean;
@@ -50,6 +58,10 @@ export function createAccountWalkStore(
     provisional: new Set(),
     waitingCells: new Set(),
     discoveryIncomplete: false,
+    revealed: new Set(),
+    captures: {},
+    provisionalCaptures: new Set(),
+    territory: { asOf: 0, cells: [] },
     error: "",
     busy: false,
     refreshFailed: false,
@@ -65,7 +77,7 @@ export function createAccountWalkStore(
     store: ReturnType<typeof walkStorage>,
     syncStore: ReturnType<typeof syncStorage>,
   ) {
-    const [drafts, pending, entries, results, progress, confirmed, modes] =
+    const [drafts, pending, entries, results, progress, confirmed, modes, revealed, captures, territory] =
       await Promise.all([
         store.drafts(),
         store.pending(),
@@ -74,9 +86,13 @@ export function createAccountWalkStore(
         syncStore.progress(),
         syncStore.confirmedCells(),
         store.modes(),
+        syncStore.revealedCells(),
+        syncStore.captures(),
+        syncStore.territory(),
       ]);
     const provisional = new Set<string>();
     const waitingCells = new Set<string>();
+    const provisionalCaptures = new Set<string>();
     let discoveryIncomplete = false;
     const settled = new Set(
       entries
@@ -95,7 +111,12 @@ export function createAccountWalkStore(
       ...pending.filter((w) => !settled.has(w.id)),
     ]) {
       try {
-        const cells = replayDiscovery(await store.samples(id), modes[id] ?? "walk");
+        const samples = await store.samples(id);
+        const mode = modes[id] ?? "walk";
+        if (await store.captures(id)) {
+          for (const cell of replayCapture(samples, mode)) provisionalCaptures.add(cell);
+        }
+        const cells = replayDiscovery(samples, mode);
         if (cells) {
           for (const cell of cells) {
             provisional.add(cell);
@@ -117,6 +138,10 @@ export function createAccountWalkStore(
       provisional,
       waitingCells,
       discoveryIncomplete,
+      revealed: new Set(revealed),
+      captures,
+      provisionalCaptures,
+      territory,
     };
   }
   async function refresh() {

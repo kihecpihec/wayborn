@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import { summarizeSamples, type AdventureSummary } from "./adventureSummary";
 import { segmentsFromSamples, type Trail } from "./trail";
+import { replayCapture } from "./discovery.ts";
 import type { walkStorage } from "./walkStorage";
 
-type Store = Pick<ReturnType<typeof walkStorage>, "samples"> & Partial<Pick<ReturnType<typeof walkStorage>, "meta">>;
-export type StoredAdventure = { summary: AdventureSummary | null; trail: Trail };
+type Store = Pick<ReturnType<typeof walkStorage>, "samples"> & Partial<Pick<ReturnType<typeof walkStorage>, "meta" | "captures">>;
+export type StoredAdventure = {
+  summary: AdventureSummary | null;
+  trail: Trail;
+  /** Cells its loops would capture (preview); null when it was recorded without capture. */
+  captureCells: string[] | null;
+};
 
 // A finished or abandoned adventure's samples never change, so each is read once per store.
 const cache = new WeakMap<Store, Map<string, Promise<StoredAdventure>>>();
@@ -15,7 +21,8 @@ export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdv
   let loading = byId.get(id);
   if (!loading) {
     // The adventure is replayed under the rules of the mode it was recorded in (D13).
-    loading = Promise.all([store.samples(id), store.meta?.(id)]).then(([samples, meta]) => ({
+    loading = Promise.all([store.samples(id), store.meta?.(id), store.captures?.(id)]).then(([samples, meta, captures]) => ({
+      captureCells: captures ? replayCapture(samples, meta?.mode ?? "walk") : null,
       summary: summarizeSamples(samples, meta?.mode ?? "walk"),
       trail: segmentsFromSamples(samples),
     }));

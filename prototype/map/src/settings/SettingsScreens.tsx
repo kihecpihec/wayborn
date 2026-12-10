@@ -22,6 +22,7 @@ import {
 import { describeLocationAccess, methodSummary } from "./accountIdentity";
 import { useMapStyle } from "./MapStyle";
 import { useAccountIdentity } from "./useAccountIdentity";
+import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useLocationAccess } from "./useLocationAccess";
 import { useSpecialization } from "../specialization/SpecializationProvider";
 import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
@@ -105,6 +106,7 @@ export function AccountScreen() {
   const router = useRouter();
   const identity = useAccountIdentity();
   const methods = identity?.methods;
+  const { displayName } = useTerritoryProfile();
   return (
     <PushedScreen title="Account" testID="account-screen" onBack={back}>
       <Label title="Identity" />
@@ -112,6 +114,11 @@ export function AccountScreen() {
         <ListRow icon="mail" iconFill={color.tileNeutral} label="Email" value={identity?.email ?? "…"} testID="account-email" />
       </ListGroup>
       <ListFootnote text="Your email is private. It is never shown to other players." />
+      <Label title="On the map" />
+      <ListGroup>
+        <ListRow icon="flag" iconFill={color.tileGreen} label="Username" value={displayName === undefined ? "…" : (displayName ?? "Not set")} onPress={() => router.push("/username")} testID="account-username" />
+      </ListGroup>
+      <ListFootnote text="Shown on your territory to players who have revealed it." />
       <Label title="Sign-in methods" />
       <ListGroup>
         <ListRow icon="person" iconFill={color.tileNeutral} label="Google" value={methods ? (methods.google ? "Connected" : "Not connected") : "…"} testID="account-google" />
@@ -146,16 +153,16 @@ export function LocationScreen() {
             </AppText>
           </View>
           <AppText variant="body" tone="textSecondary">
-            Shows you on the map while Wayborn is open. Routes are recorded only during an adventure you start.
+            Shows you on the map while open. Records routes only during adventures.
           </AppText>
           {access.state === "granted" && !access.precise && (
             <AppText variant="body" tone="textDanger">
-              Precise location is off. Adventures need precise location to record your route.
+              Turn on Precise Location to record routes.
             </AppText>
           )}
           {access.state === "undetermined" && (
             <AppText variant="body" tone="textSecondary">
-              Wayborn asks when you start your first adventure or recenter the map.
+              Asked when you first start or recenter.
             </AppText>
           )}
           {canOpenSettings ? (
@@ -167,7 +174,7 @@ export function LocationScreen() {
           )}
         </View>
       </ListGroup>
-      <ListFootnote text="During an adventure the phone app keeps recording with the screen locked or another app open. The position shown on an idle map is never recorded." />
+      <ListFootnote text="Adventures keep recording with the screen locked. The idle map position is never recorded." />
       <ListFootnote text="Your adventures, routes and discoveries are private to your account." />
     </PushedScreen>
   );

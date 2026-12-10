@@ -20,6 +20,8 @@ export function createWalkRecorder(
   options: {
     newId: () => string;
     now: () => number;
+    /** Whether an adventure starting now may capture territory (D22). */
+    capture?: () => boolean;
     onError?: (error: unknown) => void;
   },
 ) {
@@ -75,7 +77,8 @@ export function createWalkRecorder(
             finishing: false,
           };
           const walk = recording;
-          enqueue(walk, () => store.start(walk.id, sample.timestamp, next.mode));
+          const capture = options.capture?.() ?? false;
+          enqueue(walk, () => store.start(walk.id, sample.timestamp, next.mode, capture));
         }
         const walk = recording;
         lastTimestamp = sample.timestamp;

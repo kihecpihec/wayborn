@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "CAPTURE",
+      "before": "1b6409be6f87e5e0715da66272b93b27d83082832d2672aef7bb0cc9a8e6dcc8",
+      "after": "3741c8d6c17ddb3b4769fba0734d8fd469772aa11ab9984e94d8054a865014f8",
+      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
+      "impact": "Thresholds, XP, username requirement and explanation timing fixed. CAPTURE-02 no longer expects a path band; CAPTURE-06..09 added.",
+      "review": "Hanan: review the geometry and limits. They are trial values with no field evidence."
+    },
+    {
+      "feature": "CLAIM",
+      "before": "053304dcbd6bef005b71c7d35a5e8c35a5364e0b7be8284aa275ae2393a5ffcb",
+      "after": "02553524aa96c79c760b2e424d5b08e78d81ec38289a12e13ffac6ef41ff9979",
+      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
+      "impact": "Commit ordering is by activity time, never later than receipt. CLAIM-04 added.",
+      "review": "Check the ordering rule against competition rules (D09)."
+    },
+    {
+      "feature": "TERRITORY",
+      "before": "0ec16e97bf859bce6026cbd27e63fc12d0dc804675fbd0d734522aafd6b024f7",
+      "after": "41cbf0654b5d0d2d7e6c285d186761513da9ba646d8c53a25fc9079b410db37b",
+      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
+      "impact": "The projection is revealed-cell filtered, paged and rate limited; viewport and guild filters are not built.",
+      "review": "Two-user visibility is covered by TERRITORY-01 and PRIVACY-01."
+    },
+    {
+      "feature": "ACTIVITY",
+      "before": "265828518dcbb5773f7ed9500b43bbb70e78208fba0d1dff9eeb36b2742bcccb",
+      "after": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
+      "rationale": "Zone images are generated on the owner's device, so there is no thumbnail URL to protect before sharing exists (M6).",
+      "impact": "ACTIVITY-03 now checks the data behind the image instead of a URL; audience revocation moves with sharing to M6.",
+      "review": "This changes an expected result; confirm that is acceptable."
+    }
+  ]
+}

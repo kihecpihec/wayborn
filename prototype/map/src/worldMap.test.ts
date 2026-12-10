@@ -68,17 +68,17 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
   assert.deepEqual(weak.notice, {
     kind: "weak-gps",
     title: "Weak GPS signal",
-    body: "Movement isn't counted until the signal improves. The gap is never filled in.",
+    body: "Movement counts again when the signal improves.",
   });
   const lost = mapScreen({ ...base, phase: "active", signal: "lost" });
   assert.equal(lost.mode, "recording");
   assert.deepEqual(lost.gps, { state: "lost", label: "GPS signal lost · searching…" });
   assert.equal(lost.notice?.title, "GPS signal lost");
-  assert.equal(lost.notice?.body, "Searching for a signal. Nothing is counted until it returns, and the gap is never filled in.");
+  assert.equal(lost.notice?.body, "Nothing counts until it returns.");
   const alert = mapScreen({ ...base, phase: "active", signal: "lost", signalAlert: true }).notice!;
   assert.equal(alert.kind, "gps-lost");
   assert.equal(alert.title, "Still no reliable GPS");
-  assert.equal(alert.body, "Wayborn keeps searching and resumes by itself. Nothing is counted meanwhile; you can pause or finish.");
+  assert.equal(alert.body, "Nothing counts until it returns. You can pause or finish.");
   const search = mapScreen({ ...base, phase: "waiting", signal: "lost", signalAlert: true }).notice!;
   assert.equal(search.title, "Still searching for GPS");
   // Good reception or a paused adventure shows none of these.

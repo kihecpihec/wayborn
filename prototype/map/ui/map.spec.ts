@@ -91,7 +91,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   const notice = home(page).getByTestId('map-notice');
   await expect(notice).toHaveAttribute('role', 'alert');
   await expect(notice).toContainText('Location access was not allowed');
-  await expect(notice).toContainText('Allow location while using the app to start an adventure. The map stays available.');
+  await expect(notice).toContainText('Allow location to start an adventure. The map still works.');
   await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeEnabled();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
@@ -116,7 +116,7 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   // As drawn in M2-12, the Weak GPS notice takes the place of the GPS status chip.
   const notice = home(page).getByTestId('map-notice');
   await expect(notice).toContainText('Weak GPS signal');
-  await expect(notice).toContainText("Movement isn't counted until the signal improves. The gap is never filled in.");
+  await expect(notice).toContainText("Movement counts again when the signal improves.");
   await expect(home(page).getByText('GPS good · Recording', { exact: true })).toHaveCount(0);
   const weakDistance = await hudDistance(page);
   await page.waitForTimeout(2500); // several more rejected readings
@@ -156,7 +156,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   const probes = () => page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes);
   // Onboarding explains location; the idle Map shows no permanent explanation.
   await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
-  await expect(home(page).getByText(/your location shows you/)).toHaveCount(0);
+  await expect(home(page).getByText(/Shows you on the map while/)).toHaveCount(0);
   expect(await probes()).toBeUndefined();
   const tall = async (name: string, scope = home(page)) => {
     const button = scope.getByRole('button', { name, exact: true });
@@ -169,9 +169,9 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet).toContainText(
-    'While Wayborn is open, your location shows you on the map; that position is not recorded. Your route is recorded only during an adventure you start, even when your screen is locked or another app is open.');
+    'Shows you on the map while Wayborn is open, without recording. Your route is recorded only during an adventure you start, even with the screen locked or in another app.');
   await expect(sheet).toContainText(
-    "Stay aware of your surroundings and respect private land. Wayborn doesn't check whether a route is safe or open to the public.");
+    "Stay aware and respect private land; routes aren't checked.");
   expect(await probes()).toBeUndefined();
   // Not now keeps the player browsing without any request.
   await (await tall('Not now', sheet)).click();

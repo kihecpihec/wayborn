@@ -6,7 +6,8 @@ import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
 import type { Coordinate } from "./geo";
 import { adventureUnderway, idleAllowed } from "./idlePosition";
-import { afterPrompt, nextStep } from "./locationAccess";
+import { afterPrompt, explanationNeeded, nextStep } from "./locationAccess";
+import { markLocationExplained, wasLocationExplained } from "./locationExplained";
 import { blockedMapLocation, contextualMapLocationRequest } from "./locationExplanation";
 import type { MapMode } from "./mapScreen";
 import { confirmAction } from "./ui";
@@ -41,6 +42,8 @@ export function useIdlePosition(mode: MapMode) {
       (permission) => {
         if (!live) return;
         setGranted(permission.granted);
+        // A phone that already granted access needs no explanation later (ACCESS-04).
+        if (permission.granted) void markLocationExplained();
         if (permission.granted) setOpenings((count) => count + 1);
         else setPosition(null);
       },
@@ -90,13 +93,16 @@ export function useIdlePosition(mode: MapMode) {
     };
   }, [allowed]);
 
-  /** Recenter without a permission: explain, then ask; a blocked one points to Settings. */
+  /** Recenter without a permission: explain once, then ask; a blocked one points to Settings. */
   const askToLocate = useCallback(async () => {
     try {
       const reading = await Location.getForegroundPermissionsAsync();
       let step = nextStep(reading);
       if (step === "ask") {
-        if (!(await confirmAction(contextualMapLocationRequest))) return;
+        if (explanationNeeded(true, await wasLocationExplained())) {
+          if (!(await confirmAction(contextualMapLocationRequest))) return;
+          await markLocationExplained();
+        }
         const result = afterPrompt(await Location.requestForegroundPermissionsAsync());
         step = result === "granted" ? "proceed" : result === "blocked" ? "blocked" : "ask";
       } else if (step === "blocked") {

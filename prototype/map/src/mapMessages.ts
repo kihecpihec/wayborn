@@ -1,6 +1,7 @@
 // Messages from the native Map screen to the map document (WebView and iframe).
 import type { Coordinate } from "./geo";
 import type { DiscoveryOverlay } from "./discovery.ts";
+import type { TerritoryOverlay } from "./territory/overlay.ts";
 
 export type MapProps = {
   point: Coordinate | null;
@@ -18,9 +19,28 @@ export type MapProps = {
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
   pixel: boolean;
   discovery?: DiscoveryOverlay;
+  /** Current territory inside the revealed map, with owner tags. */
+  territory?: TerritoryOverlay;
+  /** The adventure's pending capture: closed loops and the start of a path that can still close. */
+  capture?: CaptureMarks;
+  onTerritoryPress?: (owner: { name: string; mine: boolean }) => void;
   /** Reduce Motion: the camera jumps instead of gliding; no tile fade or zoom animation. */
   reduceMotion?: boolean;
 };
+
+export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };
+
+/** A message from the map document. Anything else is ignored. */
+export function territoryPress(data: unknown): { name: string; mine: boolean } | null {
+  try {
+    const value = typeof data === "string" ? JSON.parse(data) : data;
+    return value?.type === "wayborn-territory" && typeof value.name === "string"
+      ? { name: value.name, mine: value.mine === true }
+      : null;
+  } catch {
+    return null;
+  }
+}
 
 export function locationMessage(props: MapProps) {
   const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel, reduceMotion = false } = props;

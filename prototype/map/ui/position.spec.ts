@@ -79,7 +79,7 @@ test('MAP-10: an undecided permission is asked only from recenter, after an expl
   expect(await probes(page)).toBeUndefined();
   await home(page).getByRole('button', { name: 'Recenter the map' }).click();
   const sheet = page.getByTestId('confirm-sheet');
-  await expect(sheet).toContainText('shows you on the map');
+  await expect(sheet).toContainText('Shows you on the map');
   await expect(sheet).toContainText('recorded only during an adventure you start');
   expect(await probes(page)).toBeUndefined();
   await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
@@ -87,4 +87,18 @@ test('MAP-10: an undecided permission is asked only from recenter, after an expl
   await expectCentred(page);
   expect(await probes(page)).toBeGreaterThanOrEqual(1);
   await expectNothingRecorded(page);
+});
+
+test('ACCESS-04: the explanation is not repeated when the permission is undecided again', async ({ page }) => {
+  await stubGps(page, 'still');
+  await register(page);
+  const sheet = page.getByTestId('confirm-sheet');
+  await home(page).getByRole('button', { name: 'Recenter the map' }).click();
+  await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(avatar(page)).toBeVisible();
+  // The browser still reports an undecided permission, as iOS does after "Allow Once" and a restart.
+  await page.reload();
+  await home(page).getByRole('button', { name: 'Recenter the map' }).click();
+  await expect(avatar(page)).toBeVisible();
+  await expect(sheet).toHaveCount(0);
 });

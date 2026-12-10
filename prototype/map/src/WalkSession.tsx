@@ -18,6 +18,8 @@ import { useForegroundWalk } from "./useForegroundWalk";
 import { createWalkRecorder } from "./walkRecorder";
 import { nextTrail, type Trail } from "./trail";
 import { haptics } from "./ui/haptics";
+import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
+import { createPreviewScanner, noCapture, type CapturePreview } from "./territory/preview";
 
 type Value = ReturnType<typeof useForegroundWalk> & {
   walks: ReturnType<typeof useAccountWalks>;
@@ -28,6 +30,8 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   finish: () => Promise<boolean>;
   /** Earlier trail segments of the current adventure (display only; never joined). */
   trail: Trail;
+  /** Loops closed so far in this adventure (provisional). */
+  capturePreview: CapturePreview;
   /** Time spent paused or interrupted in this adventure; not counted as active time. */
   held: { since: number | null; totalMs: number };
   /** The adventure finished last in this session: its stored id (null where nothing is stored). */
@@ -37,6 +41,17 @@ type Value = ReturnType<typeof useForegroundWalk> & {
 };
 const WalkSession = createContext<Value | null>(null);
 
+/** Whether the next adventure may capture, read by the recorder when a walk starts. */
+function createGate() {
+  let allowed = false;
+  return {
+    set(value: boolean) {
+      allowed = value;
+    },
+    get: () => allowed,
+  };
+}
+
 export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const accountId = useAccountId();
   const recorderRef = useRef<ReturnType<typeof createWalkRecorder> | null>(null);
@@ -44,6 +59,16 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const [held, setHeld] = useState<{ since: number | null; totalMs: number }>({ since: null, totalMs: 0 });
   const [lastFinished, setLastFinished] = useState<Value["lastFinished"]>(null);
   const [finishedAt, setFinishedAt] = useState<Record<number, number>>({});
+  const sync = useSync();
+  // D22: capture is fixed at the start of an adventure and needs a username.
+  const { displayName } = useTerritoryProfile();
+  const [captureGate] = useState(createGate);
+  useEffect(() => {
+    captureGate.set(!!displayName);
+  }, [captureGate, displayName]);
+  const [capturePreview, setCapturePreview] = useState<CapturePreview>(noCapture);
+  const [scanner] = useState(createPreviewScanner);
+  const seenLoops = useRef(0);
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
     recorderRef.current?.observe(previous, next);
     // Display state for the Map; the domain session above stays the only source of totals.
@@ -51,8 +76,17 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     if (fresh) {
       setTrail([]);
       setHeld({ since: null, totalMs: 0 });
+      scanner.reset();
+      setCapturePreview(noCapture);
     } else if (next.track.path !== previous.track.path) {
       setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
+    }
+    const sample = next.lastSample;
+    if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
+      const preview = scanner.add(sample, next.mode);
+      if (preview.loops.length > seenLoops.current) haptics.primaryAction();
+      seenLoops.current = preview.loops.length;
+      setCapturePreview(preview);
     }
     // D18: tell the player once when GPS has been unreliable for 60 s; the search goes on.
     if (next.signal.alert && !previous.signal.alert) haptics.attention();
@@ -61,11 +95,10 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     if (!wasHeld && isHeld) setHeld((h) => ({ ...h, since: Date.now() }));
     if (wasHeld && !isHeld)
       setHeld((h) => ({ since: null, totalMs: h.totalMs + (h.since === null ? 0 : Date.now() - h.since) }));
-  }, []);
+  }, [captureGate, scanner]);
   const walk = useForegroundWalk(observe);
   const { dispatch } = walk;
   const walks = useAccountWalks(accountId);
-  const sync = useSync();
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
   const finishing = useRef(false);
@@ -76,6 +109,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       createWalkRecorder(store, {
         newId: randomUUID,
         now: Date.now,
+        capture: captureGate.get,
         onError: () => {
           setSaveError(
             "This adventure could not be fully saved. Retry saving before leaving this session.",
@@ -83,7 +117,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
           dispatch({ type: "interrupt" });
         },
       }),
-    [store, dispatch],
+    [store, dispatch, captureGate],
   );
   // A finished sync pass changed the stored states, so the lists are read again.
   const lastSyncAt = sync.snapshot.lastRunAt;
@@ -137,6 +171,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         saving,
         finish,
         trail,
+        capturePreview,
         held,
         lastFinished,
         finishedAt,

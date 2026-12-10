@@ -332,12 +332,13 @@ Goal: Convert eligible walking geometry into bounded territory.
 
 Rules:
 
-- Use approved closure, minimum distance, area and perimeter thresholds.
-- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8); only the overlapping part of another player's territory changes owner. Whether large or open routes capture a path band remains open under D03.
-- Reject self-crossing interiors and gaps.
-- Client previews remain provisional; zero capture is valid.
-- Capture awards area-based capture XP only for area newly transferred to the player; recapturing ground the player already owns adds no capture XP and no ledger row. Capture never awards discovery XP (D15, D17).
-- Before or at an account's first capture, show the one-time ownership explanation (design MAP-24), persisted server-side so another device does not repeat it. Trigger timing and copy are open (D15 rule 10, D17).
+- capture-rules-v1 (trial, D22): a loop closes when the accepted track returns within 25 m of its own earlier path, or crosses it, after at least 150 m. It must enclose at least 2,500 m², have a mean width (2 × area / perimeter) of at least 20 m, and at most 1 km² walking or 2 km² running or cycling. One adventure captures at most 100 loops and 3,000 cells.
+- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centre is inside it and the cells its outline crosses. Only the overlapping part of another player's territory changes owner. Open routes and loops outside the limits capture nothing; there is no path band.
+- A loop lies inside one continuous accepted segment: pause, weak or lost GPS, a jump or a long gap is never bridged. A crossing path is never captured as one self-crossing polygon; each simple loop it closes is judged on its own.
+- Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.
+- Capture awards area-based capture XP only for ground newly transferred to the player: 5 XP per such cell (capture-xp-v1, trial), at most once per cell and UTC day. Recapturing ground the player already owns adds no capture XP and no ledger row. Capture never awards discovery XP (D15, D17).
+- Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once a week). Adventures recorded before M4, by older apps or without a username keep discovery only.
+- At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
 
@@ -346,10 +347,14 @@ Dependencies: GEO, GPS.
 Acceptance scenarios:
 
 - **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the approved interior and route cells.
-- **CAPTURE-02** (integration): Given A large or open-route fixture; when evaluate capture; then include only the approved path band.
+- **CAPTURE-02** (integration): Given A large or open-route fixture; when evaluate capture; then capture nothing, including no path band, and report a loop that is too large.
 - **CAPTURE-03** (integration): Given A self-crossing or interrupted loop; when evaluate capture; then do not capture the interior across crossings or gaps.
 - **CAPTURE-04** (ui): Given An expedition with no eligible cells; when finish and preview; then show zero capture without inventing a failure or reward.
 - **CAPTURE-05** (integration): Given A player's own territory and a loop around it, then a loop around it plus adjacent unowned ground; when finalize both expeditions; then the first changes no ownership and adds no capture ledger row; the second pays capture XP only for the newly captured ground.
+- **CAPTURE-06** (ui): Given A player with a username recording an adventure; when their track closes a loop; then show the pending preview and the one-time ownership explanation with their username, then a pending capture on the result and the Activity card.
+- **CAPTURE-07** (ui): Given A player without a username; when open the Map, then record a loop; then a username is offered on the Map; the adventure records without any capture preview or explanation.
+- **CAPTURE-08** (integration): Given The same loop submitted without capture rules by an older app, and by a player without a username; when finalize; then discovery is unchanged and no territory or capture XP is created.
+- **CAPTURE-09** (integration): Given Two players choosing usernames; when submit invalid, reserved, duplicate-in-another-case and rapid repeat changes, and a direct table write; then each is refused with its own reason; a change of capitals is allowed.
 
 ## CLAIM: Partial and concurrent takeover
 
@@ -360,7 +365,7 @@ Goal: Transfer only legitimately captured cells.
 Rules:
 
 - Finalize discovery, ownership, reward and result atomically.
-- Lock contested cells in stable order; document commit ordering.
+- Capture commits are applied one at a time. A cell goes to the claim with the later activity time, which is the adventure's finish time but never later than the server received it: a late upload of an old adventure does not take ground claimed since, though it still reveals it.
 
 End result: Consistent cell-level ownership with no partial transactions.
 
@@ -371,6 +376,7 @@ Acceptance scenarios:
 - **CLAIM-01** (integration): Given A foreign territory with ten cells and a capture of two; when finalize capture; then only those two change owner.
 - **CLAIM-02** (integration): Given Two players capture overlapping cells concurrently; when commit both requests; then results obey documented ordering without deadlock-induced partial writes.
 - **CLAIM-03** (integration): Given A failure during finalization; when roll back; then no discovery, ownership, XP or final result is partially committed.
+- **CLAIM-04** (integration): Given Ground captured today and an older adventure around it uploaded afterwards; when finalize the late adventure; then the owner keeps the ground; the late uploader still sees it revealed and earns no capture XP for it.
 
 ## XP: Authoritative unique rewards
 
@@ -525,6 +531,7 @@ Rules:
 - Use readable text, accessible labels and adequate targets.
 - Do not promise safe/public routing.
 - Onboarding's location step explains that location shows the player on the open Map and records only during an adventure, and asks players to stay aware of their surroundings without promising safe routes; the idle Map shows no permanent explanation. A location request that onboarding did not settle is preceded by the same explanation in context (decided by Ismar, 8 December 2026, updated for D21).
+- The in-context explanation is shown at most once per phone. A permission the system later returns to undecided (for example iOS "Allow Once" after the app closes) goes straight to the system prompt (requested by Ismar, 10 December 2026).
 
 End result: Core flows usable with a screen reader and without continuous map attention.
 
@@ -535,6 +542,7 @@ Acceptance scenarios:
 - **ACCESS-01** (device): Given A new player; when complete onboarding with a screen reader; then understand location use and safety; reach start/pause/finish controls.
 - **ACCESS-02** (device): Given Large text or a narrow screen; when open all core screens; then essential text and actions remain readable and reachable.
 - **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location shows the player on the map while Wayborn is open without being recorded, that the route is recorded only during an adventure the player starts, even when the screen is locked or another app is open, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
+- **ACCESS-04** (ui): Given A player who already saw the explanation on this phone and whose permission is undecided again; when reopen the app and ask for their location; then no Wayborn confirmation is repeated; only the system permission prompt applies.
 
 ## RELEASE: Operational release readiness
 
@@ -759,7 +767,8 @@ Rules:
 
 - Separate personal fog from public game-board cells.
 - Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name, never a Google or real name or email (D15).
-- Filter mine/others/guild; limit viewport size and pagination.
+- The server returns only revealed cells, paged and rate limited, with no account identifiers and no capture time except for the viewer's own cells. Own and others' territory are distinguished; guild filtering arrives with M7.
+- A rival's detail shows only the area visible to the viewer, never the zone's full size, outline or hidden share.
 
 End result: Current simplified captured areas with correct authorized detail.
 
@@ -781,7 +790,7 @@ Rules:
 - Cards use confirmed capture geometry, area, duration, mode and reward result.
 - Area is derived from the union of confirmed cells, not a bounding box.
 - Preserve historical snapshots after later takeovers/reset; mark pending results clearly.
-- Private by default; thumbnails cannot expose raw endpoints or bypass audience checks.
+- Private by default; zone images are drawn on the owner's device from their own confirmed cells, with no route, endpoint or image URL. Sharing and audiences arrive with M6.
 
 End result: A personal activity feed and detail with accurate zone image, area and time.
 
@@ -791,7 +800,7 @@ Acceptance scenarios:
 
 - **ACTIVITY-01** (integration): Given A confirmed irregular capture; when open its activity card; then image depicts the confirmed cell union with its area and active/elapsed duration clearly labeled.
 - **ACTIVITY-02** (ui): Given That territory is later lost or reset; when open the old card; then preserve historical capture and label current ownership separately.
-- **ACTIVITY-03** (integration): Given An unauthorized user with a private thumbnail URL; when request the image; then deny access, including after audience revocation.
+- **ACTIVITY-03** (integration): Given Another signed-in player; when request the capture data behind a player's zone image; then deny access; no image file or URL exists.
 
 ## WALLET: Earned coins and wallet ledger
 

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
-import { finishOnboarding, mailboxCode, register, registerOnly, signIn, skipSpecialization, signOutFromProfile } from './accountFixture';
+import { finishOnboarding, mailboxCode, register, registerOnly, signIn, skipSpecialization, skipUsername, signOutFromProfile } from './accountFixture';
 import { emulateSafeArea, iPhones } from './device';
 import { stubGps } from './gps';
 
@@ -134,14 +134,17 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   const content = await (await fetch('http://127.0.0.1:54324/api/v1/message/' + newest.ID)).json();
   await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(content.Text.match(/\b\d{6}\b/)[0]);
   await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
 });
 
 test('AUTH-11: onboarding comes before the tabs, resumes after a restart and never returns once finished, on any device', async ({ page, browser }) => {
   await stubGps(page, 'walk');
   const { email, password } = await registerOnly(page);
 
-  // ENT-05, then ENT-06, before any tab, and nothing asked of the location service yet.
+  // ENT-04, ENT-05, then ENT-06, before any tab, and nothing asked of the location service yet.
+  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+  await expect(tabs(page)).toHaveCount(0);
+  await skipUsername(page);
   await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   await skipSpecialization(page);
@@ -182,7 +185,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   // Completion is stored with the account, without any location permission result.
   const users = await admin().auth.admin.listUsers({ perPage: 1000 });
   const user = users.data.users.find((u) => u.email === email)!;
-  expect(user.user_metadata.wayborn_onboarding).toEqual({ version: 1, specialization: 'done', location: 'done', intro: 'done' });
+  expect(user.user_metadata.wayborn_onboarding).toEqual({ version: 1, username: 'done', specialization: 'done', location: 'done', intro: 'done' });
 
   // Another device (fresh storage): signing in opens the Map, not onboarding.
   const other = await browser.newContext();
@@ -203,6 +206,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
 test('AUTH-11: onboarding started on one device resumes on another at the first unfinished step', async ({ page, browser }) => {
   await stubGps(page, 'forbid');
   const { email, password } = await registerOnly(page);
+  await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
@@ -229,7 +233,7 @@ test('AUTH-09: an account whose password predates the 8-character minimum still 
   await stubGps(page, 'forbid');
   await page.goto('/');
   await signIn(page, email, 'abc123');
-  await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
 });
 
 // Fixed native screens: on the reference iPhones (real sizes and safe areas) no
@@ -269,6 +273,9 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expectFixed(page);
     await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(await mailboxCode(email, 'Verify your Wayborn account'));
     await page.getByRole('button', { name: 'Verify email' }).click();
+    await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+    await expectFixed(page);
+    await skipUsername(page);
     await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
     await expectFixed(page);
     await skipSpecialization(page);
@@ -302,9 +309,10 @@ test('AUTH-11: a new player who postpones location reaches the Map without any l
 test('SPECIALIZATION-04: a new player chooses a specialization that preselects the first adventure', async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await registerOnly(page);
+  await skipUsername(page);
   const screen = page.getByTestId('onboarding-specialization');
   await expect(screen.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
-  await expect(screen.getByText('Step 1 of 2')).toBeVisible();
+  await expect(screen.getByText('Step 2 of 3')).toBeVisible();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).toBeChecked();
   await expect(screen.getByRole('button', { name: 'Continue as Walker' })).toBeVisible();
   await screen.getByRole('radio', { name: /^Cyclist/ }).click();
@@ -313,7 +321,7 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(screen.getByRole('radio', { name: /^Walker/ })).not.toBeChecked();
   await screen.getByRole('button', { name: 'Continue as Runner' }).click();
   await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toBeVisible();
-  await expect(page.getByText('Step 2 of 2')).toBeVisible();
+  await expect(page.getByText('Step 3 of 3')).toBeVisible();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Start adventure', exact: true }).click();

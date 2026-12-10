@@ -14,6 +14,7 @@ export default function OnboardingLayout() {
       }}
     >
       <Stack.Screen name="index" options={{ animation: "none" }} />
+      <Stack.Screen name="username" />
       <Stack.Screen name="specialization" />
       <Stack.Screen name="location" />
       <Stack.Screen name="intro" />

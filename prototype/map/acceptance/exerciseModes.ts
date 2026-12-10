@@ -392,7 +392,7 @@ export async function exerciseM2Upgrade() {
     const before = dump();
     await assert.rejects(migrateWalkStorage({
       ...local.db,
-      exec: (sql) => (sql === "PRAGMA user_version = 3" ? Promise.reject(new Error("interrupted")) : local.db.exec(sql)),
+      exec: (sql) => (sql === "PRAGMA user_version = 4" ? Promise.reject(new Error("interrupted")) : local.db.exec(sql)),
     }), /interrupted/);
     assert.deepEqual(await local.db.all("PRAGMA user_version"), [{ user_version: 2 }]);
     assert.deepEqual(dump(), before);
