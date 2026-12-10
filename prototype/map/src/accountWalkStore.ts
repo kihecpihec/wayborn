@@ -114,7 +114,7 @@ export function createAccountWalkStore(
         const samples = await store.samples(id);
         const mode = modes[id] ?? "walk";
         if (await store.captures(id)) {
-          for (const cell of replayCapture(samples, mode)) provisionalCaptures.add(cell);
+          for (const cell of replayCapture(samples, mode).cells) provisionalCaptures.add(cell);
         }
         const cells = replayDiscovery(samples, mode);
         if (cells) {

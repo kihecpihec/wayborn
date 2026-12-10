@@ -80,6 +80,15 @@ create table public.captures (
   unique (user_id, cursor),
   foreign key (user_id, expedition_id) references public.expeditions(user_id, id) deferrable initially deferred
 );
+-- When each player was last rewarded for capturing a cell (the rolling cooldown).
+create table public.capture_rewards (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  cell text not null check (cell ~ '^8b[0-9a-f]{13}$'),
+  rewarded_at bigint not null,
+  primary key (user_id, cell)
+);
+alter table public.capture_rewards enable row level security;
+revoke all on public.capture_rewards from public, anon, authenticated;
 alter table public.territory enable row level security;
 alter table public.capture_reveals enable row level security;
 alter table public.captures enable row level security;
@@ -160,7 +169,8 @@ declare
   v_xp bigint;
   v_awarded integer;
   v_result jsonb;
-  c_capture_xp_per_cell constant integer := 5;
+  c_capture_xp_per_cell constant integer := 10;
+  c_capture_cooldown_ms constant bigint := 86400000;
   c_capture_xp_rules constant text := 'capture-xp-v1';
   v_name text;
   v_cells text[] := '{}'::text[];
@@ -173,7 +183,6 @@ declare
   v_status text;
   v_capture_xp integer := 0;
   v_claimed bigint;
-  v_day text;
 begin
   -- D13/D20: three modes. Anything else is refused without rewards.
   if p_mode is null or p_mode not in ('walk', 'run', 'cycle') then raise exception 'unsupported_mode'; end if;
@@ -237,7 +246,7 @@ begin
     if p_capture ->> 'rules' is distinct from 'capture-rules-v1' then raise exception 'unsupported_rules_version'; end if;
     select coalesce(array_agg(c.cell order by c.cell), '{}'::text[]) into v_cells
       from (select distinct value as cell from jsonb_array_elements_text(coalesce(p_capture -> 'cells', '[]'::jsonb))) c;
-    if cardinality(v_cells) > 3000 or exists (select 1 from unnest(v_cells) c(cell) where c.cell !~ '^8b[0-9a-f]{13}$') then
+    if cardinality(v_cells) > 10000 or exists (select 1 from unnest(v_cells) c(cell) where c.cell !~ '^8b[0-9a-f]{13}$') then
       raise exception 'invalid_payload';
     end if;
     select display_name into v_name from public.profiles where id = p_user;
@@ -255,9 +264,10 @@ begin
   if v_status = 'captured' then
     -- One capture is applied at a time: simple, and no two commits can lock cells in opposite orders.
     perform pg_advisory_xact_lock(hashtextextended('wayborn-territory', 2));
-    -- The claim is as old as the activity, never newer than its arrival: a late upload of an old
-    -- adventure cannot take ground somebody claimed after it was recorded.
-    v_claimed := least(p_finished_at, v_received);
+    -- The claim is as old as the activity: the time of its last recorded fix (read by the server from the
+    -- uploaded samples), never after the finish or its arrival. A late upload of an old adventure cannot
+    -- take ground somebody claimed after it was recorded.
+    v_claimed := least(coalesce((p_capture ->> 'claimedAt')::bigint, p_finished_at), p_finished_at, v_received);
     select coalesce(array_agg(t.cell) filter (where t.owner_id = p_user), '{}'::text[]),
            coalesce(jsonb_object_agg(t.cell, t.owner_id), '{}'::jsonb)
       into v_mine, v_prior
@@ -267,7 +277,8 @@ begin
         select c.cell, p_user, v_claimed, p_id from unnest(v_cells) c(cell) order by c.cell
       on conflict (cell) do update
         set owner_id = excluded.owner_id, captured_at = excluded.captured_at, expedition_id = excluded.expedition_id
-        where t.captured_at <= excluded.captured_at
+        -- Equal times are settled by the adventure's id, so the owner never depends on commit order.
+        where (t.captured_at, t.expedition_id) < (excluded.captured_at, excluded.expedition_id)
       returning t.cell
     )
     select coalesce(array_agg(h.cell order by h.cell), '{}'::text[]) into v_held from held h;
@@ -282,14 +293,18 @@ begin
     -- The interior stays revealed to the capturer for good (D15 rule 8), separate from discovery.
     insert into public.capture_reveals(user_id, cell) select p_user, c.cell from unnest(v_cells) c(cell)
       on conflict do nothing;
-    -- At most one capture reward per cell and day, so two players cannot farm XP by trading ground.
-    v_day := to_char(to_timestamp(v_now / 1000.0) at time zone 'UTC', 'YYYY-MM-DD');
-    select coalesce(array_agg(k.cell order by k.cell), '{}'::text[]) into v_paid from unnest(v_taken) k(cell)
-      where not exists (select 1 from public.xp_events x
-        where x.user_id = p_user and x.reason = 'capture_area' and x.reward_key = k.cell || ':' || v_day);
+    -- One capture reward per player and cell in any 24 hours of server time. Ownership still moves freely.
+    with paid as (
+      insert into public.capture_rewards as r (user_id, cell, rewarded_at)
+        select p_user, k.cell, v_now from unnest(v_taken) k(cell) order by k.cell
+      on conflict (user_id, cell) do update set rewarded_at = excluded.rewarded_at
+        where r.rewarded_at <= excluded.rewarded_at - c_capture_cooldown_ms
+      returning r.cell
+    )
+    select coalesce(array_agg(p.cell order by p.cell), '{}'::text[]) into v_paid from paid p;
     v_capture_xp := cardinality(v_paid) * c_capture_xp_per_cell;
     insert into public.xp_events(user_id, expedition_id, reason, reward_key, amount, xp_rules_version, cursor)
-      select p_user, p_id, 'capture_area', k.cell || ':' || v_day, c_capture_xp_per_cell, c_capture_xp_rules, v_cursor + k.ord
+      select p_user, p_id, 'capture_area', k.cell || ':' || v_now, c_capture_xp_per_cell, c_capture_xp_rules, v_cursor + k.ord
       from unnest(v_paid) with ordinality as k(cell, ord);
     v_cursor := v_cursor + cardinality(v_paid) + 1;
     -- The historical record of this adventure's capture. Later takeovers never rewrite it.

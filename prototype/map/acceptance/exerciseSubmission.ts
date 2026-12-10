@@ -74,7 +74,7 @@ export async function fixture() {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   const id = randomUUID();
-  async function chunk(index = 0, points = samples, walkId = id, mode?: ActivityMode) {
+  async function chunk(index = 0, points = samples, walkId: string = id, mode?: ActivityMode) {
     return transport.putChunk(walkId, {
       schema: EXPEDITION_SCHEMA,
       index,
@@ -84,7 +84,7 @@ export async function fixture() {
       ...(mode ? { mode } : {}),
     });
   }
-  async function commit(overrides: Partial<CommitRequest> = {}, walkId = id, points = samples) {
+  async function commit(overrides: Partial<CommitRequest> = {}, walkId: string = id, points = samples) {
     return transport.commit(walkId, {
       schema: EXPEDITION_SCHEMA,
       mode: "walk",

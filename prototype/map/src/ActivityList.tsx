@@ -109,8 +109,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             sync: syncChip(entry, { available, online, result, formatTime: time }),
             zone: confirmed
               ? walks.captures[entry.id]?.length ? { cells: walks.captures[entry.id], estimate: false } : null
-              : !rejected && stored[entry.id]?.captureCells?.length
-                ? { cells: stored[entry.id]!.captureCells!, estimate: true }
+              : !rejected && stored[entry.id]?.capture?.cells.length
+                ? { cells: stored[entry.id]!.capture!.cells, estimate: true }
                 : null,
           };
         });

@@ -36,9 +36,9 @@ export function replayDiscovery(fixes: readonly RecordedFix[], mode: ActivityMod
   return "cells" in result ? result.cells : null;
 }
 
-/** Cells a stored adventure would capture (D22). A preview: the server decides. */
-export function replayCapture(fixes: readonly RecordedFix[], mode: ActivityMode = "walk"): string[] {
-  return evaluateCapture(mode, fixes.map(canonicalFix)).cells;
+/** What a stored adventure would capture (D22). A preview: the server decides. */
+export function replayCapture(fixes: readonly RecordedFix[], mode: ActivityMode = "walk") {
+  return evaluateCapture(mode, fixes.map(canonicalFix));
 }
 
 type LiveDiscovery = {

@@ -1,263 +1,358 @@
 // Territory capture geometry (D22, capture-rules-v1, trial). Shared by the server (authoritative) and
-// the phone (provisional preview), so the two can never disagree about what closes a loop.
+// the phone (provisional preview), so the two can never disagree about what is enclosed. The same rules
+// apply to Walk, Run and Cycle.
 //
-// A loop exists only inside one continuous accepted segment: pause, weak GPS, a jump or a long gap
-// breaks it, and nothing is ever bridged. A loop closes when the track comes back within the closure
-// distance of its own earlier path (or crosses it). Only simple, wide enough, not too large loops
-// capture their interior. Open routes capture nothing.
-import { cellToBoundary, polygonToCells } from "h3-js";
+// Capture is every area the adventure's track encloses, anywhere along it, not only loops back to the
+// start. Each continuous accepted segment is drawn as a stroke half the closing tolerance wide on each
+// side, so passes within the tolerance join; the holes left in that stroke are the enclosed areas.
+// Because holes are read from the whole drawing, any number of loops, shared sides, crossings and
+// overshoots work. Segments are never drawn together: pause, weak GPS, a jump or a long gap is never
+// bridged. Two passes only join across the tolerance when both are accurate enough to say they are that
+// close; otherwise the track must actually cross or nearly touch itself.
+import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../contracts/expedition.ts";
 import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE } from "../contracts/expedition.ts";
-import { acceptedFixes, crossedCells } from "./evaluator.ts";
+import { acceptedFixes } from "./evaluator.ts";
 import type { Coordinate } from "../geo.ts";
 
 export const CAPTURE_RULES_VERSION = CAPTURE_RULES_ID;
 
 export const CAPTURE_RULES = {
-  /** The track must come this close to its own earlier path to close a loop. */
+  /** Two passes of the track this close join, closing a loop. */
   closureM: 25,
-  /** Minimum path length around a loop. */
-  minLoopM: 150,
+  /** Both passes need a fix at least this accurate to join across the tolerance. */
+  closureAccuracyM: 25,
   /** Minimum enclosed area, and minimum mean width (2 x area / perimeter): slivers capture nothing. */
   minAreaM2: 2500,
   minWidthM: 20,
-  /** A self-crossing with a shorter path than this is GPS noise and is cut out of the track. */
-  knotM: 50,
-  /** Largest enclosed area of one loop per mode (D14). */
-  maxAreaM2: { walk: 1_000_000, run: 2_000_000, cycle: 2_000_000 } satisfies Record<ActivityMode, number>,
-  /** Largest number of cells one adventure can capture; further loops capture nothing. */
-  maxCells: 3000,
-  /** Largest number of loops evaluated into cells; repeated laps beyond it add nothing. Bounds server work. */
-  maxLoops: 100,
+  /** Largest single enclosed area (D14). Larger ones capture nothing; smaller areas inside still count. */
+  maxAreaM2: 4_000_000,
+  /** Server protection: the most cells one adventure captures. Roughly 20 km². */
+  maxCells: 10_000,
 } as const;
 
-export type CaptureRejection = "too_small" | "too_large" | "self_crossing" | "limit_reached";
-export type CaptureLoop = { ring: Coordinate[]; areaM2: number; cells: string[] };
-
-type Point = { x: number; y: number; at: Coordinate; path: number; cross: number };
-const BUCKET_M = 50;
-
-const cross = (a: Point, b: { x: number; y: number }) => a.x * b.y - b.x * a.y;
-const length = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(b.x - a.x, b.y - a.y);
-
-function side(a: Point, b: Point, c: Point) {
-  return Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
-}
-/** Where two edges properly cross, as a fraction along a-b; null when they do not. */
-function crossing(a: Point, b: Point, c: Point, d: Point): number | null {
-  if (side(a, b, c) * side(a, b, d) >= 0 || side(c, d, a) * side(c, d, b) >= 0) return null;
-  const denominator = (b.x - a.x) * (d.y - c.y) - (b.y - a.y) * (d.x - c.x);
-  return ((c.x - a.x) * (d.y - c.y) - (c.y - a.y) * (d.x - c.x)) / denominator;
-}
-function nearest(point: Point, a: Point, b: Point): { t: number; distance: number } {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const squared = dx * dx + dy * dy;
-  const t = squared === 0 ? 0 : Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / squared));
-  return { t, distance: Math.hypot(a.x + t * dx - point.x, a.y + t * dy - point.y) };
-}
-
-/** Douglas-Peucker, so GPS noise does not count as a self-crossing. */
-function simplify(points: Point[], tolerance: number): Point[] {
-  if (points.length < 3) return points;
-  const keep = new Set([0, points.length - 1]);
-  const stack: [number, number][] = [[0, points.length - 1]];
-  while (stack.length) {
-    const [from, to] = stack.pop()!;
-    let worst = 0;
-    let index = -1;
-    for (let i = from + 1; i < to; i++) {
-      const { distance } = nearest(points[i], points[from], points[to]);
-      if (distance > worst) [worst, index] = [distance, i];
-    }
-    if (worst <= tolerance) continue;
-    keep.add(index);
-    stack.push([from, index], [index, to]);
-  }
-  return points.filter((_, i) => keep.has(i));
-}
-function isSimple(ring: Point[]): boolean {
-  const open = simplify(ring, 5);
-  const n = open.length;
-  if (n < 3) return false;
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 2; j < n; j++) {
-      if (i === 0 && j === n - 1) continue;
-      if (crossing(open[i], open[(i + 1) % n], open[j], open[(j + 1) % n]) !== null) return false;
-    }
-  }
-  return true;
-}
-
-/**
- * Scans one adventure's accepted fixes in order. Closed loops are cut out of the remembered path, so a
- * small loop inside a larger one does not stop the larger one from closing later.
- */
-export function createLoopScanner(mode: ActivityMode) {
-  const maxArea = CAPTURE_RULES.maxAreaM2[mode];
-  let path: Point[] = [];
-  let buckets = new Map<string, Set<number>>(); // edge index (start point) by grid square
-  let origin: Coordinate | null = null;
-  const loops: CaptureLoop[] = [];
-  const cells = new Set<string>();
-  const rejected: Partial<Record<CaptureRejection, number>> = {};
-  const refused = new Set<CaptureRejection>(); // one count per reason and segment
-
-  const refuse = (reason: CaptureRejection) => {
-    if (refused.has(reason)) return;
-    refused.add(reason);
-    rejected[reason] = (rejected[reason] ?? 0) + 1;
-  };
-  const squares = (a: Point, b: Point, pad: number) => {
-    const keys: string[] = [];
-    const low = (v: number, w: number) => Math.floor((Math.min(v, w) - pad) / BUCKET_M);
-    const high = (v: number, w: number) => Math.floor((Math.max(v, w) + pad) / BUCKET_M);
-    for (let x = low(a.x, b.x); x <= high(a.x, b.x); x++)
-      for (let y = low(a.y, b.y); y <= high(a.y, b.y); y++) keys.push(`${x}:${y}`);
-    return keys;
-  };
-
-  function project(at: Coordinate): { x: number; y: number } {
-    origin ??= at;
-    const metres = 111_320;
-    const longitude = ((at.longitude - origin.longitude + 540) % 360) - 180;
-    return {
-      x: longitude * metres * Math.cos((origin.latitude * Math.PI) / 180),
-      y: (at.latitude - origin.latitude) * metres,
-    };
-  }
-  function push(at: Coordinate, xy = project(at)) {
-    const last = path.at(-1);
-    const point: Point = { ...xy, at, path: 0, cross: 0 };
-    if (last) {
-      point.path = last.path + length(last, point);
-      point.cross = last.cross + cross(last, point);
-      for (const key of squares(last, point, 0)) {
-        const set = buckets.get(key);
-        if (set) set.add(path.length - 1);
-        else buckets.set(key, new Set([path.length - 1]));
-      }
-    }
-    path.push(point);
-  }
-  function truncate(size: number) {
-    while (path.length > size) {
-      const point = path.pop()!;
-      const last = path.at(-1);
-      if (last) for (const key of squares(last, point, 0)) buckets.get(key)?.delete(path.length - 1);
-    }
-  }
-  const between = (a: Point, b: Point, t: number): Coordinate => ({
-    latitude: a.at.latitude + (b.at.latitude - a.at.latitude) * t,
-    longitude: a.at.longitude + ((((b.at.longitude - a.at.longitude + 540) % 360) - 180) * t),
-  });
-
-  function capture(ring: Point[], areaM2: number) {
-    if (loops.length >= CAPTURE_RULES.maxLoops) return refuse("limit_reached");
-    const outline = ring.map((p) => [p.at.latitude, p.at.longitude] as [number, number]);
-    const found = new Set(polygonToCells(outline, 11));
-    for (let i = 0; i < ring.length; i++)
-      for (const cell of crossedCells(ring[i].at, ring[(i + 1) % ring.length].at) ?? []) found.add(cell);
-    const added = [...found].filter((cell) => !cells.has(cell));
-    if (cells.size + added.length > CAPTURE_RULES.maxCells) return refuse("limit_reached");
-    for (const cell of added) cells.add(cell);
-    loops.push({ ring: ring.map((p) => p.at), areaM2, cells: [...found].sort() });
-  }
-
-  /** Looks for a loop closed by the newest edge; cuts it out of the path when one is. */
-  function close() {
-    const j = path.length - 1;
-    if (j < 2) return;
-    const end = path[j];
-    const previous = path[j - 1];
-    const candidates = new Set<number>();
-    for (const key of squares(previous, end, CAPTURE_RULES.closureM))
-      for (const index of buckets.get(key) ?? []) if (index < j - 1) candidates.add(index);
-
-    for (const i of [...candidates].sort((a, b) => a - b)) {
-      const a = path[i];
-      const b = path[i + 1];
-      const crossed = i < j - 2 ? crossing(previous, end, a, b) : null;
-      const near = nearest(end, a, b);
-      if (crossed === null && near.distance > CAPTURE_RULES.closureM) continue;
-      // The loop runs from the meeting point on the earlier edge, along the track, back to it.
-      const t = crossed === null ? near.t : nearest(
-        { ...previous, x: previous.x + (end.x - previous.x) * crossed, y: previous.y + (end.y - previous.y) * crossed }, a, b).t;
-      const meeting: Point = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, at: between(a, b, t), path: 0, cross: 0 };
-      // A crossing closes where the edges cross, not at the newest fix beyond it.
-      const last = crossed === null ? end : previous;
-      const lastIndex = crossed === null ? j : j - 1;
-      const around = length(meeting, b) + (last.path - b.path) + length(last, meeting);
-      const twiceArea = Math.abs(cross(meeting, b) + (last.cross - b.cross) + cross(last, meeting));
-      const areaM2 = twiceArea / 2;
-      const cut = () => {
-        const tail = crossed === null ? [] : [end];
-        truncate(i + 1);
-        push(meeting.at, meeting);
-        for (const point of tail) push(point.at, point);
-      };
-      if (around < CAPTURE_RULES.minLoopM) {
-        if (crossed !== null && around < CAPTURE_RULES.knotM) return cut();
-        continue;
-      }
-      if (areaM2 < CAPTURE_RULES.minAreaM2 || (2 * areaM2) / around < CAPTURE_RULES.minWidthM) {
-        // Only a real return counts as an attempted loop: walking straight on is not one.
-        if (crossed !== null) refuse("too_small");
-        continue;
-      }
-      if (areaM2 > maxArea) {
-        refuse("too_large");
-        continue;
-      }
-      const ring = [meeting, ...path.slice(i + 1, lastIndex + 1)];
-      if (!isSimple(ring)) {
-        refuse("self_crossing");
-        continue;
-      }
-      capture(ring, areaM2);
-      cut();
-      return;
-    }
-  }
-
-  return {
-    /** The next accepted fix. `continues` is false when a gap separates it from the previous one. */
-    add(at: Coordinate, continues: boolean) {
-      if (!continues) {
-        path = [];
-        buckets = new Map();
-        refused.clear();
-        origin = null;
-      }
-      push(at);
-      close();
-    },
-    /** Distance back to where the open path began, once it is long enough to become a loop. */
-    openLoop(): { start: Coordinate; distanceM: number } | null {
-      const start = path[0];
-      const end = path.at(-1);
-      if (!start || !end || end.path < CAPTURE_RULES.minLoopM) return null;
-      return { start: start.at, distanceM: length(start, end) };
-    },
-    loops: (): readonly CaptureLoop[] => loops,
-    cells: (): string[] => [...cells].sort(),
-    rejected: (): Partial<Record<CaptureRejection, number>> => ({ ...rejected }),
-  };
-}
-
-export type CaptureEvaluation = {
+export type CaptureRejection = "too_small" | "too_large" | "limit_reached";
+export type CaptureSnapshot = {
+  /** How many separate enclosed areas are captured. */
   loops: number;
   cells: string[];
   rejected: Partial<Record<CaptureRejection, number>>;
 };
 
-/** Authoritative evaluation of a whole expedition's samples (the server, at commit). */
-export function evaluateCapture(mode: ActivityMode, samples: Iterable<Sample>): CaptureEvaluation {
-  const scanner = createLoopScanner(mode);
-  for (const fix of acceptedFixes(RULES_VERSION_BY_MODE[mode], samples))
-    scanner.add(fix, fix.continues);
-  return { loops: scanner.loops().length, cells: scanner.cells(), rejected: scanner.rejected() };
+/** Grid spacing in metres. A stroke of radius 0.75 x this or more has no leaks. */
+const GRID_M = 4;
+const THIN_M = 3;
+/** Cell sampling spacing in grid squares (12 m), well inside a resolution-11 cell. */
+const SAMPLE_STEP = 3;
+
+type Fix = Coordinate & { accuracy: number };
+type Point = { x: number; y: number; accurate: boolean };
+type Run = [number, number]; // first and last covered column
+type Gap = { row: number; from: number; to: number; parent: number; outside: boolean };
+type Region = { gaps: Gap[]; areaM2: number; key: string };
+
+/** One continuous segment drawn on a grid: rows of covered column runs. */
+function createStroke() {
+  const rows = new Map<number, Run[]>();
+  let minRow = Infinity;
+  let maxRow = -Infinity;
+
+  function cover(row: number, from: number, to: number) {
+    const runs = rows.get(row);
+    if (!runs) {
+      rows.set(row, [[from, to]]);
+      minRow = Math.min(minRow, row);
+      maxRow = Math.max(maxRow, row);
+      return;
+    }
+    let i = 0;
+    while (i < runs.length && runs[i][1] < from - 1) i++;
+    let j = i;
+    while (j < runs.length && runs[j][0] <= to + 1) {
+      from = Math.min(from, runs[j][0]);
+      to = Math.max(to, runs[j][1]);
+      j++;
+    }
+    runs.splice(i, j - i, [from, to]);
+  }
+
+  /** Everything within `radius` of the segment a-b: one span per row, because the shape is convex. */
+  function line(a: Point, b: Point, radius: number) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const squared = dx * dx + dy * dy;
+    const first = Math.ceil((Math.min(a.y, b.y) - radius) / GRID_M);
+    const last = Math.floor((Math.max(a.y, b.y) + radius) / GRID_M);
+    for (let row = first; row <= last; row++) {
+      const y = row * GRID_M;
+      let low = Infinity;
+      let high = -Infinity;
+      for (const end of [a, b]) {
+        const rest = radius * radius - (y - end.y) ** 2;
+        if (rest < 0) continue;
+        low = Math.min(low, end.x - Math.sqrt(rest));
+        high = Math.max(high, end.x + Math.sqrt(rest));
+      }
+      if (squared > 0) {
+        // The straight part: points beside the segment, within the radius of its line.
+        const length = Math.sqrt(squared);
+        const sides: [number, number][] = [];
+        if (dy !== 0) {
+          const centre = a.x + ((y - a.y) * dx) / dy;
+          const half = (radius * length) / Math.abs(dy);
+          sides.push([centre - half, centre + half]);
+        } else if (Math.abs(y - a.y) <= radius) sides.push([-Infinity, Infinity]);
+        for (let [from, to] of sides) {
+          // Keep only where the nearest point of the line lies between the ends.
+          if (dx !== 0) {
+            const one = a.x - ((y - a.y) * dy) / dx;
+            const two = one + squared / dx;
+            from = Math.max(from, Math.min(one, two));
+            to = Math.min(to, Math.max(one, two));
+          } else if ((y - a.y) * dy < 0 || (y - b.y) * dy > 0) continue;
+          if (from <= to) {
+            low = Math.min(low, from);
+            high = Math.max(high, to);
+          }
+        }
+      }
+      const from = Math.ceil(low / GRID_M);
+      const to = Math.floor(high / GRID_M);
+      if (from <= to) cover(row, from, to);
+    }
+  }
+
+  /** The enclosed areas: gaps between covered runs that cannot reach the outside. */
+  function holes(): Region[] {
+    const gaps: Gap[] = [];
+    const find = (i: number): number => {
+      while (gaps[i].parent !== i) i = gaps[i].parent = gaps[gaps[i].parent].parent;
+      return i;
+    };
+    let above: number[] = [];
+    for (let row = minRow; row <= maxRow; row++) {
+      const runs = rows.get(row) ?? [];
+      const current: number[] = [];
+      for (let i = 0; i <= runs.length; i++) {
+        const from = i === 0 ? -Infinity : runs[i - 1][1] + 1;
+        const to = i === runs.length ? Infinity : runs[i][0] - 1;
+        current.push(gaps.length);
+        gaps.push({ row, from, to, parent: gaps.length, outside: !isFinite(from) || !isFinite(to) || row === minRow || row === maxRow });
+      }
+      let k = 0;
+      for (const index of current) {
+        const gap = gaps[index];
+        while (k < above.length && gaps[above[k]].to < gap.from) k++;
+        for (let j = k; j < above.length && gaps[above[j]].from <= gap.to; j++) {
+          const a = find(above[j]);
+          const b = find(index);
+          if (a === b) continue;
+          gaps[b].parent = a;
+          gaps[a].outside ||= gaps[b].outside;
+        }
+      }
+      above = current;
+    }
+    const regions = new Map<number, Gap[]>();
+    for (let i = 0; i < gaps.length; i++) {
+      const root = find(i);
+      if (gaps[root].outside) continue;
+      const list = regions.get(root);
+      if (list) list.push(gaps[i]);
+      else regions.set(root, [gaps[i]]);
+    }
+    return [...regions.values()].map((list) => {
+      let squares = 0;
+      let overlap = 0;
+      const byRow = new Map<number, Gap[]>();
+      for (const gap of list) {
+        squares += gap.to - gap.from + 1;
+        for (const other of byRow.get(gap.row - 1) ?? [])
+          overlap += Math.max(0, Math.min(gap.to, other.to) - Math.max(gap.from, other.from) + 1);
+        const row = byRow.get(gap.row);
+        if (row) row.push(gap);
+        else byRow.set(gap.row, [gap]);
+      }
+      // The area as walked: the hole plus the half stroke around it.
+      const radius = CAPTURE_RULES.closureM / 2;
+      const edges = 2 * list.length + 2 * (squares - overlap);
+      const perimeter = (edges * GRID_M * Math.PI) / 4;
+      const areaM2 = squares * GRID_M * GRID_M + perimeter * radius + Math.PI * radius * radius;
+      const width = (2 * areaM2) / (perimeter + 2 * Math.PI * radius);
+      return {
+        gaps: list,
+        areaM2: width < CAPTURE_RULES.minWidthM ? 0 : areaM2,
+        key: `${list[0].row}:${list[0].from}:${squares}`,
+      };
+    });
+  }
+
+  return { line, holes, empty: () => rows.size === 0 };
 }
 
-/** Outline of a set of cells, for drawing. */
-export const cellOutlines = (cells: readonly string[]) => cells.map((cell) => cellToBoundary(cell));
+function createSegment(origin: Coordinate) {
+  const stroke = createStroke();
+  const track: Point[] = [];
+  const twice: number[] = []; // running shoelace sum
+  const travelled: number[] = [];
+  const metres = 111_320;
+  const scale = Math.cos((origin.latitude * Math.PI) / 180);
+  const project = (at: Coordinate) => ({
+    x: (((at.longitude - origin.longitude + 540) % 360) - 180) * metres * scale,
+    y: (at.latitude - origin.latitude) * metres,
+  });
+  const unproject = (x: number, y: number): [number, number] => [
+    origin.latitude + y / metres,
+    ((origin.longitude + x / (metres * scale) + 540) % 360) - 180,
+  ];
+
+  const at = (index: number): Coordinate => {
+    const [latitude, longitude] = unproject(track[index].x, track[index].y);
+    return { latitude, longitude };
+  };
+
+  return {
+    add(fix: Fix) {
+      const point = { ...project(fix), accurate: fix.accuracy <= CAPTURE_RULES.closureAccuracyM };
+      const last = track.at(-1) ?? point;
+      stroke.line(last, point, point.accurate && last.accurate ? CAPTURE_RULES.closureM / 2 : THIN_M);
+      travelled.push((travelled.at(-1) ?? 0) + Math.hypot(point.x - last.x, point.y - last.y));
+      twice.push((twice.at(-1) ?? 0) + last.x * point.y - point.x * last.y);
+      track.push(point);
+    },
+    regions: () => (stroke.empty() ? [] : stroke.holes()),
+    /** The cells of one enclosed area: those centred in it, and those its outline passes through. */
+    cells(region: Region): string[] {
+      const radius = CAPTURE_RULES.closureM / 2;
+      const byRow = new Map<number, Gap[]>();
+      for (const gap of region.gaps) {
+        const row = byRow.get(gap.row);
+        if (row) row.push(gap);
+        else byRow.set(gap.row, [gap]);
+      }
+      /** Is (x, y) within `reach` metres of the hole? */
+      const near = (x: number, y: number, reach: number) => {
+        for (let row = Math.ceil((y - reach) / GRID_M); row <= Math.floor((y + reach) / GRID_M); row++) {
+          const gaps = byRow.get(row);
+          if (!gaps) continue;
+          const half = Math.sqrt(Math.max(0, reach * reach - (row * GRID_M - y) ** 2));
+          if (gaps.some((g) => g.from * GRID_M <= x + half && g.to * GRID_M >= x - half)) return true;
+        }
+        return false;
+      };
+      const candidates = new Set<string>();
+      const sample = (x: number, y: number) => candidates.add(latLngToCell(...unproject(x, y), 11));
+      for (const gap of region.gaps) {
+        if (gap.row % SAMPLE_STEP !== 0) continue;
+        for (let column = gap.from; column <= gap.to; column += SAMPLE_STEP) sample(column * GRID_M, gap.row * GRID_M);
+        sample(gap.to * GRID_M, gap.row * GRID_M);
+      }
+      if (!candidates.size) for (const gap of region.gaps) sample(gap.from * GRID_M, gap.row * GRID_M);
+      const found = new Set<string>();
+      for (const cell of new Set([...candidates].flatMap((c) => gridDisk(c, 1)))) {
+        const [latitude, longitude] = cellToLatLng(cell);
+        const centre = project({ latitude, longitude });
+        if (near(centre.x, centre.y, radius)) found.add(cell);
+      }
+      // The outline: the walked line wherever it borders this area.
+      const seen = new Set<string>();
+      for (let i = 1; i < track.length; i++) {
+        const a = track[i - 1];
+        const b = track[i];
+        const pieces = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
+        for (let step = 0; step <= pieces; step++) {
+          const x = a.x + ((b.x - a.x) * step) / pieces;
+          const y = a.y + ((b.y - a.y) * step) / pieces;
+          const key = `${Math.round(x / 8)}:${Math.round(y / 8)}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          if (near(x, y, radius + 2 * GRID_M)) found.add(latLngToCell(...unproject(x, y), 11));
+        }
+      }
+      return [...found];
+    },
+    /**
+     * The nearest earlier point of this segment that, joined to the newest fix, would enclose an area:
+     * what the "Close the loop" and "too large" hints show. Not a promise: the drawing decides.
+     */
+    closable(reachM: number): { start: Coordinate; distanceM: number; areaM2: number } | null {
+      const j = track.length - 1;
+      const end = track[j];
+      let best: { index: number; distanceM: number; areaM2: number } | null = null;
+      for (let i = 0; i < j; i++) {
+        const point = track[i];
+        const distanceM = Math.hypot(point.x - end.x, point.y - end.y);
+        if (distanceM > reachM || distanceM <= CAPTURE_RULES.closureM || (best && distanceM >= best.distanceM)) continue;
+        const areaM2 = Math.abs(twice[j] - twice[i] + end.x * point.y - point.x * end.y) / 2;
+        const around = travelled[j] - travelled[i] + distanceM;
+        if (areaM2 >= CAPTURE_RULES.minAreaM2 && (2 * areaM2) / around >= CAPTURE_RULES.minWidthM)
+          best = { index: i, distanceM, areaM2 };
+      }
+      return best && { start: at(best.index), distanceM: best.distanceM, areaM2: best.areaM2 };
+    },
+  };
+}
+
+/** Collects what one adventure's accepted fixes enclose, segment by segment. */
+export function createLoopScanner() {
+  type Total = { loops: number; cells: Set<string>; rejected: CaptureSnapshot["rejected"] };
+  const done: Total = { loops: 0, cells: new Set(), rejected: {} };
+  let segment: ReturnType<typeof createSegment> | null = null;
+  // Cells of the open segment's areas, so an unchanged area is not recomputed on every fix.
+  const cache = new Map<string, string[]>();
+
+  function evaluate(into: Total) {
+    if (!segment) return into;
+    let small = false;
+    let accepted = false;
+    for (const region of segment.regions()) {
+      if (region.areaM2 < CAPTURE_RULES.minAreaM2) {
+        small = true;
+        continue;
+      }
+      if (region.areaM2 > CAPTURE_RULES.maxAreaM2) {
+        into.rejected.too_large = (into.rejected.too_large ?? 0) + 1;
+        continue;
+      }
+      let cells = cache.get(region.key);
+      if (!cells) cache.set(region.key, (cells = segment.cells(region)));
+      const added = cells.filter((cell) => !into.cells.has(cell));
+      if (into.cells.size + added.length > CAPTURE_RULES.maxCells) {
+        into.rejected.limit_reached = (into.rejected.limit_reached ?? 0) + 1;
+        continue;
+      }
+      for (const cell of added) into.cells.add(cell);
+      into.loops++;
+      accepted = true;
+    }
+    if (small && !accepted) into.rejected.too_small = (into.rejected.too_small ?? 0) + 1;
+    return into;
+  }
+
+  return {
+    /** The next accepted fix. `continues` is false when a gap separates it from the previous one. */
+    add(fix: Fix, continues: boolean) {
+      if (!continues || !segment) {
+        evaluate(done);
+        cache.clear();
+        segment = createSegment({ latitude: fix.latitude, longitude: fix.longitude });
+      }
+      segment.add(fix);
+    },
+    snapshot(): CaptureSnapshot {
+      const total = evaluate({ loops: done.loops, cells: new Set(done.cells), rejected: { ...done.rejected } });
+      return { loops: total.loops, cells: [...total.cells].sort(), rejected: total.rejected };
+    },
+    closable: (reachM: number) => segment?.closable(reachM) ?? null,
+  };
+}
+
+export type CaptureEvaluation = CaptureSnapshot;
+
+/** Authoritative evaluation of a whole expedition's samples (the server, at commit). */
+export function evaluateCapture(mode: ActivityMode, samples: Iterable<Sample>): CaptureEvaluation {
+  // The mode only decides which fixes count as movement; what they enclose is judged the same way.
+  const scanner = createLoopScanner();
+  for (const fix of acceptedFixes(RULES_VERSION_BY_MODE[mode], samples)) scanner.add(fix, fix.continues);
+  return scanner.snapshot();
+}

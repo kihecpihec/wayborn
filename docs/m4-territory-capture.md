@@ -1,8 +1,8 @@
 # M4: territory capture and activity cards
 
 Status: 10 December 2026. Built and tested locally (unit tests, the real local backend and a
-browser). **Not deployed, and nothing has been tried on a phone.** The rules are D22 trial values with
-no field evidence. Read with D15 and D22 in the [decision register](decisions/README.md), the CAPTURE,
+browser). **Not deployed, and nothing has been tried on a phone.** The rules are D22 provisional beta values
+with no field evidence. Read with D15 and D22 in the [decision register](decisions/README.md), the CAPTURE,
 CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.md) and the
 [device checklist](testing/m4-device-evidence.md).
 
@@ -10,7 +10,10 @@ CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.
 
 - **Username** (onboarding step for new players, Settings → Account, and a Map button for players who
   have none). Without one, adventures record discovery only.
-- **While recording:** "Close the loop · 98 m" near the start, a gold ring on it, a dashed outline and
+- **Anything enclosed counts:** any number of loops anywhere in one adventure, the same for walking,
+  running and cycling. 10 capture XP per newly taken cell, once per cell in 24 hours.
+- **While recording:** "Close the loop · 98 m" with a gold ring on the nearest place that would enclose
+  ground, a warning when an area is over 4 km², a dashed outline and
   "Preview ≈ 4.1 ha · pending" once a loop closes, and the cleared interior with the pending edge. At the
   first closed loop ever, the ownership explanation.
 - **Result sheet and Activity:** a capture line (area, rival it was taken from, capture XP), the captured
@@ -22,9 +25,9 @@ CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.
 
 | Area | Change |
 | --- | --- |
-| Rules | `src/rules/capture.ts` (`capture-rules-v1`) is shared by the phone preview and the Edge function. The movement evaluator only gained an accepted-fix reader; its cells are unchanged (existing geography tests pass). |
+| Rules | `src/rules/capture.ts` (`capture-rules-v1`) is shared by the phone preview and the Edge function; it finds the holes in a grid drawing of each continuous segment. The movement evaluator only gained an accepted-fix reader; its cells are unchanged (existing geography tests pass). |
 | Wire | `CommitRequest.captureRules` (optional). `ExpeditionResult.capture` (only when requested). Progress change type `capture`; XP reason `capture_area`. RPCs `set_display_name`, `territory_view`. |
-| Database | `202612110001_territory_capture.sql`: `profiles.display_name`, `territory`, `capture_reveals`, `captures`, and `p_capture` (default null) on `finalize_expedition` and `commit_submission`. Same transaction as before; no second award path. |
+| Database | `202612110001_territory_capture.sql`: `profiles.display_name`, `territory`, `capture_reveals`, `captures`, `capture_rewards`, and `p_capture` (default null) on `finalize_expedition` and `commit_submission`. Same transaction as before; no second award path. |
 | Device storage | `PRAGMA user_version` 4: `walk_meta.capture_rules`, `revealed_cell`, `confirmed_capture`, `territory_cache`; the progress cursor restarts once so captures are fetched. |
 
 Installed M3 apps keep working against the new backend: they send no `captureRules`, get no `capture`
@@ -52,11 +55,25 @@ npx --yes supabase@2.122.1 functions deploy expeditions --project-ref hltnlqwlfs
 
 Then check that an installed M3 app still syncs a walk, and merge.
 
+## Server performance (local measurements, not the hosted runtime)
+
+| Case | Capture evaluation (Node) |
+| --- | --- |
+| One area just under 4 km² (about 1,900 cells) | 0.1 s |
+| Four such areas (about 7,000 cells) | 0.2 s |
+| 100,000 samples of laps or street grid | under 0.2 s |
+| 100,000 samples in a straight line (400 km) | 0.5 s |
+
+A 4 km² walk uploaded and committed through the local Edge function and database in about 0.2 s. The
+hosted function's CPU limit (2 s per request) has not been measured; check one large capture after
+deploying. The phone preview costs under 1 ms per fix on average on a desktop, with a worst fix of 59 ms
+when a maximum area closes; not measured on a phone.
+
 ## For Hanan (rules owner): what changes in your area
 
-- D22 resolves D03: thresholds, no path band for open or large routes, per-mode loop limits (D14).
-- `evaluator.ts` exports `crossedCells` and `acceptedFixes`; the latter skips cell coverage.
-- Please check the geometry (`capture.ts`), the limits and the 5 XP per cell against real routes.
+- D22 resolves D03: thresholds, one rule set for all modes, enclosure instead of loops back to the start.
+- `evaluator.ts` exports `acceptedFixes` (with accuracy), which skips cell coverage; its cells are unchanged.
+- Please check the geometry (`capture.ts`), the limits against real routes.
 
 ## Not built
 

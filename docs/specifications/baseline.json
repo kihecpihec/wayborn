@@ -147,7 +147,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "3741c8d6c17ddb3b4769fba0734d8fd469772aa11ab9984e94d8054a865014f8",
+      "digest": "25ab635294820b5281fd6c6fbc5f9c584d6055df630f2ea7db5126fc478ed159",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
@@ -158,17 +158,23 @@
         "CAPTURE-06",
         "CAPTURE-07",
         "CAPTURE-08",
-        "CAPTURE-09"
+        "CAPTURE-09",
+        "CAPTURE-10",
+        "CAPTURE-11",
+        "CAPTURE-12",
+        "CAPTURE-13"
       ]
     },
     "CLAIM": {
-      "digest": "02553524aa96c79c760b2e424d5b08e78d81ec38289a12e13ffac6ef41ff9979",
+      "digest": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
       "status": "planned",
       "scenarios": [
         "CLAIM-01",
         "CLAIM-02",
         "CLAIM-03",
-        "CLAIM-04"
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06"
       ]
     },
     "XP": {

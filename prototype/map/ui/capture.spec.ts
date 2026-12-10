@@ -38,6 +38,9 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await result.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await expect(page.getByTestId('adventure-card').first()).toContainText('zone');
+  // The username is shown on Profile.
+  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+  await expect(page.getByTestId('profile-username')).toContainText(name);
 });
 
 test('CAPTURE-04: a route that closes no loop shows zero capture without a failure', async ({ page }) => {
@@ -64,4 +67,19 @@ test('CAPTURE-07: a player without a username is offered one on the Map and reco
   await expect(home(page).getByTestId('capture-estimate')).toHaveCount(0);
   await finishFromMap(page);
   await expect(page.getByTestId('adventure-result').getByTestId('result-capture')).toHaveCount(0);
+});
+
+test('CAPTURE-13: a loop over the limit is warned about while recording and explained on the result', async ({ page }) => {
+  await stubGps(page, 'huge');
+  await registerNamed(page);
+  await pressStart(page);
+  const warning = home(page).getByTestId('capture-too-large');
+  await expect(warning).toContainText('Loop too large to capture', { timeout: 30000 });
+  await expect(warning).toContainText('Cut across it');
+  await expect(home(page).getByTestId('map-hud').getByText(/^[89]\.\d\d km$/)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId('first-capture')).toHaveCount(0);
+  await finishFromMap(page);
+  const result = page.getByTestId('adventure-result');
+  await expect(result.getByTestId('result-capture')).toContainText('too large to capture');
+  await expect(result.getByText(/newly discovered/)).toBeVisible();
 });

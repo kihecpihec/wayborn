@@ -3,17 +3,17 @@
     {
       "feature": "CAPTURE",
       "before": "1b6409be6f87e5e0715da66272b93b27d83082832d2672aef7bb0cc9a8e6dcc8",
-      "after": "3741c8d6c17ddb3b4769fba0734d8fd469772aa11ab9984e94d8054a865014f8",
-      "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
-      "impact": "Thresholds, XP, username requirement and explanation timing fixed. CAPTURE-02 no longer expects a path band; CAPTURE-06..09 added.",
-      "review": "Hanan: review the geometry and limits. They are trial values with no field evidence."
+      "after": "25ab635294820b5281fd6c6fbc5f9c584d6055df630f2ea7db5126fc478ed159",
+      "rationale": "D15's open capture rules are resolved by D22, revised to the gameplay rules agreed on 10 December 2026.",
+      "impact": "Enclosure anywhere replaces loops back to the start; one rule set for all modes; 4 km\u00b2 limit with a warning; 10 XP with a rolling 24-hour cooldown; username required. CAPTURE-02 no longer expects a path band; CAPTURE-06..13 added.",
+      "review": "Hanan: review the grid method and the limits. They are provisional beta values with no field evidence."
     },
     {
       "feature": "CLAIM",
       "before": "053304dcbd6bef005b71c7d35a5e8c35a5364e0b7be8284aa275ae2393a5ffcb",
-      "after": "02553524aa96c79c760b2e424d5b08e78d81ec38289a12e13ffac6ef41ff9979",
+      "after": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
       "rationale": "D15's open capture rules are resolved by D22 so M4 can be built (requested by Ismar, 10 December 2026).",
-      "impact": "Commit ordering is by activity time, never later than receipt. CLAIM-04 added.",
+      "impact": "Ordering is by the last recorded fix's time, bounded by finish and receipt, ties by adventure ID. CLAIM-04..06 added.",
       "review": "Check the ordering rule against competition rules (D09)."
     },
     {

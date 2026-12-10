@@ -65,13 +65,16 @@ export function AdventureResult({ id }: { id: string }) {
   const captureCells = walks.captures[id];
   // A browser keeps nothing: only the latest adventure of this session still has its preview.
   const { displayName } = useTerritoryProfile();
-  const previewCells = sessionNumber === null
-    ? (stored?.captureCells ?? null)
-    : isLatestSession && displayName ? [...capturePreview.cells] : null;
+  const preview = sessionNumber === null
+    ? (stored?.capture ?? null)
+    : isLatestSession && displayName
+      ? { cells: [...capturePreview.cells], rejected: (capturePreview.oversized ? { too_large: 1 } : {}) as Record<string, number> }
+      : null;
+  const previewCells = preview?.cells ?? null;
   const captureLine = confirmedCapture
     ? confirmedCaptureLine(confirmedCapture, captureCells)
-    : entry?.state.state !== "confirmed" && previewCells
-      ? pendingCaptureLine(previewCells, walks.territory.cells)
+    : entry?.state.state !== "confirmed" && preview
+      ? pendingCaptureLine(preview, walks.territory.cells)
       : null;
   // Cells confirmed by this adventure are now in the confirmed set; the estimate is only
   // meaningful before confirmation, so a confirmed result never compares against it.

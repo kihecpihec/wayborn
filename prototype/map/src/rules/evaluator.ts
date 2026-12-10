@@ -80,7 +80,7 @@ function evaluateSegments<Segment extends string | number>(
   checkpoint: SegmentState<Segment> | null,
   samples: Iterable<Fix & { segment: Segment }>,
   // Called for every accepted fix; `continues` is false when it starts a new segment (capture, D22).
-  onAccept?: (fix: Coordinate, continues: boolean) => void,
+  onAccept?: (fix: Fix, continues: boolean) => void,
   // False when only the accepted fixes are wanted: cell coverage is by far the costliest step.
   cover = true,
 ): { state: SegmentState<Segment>; cells: string[] } | { reason: CoverageFailure } {
@@ -161,12 +161,16 @@ export function evaluateChunk(
 }
 
 /** The fixes the movement rules accept, with where the track is continuous. Capture reads these. */
-export function acceptedFixes(version: string, samples: Iterable<Sample>): (Coordinate & { continues: boolean })[] {
+export function acceptedFixes(
+  version: string,
+  samples: Iterable<Sample>,
+): (Coordinate & { accuracy: number; continues: boolean })[] {
   const rules = rulesForVersion(version);
-  const fixes: (Coordinate & { continues: boolean })[] = [];
+  const fixes: (Coordinate & { accuracy: number; continues: boolean })[] = [];
   if (!rules) return fixes;
-  evaluateSegments(rules, null, sampleFixes(samples), ({ latitude, longitude }, continues) =>
-    fixes.push({ latitude, longitude, continues }), false);
+  evaluateSegments(rules, null, sampleFixes(samples), ({ latitude, longitude, accuracy }, continues) =>
+    // An accepted fix always has an accuracy (validFix).
+    fixes.push({ latitude, longitude, accuracy: accuracy!, continues }), false);
   return fixes;
 }
 

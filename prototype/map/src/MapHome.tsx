@@ -19,7 +19,7 @@ import { contextualLocationRequest } from "./locationExplanation";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { cellsArea, territoryDetail, territoryOverlay } from "./territory/overlay";
 import { FirstCaptureSheet, TerritoryPanel } from "./territory/CaptureSheets";
-import { CAPTURE_RULES } from "./rules/capture.ts";
+import { CLOSE_HINT_M } from "./territory/preview";
 import { explanationNeeded } from "./locationAccess";
 import { markLocationExplained, wasLocationExplained } from "./locationExplained";
 import { useWalkSession } from "./WalkSession";
@@ -189,8 +189,8 @@ export default function MapHome() {
 
   // The pending capture of the adventure on screen (D22).
   const underway = model.mode === "recording" || model.mode === "paused" || model.mode === "interrupted";
-  const loopStart = underway && capturePreview.open && capturePreview.open.distanceM > CAPTURE_RULES.closureM &&
-    capturePreview.open.distanceM <= CLOSE_HINT_M ? capturePreview.open : null;
+  const loopStart = underway && capturePreview.open && capturePreview.open.distanceM <= CLOSE_HINT_M
+    ? capturePreview.open : null;
   const captureMarks = useMemo(
     () => (underway ? { loops: capturePreview.loops, start: loopStart?.start ?? null } : undefined),
     [underway, capturePreview.loops, loopStart?.start],
@@ -549,6 +549,16 @@ export default function MapHome() {
                 }
               />
             )}
+          {/* Said while recording, so no effort is lost without the player knowing (D22). */}
+          {underway && capturePreview.oversized && !model.notice && model.mode !== "paused" && (
+            <MapNotice
+              testID="capture-too-large"
+              // The page 03 "split" notice: the way out is to split the area.
+              kind="sample-cap"
+              title="Loop too large to capture"
+              body="Over 4 km². Cut across it to capture it in parts."
+            />
+          )}
           {panel}
           {model.mode === "idle" && !choosing && detail && (
             <TerritoryPanel detail={detail} onClose={() => setSelected(null)} />
@@ -630,9 +640,6 @@ export default function MapHome() {
     </View>
   );
 }
-
-/** The "Close the loop" hint appears within this distance of the start (MAP-08). */
-const CLOSE_HINT_M = 150;
 
 /** The flag button next to Pause (M2-03): opens the finish confirmation (M2-05). */
 function FinishFlag({ onPress, busy }: { onPress: () => void; busy: boolean }) {

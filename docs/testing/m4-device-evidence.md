@@ -15,3 +15,7 @@ Nothing below has been run. Record build or update id, device, iOS version, date
 | Takeover | Two accounts, overlapping loops: only the overlap changes; both maps agree. | Not run |
 | Fog privacy | Third account sees only territory on ground it has revealed. | Not run |
 | Run and cycle | One loop each: closes at speed. | Not run |
+| Several loops | Walk two adjacent blocks and one more elsewhere in one adventure, without returning to the start: all captured. | Not run |
+| Accuracy | Close a loop with a 15–20 m gap in a street with poor reception: record whether it closes and the reported accuracy. | Not run |
+| Large area | Cycle a route enclosing more than 4 km²: warning while recording; cutting across captures the parts. | Not run |
+| Battery | A one-hour recorded adventure with capture on: no visible slowdown, note battery use. | Not run |

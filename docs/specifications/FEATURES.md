@@ -332,12 +332,14 @@ Goal: Convert eligible walking geometry into bounded territory.
 
 Rules:
 
-- capture-rules-v1 (trial, D22): a loop closes when the accepted track returns within 25 m of its own earlier path, or crosses it, after at least 150 m. It must enclose at least 2,500 m², have a mean width (2 × area / perimeter) of at least 20 m, and at most 1 km² walking or 2 km² running or cycling. One adventure captures at most 100 loops and 3,000 cells.
-- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centre is inside it and the cells its outline crosses. Only the overlapping part of another player's territory changes owner. Open routes and loops outside the limits capture nothing; there is no path band.
-- A loop lies inside one continuous accepted segment: pause, weak or lost GPS, a jump or a long gap is never bridged. A crossing path is never captured as one self-crossing polygon; each simple loop it closes is judged on its own.
+- capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.
+- Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.
+- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells centred in it and the cells its outline passes through. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.
+- Areas are read from one continuous accepted segment at a time: pause, weak or lost GPS, a jump or a long gap is never bridged.
+- An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.
 - Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.
-- Capture awards area-based capture XP only for ground newly transferred to the player: 5 XP per such cell (capture-xp-v1, trial), at most once per cell and UTC day. Recapturing ground the player already owns adds no capture XP and no ledger row. Capture never awards discovery XP (D15, D17).
-- Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once a week). Adventures recorded before M4, by older apps or without a username keep discovery only.
+- Capture awards 10 XP per eligible cell newly transferred to the player (capture-xp-v1, trial), at most once per player and cell in any rolling 24 hours of server time. The cooldown never restricts ownership. Overlapping loops, repeated laps, retries and cells already owned add no reward. Capture never awards discovery XP (D15, D17).
+- Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.
 - At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
@@ -347,7 +349,7 @@ Dependencies: GEO, GPS.
 Acceptance scenarios:
 
 - **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the approved interior and route cells.
-- **CAPTURE-02** (integration): Given A large or open-route fixture; when evaluate capture; then capture nothing, including no path band, and report a loop that is too large.
+- **CAPTURE-02** (integration): Given An open route, and a loop enclosing more than 4 km²; when evaluate capture; then capture nothing, including no path band; report the oversized area; discovery XP still counts.
 - **CAPTURE-03** (integration): Given A self-crossing or interrupted loop; when evaluate capture; then do not capture the interior across crossings or gaps.
 - **CAPTURE-04** (ui): Given An expedition with no eligible cells; when finish and preview; then show zero capture without inventing a failure or reward.
 - **CAPTURE-05** (integration): Given A player's own territory and a loop around it, then a loop around it plus adjacent unowned ground; when finalize both expeditions; then the first changes no ownership and adds no capture ledger row; the second pays capture XP only for the newly captured ground.
@@ -355,6 +357,10 @@ Acceptance scenarios:
 - **CAPTURE-07** (ui): Given A player without a username; when open the Map, then record a loop; then a username is offered on the Map; the adventure records without any capture preview or explanation.
 - **CAPTURE-08** (integration): Given The same loop submitted without capture rules by an older app, and by a player without a username; when finalize; then discovery is unchanged and no territory or capture XP is created.
 - **CAPTURE-09** (integration): Given Two players choosing usernames; when submit invalid, reserved, duplicate-in-another-case and rapid repeat changes, and a direct table write; then each is refused with its own reason; a change of capitals is allowed.
+- **CAPTURE-10** (integration): Given One adventure that starts away from its loops and walks two blocks sharing a side and a third loop elsewhere; when finalize; then all three areas are captured, ground only passed by is not, and each cell is rewarded once.
+- **CAPTURE-11** (integration): Given A captured adventure whose commit is sent twice at once and again after a lost response; when finalize; then every answer is the same result and capture XP is granted once.
+- **CAPTURE-12** (integration): Given A walked loop just under 4 km²; when upload and commit through the real endpoint; then all of it is captured within the server's limits.
+- **CAPTURE-13** (ui): Given A player with a username whose route encloses more than 4 km²; when record and finish; then warn during recording that cutting across captures it in parts, and say on the result that it was too large; discovery still counts.
 
 ## CLAIM: Partial and concurrent takeover
 
@@ -365,7 +371,7 @@ Goal: Transfer only legitimately captured cells.
 Rules:
 
 - Finalize discovery, ownership, reward and result atomically.
-- Capture commits are applied one at a time. A cell goes to the claim with the later activity time, which is the adventure's finish time but never later than the server received it: a late upload of an old adventure does not take ground claimed since, though it still reveals it.
+- Capture commits are applied one at a time. A cell goes to the claim with the later activity time: the time of the adventure's last recorded fix, read by the server from the uploaded samples and never later than its finish or its arrival. A late upload of an old adventure does not take ground claimed since, though it still reveals it. Equal times are settled by adventure ID, so ownership never depends on commit order.
 
 End result: Consistent cell-level ownership with no partial transactions.
 
@@ -377,6 +383,8 @@ Acceptance scenarios:
 - **CLAIM-02** (integration): Given Two players capture overlapping cells concurrently; when commit both requests; then results obey documented ordering without deadlock-induced partial writes.
 - **CLAIM-03** (integration): Given A failure during finalization; when roll back; then no discovery, ownership, XP or final result is partially committed.
 - **CLAIM-04** (integration): Given Ground captured today and an older adventure around it uploaded afterwards; when finalize the late adventure; then the owner keeps the ground; the late uploader still sees it revealed and earns no capture XP for it.
+- **CLAIM-05** (integration): Given Two players' adventures with the same activity time; when commit them in either order; then the same adventure owns the ground both times.
+- **CLAIM-06** (integration): Given Two players taking the same ground back and forth; when finalize within 24 hours and again after 24 hours; then ownership moves every time; each player is rewarded for a cell at most once in 24 hours.
 
 ## XP: Authoritative unique rewards
 

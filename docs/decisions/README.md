@@ -28,7 +28,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment; 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
 | D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
 | D20 | Provisionally accepted for beta testing on 10 Dec 2026 (Ismar; adjustable on real-world evidence, not validated): per-mode movement rules and the mode on the wire. Walking keeps D05. Running (`h3-run-segments-v1`): 50 m accuracy, 3 m jitter, 8 m/s, 15 s gap. Cycling (`h3-cycle-segments-v1`): 50 m accuracy, 3 m jitter, 15 m/s, 10 s gap. The mode is sent with every chunk and the commit; a mode is valid only with its own rules version; conflicts under one expedition ID are refused. First-discovery XP is identical in every mode (D14). See the D20 record. | Hanan / Ismar | Walk/Run/Cycle trial before M3 device testing; final values before M3 exit | MODE-01..09, CYCLING-01; representative walks, runs and rides on both reference phones (GPS speed noise, stop-and-go, tunnels, vehicle rejection); CYCLING-02 device budgets |
-| D22 | Accepted provisionally on 10 Dec 2026 (Ismar asked for the open capture rules to be resolved; Hanan to review): territory capture rules `capture-rules-v1`. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..09, CLAIM-01..04, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
+| D22 | Agreed 10 Dec 2026 as provisional beta values: territory capture rules `capture-rules-v1`, identical in every mode. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..13, CLAIM-01..06, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -459,26 +459,35 @@ with the first adjustment.
 
 ### D22 trial: territory capture rules
 
-Status: accepted provisionally on 10 December 2026; every number is a trial value without field
-evidence. Contract change record: `docs/specifications/changes/0029-m4-territory-capture.json`.
+Status: revised and agreed on 10 December 2026 (Ismar and Hanan's agreed gameplay rules as relayed by
+Ismar); every number is a provisional beta value without field evidence. Nothing was released under the
+earlier draft of this record. Contract change record:
+`docs/specifications/changes/0029-m4-territory-capture.json`.
 
-1. **Loop:** returns within 25 m of its own earlier path, or crosses it, after at least 150 m, inside one
-   continuous accepted segment. Crossings shorter than 50 m of path are GPS knots and are cut out.
-2. **Size:** at least 2,500 m² and a mean width (2 × area / perimeter) of 20 m, so out-and-back walks on
-   one street capture nothing. At most 1 km² walking, 2 km² running or cycling; 100 loops and 3,000
-   cells per adventure. Larger or open routes capture nothing (no path band).
-3. **Cells:** cell centres inside the loop plus cells its outline crosses. This makes the area slightly
-   larger than the drawn polygon, most visibly for small loops.
-4. **XP:** 5 per newly transferred cell, once per cell, player and UTC day (so two players trading one
-   block cannot farm it). No steal cooldown or protection window.
-5. **Ordering:** the claim time is the adventure's finish time, never later than server receipt.
-6. **Eligibility:** fixed at the start of the adventure; needs a username. No retroactive capture.
-7. **Usernames:** `^[A-Za-z][A-Za-z0-9_]{2,19}$`, unique ignoring case, reserved and blocked words, one
-   different name per 7 days. Previous names are freed. Moderation replacement is a database update.
-8. **Explanation:** shown at the first closed loop, before server confirmation.
-9. **Territory reads:** revealed cells only, 2,000 per page, 120 requests a minute.
+1. **Same rules** for Walk, Run and Cycle. The mode only decides which fixes count as movement (D20).
+2. **Enclosure:** an adventure captures every area its track encloses, anywhere. No return to the start
+   and no minimum route length. Implementation: each continuous accepted segment is drawn on a 4 m grid
+   as a stroke 12.5 m wide on each side; the holes are the enclosed areas.
+3. **Closing tolerance:** passes within 25 m join when the fixes on both are accurate to 25 m or better.
+   Otherwise the track must cross or nearly touch (about 6 m) itself. Gaps are never bridged.
+4. **Size:** at least 2,500 m² and 20 m mean width; at most 4 km² per enclosed area; 10,000 cells per
+   adventure (server protection). An oversized area is warned about while recording and named on the
+   result; the parts count when the player cuts across it.
+5. **Cells:** cell centres inside the area plus cells its outline passes through.
+6. **XP:** 10 per newly transferred cell, once per player and cell in any rolling 24 hours of server
+   time. No steal cooldown or protection window.
+7. **Ordering:** the later activity wins: the last recorded fix's time, never later than the finish or
+   server receipt; equal times by adventure ID.
+8. **Eligibility:** fixed at the start; needs a username. No retroactive capture. Open routes earn
+   discovery XP only.
+9. **Usernames:** `^[A-Za-z][A-Za-z0-9_]{2,19}$`, unique ignoring case, reserved and blocked words, one
+   different name per 7 days, shown on Profile and territory. A moderation replacement is a database
+   update.
+10. **Explanation:** shown at the first closed loop, before server confirmation.
+11. **Territory reads:** revealed cells only, 2,000 per page, 120 requests a minute.
 
-Alternatives considered: a path band for open or large routes (rejected: it captures without enclosing,
-and D15 describes loops); centre-only cells (more faithful area, but CAPTURE-01 includes route cells);
-the original 1 ha / 1 km limits (rejected: an ordinary city block loop exceeds them); ordering by commit
-time (rejected: a late upload would take newer claims).
+Timestamps come from the phone's GPS fixes; the server bounds them (not after receipt) and cannot prove
+them. Falsified clocks remain the accepted anti-cheat limit (D16).
+
+Superseded in the earlier draft: a 150 m minimum loop, per-mode area limits (1 and 2 km²), 5 XP once per
+UTC day, and closing detected as loops cut from the path, which missed a second loop sharing a side.

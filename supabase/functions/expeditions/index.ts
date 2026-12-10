@@ -277,7 +277,11 @@ Deno.serve(async (request: Request) => {
       const summary = summarize(chunks[chunks.length - 1].state);
       // D22: capture is evaluated here from the staged samples, never from anything the phone claims.
       const capture = commit.captureRules
-        ? { rules: CAPTURE_RULES_VERSION, ...evaluateCapture(commit.mode, samples) }
+        ? {
+            rules: CAPTURE_RULES_VERSION,
+            claimedAt: samples[samples.length - 1][5],
+            ...evaluateCapture(commit.mode, samples),
+          }
         : null;
       return json(
         await rpc("commit_submission", {

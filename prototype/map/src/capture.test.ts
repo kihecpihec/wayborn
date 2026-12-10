@@ -2,19 +2,19 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "./contracts/expedition.ts";
-import { evaluateCapture } from "./rules/capture.ts";
+import { createLoopScanner, evaluateCapture } from "./rules/capture.ts";
 
 // Synthetic metre grid at an invented origin. Expected outcomes follow D22, not the implementation.
 const LAT = 46.05, LNG = 14.5, METRE = 1 / 111_320;
 const at = (x: number, y: number) => [LAT + y * METRE, LNG + (x * METRE) / Math.cos((LAT * Math.PI) / 180)] as const;
 type Leg = [number, number];
 /** A track through the corners, one fix every `step` metres every 4 s. A null corner is a 60 s gap. */
-function track(corners: (Leg | null)[], step = 8): Sample[] {
+function track(corners: (Leg | null)[], step = 8, accuracy = 5): Sample[] {
   const samples: Sample[] = [];
   let time = 1_800_000_000_000, from: Leg | null = null, segment = 0;
   const add = ([x, y]: Leg) => {
     const [lat, lng] = at(x, y);
-    samples.push([samples.length, segment, lat, lng, 5, (time += 4000)]);
+    samples.push([samples.length, segment, lat, lng, accuracy, (time += 4000)]);
   };
   for (const to of corners) {
     if (!to) { time += 60_000; segment++; from = null; continue; }
@@ -28,71 +28,105 @@ function track(corners: (Leg | null)[], step = 8): Sample[] {
   }
   return samples;
 }
-const square = (size: number, back = 0): (Leg | null)[] => [[0, 0], [size, 0], [size, size], [0, size], [0, back]];
-const capture = (corners: (Leg | null)[], mode: ActivityMode = "walk", step?: number) =>
-  evaluateCapture(mode, track(corners, step));
+const square = (size: number, short = 0, x = 0, y = 0): Leg[] =>
+  [[x, y], [x + size, y], [x + size, y + size], [x, y + size], [x, y + short]];
+const capture = (corners: (Leg | null)[], mode: ActivityMode = "walk", step?: number, accuracy?: number) =>
+  evaluateCapture(mode, track(corners, step, accuracy));
 const cellAt = (x: number, y: number) => latLngToCell(...at(x, y), 11);
+const has = (result: { cells: string[] }, x: number, y: number) => result.cells.includes(cellAt(x, y));
 
 test("a closed loop captures its interior and route cells", () => {
   const result = capture(square(200));
   assert.equal(result.loops, 1);
-  assert.ok(result.cells.includes(cellAt(100, 100)), "interior");
-  assert.ok(result.cells.includes(cellAt(100, 0)), "route");
-  assert.ok(!result.cells.includes(cellAt(400, 400)));
+  assert.ok(has(result, 100, 100), "interior");
+  assert.ok(has(result, 100, 0), "route");
+  assert.ok(!has(result, 400, 400));
 });
 
-test("closing within 25 m counts; stopping 60 m short is an open route", () => {
-  assert.equal(capture(square(200, 20)).loops, 1);
-  const open = capture(square(200, 60));
-  assert.deepEqual([open.loops, open.cells.length], [0, 0]);
+test("ends within 25 m join; further apart is an open route", () => {
+  assert.equal(capture(square(200, 21)).loops, 1);
+  for (const short of [32, 60]) assert.deepEqual([capture(square(200, short)).loops, capture(square(200, short)).cells.length], [0, 0]);
 });
 
-test("overshooting the start still captures one loop", () => {
-  const result = capture([...square(200), [0, 0], [60, 0]]);
+test("joining across the tolerance needs accurate fixes; actually crossing does not", () => {
+  assert.equal(capture(square(200, 20), "walk", 8, 40).loops, 0);
+  assert.equal(capture(square(200, 20), "walk", 8, 25).loops, 1);
+  assert.equal(capture([...square(200), [0, -40]], "walk", 8, 40).loops, 1);
+});
+
+test("separate loops anywhere in one adventure, none returning to its start", () => {
+  const result = capture([[-300, -300], ...square(150), [0, -100], [500, -100], ...square(150, 0, 500, 0)]);
+  assert.equal(result.loops, 2);
+  assert.ok(has(result, 75, 75));
+  assert.ok(has(result, 575, 75));
+  assert.ok(!has(result, 300, 60), "the way between them encloses nothing");
+});
+
+test("two adjacent blocks sharing a side are both captured", () => {
+  const result = capture([[100, 0], [0, 0], [0, 100], [100, 100], [100, 0], [200, 0], [200, 100], [100, 100]]);
+  assert.equal(result.loops, 2);
+  assert.ok(has(result, 50, 50));
+  assert.ok(has(result, 150, 50));
+});
+
+test("overshoot and repeated laps change nothing", () => {
+  const once = capture(square(200));
+  assert.deepEqual(capture([...square(200), [0, 0], [60, 0]]).cells.filter((c) => once.cells.includes(c)), once.cells);
+  const laps = capture([...square(200), ...square(200), ...square(200)]);
+  assert.deepEqual([laps.loops, laps.cells], [1, once.cells]);
+});
+
+test("a lead-in captures only the loop", () => {
+  const result = capture([[-300, 0], ...square(200)]);
   assert.equal(result.loops, 1);
+  assert.ok(!has(result, -200, 0));
 });
 
-test("a loop reached from a lead-in captures only the loop", () => {
-  const result = capture([[-300, 0], [0, 0], [200, 0], [200, 200], [0, 200], [0, 0]]);
-  assert.equal(result.loops, 1);
-  assert.ok(result.cells.includes(cellAt(100, 100)));
-  assert.ok(!result.cells.includes(cellAt(-200, 0)));
-});
-
-test("out and back, narrow slivers and tiny loops capture nothing", () => {
+test("out and back, narrow slivers and tiny loops capture nothing; 2,500 m² and more does", () => {
   for (const corners of [
     [[0, 0], [400, 0], [0, 0]],
     [[0, 0], [400, 0], [400, 15], [0, 15], [0, 0]],
-    square(30),
+    square(40),
   ] as Leg[][]) assert.deepEqual(capture(corners).cells, []);
+  // 60 x 60 m: no minimum route length beyond what the area itself needs.
+  assert.equal(capture(square(60), "walk", 4).loops, 1);
 });
 
-test("a loop split by a gap is never joined", () => {
+test("a gap is never bridged", () => {
   const result = capture([[0, 0], [200, 0], [200, 200], null, [0, 200], [0, 0]]);
   assert.deepEqual([result.loops, result.cells.length], [0, 0]);
 });
 
-test("a figure eight captures each simple lobe and nothing across the crossing", () => {
+test("a figure eight captures both lobes and nothing outside them", () => {
   const result = capture([[0, 0], [150, 0], [150, 150], [-150, -150], [-150, 0], [0, 0]]);
-  assert.ok(result.loops >= 1);
-  assert.ok(!result.cells.includes(cellAt(-60, 90)), "outside both lobes");
-  assert.ok(!result.cells.includes(cellAt(90, -60)), "outside both lobes");
-  assert.ok(result.cells.includes(cellAt(115, 40)));
-  assert.ok(result.cells.includes(cellAt(-115, -40)));
+  assert.equal(result.loops, 2);
+  assert.ok(!has(result, -60, 90));
+  assert.ok(!has(result, 90, -60));
+  assert.ok(has(result, 110, 40));
+  assert.ok(has(result, -110, -40));
 });
 
-test("loop size limits depend on the mode", () => {
-  const big = square(1100);
-  assert.deepEqual([capture(big).loops, capture(big).rejected.too_large], [0, 1]);
-  assert.equal(capture(big, "run", 20).loops, 1);
+test("an area over 4 km² is reported, and parts cut from it still count", () => {
+  const big = capture(square(2100), "walk", 8);
+  assert.deepEqual([big.loops, big.cells.length, big.rejected.too_large], [0, 0, 1]);
+  const cut = capture([...square(2100), [2100, 0], [2100, 1050], [0, 1050]], "walk", 8);
+  assert.equal(cut.loops, 2);
+  assert.equal(cut.rejected.too_large, undefined);
 });
 
-test("cycling fixes far apart still close a loop", () => {
+test("walking, running and cycling capture the same ground the same way", () => {
+  const [walk, run, cycle] = (["walk", "run", "cycle"] as const).map((mode) => capture(square(1100), mode, 8));
+  assert.equal(walk.loops, 1);
+  assert.deepEqual(run, walk);
+  assert.deepEqual(cycle, walk);
   assert.equal(capture(square(300), "cycle", 45).loops, 1);
 });
 
-test("a small loop inside a large one does not stop the large one", () => {
-  const result = capture([[0, 0], [150, 0], [150, 80], [230, 80], [230, 0], [150, 0], [300, 0], [300, 300], [0, 300], [0, 0]]);
-  assert.ok(result.cells.includes(cellAt(150, 200)), "inside the large loop");
-  assert.ok(result.cells.includes(cellAt(190, 40)), "the small loop");
+test("the hint points at the nearest place that would enclose ground, not only the start", () => {
+  const scanner = createLoopScanner();
+  // A lead-in, then three sides of a block that would close against the lead-in's far end.
+  for (const [, , latitude, longitude, accuracy] of track([[-300, 0], [0, 0], [100, 0], [100, 100], [0, 100], [0, 60]]))
+    scanner.add({ latitude, longitude, accuracy }, true);
+  const hint = scanner.closable(150)!;
+  assert.ok(hint.distanceM > 25 && hint.distanceM <= 70, String(hint.distanceM));
 });

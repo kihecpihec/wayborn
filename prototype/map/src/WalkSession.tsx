@@ -69,6 +69,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const [capturePreview, setCapturePreview] = useState<CapturePreview>(noCapture);
   const [scanner] = useState(createPreviewScanner);
   const seenLoops = useRef(0);
+  const seenOversized = useRef(false);
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
     recorderRef.current?.observe(previous, next);
     // Display state for the Map; the domain session above stays the only source of totals.
@@ -77,6 +78,8 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       setTrail([]);
       setHeld({ since: null, totalMs: 0 });
       scanner.reset();
+      seenLoops.current = 0;
+      seenOversized.current = false;
       setCapturePreview(noCapture);
     } else if (next.track.path !== previous.track.path) {
       setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
@@ -85,6 +88,9 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
       const preview = scanner.add(sample, next.mode);
       if (preview.loops.length > seenLoops.current) haptics.primaryAction();
+      // The player is told while there is still time to cut across and capture in parts.
+      if (preview.oversized && !seenOversized.current) haptics.attention();
+      seenOversized.current = preview.oversized;
       seenLoops.current = preview.loops.length;
       setCapturePreview(preview);
     }

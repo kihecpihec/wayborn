@@ -61,8 +61,7 @@ async function players(count: number, named = true): Promise<Player[]> {
 }
 const close = (all: Player[]) => Promise.all(all.map((p) => p.close()));
 
-async function walk(player: Player, samples: Sample[], capture = true): Promise<ExpeditionResult> {
-  const id = randomUUID();
+async function walk(player: Player, samples: Sample[], capture = true, id: string = randomUUID()): Promise<ExpeditionResult> {
   await player.chunk(0, samples, id);
   return player.commit(capture ? { captureRules: "capture-rules-v1" } : {}, id, samples);
 }
@@ -94,7 +93,7 @@ export async function exerciseLoopCapture() {
     assert.ok(mine.has(world.cell(100, 0)), "route");
     assert.equal(mine.size, result.capture!.cells);
     assert.equal(result.capture!.takenCells, mine.size);
-    assert.equal(result.capture!.xp, 5 * mine.size);
+    assert.equal(result.capture!.xp, 10 * mine.size);
     // Capture earns no discovery XP: the interior stays undiscovered until walked.
     const discovery = await ledger(a, "first_discovery");
     assert.ok(!discovery.some((row) => row.reward_key === world.cell(100, 100)));
@@ -109,9 +108,10 @@ export async function exerciseOpenAndLargeRoutes() {
   try {
     const open = await walk(a, world.route([[0, 0], [400, 0], [400, 300]]));
     assert.deepEqual([open.capture?.status, open.capture?.xp], ["none", 0]);
-    const large = await walk(a, world.route(square(1000, 1000, 1100), DAY + 3_600_000));
+    const large = await walk(a, world.route(square(1000, 1000, 2100), DAY + 3_600_000));
     assert.deepEqual([large.capture?.status, large.capture?.rejected.too_large], ["none", 1]);
     assert.equal((await owned(a)).size, 0, "no path band is captured either");
+    assert.ok(large.newCellCount > 0 && large.xpAwarded === 10 * large.newCellCount, "discovery XP still counts");
   } finally { await close([a]); }
 }
 
@@ -143,7 +143,7 @@ export async function exerciseRecapture() {
     const bigger = await walk(a, world.route([[0, 0], [400, 0], [400, 200], [0, 200], [0, 0]], DAY + 7_200_000));
     const gained = (await owned(a)).size - before.cells.size;
     assert.ok(gained > 0);
-    assert.deepEqual([bigger.capture?.takenCells, bigger.capture?.xp], [gained, 5 * gained]);
+    assert.deepEqual([bigger.capture?.takenCells, bigger.capture?.xp], [gained, 10 * gained]);
   } finally { await close([a]); }
 }
 
@@ -223,6 +223,13 @@ export async function exerciseLateUpload() {
     const before = await owned(a);
     const late = await walk(b, world.route(square(0, 0, 300), DAY));
     assert.equal(late.capture?.takenCells, 0);
+    assert.deepEqual(await owned(a), before);
+    // Claiming to have finished just now does not make old fixes newer.
+    const samples = world.route(square(0, 0, 300), DAY);
+    const id = randomUUID();
+    await b.chunk(0, samples, id);
+    const forged = await b.commit({ captureRules: "capture-rules-v1", finishedAt: DAY + 2 * 86_400_000 }, id, samples);
+    assert.equal(forged.capture?.takenCells, 0);
     assert.deepEqual(await owned(a), before);
     assert.equal((await b.client.from("capture_reveals").select("cell")).data?.length, before.size, "still revealed to B");
   } finally { await close([a, b]); }
@@ -345,4 +352,102 @@ export async function exerciseStaleTerritory() {
     assert.equal(await store.saveTerritory({ asOf: 1000, cells: [[cell, "You", true, 900]] }), false);
     assert.deepEqual((await store.territory()).cells, [[cell, "Newer", false, null]]);
   } finally { sqlite.close(); }
+}
+
+export async function exerciseManyLoops() {
+  const [a] = await players(1);
+  const world = place();
+  try {
+    // Starts away from every loop, then two blocks sharing a side and a third loop elsewhere. None
+    // returns to the adventure's start.
+    const result = await walk(a, world.route([[-300, -300], [100, 0], [0, 0], [0, 100], [100, 100], [100, 0], [200, 0], [200, 100],
+      [100, 100], [100, 300], [600, 300], [750, 300], [750, 450], [600, 450], [600, 300]]));
+    assert.equal(result.capture?.loops, 3);
+    const mine = await owned(a);
+    for (const [x, y] of [[50, 50], [150, 50], [675, 375]]) assert.ok(mine.has(world.cell(x, y)), `${x},${y}`);
+    assert.ok(!mine.has(world.cell(400, 150)), "ground only passed by is not captured");
+    // Overlapping and adjacent loops pay once per cell.
+    const rows = await ledger(a, "capture_area");
+    assert.equal(rows.length, mine.size);
+    assert.equal(result.capture?.xp, 10 * mine.size);
+    assert.equal(new Set(rows.map((row) => (row.reward_key as string).split(":")[0])).size, mine.size);
+  } finally { await close([a]); }
+}
+
+export async function exerciseRewardCooldown() {
+  const [a, b] = await players(2);
+  const world = place();
+  const loop = (offset: number) => world.route(square(0, 0, 200), DAY + offset);
+  try {
+    const first = await walk(a, loop(0));
+    const cells = first.capture!.cells;
+    assert.equal(first.capture!.xp, 10 * cells);
+    assert.equal((await walk(b, loop(3_600_000))).capture!.xp, 10 * cells);
+    // Within 24 hours: ownership still moves, the reward does not repeat.
+    const back = await walk(a, loop(7_200_000));
+    assert.deepEqual([back.capture!.takenCells, back.capture!.xp], [cells, 0]);
+    assert.equal((await owned(a)).size, cells);
+    // 24 hours after the last reward it pays again (the stored time is moved back instead of waiting).
+    const { data, error } = await a.admin.from("capture_rewards").select("cell, rewarded_at").eq("user_id", a.accountId);
+    assert.ifError(error);
+    const aged = await a.admin.from("capture_rewards").upsert(
+      data!.map((row) => ({ user_id: a.accountId, cell: row.cell, rewarded_at: Number(row.rewarded_at) - 86_400_000 })));
+    assert.ifError(aged.error);
+    await walk(b, loop(10_800_000));
+    const later = await walk(a, loop(14_400_000));
+    assert.equal(later.capture!.xp, 10 * cells);
+    assert.equal((await ledger(a, "capture_area")).length, 2 * cells);
+  } finally { await close([a, b]); }
+}
+
+export async function exerciseRetriedCapture() {
+  const [a] = await players(1);
+  const world = place();
+  try {
+    const samples = world.route(square(0, 0, 200));
+    const id = randomUUID();
+    await a.chunk(0, samples, id);
+    const commit = () => a.commit({ captureRules: "capture-rules-v1" }, id, samples);
+    const [one, two] = await Promise.all([commit(), commit()]);
+    const three = await commit(); // the response was lost; the phone sends it again
+    assert.deepEqual(two, one);
+    assert.deepEqual(three, one);
+    assert.equal((await ledger(a, "capture_area")).length, one.capture!.cells);
+    assert.equal(three.totals.xp, one.xpAwarded);
+  } finally { await close([a]); }
+}
+
+export async function exerciseTiedClaims() {
+  // The same activity time: whichever commits first, the same adventure wins.
+  for (const highFirst of [true, false]) {
+    const [a, b] = await players(2);
+    try {
+      const low = `00000000-0000-4000-8000-${randomUUID().slice(-12)}`;
+      const high = `ffffffff-ffff-4fff-bfff-${randomUUID().slice(-12)}`;
+      const world = place();
+      const samples = world.route(square(0, 0, 200));
+      const lower = () => walk(a, samples, true, low);
+      const higher = () => walk(b, samples, true, high);
+      await (highFirst ? higher() : lower());
+      await (highFirst ? lower() : higher());
+      assert.ok((await owned(b)).has(world.cell(100, 100)));
+      assert.equal((await owned(a)).size, 0);
+    } finally { await close([a, b]); }
+  }
+}
+
+export async function exerciseLargestCapture() {
+  const [a] = await players(1);
+  const world = place();
+  try {
+    // Just under 4 km².
+    const started = performance.now();
+    const result = await walk(a, world.route(square(0, 0, 1960)));
+    const elapsed = performance.now() - started;
+    assert.equal(result.capture?.status, "captured");
+    assert.ok(result.capture!.cells > 1500, String(result.capture!.cells));
+    assert.equal(result.capture!.takenCells, result.capture!.cells);
+    assert.ok(elapsed < 20_000, `${Math.round(elapsed)} ms`);
+    console.log(`4 km² capture: ${result.capture!.cells} cells, upload and commit ${Math.round(elapsed)} ms`);
+  } finally { await close([a]); }
 }
