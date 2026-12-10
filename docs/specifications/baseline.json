@@ -49,7 +49,7 @@
       ]
     },
     "GEO": {
-      "digest": "75c9af9995e35ac2b61f18f9806478c2ef731ccdead9502314ff5f72b23e54af",
+      "digest": "46b4b4d1183217ab62c7c8c0551036bfc012f51baf865a20a4b6abe0975f23ee",
       "status": "planned",
       "scenarios": [
         "GEO-01",
@@ -62,7 +62,7 @@
       ]
     },
     "GPS": {
-      "digest": "f50803c6d84ee2c07203b936eed8a39b0a0535ba541609b33dfd192c36e11ac3",
+      "digest": "beaabdf5c389196ddf520f10967947362b43573c34e18624fbedde1451142a35",
       "status": "implemented",
       "scenarios": [
         "GPS-01",
@@ -81,11 +81,14 @@
         "GPS-14",
         "GPS-15",
         "GPS-16",
-        "GPS-17"
+        "GPS-17",
+        "GPS-18",
+        "GPS-19",
+        "GPS-20"
       ]
     },
     "LIFE": {
-      "digest": "ad4600fc2eb94fa212c02987d80900789e5049348ebbe9dba4dd0190209be3b5",
+      "digest": "0888dffb9b11957073c61fa6287a9325c7bd16dd4d63de03aea4a9de3c0bdfb7",
       "status": "implemented",
       "scenarios": [
         "LIFE-01",
@@ -147,7 +150,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "342c4ccce510cdbaa40279cb25b1ea11234c529999f497682d3eb43b7689d473",
+      "digest": "bc64278d7460f0b6cdec655dafad236f53fdca7548c335c0712a2ffab458c04d",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
@@ -162,7 +165,10 @@
         "CAPTURE-10",
         "CAPTURE-11",
         "CAPTURE-12",
-        "CAPTURE-13"
+        "CAPTURE-13",
+        "CAPTURE-14",
+        "CAPTURE-15",
+        "CAPTURE-16"
       ]
     },
     "CLAIM": {

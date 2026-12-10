@@ -3,15 +3,18 @@
 // synthetic squares on an invented metre grid, placed at a random spot per run.
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
 import { latLngToCell } from "h3-js";
 import type { ExpeditionResult, Sample, TerritoryPage } from "../src/contracts/expedition.ts";
 import { confirmedCaptureLine, durationLabel, heldNow } from "../src/territory/captureSummary.ts";
 import { syncStorage } from "../src/syncStorage.ts";
 import { migrateWalkStorage } from "../src/walkStorage.ts";
+import { cliQuery, recoverCaptures } from "../tools/recoverCaptures.ts";
 import { openSqlite } from "./sqliteFixture.ts";
 import { fixture } from "./exerciseSubmission.ts";
 
 const METRE = 1 / 111_320;
+const root = new URL("../../..", import.meta.url);
 const DAY = Date.UTC(2026, 11, 4, 10);
 type Point = [number, number];
 
@@ -450,4 +453,101 @@ export async function exerciseLargestCapture() {
     assert.ok(elapsed < 20_000, `${Math.round(elapsed)} ms`);
     console.log(`4 km² capture: ${result.capture!.cells} cells, upload and commit ${Math.round(elapsed)} ms`);
   } finally { await close([a]); }
+}
+
+/** A loop with the last corner approached in a new segment, `jump` metres on and `waitS` later. */
+function splitLoop(world: ReturnType<typeof place>, x: number, jump: number, waitS: number): Sample[] {
+  const samples = world.route(square(x, 0, 200));
+  return samples.map(([sequence, , lat, lng, accuracy, at], i): Sample =>
+    i <= 75 ? [sequence, 0, lat, lng, accuracy, at]
+      : [sequence, 1, Number((lat - jump * METRE).toFixed(7)), lng, accuracy, at + waitS * 1000]);
+}
+
+export async function exerciseResumedTrack() {
+  const [a] = await players(1);
+  const world = place();
+  try {
+    const waited = await walk(a, splitLoop(world, 0, 0, 16));
+    assert.deepEqual([waited.capture?.status, waited.capture?.loops], ["captured", 1]);
+    assert.ok((await owned(a)).has(world.cell(100, 100)));
+    const moved = await walk(a, splitLoop(world, 1000, 30, 0).map(([s, g, lat, lng, acc, at]): Sample =>
+      [s, g, lat, lng, acc, at + 3_600_000]));
+    assert.deepEqual([moved.capture?.status, moved.capture?.xp], ["none", 0]);
+    assert.ok(moved.capture?.rejected.interrupted);
+    assert.ok(!(await owned(a)).has(world.cell(1100, 100)));
+  } finally { await close([a]); }
+}
+
+/** Commits samples with the empty capture the first evaluator produced for a split loop. */
+async function commitAsMissed(player: Player, samples: Sample[]): Promise<ExpeditionResult> {
+  const id = randomUUID();
+  await player.chunk(0, samples, id);
+  const claimedAt = samples[samples.length - 1][5];
+  const { data: chunks, error: read } = await player.admin.from("expedition_chunks")
+    .select("sha256, cells").eq("user_id", player.accountId).eq("expedition_id", id);
+  assert.ifError(read);
+  const { data, error } = await player.admin.rpc("finalize_expedition", {
+    p_user: player.accountId, p_id: id, p_content_hash: chunks![0].sha256, p_mode: "walk",
+    p_rules_version: "h3-walk-segments-v1", p_started_at: samples[0][5], p_finished_at: claimedAt,
+    p_distance_m: 800, p_accepted_samples: samples.length, p_rejected_samples: {}, p_cells: chunks![0].cells,
+    p_received_at: claimedAt + 1000,
+    p_capture: { rules: "capture-rules-v1", claimedAt, cells: [], loops: 0, rejected: {} },
+  });
+  assert.ifError(error);
+  return data as ExpeditionResult;
+}
+
+export async function exerciseCaptureRecovery() {
+  const [a, b] = await players(2);
+  const [unnamed] = await players(1, false);
+  const world = place();
+  const run = (player: Player, apply: boolean) =>
+    recoverCaptures(cliQuery("--local", fileURLToPath(root)), apply, player.accountId);
+  const xp = async (player: Player) =>
+    (await player.client.from("progress").select("xp, cursor").single()).data as { xp: number; cursor: number };
+  try {
+    const missed = await commitAsMissed(a, splitLoop(world, 0, 0, 16));
+    assert.equal(missed.capture?.status, "none");
+    // A rival walks over the right half afterwards: newer ownership must survive the recovery.
+    await walk(b, world.route([[100, 0], [300, 0], [300, 200], [100, 200], [100, 0]], DAY + 3_600_000));
+    const rivals = await owned(b);
+    await commitAsMissed(unnamed, splitLoop(world, 1000, 0, 16));
+    const before = await xp(a);
+
+    const [plan] = run(a, false);
+    assert.equal(plan.status, "recovered");
+    assert.ok(plan.takenCells! > 0 && plan.takenCells! < plan.addedCells!, "the rival keeps the overlap");
+    assert.deepEqual([await xp(a), (await owned(a)).size], [before, 0], "a dry run writes nothing");
+
+    const [done] = run(a, true);
+    assert.equal(done.status, "recovered");
+    assert.deepEqual(await owned(b), rivals, "newer legitimate ownership is untouched");
+    const mine = await owned(a);
+    assert.equal(mine.size, plan.takenCells);
+    assert.ok(mine.has(world.cell(40, 100)));
+    const rows = await ledger(a, "capture_area");
+    assert.equal(rows.length, plan.takenCells);
+    assert.equal((await xp(a)).xp, before.xp + 10 * plan.takenCells!);
+    const revealed = await a.client.from("capture_reveals").select("cell");
+    assert.equal(revealed.data!.length, plan.addedCells, "the whole interior is revealed, also what was lost since");
+
+    // The installed app learns of it through the ordinary progress pull.
+    const page = (await a.client.rpc("progress_changes", { after_cursor: before.cursor })).data;
+    const types = page.changes.map((change: { type: string }) => change.type);
+    assert.ok(types.includes("capture") && types.includes("expedition"));
+    const result = page.changes.find((c: { type: string }) => c.type === "expedition").result as ExpeditionResult;
+    assert.deepEqual([result.capture?.status, result.capture?.takenCells, result.capture?.xp],
+      ["captured", plan.takenCells, 10 * plan.takenCells!]);
+    assert.equal(result.xpAwarded, missed.xpAwarded + 10 * plan.takenCells!);
+    assert.equal(run(a, true)[0].status, "already_applied");
+    assert.equal((await xp(a)).xp, before.xp + 10 * plan.takenCells!);
+
+    // Eligibility is fixed at the start: no username then, nothing to recover, even if chosen since.
+    await unnamed.client.rpc("set_display_name", { p_name: `T${randomUUID().replace(/-/g, "").slice(0, 12)}` });
+    assert.deepEqual(run(unnamed, true), []);
+    assert.equal((await owned(unnamed)).size, 0);
+    const denied = await a.client.rpc("recover_capture",
+      { p_user: a.accountId, p_id: missed.id, p_revision: "x", p_capture: {}, p_dry_run: false });
+    assert.ok(denied.error, "a player cannot call it");
+  } finally { await close([a, b, unnamed]); }
 }

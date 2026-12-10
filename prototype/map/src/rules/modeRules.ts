@@ -5,7 +5,7 @@
 // Every value is a trial value until the field tests of D05/D10/D20 approve it. Walking's values are
 // exactly those of M2 and must not change to accommodate running or cycling.
 import { RULES_VERSION_BY_MODE, type ActivityMode } from "../contracts/expedition.ts";
-import type { Fix } from "../geo.ts";
+import { distance, type Fix } from "../geo.ts";
 
 export type ModeRules = {
   mode: ActivityMode;
@@ -50,4 +50,24 @@ export function validFix(fix: Fix, rules: Pick<ModeRules, "maxAccuracyM">): bool
     fix.accuracy >= 0 &&
     fix.accuracy <= rules.maxAccuracyM
   );
+}
+
+/**
+ * How often a stationary phone records a reading. Standing still is not a signal gap, and these readings
+ * are what shows the server that reception continued. A third of the gap leaves room for slow delivery.
+ */
+export const stationarySampleMs = (rules: ModeRules) => rules.maxGapMs / 3;
+
+/**
+ * Whether `fix` continues the track. `anchor` is the last fix that counted as movement; `seen` is the
+ * latest reliable fix, which may be a stationary one. Reception must be unbroken since `seen` (movement
+ * can be old after a long stop), and the speed must be plausible from both, so a long stop never buys a
+ * teleport. Used by the phone and the server alike.
+ */
+export function follows(anchor: Fix, seen: Fix, fix: Fix, rules: ModeRules): boolean {
+  const reach = (from: Fix) => (rules.maxSpeedMps * (fix.timestamp - from.timestamp)) / 1000;
+  return fix.timestamp - seen.timestamp <= rules.maxGapMs &&
+    distance(anchor, fix) <= reach(anchor) &&
+    // Two readings of one standing spot can differ by the jitter filter on each side.
+    distance(seen, fix) <= reach(seen) + 2 * rules.jitterM;
 }

@@ -40,7 +40,7 @@ export function exerciseAutomaticRecovery() {
   assert.equal(walk.signal.state, "weak");
   assert.equal(walk.signal.alert, false);
   near(walk.track.meters, 11.1);
-  assert.equal(walk.track.path.length, 0, "the segment is broken");
+  assert.equal(walk.track.path.length, 2, "the next reliable fix decides whether the track continues");
   assert.equal(walk.discovery.cells.size, cells, "rejected samples discover nothing");
   assert.equal(walk.track.elapsed, 20, "within 15 s of the last valid fix active time still counts");
   const segment = walk.lastSample!.segment;
@@ -119,7 +119,7 @@ export function exercisePauseDuringWeakSignal() {
   walk = foregroundWalk(walk, fix(0.02, 60000));
   assert.equal(walk.phase, "active");
   near(walk.track.meters, 11.1);
-  assert.equal(walk.lastSample!.segment, segment + 1);
+  assert.equal(walk.lastSample!.segment, segment + 2, "a new segment, marked as a manual pause");
   // Backgrounding still interrupts (LIFE-02 foreground alpha).
   assert.equal(foregroundWalk(walk, { type: "interrupt" }).phase, "interrupted");
   // A search with no fix keeps searching: lost at 15 s, notified at 60 s, no active time.

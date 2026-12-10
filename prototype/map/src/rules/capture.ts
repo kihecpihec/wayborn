@@ -6,14 +6,18 @@
 // start. Each continuous accepted segment is drawn as a stroke half the closing tolerance wide on each
 // side, so passes within the tolerance join; the holes left in that stroke are the enclosed areas.
 // Because holes are read from the whole drawing, any number of loops, shared sides, crossings and
-// overshoots work. Segments are never drawn together: pause, weak GPS, a jump or a long gap is never
-// bridged. Two passes only join across the tolerance when both are accurate enough to say they are that
-// close; otherwise the track must actually cross or nearly touch itself.
+// overshoots work. Two passes only join across the tolerance when both are accurate enough to say they
+// are that close; otherwise the track must actually cross or nearly touch itself.
+//
+// Standing still and single bad readings do not break the track (see `follows`). A genuine signal
+// interruption does, and is joined for capture only (D22 amendment) when the track resumes where it
+// stopped: see `resumesInPlace`. A manual pause is never joined. Distance and discovery never join.
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../contracts/expedition.ts";
 import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE } from "../contracts/expedition.ts";
-import { acceptedFixes } from "./evaluator.ts";
-import type { Coordinate } from "../geo.ts";
+import { createFixReader, type AcceptedFix } from "./evaluator.ts";
+import { rulesForMode } from "./modeRules.ts";
+import { distance, type Coordinate } from "../geo.ts";
 
 export const CAPTURE_RULES_VERSION = CAPTURE_RULES_ID;
 
@@ -29,9 +33,18 @@ export const CAPTURE_RULES = {
   maxAreaM2: 4_000_000,
   /** Server protection: the most cells one adventure captures. Roughly 20 km². */
   maxCells: 10_000,
+  /**
+   * A signal interruption is joined only if the track resumes this close (never more than the closing tolerance, so a
+   * join adds no boundary that two passes could not already have), within this time, with both fixes
+   * accurate, and without the recent movement being faster than the mode allows.
+   */
+  resumeM: 25,
+  resumeMaxMs: 120_000,
+  resumeSpeedWindowMs: 10_000,
 } as const;
 
-export type CaptureRejection = "too_small" | "too_large" | "limit_reached";
+/** `interrupted`: nothing was captured and the track had breaks too large to join. */
+export type CaptureRejection = "too_small" | "too_large" | "limit_reached" | "interrupted";
 export type CaptureSnapshot = {
   /** How many separate enclosed areas are captured. */
   loops: number;
@@ -45,7 +58,7 @@ const THIN_M = 3;
 /** Cell sampling spacing in grid squares (12 m), well inside a resolution-11 cell. */
 const SAMPLE_STEP = 3;
 
-type Fix = Coordinate & { accuracy: number };
+type Fix = Coordinate & { accuracy: number; timestamp: number };
 type Point = { x: number; y: number; accurate: boolean };
 type Run = [number, number]; // first and last covered column
 type Gap = { row: number; from: number; to: number; parent: number; outside: boolean };
@@ -295,11 +308,30 @@ function createSegment(origin: Coordinate) {
   };
 }
 
+/**
+ * Whether a break is only a hiccup: `next` is essentially where the track stopped. The speed check
+ * looks back over several seconds, so a vehicle reported as a chain of short "jumps" is never joined.
+ */
+function resumesInPlace(recent: readonly Fix[], next: Fix, seenAt: number, mode: ActivityMode): boolean {
+  const last = recent.at(-1);
+  if (!last) return false;
+  // The interruption is timed from the last confirmed reception, not from the last step walked.
+  const waited = next.timestamp - seenAt;
+  if (waited <= 0 || waited > CAPTURE_RULES.resumeMaxMs) return false;
+  if (Math.max(last.accuracy, next.accuracy) > CAPTURE_RULES.closureAccuracyM) return false;
+  if (distance(last, next) > CAPTURE_RULES.resumeM) return false;
+  const since = recent[0];
+  return distance(since, next) <= (rulesForMode(mode).maxSpeedMps * (next.timestamp - since.timestamp)) / 1000;
+}
+
 /** Collects what one adventure's accepted fixes enclose, segment by segment. */
-export function createLoopScanner() {
+export function createLoopScanner(mode: ActivityMode) {
   type Total = { loops: number; cells: Set<string>; rejected: CaptureSnapshot["rejected"] };
   const done: Total = { loops: 0, cells: new Set(), rejected: {} };
   let segment: ReturnType<typeof createSegment> | null = null;
+  // The latest fixes, from the newest one older than the speed window onwards.
+  const recent: Fix[] = [];
+  let breaks = 0;
   // Cells of the open segment's areas, so an unchanged area is not recomputed on every fix.
   const cache = new Map<string, { cells: string[]; closedAt: number }>();
 
@@ -339,17 +371,24 @@ export function createLoopScanner() {
   }
 
   return {
-    /** The next accepted fix. `continues` is false when a gap separates it from the previous one. */
-    add(fix: Fix, continues: boolean) {
-      if (!continues || !segment) {
+    /**
+     * The next accepted fix. `continues` is false when a gap separates it from the previous one;
+     * `seenAt` and `paused` then say what kind of gap it was.
+     */
+    add(fix: Fix, continues: boolean, seenAt = recent.at(-1)?.timestamp ?? fix.timestamp, paused = false) {
+      if (!segment || (!continues && (paused || !resumesInPlace(recent, fix, seenAt, mode)))) {
+        if (segment) breaks++;
         evaluate(done);
         cache.clear();
         segment = createSegment({ latitude: fix.latitude, longitude: fix.longitude });
       }
       segment.add(fix);
+      recent.push(fix);
+      while (recent.length > 2 && recent[1].timestamp <= fix.timestamp - CAPTURE_RULES.resumeSpeedWindowMs) recent.shift();
     },
     snapshot(): CaptureSnapshot {
       const total = evaluate({ loops: done.loops, cells: new Set(done.cells), rejected: { ...done.rejected } });
+      if (breaks && !total.loops && !Object.keys(total.rejected).length) total.rejected.interrupted = breaks;
       return { loops: total.loops, cells: [...total.cells].sort(), rejected: total.rejected };
     },
     closable: (reachM: number) => segment?.closable(reachM) ?? null,
@@ -358,10 +397,25 @@ export function createLoopScanner() {
 
 export type CaptureEvaluation = CaptureSnapshot;
 
+/** One adventure's samples in recording order, for the preview and the server alike. */
+export function createCaptureFeed(mode: ActivityMode) {
+  const scanner = createLoopScanner(mode);
+  const read = createFixReader(RULES_VERSION_BY_MODE[mode]);
+  return {
+    ...scanner,
+    /** False when the sample adds nothing to the drawing, such as a stationary reading. */
+    push(sample: Sample): boolean {
+      const fix: AcceptedFix | null = read(sample);
+      if (fix) scanner.add(fix, fix.continues, fix.seenAt, fix.paused);
+      return fix !== null;
+    },
+  };
+}
+
 /** Authoritative evaluation of a whole expedition's samples (the server, at commit). */
 export function evaluateCapture(mode: ActivityMode, samples: Iterable<Sample>): CaptureEvaluation {
   // The mode only decides which fixes count as movement; what they enclose is judged the same way.
-  const scanner = createLoopScanner();
-  for (const fix of acceptedFixes(RULES_VERSION_BY_MODE[mode], samples)) scanner.add(fix, fix.continues);
-  return scanner.snapshot();
+  const feed = createCaptureFeed(mode);
+  for (const sample of samples) feed.push(sample);
+  return feed.snapshot();
 }

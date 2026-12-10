@@ -21,6 +21,36 @@ CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.
 - **Map:** current territory inside the player's revealed map only, own green and rivals red, with name
   tags; tapping opens the area visible to the player (own: also the last capture date).
 
+## Short interruptions and recovery (hotfix, 10 December 2026)
+
+The first field walk captured nothing: see the
+[continuity amendment](decisions/README.md#d05-d18-d22-amendment-signal-continuity-separate-from-movement).
+Standing still and isolated bad readings no longer end a segment (distance, discovery and capture), and a
+short signal loss in place is joined for capture only. The phone preview and the server read samples
+through the same code. A result with no capture says whether GPS gaps split the route.
+
+Needs the app update for stationary readings, noise tolerance and pause marks; the server change alone
+recovers older recordings. To verify on a phone: whether iOS keeps delivering fixes while standing still
+with the screen locked (5 and 15 minutes). If it does not, such a stop is an interruption.
+
+Release order: migration `202612110002`, then the function, then the app update (merge), then recovery:
+
+```sh
+npx --yes supabase@2.122.1 db push --linked --dry-run   # expect exactly 202612110002
+npx --yes supabase@2.122.1 db push --linked
+npx --yes supabase@2.122.1 functions deploy expeditions --project-ref hltnlqwlfswepktnkcvp --no-verify-jwt
+cd prototype/map && npx tsx tools/recoverCaptures.ts --linked           # dry run, review
+npx tsx tools/recoverCaptures.ts --linked --apply
+```
+
+Phones receive recovered ground and XP on their next sync; no app update is needed for that. A rollback
+redeploys the previous function; recovered captures stay.
+
+For M5: recovery writes the same rows as a commit (`captures`, `xp_events`, `expeditions.result.capture`),
+so capture achievements and records count it. A daily or weekly goal counts it by the adventure's finish
+time, only while that window can still be claimed. M5's migration `202612120001` sorts after this one and
+does not redefine any capture function. Recovery posts no coins itself.
+
 ## Contracts and compatibility
 
 | Area | Change |

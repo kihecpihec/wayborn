@@ -494,3 +494,31 @@ them. Falsified clocks remain the accepted anti-cheat limit (D16).
 
 Superseded in the earlier draft: a 150 m minimum loop, per-mode area limits (1 and 2 km²), 5 XP once per
 UTC day, and closing detected as loops cut from the path, which missed a second loop sharing a side.
+
+#### D05, D18, D22 amendment: signal continuity separate from movement
+
+Status: proposed on 10 December 2026 and **awaiting review**; requested by Ismar after a field walk.
+Provisional values. Contract change record: `docs/specifications/changes/0031-gps-continuity.json`.
+
+Evidence: a 2.8 km walk with every fix accurate to 15 m closed two blocks and captured nothing. It was
+stored as eight segments: waiting in place looked like a gap (fixes under 3 m were not recorded) and
+single noisy fixes ended segments.
+
+1. **Continuity is reception, not movement.** A segment ends when no reliable fix arrives within the
+   mode's gap (D05, D20), whether or not the player moves. A stationary phone records a reading about
+   every third of the gap. These are ordinary samples: no distance, no discovery, no route point.
+2. **Isolated bad readings** are ignored. A single speed jump is set aside and counts only if the next
+   reliable fix agrees with it. This replaces D18 rule 2 ("a rejected sample breaks the segment") and
+   applies to distance, discovery and capture alike.
+3. **The server checks it itself** from sample timestamps and positions. Speed is limited from both the
+   last movement and the latest reliable fix, so recorded waiting never permits a teleport.
+4. **Manual pause** always ends the segment. The app marks it by raising the segment number by 2, which
+   can only make capture stricter.
+5. **Recovery of a real interruption is for capture only** (replaces "gaps are never bridged" in D22
+   item 3): joined when the track resumes at most 25 m on and 120 s after the last confirmed reception,
+   both fixes accurate to 25 m, no faster than the mode over the preceding 10 s, and no pause.
+6. Rules ids are unchanged, so installed apps and the wire contract are unaffected, and no stored result
+   changes. Samples from older apps carry neither stationary readings nor pause marks: for them a wait
+   or a pause in place is joined under item 5, up to 120 s.
+7. Missed captures are recovered by an operator (`tools/recoverCaptures.ts`) under the normal ordering,
+   cooldown and username rules; applied recoveries are listed in `public.capture_recoveries`.
