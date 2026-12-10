@@ -41,6 +41,34 @@ record: [hosted runbook](testing/m3-hosted-deployment.md). Read with D13, D19 an
 No native dependency or Expo config changed, so an over-the-air update can carry this milestone.
 The existing background task, automatic GPS recovery (D18) and sync infrastructure are reused as is.
 
+## Corrections after the first iPhone review (10 December 2026)
+
+- **The player on the Map (D21).** With permission granted, opening the Map or returning to it centres
+  on the pixel avatar, with or without an adventure. Recenter works without an adventure; with an
+  undecided permission it explains and asks, with a blocked one it points to Settings. The reading
+  (`src/useIdlePosition.ts`) runs only while the Map is visible in the foreground with no adventure
+  under way, stays in memory, and has no path to the walk session, storage, fog or XP. Map tiles
+  around the player are requested from the map providers, as during an adventure.
+- **Profile** shows the specialization with a Change action that opens the Settings selection.
+- **Artwork.** The Runner and Cyclist character art was not accepted. All three activity slots now use
+  simple pixel pictograms (`design/assets/activity-icons/icons.py`) in `wayborn.pen`, the exports and
+  the app. A character redesign is deferred. The map avatar is unchanged. Where this document says the
+  artwork was cropped or redrawn from character sprites, this replaces it.
+- **Wording.** Onboarding, the permission explanation and Privacy settings now say that the open Map
+  shows the player and that only adventures record. The Privacy screen's outdated "Screen-lock
+  recording: Later release" row is gone.
+
+**Known gap: the iOS permission prompt.** Its text is compiled into TestFlight build 3 and still says
+location "is never used while you browse", which is no longer true. Changing it changes the native
+fingerprint, so it cannot ship over the air. Use this in `app.json` (both location keys) for the next
+native build, before anyone new is invited:
+
+> Wayborn uses your location to show you on the map while the app is open. It records your route and
+> reveals the map only during an adventure you start, including when your screen is locked or another
+> app is open.
+
+Devices that already granted permission do not see the prompt again.
+
 ## Backward compatibility with M2
 
 Checked on 10 December 2026 by running the M2 client code from `dev` (`c2a3bd7`) against the local

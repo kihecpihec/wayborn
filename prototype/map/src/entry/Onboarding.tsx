@@ -36,7 +36,7 @@ function useStepAction() {
   return { busy, run };
 }
 
-// The ENT-05 art, cropped unchanged from the approved export (the same files the mode chooser uses).
+// The activity pictograms on the ENT-05 tiles (the same files the mode chooser uses).
 const specializationArt: Record<Specialization, ImageSourcePropType> = {
   walker: require("../../assets/ui/mode-walk.png"),
   runner: require("../../assets/ui/mode-run.png"),

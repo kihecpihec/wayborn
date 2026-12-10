@@ -23,6 +23,8 @@ import { confirmedProgressKnown } from "./profile/profileModel";
 import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
 import { mapScreen, hudStatusLabel } from "./mapScreen";
+import { shownPosition } from "./idlePosition";
+import { useIdlePosition } from "./useIdlePosition";
 import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
 import { newPlaces } from "./adventureSummary";
@@ -120,6 +122,8 @@ export default function MapHome() {
     signalAlert: signal.alert,
   });
   const recovering = model.mode === "recovery";
+  // D21: the player is shown without an adventure too. Display only.
+  const idle = useIdlePosition(model.mode);
   // The mode shown for the adventure on screen: the live one, or the interrupted draft being recovered.
   const shownMode: ActivityMode = recovering && draft ? (walks.modes[draft.id] ?? "walk") : sessionMode;
   const startMode = chosen ?? defaultMode;
@@ -161,7 +165,7 @@ export default function MapHome() {
   // What the map shows: the live adventure, or the restored draft while recovery is offered.
   const recoveredTrail = recovering && recovery ? recovery.trail : null;
   const lastPoint = recoveredTrail?.at(-1)?.at(-1) ?? null;
-  const point = recoveredTrail ? lastPoint : track.position;
+  const point = shownPosition(model.mode, recoveredTrail ? lastPoint : track.position, idle.position);
 
   const meters = recovering ? (recovery?.summary?.meters ?? 0) : track.meters;
   const seconds = recovering
@@ -397,7 +401,7 @@ export default function MapHome() {
           point={point}
           path={recoveredTrail ? [] : track.path}
           segments={recoveredTrail ?? trail}
-          phase={recovering ? "interrupted" : phase}
+          phase={recovering ? "interrupted" : model.mode === "idle" ? "idle" : phase}
           weak={
             model.mode === "recording" &&
             (signal.state === "weak" || signal.state === "lost")
@@ -407,7 +411,7 @@ export default function MapHome() {
             bottom: Math.max(controlsHeight + 8, sheetCover),
             attribution: lowerHeight + Math.max(insets.bottom, 12) + 16,
           }}
-          recenter={recenter}
+          recenter={recenter + idle.openings}
           pixel={pixel}
           discovery={overlay}
           reduceMotion={reduceMotion}
@@ -474,7 +478,11 @@ export default function MapHome() {
                 point ? "Recenter on your position" : "Recenter the map"
               }
               testID="map-recenter"
-              onPress={() => setRecenter((value) => value + 1)}
+              onPress={() => {
+                setRecenter((value) => value + 1);
+                // Recenter works without an adventure; without permission it explains and asks.
+                if (!point && !idle.granted) void idle.askToLocate();
+              }}
             />
           </View>
         )}

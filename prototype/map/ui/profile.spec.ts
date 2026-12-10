@@ -31,7 +31,8 @@ test('PROGRESS-06: the browser build says progress is unavailable instead of sho
   await expect(profile(page).getByText('Discovered, lifetime')).toHaveCount(0);
   // The default character is shown; nothing from later milestones is.
   await expect(profile(page).getByRole('img', { name: 'Your character' }).first()).toBeVisible();
-  for (const absent of [/coin/i, /Customize/i, /Collection/i, /Walker/i, /territory/i, /Achievements/i])
+  await expect(profile(page).getByRole('button', { name: 'Specialization: Walker. Change' })).toBeVisible();
+  for (const absent of [/coin/i, /Customize/i, /Collection/i, /territory/i, /Achievements/i])
     await expect(profile(page).getByText(absent)).toHaveCount(0);
 });
 
@@ -57,7 +58,8 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await settings(page).getByRole('button', { name: /^Location, / }).click();
   const location = page.getByTestId('location-screen');
   await expect(location.getByTestId('location-status')).toHaveText(/While using|Not allowed|Not asked yet|Unknown/);
-  await expect(location.getByText('Used only during an adventure you start. Browsing never records.')).toBeVisible();
+  await expect(location.getByText('Shows you on the map while Wayborn is open. Routes are recorded only during an adventure you start.')).toBeVisible();
+  await expect(location.getByText('Later release')).toHaveCount(0);
   await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
   await back(page, 'location-screen');
 
@@ -117,4 +119,18 @@ test('ISOLATION-04: sign-out is not offered while an adventure records', async (
   await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
+});
+
+test('SPECIALIZATION-05: Profile shows the specialization and its Change action selects another', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+  const profile = page.getByTestId('profile-screen');
+  await profile.getByRole('button', { name: 'Specialization: Walker. Change' }).click();
+  await page.getByTestId('specialization-cyclist').click();
+  await page.getByTestId('specialization-screen').getByRole('button', { name: 'Back' }).click();
+  await expect(profile.getByRole('button', { name: 'Specialization: Cyclist. Change' })).toBeVisible();
+  await page.getByRole('tab', { name: 'Map', exact: true }).click();
+  await page.getByTestId('map-home').getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await expect(page.getByTestId('mode-option-cycle')).toBeChecked();
 });

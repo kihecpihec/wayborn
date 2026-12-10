@@ -156,7 +156,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   const probes = () => page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes);
   // Onboarding explains location; the idle Map shows no permanent explanation.
   await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
-  await expect(home(page).getByText(/uses your location only/)).toHaveCount(0);
+  await expect(home(page).getByText(/your location shows you/)).toHaveCount(0);
   expect(await probes()).toBeUndefined();
   const tall = async (name: string, scope = home(page)) => {
     const button = scope.getByRole('button', { name, exact: true });
@@ -169,7 +169,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet).toContainText(
-    'Wayborn uses your location only while an adventure you started is recording, even when your screen is locked or another app is open, never while you browse.');
+    'While Wayborn is open, your location shows you on the map; that position is not recorded. Your route is recorded only during an adventure you start, even when your screen is locked or another app is open.');
   await expect(sheet).toContainText(
     "Stay aware of your surroundings and respect private land. Wayborn doesn't check whether a route is safe or open to the public.");
   expect(await probes()).toBeUndefined();
