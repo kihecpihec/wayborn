@@ -386,6 +386,17 @@ export async function exerciseM2Upgrade() {
     const { mode: _omitted, ...m2Body } = chunkBody(plan, planned.samples, 0);
     await f.transport.putChunk(ids.half, m2Body);
 
+    // An upgrade cut off at its last statement leaves the version 2 database exactly as it was.
+    const dump = () => ["walk", "walk_sample", "walk_outbox", "walk_meta", "walk_plan", "walk_chunk", "walk_sync"].map(
+      (table) => local.sqlite.prepare(`SELECT * FROM ${table} ORDER BY 1, 2, 3`).all().map((row) => ({ ...row })));
+    const before = dump();
+    await assert.rejects(migrateWalkStorage({
+      ...local.db,
+      exec: (sql) => (sql === "PRAGMA user_version = 3" ? Promise.reject(new Error("interrupted")) : local.db.exec(sql)),
+    }), /interrupted/);
+    assert.deepEqual(await local.db.all("PRAGMA user_version"), [{ user_version: 2 }]);
+    assert.deepEqual(dump(), before);
+
     await migrateWalkStorage(local.db);
     const store = walkStorage(local.db, f.accountId);
     assert.deepEqual(await store.modes(), { [ids.half]: "walk", [ids.unsent]: "walk", [ids.draft]: "walk" });

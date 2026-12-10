@@ -57,7 +57,7 @@ stack with the M3 migration and function (one-off script, not committed):
 MODE-10 keeps the upgrade case in the acceptance suite, with the M2 schema frozen in
 `acceptance/walkStorageV2.sql`.
 
-**No rollback below M3 on a phone.** The last row means that once a phone has run M3, publishing the
+**No rollback below M3 on a phone** ([recovery strategy](testing/m3-recovery.md)). The last row means that once a phone has run M3, publishing the
 M2 JavaScript again as an update would leave saved walks unreadable there until M3 returns. Nothing is
 deleted, but fix forward instead of rolling the update back.
 
@@ -79,6 +79,11 @@ Approved by Ismar on 10 December 2026:
   Cancel button.
 - The chooser is the floating adventure panel above the tab bar, not a system sheet.
 - Mode artwork is cropped unchanged from the ENT-05 export (160 px tiles, 2x).
+
+Runner and Cyclist were redrawn on 10 December 2026 to match the Walker (requested by Ismar): the same
+16 px logical pixel, the Walker's own head, torso and palette, drawn by
+`design/assets/cosmetics/source/poses.py`. They replace the two smooth renders in `wayborn.pen`
+(ENT-05, M2-02, MAP-02) and the app tiles.
 - Rate chips, mode icons (`figure.run`, `bicycle`) and the Specialization settings row, which are not
   designed.
 

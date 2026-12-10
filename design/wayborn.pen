@@ -9164,8 +9164,8 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-1.png",
-                                "mode": "cover"
+                                "url": "assets/cosmetics/char-run.png",
+                                "mode": "contain"
                               },
                               "width": 80,
                               "height": 80
@@ -9241,8 +9241,8 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-2.png",
-                                "mode": "cover"
+                                "url": "assets/cosmetics/char-cycle.png",
+                                "mode": "contain"
                               },
                               "width": 80,
                               "height": 80
@@ -18011,8 +18011,8 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-1.png",
-                                "mode": "cover"
+                                "url": "assets/cosmetics/char-run.png",
+                                "mode": "contain"
                               },
                               "width": 80,
                               "height": 80
@@ -18089,8 +18089,8 @@
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
-                                "url": "generated-2.png",
-                                "mode": "cover"
+                                "url": "assets/cosmetics/char-cycle.png",
+                                "mode": "contain"
                               },
                               "width": 80,
                               "height": 80
@@ -29392,8 +29392,8 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-1.png",
-                            "mode": "cover"
+                            "url": "assets/cosmetics/char-run.png",
+                            "mode": "contain"
                           },
                           "width": 80,
                           "height": 80
@@ -29474,8 +29474,8 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "generated-2.png",
-                            "mode": "cover"
+                            "url": "assets/cosmetics/char-cycle.png",
+                            "mode": "contain"
                           },
                           "width": 80,
                           "height": 80
