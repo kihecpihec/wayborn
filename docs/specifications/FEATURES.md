@@ -120,7 +120,7 @@ Rules:
 - D02 accepted: H3 resolution 11 is the only game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; cells are derived by a versioned rule and need not be drawn as hexagon borders.
 - Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.
 - The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
-- h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, poor fixes, gaps over 15 seconds and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
+- h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, gaps over 15 seconds between reliable fixes and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
 - h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
 - Chunk boundaries never affect a result: evaluating a track in one pass or split into chunks at any sample boundary gives identical cells and distance, and state (last accepted fix and segment) carries across chunks (D06).
 
@@ -148,13 +148,13 @@ Rules:
 
 - Only finite, in-range coordinates with finite nonnegative timestamps and known accuracy from 0 through 50 m are accepted.
 - Samples must have strictly increasing timestamps.
-- Movement below 3 m is jitter and grants no distance.
+- Movement below 3 m is jitter and grants no distance. It still proves reception: a stationary phone records such a reading about every third of the mode's gap (5 s walking), so standing still for any length of time is not a gap.
 - Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second.
-- Weak/invalid fixes break continuity; recovery establishes a new baseline.
-- A speed jump earns no cells or distance; it establishes a new baseline.
+- A weak or invalid fix counts for nothing and by itself breaks nothing. Continuity ends when no reliable fix arrives within the mode's gap; the next reliable fix is then a new baseline. After more than 5 s of weak reception, a fix that does not fit the track is a new baseline at once.
+- A speed jump earns no cells or distance. A single one is set aside; it becomes a new baseline when the next reliable fix agrees with it. Speed is checked against both the last movement and the latest reliable fix, so a long stop never permits a teleport.
 - Paused or finished walks ignore samples; finish requires explicit reset to start another demo walk.
 - Elapsed-time updates must be finite and positive, and only count while running.
-- An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).
+- An interval greater than 15 seconds since the latest reliable fix starts a new segment and contributes no connecting distance (D05 trial). A manual pause always starts a new segment.
 - A location-service interruption explicitly clears continuity.
 - Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.
 
@@ -181,6 +181,9 @@ Acceptance scenarios:
 - **GPS-15** (domain): Given An accepted start; when receive a location-service interruption then recover; then retain progress but establish a new baseline.
 - **GPS-16** (domain): Given An accepted displayed position; when receive a speed jump; then keep the accepted displayed position instead of teleporting the marker.
 - **GPS-17** (domain): Given An accepted displayed position; when receive weak accuracy; then keep the accepted displayed position.
+- **GPS-18** (integration): Given A walked block with a stop of 90 s, 5 min or 30 min, in each mode; when record it and evaluate the recorded samples; then stay one segment and capture it, with the same cells and distance as without the stop and no extra route points.
+- **GPS-19** (integration): Given A walked block with single jumps or a few weak readings, a jump after a long stop, and a vehicle; when record and evaluate; then keep one segment through isolated noise, add no distance or discovery for bad readings, and never turn a jump or a vehicle into route.
+- **GPS-20** (integration): Given Signal lost in place for 60 s or 200 s, weak for 180 s, lost while walking a side, and submitted streams that claim continuity; when record and evaluate; then start a new segment; recover capture only for the short loss in place; count nothing unseen; judge submitted streams from their timestamps and positions alone.
 
 ## LIFE: Foreground expedition lifecycle
 
@@ -194,7 +197,7 @@ Rules:
 - Permission alone is not a valid fix.
 - Pause, signal loss and actual tracking interruptions break segments. On native builds recording continues while the screen is locked or another app is open (D19) without inventing gap samples; only the browser still interrupts when its page is hidden.
 - Separate active time from wall-clock duration.
-- Weak or temporarily unavailable GPS never stops the foreground location watcher or ends the adventure (D18). A sample the GPS rules reject is not counted and breaks the segment.
+- Weak or temporarily unavailable GPS never stops the foreground location watcher or ends the adventure (D18). A sample the GPS rules reject is not counted; the segment breaks only under the GPS continuity rules.
 - After 15 s without any fix the adventure shows signal lost and breaks the segment; after 60 s of unreliable reception the player is notified and the search continues.
 - The first valid fix after weak or lost reception resumes tracking automatically on a new segment; no distance, discovery or XP spans the gap.
 - Active time counts only within 15 s of the last valid fix: during sustained unreliable reception (weak samples or no fix) it stops, and it resumes with the next valid fix.
@@ -335,12 +338,13 @@ Rules:
 - capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.
 - Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.
 - A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.
-- Areas are read from one continuous accepted segment at a time: pause, weak or lost GPS, a jump or a long gap is never bridged.
+- Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes where it stopped: at most 25 m on and 120 s after the last confirmed reception, both fixes accurate to 25 m or better, and the movement over the preceding 10 s no faster than the mode allows. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is joined for capture only when the player resumes at most 15 m from where they paused, both fixes accurate to 25 m or better, after any length of time. Distance and discovery never join a break, and nothing done during a pause counts.
 - An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.
 - Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.
 - Capture awards 10 XP per eligible cell newly transferred to the player (capture-xp-v1, trial), at most once per player and cell in any rolling 24 hours of server time. The cooldown never restricts ownership. Overlapping loops, repeated laps, retries and cells already owned add no reward. Capture never awards discovery XP (D15, D17).
 - Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.
 - At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).
+- A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes.
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
 
@@ -361,6 +365,9 @@ Acceptance scenarios:
 - **CAPTURE-11** (integration): Given A captured adventure whose commit is sent twice at once and again after a lost response; when finalize; then every answer is the same result and capture XP is granted once.
 - **CAPTURE-12** (integration): Given A walked loop just under 4 km²; when upload and commit through the real endpoint; then all of it is captured within the server's limits.
 - **CAPTURE-13** (ui): Given A player with a username whose route encloses more than 4 km²; when record and finish; then warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts.
+- **CAPTURE-14** (integration): Given A walked loop with a 16 s interruption in recording at the same place, as older app versions record a short wait, and another resuming 30 m away; when finalize; then the first is captured; the second captures nothing and reports the interrupted track.
+- **CAPTURE-15** (integration): Given A confirmed adventure whose split loop was missed, partly overlapped by a rival's newer capture, and one recorded without a username; when recover as a dry run, then apply twice; then the dry run writes nothing; applying grants the unclaimed ground, reveal and XP once and sends them to the phone; the rival keeps the overlap; the nameless adventure gains nothing; players cannot call it.
+- **CAPTURE-16** (integration): Given A walked block paused and resumed on the spot after 5 s, 60 s or 10 min, and one resumed 20 m or 60 m further on; when record and evaluate; then capture the same ground as without the pause when resumed on the spot, nothing when resumed further on, and count no distance across the pause.
 
 ## CLAIM: Partial and concurrent takeover
 

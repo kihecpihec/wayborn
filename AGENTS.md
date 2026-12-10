@@ -28,7 +28,9 @@ Mockups and architecture diagrams describe intent, not completed functionality.
 - The first alpha is foreground walking; full v1 includes walking/running/cycling with validated native screen-lock support. Follow M0–M9 and the decision register.
 - H3 IDs are strings. The demo's approximate grid is not H3 and cannot be reused as H3 data.
 - GPS permission is not a valid fix. Pause, backgrounding, bad signal, and jumps
-  break segments; never bridge gaps into distance, discoveries, or capture polygons.
+  break segments; never bridge gaps into distance, discoveries, or capture polygons. Standing still
+  and isolated bad readings are not gaps. Capture alone may join a short signal loss, or a pause,
+  resumed in the same place (see the D05/D18/D22 continuity amendment).
 - Panning/centering the map and developer coordinate controls must not grant progress.
 - Discovery is personal and permanent; ownership is mutable and separate.
 - The server derives identity from authentication and recomputes accepted cells and XP.

@@ -1,6 +1,7 @@
 // The trail drawn on the map: one polyline per segment, never joined across a pause,
 // interruption or GPS gap. Display only; distance and discovery come from the rules.
-import type { Coordinate } from "./geo";
+import { distance, type Coordinate } from "./geo.ts";
+import { MODE_RULES } from "./rules/modeRules.ts";
 
 export type Trail = Coordinate[][];
 
@@ -26,7 +27,10 @@ export function segmentsFromSamples(
       out.push([]);
       current = s.segment;
     }
-    out[out.length - 1].push({ latitude: s.latitude, longitude: s.longitude });
+    // Stationary readings are evidence of reception, not route points.
+    const line = out[out.length - 1];
+    const point = { latitude: s.latitude, longitude: s.longitude };
+    if (!line.length || distance(line[line.length - 1], point) >= MODE_RULES.walk.jitterM) line.push(point);
   }
   return out;
 }

@@ -2,8 +2,8 @@
 // the stored samples again and is the only authority on what is captured.
 import type { ActivityMode } from "../contracts/expedition.ts";
 import { cellsToMultiPolygon } from "h3-js";
-import { CAPTURE_RULES, createLoopScanner } from "../rules/capture.ts";
-import { rulesForMode } from "../rules/modeRules.ts";
+import { CAPTURE_RULES, createCaptureFeed } from "../rules/capture.ts";
+import { canonicalFix } from "../discovery.ts";
 import type { Coordinate } from "../geo.ts";
 import type { RecordedFix } from "../discovery.ts";
 
@@ -22,22 +22,20 @@ export const noCapture: CapturePreview = { loops: [], cells: new Set(), open: nu
 export const CLOSE_HINT_M = 150;
 
 export function createPreviewScanner() {
-  let scanner = createLoopScanner();
-  let previous: RecordedFix | null = null;
+  // Made by the first fix: the mode is fixed for the whole adventure (D13).
+  let feed: ReturnType<typeof createCaptureFeed> | null = null;
   // Kept until the enclosed ground changes, so the Map is not redrawn on every fix.
   let closed: Pick<CapturePreview, "loops" | "cells"> = noCapture;
+  let preview = noCapture;
   return {
     reset() {
-      scanner = createLoopScanner();
-      previous = null;
-      closed = noCapture;
+      feed = null;
+      closed = preview = noCapture;
     },
     add(fix: RecordedFix, mode: ActivityMode): CapturePreview {
-      const continues = previous !== null && previous.segment === fix.segment &&
-        fix.timestamp - previous.timestamp <= rulesForMode(mode).maxGapMs;
-      previous = fix;
-      scanner.add(fix, continues);
-      const { cells, rejected } = scanner.snapshot();
+      feed ??= createCaptureFeed(mode);
+      if (!feed.push(canonicalFix(fix))) return preview;
+      const { cells, rejected } = feed.snapshot();
       if (cells.length !== closed.cells.size) {
         closed = {
           loops: cellsToMultiPolygon(cells).map((polygon) =>
@@ -45,13 +43,13 @@ export function createPreviewScanner() {
           cells: new Set(cells),
         };
       }
-      const hint = scanner.closable(CLOSE_HINT_M);
+      const hint = feed.closable(CLOSE_HINT_M);
       const hintTooLarge = hint !== null && hint.areaM2 > CAPTURE_RULES.maxAreaM2;
-      return {
+      return (preview = {
         ...closed,
         open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM } : null,
         oversized: hintTooLarge || (rejected.too_large ?? 0) > 0,
-      };
+      });
     },
   };
 }

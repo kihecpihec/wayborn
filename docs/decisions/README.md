@@ -25,7 +25,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
 | D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
-| D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment; 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
+| D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment (amended 10 Dec 2026: continuity follows reliable reception, see the D05/D18/D22 amendment); 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
 | D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
 | D20 | Provisionally accepted for beta testing on 10 Dec 2026 (Ismar; adjustable on real-world evidence, not validated): per-mode movement rules and the mode on the wire. Walking keeps D05. Running (`h3-run-segments-v1`): 50 m accuracy, 3 m jitter, 8 m/s, 15 s gap. Cycling (`h3-cycle-segments-v1`): 50 m accuracy, 3 m jitter, 15 m/s, 10 s gap. The mode is sent with every chunk and the commit; a mode is valid only with its own rules version; conflicts under one expedition ID are refused. First-discovery XP is identical in every mode (D14). See the D20 record. | Hanan / Ismar | Walk/Run/Cycle trial before M3 device testing; final values before M3 exit | MODE-01..09, CYCLING-01; representative walks, runs and rides on both reference phones (GPS speed noise, stop-and-go, tunnels, vehicle rejection); CYCLING-02 device budgets |
 | D22 | Agreed 10 Dec 2026 as provisional beta values: territory capture rules `capture-rules-v1`, identical in every mode. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..13, CLAIM-01..06, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
@@ -89,6 +89,9 @@ PRIVACY-01, and the CAPTURE interior rule. This record and AGENTS.md state D15 i
 prose; the feature contracts change in a reviewed specification PR.
 
 ### D18 accepted: automatic GPS recovery (foreground walking)
+
+Rules 2 and 5 are amended by the
+[continuity amendment](#d05-d18-d22-amendment-signal-continuity-separate-from-movement) of 10 December 2026.
 
 Status: accepted 9 December 2026 by Ismar as a product decision; implemented without
 waiting for Hanan's approval, which does not block it. Ismar also approved the 15 s active-time
@@ -378,7 +381,8 @@ records that evidence.
   recomputes stored results. There is no production data yet, so a change before launch
   needs no migration.
 - A gap is never bridged: pause, backgrounding, a segment change, a gap over 15 s, a
-  rejected fix, or a jump leaves the cells between the two fixes undiscovered.
+  rejected fix, or a jump leaves the cells between the two fixes undiscovered. (Amended 10 December 2026: a single rejected fix or
+  jump is no longer a gap, and capture alone may join a break resumed in place; see the continuity amendment.)
 - Running and cycling get their own rules versions in M3. Walking rules are not loosened
   to accommodate them.
 
@@ -494,3 +498,33 @@ them. Falsified clocks remain the accepted anti-cheat limit (D16).
 
 Superseded in the earlier draft: a 150 m minimum loop, per-mode area limits (1 and 2 km²), 5 XP once per
 UTC day, and closing detected as loops cut from the path, which missed a second loop sharing a side.
+
+#### D05, D18, D22 amendment: signal continuity separate from movement
+
+Status: accepted on 10 December 2026 by Ismar, who requested it after a field walk and approved release
+without waiting for Hanan's review (still welcome). Provisional values without further field evidence. Contract change record: `docs/specifications/changes/0031-gps-continuity.json`.
+
+Evidence: a 2.8 km walk with every fix accurate to 15 m closed two blocks and captured nothing. It was
+stored as eight segments: waiting in place looked like a gap (fixes under 3 m were not recorded) and
+single noisy fixes ended segments.
+
+1. **Continuity is reception, not movement.** A segment ends when no reliable fix arrives within the
+   mode's gap (D05, D20), whether or not the player moves. A stationary phone records a reading about
+   every third of the gap. These are ordinary samples: no distance, no discovery, no route point.
+2. **Isolated bad readings** are ignored. A single speed jump is set aside and counts only if the next
+   reliable fix agrees with it. This replaces D18 rule 2 ("a rejected sample breaks the segment") and
+   applies to distance, discovery and capture alike.
+3. **The server checks it itself** from sample timestamps and positions. Speed is limited from both the
+   last movement and the latest reliable fix, so recorded waiting never permits a teleport.
+4. **Manual pause** always ends the segment for distance and discovery, and nothing done while paused
+   counts. For capture only it is joined when the player resumes at most 15 m from where they paused,
+   both fixes accurate to 25 m, with no time limit: only that short step is drawn. The app marks a pause
+   by raising the segment number by 2.
+5. **Recovery of a real interruption is for capture only** (replaces "gaps are never bridged" in D22
+   item 3): joined when the track resumes at most 25 m on and 120 s after the last confirmed reception,
+   both fixes accurate to 25 m, no faster than the mode over the preceding 10 s. A pause follows item 4.
+6. Rules ids are unchanged, so installed apps and the wire contract are unaffected, and no stored result
+   changes. Samples from older apps carry neither stationary readings nor pause marks: for them a wait
+   or a pause in place is treated as an interruption under item 5, up to 120 s.
+7. Missed captures are recovered by an operator (`tools/recoverCaptures.ts`) under the normal ordering,
+   cooldown and username rules; applied recoveries are listed in `public.capture_recoveries`.

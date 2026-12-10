@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { latLngToCell } from "h3-js";
+import { cellArea, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "./contracts/expedition.ts";
 import { createLoopScanner, evaluateCapture } from "./rules/capture.ts";
 
@@ -124,10 +124,10 @@ test("walking, running and cycling capture the same ground the same way", () => 
 });
 
 test("the hint points at the nearest place that would enclose ground, not only the start", () => {
-  const scanner = createLoopScanner();
+  const scanner = createLoopScanner("walk");
   // A lead-in, then three sides of a block that would close against the lead-in's far end.
-  for (const [, , latitude, longitude, accuracy] of track([[-300, 0], [0, 0], [100, 0], [100, 100], [0, 100], [0, 60]]))
-    scanner.add({ latitude, longitude, accuracy }, true);
+  for (const [, , latitude, longitude, accuracy, timestamp] of track([[-300, 0], [0, 0], [100, 0], [100, 100], [0, 100], [0, 60]]))
+    scanner.add({ latitude, longitude, accuracy, timestamp }, true);
   const hint = scanner.closable(150)!;
   assert.ok(hint.distanceM > 25 && hint.distanceM <= 70, String(hint.distanceM));
 });
@@ -159,4 +159,46 @@ test("a minimum-size loop still owns a cell, and an open tail adds none", () => 
   const tailed = capture([[-1500, 0], ...square(100)]);
   assert.equal(tailed.loops, 1);
   assert.deepEqual(tailed.cells, plain.cells);
+});
+
+/**
+ * The shape of the walk that captured nothing in the field, as the released app recorded it: two
+ * blocks, with segments split by short waits (nothing recorded for 16 s) and single dropped readings.
+ */
+function releasedAppWalk(): Sample[] {
+  const samples: Sample[] = [];
+  let time = 1_800_000_000_000, segment = 0, x = 0, y = 0;
+  const add = (seconds: number, split = false) => {
+    time += seconds * 1000;
+    if (split) segment++;
+    const [lat, lng] = at(x, y);
+    samples.push([samples.length, segment, Number(lat.toFixed(7)), Number(lng.toFixed(7)), 5, time]);
+  };
+  add(0);
+  const corners = [[250, 0], [250, 200], [0, 200], [0, 0], [0, -240], [-300, -240], [-300, 0], [0, 0]];
+  let n = 0;
+  for (const [toX, toY] of corners) {
+    const [fromX, fromY] = [x, y];
+    const steps = Math.round(Math.hypot(toX - x, toY - y) / 3.6);
+    for (let i = 1; i <= steps; i++) {
+      x = fromX + ((toX - fromX) * i) / steps;
+      y = fromY + ((toY - fromY) * i) / steps;
+      n++;
+      if (n === 15) { add(3, true); continue; } // a dropped reading
+      // One wait on each block, and one more.
+      if (n === 180 || n === 400 || n === 520) { add(16, true); continue; }
+      add(2);
+    }
+  }
+  return samples;
+}
+
+test("adventures recorded by the released app are still recovered", () => {
+  const samples = releasedAppWalk();
+  assert.equal(new Set(samples.map((s) => s[1])).size, 5);
+  const result = evaluateCapture("walk", samples);
+  assert.equal(result.loops, 2);
+  for (const [x, y] of [[125, 100], [-150, -120]]) assert.ok(result.cells.includes(cellAt(x, y)));
+  const area = result.cells.reduce((sum, cell) => sum + cellArea(cell, "m2"), 0);
+  assert.ok(area > 0.8 * 122_000 && area < 1.15 * 122_000, String(area));
 });

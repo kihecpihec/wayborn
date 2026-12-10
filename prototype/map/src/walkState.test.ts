@@ -30,9 +30,13 @@ test("GPS walking counts ground distance and discards jitter and weak fixes", ()
     type: "fix",
     fix: fix(46.052, 21000, 100),
   });
-  assert.equal(weak.last, null);
+  // One weak reading leaves the track as it was; reliable silence beyond the gap still ends it.
+  assert.deepEqual(weak.last, b);
   assert.equal(weak.meters, state.meters);
   assert.deepEqual(weak.cells, state.cells);
+  const late = walkReducer(weak, { type: "fix", fix: fix(46.0516, 27000) });
+  assert.equal(late.meters, state.meters);
+  assert.equal(late.path.length, 1);
   const jitter = walkReducer(state, {
     type: "fix",
     fix: fix(46.051501, 12000),
@@ -44,8 +48,13 @@ test("teleports reset the trail baseline without adding distance", () => {
   const start = walkReducer(initial, { type: "fix", fix: fix(46, 1000) });
   const teleported = walkReducer(start, { type: "fix", fix: fix(47, 2000) });
   assert.equal(teleported.meters, 0);
-  assert.equal(teleported.path.length, 0);
+  assert.equal(teleported.position, start.position);
   assert.deepEqual(teleported.cells, start.cells);
+  // Once the next reading agrees with the jump, the track restarts there; nothing joins the two places.
+  const confirmed = walkReducer(teleported, { type: "fix", fix: fix(47, 3000) });
+  assert.equal(confirmed.meters, 0);
+  assert.equal(confirmed.path.length, 1);
+  assert.equal(confirmed.position?.latitude, 47);
 });
 test("pause and end exclude movement; resume establishes a fresh baseline", () => {
   let state = walkReducer(initial, { type: "fix", fix: fix(46, 1000) });
@@ -97,7 +106,8 @@ test("invalid GPS cannot corrupt distance or discover a cell", () => {
     });
     assert.equal(next.meters, start.meters);
     assert.deepEqual(next.cells, start.cells);
-    assert.equal(next.last, null);
+    // The invalid reading changes neither the position nor the baseline.
+    assert.equal(next.last, start.last);
   }
 });
 

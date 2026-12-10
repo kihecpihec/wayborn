@@ -19,7 +19,7 @@ export type RecordedFix = {
   timestamp: number;
 };
 
-function canonicalFix(fix: RecordedFix): Sample {
+export function canonicalFix(fix: RecordedFix): Sample {
   const { coordinateDecimals, accuracyDecimals } = SAMPLE_PRECISION;
   return [
     fix.sequence, fix.segment,
