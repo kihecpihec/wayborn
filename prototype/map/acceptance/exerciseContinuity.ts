@@ -66,8 +66,9 @@ function adventure(mode: ActivityMode = "walk") {
     /** One bad reading, far off or with poor accuracy. */
     spike(metres: number) { second({ x: x + metres, y }); return api; },
     weak(seconds: number) { for (let i = 0; i < seconds; i++) second({ accuracy: 120 }); return api; },
-    pause(seconds: number) {
+    pause(seconds: number, toX = x, toY = y) {
       dispatch({ type: "pause" });
+      [x, y] = [toX, toY];
       time += seconds * 1000;
       dispatch({ type: "start" });
       return api;
@@ -177,11 +178,21 @@ export function exerciseSignalLoss() {
   assert.ok(judged([...standing, reading(60, 8, 300)]) > 7, "walking on after waiting counts");
 }
 
-/** A manual pause is never joined, not even when resumed on the spot. */
+/** A manual pause closes a loop only when resumed on the spot; nothing done while paused counts. */
 export function exerciseManualPause() {
+  const clean = block();
   for (const seconds of [5, 60, 600]) {
     const result = block((walk) => walk.pause(seconds));
-    assert.deepEqual([result.segments, result.capture.loops], [2, 0], `${seconds} s`);
+    assert.deepEqual([result.segments, result.capture.loops], [2, 1], `${seconds} s`);
+    assert.deepEqual(result.capture.cells, clean.capture.cells);
+    assert.ok(Math.abs(result.distanceM - clean.distanceM) < 5);
     assert.deepEqual([...new Set(result.samples.map((s) => s.segment))], [0, 2]);
+  }
+  // Resumed further on, near or far: the stretch in between was never recorded, so nothing is joined.
+  for (const metres of [20, 60]) {
+    const shortcut = adventure().walkTo(SIDE, 0).walkTo(SIDE, SIDE / 2).pause(60, SIDE, SIDE / 2 + metres)
+      .walkTo(SIDE, SIDE).walkTo(0, SIDE).walkTo(0, 0).result();
+    assert.deepEqual([shortcut.capture.loops, shortcut.capture.cells.length], [0, 0], `${metres} m`);
+    assert.ok(shortcut.distanceM < clean.distanceM - metres + 5, "movement while paused is not counted");
   }
 }

@@ -150,7 +150,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "bc64278d7460f0b6cdec655dafad236f53fdca7548c335c0712a2ffab458c04d",
+      "digest": "45655347bb24776ecb9d056b9fc6b8fc060d0b8fe8844b56b993e379986675c4",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",

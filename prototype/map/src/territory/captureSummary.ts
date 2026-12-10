@@ -57,7 +57,7 @@ export function confirmedCaptureLine(capture: CaptureResult, cells: readonly str
     const small = capture.rejected.too_small
       ? "The loop was too small or narrow."
       : capture.rejected.interrupted
-        ? "No loop closed. GPS gaps split your route."
+        ? "No loop closed. A gap split your route."
         : "No loop closed. Pass within 25 m of your route.";
     return { headline: "No ground captured", detail: reason ?? small, xp: 0 };
   }

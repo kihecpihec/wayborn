@@ -6,7 +6,7 @@
       "after": "46b4b4d1183217ab62c7c8c0551036bfc012f51baf865a20a4b6abe0975f23ee",
       "rationale": "Same continuity amendment.",
       "impact": "Wording: gaps are measured between reliable fixes. No scenario change.",
-      "review": "Hanan: confirm no effect on stored cells."
+      "review": "Hanan: confirm no effect on stored cells. Released with Ismar's approval before Hanan's review."
     },
     {
       "feature": "GPS",
@@ -14,7 +14,7 @@
       "after": "beaabdf5c389196ddf520f10967947362b43573c34e18624fbedde1451142a35",
       "rationale": "A walker standing still or one noisy fix split the track (field walk, 10 December 2026; requested by Ismar).",
       "impact": "Continuity follows reliable reception: stationary readings are recorded, weak fixes and single jumps no longer break by themselves. GPS-18..20 added; existing scenarios unchanged.",
-      "review": "Changes an implemented feature's rules. Hanan: review the anti-cheat limits."
+      "review": "Changes an implemented feature's rules. Hanan: review the anti-cheat limits. Released with Ismar's approval before Hanan's review."
     },
     {
       "feature": "LIFE",
@@ -22,15 +22,15 @@
       "after": "0888dffb9b11957073c61fa6287a9325c7bd16dd4d63de03aea4a9de3c0bdfb7",
       "rationale": "Same continuity amendment (replaces D18 rule 2).",
       "impact": "A rejected sample alone no longer breaks the segment. Scenarios unchanged; the LIFE-06 adapter no longer expects the segment cut during weak reception, and LIFE-09 expects the pause mark.",
-      "review": "Review the two adapter changes."
+      "review": "Review the two adapter changes. Released with Ismar's approval before Hanan's review."
     },
     {
       "feature": "CAPTURE",
       "before": "342c4ccce510cdbaa40279cb25b1ea11234c529999f497682d3eb43b7689d473",
-      "after": "bc64278d7460f0b6cdec655dafad236f53fdca7548c335c0712a2ffab458c04d",
+      "after": "45655347bb24776ecb9d056b9fc6b8fc060d0b8fe8844b56b993e379986675c4",
       "rationale": "A real two-block walk captured nothing (10 December 2026).",
-      "impact": "Capture joins a real signal loss in place, never a pause; adds operator recovery. CAPTURE-14..16 added.",
-      "review": "Hanan: review the join limits. All values are provisional."
+      "impact": "Capture joins a real signal loss in place, and a manual pause resumed within 15 m; distance and discovery never join. Adds operator recovery. CAPTURE-14..16 added.",
+      "review": "Accepted by Ismar for release on 10 December 2026; all values are provisional."
     }
   ]
 }

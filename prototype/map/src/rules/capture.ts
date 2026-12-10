@@ -11,7 +11,8 @@
 //
 // Standing still and single bad readings do not break the track (see `follows`). A genuine signal
 // interruption does, and is joined for capture only (D22 amendment) when the track resumes where it
-// stopped: see `resumesInPlace`. A manual pause is never joined. Distance and discovery never join.
+// stopped: see `resumesInPlace`. A manual pause is joined the same way, but only when resumed on
+// essentially the same spot. Distance and discovery never join.
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../contracts/expedition.ts";
 import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE } from "../contracts/expedition.ts";
@@ -41,6 +42,11 @@ export const CAPTURE_RULES = {
   resumeM: 25,
   resumeMaxMs: 120_000,
   resumeSpeedWindowMs: 10_000,
+  /**
+   * After a manual pause the player must be essentially where they paused. There is no time limit: only
+   * this short step is ever drawn, whatever happened during the pause.
+   */
+  pausedResumeM: 15,
 } as const;
 
 /** `interrupted`: nothing was captured and the track had breaks too large to join. */
@@ -312,14 +318,16 @@ function createSegment(origin: Coordinate) {
  * Whether a break is only a hiccup: `next` is essentially where the track stopped. The speed check
  * looks back over several seconds, so a vehicle reported as a chain of short "jumps" is never joined.
  */
-function resumesInPlace(recent: readonly Fix[], next: Fix, seenAt: number, mode: ActivityMode): boolean {
+function resumesInPlace(
+  recent: readonly Fix[], next: Fix, seenAt: number, paused: boolean, mode: ActivityMode,
+): boolean {
   const last = recent.at(-1);
   if (!last) return false;
   // The interruption is timed from the last confirmed reception, not from the last step walked.
   const waited = next.timestamp - seenAt;
-  if (waited <= 0 || waited > CAPTURE_RULES.resumeMaxMs) return false;
+  if (waited <= 0 || (!paused && waited > CAPTURE_RULES.resumeMaxMs)) return false;
   if (Math.max(last.accuracy, next.accuracy) > CAPTURE_RULES.closureAccuracyM) return false;
-  if (distance(last, next) > CAPTURE_RULES.resumeM) return false;
+  if (distance(last, next) > (paused ? CAPTURE_RULES.pausedResumeM : CAPTURE_RULES.resumeM)) return false;
   const since = recent[0];
   return distance(since, next) <= (rulesForMode(mode).maxSpeedMps * (next.timestamp - since.timestamp)) / 1000;
 }
@@ -376,7 +384,7 @@ export function createLoopScanner(mode: ActivityMode) {
      * `seenAt` and `paused` then say what kind of gap it was.
      */
     add(fix: Fix, continues: boolean, seenAt = recent.at(-1)?.timestamp ?? fix.timestamp, paused = false) {
-      if (!segment || (!continues && (paused || !resumesInPlace(recent, fix, seenAt, mode)))) {
+      if (!segment || (!continues && !resumesInPlace(recent, fix, seenAt, paused, mode))) {
         if (segment) breaks++;
         evaluate(done);
         cache.clear();

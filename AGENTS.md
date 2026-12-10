@@ -29,8 +29,8 @@ Mockups and architecture diagrams describe intent, not completed functionality.
 - H3 IDs are strings. The demo's approximate grid is not H3 and cannot be reused as H3 data.
 - GPS permission is not a valid fix. Pause, backgrounding, bad signal, and jumps
   break segments; never bridge gaps into distance, discoveries, or capture polygons. Standing still
-  and isolated bad readings are not gaps; capture alone may join a short signal loss in place
-  (see the D05/D18/D22 continuity amendment).
+  and isolated bad readings are not gaps. Capture alone may join a short signal loss, or a pause,
+  resumed in the same place (see the D05/D18/D22 continuity amendment).
 - Panning/centering the map and developer coordinate controls must not grant progress.
 - Discovery is personal and permanent; ownership is mutable and separate.
 - The server derives identity from authentication and recomputes accepted cells and XP.

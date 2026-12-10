@@ -1278,7 +1278,7 @@
         "capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.",
         "Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m\u00b2 with a mean width of at least 20 m, and at most 4 km\u00b2 (provisional beta limit). One adventure captures at most 10,000 cells.",
         "A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.",
-        "Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes where it stopped: at most 25 m on and 120 s after the last confirmed reception, both fixes accurate to 25 m or better, and the movement over the preceding 10 s no faster than the mode allows. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is never joined. Distance and discovery never join a break.",
+        "Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes where it stopped: at most 25 m on and 120 s after the last confirmed reception, both fixes accurate to 25 m or better, and the movement over the preceding 10 s no faster than the mode allows. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is joined for capture only when the player resumes at most 15 m from where they paused, both fixes accurate to 25 m or better, after any length of time. Distance and discovery never join a break, and nothing done during a pause counts.",
         "An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.",
         "Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.",
         "Capture awards 10 XP per eligible cell newly transferred to the player (capture-xp-v1, trial), at most once per player and cell in any rolling 24 hours of server time. The cooldown never restricts ownership. Overlapping loops, repeated laps, retries and cells already owned add no reward. Capture never awards discovery XP (D15, D17).",
@@ -1399,9 +1399,9 @@
         },
         {
           "id": "CAPTURE-16",
-          "given": "A walked block paused and resumed on the spot after 5 s, 60 s or 10 min",
+          "given": "A walked block paused and resumed on the spot after 5 s, 60 s or 10 min, and one resumed 20 m or 60 m further on",
           "when": "record and evaluate",
-          "then": "capture nothing across the pause",
+          "then": "capture the same ground as without the pause when resumed on the spot, nothing when resumed further on, and count no distance across the pause",
           "level": "integration"
         }
       ]
