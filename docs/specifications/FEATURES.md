@@ -334,7 +334,7 @@ Rules:
 
 - capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.
 - Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.
-- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells centred in it and the cells its outline passes through. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.
+- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.
 - Areas are read from one continuous accepted segment at a time: pause, weak or lost GPS, a jump or a long gap is never bridged.
 - An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.
 - Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.
@@ -348,7 +348,7 @@ Dependencies: GEO, GPS.
 
 Acceptance scenarios:
 
-- **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the approved interior and route cells.
+- **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the cells centred inside the walked loop, never more than 30% beyond its area, and at least one cell.
 - **CAPTURE-02** (integration): Given An open route, and a loop enclosing more than 4 km²; when evaluate capture; then capture nothing, including no path band; report the oversized area; discovery XP still counts.
 - **CAPTURE-03** (integration): Given A self-crossing or interrupted loop; when evaluate capture; then do not capture the interior across crossings or gaps.
 - **CAPTURE-04** (ui): Given An expedition with no eligible cells; when finish and preview; then show zero capture without inventing a failure or reward.
@@ -360,7 +360,7 @@ Acceptance scenarios:
 - **CAPTURE-10** (integration): Given One adventure that starts away from its loops and walks two blocks sharing a side and a third loop elsewhere; when finalize; then all three areas are captured, ground only passed by is not, and each cell is rewarded once.
 - **CAPTURE-11** (integration): Given A captured adventure whose commit is sent twice at once and again after a lost response; when finalize; then every answer is the same result and capture XP is granted once.
 - **CAPTURE-12** (integration): Given A walked loop just under 4 km²; when upload and commit through the real endpoint; then all of it is captured within the server's limits.
-- **CAPTURE-13** (ui): Given A player with a username whose route encloses more than 4 km²; when record and finish; then warn during recording that cutting across captures it in parts, and say on the result that it was too large; discovery still counts.
+- **CAPTURE-13** (ui): Given A player with a username whose route encloses more than 4 km²; when record and finish; then warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts.
 
 ## CLAIM: Partial and concurrent takeover
 

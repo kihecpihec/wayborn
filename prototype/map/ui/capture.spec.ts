@@ -75,7 +75,7 @@ test('CAPTURE-13: a loop over the limit is warned about while recording and expl
   await pressStart(page);
   const warning = home(page).getByTestId('capture-too-large');
   await expect(warning).toContainText('Loop too large to capture', { timeout: 30000 });
-  await expect(warning).toContainText('Cut across it');
+  await expect(warning).toContainText('smaller loops');
   await expect(home(page).getByTestId('map-hud').getByText(/^[89]\.\d\d km$/)).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('first-capture')).toHaveCount(0);
   await finishFromMap(page);

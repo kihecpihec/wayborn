@@ -88,7 +88,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
       const preview = scanner.add(sample, next.mode);
       if (preview.loops.length > seenLoops.current) haptics.primaryAction();
-      // The player is told while there is still time to cut across and capture in parts.
+      // The player is told while there is still time to plan smaller loops.
       if (preview.oversized && !seenOversized.current) haptics.attention();
       seenOversized.current = preview.oversized;
       seenLoops.current = preview.loops.length;

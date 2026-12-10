@@ -90,7 +90,7 @@ export async function exerciseLoopCapture() {
     assert.equal(result.capture?.loops, 1);
     const mine = await owned(a);
     assert.ok(mine.has(world.cell(100, 100)), "interior");
-    assert.ok(mine.has(world.cell(100, 0)), "route");
+    assert.ok(mine.has(world.cell(100, 30)), "near the route");
     assert.equal(mine.size, result.capture!.cells);
     assert.equal(result.capture!.takenCells, mine.size);
     assert.equal(result.capture!.xp, 10 * mine.size);

@@ -556,7 +556,7 @@ export default function MapHome() {
               // The page 03 "split" notice: the way out is to split the area.
               kind="sample-cap"
               title="Loop too large to capture"
-              body="Over 4 km². Cut across it to capture it in parts."
+              body="Over 4 km². Capture it as smaller loops, on safe paths."
             />
           )}
           {panel}

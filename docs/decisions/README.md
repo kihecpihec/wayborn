@@ -472,8 +472,11 @@ earlier draft of this record. Contract change record:
    Otherwise the track must cross or nearly touch (about 6 m) itself. Gaps are never bridged.
 4. **Size:** at least 2,500 m² and 20 m mean width; at most 4 km² per enclosed area; 10,000 cells per
    adventure (server protection). An oversized area is warned about while recording and named on the
-   result; the parts count when the player cuts across it.
-5. **Cells:** cell centres inside the area plus cells its outline passes through.
+   result. The warning asks for smaller loops on safe paths and never suggests shortcuts, crossing
+   roads or private land; smaller areas inside an oversized one still count.
+5. **Cells:** cells whose centres lie inside the area as walked, plus the middle cell if none does.
+   Boundary cells are not added, so a small loop is not inflated (about 0.9-1.0 of its area).
+   The adventure limit applies in the order loops were completed; it never removes an earlier loop.
 6. **XP:** 10 per newly transferred cell, once per player and cell in any rolling 24 hours of server
    time. No steal cooldown or protection window.
 7. **Ordering:** the later activity wins: the last recorded fix's time, never later than the finish or

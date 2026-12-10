@@ -221,8 +221,12 @@ function createSegment(origin: Coordinate) {
       track.push(point);
     },
     regions: () => (stroke.empty() ? [] : stroke.holes()),
-    /** The cells of one enclosed area: those centred in it, and those its outline passes through. */
-    cells(region: Region): string[] {
+    /**
+     * The cells of one enclosed area: those centred inside the area as walked (so a small loop is
+     * neither inflated nor shrunk by hexagon edges), plus when the loop was completed, which decides
+     * the order the adventure limit is applied in.
+     */
+    cells(region: Region): { cells: string[]; closedAt: number } {
       const radius = CAPTURE_RULES.closureM / 2;
       const byRow = new Map<number, Gap[]>();
       for (const gap of region.gaps) {
@@ -252,24 +256,22 @@ function createSegment(origin: Coordinate) {
       for (const cell of new Set([...candidates].flatMap((c) => gridDisk(c, 1)))) {
         const [latitude, longitude] = cellToLatLng(cell);
         const centre = project({ latitude, longitude });
-        if (near(centre.x, centre.y, radius)) found.add(cell);
+        if (near(centre.x, centre.y, radius + GRID_M)) found.add(cell);
       }
-      // The outline: the walked line wherever it borders this area.
-      const seen = new Set<string>();
-      for (let i = 1; i < track.length; i++) {
-        const a = track[i - 1];
-        const b = track[i];
-        const pieces = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
-        for (let step = 0; step <= pieces; step++) {
-          const x = a.x + ((b.x - a.x) * step) / pieces;
-          const y = a.y + ((b.y - a.y) * step) / pieces;
-          const key = `${Math.round(x / 8)}:${Math.round(y / 8)}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          if (near(x, y, radius + 2 * GRID_M)) found.add(latLngToCell(...unproject(x, y), 11));
+      // Never an empty capture: a loop big enough to count owns at least the cell at its middle.
+      if (!found.size) {
+        let row = 0, column = 0;
+        for (const gap of region.gaps) {
+          row += gap.row;
+          column += (gap.from + gap.to) / 2;
         }
+        found.add(latLngToCell(...unproject((column / region.gaps.length) * GRID_M, (row / region.gaps.length) * GRID_M), 11));
       }
-      return [...found];
+      // The loop is complete when the walk last passes beside it.
+      let closedAt = 0;
+      for (let i = track.length - 1; i >= 0 && !closedAt; i--)
+        if (near(track[i].x, track[i].y, radius + 2 * GRID_M)) closedAt = i + 1;
+      return { cells: [...found], closedAt };
     },
     /**
      * The nearest earlier point of this segment that, joined to the newest fix, would enclose an area:
@@ -299,12 +301,13 @@ export function createLoopScanner() {
   const done: Total = { loops: 0, cells: new Set(), rejected: {} };
   let segment: ReturnType<typeof createSegment> | null = null;
   // Cells of the open segment's areas, so an unchanged area is not recomputed on every fix.
-  const cache = new Map<string, string[]>();
+  const cache = new Map<string, { cells: string[]; closedAt: number }>();
 
   function evaluate(into: Total) {
     if (!segment) return into;
     let small = false;
     let accepted = false;
+    const fitting: { cells: string[]; closedAt: number; key: string }[] = [];
     for (const region of segment.regions()) {
       if (region.areaM2 < CAPTURE_RULES.minAreaM2) {
         small = true;
@@ -314,8 +317,14 @@ export function createLoopScanner() {
         into.rejected.too_large = (into.rejected.too_large ?? 0) + 1;
         continue;
       }
-      let cells = cache.get(region.key);
-      if (!cells) cache.set(region.key, (cells = segment.cells(region)));
+      let found = cache.get(region.key);
+      if (!found) cache.set(region.key, (found = segment.cells(region)));
+      fitting.push({ ...found, key: region.key });
+    }
+    // The adventure limit applies in the order the loops were completed, so reaching it only turns
+    // away later loops and never takes back one that was already captured.
+    fitting.sort((a, b) => a.closedAt - b.closedAt || (a.key < b.key ? -1 : 1));
+    for (const { cells } of fitting) {
       const added = cells.filter((cell) => !into.cells.has(cell));
       if (into.cells.size + added.length > CAPTURE_RULES.maxCells) {
         into.rejected.limit_reached = (into.rejected.limit_reached ?? 0) + 1;

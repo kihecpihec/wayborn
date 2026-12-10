@@ -39,7 +39,8 @@ test("a closed loop captures its interior and route cells", () => {
   const result = capture(square(200));
   assert.equal(result.loops, 1);
   assert.ok(has(result, 100, 100), "interior");
-  assert.ok(has(result, 100, 0), "route");
+  assert.ok(has(result, 100, 30), "near the route, inside");
+  assert.ok(!has(result, 100, -40), "outside the route");
   assert.ok(!has(result, 400, 400));
 });
 
@@ -129,4 +130,33 @@ test("the hint points at the nearest place that would enclose ground, not only t
     scanner.add({ latitude, longitude, accuracy }, true);
   const hint = scanner.closable(150)!;
   assert.ok(hint.distanceM > 25 && hint.distanceM <= 70, String(hint.distanceM));
+});
+
+test("reaching the adventure limit keeps every loop completed before it", () => {
+  // Seven 1.9 km loops (about 3.6 km² each) walked from north to south: the last ones pass 20 km².
+  const corners: (Leg | null)[] = [];
+  const ys = [0, 1, 2, 3, 4, 5, 6].map((n) => 6000 - n * 2200);
+  ys.forEach((y, n) => corners.push(null, ...square(1900, 0, 0, y)));
+  const result = capture(corners, "walk", 12);
+  assert.ok((result.rejected.limit_reached ?? 0) >= 1, "the limit was reached");
+  assert.ok(result.loops >= 4 && result.loops < 7);
+  for (let n = 0; n < result.loops; n++) assert.ok(has(result, 950, ys[n] + 950), `loop ${n + 1} kept`);
+  assert.ok(!has(result, 950, ys[6] + 950), "the last loop is the one turned away");
+});
+
+test("a small loop is not inflated by hexagon edges", () => {
+  const area = (cells: string[]) => cells.length * 2150; // a resolution-11 cell is about 2,150 m²
+  for (const size of [70, 100, 200]) {
+    const result = capture(square(size));
+    assert.ok(result.cells.length >= 1);
+    assert.ok(area(result.cells) <= size * size * 1.3, `${size} m loop captured ${area(result.cells)} m²`);
+  }
+});
+
+test("a minimum-size loop still owns a cell, and an open tail adds none", () => {
+  assert.ok(capture(square(60)).cells.length >= 1);
+  const plain = capture(square(100));
+  const tailed = capture([[-1500, 0], ...square(100)]);
+  assert.equal(tailed.loops, 1);
+  assert.deepEqual(tailed.cells, plain.cells);
 });
