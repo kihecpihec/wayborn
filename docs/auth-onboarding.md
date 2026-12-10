@@ -62,7 +62,7 @@ be swiped back. Finishing onboarding switches to the app group.
 
 | Item | What was built | Why |
 | --- | --- | --- |
-| ENT-04 Username, ENT-05 Specialization, ENT-10 Close the loop, the "Trailkeeper · Walker" chip, ENT-06 back button and "Step 3 of 3" | Not built | Display names (D15) are not M2, specialization is M3, capture is M4; with no earlier step in M2 there is nothing to go back to or count. |
+| ENT-04 Username, ENT-10 Close the loop, the "Trailkeeper · Walker" chip, ENT-06 back button and "Step 3 of 3" | Not built | Display names (D15) are not built, capture is M4. ENT-05 was added in M3 ([M3](m3-activity-modes.md)) and numbers the steps 1 and 2 of 2. |
 | ENT-06 "Not now" | Continues to the intro, then the Map without location. | Flow order Location > Intro > Map. Needs product confirmation. |
 | ENT-03 consent line | Omitted. | No Terms or Privacy Policy exists. Product decision needed before release. |
 | Resend cooldown | 30 s | Decided by Ismar, 8 December 2026. |

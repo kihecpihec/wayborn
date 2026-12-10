@@ -2,6 +2,7 @@
 // M2-12, M2-13, M2-14). Pure: no react-native imports, so Node unit tests load it.
 // It reads the session; it never changes it.
 import type { AdventurePhase } from "./navigation/adventureBanner";
+import { modeLabel, type ActivityMode } from "./activityMode.ts";
 import type { SignalState } from "./foregroundWalk";
 import type { WalkNotice } from "./useForegroundWalk";
 import type { GpsStatusState, MapNoticeKind } from "./ui/statusAppearance";
@@ -49,7 +50,6 @@ export type MapScreenModel = {
   notice: MapNoticeModel | null;
 };
 
-const WALK = "Walk";
 
 const interruption: Record<WalkNotice, MapNoticeModel | null> = {
   "permission-denied": {
@@ -195,6 +195,6 @@ function notice(mode: MapMode, input: MapScreenInput): MapNoticeModel | null {
 }
 
 /** HUD trailing chip label. */
-export function hudStatusLabel(status: MapScreenModel["hudStatus"]) {
-  return status === "paused" ? "Paused" : status === "stopped" ? "Stopped" : WALK;
+export function hudStatusLabel(status: MapScreenModel["hudStatus"], mode: ActivityMode = "walk") {
+  return status === "paused" ? "Paused" : status === "stopped" ? "Stopped" : modeLabel(mode);
 }

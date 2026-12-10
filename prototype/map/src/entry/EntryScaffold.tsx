@@ -112,6 +112,7 @@ export function EntryScaffold({
   backdrop,
   onBack,
   backLabel = "Back",
+  topCenter,
   topRight,
   bottomSpace = 16,
   children,
@@ -120,6 +121,7 @@ export function EntryScaffold({
   backdrop: Backdrop;
   onBack?: () => void;
   backLabel?: string;
+  topCenter?: ReactNode;
   topRight?: ReactNode;
   /** Space above the home indicator; screens with a pinned primary action use less. */
   bottomSpace?: number;
@@ -142,6 +144,7 @@ export function EntryScaffold({
             ) : (
               <View style={styles.headerSpacer} />
             )}
+            {topCenter}
             {topRight}
           </View>
           {children}

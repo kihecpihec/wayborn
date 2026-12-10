@@ -47,10 +47,16 @@ export async function registerOnly(page: Page) {
   return { email, password };
 }
 
-/** Postpones location and skips the intro (ENT-06 "Not now", ENT-07 "Skip"): no location request. */
+/** Skips the specialization (ENT-05), location (ENT-06 "Not now") and intro (ENT-07 "Skip") steps. */
 export async function finishOnboarding(page: Page) {
+  await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+}
+
+/** ENT-05 "Skip for now": the player starts as Walker. */
+export async function skipSpecialization(page: Page) {
+  await page.getByRole("button", { name: /^Skip for now/ }).click();
 }
 
 /** Signs in with email and password from wherever account entry opened. */

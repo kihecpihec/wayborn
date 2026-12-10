@@ -47,7 +47,9 @@ export type AuthSessionValue = {
   notice: string;
   /** A session existed earlier in this run, so entry opens on Sign in. */
   returning: boolean;
-  /** Next M2 onboarding step for the signed-in account, null when finished. */
+  /** True when this account went through ENT-05, which numbers the steps that follow. */
+  choseSpecialization: boolean;
+  /** Next onboarding step for the signed-in account, null when finished. */
   onboardingStep: OnboardingStep | null;
   /** Persists a finished step on the device, then on the account. */
   completeStep: (step: OnboardingStep) => Promise<void>;
@@ -170,6 +172,7 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       notice,
       returning,
       onboardingStep: nextOnboardingStep(onboarding),
+      choseSpecialization: onboarding.specialization === "done",
       completeStep,
     }),
     [status, accountId, ready, expired, notice, returning, onboarding, completeStep],

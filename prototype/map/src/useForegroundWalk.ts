@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { createWalkDispatcher, idleWalk } from "./foregroundWalk";
+import type { ActivityMode } from "./contracts/expedition.ts";
 import {
   backgroundTracking,
   discardStaleTracking,
@@ -121,9 +122,10 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
     dismissNotice() {
       setNotice(null);
     },
-    start() {
+    /** `mode` applies to a new adventure only; resuming a paused one keeps its recorded mode (D13). */
+    start(mode?: ActivityMode) {
       setNotice(null);
-      dispatch({ type: "start" });
+      dispatch({ type: "start", mode });
     },
   };
 }

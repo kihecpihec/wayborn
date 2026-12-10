@@ -13,6 +13,7 @@ import {
   RULES_VERSION,
   type Sample,
   type CommitRequest,
+  type ActivityMode,
 } from "../src/contracts/expedition.ts";
 import { evaluateChunk } from "../src/rules/evaluator.ts";
 import { syncStorage } from "../src/syncStorage.ts";
@@ -30,7 +31,7 @@ const samples: Sample[] = [
   [2, 0, 0, 0.00025, 5, at + 15000],
 ];
 const root = new URL("../../..", import.meta.url);
-async function fixture() {
+export async function fixture() {
   const status = JSON.parse(
     execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], {
       cwd: root,
@@ -73,31 +74,34 @@ async function fixture() {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   const id = randomUUID();
-  async function chunk(index = 0, points = samples, walkId = id) {
+  async function chunk(index = 0, points = samples, walkId = id, mode?: ActivityMode) {
     return transport.putChunk(walkId, {
       schema: EXPEDITION_SCHEMA,
       index,
       firstSequence: points[0][0],
       samples: points,
       sha256: await sha(canonicalText(points)),
+      ...(mode ? { mode } : {}),
     });
   }
-  async function commit(overrides: Partial<CommitRequest> = {}, walkId = id) {
+  async function commit(overrides: Partial<CommitRequest> = {}, walkId = id, points = samples) {
     return transport.commit(walkId, {
       schema: EXPEDITION_SCHEMA,
       mode: "walk",
       rulesVersion: RULES_VERSION,
-      startedAt: samples[0][5],
-      finishedAt: samples.at(-1)![5],
-      sampleCount: samples.length,
+      startedAt: points[0][5],
+      finishedAt: points.at(-1)![5],
+      sampleCount: points.length,
       chunkCount: 1,
-      contentHash: await sha(canonicalText(samples)),
+      contentHash: await sha(canonicalText(points)),
       ...overrides,
     });
   }
   return {
     admin,
     client,
+    // For a second device of the same account (SPECIALIZATION-01).
+    credentials: { email, password, url: status.API_URL as string, key: status.PUBLISHABLE_KEY as string },
     accountId,
     transport,
     raw,

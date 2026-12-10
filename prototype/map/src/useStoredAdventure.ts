@@ -3,7 +3,7 @@ import { summarizeSamples, type AdventureSummary } from "./adventureSummary";
 import { segmentsFromSamples, type Trail } from "./trail";
 import type { walkStorage } from "./walkStorage";
 
-type Store = Pick<ReturnType<typeof walkStorage>, "samples">;
+type Store = Pick<ReturnType<typeof walkStorage>, "samples"> & Partial<Pick<ReturnType<typeof walkStorage>, "meta">>;
 export type StoredAdventure = { summary: AdventureSummary | null; trail: Trail };
 
 // A finished or abandoned adventure's samples never change, so each is read once per store.
@@ -14,8 +14,9 @@ export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdv
   if (!byId) cache.set(store, (byId = new Map()));
   let loading = byId.get(id);
   if (!loading) {
-    loading = store.samples(id).then((samples) => ({
-      summary: summarizeSamples(samples),
+    // The adventure is replayed under the rules of the mode it was recorded in (D13).
+    loading = Promise.all([store.samples(id), store.meta?.(id)]).then(([samples, meta]) => ({
+      summary: summarizeSamples(samples, meta?.mode ?? "walk"),
       trail: segmentsFromSamples(samples),
     }));
     byId.set(id, loading);

@@ -7,6 +7,7 @@ import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
+import { SpecializationProvider } from "../../specialization/SpecializationProvider";
 import { ConfirmHost, color } from "../../ui";
 
 const sheetOptions =
@@ -39,6 +40,7 @@ export default function SignedInLayout() {
         <SyncProvider>
           <WalkSessionProvider>
             <MapStyleProvider>
+              <SpecializationProvider>
               {/* Default for the Map; navy tabs set "light" while focused. */}
               <StatusBar style="dark" />
               <Stack screenOptions={{ headerShown: false }}>
@@ -50,6 +52,7 @@ export default function SignedInLayout() {
                 <Stack.Screen name="sign-out" options={sheetOptions} />
               </Stack>
               <ConfirmHost />
+              </SpecializationProvider>
             </MapStyleProvider>
           </WalkSessionProvider>
         </SyncProvider>

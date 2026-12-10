@@ -1,6 +1,7 @@
 // What the active-adventure banner shows (M2 / Active adventure banner, M2-09, M2-15).
 // Pure: no react-native imports, so Node unit tests load it. The banner only reads the
 // session; it never pauses, finishes or discards anything (NAV rules, D17 decision 10).
+import { modeLabel, type ActivityMode } from "../activityMode.ts";
 import type { IconName } from "../ui/icons";
 import type { BannerState } from "../ui/statusAppearance";
 
@@ -20,8 +21,6 @@ export type AdventureBannerModel = {
   detail: string;
 };
 
-/** Activity type label (D17 decision 13). M2 records walks only; Run and Cycle are M3. */
-const ACTIVITY_TYPE = "Walk";
 
 /** Active time as m:ss, or h:mm:ss from one hour ("18:42", "1:02:05"). */
 export function formatActiveTime(seconds: number): string {
@@ -46,6 +45,10 @@ export function formatDistance(meters: number): string {
  */
 export function adventureBanner(session: {
   phase: AdventurePhase;
+  /** The activity of the current adventure; Walk when omitted (D13). */
+  mode?: ActivityMode;
+  /** The activity of an adventure waiting for recovery. */
+  recoveryMode?: ActivityMode;
   elapsed: number;
   meters: number;
   hasFix: boolean;
@@ -54,6 +57,7 @@ export function adventureBanner(session: {
   /** An adventure left by an earlier app run waits for Finish and save or Discard (M2-14). */
   recovery?: boolean;
 }): AdventureBannerModel | null {
+  const ACTIVITY_TYPE = modeLabel(session.mode ?? "walk");
   const detail = `${formatActiveTime(session.elapsed)} · ${formatDistance(session.meters)}`;
   switch (session.phase) {
     case "waiting":
@@ -80,7 +84,7 @@ export function adventureBanner(session: {
         : null;
     default:
       return session.recovery
-        ? { state: "attention", icon: "stopped", title: `Interrupted · ${ACTIVITY_TYPE}`, detail: "Finish or discard it on the Map" }
+        ? { state: "attention", icon: "stopped", title: `Interrupted · ${modeLabel(session.recoveryMode ?? "walk")}`, detail: "Finish or discard it on the Map" }
         : null;
   }
 }

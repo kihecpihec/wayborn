@@ -106,11 +106,23 @@
       "at": "commit",
       "patch": {
         "commit": {
-          "mode": "run"
+          "mode": "hover"
         }
       },
       "expect": {
         "code": "unsupported_mode"
+      }
+    },
+    {
+      "name": "run_with_walking_rules",
+      "at": "commit",
+      "patch": {
+        "commit": {
+          "mode": "run"
+        }
+      },
+      "expect": {
+        "code": "unsupported_rules_version"
       }
     },
     {

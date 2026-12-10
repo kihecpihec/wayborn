@@ -1,6 +1,6 @@
 // Settings (plan step 9): the working subset of page 11. SET-01 Settings, SET-02 Account,
 // SET-06 Privacy (location only), SET-04 Map & display (style only) and an undesigned Map data
-// and licences page. Items of later milestones (specialization, notifications, sharing, blocked
+// and licences page, plus Specialization (M3). Items of later milestones (notifications, sharing, blocked
 // players, territory filters, devices, deletion) are not shown (NAV-08).
 import React from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
@@ -23,6 +23,8 @@ import { describeLocationAccess, methodSummary } from "./accountIdentity";
 import { useMapStyle } from "./MapStyle";
 import { useAccountIdentity } from "./useAccountIdentity";
 import { useLocationAccess } from "./useLocationAccess";
+import { useSpecialization } from "../specialization/SpecializationProvider";
+import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
 
 const version = Constants.expoConfig?.version ?? null;
 
@@ -55,7 +57,8 @@ export function SettingsScreen() {
   const identity = useAccountIdentity();
   const location = describeLocationAccess(useLocationAccess());
   const { style } = useMapStyle();
-  const open = (path: "/profile/account" | "/profile/location" | "/profile/map-display" | "/profile/about") => () => {
+  const { specialization } = useSpecialization();
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about") => () => {
     haptics.selection();
     router.push(path);
   };
@@ -69,6 +72,14 @@ export function SettingsScreen() {
       />
       <Label title="Play" />
       <ListGroup>
+        <ListRow
+          testID="settings-specialization"
+          icon={defaultModeFor(specialization)}
+          iconFill={color.tileGreen}
+          label="Specialization"
+          value={specializationLabel(specialization)}
+          onPress={open("/profile/specialization")}
+        />
         <ListRow icon="map" iconFill={color.tileBlue} label="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} onPress={open("/profile/map-display")} />
       </ListGroup>
       <Label title="Privacy" />
@@ -161,6 +172,38 @@ export function LocationScreen() {
       </ListGroup>
       <ListFootnote text="Recording with the screen locked arrives in a later release and will ask separately." />
       <ListFootnote text="Your adventures, routes and discoveries are private to your account." />
+    </PushedScreen>
+  );
+}
+
+/** SPECIALIZATION: a free, changeable preference that only preselects the next adventure's mode. */
+export function SpecializationScreen() {
+  const back = useBack();
+  const { specialization, setSpecialization } = useSpecialization();
+  const choose = (next: Specialization) => () => {
+    if (next !== specialization) haptics.selection();
+    setSpecialization(next);
+  };
+  return (
+    <PushedScreen title="Specialization" testID="specialization-screen" onBack={back}>
+      <Label title="How you like to move" />
+      <ListGroup>
+        {SPECIALIZATIONS.map((option) => (
+          <ListRow
+            key={option}
+            testID={`specialization-${option}`}
+            icon={defaultModeFor(option)}
+            iconFill={color.tileGreen}
+            label={specializationLabel(option)}
+            value={option === specialization ? "Selected" : `Default: ${modeLabel(defaultModeFor(option))}`}
+            valueTone={option === specialization ? "textSuccess" : "textSecondary"}
+            accessibilityLabel={`${specializationLabel(option)}, default activity ${modeLabel(defaultModeFor(option))}${option === specialization ? ", selected" : ""}`}
+            onPress={choose(option)}
+            chevron={false}
+          />
+        ))}
+      </ListGroup>
+      <ListFootnote text="Change it any time. It sets your default activity only: you can still choose Walk, Run or Cycle before every adventure, and rewards, limits and progress stay the same." />
     </PushedScreen>
   );
 }

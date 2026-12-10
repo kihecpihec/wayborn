@@ -17,6 +17,8 @@ import * as Location from "expo-location";
 import MapView from "./MapView";
 import { contextualLocationRequest } from "./locationExplanation";
 import { useWalkSession } from "./WalkSession";
+import { useSpecialization } from "./specialization/SpecializationProvider";
+import { modeLabel, modeStat, specializationLabel, type ActivityMode } from "./activityMode";
 import { confirmedProgressKnown } from "./profile/profileModel";
 import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
@@ -33,11 +35,13 @@ import {
 import {
   AdventurePanel,
   Button,
+  Chip,
   DiscoveryEstimateChip,
   GlassRoundButton,
   GlassSurface,
   GpsStatusChip,
   MapHud,
+  ModeChooser,
   MapNotice,
   PlayerChip,
   color,
@@ -74,9 +78,13 @@ export default function MapHome() {
   const [controlsHeight, setControlsHeight] = useState(0);
   const [lowerHeight, setLowerHeight] = useState(0);
   const [busy, setBusy] = useState(false);
+  // Mode selection (M2-02): open before an adventure starts; the choice lasts for that adventure only.
+  const { specialization, defaultMode } = useSpecialization();
+  const [choosing, setChoosing] = useState(false);
+  const [chosen, setChosen] = useState<ActivityMode | null>(null);
 
   const {
-    session: { phase, track, discovery, completed, signal },
+    session: { phase, track, discovery, completed, signal, mode: sessionMode },
     notice,
     dispatch,
     start,
@@ -112,11 +120,14 @@ export default function MapHome() {
     signalAlert: signal.alert,
   });
   const recovering = model.mode === "recovery";
+  // The mode shown for the adventure on screen: the live one, or the interrupted draft being recovered.
+  const shownMode: ActivityMode = recovering && draft ? (walks.modes[draft.id] ?? "walk") : sessionMode;
+  const startMode = chosen ?? defaultMode;
   /**
    * ACCESS-03: onboarding explains location use; a player who chose "Not now" there hears the
    * same explanation here, before the system request, and only while the permission is undecided.
    */
-  async function beginAdventure() {
+  async function beginAdventure(mode: ActivityMode) {
     const status = await Location.getForegroundPermissionsAsync().then(
       (permission) => permission.status,
       () => Location.PermissionStatus.UNDETERMINED,
@@ -126,7 +137,9 @@ export default function MapHome() {
       !(await confirmAction(contextualLocationRequest))
     )
       return;
-    start();
+    setChoosing(false);
+    setChosen(null);
+    start(mode);
   }
 
   const overlay = useMemo(
@@ -155,6 +168,7 @@ export default function MapHome() {
     ? (recovery?.summary?.activeSeconds ?? 0)
     : track.elapsed;
   const distance = formatDistance(meters);
+  const rate = modeStat(shownMode, meters, seconds);
   const activeTime = formatActiveTime(seconds);
 
   const sessionPlaces = [...discovery.cells].filter(
@@ -186,7 +200,7 @@ export default function MapHome() {
     if (!saveError) {
       const confirmed = await confirmAction({
         title: "Finish this adventure?",
-        message: `${distance} · ${activeTime} active. It is saved on this device first and syncs when you are online. A finished adventure can't be resumed.`,
+        message: `${modeLabel(shownMode)} · ${distance} · ${activeTime} active. It is saved on this device first and syncs when you are online. A finished adventure can't be resumed.`,
         confirmLabel: "Finish adventure",
         cancelLabel: "Keep going",
       });
@@ -282,7 +296,7 @@ export default function MapHome() {
             <Button
               label="Resume"
               icon="play"
-              onPress={start}
+              onPress={() => start()}
               disabled={!canStart}
             />
             <Button
@@ -322,7 +336,7 @@ export default function MapHome() {
             <Button
               label="Resume"
               icon="play"
-              onPress={start}
+              onPress={() => start()}
               disabled={!canStart}
             />
             <Button
@@ -339,7 +353,7 @@ export default function MapHome() {
           <AdventurePanel
             testID="adventure-recovery"
             title="Adventure interrupted"
-            subtitle={`From ${clock(recovery?.summary?.startedAt ?? draft!.at)}. Wayborn closed while it was recording.`}
+            subtitle={`${modeLabel(shownMode)} from ${clock(recovery?.summary?.startedAt ?? draft!.at)}. Wayborn closed while it was recording.`}
             stats={[
               { value: distance, label: "Distance" },
               { value: activeTime, label: "Active time" },
@@ -415,8 +429,12 @@ export default function MapHome() {
               distance={distance}
               activeTime={activeTime}
               status={model.hudStatus}
-              statusLabel={hudStatusLabel(model.hudStatus)}
+              statusLabel={hudStatusLabel(model.hudStatus, shownMode)}
+              activityIcon={shownMode}
             />
+            {rate && (
+              <Chip testID="mode-rate" label={`${rate.label} ${rate.value}`} icon="timer" surface="glass" />
+            )}
             {showToast && (
               <DiscoveryEstimateChip
                 testID="discovery-estimate"
@@ -493,14 +511,32 @@ export default function MapHome() {
               />
             )}
           {panel}
-          {(model.mode === "idle" || model.mode === "finished") && (
-            <Button
-              label="Start adventure"
-              icon="compass"
-              disabled={!canStart}
-              onPress={() => void beginAdventure()}
-            />
-          )}
+          {(model.mode === "idle" || model.mode === "finished") &&
+            (choosing ? (
+              <ModeChooser
+                testID="mode-chooser"
+                selected={startMode}
+                defaultMode={defaultMode}
+                specializationLabel={specializationLabel(specialization)}
+                onSelect={setChosen}
+                onBegin={() => void beginAdventure(startMode)}
+                onCancel={() => {
+                  setChoosing(false);
+                  setChosen(null);
+                }}
+                disabled={!canStart}
+              />
+            ) : (
+              <Button
+                label="Start adventure"
+                icon="compass"
+                disabled={!canStart}
+                onPress={() => {
+                  setChosen(null);
+                  setChoosing(true);
+                }}
+              />
+            ))}
           {model.mode === "searching" && (
             <Button
               variant="secondary"
@@ -525,7 +561,7 @@ export default function MapHome() {
                   style={styles.grow}
                   label="Resume"
                   icon="play"
-                  onPress={start}
+                  onPress={() => start()}
                   disabled={!canStart}
                 />
               )}

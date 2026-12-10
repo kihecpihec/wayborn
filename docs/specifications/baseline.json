@@ -31,7 +31,7 @@
       ]
     },
     "NAV": {
-      "digest": "f6bc47272b7ad9e6f920995133abccbd64f03cd57a79b0cf3143a8772ad79de3",
+      "digest": "68868aa8fda17c873a02a0709482a688efc491efe91c541e652a3235581c4eaa",
       "status": "planned",
       "scenarios": [
         "NAV-01",
@@ -271,14 +271,19 @@
       ]
     },
     "MODE": {
-      "digest": "2265492cd7446f4d780a29a1ea36773f19662ad97c83ad4328cd08d2a9ab77b1",
+      "digest": "78fb37a3be6271367eeb5a6a1dfa2f185409ebd2205396a0ef07c4bb4c42cbbd",
       "status": "planned",
       "scenarios": [
         "MODE-01",
         "MODE-02",
         "MODE-03",
         "MODE-04",
-        "MODE-05"
+        "MODE-05",
+        "MODE-06",
+        "MODE-07",
+        "MODE-08",
+        "MODE-09",
+        "MODE-10"
       ]
     },
     "EVENT": {
@@ -399,12 +404,13 @@
       ]
     },
     "SPECIALIZATION": {
-      "digest": "3671cf12bc3bb83639cb6773c62e076aff6b2b5220ebc669a315ef8a3615ad50",
+      "digest": "94e6b89983f1868cc50d37b0184b7aebc03acf2865724440c0d1263ee67b7d47",
       "status": "planned",
       "scenarios": [
         "SPECIALIZATION-01",
         "SPECIALIZATION-02",
-        "SPECIALIZATION-03"
+        "SPECIALIZATION-03",
+        "SPECIALIZATION-04"
       ]
     },
     "MODE_REWARDS": {

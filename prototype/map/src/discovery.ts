@@ -1,7 +1,7 @@
 import { cellToBoundary, getResolution, isValidCell } from "h3-js";
-import { SAMPLE_PRECISION } from "./contracts/expedition.ts";
-import type { Sample } from "./contracts/expedition.ts";
-import { evaluateChunk, SEGMENT_RULES_VERSION } from "./rules/evaluator.ts";
+import { RULES_VERSION_BY_MODE, SAMPLE_PRECISION } from "./contracts/expedition.ts";
+import type { ActivityMode, Sample } from "./contracts/expedition.ts";
+import { evaluateChunk } from "./rules/evaluator.ts";
 import type { EvaluatorState } from "./rules/evaluator.ts";
 
 export type DiscoveryView = {
@@ -29,8 +29,9 @@ function canonicalFix(fix: RecordedFix): Sample {
   ];
 }
 
-export function replayDiscovery(fixes: readonly RecordedFix[]): string[] | null {
-  const result = evaluateChunk(SEGMENT_RULES_VERSION, null, fixes.map(canonicalFix));
+/** Cells a stored adventure reveals under the rules of the mode it was recorded in (D13, D20). */
+export function replayDiscovery(fixes: readonly RecordedFix[], mode: ActivityMode = "walk"): string[] | null {
+  const result = evaluateChunk(RULES_VERSION_BY_MODE[mode], null, fixes.map(canonicalFix));
   return "cells" in result ? result.cells : null;
 }
 
@@ -42,9 +43,9 @@ type LiveDiscovery = {
 
 export const initialDiscovery: LiveDiscovery = { state: null, cells: new Set(), unavailable: false };
 
-export function previewFix(discovery: LiveDiscovery, fix: RecordedFix): LiveDiscovery {
+export function previewFix(discovery: LiveDiscovery, fix: RecordedFix, mode: ActivityMode = "walk"): LiveDiscovery {
   if (discovery.unavailable) return discovery;
-  const result = evaluateChunk(SEGMENT_RULES_VERSION, discovery.state, [canonicalFix(fix)]);
+  const result = evaluateChunk(RULES_VERSION_BY_MODE[mode], discovery.state, [canonicalFix(fix)]);
   if ("reason" in result) return { ...initialDiscovery, unavailable: true };
   const added = result.cells.filter((cell) => !discovery.cells.has(cell));
   return {

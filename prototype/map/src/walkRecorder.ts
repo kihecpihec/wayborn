@@ -75,7 +75,7 @@ export function createWalkRecorder(
             finishing: false,
           };
           const walk = recording;
-          enqueue(walk, () => store.start(walk.id, sample.timestamp));
+          enqueue(walk, () => store.start(walk.id, sample.timestamp, next.mode));
         }
         const walk = recording;
         lastTimestamp = sample.timestamp;

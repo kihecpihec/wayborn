@@ -19,6 +19,7 @@ export const icons = {
   back: symbol("chevron.left", "arrow_back"), // chevron-left
   chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right
   arrowRight: symbol("arrow.right", "arrow_forward"), // arrow-right
+  switch: symbol("arrow.left.arrow.right", "swap_horiz"), // repeat
   close: symbol("xmark", "close"), // x
   map: symbol("map", "map"), // map
   compass: symbol("safari", "explore"), // compass
@@ -60,6 +61,8 @@ export const icons = {
   place: symbol("hexagon", "hexagon"), // hexagon
   shieldCheck: symbol("checkmark.shield", "verified_user"), // shield-check
   walk: symbol("shoeprints.fill", "footprint"), // footprints
+  run: symbol("figure.run", "directions_run"), // person-standing (running)
+  cycle: symbol("bicycle", "directions_bike"), // bike
   trash: symbol("trash", "delete"), // trash-2
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user

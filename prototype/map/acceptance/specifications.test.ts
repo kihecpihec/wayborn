@@ -1,4 +1,9 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
+import {
+  exerciseM2Upgrade,
+  exerciseModeLimits, exerciseModePersistence, exerciseModeSession, exerciseModeStats,
+  exerciseModeSubmission, exerciseSpecializationAccount,
+} from "./exerciseModes.ts";
 import { exerciseSegmentCoverage } from "./exerciseSegmentCoverage";
 import { exerciseChunkEvaluation } from "./exerciseChunkEvaluation.ts";
 import { exerciseGeographyBoundary, exerciseGeographyParity } from "./exerciseGeographyParity";
@@ -237,6 +242,15 @@ executable["SYNC-03"] = exerciseSubmission;
 executable["SYNC-05"] = exerciseSubmission;
 executable["RECONCILE-01"] = exerciseSubmission;
 executable["FOG-05"] = exerciseFogRejection;
+// M3 (D13, D20): Walk, Run and Cycle, and the saved specialization.
+for (const id of ["MODE-01", "MODE-02", "MODE-04", "MODE-06", "CYCLING-01"]) executable[id] = exerciseModeSubmission;
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"]) executable[id] = exerciseModeSession;
+executable["MODE-07"] = exerciseModeLimits;
+executable["MODE-08"] = exerciseModePersistence;
+executable["MODE-09"] = exerciseModeStats;
+executable["MODE-10"] = exerciseM2Upgrade;
+executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
+executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(
@@ -251,20 +265,31 @@ executable["PROGRESS-04"] = exerciseProfileProgress;
 executable["PROGRESS-05"] = exerciseProfileProgress;
 executable["ISOLATION-03"] = exerciseSignOutWithUnsynced;
 
+async function runBrowser(id: string) {
+  try {
+    await promisify(execFile)(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--grep", id], {
+      cwd: new URL("..", import.meta.url), timeout: 180000,
+    });
+  } catch (error) {
+    // Surface Playwright's own report so a CI failure says which assertion failed.
+    const { stdout = "" } = error as { stdout?: string };
+    throw new Error(`${id} browser test failed:\n${stdout.slice(-4000)}`, { cause: error });
+  }
+}
+
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
   "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01",
 ]) {
-  executable[id] = async () => {
-    try {
-      await promisify(execFile)(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--grep", id], {
-        cwd: new URL("..", import.meta.url), timeout: 180000,
-      });
-    } catch (error) {
-      // Surface Playwright's own report so a CI failure says which assertion failed.
-      const { stdout = "" } = error as { stdout?: string };
-      throw new Error(`${id} browser test failed:\n${stdout.slice(-4000)}`, { cause: error });
-    }
+  executable[id] = () => runBrowser(id);
+}
+
+// M3 ui scenarios run their reducer model (exerciseModeSession, registered above) and then the browser case.
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"]) {
+  const model = executable[id];
+  executable[id] = async (scenario) => {
+    await model(scenario);
+    await runBrowser(id);
   };
 }
 

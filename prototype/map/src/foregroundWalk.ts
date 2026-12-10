@@ -1,9 +1,11 @@
-import { initial, validWalkFix, walkReducer, type WalkAction } from "./walkState";
+import { initial, walkReducer, type WalkAction } from "./walkState";
 import { initialDiscovery, previewFix } from "./discovery.ts";
+import { isActivityMode, type ActivityMode } from "./contracts/expedition.ts";
+import { rulesForMode, validFix } from "./rules/modeRules.ts";
 import type { RecordedFix } from "./discovery.ts";
 
 type Phase = "idle" | "waiting" | "active" | "paused" | "interrupted" | "finished";
-type Summary = { number: number; meters: number; elapsed: number };
+type Summary = { number: number; meters: number; elapsed: number; mode: ActivityMode };
 
 /**
  * GPS reception while the watcher runs (D18 automatic recovery). Lifecycle only: which
@@ -23,9 +25,13 @@ export type Signal = {
   /** Seconds since the last valid fix (or since the search started). */
   sinceValid: number;
 };
-/** D05: a gap of more than 15 s is a new segment; D18 shows it as signal lost. */
+/**
+ * D05: a gap of more than 15 s is a new segment; D18 shows it as signal lost. These are walking's
+ * values; each mode has its own gap in its rules (D20: 15 s walking and running, 10 s cycling), which
+ * is also the signal-lost threshold and the active-time grace period of that mode.
+ */
 export const SIGNAL_LOST_SECONDS = 15;
-/** D18: active time counts only within this many seconds of the last valid fix. */
+/** D18: active time counts only within this many seconds of the last valid fix (walking). */
 export const ACTIVE_TIME_GRACE_SECONDS = 15;
 /** D18: unreliable reception this long notifies the player. */
 export const SIGNAL_ALERT_SECONDS = 60;
@@ -33,6 +39,8 @@ const searching: Signal = { state: "searching", alert: false, sinceFix: 0, since
 
 type Session = {
   phase: Phase;
+  /** Fixed at the start of an adventure and kept through pause, interruption and resume (D13, MODE-05). */
+  mode: ActivityMode;
   track: typeof initial;
   completed: Summary[];
   discovery: typeof initialDiscovery;
@@ -40,20 +48,29 @@ type Session = {
   signal: Signal;
 };
 type Action = Extract<WalkAction, { type: "fix" | "tick" | "interrupt" }> |
-  { type: "start" | "pause" | "finish" | "cancel" };
+  { type: "pause" | "finish" | "cancel" } |
+  /** `mode` chooses the activity of a new adventure only; resuming never changes it. */
+  { type: "start"; mode?: ActivityMode };
 
 export const idleWalk: Session = {
-  phase: "idle", track: initial, completed: [], discovery: initialDiscovery, lastSample: null, signal: searching,
+  phase: "idle", mode: "walk", track: initial, completed: [], discovery: initialDiscovery, lastSample: null, signal: searching,
 };
 
 export function foregroundWalk(state: Session, action: Action): Session {
   const { phase, track, completed } = state;
+  const rules = rulesForMode(state.mode);
+  const gapSeconds = rules.maxGapMs / 1000;
   switch (action.type) {
-    case "start":
+    case "start": {
       if (phase === "waiting" || phase === "active") return state;
-      return phase === "finished"
-        ? { ...idleWalk, phase: "waiting", completed }
-        : { ...state, phase: "waiting", signal: searching };
+      if (phase === "finished") {
+        return { ...idleWalk, mode: isActivityMode(action.mode) ? action.mode : "walk", phase: "waiting", completed };
+      }
+      // Paused or interrupted: this is a resume and keeps the recorded mode. Only an adventure that never
+      // recorded a fix (idle, or a cancelled search) may pick its mode here.
+      const fresh = !track.position;
+      return { ...state, mode: fresh && isActivityMode(action.mode) ? action.mode : state.mode, phase: "waiting", signal: searching };
+    }
     case "cancel":
       if (phase !== "waiting") return state;
       return { ...state, phase: track.position ? "interrupted" : "idle" };
@@ -63,7 +80,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
       return {
         ...state,
         phase: action.type === "pause" ? "paused" : "interrupted",
-        track: walkReducer(track, { type: "interrupt" }),
+        track: walkReducer(track, { type: "interrupt" }, false, rules),
         signal: searching,
       };
     case "finish":
@@ -72,17 +89,17 @@ export function foregroundWalk(state: Session, action: Action): Session {
       return {
         ...state,
         phase: "finished",
-        completed: [...completed, { number: completed.length + 1, meters: track.meters, elapsed: track.elapsed }],
+        completed: [...completed, { number: completed.length + 1, meters: track.meters, elapsed: track.elapsed, mode: state.mode }],
       };
     case "fix": {
       if (phase !== "waiting" && phase !== "active") return state;
-      if (!validWalkFix(action.fix)) {
+      if (!validFix(action.fix, rules)) {
         // D18: a rejected sample never stops the adventure. It counts for nothing and the
         // walking rules break the segment (walkReducer clears the baseline and path).
         const signal: Signal = { ...state.signal, state: "weak", sinceFix: 0 };
         return phase === "waiting"
           ? { ...state, signal }
-          : { ...state, signal, track: walkReducer(track, action, false) };
+          : { ...state, signal, track: walkReducer(track, action, false, rules) };
       }
       if (phase === "waiting" && track.lastTimestamp !== null && action.fix.timestamp <= track.lastTimestamp) {
         return state;
@@ -90,7 +107,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
       // A valid fix: reception is good again and tracking resumes. After weak or lost
       // reception the baseline is gone, so this fix starts a new segment (no bridging).
       state = { ...state, signal: { state: "good", alert: false, sinceFix: 0, sinceValid: 0 } };
-      const next = walkReducer(track, action, false);
+      const next = walkReducer(track, action, false, rules);
       const fix = next.last;
       if (!fix || fix !== next.position || fix === track.last || fix.accuracy === null) {
         return { ...state, phase: "active", track: next };
@@ -103,7 +120,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
       };
       return {
         ...state, phase: "active", track: next, lastSample,
-        discovery: previewFix(state.discovery, lastSample),
+        discovery: previewFix(state.discovery, lastSample, state.mode),
       };
     }
     case "tick": {
@@ -117,16 +134,16 @@ export function foregroundWalk(state: Session, action: Action): Session {
         sinceValid: before.sinceValid + seconds,
       };
       let next = track;
-      if (signal.sinceFix >= SIGNAL_LOST_SECONDS && before.state !== "lost") {
+      if (signal.sinceFix >= gapSeconds && before.state !== "lost") {
         signal.state = "lost";
         // D05/D18: silence breaks the segment explicitly.
-        if (phase === "active") next = walkReducer(next, { type: "interrupt" });
+        if (phase === "active") next = walkReducer(next, { type: "interrupt" }, false, rules);
       }
       signal.alert = signal.state !== "good" && signal.sinceValid >= SIGNAL_ALERT_SECONDS;
       if (phase === "active") {
         // D18: active time counts only within the grace period after the last valid fix.
-        const counted = Math.min(seconds, Math.max(0, ACTIVE_TIME_GRACE_SECONDS - before.sinceValid));
-        if (counted > 0) next = walkReducer(next, { type: "tick", seconds: counted });
+        const counted = Math.min(seconds, Math.max(0, gapSeconds - before.sinceValid));
+        if (counted > 0) next = walkReducer(next, { type: "tick", seconds: counted }, false, rules);
       }
       return { ...state, track: next, signal };
     }

@@ -110,18 +110,28 @@ test("account entry opens on Welcome, or on Sign in for a returning player", () 
   assert.equal(startsOnSignIn({ expired: false, notice: "Google sign-in was cancelled.", returning: false }), true);
 });
 
-test("AUTH-11: onboarding resumes at the first unfinished M2 step", () => {
+test("AUTH-11: onboarding resumes at the first unfinished step", () => {
   const fresh = parseOnboarding(null);
-  assert.equal(nextOnboardingStep(fresh), "location");
-  const located = recordStep(fresh, "location");
+  assert.equal(nextOnboardingStep(fresh), "specialization");
+  const chosen = recordStep(fresh, "specialization");
+  assert.equal(nextOnboardingStep(chosen), "location");
+  const located = recordStep(chosen, "location");
   assert.equal(nextOnboardingStep(located), "intro");
   assert.equal(nextOnboardingStep(recordStep(located, "intro")), null);
   // Stored as JSON text (device copy) or as the account's metadata object.
   assert.equal(nextOnboardingStep(parseOnboarding(JSON.stringify(located))), "intro");
-  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
   // Corrupt or unknown data restarts safely.
-  assert.equal(nextOnboardingStep(parseOnboarding("{not json")), "location");
-  assert.equal(nextOnboardingStep(parseOnboarding({ version: 99, location: "done", intro: "done" })), "location");
+  assert.equal(nextOnboardingStep(parseOnboarding("{not json")), "specialization");
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 99, location: "done", intro: "done" })), "specialization");
+});
+
+test("SPECIALIZATION-04: a player who got past onboarding before M3 is never sent back to choose", () => {
+  // Exactly what an M2 app stored with the account.
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done" })), "intro");
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, intro: "done" })), "location");
+  // The version stays 1, so an M2 app still reads progress written by M3.
+  assert.equal(recordStep(parseOnboarding(null), "specialization").version, 1);
 });
 
 test("AUTH-11: onboarding progress belongs to the account and never records location permission", () => {
@@ -139,14 +149,14 @@ test("AUTH-11: onboarding progress belongs to the account and never records loca
   assert.deepEqual(mergeOnboarding(parseOnboarding(null), offline), { version: 1, location: "done" });
 });
 
-test("AUTH-11: username and specialization are not M2 onboarding steps", () => {
+test("AUTH-11: username is not an onboarding step yet", () => {
   const steps: string[] = [];
   let state = parseOnboarding(null);
   for (let step = nextOnboardingStep(state); step; step = nextOnboardingStep(state)) {
     steps.push(step);
     state = recordStep(state, step);
   }
-  assert.deepEqual(steps, ["location", "intro"]);
+  assert.deepEqual(steps, ["specialization", "location", "intro"]);
 });
 
 test("L12: a revoked saved session is reported even if the refresh fails before the saved account is read", async () => {
