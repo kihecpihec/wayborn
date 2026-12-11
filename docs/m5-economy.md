@@ -1,6 +1,6 @@
 # M5: progression, coins, store, cosmetics and goals
 
-Status: 10 December 2026, built and in review; not deployed, not tried on a phone. Every number below is a **trial value** (`economy-v1`) taken from the
+Status: 11 December 2026, built, integrated with the released M4 hotfix and in review; not merged, not deployed, not tried on a phone. Every number below is a **trial value** (`economy-v1`) taken from the
 illustrative amounts in the canonical designs (`design/GOALS-REWARDS.md`, `design/PROFILE-COSMETICS.md`). None is
 approved production balance: see "Decisions for review". Read with D07, D09, D13, D14, the WALLET, COSMETIC, GOALS,
 CHALLENGE, PROFILE and MODE_REWARDS [specifications](specifications/FEATURES.md).

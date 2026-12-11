@@ -1,8 +1,8 @@
 # M4: territory capture and activity cards
 
-Status: 10 December 2026. Built and tested locally (unit tests, the real local backend and a
-browser). **Not deployed, and nothing has been tried on a phone.** The rules are D22 provisional beta values
-with no field evidence. Read with D15 and D22 in the [decision register](decisions/README.md), the CAPTURE,
+Status: 11 December 2026. **Released to the beta** ([release record](#release-record)), including the continuity
+hotfix. **The device checklist is still open:** physical iPhone testing is pending. The rules are D22 provisional beta
+values; the only field evidence so far is the walk that led to the hotfix. Read with D15 and D22 in the [decision register](decisions/README.md), the CAPTURE,
 CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.md) and the
 [device checklist](testing/m4-device-evidence.md).
 
@@ -21,6 +21,33 @@ CLAIM, TERRITORY, ACTIVITY and PRIVACY [specifications](specifications/FEATURES.
 - **Map:** current territory inside the player's revealed map only, own green and rivals red, with name
   tags; tapping opens the area visible to the player (own: also the last capture date).
 
+## Short interruptions and recovery (hotfix, 10 December 2026)
+
+The first field walk captured nothing: see the
+[continuity amendment](decisions/README.md#d05-d18-d22-amendment-signal-continuity-separate-from-movement).
+Standing still and isolated bad readings no longer end a segment (distance, discovery and capture), and a
+short signal loss in place is joined for capture only. The phone preview and the server read samples
+through the same code. A result with no capture says whether GPS gaps split the route.
+
+Needs the app update for stationary readings, noise tolerance and pause marks; the server change alone
+recovers older recordings. To verify on a phone: whether iOS keeps delivering fixes while standing still
+with the screen locked (5 and 15 minutes). If it does not, such a stop is an interruption.
+
+It was released after the migration and function, and recovery was then applied ([release record](#release-record)).
+Phones receive recovered ground and XP on their next sync. A rollback redeploys the previous function; recovered
+captures stay. To recover further missed captures, run the dry run first:
+
+```sh
+cd prototype/map
+npx tsx tools/recoverCaptures.ts --linked           # dry run, review
+npx tsx tools/recoverCaptures.ts --linked --apply
+```
+
+For M5: recovery writes the same rows as a commit (`captures`, `xp_events`, `expeditions.result.capture`),
+so capture achievements and records count it. A daily or weekly goal counts it by the adventure's finish
+time, only while that window can still be claimed. M5's migration `202612120001` sorts after this one and
+does not redefine any capture function; it is not applied to the hosted project. Recovery posts no coins itself.
+
 ## Contracts and compatibility
 
 | Area | Change |
@@ -34,26 +61,26 @@ Installed M3 apps keep working against the new backend: they send no `captureRul
 field and ignore the `capture` change and `capture_area` XP rows. Walks already queued on a phone keep
 discovery only.
 
-**Order matters:** apply the migration, then deploy the function, then publish the app update. A new app
-against the old function would have its commits rejected as `invalid_payload`, which is terminal (the
-walk is kept on the phone but not retried).
-
 No native dependency or Expo config changed, so the app can ship as an over-the-air update. The iOS
 location purpose string correction is held back for the next native build
 ([beta distribution](beta-distribution.md)).
 
-## Release order (nothing below has been run)
+## Release record
 
-Merging to `dev` publishes the app update automatically, so the backend goes first, from this branch:
+Both releases went backend first, because merging to `dev` publishes the app update automatically and a new app against
+the old function would have its commits rejected as `invalid_payload` (terminal: the walk is kept on the phone but not
+retried). Project `hltnlqwlfswepktnkcvp`; over-the-air updates on channel `beta`, iOS, runtime `4cb426315d3b…`.
 
-```sh
-npx --yes supabase@2.122.1 link --project-ref hltnlqwlfswepktnkcvp
-npx --yes supabase@2.122.1 db push --linked --dry-run   # expect exactly 202612110001
-npx --yes supabase@2.122.1 db push --linked
-npx --yes supabase@2.122.1 functions deploy expeditions --project-ref hltnlqwlfswepktnkcvp --no-verify-jwt
-```
+| Release (10 December 2026, UTC) | Migration | Merge to `dev` | Update group |
+| --- | --- | --- | --- |
+| M4 territory capture | `202612110001` | PR #41, `e01e637`, 19:17 | `70c8a509-293b-4b5f-8942-01726d1e4fba` |
+| Continuity hotfix | `202612110002` | PR #42, `ae71421`, 22:51 | `3cc11774-aab3-46f0-8d2a-6c1e759846e1` |
 
-Then check that an installed M3 app still syncs a walk, and merge.
+Checked read-only on 11 December 2026: both migrations are on the hosted project; `expeditions` is version 4, active,
+`verify_jwt: false`; `capture_recoveries` holds one applied recovery; both merge runs passed CI and published.
+
+Not recorded: a check that an installed M3 app still syncs after deployment, the hosted function's CPU time for a large
+capture, and every row of the [device checklist](testing/m4-device-evidence.md).
 
 ## Server performance (local measurements, not the hosted runtime)
 

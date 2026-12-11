@@ -43,6 +43,11 @@ async function walk(id: string) {
   });
   if (error) throw error;
 }
+/** Closes the item sheet. History goes back asynchronously; a reload started before it lands is overridden. */
+async function closeSheet(page: Page) {
+  await page.getByTestId('item-sheet').getByRole('button', { name: 'Close' }).click();
+  await expect(page).toHaveURL(/\/profile\/shop$/);
+}
 async function reopen(page: Page, name: string) {
   await page.goto('/');
   await tab(page, name);
@@ -65,7 +70,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await shop.getByTestId('shop-star_beanie').click();
   const sheet = page.getByTestId('item-sheet');
   await expect(sheet.getByTestId('buy-item')).toBeDisabled();
-  await sheet.getByRole('button', { name: 'Close' }).click();
+  await closeSheet(page);
 
   await fund(await userId(email), 410);
   await reopen(page, 'Profile');
@@ -78,7 +83,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await shot(page, 'item-sheet');
   await sheet.getByTestId('buy-item').click();
   await expect(sheet.getByTestId('item-owned')).toBeVisible();
-  await sheet.getByRole('button', { name: 'Close' }).click();
+  await closeSheet(page);
   await expect(shop.getByTestId('coin-balance')).toHaveText('290');
 
   // Buying does not equip; previewing does not save.

@@ -46,6 +46,8 @@ type Session = {
   discovery: typeof initialDiscovery;
   lastSample: RecordedFix | null;
   signal: Signal;
+  /** The player paused since the last recorded sample. */
+  pausedSince: boolean;
 };
 type Action = Extract<WalkAction, { type: "fix" | "tick" | "interrupt" }> |
   { type: "pause" | "finish" | "cancel" } |
@@ -54,6 +56,7 @@ type Action = Extract<WalkAction, { type: "fix" | "tick" | "interrupt" }> |
 
 export const idleWalk: Session = {
   phase: "idle", mode: "walk", track: initial, completed: [], discovery: initialDiscovery, lastSample: null, signal: searching,
+  pausedSince: false,
 };
 
 export function foregroundWalk(state: Session, action: Action): Session {
@@ -82,6 +85,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
         phase: action.type === "pause" ? "paused" : "interrupted",
         track: walkReducer(track, { type: "interrupt" }, false, rules),
         signal: searching,
+        pausedSince: state.pausedSince || action.type === "pause",
       };
     case "finish":
       // Finishing twice must not list the same walk twice.
@@ -94,8 +98,8 @@ export function foregroundWalk(state: Session, action: Action): Session {
     case "fix": {
       if (phase !== "waiting" && phase !== "active") return state;
       if (!validFix(action.fix, rules)) {
-        // D18: a rejected sample never stops the adventure. It counts for nothing and the
-        // walking rules break the segment (walkReducer clears the baseline and path).
+        // D18: a rejected sample never stops the adventure and counts for nothing. The segment
+        // ends only if reliable fixes stay away longer than the mode's gap.
         const signal: Signal = { ...state.signal, state: "weak", sinceFix: 0 };
         return phase === "waiting"
           ? { ...state, signal }
@@ -108,18 +112,22 @@ export function foregroundWalk(state: Session, action: Action): Session {
       // reception the baseline is gone, so this fix starts a new segment (no bridging).
       state = { ...state, signal: { state: "good", alert: false, sinceFix: 0, sinceValid: 0 } };
       const next = walkReducer(track, action, false, rules);
-      const fix = next.last;
-      if (!fix || fix !== next.position || fix === track.last || fix.accuracy === null) {
+      // A movement point, or a stationary reading that keeps the track's continuity on record.
+      const record = next === track ? null : next.record;
+      if (!record || record.fix.accuracy === null) {
         return { ...state, phase: "active", track: next };
       }
+      // The contract allows segment numbers to skip: a step of 2 says the player paused, which the
+      // server never joins for capture. It can only make capture stricter, so it needs no trust.
+      const step = record.starts ? (state.pausedSince ? 2 : 1) : 0;
       const lastSample = {
-        ...fix,
-        accuracy: fix.accuracy,
+        ...record.fix,
+        accuracy: record.fix.accuracy,
         sequence: (state.lastSample?.sequence ?? -1) + 1,
-        segment: state.lastSample ? state.lastSample.segment + Number(next.path.length === 1) : 0,
+        segment: state.lastSample ? state.lastSample.segment + step : 0,
       };
       return {
-        ...state, phase: "active", track: next, lastSample,
+        ...state, phase: "active", track: next, lastSample, pausedSince: false,
         discovery: previewFix(state.discovery, lastSample, state.mode),
       };
     }

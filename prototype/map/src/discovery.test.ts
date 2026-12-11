@@ -59,7 +59,8 @@ test("batched fixes after resume record the same cells as the live preview", asy
   fix(0.00023, 15000);
   fix(0.00027, 17000);
   await recorder.settled();
-  assert.deepEqual(saved.map(({ sequence, segment }) => [sequence, segment]), [[0, 0], [1, 1], [2, 1]]);
+  // A step of 2 marks the manual pause.
+  assert.deepEqual(saved.map(({ sequence, segment }) => [sequence, segment]), [[0, 0], [1, 2], [2, 2]]);
   assert.deepEqual(replayDiscovery(saved), [startCell, endCell]);
   assert.deepEqual([...visible.discovery.cells].sort(), [startCell, endCell]);
 });

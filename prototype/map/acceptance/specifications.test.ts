@@ -1,6 +1,7 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
 import * as capture from "./exerciseCapture.ts";
 import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
+import * as continuity from "./exerciseContinuity.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
   exerciseM2Upgrade,
@@ -280,6 +281,12 @@ executable["CAPTURE-09"] = capture.exerciseDisplayNames;
 executable["CAPTURE-10"] = capture.exerciseManyLoops;
 executable["CAPTURE-11"] = capture.exerciseRetriedCapture;
 executable["CAPTURE-12"] = capture.exerciseLargestCapture;
+executable["CAPTURE-14"] = capture.exerciseResumedTrack;
+executable["CAPTURE-15"] = capture.exerciseCaptureRecovery;
+executable["CAPTURE-16"] = continuity.exerciseManualPause;
+executable["GPS-18"] = continuity.exerciseLongStops;
+executable["GPS-19"] = continuity.exerciseNoisyReadings;
+executable["GPS-20"] = continuity.exerciseSignalLoss;
 executable["CLAIM-01"] = capture.exercisePartialTakeover;
 executable["CLAIM-02"] = capture.exerciseConcurrentClaims;
 executable["CLAIM-03"] = capture.exerciseCaptureRollback;

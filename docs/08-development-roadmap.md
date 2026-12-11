@@ -251,8 +251,9 @@ values, and the cycling validation gate. See [M3 activity modes](m3-activity-mod
 
 Required feature IDs: `CAPTURE, CLAIM, TERRITORY, ACTIVITY`.
 
-**M4 implementation status (10 December 2026, in review):** built and covered locally against the real
-backend and a browser; not deployed and not tried on a phone. See [M4 territory capture](m4-territory-capture.md).
+**M4 implementation status (11 December 2026, released to the beta, device validation open):** merged to `dev` with
+the continuity hotfix, deployed to the hosted project and published over the air. The iPhone checklist and the
+two-player exit trial are pending. See [M4 territory capture](m4-territory-capture.md#release-record).
 
 **Outcome:** run/walk to capture cells, see competitors' territory, and review a card
 showing the confirmed captured shape, area and duration.

@@ -2,7 +2,7 @@ import { cellToBoundary, gridDisk, latLngToCell } from "h3-js";
 import type { Sample } from "../contracts/expedition.ts";
 import { distance } from "../geo.ts";
 import type { Coordinate, Fix } from "../geo.ts";
-import { rulesForVersion, validFix, type ModeRules } from "./modeRules.ts";
+import { follows, rulesForVersion, validFix, type ModeRules } from "./modeRules.ts";
 
 /** Walking's version, kept under its M2 name. Running and cycling versions come from modeRules. */
 export const SEGMENT_RULES_VERSION = "h3-walk-segments-v1";
@@ -23,6 +23,8 @@ type SegmentState<Segment> = Summary & {
   lastFix: Readonly<Fix> | null;
   lastSegment: Segment | null;
   lastTimestamp: number | null;
+  /** The latest reliable fix, moving or not. Absent in checkpoints written before it existed. */
+  seen?: Readonly<Fix> | null;
 };
 
 /** JSON checkpoint for one expedition. Pass it back when evaluating the next chunk. */
@@ -99,6 +101,7 @@ function evaluateSegments<Segment extends string | number>(
     if (reason !== "jitter") {
       state.lastFix = null;
       state.lastSegment = null;
+      state.seen = null;
     }
   }
 
@@ -116,13 +119,18 @@ function evaluateSegments<Segment extends string | number>(
     // become the last accepted fix. Continuity and distance use that fix.
     state.lastTimestamp = sample.timestamp;
     const previous = state.lastFix;
-    if (previous && sample.segment === state.lastSegment && sample.timestamp - previous.timestamp <= rules.maxGapMs) {
+    const seen = state.seen ?? previous;
+    const { latitude, longitude, accuracy, timestamp } = sample;
+    const reliable = { latitude, longitude, accuracy, timestamp };
+    // Continuity is judged from the latest reliable fix, so a long stop is not a gap.
+    if (previous && seen && sample.segment === state.lastSegment && timestamp - seen.timestamp <= rules.maxGapMs) {
       const metres = distance(previous, sample);
-      if (metres / ((sample.timestamp - previous.timestamp) / 1000) > rules.maxSpeedMps) {
+      if (!follows(previous, seen, sample, rules)) {
         reject("jump");
         continue;
       }
       if (metres < rules.jitterM) {
+        state.seen = reliable;
         reject("jitter");
         continue;
       }
@@ -135,8 +143,8 @@ function evaluateSegments<Segment extends string | number>(
       onAccept?.(sample, false);
       if (cover) cells.add(latLngToCell(sample.latitude, sample.longitude, 11));
     }
-    const { latitude, longitude, accuracy, timestamp } = sample;
-    state.lastFix = { latitude, longitude, accuracy, timestamp };
+    state.lastFix = reliable;
+    state.seen = reliable;
     state.lastSegment = sample.segment;
     state.acceptedSamples++;
   }
@@ -160,18 +168,41 @@ export function evaluateChunk(
   return evaluateSegments(rules, state, sampleFixes(samples));
 }
 
-/** The fixes the movement rules accept, with where the track is continuous. Capture reads these. */
-export function acceptedFixes(
-  version: string,
-  samples: Iterable<Sample>,
-): (Coordinate & { accuracy: number; continues: boolean })[] {
+export type AcceptedFix = Coordinate & {
+  accuracy: number;
+  timestamp: number;
+  /** False when a gap separates this fix from the previous accepted one. */
+  continues: boolean;
+  /** When reception was last confirmed before this fix, and whether the player paused since. */
+  seenAt: number;
+  paused: boolean;
+};
+
+/**
+ * Reads samples one at a time and returns the fix the movement rules accept, if any, with where the
+ * track is continuous. Capture reads these, for the preview and the server alike.
+ */
+export function createFixReader(version: string): (sample: Sample) => AcceptedFix | null {
   const rules = rulesForVersion(version);
-  const fixes: (Coordinate & { accuracy: number; continues: boolean })[] = [];
-  if (!rules) return fixes;
-  evaluateSegments(rules, null, sampleFixes(samples), ({ latitude, longitude, accuracy }, continues) =>
-    // An accepted fix always has an accuracy (validFix).
-    fixes.push({ latitude, longitude, accuracy: accuracy!, continues }), false);
-  return fixes;
+  let state: SegmentState<number> | null = null;
+  let previous: Sample | null = null;
+  let paused = false;
+  return (sample) => {
+    if (!rules) return null;
+    let accepted: AcceptedFix | null = null;
+    const seenAt = previous?.[5] ?? sample[5];
+    // A segment step of 2 or more marks a manual pause (see foregroundWalk).
+    paused ||= previous !== null && sample[1] - previous[1] >= 2;
+    previous = sample;
+    const result = evaluateSegments(rules, state, sampleFixes([sample]), (fix, continues) => {
+      // An accepted fix always has an accuracy (validFix).
+      accepted = { latitude: fix.latitude, longitude: fix.longitude, accuracy: fix.accuracy!,
+        timestamp: fix.timestamp, continues, seenAt, paused };
+      paused = false;
+    }, false);
+    if ("state" in result) state = result.state;
+    return accepted;
+  };
 }
 
 export function summarize(state: EvaluatorState): Summary {
