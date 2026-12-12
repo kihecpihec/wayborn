@@ -55,8 +55,8 @@
     "lint": "eslint .",
     "test": "npm run test:unit && npm run test:acceptance",
     "build:web": "expo export --platform web",
-    "test:unit": "tsx --test src/*.test.ts",
-    "test:acceptance": "tsx --test acceptance/*.test.ts",
+    "test:unit": "NODE_OPTIONS=--max-old-space-size=4096 tsx --test src/*.test.ts",
+    "test:acceptance": "NODE_OPTIONS=--max-old-space-size=4096 tsx --test acceptance/*.test.ts",
     "start:iphone": "expo start --go --tunnel --port 8092",
     "showcase:iphone": "EXPO_PUBLIC_UI_SHOWCASE=1 expo start --go --tunnel --port 8092 --clear",
     "test:ui": "playwright test"

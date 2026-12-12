@@ -1,5 +1,8 @@
 // Avatar appearance ids. Pure TypeScript (no react-native), so node tests can load it.
+// Cosmetic slots (head, outfit, pack) are here; the personal character options are in character.ts.
 // The ids match tools/buildAvatarSprites.py; avatarSprites.test.ts checks every combination.
+
+import { FOUNDERS_CROWN, characterKey, isDefaultCharacter, normalizeCharacter, type Avatar } from "./character.ts";
 
 export type Slot = "head" | "outfit" | "pack";
 export type Look = { head: string; outfit: string; pack: string };
@@ -35,3 +38,20 @@ export function normalizeLook(value: unknown): Look {
     pack: known(PACKS, pack) ? pack : DEFAULT_LOOK.pack,
   };
 }
+
+/** The Founder's Crown is wearable by anyone who is shown wearing it, but it is only ever owned through a server grant. */
+export const WEARABLE_HEADS: readonly string[] = [...HEADS, FOUNDERS_CROWN];
+
+/** A complete appearance as the server stores it and other players see it: cosmetics plus the character. */
+export function normalizeAvatar(value: unknown): Avatar {
+  const given = record(value);
+  const look = normalizeLook({ ...given, head: known(WEARABLE_HEADS, given.head) ? HEADS[0] : given.head });
+  return {
+    ...normalizeCharacter(given),
+    ...look,
+    head: known(WEARABLE_HEADS, given.head) ? (given.head as string) : look.head,
+  };
+}
+
+export const avatarKey = (avatar: Avatar): string =>
+  isDefaultCharacter(avatar) ? lookKey(avatar) : `${lookKey(avatar)}__${characterKey(avatar)}`;

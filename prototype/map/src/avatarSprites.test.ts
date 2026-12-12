@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 import { DEFAULT_LOOK, HEADS, isLook, LOOKS, lookKey, normalizeLook, OUTFITS, PACKS } from "./avatar/appearance.ts";
+import { DEFAULT_CHARACTER, characterPalette, composeGrid, miniGrid } from "./avatar/character.ts";
+import { encodePng } from "./avatar/png.ts";
 import { miniDataUris } from "./avatar/miniDataUris.generated.ts";
 import { locationMessage } from "./mapMessages.ts";
 import { worldPresenceSprite } from "./mapSprites.ts";
@@ -49,6 +51,19 @@ function pixels(png: Buffer) {
   return { width, height, data: out };
 }
 
+type Image = ReturnType<typeof pixels>;
+/**
+ * Compares two decoded images without assert.deepEqual: on a mismatch, deepEqual of two 560 KB buffers builds a failure
+ * diff that exhausted memory (tens of GiB). This reports the first differing pixel instead.
+ */
+function assertSamePixels(actual: Image, expected: Image, label: string) {
+  assert.deepEqual([actual.width, actual.height], [expected.width, expected.height], `${label}: size`);
+  if (actual.data.equals(expected.data)) return;
+  const at = actual.data.findIndex((byte, k) => byte !== expected.data[k]);
+  const pixel = Math.floor(at / 4);
+  assert.fail(`${label}: first difference at x=${pixel % actual.width}, y=${Math.floor(pixel / actual.width)}`);
+}
+
 test("every one of the 100 looks has its large and mini PNG and a matching data URI", () => {
   assert.equal(HEADS.length * OUTFITS.length * PACKS.length, 100);
   assert.equal(new Set(LOOKS.map(lookKey)).size, 100);
@@ -67,9 +82,10 @@ test("every one of the 100 looks has its large and mini PNG and a matching data 
 test("the default look is pixel-identical to the approved design exports", () => {
   const key = lookKey(DEFAULT_LOOK);
   for (const [folder, approved] of [["large", "char-default"], ["mini", "mini-default"]])
-    assert.deepEqual(
+    assertSamePixels(
       pixels(file(`../assets/ui/avatar/${folder}/${key}.png`)),
       pixels(file(`../../../design/assets/cosmetics/${approved}.png`)),
+      approved,
     );
   assert.equal(miniDataUris[key], worldPresenceSprite);
 });
@@ -93,4 +109,16 @@ test("the location message carries the chosen look and only its sprite", () => {
   assert.equal(message.sprite, miniDataUris["straw_hat__star_coat__lantern_pack"]);
   assert.notEqual(message.sprite, worldPresenceSprite);
   assert.equal(locationMessage(base).sprite, worldPresenceSprite);
+});
+
+test("the run-time composer redraws all 100 shipped sprites pixel for pixel with the default character", () => {
+  const palette = characterPalette(DEFAULT_CHARACTER);
+  for (const look of LOOKS) {
+    const key = lookKey(look);
+    const avatar = { ...DEFAULT_CHARACTER, ...look };
+    for (const [folder, grid, scale] of [["large", composeGrid(avatar), 16], ["mini", miniGrid(avatar), 10]] as const) {
+      const made = pixels(Buffer.from(encodePng(grid, palette, scale)));
+      assertSamePixels(made, pixels(file(`../assets/ui/avatar/${folder}/${key}.png`)), `${folder} ${key}`);
+    }
+  }
 });

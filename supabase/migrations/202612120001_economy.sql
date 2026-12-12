@@ -23,7 +23,8 @@ create table public.goal_definitions (
   cadence text not null check (cadence in ('daily', 'weekly')),
   title text not null,
   subtitle text not null,
-  metric text not null check (metric in ('distance_m', 'new_cells', 'captures', 'active_days')),
+  metric text not null check (metric in ('distance_m', 'new_cells', 'captures', 'active_days', 'effort_distance',
+    'effort_places')),
   target bigint not null check (target between 1 and 1000000000),
   modes text[] check (modes is null or (cardinality(modes) > 0 and modes <@ array['walk', 'run', 'cycle'])),
   xp integer not null check (xp between 0 and 1000000),
@@ -172,9 +173,10 @@ insert into public.cosmetic_items (id, slot, name, description, price, source, u
 
 insert into public.goal_definitions
   (id, cadence, title, subtitle, metric, target, modes, xp, coins, icon, sort_order) values
-  ('daily_walk_3km', 'daily', 'Walk 3 km', 'Walking and running count', 'distance_m', 3000, array['walk', 'run'], 40, 10, 'boot', 10),
-  ('daily_new_places_20', 'daily', 'Discover 20 new places', 'Places you have never visited', 'new_cells', 20,
-    null, 60, 18, 'compass', 20),
+  ('daily_distance', 'daily', 'Daily distance', 'Walk 3 km, run 4 km or ride 10 km. Mixed activities add up.',
+    'effort_distance', 3000, null, 40, 10, 'boot', 10),
+  ('daily_places', 'daily', 'Discover 20 new places', 'Or revisit known ground: 5 revisited places count as 1 new.',
+    'effort_places', 20, null, 60, 18, 'compass', 20),
   ('daily_close_loop', 'daily', 'Close one loop', 'Capture ground with a closed route', 'captures', 1,
     null, 80, 10, 'loop', 30),
   ('weekly_explore_5_days', 'weekly', 'Explore on 5 days', 'One adventure a day is enough', 'active_days', 5,
@@ -251,7 +253,10 @@ create function public.economy_goal_progress(
   out eligible bigint, out reached bigint
 ) language sql stable set search_path = '' as $$
   with e as (
-    select x.finished_at, x.result, x.received_at < p_end + p_grace as in_time
+    select x.finished_at, x.result, x.received_at < p_end + p_grace as in_time,
+      -- Effort towards a shared distance goal, in walking metres (D23): 3 km walking = 4 km running = 10 km cycling.
+      (x.result ->> 'distanceM')::numeric * case x.mode when 'walk' then 1 when 'run' then 0.75
+        when 'cycle' then 0.3 else 0 end as effort
     from public.expeditions x
     where x.user_id = p_user and x.finished_at >= p_start and x.finished_at < p_end
       and (p_modes is null or x.mode = any (p_modes))
@@ -259,12 +264,18 @@ create function public.economy_goal_progress(
   select
     case p_metric
       when 'distance_m' then floor(coalesce(sum((result ->> 'distanceM')::double precision) filter (where in_time), 0))
+      when 'effort_distance' then floor(coalesce(sum(effort) filter (where in_time), 0))
       when 'new_cells' then coalesce(sum((result ->> 'newCellCount')::bigint) filter (where in_time), 0)
+      when 'effort_places' then coalesce(sum((result ->> 'newCellCount')::bigint) filter (where in_time), 0)
+        + floor(coalesce(sum(coalesce((result ->> 'revisitedCellCount')::bigint, 0)) filter (where in_time), 0) / 5)
       when 'captures' then count(*) filter (where in_time and result -> 'capture' ->> 'status' = 'captured')
       when 'active_days' then count(distinct finished_at / 86400000) filter (where in_time)
     end::bigint,
     case p_metric
       when 'distance_m' then floor(coalesce(sum((result ->> 'distanceM')::double precision), 0))
+      when 'effort_distance' then floor(coalesce(sum(effort), 0))
+      when 'effort_places' then coalesce(sum((result ->> 'newCellCount')::bigint), 0)
+        + floor(coalesce(sum(coalesce((result ->> 'revisitedCellCount')::bigint, 0)), 0) / 5)
       when 'new_cells' then coalesce(sum((result ->> 'newCellCount')::bigint), 0)
       when 'captures' then count(*) filter (where result -> 'capture' ->> 'status' = 'captured')
       when 'active_days' then count(distinct finished_at / 86400000)
@@ -417,7 +428,7 @@ $$;
 create function public.goals_view() returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  c_grace constant bigint := 21600000; -- 6 h
+  c_grace constant bigint := 86400000; -- 24 h
   v_user uuid := (select auth.uid());
   v_now bigint := public.economy_now_ms();
   v_window record;
@@ -459,7 +470,7 @@ $$;
 create function public.goal_claim(p_goal text, p_window_start bigint) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
-  c_grace constant bigint := 21600000;
+  c_grace constant bigint := 86400000;
   v_user uuid;
   v_now bigint;
   v_goal public.goal_definitions%rowtype;
@@ -516,7 +527,7 @@ $$;
 create function public.goals_history(p_days integer default 14) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare
-  c_grace constant bigint := 21600000;
+  c_grace constant bigint := 86400000;
   v_user uuid := (select auth.uid());
   v_now bigint := public.economy_now_ms();
   v_since bigint;

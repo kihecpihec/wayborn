@@ -301,12 +301,20 @@ def compose(base="masculine", hair=None, head="gold-cap", outfit="trail-jacket",
     paint(grid, [p for p in layer(front) if p[0] >= first])
     if hair == "crop":
         paint(grid, crop_lower())
-    behind = layer(back) + art.PACKS[pack]["back"]
-    paint(grid, [(j, i, c) for j, i, c in behind if 0 <= i < W and j < H and grid[j][i] == "."])
+    # Behind the body: hair first, then the pack. A pack pixel listed twice keeps its first colour, as in the shipped
+    # sprites (art.compose), and the pack shows above the hat rows wherever the hat is transparent.
+    hair_behind = [(j, i, c) for j, i, c in layer(back) if 0 <= i < W and j < H and grid[j][i] == "."]
+    pack_behind = {}
+    for j, i, c in art.PACKS[pack]["back"]:
+        if 0 <= i < W and j < H and grid[j][i] == ".":
+            pack_behind.setdefault((j, i), c)
+    paint(grid, hair_behind)
+    paint(grid, [(j, i, c) for (j, i), c in pack_behind.items()])
     if covered:
         for j in range(9):
             hat = art.HATS[head][j]
             grid[j] = hat[:]
+        paint(grid, [(j, i, c) for (j, i), c in pack_behind.items() if j < 9 and grid[j][i] == "."])
     elif head == "founders-crown":
         paint(grid, layer(CROWN))
     return grid
@@ -340,6 +348,7 @@ def portrait(scale=8, skin="peach", hair_colour="ink", eyes="umber", **look):
 # ---------------------------------------------------------------- map-scale sprite (13 x 15)
 MINI_OUTFITS = {"trail-jacket": ("n", "N", "z"), "rain-slicker": ("g", "G", "N"), "rust-poncho": ("x", "X", "z"),
                 "star-coat": ("a", "A", "z"), "ranger-coat": ("V", "F", "c")}
+MINI_STRAPS = {"daypack": "v", "map-tube": "B", "lantern": "m", "bedroll": "B"}  # as in the shipped map sprites
 MINI_CROWN = ["..g..g..g..", "..gg.g.gg..", "..gggxggg..", "..GGGGGGG.."]
 MINI_FACE = {  # rows 4-6 of the 11-wide body, plus extra hair pixels below
     "crop": ([".hhssssshh.", ".hsesssesh.", "..sssssss.."], []),
@@ -354,7 +363,7 @@ MINI_FACE = {  # rows 4-6 of the 11-wide body, plus extra hair pixels below
 
 
 def mini(base="masculine", hair=None, head="gold-cap", outfit="trail-jacket", skin="peach",
-         hair_colour="ink", scale=10, **_):
+         hair_colour="ink", scale=10, pack="daypack", **_):
     hair = hair or DEFAULT_HAIR[base]
     grid = mini2.build(head if head in HATS else "gold-cap", MINI_OUTFITS[outfit])
     if head == "founders-crown":
@@ -363,6 +372,8 @@ def mini(base="masculine", hair=None, head="gold-cap", outfit="trail-jacket", sk
     grid[4:7] = [list(r) for r in face]
     for j, i in extra:
         grid[j][i] = "h"
+    for row_ in (7, 8):  # the two strap rows
+        grid[row_][2] = grid[row_][8] = MINI_STRAPS[pack]
     pal = palette(skin, hair_colour)
     pal["V"], pal["F"] = art.PAL["V"], art.PAL["F"]
     return draw(mini2.outline(grid), pal, scale)
@@ -447,5 +458,117 @@ def main():
     print("wrote", len(list(OUT.glob("*.png"))), "files")
 
 
+# ---------------------------------------------------------------- app data (runtime composition)
+APP = COSMETICS.parent.parent.parent / "prototype" / "map" / "src" / "avatar"
+HEAD_IDS = {"gold-cap": "gold_cap", "straw-hat": "straw_hat", "star-beanie": "star_beanie", "goggle-cap": "goggle_cap",
+            "ranger-hat": "ranger_hat", "founders-crown": "founders_crown"}
+OUTFIT_IDS = {o: o.replace("-", "_") for o in art.OUTFITS}
+PACK_IDS = {"daypack": "daypack", "map-tube": "map_tube_pack", "lantern": "lantern_pack", "bedroll": "bedroll"}
+
+
+def strings(rows):
+    return ["".join(r) for r in rows]
+
+
+def sparse(rows):
+    return {str(j): text for j, text in rows.items()}
+
+
+def export_data():
+    pal = {k: list(v) for k, v in {**art.PAL, **EXTRA}.items() if v}
+    hats = {HEAD_IDS[h]: ["".join(art.HATS[h][j]) if j < len(art.HATS[h]) else "." * W for j in range(9)] for h in HATS}
+    outfits = {}
+    for name, (torso, extra, poncho) in art.OUTFITS.items():
+        rows = art.poncho_rows() if poncho else torso
+        outfits[OUTFIT_IDS[name]] = {"rows": {str(j): "".join(line) for j, line in rows.items()},
+                                     "extra": [list(p) for p in extra], "poncho": poncho}
+    packs = {PACK_IDS[n]: {"front": [list(p) for p in v["front"]], "back": [list(p) for p in v["back"]]}
+             for n, v in art.PACKS.items()}
+    hairs = {}
+    for key, (name, front, back) in HAIR.items():
+        hairs[key] = {"name": name, "front": sparse(front), "back": sparse(back),
+                      "lower": [list(p) for p in crop_lower()] if key == "crop" else []}
+    mini_grids = {HEAD_IDS[h]: {OUTFIT_IDS[o]: strings(mini2.build(h, MINI_OUTFITS[o])) for o in MINI_OUTFITS}
+                  for h in HATS}
+    return {
+        "width": W, "height": H, "palette": pal,
+        "skins": {k: {"name": v[0], "s": list(v[1]), "k": list(v[2]), "r": list(v[3])} for k, v in SKIN.items()},
+        "hairColours": {k: {"name": v[0], "h": list(v[1]), "H": list(v[2])} for k, v in HAIR_COLOURS.items()},
+        "eyeColours": {k: {"name": v[0], "e": list(v[1])} for k, v in EYE_COLOURS.items()},
+        "bases": {b: strings(compose_body(b)) for b in BASES},
+        "hairs": hairs,
+        "facial": {k: {"name": v[0], "rows": sparse(v[1])} for k, v in FACIAL_HAIR.items()},
+        "details": {k: {"name": v[0], "rows": sparse(v[1])} for k, v in DETAILS.items()},
+        "crown": sparse(CROWN), "hats": hats, "outfits": outfits, "packs": packs,
+        "mini": {"grids": mini_grids, "crown": MINI_CROWN,
+                 "faces": {k: {"rows": v[0], "extra": [list(p) for p in v[1]]} for k, v in MINI_FACE.items()},
+                 "outfitColours": {OUTFIT_IDS[o]: list(c) for o, c in MINI_OUTFITS.items()},
+                 "straps": {PACK_IDS[k]: v for k, v in MINI_STRAPS.items()}},
+    }
+
+
+def mini_rows(**look):
+    hair = look.get("hair") or DEFAULT_HAIR[look.get("base", "masculine")]
+    head = look.get("head", "gold-cap")
+    grid = mini2.build(head if head in HATS else "gold-cap", MINI_OUTFITS[look.get("outfit", "trail-jacket")])
+    if head == "founders-crown":
+        grid[:4] = [list(r) for r in MINI_CROWN]
+    face, extra = MINI_FACE[hair]
+    grid[4:7] = [list(r) for r in face]
+    for j, i in extra:
+        grid[j][i] = "h"
+    for row_ in (7, 8):
+        grid[row_][2] = grid[row_][8] = MINI_STRAPS[look.get("pack", "daypack")]
+    return strings(mini2.outline(grid))
+
+
+def export_golden():
+    import random
+    rnd = random.Random(2026)
+    cases = []
+
+    def case(**look):
+        full = dict(base="masculine", hair=None, head="gold-cap", outfit="trail-jacket", pack="daypack",
+                    facial="none", detail="none", skin="peach", hair_colour="ink", eyes="umber")
+        full.update(look)
+        grid = compose(**{k: full[k] for k in ("base", "hair", "head", "outfit", "pack", "facial", "detail")})
+        cases.append({
+            "look": {"base": full["base"], "hair": full["hair"] or DEFAULT_HAIR[full["base"]],
+                     "head": HEAD_IDS[full["head"]], "outfit": OUTFIT_IDS[full["outfit"]], "pack": PACK_IDS[full["pack"]],
+                     "facialHair": full["facial"], "detail": full["detail"], "skin": full["skin"],
+                     "hairColour": full["hair_colour"], "eyes": full["eyes"]},
+            "grid": strings(grid),
+            "mini": mini_rows(base=full["base"], hair=full["hair"], head=full["head"], outfit=full["outfit"], pack=full["pack"]),
+        })
+
+    for head in HATS:  # the 100 shipped looks, default character
+        for outfit in art.OUTFITS:
+            for pack in art.PACKS:
+                case(head=head, outfit=outfit, pack=pack)
+    for hair in HAIR:  # every hairstyle on both bases with each headwear
+        for base in BASES:
+            for head in HATS + ["founders-crown"]:
+                case(base=base, hair=hair, head=head, hair_colour="chestnut")
+    for _ in range(300):
+        case(base=rnd.choice(list(BASES)), hair=rnd.choice(list(HAIR)), head=rnd.choice(HATS + ["founders-crown"]),
+             outfit=rnd.choice(list(art.OUTFITS)), pack=rnd.choice(list(art.PACKS)), facial=rnd.choice(list(FACIAL_HAIR)),
+             detail=rnd.choice(list(DETAILS)), skin=rnd.choice(list(SKIN)), hair_colour=rnd.choice(list(HAIR_COLOURS)),
+             eyes=rnd.choice(list(EYE_COLOURS)))
+    return cases
+
+
+def export_app():
+    import json
+    APP.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(export_data(), separators=(",", ":"), sort_keys=True)
+    (APP / "characterData.generated.ts").write_text(
+        "// Generated by design/assets/cosmetics/source/character.py. Do not edit.\n"
+        "// Layer data of the approved personalization sprites (design page 07b, D24).\n"
+        f"export const CHARACTER_DATA = {data} as const;\n")
+    (APP / "characterGolden.generated.json").write_text(json.dumps(export_golden(), separators=(",", ":")) + "\n")
+    print("wrote app data")
+
+
 if __name__ == "__main__":
     main()
+    export_app()

@@ -28,7 +28,7 @@ const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
 
 const DAY = 86_400_000;
-const GRACE = 6 * 3_600_000;
+const GRACE = 24 * 3_600_000; // D23: the late claim window
 
 // Synthetic mid-Atlantic cells, away from the other suites (territory is shared between players).
 const pool = gridDisk(latLngToCell(10, -30, 11), 40).sort();
@@ -53,8 +53,11 @@ async function player(): Promise<Player> {
   created.push(data.user!.id);
   return { id: data.user!.id, email, password, client: await signIn(email, password) };
 }
+const entitled: string[] = [];
 after(async () => {
   for (const id of created) await admin.auth.admin.deleteUser(id); // cascades to every row
+  // Entitlements are immutable while the account exists; once it is gone the test rows can be removed.
+  if (entitled.length) assert.ifError((await admin.from("cosmetic_entitlements").delete().in("user_id", entitled)).error);
 });
 
 type Result = Record<string, any>;
@@ -256,7 +259,7 @@ describe("privacy and write protection", () => {
   async function playerWithEverything() {
     const p = await player();
     await finalize(p, { distance: 3000 });
-    await claim(p, "daily_walk_3km", dayStart(await serverNow(p)));
+    await claim(p, "daily_distance", dayStart(await serverNow(p)));
     await rpc(p.client, "achievements_view");
     return p;
   }
@@ -312,8 +315,8 @@ describe("goal windows and claims", () => {
     assert.equal(weekly.start, weekStart(view.serverNow));
     assert.equal(weekly.end, weekly.start + 7 * DAY);
     assert.deepEqual(daily.goals.map((g: Result) => [g.title, g.metric, g.target, g.xp, g.coins, g.progress, g.status]), [
-      ["Walk 3 km", "distance_m", 3000, 40, 10, 0, "in_progress"],
-      ["Discover 20 new places", "new_cells", 20, 60, 18, 0, "in_progress"],
+      ["Daily distance", "effort_distance", 3000, 40, 10, 0, "in_progress"],
+      ["Discover 20 new places", "effort_places", 20, 60, 18, 0, "in_progress"],
       ["Close one loop", "captures", 1, 80, 10, 0, "in_progress"],
     ]);
     assert.deepEqual(weekly.goals.map((g: Result) => [g.title, g.target, g.xp, g.coins]), [["Explore on 5 days", 5, 180, 40]]);
@@ -329,30 +332,30 @@ describe("goal windows and claims", () => {
     const walk = { id, distance: 3000, cells: take(20), finishedAt: now };
     const first = await finalize(p, walk);
     const view = await rpc(p.client, "goals_view");
-    assert.deepEqual([goalIn(view, "daily", "daily_walk_3km").progress, goalIn(view, "daily", "daily_walk_3km").status], [3000, "complete"]);
-    assert.deepEqual([goalIn(view, "daily", "daily_new_places_20").progress, goalIn(view, "daily", "daily_new_places_20").status], [20, "complete"]);
+    assert.deepEqual([goalIn(view, "daily", "daily_distance").progress, goalIn(view, "daily", "daily_distance").status], [3000, "complete"]);
+    assert.deepEqual([goalIn(view, "daily", "daily_places").progress, goalIn(view, "daily", "daily_places").status], [20, "complete"]);
     assert.equal(goalIn(view, "weekly", "weekly_explore_5_days").progress, 1);
 
-    const walked = await claim(p, "daily_walk_3km", day);
+    const walked = await claim(p, "daily_distance", day);
     // 200 XP from 20 cells (D07) plus 40 goal XP.
-    assert.deepEqual(walked, { status: "ok", goalId: "daily_walk_3km", windowStart: day, xp: 40, coins: 10,
+    assert.deepEqual(walked, { status: "ok", goalId: "daily_distance", windowStart: day, xp: 40, coins: 10,
       totals: { xp: 240, level: 2, balance: 10 }, replayed: false });
-    const places = await claim(p, "daily_new_places_20", day);
+    const places = await claim(p, "daily_places", day);
     assert.deepEqual(places.totals, { xp: 300, level: 3, balance: 28 });
 
     assert.deepEqual(await finalize(p, walk), first, "re-finalizing returns the stored result");
-    const again = await claim(p, "daily_walk_3km", day);
+    const again = await claim(p, "daily_distance", day);
     assert.equal(again.replayed, true);
     assert.deepEqual([again.xp, again.coins, again.totals.xp, again.totals.balance], [40, 10, 300, 28]);
     const after = await rpc(p.client, "goals_view");
-    assert.deepEqual([goalIn(after, "daily", "daily_walk_3km").progress, goalIn(after, "daily", "daily_walk_3km").status], [3000, "claimed"]);
-    assert.ok(goalIn(after, "daily", "daily_walk_3km").claimedAt >= now);
+    assert.deepEqual([goalIn(after, "daily", "daily_distance").progress, goalIn(after, "daily", "daily_distance").status], [3000, "claimed"]);
+    assert.ok(goalIn(after, "daily", "daily_distance").claimedAt >= now);
     assert.equal((await rows("goal_claims", p.id)).length, 2);
     assert.equal((await rows("coin_ledger", p.id)).length, 2);
     const changes = await rpc(p.client, "progress_changes", {});
     assert.equal(changes.totals.xp, 300);
     assert.equal(changes.totals.level, 3);
-    assert.equal((await history(p, "daily_walk_3km", day)).status, "claimed");
+    assert.equal((await history(p, "daily_distance", day)).status, "claimed");
 
     // Later finalization keeps the goal XP.
     const later = await finalize(p, { cells: take(1) });
@@ -364,7 +367,7 @@ describe("goal windows and claims", () => {
       const p = await player();
       const now = await serverNow(p);
       await finalize(p, { distance: 3500, finishedAt: now });
-      const results = await Promise.all(Array.from({ length: 6 }, () => claim(p, "daily_walk_3km", dayStart(now))));
+      const results = await Promise.all(Array.from({ length: 6 }, () => claim(p, "daily_distance", dayStart(now))));
       assert.ok(results.every((r) => r.status === "ok"));
       assert.equal(results.filter((r) => !r.replayed).length, 1);
       assert.equal(await balance(p), 10);
@@ -379,7 +382,7 @@ describe("goal windows and claims", () => {
     const now = await serverNow(p);
     await finalize(p, { distance: 3000, finishedAt: now });
     await Promise.all([
-      finalize(p, { cells: take(2) }), claim(p, "daily_walk_3km", dayStart(now)), finalize(p, { cells: take(3) }),
+      finalize(p, { cells: take(2) }), claim(p, "daily_distance", dayStart(now)), finalize(p, { cells: take(3) }),
     ]);
     assert.equal((await rows("progress", p.id))[0].xp, 20 + 40 + 30);
   });
@@ -389,31 +392,31 @@ describe("goal windows and claims", () => {
     const now = await serverNow(p);
     const day = dayStart(now);
     await finalize(p, { distance: 2999.9, finishedAt: now });
-    assert.deepEqual(await claim(p, "daily_walk_3km", day), { status: "not_complete", progress: 2999, target: 3000 });
+    assert.deepEqual(await claim(p, "daily_distance", day), { status: "not_complete", progress: 2999, target: 3000 });
     assert.deepEqual(await claim(p, "daily_fly", day), { status: "unknown_goal" });
     for (const start of [day + DAY, day + 1, -DAY, null]) {
-      assert.deepEqual(await claim(p, "daily_walk_3km", start), { status: "invalid_window" }, String(start));
+      assert.deepEqual(await claim(p, "daily_distance", start), { status: "invalid_window" }, String(start));
     }
     assert.deepEqual(await claim(p, "weekly_explore_5_days", weekStart(now) + DAY), { status: "invalid_window" });
     assert.deepEqual(await claim(p, "weekly_explore_5_days", weekStart(now) + 7 * DAY), { status: "invalid_window" });
-    assert.deepEqual(await claim(p, "daily_walk_3km", day - 3 * DAY), { status: "window_closed" });
+    assert.deepEqual(await claim(p, "daily_distance", day - 3 * DAY), { status: "window_closed" });
     assert.equal(await balance(p), 0);
     assert.equal((await rows("goal_claims", p.id)).length, 0);
   });
 
-  test("an adventure received at or after window end + 6 h does not count and shows late", async () => {
+  test("an adventure received at or after window end + 24 h does not count and shows late", async () => {
     const late = await player();
     const inTime = await player();
     const day = dayStart(await serverNow(late)) - 3 * DAY;
     const deadline = day + DAY + GRACE;
     await finalize(late, { distance: 3000, finishedAt: day + 3_600_000, receivedAt: deadline });
     await finalize(inTime, { distance: 3000, finishedAt: day + 3_600_000, receivedAt: deadline - 1 });
-    const lateEntry = await history(late, "daily_walk_3km", day);
+    const lateEntry = await history(late, "daily_distance", day);
     assert.deepEqual([lateEntry.status, lateEntry.progress, lateEntry.windowEnd], ["late", 3000, day + DAY]);
-    assert.equal((await history(inTime, "daily_walk_3km", day)).status, "lapsed");
-    assert.equal((await history(inTime, "daily_new_places_20", day)).status, "missed");
-    assert.deepEqual(await claim(late, "daily_walk_3km", day), { status: "window_closed" });
-    assert.deepEqual(await claim(inTime, "daily_walk_3km", day), { status: "window_closed" });
+    assert.equal((await history(inTime, "daily_distance", day)).status, "lapsed");
+    assert.equal((await history(inTime, "daily_places", day)).status, "missed");
+    assert.deepEqual(await claim(late, "daily_distance", day), { status: "window_closed" });
+    assert.deepEqual(await claim(inTime, "daily_distance", day), { status: "window_closed" });
   });
 
   test("eligibility follows the receive time while the window can still be claimed", async () => {
@@ -424,8 +427,8 @@ describe("goal windows and claims", () => {
     const deadline = day + DAY + GRACE;
     await finalize(late, { distance: 3000, finishedAt: now, receivedAt: deadline });
     await finalize(inTime, { distance: 3000, finishedAt: now, receivedAt: deadline - 1 });
-    assert.deepEqual(await claim(late, "daily_walk_3km", day), { status: "not_complete", progress: 0, target: 3000 });
-    assert.equal((await claim(inTime, "daily_walk_3km", day)).status, "ok");
+    assert.deepEqual(await claim(late, "daily_distance", day), { status: "not_complete", progress: 0, target: 3000 });
+    assert.equal((await claim(inTime, "daily_distance", day)).status, "ok");
   });
 
   test("Explore on 5 days counts distinct UTC days of this week", async () => {
@@ -451,15 +454,89 @@ describe("goal windows and claims", () => {
     assert.equal((await rpc(p.client, "records")).territoryCells, 3);
   });
 
-  test("the daily distance goal counts walking and running, never cycling", async () => {
+  test("one shared daily distance goal: 3 km walking, 4 km running or 10 km cycling, mixed activities add up (D23)", async () => {
+    const progressOf = async (p: Player) => goalIn(await rpc(p.client, "goals_view"), "daily", "daily_distance");
+    const complete = [["walk", 3000], ["run", 4000], ["cycle", 10000]] as const;
+    for (const [mode, distance] of complete) {
+      const p = await player();
+      await finalize(p, { mode, distance: distance - 1, finishedAt: await serverNow(p) });
+      assert.deepEqual([(await progressOf(p)).status, (await progressOf(p)).progress], ["in_progress", 2999], `${mode} one metre short`);
+      await finalize(p, { mode, distance: 1, finishedAt: await serverNow(p) });
+      assert.deepEqual([(await progressOf(p)).status, (await progressOf(p)).progress], ["complete", 3000], mode);
+    }
+    // Halves of each, a half walk plus a half cycle, and a distance that is more than enough.
+    const mixes: [string, [("walk" | "run" | "cycle"), number][], string][] = [
+      ["half walk + half run", [["walk", 1500], ["run", 2000]], "complete"],
+      ["half walk + half cycle", [["walk", 1500], ["cycle", 5000]], "complete"],
+      ["a bit over a third each", [["walk", 1000], ["run", 1400], ["cycle", 3400]], "complete"],
+      ["just under", [["walk", 1500], ["run", 1999]], "in_progress"],
+    ];
+    for (const [label, parts, status] of mixes) {
+      const p = await player();
+      for (const [mode, distance] of parts) await finalize(p, { mode, distance, finishedAt: await serverNow(p) });
+      assert.equal((await progressOf(p)).status, status, label);
+    }
+  });
+
+  test("the shared distance goal pays one reward, however far or in how many modes", async () => {
     const p = await player();
     const now = await serverNow(p);
-    const progress = async () => goalIn(await rpc(p.client, "goals_view"), "daily", "daily_walk_3km").progress;
-    await finalize(p, { mode: "cycle", distance: 5000, finishedAt: now });
-    assert.equal(await progress(), 0);
-    await finalize(p, { mode: "walk", distance: 1000, finishedAt: now });
-    await finalize(p, { mode: "run", distance: 2000, finishedAt: now });
-    assert.equal(await progress(), 3000);
+    const day = dayStart(now);
+    await finalize(p, { mode: "walk", distance: 9000, finishedAt: now });
+    await finalize(p, { mode: "run", distance: 12000, finishedAt: now });
+    await finalize(p, { mode: "cycle", distance: 30000, finishedAt: now });
+    const first = await claim(p, "daily_distance", day);
+    assert.deepEqual([first.status, first.xp, first.coins, first.replayed], ["ok", 40, 10, false]);
+    assert.equal((await claim(p, "daily_distance", day)).replayed, true);
+    assert.equal(await balance(p), 10);
+    assert.equal((await rows("goal_claims", p.id)).length, 1);
+    assert.equal((await rows("coin_ledger", p.id)).length, 1);
+  });
+
+  test("an adventure counts in the mode it was recorded in, never the saved specialization", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    assert.ifError((await p.client.auth.updateUser({ data: { [SPECIALIZATION_METADATA_KEY]: { value: "cyclist", updatedAt: now } } })).error);
+    await finalize(p, { mode: "walk", distance: 3000, finishedAt: now });
+    assert.deepEqual([goalIn(await rpc(p.client, "goals_view"), "daily", "daily_distance").progress], [3000]);
+  });
+
+  test("an established player can finish the places goal by revisiting known ground, for the same single reward (D23)", async () => {
+    const placesOf = async (p: Player) => goalIn(await rpc(p.client, "goals_view"), "daily", "daily_places");
+    const p = await player();
+    const now = await serverNow(p);
+    const known = take(100);
+    await finalize(p, { cells: known, finishedAt: now - 5 * DAY }); // discovered earlier: today they are revisits
+    await finalize(p, { cells: known.slice(0, 99), finishedAt: now });
+    assert.deepEqual([(await placesOf(p)).progress, (await placesOf(p)).status], [19, "in_progress"], "99 revisits are 19 places");
+    await finalize(p, { cells: known.slice(99), finishedAt: now + 1 });
+    // Revisits are counted per adventure (99 + 1 are two adventures here): 100 revisits in total.
+    assert.deepEqual([(await placesOf(p)).progress, (await placesOf(p)).status], [20, "complete"]);
+    const mixed = await player();
+    const earlier = take(50);
+    await finalize(mixed, { cells: earlier, finishedAt: now - 5 * DAY });
+    await finalize(mixed, { cells: [...earlier, ...take(10)], finishedAt: now });
+    assert.deepEqual([(await placesOf(mixed)).progress, (await placesOf(mixed)).status], [20, "complete"], "10 new + 50 revisited");
+    const first = await claim(mixed, "daily_places", dayStart(now));
+    assert.deepEqual([first.status, first.xp, first.coins], ["ok", 60, 18]);
+    // New places and revisits are one goal: a second route to the same reward never pays twice.
+    await finalize(mixed, { cells: take(20), finishedAt: now + 1 });
+    assert.equal((await claim(mixed, "daily_places", dayStart(now))).replayed, true);
+    assert.equal((await rows("goal_claims", mixed.id)).filter((c) => c.goal_id === "daily_places").length, 1);
+  });
+
+  test("the late claim window is 24 hours: a goal from yesterday is still claimable, then closes", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    const yesterday = dayStart(now) - DAY;
+    await finalize(p, { distance: 3000, finishedAt: yesterday + 3_600_000 });
+    const view = await rpc(p.client, "goals_view");
+    const previous = view.windows.find((w: Result) => w.cadence === "daily" && !w.current);
+    assert.ok(previous, "yesterday is still shown for 24 h");
+    assert.equal(previous.claimUntil, yesterday + DAY + GRACE);
+    assert.equal(goalIn({ windows: [{ ...previous, current: true }] }, "daily", "daily_distance").status, "complete");
+    assert.equal((await claim(p, "daily_distance", yesterday)).status, "ok");
+    assert.deepEqual(await claim(p, "daily_distance", yesterday - DAY), { status: "window_closed" }, "two days ago is closed");
   });
 
   test("a run-only goal is not satisfied by a walk, and there is no client input that changes that", async () => {
@@ -528,5 +605,259 @@ describe("achievements and records", () => {
     const view = await rpc(p.client, "achievements_view");
     assert.deepEqual(view.newlyUnlocked.sort(), ["first_ride", "first_run", "first_steps", "ten_km"]);
     assert.equal(await balance(p), 10 + 10 + 10 + 15);
+  });
+});
+
+const CHARACTER = { base: "feminine", skin: "honey", hair: "braids", hairColour: "chestnut", eyes: "green", facialHair: "none", detail: "glasses" };
+const SHIPPED = { base: "masculine", skin: "peach", hair: "crop", hair_colour: "ink", eyes: "umber", facial_hair: "none", detail: "none" };
+const FOUNDERS = ["00151820-4002-4a9e-a37d-0f96934ab42c", "cfde5ed7-641f-4742-9807-e86bd028dbd3"];
+const saveLook = (p: Player, character: unknown, head = "gold_cap", outfit = "trail_jacket", pack = "daypack") =>
+  rpc(p.client, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack, p_character: character });
+async function founder() {
+  const p = await player();
+  entitled.push(p.id);
+  assert.ifError((await admin.from("cosmetic_entitlements").insert({ user_id: p.id, item_id: "founders_crown", reason: "test", granted_at: Date.now() })).error);
+  return p;
+}
+
+describe("character personalization (D24)", () => {
+  test("existing and new players start with the shipped character, and every option is free", async () => {
+    const p = await player();
+    const first = await state(p);
+    const { updatedAt: _updated, head: _h, outfit: _o, pack: _k, ...character } = first.appearance;
+    assert.deepEqual(character, { base: "masculine", skin: "peach", hair: "crop", hairColour: "ink", eyes: "umber", facialHair: "none", detail: "none" });
+    const saved = await saveLook(p, CHARACTER);
+    assert.equal(saved.status, "ok");
+    assert.deepEqual({ ...saved.appearance, updatedAt: undefined }, { ...CHARACTER, head: "gold_cap", outfit: "trail_jacket", pack: "daypack", updatedAt: undefined });
+    assert.equal(await balance(p), 0, "no coins involved");
+    assert.deepEqual(await rows("coin_ledger", p.id), []);
+    assert.deepEqual((await rows("appearance", p.id))[0].hair_colour, "chestnut");
+  });
+
+  test("every option works on both bases, including facial hair, and only the fields that are sent change", async () => {
+    const p = await player();
+    for (const base of ["masculine", "feminine"]) {
+      const result = await saveLook(p, { base, facialHair: "beard", detail: "blush", hair: "bun" });
+      assert.deepEqual([result.status, result.appearance.base, result.appearance.facialHair, result.appearance.hair], ["ok", base, "beard", "bun"]);
+    }
+    const partial = await saveLook(p, { skin: "deep" });
+    assert.deepEqual([partial.appearance.skin, partial.appearance.base, partial.appearance.facialHair], ["deep", "feminine", "beard"]);
+    const unchanged = await saveLook(p, null);
+    assert.deepEqual(unchanged.appearance, partial.appearance, "no character argument leaves the character as saved");
+  });
+
+  test("saving the look already worn changes nothing, including its timestamp", async () => {
+    const p = await player();
+    const first = await saveLook(p, CHARACTER);
+    const second = await saveLook(p, CHARACTER);
+    assert.equal(second.appearance.updatedAt, first.appearance.updatedAt);
+    const third = await saveLook(p, { ...CHARACTER, eyes: "blue" });
+    assert.ok(third.appearance.updatedAt >= first.appearance.updatedAt);
+    assert.equal(third.appearance.eyes, "blue");
+  });
+
+  test("unknown values, unknown fields and wrong types are refused and change nothing", async () => {
+    const p = await player();
+    const before = (await state(p)).appearance;
+    const bad: unknown[] = [{ skin: "lilac" }, { hair: "mohawk" }, { base: "neutral" }, { hairColour: "pink" }, { eyes: "red" },
+      { facialHair: "goatee" }, { detail: "monocle" }, { head: "founders_crown" }, { skin: 3 }, { skin: null }, "porcelain", [1], 7];
+    for (const character of bad) {
+      const result = await saveLook(p, character);
+      assert.equal(result.status, "invalid_character", JSON.stringify(character));
+    }
+    assert.deepEqual((await state(p)).appearance, before);
+    // The worn items are checked first, and a failed save changes neither part.
+    assert.equal((await saveLook(p, { skin: "tan" }, "straw_hat")).status, "not_owned");
+    assert.deepEqual((await state(p)).appearance, before);
+    assert.ok((await p.client.from("appearance").update({ skin: "tan" }).eq("user_id", p.id)).error, "no direct writes");
+  });
+});
+
+describe("the Founder's Crown (D24)", () => {
+  test("it is granted by migration to exactly two account ids, immutably", async () => {
+    const { data, error } = await admin.from("cosmetic_entitlements").select("*");
+    assert.ifError(error);
+    const grants = data!.filter((row) => row.reason === "founder");
+    assert.deepEqual(grants.map((row) => row.user_id).sort(), [...FOUNDERS].sort());
+    assert.ok(grants.every((row) => row.item_id === "founders_crown"));
+    // Immutability, shown on an entitled test account (the founders' own accounts do not exist in a local database).
+    const holder = await founder();
+    assert.match((await admin.from("cosmetic_entitlements").update({ reason: "x" }).eq("user_id", holder.id)).error?.message ?? "", /immutable/);
+    assert.match((await admin.from("cosmetic_entitlements").delete().eq("user_id", holder.id)).error?.message ?? "", /immutable/);
+    assert.equal((await admin.from("cosmetic_entitlements").select("*").eq("user_id", holder.id)).data!.length, 1);
+  });
+
+  test("nobody else sees it, buys it, unlocks it or wears it, and nothing grants it automatically", async () => {
+    const p = await player();
+    const first = await state(p);
+    assert.ok(!first.catalog.some((item: Result) => item.id === "founders_crown"));
+    assert.ok(!first.inventory.some((item: Result) => item.itemId === "founders_crown"));
+    assert.equal(first.catalog.length, 14);
+    assert.deepEqual(await buy(p, "founders_crown", 0), { status: "unknown_item" });
+    assert.equal((await equip(p, "founders_crown", "trail_jacket", "daypack")).status, "not_owned");
+    // Even code with full database rights cannot put it in an inventory without an entitlement.
+    const forced = await admin.from("inventory").insert({ user_id: p.id, item_id: "founders_crown", source: "founder", acquired_at: Date.now() });
+    assert.match(forced.error?.message ?? "", /not_entitled/);
+    const disguised = await admin.from("inventory").insert({ user_id: p.id, item_id: "founders_crown", source: "achievement", acquired_at: Date.now() });
+    assert.match(disguised.error?.message ?? "", /not_entitled/);
+    // An achievement that granted it would fail the same way: every achievement a heavy player can reach leaves it out.
+    await finalize(p, { cells: take(1000) });
+    await rpc(p.client, "achievements_view");
+    assert.ok(!(await state(p)).inventory.some((item: Result) => item.itemId === "founders_crown"));
+    assert.ok((await p.client.from("cosmetic_entitlements").insert({ user_id: p.id, item_id: "founders_crown", reason: "me", granted_at: 1 })).error);
+    assert.deepEqual(await rows("cosmetic_entitlements", p.id) as unknown[], []);
+  });
+
+  test("an entitled account has it by default and wears or removes it freely, with no gameplay effect", async () => {
+    const p = await founder();
+    const first = await state(p);
+    const crown = first.catalog.find((item: Result) => item.id === "founders_crown");
+    assert.deepEqual([crown.slot, crown.source, crown.price, crown.name], ["head", "founder", null, "Founder's Crown"]);
+    assert.deepEqual(first.inventory.find((item: Result) => item.itemId === "founders_crown").source, "founder");
+    assert.equal(first.catalog.length, 15);
+    assert.deepEqual(await buy(p, "founders_crown", 0), { status: "not_for_sale" });
+
+    await finalize(p, { distance: 3000, cells: take(5) });
+    const goalsBefore = (await rpc(p.client, "goals_view")).windows;
+    const xpBefore = (await rows("progress", p.id))[0].xp;
+    for (const head of ["founders_crown", "gold_cap", "founders_crown", "gold_cap"]) {
+      assert.equal((await equip(p, head, "trail_jacket", "daypack")).appearance.head, head);
+    }
+    assert.equal((await equip(p, "founders_crown", "star_coat", "daypack")).status, "not_owned", "other items still need owning");
+    assert.deepEqual((await rpc(p.client, "goals_view")).windows, goalsBefore);
+    assert.equal((await rows("progress", p.id))[0].xp, xpBefore);
+    assert.equal(await balance(p), 0);
+    assert.deepEqual(await rows("coin_ledger", p.id), []);
+    assert.ok((await state(p)).inventory.some((item: Result) => item.itemId === "founders_crown"), "permanent after unequipping");
+  });
+
+  test("other players see an owner's current appearance and crown on their territory, only inside their own revealed map", async () => {
+    const owner = await founder();
+    const viewer = await player();
+    const stranger = await player();
+    const name = `F${randomUUID().slice(0, 8)}`;
+    await rpc(owner.client, "set_display_name", { p_name: name });
+    assert.equal((await equip(owner, "founders_crown", "trail_jacket", "daypack")).status, "ok");
+    assert.equal((await saveLook(owner, CHARACTER, "founders_crown")).status, "ok");
+    const cells = take(3);
+    const now = await serverNow(owner);
+    assert.equal((await finalize(owner, { finishedAt: now, capture: { rules: "capture-rules-v1", cells, loops: 1, claimedAt: now } })).capture.status, "captured");
+    const view = (p: Player) => rpc(p.client, "territory_view", { p_after: "", p_limit: 2000 });
+
+    assert.deepEqual((await view(stranger)).owners, {}, "nothing is revealed to someone who has not been there");
+    await finalize(viewer, { cells });
+    const seen = await view(viewer);
+    assert.deepEqual(seen.cells.map((cell: unknown[]) => cell[1]), [name, name, name]);
+    assert.deepEqual(seen.owners, { [name]: { ...CHARACTER, head: "founders_crown", outfit: "trail_jacket", pack: "daypack" } });
+    assert.ok(!JSON.stringify(seen).includes(owner.id), "no account id");
+    // The current look: a later change shows on the next load.
+    await saveLook(owner, { hair: "buzz" }, "gold_cap");
+    assert.deepEqual((await view(viewer)).owners[name].hair, "buzz");
+    assert.equal((await view(viewer)).owners[name].head, "gold_cap");
+  });
+});
+
+describe("mode rewards and fairness (MODE_REWARDS, D14, D23)", () => {
+  const day = (p: Player) => serverNow(p).then(dayStart);
+
+  test("equal-effort fixtures earn the same rewards in every mode, within a tolerance of zero", async () => {
+    // Representative equal efforts of one outing: 3 km walking, 4 km running and 10 km cycling (D23).
+    const fixtures = [["walk", 3000, 40], ["run", 4000, 25], ["cycle", 10000, 15]] as const;
+    const rewards: unknown[] = [];
+    for (const [mode, distance, minutes] of fixtures) {
+      const p = await player();
+      const now = await serverNow(p);
+      const result = await finalize(p, { mode, distance, cells: take(30), finishedAt: now });
+      const claimed = await claim(p, "daily_distance", await day(p));
+      // Discovery XP depends on the places found only: the same 30 places pay the same in every mode.
+      rewards.push([result.xpAwarded, claimed.status, claimed.xp, claimed.coins, minutes > 0]);
+    }
+    assert.deepEqual(rewards[0], [300, "ok", 40, 10, true]);
+    assert.deepEqual(rewards[1], rewards[0]);
+    assert.deepEqual(rewards[2], rewards[0]);
+  });
+
+  test("more distance never pays more: goal coins are the same for 3 km and 400 km, in any mode", async () => {
+    const goalCoins: number[] = [];
+    for (const [mode, distance] of [["walk", 3000], ["walk", 60000], ["run", 80000], ["cycle", 400000]] as const) {
+      const p = await player();
+      const now = await serverNow(p);
+      await finalize(p, { mode, distance, finishedAt: now });
+      await claim(p, "daily_distance", dayStart(now));
+      await claim(p, "daily_distance", dayStart(now)); // a second claim never pays
+      goalCoins.push((await rows("coin_ledger", p.id)).filter((row) => row.reason === "goal_reward").reduce((sum, row) => sum + row.delta, 0));
+    }
+    assert.deepEqual(goalCoins, [10, 10, 10, 10]);
+    // At most 10 + 18 + 10 coins a day from goals, whatever the mode or distance.
+    const p = await player();
+    const now = await serverNow(p);
+    await finalize(p, { mode: "cycle", distance: 400000, cells: take(300), finishedAt: now });
+    await rpc(p.client, "set_display_name", { p_name: `D${randomUUID().slice(0, 8)}` });
+    await finalize(p, { mode: "cycle", distance: 1000, finishedAt: now + 1, capture: { rules: "capture-rules-v1", cells: take(3), loops: 1, claimedAt: now } });
+    for (const goal of ["daily_distance", "daily_places", "daily_close_loop"]) await claim(p, goal, dayStart(now));
+    const total = (await rows("coin_ledger", p.id)).filter((row) => row.reason === "goal_reward").reduce((sum, row) => sum + row.delta, 0);
+    assert.equal(total, 38);
+  });
+
+  test("first-discovery XP cannot be repeated by changing modes", async () => {
+    const p = await player();
+    const cells = take(10);
+    const walk = await finalize(p, { mode: "walk", cells });
+    const run = await finalize(p, { mode: "run", cells });
+    const ride = await finalize(p, { mode: "cycle", cells });
+    assert.deepEqual([walk.xpAwarded, run.xpAwarded, ride.xpAwarded], [100, 0, 0]);
+  });
+
+  test("a recorded Walk keeps its rewards exactly once when the preference changes and the upload is retried", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    const walk = { id: randomUUID(), mode: "walk" as const, distance: 3000, cells: take(4), finishedAt: now };
+    const first = await finalize(p, walk);
+    for (const value of ["runner", "cyclist", "walker"]) {
+      assert.ifError((await p.client.auth.updateUser({ data: { [SPECIALIZATION_METADATA_KEY]: { value, updatedAt: now + 1 } } })).error);
+      assert.deepEqual(await finalize(p, walk), first);
+    }
+    assert.equal(first.mode, "walk");
+    assert.equal((await rows("progress", p.id))[0].xp, 40);
+    assert.equal((await rows("expeditions", p.id)).length, 1);
+    assert.deepEqual(goalIn(await rpc(p.client, "goals_view"), "daily", "daily_distance").progress, 3000);
+  });
+
+  test("movement outside a mode's rules is never upgraded: a walk cannot claim another mode's rules or a bonus", async () => {
+    const p = await player();
+    const now = Date.now();
+    const base = {
+      p_user: p.id, p_id: randomUUID(), p_content_hash: "a".repeat(64), p_mode: "walk", p_started_at: now - 60_000,
+      p_finished_at: now, p_distance_m: 3000, p_accepted_samples: 12, p_rejected_samples: {}, p_cells: take(2),
+    };
+    // A walk that claims cycling's rules version is refused outright, with nothing stored or paid.
+    const refused = await admin.rpc("finalize_expedition", { ...base, p_rules_version: "h3-cycle-segments-v1" });
+    assert.match(refused.error?.message ?? "", /unsupported_rules_version/);
+    assert.deepEqual(await rows("expeditions", p.id), []);
+    assert.equal((await rows("progress", p.id)).length === 0 || (await rows("progress", p.id))[0].xp === 0, true);
+    // An invented bonus in the capture payload is ignored: capture XP is the server's 10 per newly taken cell.
+    await rpc(p.client, "set_display_name", { p_name: `B${randomUUID().slice(0, 8)}` });
+    const claimedAt = now;
+    const result = await rpc(admin, "finalize_expedition", { ...base, p_id: randomUUID(), p_rules_version: "h3-walk-segments-v1",
+      p_capture: { rules: "capture-rules-v1", cells: take(3), loops: 1, claimedAt, xp: 99999, bonus: 99999, mode: "cycle" } });
+    assert.equal(result.mode, "walk");
+    assert.equal(result.capture.xp, 30);
+    assert.ok(result.xpAwarded < 1000);
+  });
+
+  test("a capture is limited to one reward per cell in 24 hours in every mode, and a replay returns the same result", async () => {
+    const p = await player();
+    await rpc(p.client, "set_display_name", { p_name: `C${randomUUID().slice(0, 8)}` });
+    const now = await serverNow(p);
+    const cells = take(5);
+    const capture = { rules: "capture-rules-v1", cells, loops: 1, claimedAt: now };
+    const ride = { id: randomUUID(), mode: "cycle" as const, distance: 12000, finishedAt: now, capture };
+    const first = await finalize(p, ride);
+    assert.deepEqual([first.capture.status, first.capture.xp], ["captured", 50]);
+    const second = await finalize(p, { mode: "cycle", distance: 12000, finishedAt: now + 1000, capture });
+    assert.equal(second.capture.xp, 0, "the same ground again within 24 hours pays nothing");
+    const walked = await finalize(p, { mode: "walk", distance: 3000, finishedAt: now + 2000, capture });
+    assert.equal(walked.capture.xp, 0, "the cap does not depend on the mode");
+    assert.deepEqual(await finalize(p, ride), first, "replaying the first ride returns the stored result");
   });
 });

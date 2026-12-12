@@ -1,6 +1,7 @@
 // Messages from the native Map screen to the map document (WebView and iframe).
-import { lookKey, normalizeLook, type Look } from "./avatar/appearance.ts";
-import { miniDataUris } from "./avatar/miniDataUris.generated.ts";
+import { avatarKey, normalizeAvatar, type Look } from "./avatar/appearance.ts";
+import type { Character } from "./avatar/character.ts";
+import { miniUri } from "./avatar/spriteUris.ts";
 import type { Coordinate } from "./geo";
 import type { DiscoveryOverlay } from "./discovery.ts";
 import type { TerritoryOverlay } from "./territory/overlay.ts";
@@ -19,7 +20,7 @@ export type MapProps = {
   insets?: { top: number; bottom: number; attribution?: number };
   recenter: number;
   /** The avatar's equipped cosmetics; the default look when absent. */
-  look?: Look;
+  look?: Look & Partial<Character>;
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
   pixel: boolean;
   discovery?: DiscoveryOverlay;
@@ -49,7 +50,8 @@ export function territoryPress(data: unknown): { name: string; mine: boolean } |
 export function locationMessage(props: MapProps) {
   const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel, reduceMotion = false } = props;
   // The document cannot load bundled assets, so only the chosen look's sprite travels with the message.
-  const look = lookKey(normalizeLook(props.look));
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, pixel, reduceMotion, look, sprite: miniDataUris[look] };
+  const avatar = normalizeAvatar(props.look);
+  const look = avatarKey(avatar);
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, pixel, reduceMotion, look, sprite: miniUri(avatar) };
 }
 
