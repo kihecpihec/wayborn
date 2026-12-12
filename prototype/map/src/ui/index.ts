@@ -23,3 +23,4 @@ export * from "./WorldMap";
 export * from "./Confirm";
 export * from "./Profile";
 export * from "./ModeChooser";
+export * from "./Economy";

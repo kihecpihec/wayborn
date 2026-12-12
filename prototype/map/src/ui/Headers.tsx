@@ -45,7 +45,10 @@ export function NavHeader({
   title,
   onBack,
   backLabel = "Back",
+  accessory,
 }: {
+  /** Trailing control, e.g. the coin balance on the Shop (COS-03). */
+  accessory?: React.ReactNode;
   title?: string;
   onBack?: () => void;
   backLabel?: string;
@@ -69,6 +72,7 @@ export function NavHeader({
           {title}
         </AppText>
       )}
+      {accessory && <View style={styles.accessory}>{accessory}</View>}
     </View>
   );
 }
@@ -109,5 +113,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenMargin,
   },
   navTitle: { flexShrink: 1 },
+  accessory: { marginLeft: "auto" },
   label: { paddingHorizontal: 16 },
 });

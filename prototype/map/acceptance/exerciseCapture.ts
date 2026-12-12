@@ -263,8 +263,9 @@ export async function exerciseRevealedTerritory() {
   const world = place();
   try {
     await walk(owner, world.route(square(0, 0, 300)));
-    // The viewer walks along one side only, without capturing.
-    await walk(viewer, world.route([[0, -5], [300, -5]], DAY + 3_600_000), false);
+    // The viewer walks straight across the middle, without capturing. A walk just outside a side could miss
+    // every captured cell, depending on where the random place falls on the H3 grid.
+    await walk(viewer, world.route([[0, 150], [300, 150]], DAY + 3_600_000), false);
     const all = await owned(owner);
     const seen = await view(viewer);
     const discovered = new Set((await viewer.client.from("discoveries").select("cell")).data!.map((r) => r.cell as string));

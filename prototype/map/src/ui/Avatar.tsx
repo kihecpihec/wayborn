@@ -10,8 +10,8 @@ import { XpBar } from "./Progress";
 import { color, shadow } from "./tokens";
 import type { XpBarInput } from "./xpBar";
 
-// Canonical artwork copied unchanged from design/assets (default look). Equipped
-// cosmetics replace these sources in M5; appearance never changes gameplay.
+// Canonical artwork copied unchanged from design/assets (default look). Callers pass
+// the equipped sources (M5); appearance never changes gameplay.
 const art = {
   portrait: require("../../assets/ui/char-default.png"),
   identity: require("../../assets/ui/profile-player-v2.png"),
@@ -87,9 +87,12 @@ export function AvatarIdentity({
  * renders the same artwork (plan step 1).
  */
 export function AvatarWorldPresence({
+  source = art.worldPresence,
   scale = 1,
   decorative = false,
 }: {
+  /** The equipped look's map sprite. */
+  source?: ImageSourcePropType;
   scale?: number;
   /** Illustration only (onboarding art): hidden from screen readers. */
   decorative?: boolean;
@@ -124,7 +127,7 @@ export function AvatarWorldPresence({
         }}
       />
       <Image
-        source={art.worldPresence}
+        source={source}
         resizeMode="stretch"
         style={{
           position: "absolute",

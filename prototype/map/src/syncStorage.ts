@@ -2,11 +2,11 @@
 // chunk plan, each finished walk's sync state, and the confirmed cache built from progress pages.
 // No state and no error here deletes a recorded sample (D16): only discardRejected, which the
 // player must ask for, removes a walk, and only a rejected one.
-import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage, type TerritoryCell } from "./contracts/expedition.ts";
+import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage, type TerritoryCell, type TerritoryOwners } from "./contracts/expedition.ts";
 import type { ExpeditionPlan } from "./expeditionPlan.ts";
 import { inWriteOrder, type WalkDatabase } from "./walkStorage";
 
-export type Territory = { asOf: number; cells: TerritoryCell[] };
+export type Territory = { asOf: number; cells: TerritoryCell[]; owners?: TerritoryOwners };
 export type SyncEntry = { id: string; finishedAt: number; attempts: number; state: LocalSyncState };
 export type SyncProgress = { cursor: number; xp: number; level: number; discoveredCells: number };
 
@@ -239,7 +239,9 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
       return inWriteOrder(db, () => transaction(async () => {
         if (territory.asOf < (await store.territory()).asOf) return false;
         await db.run("INSERT OR REPLACE INTO territory_cache (account_id, as_of, cells_json) VALUES (?, ?, ?)",
-          accountId, territory.asOf, JSON.stringify(territory.cells));
+          accountId, territory.asOf,
+          // The cells alone (as before) unless there are owner appearances to keep with them.
+          JSON.stringify(territory.owners && Object.keys(territory.owners).length ? { cells: territory.cells, owners: territory.owners } : territory.cells));
         return true;
       }));
     },
@@ -247,7 +249,9 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
     async territory(): Promise<Territory> {
       const [row] = await db.all<{ asOf: number; json: string }>(
         "SELECT as_of AS asOf, cells_json AS json FROM territory_cache WHERE account_id = ?", accountId);
-      return row ? { asOf: row.asOf, cells: JSON.parse(row.json) as TerritoryCell[] } : { asOf: 0, cells: [] };
+      if (!row) return { asOf: 0, cells: [] };
+      const value = JSON.parse(row.json) as TerritoryCell[] | { cells: TerritoryCell[]; owners?: TerritoryOwners };
+      return Array.isArray(value) ? { asOf: row.asOf, cells: value } : { asOf: row.asOf, cells: value.cells, ...(value.owners ? { owners: value.owners } : {}) };
     },
 
     /** Confirmed results, oldest first. Includes walks recorded on another device. */

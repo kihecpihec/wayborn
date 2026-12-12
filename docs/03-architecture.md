@@ -54,7 +54,7 @@ Apply versioned/cursor-based reconciliation so stale clients cannot overwrite ne
 ownership or erase discovery. Define old-rule acceptance and reset-event boundaries.
 
 RLS protects raw tracks and personal discovery. A bounded territory projection
-returns current cells and owner display names only inside the viewer's revealed map (D15); activity
+returns current cells, owner display names and owners' current appearance only inside the viewer's revealed map (D15, D24); activity
 media use explicit audience checks. Never expose unrestricted private ownership metadata or
 raw tracks. Block client reward/owner writes.
 Service credentials never enter the client or repository. Redact coordinates from

@@ -2,10 +2,12 @@
 // submits local work: adventures not synced yet stay on this device for this account and sync when
 // it signs in again (ISOLATION-03). Not offered while an adventure is under way (ISOLATION-04).
 import React, { useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOutOnRequest } from "../auth";
+import { largeSprite } from "../avatar/sprites";
+import { useEconomy } from "../economy/EconomyProvider";
 import { useAccountId } from "../AccountContext";
 import { syncStorage } from "../syncStorage";
 import { sharedWalkDatabase } from "../useAccountWalks";
@@ -27,6 +29,7 @@ export function SignOutSheet() {
   const [error, setError] = useState("");
   const [afterSync, setAfterSync] = useState<string | null>(null);
   const accountId = useAccountId();
+  const { look } = useEconomy();
 
   const input = {
     status: walks.status,
@@ -78,6 +81,7 @@ export function SignOutSheet() {
     <SignOutSheetView
       model={model}
       email={identity?.email ?? null}
+      portrait={largeSprite(look)}
       busy={busy}
       error={error}
       afterSync={afterSync}
@@ -106,6 +110,8 @@ export type SignOutSheetViewProps = {
   onSignOut: () => void;
   /** Showcase: draw the sheet inline instead of filling a form sheet route. */
   inline?: boolean;
+  /** The equipped look. */
+  portrait?: ImageSourcePropType;
 };
 
 /** SET-08 sheet content for every `signOutModel` state; the showcase renders it with illustrative values. */
@@ -121,6 +127,7 @@ export function SignOutSheetView({
   onSync,
   onSignOut,
   inline = false,
+  portrait,
 }: SignOutSheetViewProps) {
   let body: React.ReactNode;
   switch (model.kind) {
@@ -206,7 +213,7 @@ export function SignOutSheetView({
   const content = (
     <View style={styles.content} testID="sign-out-sheet">
       <View style={styles.head}>
-        <AvatarPortrait size={60} />
+        <AvatarPortrait size={60} source={portrait} />
         <AppText variant="sheetTitle" accessibilityRole="header" align="center" numberOfLines={2} adjustsFontSizeToFit>
           {model.title}
         </AppText>

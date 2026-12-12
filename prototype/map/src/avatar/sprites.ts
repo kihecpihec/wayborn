@@ -1,0 +1,26 @@
+// Bundled avatar and item art for native and web screens. Metro needs static requires,
+// which tools/buildAvatarSprites.py writes into spriteSources.generated.ts.
+import type { ImageSourcePropType } from "react-native";
+import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from "./appearance";
+import type { Character } from "./character";
+import { composedLargeUri, isShipped, miniUri } from "./spriteUris";
+import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
+
+/** A look, with the personal character when it is not the shipped one. */
+export type Wearing = Look & Partial<Character>;
+
+/** Full character, 336 x 416 px. */
+export const largeSprite = (look: Wearing): ImageSourcePropType => {
+  const avatar = normalizeAvatar(look);
+  return isShipped(avatar) ? largeSources[lookKey(normalizeLook(avatar))] : { uri: composedLargeUri(avatar) };
+};
+
+/** Map-scale character, 130 x 150 px. */
+export const miniSprite = (look: Wearing): ImageSourcePropType => {
+  const avatar = normalizeAvatar(look);
+  return isShipped(avatar) ? miniSources[lookKey(normalizeLook(avatar))] : { uri: miniUri(avatar) };
+};
+
+/** Square wardrobe/shop icon; an unknown id shows the default hat. */
+export const itemIcon = (itemId: string): ImageSourcePropType =>
+  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : itemSources[DEFAULT_LOOK.head];

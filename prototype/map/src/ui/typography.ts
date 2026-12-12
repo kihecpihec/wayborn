@@ -59,6 +59,12 @@ export const typography = {
   profileLevel: display(24), // PRF-01 "LV 12"
   sheetTitle: display(25), // SET-08 "Sign out of …?"
   cardReward: display(20), // confirmed card XP
+  coinValue: display(19), // coin chip and prices (PRF-01, COS-03)
+  coinSmall: display(17), // GOL-01 hero coin chip
+  goalsTitle: display(38), // GOL-01
+  profileName: display(32), // PRF-01 player name
+  goalLevel: display(22), // GOL-01 "Level 12"
+  windowHeading: display(20), // GOL-01 "Daily", COS-03 stall name
   wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"
   entryTitle: display(34), // ENT-02/03/16/17/18 screen titles, ENT-11
   heroTitle: { ...display(33), lineHeight: 38 }, // ENT-01 headline, ENT-07 title

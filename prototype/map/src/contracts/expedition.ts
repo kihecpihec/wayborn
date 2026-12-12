@@ -152,7 +152,9 @@ export type ExpeditionResult = {
 
 /** territory_view: [cell, owner display name, is mine, captured at (own cells only)]. */
 export type TerritoryCell = [cell: string, owner: string, mine: boolean, since: number | null];
-export type TerritoryPage = { cells: TerritoryCell[]; next: string | null; asOf: number };
+/** Owners' current appearance by display name (D24), for the owners of the cells on this page only. */
+export type TerritoryOwners = Record<string, Record<string, unknown>>;
+export type TerritoryPage = { cells: TerritoryCell[]; owners?: TerritoryOwners; next: string | null; asOf: number };
 
 /** GET /expeditions/{id} before commit, so a client can resume after a lost response. */
 export type OpenExpedition = {

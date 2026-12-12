@@ -1,6 +1,8 @@
 # M4 device checklist
 
-Nothing below has been run. Record build or update id, device, iOS version, date and result.
+M4 and its continuity hotfix are [released to the beta](../m4-territory-capture.md#release-record), but nothing below has
+been run: physical iPhone testing is pending. Test on update group `3cc11774-aab3-46f0-8d2a-6c1e759846e1` or later.
+Record build or update id, device, iOS version, date and result.
 
 | Check | Steps | Result |
 | --- | --- | --- |
@@ -18,4 +20,6 @@ Nothing below has been run. Record build or update id, device, iOS version, date
 | Several loops | Walk two adjacent blocks and one more elsewhere in one adventure, without returning to the start: all captured. | Not run |
 | Accuracy | Close a loop with a 15–20 m gap in a street with poor reception: record whether it closes and the reported accuracy. | Not run |
 | Large area | Cycle a route enclosing more than 4 km²: warning while recording; cutting across captures the parts. | Not run |
+| Standing still | Pause walking for 5, then 15 minutes with the screen locked, then close the loop: still one segment and captured. | Not run |
+| Manual pause | Pause, resume within 15 m, close the loop: captured. Resume far away: the pause is not joined. | Not run |
 | Battery | A one-hour recorded adventure with capture on: no visible slowdown, note battery use. | Not run |

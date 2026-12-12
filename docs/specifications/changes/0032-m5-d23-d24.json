@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "TERRITORY",
+      "before": "41cbf0654b5d0d2d7e6c285d186761513da9ba646d8c53a25fc9079b410db37b",
+      "after": "7728e8e43e7326873ac2f921625868facb78f9676024fff3f00ba4544b9be413",
+      "rationale": "D24 amends D15: owners' current appearance is shown with their display names.",
+      "impact": "Rule 2 now also names the current appearance; TERRITORY-03 added. TERRITORY-01 and -02 unchanged. Status stays planned.",
+      "review": "Privacy review: appearance is shown only inside the viewer's revealed map, like the name."
+    },
+    {
+      "feature": "PRIVACY",
+      "before": "18f6e453d4dfaf34f0fb9d870200aa51f80bd253f310e320845ee532f4caa7bc",
+      "after": "93ed670bec4a8080dffefa0f3f5261874975797a48a0e4faf8c3db03e4f1f01e",
+      "rationale": "Same D15/D24 amendment.",
+      "impact": "Rule 2 names the appearance; PRIVACY-03 added. PRIVACY-01 and -02 unchanged.",
+      "review": "Check that the appearance payload leaks nothing but worn items and character."
+    },
+    {
+      "feature": "MODE_REWARDS",
+      "before": "3bb55260e8bc2346b2be6b3477ccf6f2aa3c7b0ce1f87f8bb4c994ca8baf96c0",
+      "after": "be04814fa2f70e54f249e9a62cf3780ad2ac74fd2bbe67fe7659dba99569f000",
+      "rationale": "D23 approved the effort-balanced fixtures; the four scenarios now have database adapters, and a fifth covers repeated first-discovery XP.",
+      "impact": "MODE_REWARDS-05 added. MODE_REWARDS-01..04 unchanged. Status stays planned until the economy is on the hosted backend.",
+      "review": "Review the fixtures' fairness tolerance (zero difference in goal coins and discovery XP) recorded in D23."
+    }
+  ]
+}

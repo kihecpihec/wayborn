@@ -26,8 +26,13 @@ export function TabScreen({
   title,
   subtitle,
   headerAccessory,
+  header,
+  testID,
   children,
 }: {
+  /** Replaces the large title (Profile draws the player's name and balance). */
+  header?: ReactNode;
+  testID?: string;
   title: string;
   subtitle?: string;
   headerAccessory?: ReactNode;
@@ -39,7 +44,7 @@ export function TabScreen({
     <ScreenBackground>
       {focused && <StatusBar style="light" />}
       <SafeAreaView
-        testID={`${title.toLowerCase()}-screen`}
+        testID={testID ?? `${title.toLowerCase()}-screen`}
         style={styles.safe}
         // The bottom inset includes the tab bar where content runs under it (iOS).
         edges={["top", "left", "right", "bottom"]}
@@ -48,7 +53,7 @@ export function TabScreen({
           style={styles.scroll}
           contentContainerStyle={styles.content}
         >
-          <LargeTitleHeader title={title} subtitle={subtitle} accessory={headerAccessory} />
+          {header ?? <LargeTitleHeader title={title} subtitle={subtitle} accessory={headerAccessory} />}
           <View style={styles.body}>{children}</View>
         </ScrollView>
         {!bannerInTabBarAccessory && (
@@ -69,8 +74,10 @@ export function PushedScreen({
   title,
   testID,
   onBack,
+  accessory,
   children,
 }: {
+  accessory?: ReactNode;
   title: string;
   testID: string;
   onBack: () => void;
@@ -82,7 +89,7 @@ export function PushedScreen({
       {focused && <StatusBar style="light" />}
       <SafeAreaView testID={testID} style={styles.safe} edges={["top", "left", "right", "bottom"]}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.pushedContent}>
-          <NavHeader title={title} onBack={onBack} />
+          <NavHeader title={title} onBack={onBack} accessory={accessory} />
           <View style={styles.pushedBody}>{children}</View>
         </ScrollView>
         {!bannerInTabBarAccessory && (

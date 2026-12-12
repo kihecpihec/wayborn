@@ -1,5 +1,6 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
 import * as capture from "./exerciseCapture.ts";
+import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
 import * as continuity from "./exerciseContinuity.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
@@ -256,6 +257,9 @@ executable["MAP-09"] = exerciseIdlePositionGating;
 for (const id of ["MAP-07", "MAP-08", "MAP-10", "SPECIALIZATION-05"]) executable[id] = () => runBrowser(id);
 executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
 executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
+// M5: wallet, cosmetics, goals and achievements.
+for (const id of economyScenarios) executable[id] = exerciseEconomy;
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(

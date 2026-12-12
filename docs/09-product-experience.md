@@ -63,7 +63,7 @@ outside fog, anonymous by default" direction.
   Capture earns area-based capture XP; moving through those cells later can still
   earn discovery XP. Others can take the overlapping part of a territory.
 - A player sees territory only inside their own revealed map. There, each area
-  shows its current owner's public in-game display name, never a Google name, real
+  shows its current owner's public in-game display name and current appearance (D24), never a Google name, real
   name or email. Losing territory never removes discovery or XP.
 - Raw routes, exact live position, start/end points and precise capture times are
   never shown to others. Owner names reveal where someone is active: explain this

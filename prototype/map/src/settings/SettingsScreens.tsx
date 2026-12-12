@@ -2,6 +2,8 @@
 // SET-06 Privacy (location only), SET-04 Map & display (style only) and an undesigned Map data
 // and licences page, plus Specialization (M3). Items of later milestones (notifications, sharing, blocked
 // players, territory filters, devices, deletion) are not shown (NAV-08).
+import { largeSprite } from "../avatar/sprites";
+import { useEconomy } from "../economy/EconomyProvider";
 import React from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
@@ -59,6 +61,7 @@ export function SettingsScreen() {
   const location = describeLocationAccess(useLocationAccess());
   const { style } = useMapStyle();
   const { specialization } = useSpecialization();
+  const portrait = largeSprite(useEconomy().look);
   const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about") => () => {
     haptics.selection();
     router.push(path);
@@ -66,6 +69,7 @@ export function SettingsScreen() {
   return (
     <PushedScreen title="Settings" testID="settings-screen" onBack={back}>
       <IdentityCard
+        portrait={portrait}
         testID="settings-account"
         title={identity?.email ?? "Your account"}
         detail={identity ? methodSummary(identity.methods) : "Signed in"}

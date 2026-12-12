@@ -22,13 +22,15 @@ A blocked dependent feature must not silently invent its own constants.
 | D12 | Decide raw-track retention, deletion completion window, sanitized card/image retention, backup expiry and restore restrictions. No production collection until documented. Use synthetic data in dev/CI. | Ismar / Hanan | Before external beta data collection | Deletion/retention tests and backup/restore drill; document handling of public territory references |
 | D13 | Accepted direction: free changeable Walker/Runner/Cyclist preference, displayed in guild separately from permissions. Choose Walk/Run/Cycle at every start; lock recorded mode; v1 switches by finishing and starting a new activity. No retroactive reward/score changes. | Ismar / Hanan | Preference/mode selection M3; guild display M7 | Cross-device preference, independent mode choice, unchanged permissions and immutable offline/retry payload tests |
 | D14 | Open numeric balance: equal base first-discovery XP per eligible cell across modes; separate effort-balanced activity/goal rewards, cycling capture limits and mode-aware guild objectives. Define representative equal-duration fixtures, fairness tolerance, caps and exploit checks before formulas ship. No automatic multiplier merely for selecting a mode. | Hanan / Ismar | Mode limits M3; capture caps M4; rewards M5; competition scoring M8 | Representative walks/runs/rides, reviewed expected reward ranges, caps/replay tests and guild contribution playtests |
-| D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
+| D15 | Accepted 6 December 2026: core territory gameplay. See the D15 record below. Amended 12 December 2026 (D24): owners' current appearance is shown with their display name. | Ismar / Hanan | Rules before M2 schema; open points before M4 | Two-user capture/steal fixtures; revealed-area visibility tests |
 | D16 | Accepted 6 Dec 2026 as trial for M2: any walk age is accepted; the server stores its receipt time separately from claimed times; finishedAt more than 10 minutes ahead of server time is retryable `clock_ahead`; implausible times are terminal; a rejection never deletes recorded data. See the D16 record. Competition eligibility by server receipt time stays with D09. | Ismar / Hanan | Before M2 submission | Controlled-clock server tests, phone clock-skew walk, restart with a held walk |
 | D17 | Accepted 7 Dec 2026 by Ismar (Hanan reviews; his approval does not block UI work): product decisions from the design system. Mandatory authentication, tabs usable during an adventure, M2 starts a Walk directly, recovery is Finish and save or Discard, "adventure" as the player-facing term, the fog reveal style, area display, 8-character passwords, code resend, display names, recapture XP and the first-capture explanation. See the D17 record. | Ismar / Hanan | Navigation, fog, recovery and copy before M2 exit; auth values before M2 exit; capture items before M4 | NAV-06/07, FOG-04/05, PROGRESS-03/04, AUTH-08..10, CAPTURE-05; device evidence for tab switching during a recorded walk |
 | D18 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed, his approval does not block it): automatic GPS recovery for the foreground walking alpha. Weak or temporarily unavailable GPS never stops the location watcher; rejected samples break the segment (amended 10 Dec 2026: continuity follows reliable reception, see the D05/D18/D22 amendment); 15 s without a fix shows signal lost; 60 s of unreliable reception notifies the player while the search continues; the first valid fix resumes tracking on a new segment; gaps never earn distance, discovery or XP; active time counts only within 15 s of the last valid fix. Manual pause and background interruption are unchanged. See the D18 record. | Ismar / Hanan | Before M2 exit | LIFE-06..10; field walk under cover and in a dense street with recorded segments and active time |
 | D19 | Accepted 9 Dec 2026 by Ismar (product decision; Hanan informed): background adventure tracking in native builds, replacing the foreground-only limitation for explicitly started adventures. While-using access only, a user-started tracking task (iOS indicator, Android foreground service), collection only during an active adventure, and a task left by a force-quit is discarded at launch. See the D19 record. | Ismar / Hanan | Before M2 exit | LIFE-11..13; BACKGROUND-01..03 on iPhone and Android: screen lock, another app open, permission revoked, force-quit and recovery |
 | D20 | Provisionally accepted for beta testing on 10 Dec 2026 (Ismar; adjustable on real-world evidence, not validated): per-mode movement rules and the mode on the wire. Walking keeps D05. Running (`h3-run-segments-v1`): 50 m accuracy, 3 m jitter, 8 m/s, 15 s gap. Cycling (`h3-cycle-segments-v1`): 50 m accuracy, 3 m jitter, 15 m/s, 10 s gap. The mode is sent with every chunk and the commit; a mode is valid only with its own rules version; conflicts under one expedition ID are refused. First-discovery XP is identical in every mode (D14). See the D20 record. | Hanan / Ismar | Walk/Run/Cycle trial before M3 device testing; final values before M3 exit | MODE-01..09, CYCLING-01; representative walks, runs and rides on both reference phones (GPS speed noise, stop-and-go, tunnels, vehicle rejection); CYCLING-02 device budgets |
 | D22 | Agreed 10 Dec 2026 as provisional beta values: territory capture rules `capture-rules-v1`, identical in every mode. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..13, CLAIM-01..06, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
+| D23 | Accepted 12 Dec 2026 by Ismar, with adjustments (first proposed 10 Dec 2026): M5 economy `economy-v1` as built, plus one shared daily distance goal (Walk 3 km, Run 4 km, Cycle 10 km, proportional), a revisit route for the discovery goal and a 24 h late claim window. See the D23 record. | Ismar / Hanan | Before M5 release (done); Hanan to review | WALLET-01..03, GOALS-01..08, COSMETIC-01..08, CHALLENGE-01, MODE_REWARDS-01..05; playtest pacing |
+| D24 | Accepted 12 Dec 2026 by Ismar: extended character personalization (base characters, skin tones, hairstyles, hair colours, eyes, facial hair, details; all free), the Founder's Crown for two named accounts, and owners' current appearance shown with their display names (amends D15). Design page 07b. See the D24 record. | Ismar / Hanan | Before M5 release; Hanan to review | COSMETIC-04..08, TERRITORY-03, PRIVACY-03; two-player check on devices |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -528,3 +530,62 @@ single noisy fixes ended segments.
    or a pause in place is treated as an interruption under item 5, up to 120 s.
 7. Missed captures are recovered by an operator (`tools/recoverCaptures.ts`) under the normal ordering,
    cooldown and username rules; applied recoveries are listed in `public.capture_recoveries`.
+
+### D23 accepted: M5 economy `economy-v1`
+
+Status: **accepted on 12 December 2026 by Ismar**, with the adjustments below. First proposed on 10 December 2026. The
+amounts come from the illustrative values in `design/GOALS-REWARDS.md` and `design/PROFILE-COSMETICS.md`, completed
+where the designs have none. The full catalog and contract are in [M5 progression and economy](../m5-economy.md).
+Hanan has not reviewed it yet; the ledger of what was approved is this record.
+
+1. Coins are earned from goals and achievements only; no real money. Cosmetics change appearance only.
+2. **Rewards, shop prices and achievement coins are kept as proposed** (catalog in the M5 document).
+3. **One shared daily distance goal**: Walk 3 km, Run 4 km or Cycle 10 km. The three distances are the same effort, so
+   mixed activities contribute in proportion (distance divided by that mode's target, added up; one share is 100 %).
+   It pays one reward only, 40 XP and 10 coins, however far or in how many modes. Progress uses the recorded mode of
+   each adventure (D13/D14), never the saved specialization. Implemented as walking-equivalent metres
+   (walk x 1, run x 0.75, cycle x 0.3 of the distance, floor of the sum).
+4. **UTC resets are kept. The late claim window is 24 hours** (was 6): an adventure received before the window end
+   plus 24 hours still counts, and a completed goal can be claimed until then.
+5. **Achievements stay retroactive** (a first visit unlocks and pays what confirmed history already reaches) and
+   **achievement-exclusive cosmetics stay exclusive**.
+6. **Established players get an achievable alternative to "Discover 20 new places" without a second reward**: one goal,
+   one reward (60 XP and 18 coins), reached with new places (1 each) and revisited places (1 for every 5). 100
+   revisited places, or 10 new and 50 revisited, complete it.
+7. **MODE_REWARDS and fairness are tested** (MODE_REWARDS-01..05, database cases in `economy.test.ts`). The approved
+   fairness tolerance is **zero**: for the equal-effort fixtures (3 km walking, 4 km running, 10 km cycling) goal coins,
+   goal XP and first-discovery XP per place are identical in every mode; distance beyond a goal's target earns
+   nothing more; goals pay at most 38 coins and 180 XP a day plus 40 coins and 180 XP a week; first-discovery XP
+   cannot be repeated by changing mode; capture XP is once per cell per 24 hours in every mode (D22).
+
+Not decided here, so unchanged: nothing about real-money currency, chests, trading or seasons (M8).
+
+### D24 accepted: character personalization and the Founder's Crown
+
+Status: **accepted on 12 December 2026 by Ismar**, after reviewing design page 07b of `wayborn.pen` (COS-05 to COS-07,
+COS-01b, COS-08, MAP-25, MAP-25b, ART-01). Hanan has not reviewed it yet.
+
+1. **Appearance is separate from Equipment.** Appearance: two base characters (masculine, feminine), six skin tones,
+   eight hairstyles, eight hair colours, five eye colours, four facial hair choices and four face details. Equipment:
+   the existing head, outfit and pack items. Both are saved together in one step.
+2. **All personal appearance options are free.** They are never sold, never cost coins and are not restricted by base
+   character: facial hair and every other option work on both bases. The server validates every value.
+3. **The shipped character is the default** for every existing and new account (masculine, peach, explorer crop, ink
+   black, umber eyes, no facial hair, no detail). The 100 shipped cosmetics combinations look exactly as before:
+   the layered sprites reproduce them pixel for pixel (a test).
+4. **The Founder's Crown is exclusive to Ismar and Hanan**, by their immutable account ids, as a permanent cosmetic
+   entitlement granted by a database migration. It is in their inventory by default, can be worn and removed freely,
+   is visible to other players when worn and gives no gameplay advantage. It is never sold or unlockable, never shows in
+   anyone else's catalog, and the server refuses every other way of obtaining it. **Nothing grants it automatically
+   to future developers or administrators**: only a new, reviewed migration naming an account can.
+5. **D15 is amended**: other players see a territory owner's current customized appearance (worn items and
+   character) next to the owner's display name, subject to the same fog rule as the name: only inside the viewer's
+   own revealed map. No account id, wallet, inventory, entitlement or timestamp is ever sent with it. There is no
+   opt-out.
+6. Touch targets: colour swatches are 44 pt discs inside 48 pt targets; eight hair colours wrap to a second row.
+
+### D15 amendment (D24): owners' appearance
+
+D15 point 4 and the D04 row show a territory owner's display name only inside the viewer's revealed map. From
+12 December 2026 the owner's current appearance is shown with it, under the same rule (see D24 point 5). Spec changes:
+TERRITORY rule 2 and TERRITORY-03, PRIVACY rule 2 and PRIVACY-03.

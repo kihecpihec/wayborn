@@ -3,6 +3,7 @@ import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
 import { fogLayerSource, fogStyle } from "./fogLayer";
 import { worldPresenceSprite } from "./mapSprites";
+import { crownIconUri } from "./avatar/spriteUris";
 import { leafletCss, leafletJs } from "./vendor/leafletSource";
 
 
@@ -28,7 +29,11 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
 .wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
-.wb-owner{transform:translate(-50%,-50%);white-space:nowrap;border:0;border-radius:2px;padding:4px 10px;font:800 12px/16px Nunito,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;border-radius:999px;padding:3px 12px 3px 3px;font:800 12px/16px Nunito,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.wb-owner .wb-face{width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid;image-rendering:pixelated;background:#16243e;object-fit:cover}
+.wb-owner .wb-crown{height:10px;image-rendering:pixelated}
+.wb-dots .wb-owner{padding:2px}.wb-dots .wb-owner .wb-face{width:30px;height:30px}
+.wb-dots .wb-owner .wb-name,.wb-dots .wb-owner .wb-crown{display:none}
 #pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Nunito,system-ui,-apple-system,sans-serif;pointer-events:none}
 `;
 
@@ -383,6 +388,7 @@ soonFog();
 map.createPane('territory').style.zIndex=390;
 const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map);
 const TERRITORY={mine:{fill:'#69d7a0',edge:'#2f6b4a',tag:'#69d7a0',text:'#16243e'},rival:{fill:'#dd5f47',edge:'#8f2e1c',tag:'#dd5f47',text:'#ffffff'}};
+const CROWN_ICON='${crownIconUri()}';
 function press(owner){
   const message=JSON.stringify({type:'wayborn-territory',name:owner.name,mine:owner.mine});
   if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(message);else if(window.parent!==window)window.parent.postMessage(message,'*');
@@ -395,7 +401,11 @@ applyTerritory=()=>{
     L.polygon(owner.polygons,{pane:'territory',color:look.edge,weight:3,fillColor:look.fill,fillOpacity:.38}).on('click',()=>press(owner)).addTo(territoryLayer);
     // Names are other players' input: set as text, never as markup.
     const tag=document.createElement('button');tag.type='button';tag.className='wb-owner';
-    tag.textContent=owner.mine?'You':owner.name;tag.style.background=look.tag;tag.style.color=look.text;
+    tag.style.background=look.tag;tag.style.color=look.text;
+    const face=document.createElement('img');face.className='wb-face';face.alt='';face.src=owner.portrait||'';face.style.borderColor=look.edge;
+    const label=document.createElement('span');label.className='wb-name';label.textContent=owner.mine?'You':owner.name;
+    tag.appendChild(face);tag.appendChild(label);
+    if(owner.crown){const crown=document.createElement('img');crown.className='wb-crown';crown.alt='';crown.src=CROWN_ICON;tag.appendChild(crown)}
     tag.setAttribute('aria-label',owner.mine?'Your territory':'Territory held by '+owner.name);
     L.marker(owner.label,{keyboard:false,zIndexOffset:200,icon:L.divIcon({className:'wb-owner-anchor',iconSize:[0,0],html:tag})}).on('click',()=>press(owner)).addTo(territoryLayer);
   });
@@ -405,6 +415,9 @@ applyTerritory=()=>{
     if(s)L.circleMarker([s.latitude,s.longitude],{pane:'territory',radius:16,color:'#ffcc43',weight:4,fill:false,interactive:false}).addTo(captureLayer);
   }
 };
+/* Zoomed out (MAP-25b) the tags shrink to their portraits. */
+const syncDots=()=>document.getElementById('map').classList.toggle('wb-dots',map.getZoom()<17);
+map.on('zoomend',syncDots);syncDots();
 applyTerritory();
 /* Read-only inspection for browser tests. */
 window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),loops:()=>latestTerritory&&latestTerritory.capture?latestTerritory.capture.loops.length:0};
@@ -416,7 +429,8 @@ const line=L.polyline([],{color:'#ffcc43',weight:5,lineJoin:'round',lineCap:'rou
 const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="wb-start"></div>'})});
 const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
-function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="${worldPresenceSprite}"></div>'})}
+let avatarSprite="${worldPresenceSprite}";
+function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="'+avatarSprite+'"></div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
@@ -441,6 +455,8 @@ const recentered=data.recenter!==nonce;
 const moved=data.point&&(!last||last[0]!==data.point.latitude||last[1]!==data.point.longitude);
 if(recentered){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false});nonce=data.recenter}
 const held=data.phase==='paused'||data.phase==='interrupted';
+// A new look swaps only the marker's icon; the document and the marker position stay.
+if(data.sprite&&data.sprite!==avatarSprite){avatarSprite=data.sprite;avatar.setIcon(avatarIcon(avatarHeld))}
 if(data.point){
   last=[data.point.latitude,data.point.longitude];
   if(held!==avatarHeld){avatarHeld=held;avatar.setIcon(avatarIcon(held))}
