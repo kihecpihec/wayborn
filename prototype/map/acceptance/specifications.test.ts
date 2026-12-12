@@ -259,7 +259,7 @@ executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
 executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 // M5: wallet, cosmetics, goals and achievements.
 for (const id of economyScenarios) executable[id] = exerciseEconomy;
-for (const id of ["COSMETIC-03", "GOALS-05"]) executable[id] = () => runBrowser(id);
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(

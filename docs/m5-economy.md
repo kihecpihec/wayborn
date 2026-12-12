@@ -1,8 +1,6 @@
 # M5: progression, coins, store, cosmetics and goals
 
-Status: 11 December 2026, built, integrated with the released M4 hotfix and in review; not merged, not deployed, not tried on a phone. Every number below is a **trial value** (`economy-v1`) taken from the
-illustrative amounts in the canonical designs (`design/GOALS-REWARDS.md`, `design/PROFILE-COSMETICS.md`). None is
-approved production balance: see "Decisions for review". Read with D07, D09, D13, D14, the WALLET, COSMETIC, GOALS,
+Status: 12 December 2026, built, integrated with the released M4 hotfix and in review; not merged, not deployed, not tried on a phone. The economy values (`economy-v1`) were accepted by Ismar on 12 December 2026 with the adjustments recorded in D23, and character personalization, owner appearance and the Founder's Crown in D24 (`design/PERSONALIZATION.md`). See "Decisions". Read with D07, D09, D13, D14, the WALLET, COSMETIC, GOALS,
 CHALLENGE, PROFILE and MODE_REWARDS [specifications](specifications/FEATURES.md).
 
 ## Principles
@@ -88,7 +86,7 @@ run:{...}, cycle:{...}}}` from confirmed data only.
 - Windows are UTC: daily `[00:00, 24:00)`, weekly Monday 00:00 to the next Monday. The app shows them in the device
   timezone and counts down to `end` using the server's `serverNow`, never the phone clock.
 - Only confirmed expeditions count. An expedition belongs to the window containing its `finishedAt`. It is **eligible**
-  only if the server received it before `window end + grace` (grace 6 h, `graceMs`). One synced after that still
+  only if the server received it before `window end + grace` (grace 24 h, `graceMs`). One synced after that still
   shows in history as `late`, never pays.
 - A completed goal can be claimed until `window end + grace` (`claimUntil`); afterwards it is `lapsed`.
 - Mode filter uses the immutable recorded mode of the expedition, never the current specialization (GOALS-04).
@@ -98,7 +96,7 @@ run:{...}, cycle:{...}}}` from confirmed data only.
 
 ## Trial catalog `economy-v1`
 
-Goals (design GOL-01): daily "Walk 3 km" (walking and running, not cycling; 3,000 m: 40 XP + 10 coins), "Discover 20 new places" (20 new cells:
+Goals (design GOL-01): daily "Daily distance" (one shared goal, 3 km walking, 4 km running or 10 km cycling; mixed activities add up in proportion, effort walk x1, run x0.75, cycle x0.3 of distance, target 3,000; one reward of 40 XP + 10 coins), "Discover 20 new places" (20 new cells, or revisited places at 5 per 1 new: no second reward;
 60 XP + 18 coins), "Close one loop" (1 capture: 80 XP + 10 coins); weekly "Explore on 5 days" (5 active days: 180 XP +
 40 coins). A player who completes everything earns at most 38 coins and 180 XP a day plus 40 coins and 180 XP a week:
 about 306 coins and 1,440 XP in a perfect week.
@@ -112,14 +110,18 @@ Achievements: First steps (1 adventure, 10 coins), Regular (10 adventures, 30), 
 places, 40 coins, Ranger hat), Cartographer (5,000 places, 100); Level 5 (15), Level 10 (50, Ranger coat); First loop
 (1 capture, 20); Ten kilometres (10 km, 15), Hundred kilometres (100 km, 80, Bedroll); First run, First ride (10 each).
 
-## Decisions for review (nothing here is final)
+## Decisions (D23 and D24, 12 December 2026)
 
-Recorded as D23 (proposed). The daily distance goal counts walking and running only (11 December 2026): it was the one adjustment recommended in
-review, applied when the owner asked to proceed with the approved adjustments. **Confirm that this is the whole list.**
-Open: the amounts above,
-claim-before-lapse rule and grace length, UTC reset time, whether achievements pay coins, the price scale, and
-whether achievement-only items may ever become purchasable. Achievements are retroactive: an existing player's first visit unlocks, and pays, everything their
-confirmed history already reaches.
+Full text in `docs/decisions/README.md`. Summary: proposed rewards, shop prices and achievement coins kept; one shared daily distance goal as above; UTC resets kept with a 24 h late claim window; achievements stay retroactive and achievement-only items stay unbuyable; the daily places goal has an alternative for established players (revisited ground, no duplicate reward); mode rewards and fairness are tested with zero tolerance (`MODE_REWARDS-01..05`).
+
+D24: eight appearance fields (base, skin, hair, hair colour, eyes, facial hair, detail) are free and open on both bases. The Founder's Crown is a server-granted, never sold item held through the immutable `cosmetic_entitlements` table for exactly two accounts (Ismar, Hanan) and seeded by migration. Other players see a territory owner's current look beside the display name, only within the viewer's revealed map.
+
+Contract changes in this round:
+
+- `equip_appearance(p_head, p_outfit, p_pack, p_character jsonb default null)`: the character is optional and validated (`invalid_character`); the three-argument function is replaced.
+- `economy_state().appearance` also returns `base, skin, hair, hairColour, eyes, facialHair, detail`. Founder items are listed only for accounts that own them; `purchase_item` answers `unknown_item` for others.
+- `territory_view` also returns `owners`: display name to worn items and character, for the cells on the page only. No ids or timestamps.
+- New migration `202612130001_personalization.sql`; `202612120001_economy.sql` was edited in place (never deployed): goal metrics `effort_distance` and `effort_places`, grace 24 h.
 
 ## Not built
 
@@ -141,16 +143,18 @@ Browser screenshots at 390x844 are in `docs/testing/m5-screens/`. They are not d
 | Item sheet | Taller detent, content scrolls | Fits the price panel and button on 844 points |
 | Claim sheet | Extra "Not now" button | A way out that does not claim |
 | Goal detail | Map art is cropped instead of the framed fog scene | No matching asset |
-| Goals | "Ready to claim" section for the previous window during the 6 h grace | The late rule needs it |
+| Goals | "Ready to claim" section for the previous window during the 24 h grace | The late rule needs it |
 | Goal progress | "Waiting to sync" is shown for new places only | Only that metric has a reliable local estimate |
 | Long item names | Wrap to two lines ("Map tube pack") | The design uses shorter names |
 | Map avatar | Map tube and bedroll look the same at marker size | Same strap colour in the approved sprites |
+| Customize | Hair colour swatches wrap to a second row; Appearance shows a bare head | 48 pt targets; see `design/PERSONALIZATION.md` |
+| Map owner labels | Name in Nunito with a small portrait; crown mark for founders | Map page is a web view |
 | Tab bar, icons | Web tab bar and web symbols | Native platforms use native controls |
 
 ## Release order
 
-1. Review and approve (or change) the D23 values.
-2. Apply `202612120001_economy.sql` to the hosted project **before** merging to `dev`: merging publishes the app
+1. Done: D23 and D24 accepted. Still required: the owner's go-ahead to deploy.
+2. Apply `202612120001_economy.sql` then `202612130001_personalization.sql` to the hosted project **before** merging to `dev`: merging publishes the app
    update. Installed apps keep working with the new tables, and the `expeditions` function is unchanged.
 3. Merge, then check on a phone: wallet and starter items for an existing account, buy and equip, the map avatar
    after a restart, a goal claim after a real walk, offline opening of Profile and Goals.

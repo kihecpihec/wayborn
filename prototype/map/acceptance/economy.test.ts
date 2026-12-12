@@ -756,6 +756,29 @@ describe("the Founder's Crown (D24)", () => {
   });
 });
 
+describe("what other players see of an owner (PRIVACY-03, D24)", () => {
+  test("the appearance other players see holds only the worn items and the character, and only for revealed ground", async () => {
+    const owner = await player();
+    const viewer = await player();
+    const name = `P${randomUUID().slice(0, 8)}`;
+    await rpc(owner.client, "set_display_name", { p_name: name });
+    await fund(owner, 500);
+    await saveLook(owner, CHARACTER);
+    const cells = take(3);
+    const now = await serverNow(owner);
+    await finalize(owner, { finishedAt: now, capture: { rules: "capture-rules-v1", cells, loops: 1, claimedAt: now } });
+    const view = () => rpc(viewer.client, "territory_view", { p_after: "", p_limit: 2000 });
+    const before = await view();
+    assert.deepEqual([before.cells, before.owners, before.next], [[], {}, null], "nothing before revealing the ground");
+    await finalize(viewer, { cells });
+    const seen = await view();
+    assert.deepEqual(Object.keys(seen.owners[name]).sort(),
+      ["base", "detail", "eyes", "facialHair", "hair", "hairColour", "head", "outfit", "pack", "skin"]);
+    const text = JSON.stringify(seen);
+    for (const secret of [owner.id, "updatedAt", "balance", "inventory", "entitlement", "ledger"]) assert.ok(!text.includes(secret), secret);
+  });
+});
+
 describe("mode rewards and fairness (MODE_REWARDS, D14, D23)", () => {
   const day = (p: Player) => serverNow(p).then(dayStart);
 

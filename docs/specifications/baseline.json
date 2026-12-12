@@ -224,11 +224,12 @@
       ]
     },
     "PRIVACY": {
-      "digest": "18f6e453d4dfaf34f0fb9d870200aa51f80bd253f310e320845ee532f4caa7bc",
+      "digest": "93ed670bec4a8080dffefa0f3f5261874975797a48a0e4faf8c3db03e4f1f01e",
       "status": "planned",
       "scenarios": [
         "PRIVACY-01",
-        "PRIVACY-02"
+        "PRIVACY-02",
+        "PRIVACY-03"
       ]
     },
     "DELETE": {
@@ -267,12 +268,17 @@
       ]
     },
     "COSMETIC": {
-      "digest": "5c64ad18ea0a15f7e590d3d7b8cf25735f16ce601ea9c75028166364e515cacb",
+      "digest": "b5c8eb78f02a8dd8f8c89aabf73a831055ee189fd7af71330922d03a3be81e8e",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
         "COSMETIC-02",
-        "COSMETIC-03"
+        "COSMETIC-03",
+        "COSMETIC-04",
+        "COSMETIC-05",
+        "COSMETIC-06",
+        "COSMETIC-07",
+        "COSMETIC-08"
       ]
     },
     "CHEST": {
@@ -335,11 +341,12 @@
       ]
     },
     "TERRITORY": {
-      "digest": "41cbf0654b5d0d2d7e6c285d186761513da9ba646d8c53a25fc9079b410db37b",
+      "digest": "7728e8e43e7326873ac2f921625868facb78f9676024fff3f00ba4544b9be413",
       "status": "planned",
       "scenarios": [
         "TERRITORY-01",
-        "TERRITORY-02"
+        "TERRITORY-02",
+        "TERRITORY-03"
       ]
     },
     "ACTIVITY": {
@@ -361,14 +368,17 @@
       ]
     },
     "GOALS": {
-      "digest": "fa4585eccb75ab0905d9f86b34c8d045858b277cffd48a7272fb1981476f7672",
+      "digest": "a7c672c9da6d320b9ef22c9fc80f93da99ddd7199b1a3a444833e4b94e1bbd9d",
       "status": "planned",
       "scenarios": [
         "GOALS-01",
         "GOALS-02",
         "GOALS-03",
         "GOALS-04",
-        "GOALS-05"
+        "GOALS-05",
+        "GOALS-06",
+        "GOALS-07",
+        "GOALS-08"
       ]
     },
     "FRIENDS": {
@@ -439,13 +449,14 @@
       ]
     },
     "MODE_REWARDS": {
-      "digest": "3bb55260e8bc2346b2be6b3477ccf6f2aa3c7b0ce1f87f8bb4c994ca8baf96c0",
+      "digest": "be04814fa2f70e54f249e9a62cf3780ad2ac74fd2bbe67fe7659dba99569f000",
       "status": "planned",
       "scenarios": [
         "MODE_REWARDS-01",
         "MODE_REWARDS-02",
         "MODE_REWARDS-03",
-        "MODE_REWARDS-04"
+        "MODE_REWARDS-04",
+        "MODE_REWARDS-05"
       ]
     }
   }

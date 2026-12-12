@@ -501,7 +501,7 @@ Goal: Keep tracks, discovery and hidden ownership private.
 Rules:
 
 - RLS restricts private rows to their owner.
-- The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name (D15); private routes, exact live location, identity links and activity media remain audience-controlled.
+- The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name and current appearance (D15 as amended by D24); private routes, exact live location, identity links and activity media remain audience-controlled.
 - Block direct reward/ownership writes; never ship server secrets.
 
 End result: Two-user isolation verified against a real test backend.
@@ -512,6 +512,7 @@ Acceptance scenarios:
 
 - **PRIVACY-01** (integration): Given Two users with different discoveries and private activity histories; when query tracks, discoveries, identity links and public territory as the other user; then deny private rows and unauthorized identity/media; return territory only inside the querying user's revealed map, labelled with display names and no account identifiers.
 - **PRIVACY-02** (integration): Given An authenticated client; when directly write XP or ownership; then database authorization rejects it.
+- **PRIVACY-03** (integration): Given Two players where one has equipped a customized appearance; when the other reads the territory without having revealed the first one's ground, then after revealing it; then no appearance is returned before the ground is revealed, and afterwards only the worn items and character are returned, never an account id, wallet, inventory, entitlement or timestamp.
 
 ## DELETE: Retention and account deletion
 
@@ -615,6 +616,9 @@ Rules:
 - Cosmetics do not silently modify movement/capture rules.
 - No payments assumed.
 - Price and availability come from server catalog; purchase debits and unlocks atomically with a stable idempotency key.
+- Personal appearance (base character, skin tone, hairstyle, hair colour, eye colour, facial hair and face detail) is free, never sold, saved with the worn items in one transaction, validated by the server, and open to every combination on both base characters (D24).
+- Customize has separate Appearance and Equipment sections; Appearance previews the character with a bare head so hair and face can be judged.
+- The Founder's Crown is a permanent, immutable server-side entitlement granted by migration to two named accounts (D24). It is never sold, unlocked or shown to anyone else, is in a founder's inventory by default, can be worn and removed freely, is visible to other players when worn, and gives no gameplay advantage. No role, sign-up date or administrator status grants it.
 
 End result: Authorized inventory and persistent selected appearance.
 
@@ -625,6 +629,11 @@ Acceptance scenarios:
 - **COSMETIC-01** (integration): Given An unlocked cosmetic; when equip then sign in on another device; then show the same selection.
 - **COSMETIC-02** (integration): Given A locked item; when attempt to equip by API; then reject without changing gameplay or selection.
 - **COSMETIC-03** (ui): Given A signed-in player on the default look with enough coins for a shop item; when preview and buy it, equip it in Customize and reload; then buying charges the server price once without equipping, a preview changes nothing until saved, and the saved look persists on Profile and in the collection.
+- **COSMETIC-04** (ui): Given A signed-in player on the shipped character; when open Customize, change the base, skin tone, hair, hair colour, eyes, facial hair and detail across the Appearance parts, look at Equipment, save, reload and reset another change; then Appearance and Equipment are separate sections sharing one preview, Save stores everything once, the saved appearance persists, Reset returns to it, and every option is available on both bases.
+- **COSMETIC-05** (integration): Given A player with the shipped character; when save appearances through the API, including unknown values, unknown fields, wrong types and repeated saves; then valid options are saved for free in one transaction with the worn items, partial changes keep the other fields, invalid input changes nothing, an unchanged save keeps its timestamp, and no direct table write is allowed.
+- **COSMETIC-06** (integration): Given An account that is not entitled to the Founder's Crown; when look for it in the catalog and try to buy it, wear it, insert it into the inventory or earn it by achievements; then it is absent from the catalog, purchases and equips are refused, even a full-rights insert is rejected, no achievement grants it, and the account cannot create an entitlement.
+- **COSMETIC-07** (integration): Given The two founder accounts named by the migration and an entitled test account; when open the state, wear and remove the crown, buy it, and try to change or delete the entitlement; then the crown is in their inventory by default and in the catalog as a founder reward, it can be worn and removed freely with no effect on coins, XP or goals, it cannot be bought, and the entitlement cannot be changed or deleted while the account exists.
+- **COSMETIC-08** (ui): Given A signed-in player without the crown, then the same account after being entitled; when open Equipment, wear the crown, save and take it off again; then the crown is absent before and present after, wearing and removing it is free, and it is kept in Equipment afterwards.
 
 ## CHEST: Exploration chests
 
@@ -782,7 +791,7 @@ Goal: Show competition on the map without publishing private movement.
 Rules:
 
 - Separate personal fog from public game-board cells.
-- Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name, never a Google or real name or email (D15).
+- Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name and current appearance (D24), never a Google or real name or email (D15).
 - The server returns only revealed cells, paged and rate limited, with no account identifiers and no capture time except for the viewer's own cells. Own and others' territory are distinguished; guild filtering arrives with M7.
 - A rival's detail shows only the area visible to the viewer, never the zone's full size, outline or hidden share.
 
@@ -794,6 +803,7 @@ Acceptance scenarios:
 
 - **TERRITORY-01** (integration): Given A viewport containing foreign territory that is partly inside the viewer's revealed map; when open the map; then show only the revealed part with its owner's display name, show no territory, owner or outline under fog, never reveal the zone's full size or shape, and show no raw path, exact live marker or private identity.
 - **TERRITORY-02** (ui): Given A newer takeover followed by a stale response; when refresh detail; then keep current version and correct own/foreign style.
+- **TERRITORY-03** (integration): Given A rival who wears the Founder's Crown and another who does not, holding ground the viewer has revealed, and a stranger who has revealed nothing; when load the territory; then the viewer gets each owner's current worn look and character by display name for revealed ground only, the stranger gets none, no account identifier is sent, a later change shows on the next load, and an unknown look is drawn with the shipped character.
 
 ## ACTIVITY: Personal capture cards and zone images
 
@@ -852,6 +862,9 @@ Rules:
 - Use confirmed activity events only; reward once per user/objective/window.
 - Show progress, completion, claimed state and time remaining; do not double-credit replays.
 - Mode-specific distance/time targets use the confirmed expedition mode, not the player’s current specialization. Shared and mode-specific goals have explicit eligibility and caps.
+- The daily distance goal is one shared goal for every mode: 3 km walking, 4 km running or 10 km cycling count the same, mixed activities add up in proportion, and it pays one reward however it is reached (D23).
+- The daily discovery goal can also be completed by revisiting known ground, five revisited places counting as one new place, for the same single reward (D23).
+- A completed goal can be claimed, and a late-synced adventure still counts, until 24 hours after its window ends (D23).
 
 End result: Daily/weekly goals that roll over predictably and grant each eligible reward once.
 
@@ -864,6 +877,9 @@ Acceptance scenarios:
 - **GOALS-03** (integration): Given An offline expedition arrives after a goal cutoff; when submit; then apply the published late-arrival rule and explain eligibility.
 - **GOALS-04** (integration): Given A running goal and a completed walking expedition; when change specialization to Runner and replay the event; then do not make the walking expedition eligible or grant another reward.
 - **GOALS-05** (ui): Given A player whose confirmed walk completed daily goals; when claim one goal, then open its history, achievements and records; then the XP and coins are shown once, the claimed goal cannot be claimed again, and the history, unlocked achievement and confirmed distance are listed.
+- **GOALS-06** (integration): Given Players who walk 3 km, run 4 km, cycle 10 km, or a mix of modes adding up to the same share; when check the daily distance goal one metre short and at the target; then it completes exactly at the target in every case and pays one 40 XP and 10 coin reward, however far or in how many modes they went.
+- **GOALS-07** (integration): Given An established player whose nearby places are already discovered; when revisit known ground, alone or with a few new places, on the same day; then five revisited places count as one new place towards the discovery goal, completing it pays its single reward once, and further new places pay nothing more.
+- **GOALS-08** (integration): Given A goal completed yesterday and one completed two days ago, neither claimed; when claim each after the 24-hour late window is open and again after it closes; then yesterday's goal is claimable until 24 hours after its window ended, the older one is refused as closed, and nothing is paid twice.
 
 ## FRIENDS: Friendship and social access
 
@@ -1058,3 +1074,4 @@ Acceptance scenarios:
 - **MODE_REWARDS-02** (integration): Given A fixed recorded Walk activity and rules version; when change preference to Runner or Cyclist before submitting and retrying; then return the same Walk rewards exactly once.
 - **MODE_REWARDS-03** (integration): Given A trace outside selected walking limits; when submit as Walk with a claimed bonus; then reject ineligible movement/bonus without auto-upgrading its mode.
 - **MODE_REWARDS-04** (integration): Given A cycling capture exceeding its approved area or reward cap; when finalize and replay it; then enforce mode-specific capture/reward limits and return an unchanged final result.
+- **MODE_REWARDS-05** (integration): Given The same places travelled again by walking, running and cycling; when finalize each adventure in turn; then first-discovery XP is paid once for the places found and never repeated by changing mode.

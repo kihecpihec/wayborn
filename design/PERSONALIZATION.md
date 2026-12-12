@@ -1,8 +1,13 @@
-# Character personalization (proposal, not approved)
+# Character personalization (approved, D24)
 
-Status: 11 December 2026. Design only. **Nothing here is implemented, canonical or approved**, and nothing was tested
-on a device. Pencil page **07b Character personalization (PROPOSAL, not approved)** in `wayborn.pen`; the approved
-pages are unchanged. Not in `screen-manifest.json` until approved.
+Status: **approved by Ismar on 12 December 2026** (decision D24) and built in M5 (in review, not on a device yet). Canonical
+nodes are on Pencil page **07b Character personalization** in `wayborn.pen` and are listed in `screen-manifest.json`
+(COS-05 to COS-08, COS-01b, MAP-25, MAP-25b, ART-01). The 2× exports are in `exports/profile-cosmetics/` and
+`exports/world-map-adventure/` (identical copies remain in `exports/proposals/personalization/`).
+
+**Pending in Pencil (not done):** the pen.dev plan limit was reached on 12 December 2026, so the page is still titled
+"07b ... (PROPOSAL, not approved)" and the kit (`pnVbT`: option tile, swatch, owner tag, owner dot) has not been moved to
+page 03. Node ids and exports will not change. Rename the page, move the kit and re-export when the plan allows.
 
 | ID | Screen | Node | Export |
 | --- | --- | --- | --- |
@@ -32,16 +37,16 @@ Options: 2 base characters, 6 skin tones, 8 hairstyles, 8 hair colours, 5 eye co
 
 - Customize has two sections, **Appearance** and **Equipment**. Appearance options are free and never sold.
 - One Save appearance and one Reset cover both sections; leaving discards the preview.
-- The Founder's Crown is server-granted headwear. It is never sold, and accounts without it never see it.
+- The Founder's Crown is server-granted headwear. It is never sold, never unlockable, and accounts without it never see it.
 - Territory tags show the owner's pixel portrait beside the display name, only inside the revealed map (D15).
 
-## Decisions needed
+## Decisions (all taken on 12 December 2026, D24)
 
-1. Approve the artwork: both bases, hairstyles, colours and the crown.
-2. Who is a founder? For example: every account created before a date, a fixed list, or the project team only.
-3. May other players see a territory owner's appearance? D15 covers the display name only. This is new shared data
-   and needs a specification change, including whether a player can opt out.
-4. Should facial hair be offered on both bases (as drawn)?
+1. Artwork approved: both bases, hairstyles, colours and the crown.
+2. Who is a founder: exactly two accounts, Ismar and Hanan, by immutable account id, by migration. Never automatic.
+3. Owners' appearance is shown with their display name inside the viewer's revealed map (D15 amended). No opt-out.
+4. Facial hair and every other option are open on both bases.
+5. All appearance options are free. Swatch touch targets are 48 pt where practical.
 
 ## Limits and gaps
 
@@ -58,3 +63,16 @@ Options: 2 base characters, 6 skin tones, 8 hairstyles, 8 hair colours, 5 eye co
   map page must compose layers at run time; this should need no new native dependency, so it can ship over the air.
 - Appearance needs additive columns and a server function that validates every value; existing rows default to the
   shipped look.
+
+## Built, and where it differs from the frames
+
+The app (`CustomizeScreen`, `AvatarStage`, `ItemSheet`, map territory tags) follows the approved frames. Differences:
+
+| Where | Difference | Reason |
+| --- | --- | --- |
+| Hair colours (COS-06) | Eight swatches wrap to a second row of one | 48 pt targets do not fit eight in 350 pt |
+| Appearance stage | Shown with a bare head, the map tile keeps the worn head item | As in the frames, so hair and face can be judged |
+| Option tiles | Show the player's own current look, not a fixed example | Better preview; same tile size |
+| Map tags | Names are Nunito, not Pixelify Sans, and the crown mark is a 2x pixel crown | The map page is a web view without the app font |
+| Web build | Screenshots are browser captures | Not device evidence |
+| Not designed, not built | Onboarding character step, loading/save-failed/offline states beyond the existing notices, crown in Collection, guild tags, Android | Listed as limits above |

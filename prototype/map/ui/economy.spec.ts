@@ -213,7 +213,7 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
 });
 
-test("FOUNDER-01: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
+test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await register(page);
   await tab(page, 'Profile');
