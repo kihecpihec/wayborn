@@ -172,7 +172,7 @@ insert into public.cosmetic_items (id, slot, name, description, price, source, u
 
 insert into public.goal_definitions
   (id, cadence, title, subtitle, metric, target, modes, xp, coins, icon, sort_order) values
-  ('daily_walk_3km', 'daily', 'Walk 3 km', 'Distance in any mode counts', 'distance_m', 3000, null, 40, 10, 'boot', 10),
+  ('daily_walk_3km', 'daily', 'Walk 3 km', 'Walking and running count', 'distance_m', 3000, array['walk', 'run'], 40, 10, 'boot', 10),
   ('daily_new_places_20', 'daily', 'Discover 20 new places', 'Places you have never visited', 'new_cells', 20,
     null, 60, 18, 'compass', 20),
   ('daily_close_loop', 'daily', 'Close one loop', 'Capture ground with a closed route', 'captures', 1,

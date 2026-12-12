@@ -537,10 +537,11 @@ Status: proposed on 10 December 2026 and **not accepted**. The amounts come from
 catalog and contract are in [M5 progression and economy](../m5-economy.md).
 
 1. Coins are earned from goals and achievements only; no real money. Cosmetics change appearance only.
-2. Goals use confirmed adventures and the recorded mode. All four launch goals accept every mode.
+2. Goals use confirmed adventures and the recorded mode. The daily distance goal accepts walking and running, not
+   cycling (adjusted 11 December 2026, to be confirmed by the owner); the other three goals accept every mode.
 3. A perfect week earns about 306 coins and 1,440 XP; buying all eight shop items costs 1,780 coins.
 4. Windows are UTC. A reward can be synced and claimed until 6 hours after the window closes.
-5. Open for review: the amounts, whether cycling should count towards the distance goal (D14),
+5. Open for review: the amounts, whether cycling needs its own distance goal (D14),
    the grace period and reset time, whether achievements pay coins, and the price scale.
 
 MODE_REWARDS stays planned: mode fairness needs an approved tolerance (D14).

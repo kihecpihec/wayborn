@@ -451,6 +451,17 @@ describe("goal windows and claims", () => {
     assert.equal((await rpc(p.client, "records")).territoryCells, 3);
   });
 
+  test("the daily distance goal counts walking and running, never cycling", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    const progress = async () => goalIn(await rpc(p.client, "goals_view"), "daily", "daily_walk_3km").progress;
+    await finalize(p, { mode: "cycle", distance: 5000, finishedAt: now });
+    assert.equal(await progress(), 0);
+    await finalize(p, { mode: "walk", distance: 1000, finishedAt: now });
+    await finalize(p, { mode: "run", distance: 2000, finishedAt: now });
+    assert.equal(await progress(), 3000);
+  });
+
   test("a run-only goal is not satisfied by a walk, and there is no client input that changes that", async () => {
     const p = await player();
     const goal = `test_run_only_${randomUUID().replaceAll("-", "")}`;

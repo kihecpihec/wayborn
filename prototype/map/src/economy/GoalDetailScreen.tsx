@@ -39,7 +39,7 @@ function criteria({ goal, window }: GoalCard): { icon: IconName; text: string }[
   }[goal.metric];
   return [
     { icon: "sparkles", text: what },
-    { icon: "walk", text: goal.modes ? `Only: ${goal.modes.join(", ")}` : "Any mode: walk, run or cycle" },
+    { icon: "walk", text: goal.modes ? `Only: ${goal.modes.join(" and ")}` : "Any mode: walk, run or cycle" },
     { icon: "shieldCheck", text: "Confirmed adventures only" },
     { icon: "clock", text: window.cadence === "daily" ? "Today's window, shown in your timezone" : "This week's window, shown in your timezone" },
   ];

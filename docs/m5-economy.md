@@ -98,7 +98,7 @@ run:{...}, cycle:{...}}}` from confirmed data only.
 
 ## Trial catalog `economy-v1`
 
-Goals (design GOL-01): daily "Walk 3 km" (any mode, 3,000 m: 40 XP + 10 coins), "Discover 20 new places" (20 new cells:
+Goals (design GOL-01): daily "Walk 3 km" (walking and running, not cycling; 3,000 m: 40 XP + 10 coins), "Discover 20 new places" (20 new cells:
 60 XP + 18 coins), "Close one loop" (1 capture: 80 XP + 10 coins); weekly "Explore on 5 days" (5 active days: 180 XP +
 40 coins). A player who completes everything earns at most 38 coins and 180 XP a day plus 40 coins and 180 XP a week:
 about 306 coins and 1,440 XP in a perfect week.
@@ -114,7 +114,9 @@ places, 40 coins, Ranger hat), Cartographer (5,000 places, 100); Level 5 (15), L
 
 ## Decisions for review (nothing here is final)
 
-Recorded as D23 (proposed). Open: the amounts above, the any-mode distance goal and cycling (D14),
+Recorded as D23 (proposed). The daily distance goal counts walking and running only (11 December 2026): it was the one adjustment recommended in
+review, applied when the owner asked to proceed with the approved adjustments. **Confirm that this is the whole list.**
+Open: the amounts above,
 claim-before-lapse rule and grace length, UTC reset time, whether achievements pay coins, the price scale, and
 whether achievement-only items may ever become purchasable. Achievements are retroactive: an existing player's first visit unlocks, and pays, everything their
 confirmed history already reaches.
