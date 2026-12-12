@@ -27,12 +27,6 @@ const sheetOptions =
         contentStyle: { backgroundColor: color.surfaceSheet },
       } as const);
 
-// COS-04 is taller than its content can always fit, so it uses a large detent and scrolls.
-const tallSheetOptions =
-  Platform.OS === "web"
-    ? sheetOptions
-    : ({ ...sheetOptions, sheetAllowedDetents: [0.92] as number[] } as const);
-
 // The signed-in app. The root layout only makes this group available with a session
 // and finished onboarding (Stack.Protected). Recording state lives here, above the
 // tab routes, so switching tabs never pauses, finishes or discards an adventure.
@@ -61,7 +55,8 @@ export default function SignedInLayout() {
                 {/* Sign out (SET-08): a native form sheet over Profile and Settings. */}
                 <Stack.Screen name="sign-out" options={sheetOptions} />
                 {/* M5: item preview and purchase (COS-04), goal claim (GOL-03) and result (GOL-04). */}
-                <Stack.Screen name="item/[id]" options={tallSheetOptions} />
+                {/* COS-04 scrolls inside a fixed-height frame (SheetFrame), so it fits to contents like the others. */}
+                <Stack.Screen name="item/[id]" options={sheetOptions} />
                 <Stack.Screen name="claim" options={sheetOptions} />
                 <Stack.Screen name="collected" />
                 <Stack.Screen name="username" options={{ presentation: "modal" }} />

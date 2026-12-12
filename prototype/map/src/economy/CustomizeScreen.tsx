@@ -1,6 +1,6 @@
 // COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free) and Equipment (items you own). A tile only
 // previews; Profile and the Map change after the server saves. One Save and one Reset cover both sections.
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon, largeSprite, miniSprite } from "../avatar/sprites";
@@ -38,6 +38,13 @@ export function CustomizeScreen() {
   const [slot, setSlot] = useState<CosmeticSlot>("head");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Brief confirmation after a save; the saved state itself shows no badge. */
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
   const preview: Avatar = { ...saved, ...changes };
   const changed = !sameAvatar(preview, saved);
   const itemsChanged = !sameLook(preview, saved);
@@ -47,6 +54,7 @@ export function CustomizeScreen() {
 
   const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
     setError(null);
+    setJustSaved(false);
     setChanges((current) => ({ ...current, [key]: value }));
   };
 
@@ -58,6 +66,7 @@ export function CustomizeScreen() {
     if (result?.status === "ok") {
       haptics.confirmed();
       setChanges({});
+      setJustSaved(true);
       return;
     }
     haptics.failure();
@@ -121,7 +130,7 @@ export function CustomizeScreen() {
       <AvatarStage
         look={preview}
         bareHead={section === "appearance"}
-        chip={changed ? { label: "Preview · not saved", icon: "show" } : { label: "Equipped · Saved", icon: "check" }}
+        chip={changed ? { label: "Preview · not saved", icon: "show" } : justSaved ? { label: "Saved", icon: "check" } : null}
       />
       {!economy.state ? (
         <OfflineNotice />

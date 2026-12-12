@@ -23,7 +23,8 @@ export function AvatarStage({
   /** Appearance (COS-05 to COS-07) shows the head bare so hair and face can be judged; the map tile still wears the head item. */
   bareHead?: boolean;
   stage?: keyof typeof stages;
-  chip: { label: string; icon: IconName };
+  /** Only a state worth noticing (preview, unsaved, just saved); the normal saved state shows none. */
+  chip?: { label: string; icon: IconName } | null;
   children?: ReactNode;
 }) {
   const { art, height, top, artHeight, character, feet } = stages[stage];
@@ -37,7 +38,7 @@ export function AvatarStage({
         accessibilityLabel="Your character"
         style={{ height: character, width: Math.round((character * 21) / 26), marginBottom: feet }}
       />
-      <Capsule tone="gold" label={chip.label} icon={chip.icon} testID="stage-chip" style={styles.chip} />
+      {chip ? <Capsule tone="gold" label={chip.label} icon={chip.icon} testID="stage-chip" style={styles.chip} /> : null}
       <View style={styles.onMap} accessible accessibilityRole="image" accessibilityLabel="On map">
         <AvatarWorldPresence source={miniSprite(look)} decorative />
         <AppText variant="captionStrong" tone="textSecondary" chrome>
