@@ -1,7 +1,11 @@
 // Wire shapes of the M5 economy RPCs (docs/m5-economy.md). The server owns every value here; the app
 // only displays them and sends ids. Pure; no react-native.
+import type { Character } from "../avatar/character";
+
 export type CosmeticSlot = "head" | "outfit" | "pack";
 export type Appearance = { head: string; outfit: string; pack: string };
+/** The saved look as the server sends it: worn items, the personal character and when it was saved. */
+export type SavedAppearance = Appearance & Character & { updatedAt: number };
 
 export type CatalogItem = {
   id: string;
@@ -9,7 +13,7 @@ export type CatalogItem = {
   name: string;
   description: string;
   price: number | null;
-  source: "starter" | "shop" | "achievement";
+  source: "starter" | "shop" | "achievement" | "founder";
   unlockHint: string | null;
   sortOrder: number;
 };
@@ -18,7 +22,7 @@ export type EconomyState = {
   version: string;
   serverNow: number;
   wallet: { balance: number };
-  appearance: Appearance & { updatedAt: number };
+  appearance: SavedAppearance;
   catalog: CatalogItem[];
   inventory: { itemId: string; source: string; acquiredAt: number }[];
 };
@@ -30,15 +34,16 @@ export type PurchaseResult =
   | { status: "already_owned" | "not_for_sale" | "unknown_item" | "invalid_request" | "key_conflict" };
 
 export type EquipResult =
-  | { status: "ok"; appearance: Appearance }
-  | { status: "not_owned" | "wrong_slot" | "unknown_item"; itemId: string };
+  | { status: "ok"; appearance: SavedAppearance }
+  | { status: "not_owned" | "wrong_slot" | "unknown_item"; itemId: string }
+  | { status: "invalid_character"; field?: string };
 
 export type GoalStatus = "in_progress" | "complete" | "claimed";
 export type Goal = {
   id: string;
   title: string;
   subtitle: string;
-  metric: "distance_m" | "new_cells" | "captures" | "active_days";
+  metric: "distance_m" | "new_cells" | "captures" | "active_days" | "effort_distance" | "effort_places";
   target: number;
   modes: string[] | null;
   xp: number;

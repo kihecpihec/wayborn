@@ -1,6 +1,7 @@
 // How the economy reads on screen. Display only: balances, ownership, progress and rewards are the
 // server's; nothing here computes an amount the server then trusts. Pure; no react-native.
 import { formatDistance } from "../navigation/adventureBanner";
+import { sameCharacter, type Avatar } from "../avatar/character";
 import type { Appearance, CatalogItem, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
 
 export const SLOTS: readonly CosmeticSlot[] = ["head", "outfit", "pack"];
@@ -18,6 +19,9 @@ export function itemState(item: CatalogItem, owned: ReadonlySet<string>, saved: 
 
 export const sameLook = (a: Appearance, b: Appearance) => SLOTS.every((slot) => a[slot] === b[slot]);
 
+/** Items and character both. */
+export const sameAvatar = (a: Avatar, b: Avatar) => sameLook(a, b) && sameCharacter(a, b);
+
 /** "Gold cap · Trail jacket · Daypack" */
 export function lookLabel(look: Appearance, catalog: readonly CatalogItem[]): string {
   return SLOTS.map((slot) => catalog.find((item) => item.id === look[slot])?.name ?? look[slot]).join(" · ");
@@ -25,6 +29,9 @@ export function lookLabel(look: Appearance, catalog: readonly CatalogItem[]): st
 
 /** Coins still needed for an item, or 0 when affordable. */
 export const shortfall = (price: number, balance: number) => Math.max(0, price - balance);
+
+/** Goals whose progress counts places: new ones, and for the shared places goal also revisited ones. */
+export const countsPlaces = (goal: Pick<Goal, "metric">) => goal.metric === "new_cells" || goal.metric === "effort_places";
 
 /** Time left on the server's clock: "6h 12m", "4d 06h", "12m". */
 export function timeLeft(end: number, serverNow: number): string {
@@ -36,9 +43,12 @@ export function timeLeft(end: number, serverNow: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-/** "3.0 / 3 km", "12 / 20", "3 / 5 days". Progress never reads past the target. */
+/** "3.0 / 3 km", "62%", "12 / 20", "3 / 5 days". Progress never reads past the target. */
 export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">): string {
   const done = Math.min(goal.progress, goal.target);
+  // The shared distance goal counts walking, running and cycling in walking-equivalent metres (D23): a percentage is the
+  // honest reading. Rounded down, so an unfinished goal never reads as reached.
+  if (goal.metric === "effort_distance") return `${Math.floor((done / goal.target) * 100)}%`;
   if (goal.metric === "distance_m") {
     // Rounded down, so an unfinished goal never reads as reached.
     return `${(Math.floor(done / 100) / 10).toFixed(1)} / ${formatTargetKm(goal.target)} km`;

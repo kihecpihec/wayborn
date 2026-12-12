@@ -41,15 +41,18 @@ export function normalizeLook(value: unknown): Look {
 
 /** The Founder's Crown is wearable by anyone who is shown wearing it, but it is only ever owned through a server grant. */
 export const WEARABLE_HEADS: readonly string[] = [...HEADS, FOUNDERS_CROWN];
+/** What a sprite can be drawn with: any wearable head, or none at all (option tiles show the hair and face bare). */
+export const BARE_HEAD = "none";
+const DRAWABLE_HEADS: readonly string[] = [...WEARABLE_HEADS, BARE_HEAD];
 
 /** A complete appearance as the server stores it and other players see it: cosmetics plus the character. */
 export function normalizeAvatar(value: unknown): Avatar {
   const given = record(value);
-  const look = normalizeLook({ ...given, head: known(WEARABLE_HEADS, given.head) ? HEADS[0] : given.head });
+  const look = normalizeLook({ ...given, head: known(DRAWABLE_HEADS, given.head) ? HEADS[0] : given.head });
   return {
     ...normalizeCharacter(given),
     ...look,
-    head: known(WEARABLE_HEADS, given.head) ? (given.head as string) : look.head,
+    head: known(DRAWABLE_HEADS, given.head) ? (given.head as string) : look.head,
   };
 }
 

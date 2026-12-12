@@ -64,6 +64,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   // Not affordable: the price stays visible, nothing can be bought.
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   const customize = page.getByTestId('customize-screen');
+  await customize.getByRole('tab', { name: 'Equipment' }).click();
   await customize.getByTestId('open-shop').click();
   const shop = page.getByTestId('shop-screen');
   await expect(shop.getByTestId('shop-star_beanie')).toContainText('120 more');
@@ -76,6 +77,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await reopen(page, 'Profile');
   await expect(profile(page).getByTestId('coin-balance')).toHaveText('410');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  await customize.getByRole('tab', { name: 'Equipment' }).click();
   await customize.getByTestId('open-shop').click();
   await shot(page, 'shop');
   await shop.getByTestId('shop-star_beanie').click();
@@ -90,6 +92,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await reopen(page, 'Profile');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   await expect(customize.getByTestId('active-look')).toContainText('Gold cap · Trail jacket · Daypack');
+  await customize.getByRole('tab', { name: 'Equipment' }).click();
   await customize.getByTestId('slot-star_beanie').click();
   await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
   await expect(customize.getByTestId('active-look')).toContainText('Gold cap');
@@ -116,17 +119,17 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   const { email } = await register(page);
   await tab(page, 'Goals');
   const goals = page.getByTestId('goals-screen');
-  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('0.0 / 3 km');
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText('0%');
   await expect(goals.getByTestId('window-daily')).toContainText('Resets in');
   await shot(page, 'goals-empty');
 
   await walk(await userId(email));
   await reopen(page, 'Goals');
-  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('3.0 / 3 km · complete');
-  await expect(goals.getByTestId('goal-daily_new_places_20')).toContainText('20 / 20 · complete');
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText('100% · complete');
+  await expect(goals.getByTestId('goal-daily_places')).toContainText('20 / 20 · complete');
   await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5 days');
   await shot(page, 'goals-complete');
-  await goals.getByTestId('claim-daily_walk_3km').click();
+  await goals.getByTestId('claim-daily_distance').click();
   const sheet = page.getByTestId('claim-sheet');
   await expect(sheet).toContainText('+40 XP');
   await shot(page, 'claim');
@@ -137,18 +140,18 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   await expect(collected).toContainText('Coin balance');
   await shot(page, 'collected');
   await collected.getByRole('button', { name: 'Back to goals' }).click();
-  await expect(goals.getByTestId('goal-daily_walk_3km')).toContainText('collected');
-  await expect(goals.getByTestId('claim-daily_walk_3km')).toHaveCount(0);
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText('collected');
+  await expect(goals.getByTestId('claim-daily_distance')).toHaveCount(0);
 
-  await goals.getByTestId('goal-daily_new_places_20').getByRole('button', { name: /^Discover 20 new places/ }).first().click();
+  await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Discover 20 new places/ }).first().click();
   const detail = page.getByTestId('goal-screen');
-  await expect(detail).toContainText('Places you discover for the first time');
+  await expect(detail).toContainText('New places count 1 each');
   await shot(page, 'goal-detail');
   await detail.getByRole('button', { name: 'Back', exact: true }).click();
 
   await goals.getByTestId('goal-history').click();
   const history = page.getByTestId('history-screen');
-  await expect(history.getByTestId('history-daily_walk_3km-claimed')).toContainText('+40 XP');
+  await expect(history.getByTestId('history-daily_distance-claimed')).toContainText('+40 XP');
   await shot(page, 'history');
 
   await page.goto('/');
@@ -159,4 +162,93 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   await profile(page).getByRole('tab', { name: 'Records' }).click();
   await expect(profile(page).getByTestId('profile-distance')).toContainText('3.20 km');
   await shot(page, 'records');
+});
+
+test('COSMETIC-04: Appearance and Equipment are separate, every appearance option works on both bases and persists', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  await tab(page, 'Profile');
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  const customize = page.getByTestId('customize-screen');
+  // Appearance opens first, with the shipped character chosen.
+  await expect(customize.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+  await expect(customize.getByTestId('base-masculine')).toHaveAttribute('aria-selected', 'true');
+  await expect(customize.getByTestId('slot-gold_cap')).toHaveCount(0);
+  await shot(page, 'appearance-body');
+
+  await customize.getByTestId('base-feminine').click();
+  await customize.getByTestId('skin-honey').click();
+  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+  await customize.getByRole('tab', { name: 'Hair' }).click();
+  await customize.getByTestId('hair-braids').click();
+  await customize.getByTestId('haircolour-chestnut').click();
+  await shot(page, 'appearance-hair');
+  await customize.getByRole('tab', { name: 'Face' }).click();
+  await customize.getByTestId('eyes-green').click();
+  await customize.getByTestId('facial-beard').click(); // facial hair is open to both bases
+  await customize.getByTestId('detail-glasses').click();
+  await shot(page, 'appearance-face');
+  // Equipment is its own section and keeps the unsaved appearance preview.
+  await customize.getByRole('tab', { name: 'Equipment' }).click();
+  await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
+  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+  await customize.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+
+  const saved = async () => {
+    const { data, error } = await admin().from('appearance').select('*').eq('user_id', await userId(email)).single();
+    if (error) throw error;
+    return data;
+  };
+  expect(await saved()).toMatchObject({
+    base: 'feminine', skin: 'honey', hair: 'braids', hair_colour: 'chestnut', eyes: 'green', facial_hair: 'beard', detail: 'glasses',
+    head: 'gold_cap', outfit: 'trail_jacket', pack: 'daypack',
+  });
+  await reopen(page, 'Profile');
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
+  await customize.getByTestId('base-masculine').click();
+  await customize.getByRole('button', { name: 'Reset' }).click();
+  await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
+  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+});
+
+test("FOUNDER-01: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  await tab(page, 'Profile');
+  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  const customize = page.getByTestId('customize-screen');
+  await customize.getByRole('tab', { name: 'Equipment' }).click();
+  await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
+  await expect(customize.getByTestId('slot-founders_crown')).toHaveCount(0);
+  await tab(page, 'Profile'); // still signed in; open the shop: the crown is not on sale either
+  await page.goto('/');
+  await tab(page, 'Profile');
+  await profile(page).getByTestId('open-collection').click();
+  await expect(page.getByTestId('collection-count')).toHaveText('3 / 14');
+
+  const id = await userId(email);
+  const { error } = await admin().from('cosmetic_entitlements').insert({ user_id: id, item_id: 'founders_crown', reason: 'test', granted_at: Date.now() });
+  if (error) throw error;
+  try {
+    await reopen(page, 'Profile');
+    await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+    await customize.getByRole('tab', { name: 'Equipment' }).click();
+    await customize.getByTestId('slot-founders_crown').click();
+    await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+    await shot(page, 'founders-crown');
+    await customize.getByRole('button', { name: 'Save appearance' }).click();
+    await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+    await expect(customize.getByTestId('active-look')).toContainText("Founder's Crown");
+    // Taking it off is free and keeps it.
+    await customize.getByTestId('slot-gold_cap').click();
+    await customize.getByRole('button', { name: 'Save appearance' }).click();
+    await expect(customize.getByTestId('slot-founders_crown')).toBeVisible();
+    await expect(customize.getByTestId('active-look')).toContainText('Gold cap');
+  } finally {
+    // The grant is immutable while the account exists, so the account goes first.
+    await admin().auth.admin.deleteUser(id);
+    await admin().from('cosmetic_entitlements').delete().eq('user_id', id);
+  }
 });

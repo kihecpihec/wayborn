@@ -10,7 +10,7 @@ import { useWalkSession } from "../WalkSession";
 import { AppText, Button, Capsule, Coin, CoinBalance, GlassRoundButton, Icon, ProgressTrack, XpBar, color, haptics, radius, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { goalSections, progressLabel, timeLeft, type GoalCard } from "./model";
+import { countsPlaces, goalSections, progressLabel, timeLeft, type GoalCard } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { GoalWindow } from "./types";
 
@@ -138,7 +138,7 @@ function Section({ title, chip, cards }: { title: string; chip: string | null; c
 export function GoalCardView({ goal, window }: GoalCard) {
   const router = useRouter();
   const places = usePendingPlaces(window);
-  const pending = goal.metric === "new_cells" && goal.status === "in_progress" ? places : 0;
+  const pending = countsPlaces(goal) && goal.status === "in_progress" ? places : 0;
   const complete = goal.status === "complete";
   const claimed = goal.status === "claimed";
   const label = `${progressLabel(goal)}${complete ? " · complete" : claimed ? " · collected" : ""}${

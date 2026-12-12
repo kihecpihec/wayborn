@@ -609,7 +609,6 @@ describe("achievements and records", () => {
 });
 
 const CHARACTER = { base: "feminine", skin: "honey", hair: "braids", hairColour: "chestnut", eyes: "green", facialHair: "none", detail: "glasses" };
-const SHIPPED = { base: "masculine", skin: "peach", hair: "crop", hair_colour: "ink", eyes: "umber", facial_hair: "none", detail: "none" };
 const FOUNDERS = ["00151820-4002-4a9e-a37d-0f96934ab42c", "cfde5ed7-641f-4742-9807-e86bd028dbd3"];
 const saveLook = (p: Player, character: unknown, head = "gold_cap", outfit = "trail_jacket", pack = "daypack") =>
   rpc(p.client, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack, p_character: character });

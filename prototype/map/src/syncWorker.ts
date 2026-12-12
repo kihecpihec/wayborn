@@ -9,7 +9,7 @@
 // response without a second commit.
 import {
   ERROR_CODES, type ChunkAck, type ChunkUpload, type CommitRequest, type ErrorCode, type ExpeditionResult,
-  type OpenExpedition, type ProgressPage, type TerritoryCell, type TerritoryPage,
+  type OpenExpedition, type ProgressPage, type TerritoryCell, type TerritoryOwners, type TerritoryPage,
 } from "./contracts/expedition.ts";
 import { validateChunk, type Sha256Hex } from "./contracts/validate.ts";
 import { chunkBody, commitBody, planExpedition, toContractSamples, type ExpeditionPlan } from "./expeditionPlan.ts";
@@ -183,18 +183,20 @@ export function createSyncWorker(options: {
       if (!transport.territory) return;
       try {
         const cells: TerritoryCell[] = [];
+        const owners: TerritoryOwners = {};
         let after = "";
         let asOf = 0;
         for (let page = 0; page < 25; page++) {
           guard();
           const next = await transport.territory(after);
           cells.push(...next.cells);
+          Object.assign(owners, next.owners ?? {});
           asOf ||= next.asOf;
           if (!next.next) break;
           after = next.next;
         }
         guard();
-        await storage.saveTerritory({ asOf, cells });
+        await storage.saveTerritory({ asOf, cells, ...(Object.keys(owners).length ? { owners } : {}) });
       } catch (error) {
         if (error instanceof Stop) throw error;
         // Territory is a refreshable view: it never holds or fails an adventure.

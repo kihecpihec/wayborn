@@ -1,7 +1,8 @@
 // COS-04 Item preview and purchase. The server confirms price, funds and ownership; buying never equips.
 import React, { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { itemIcon } from "../avatar/sprites";
 import { AppText, Button, Capsule, CoinAmount, GlassRoundButton, Segmented, color, haptics, radius } from "../ui";
 import { AvatarStage } from "./AvatarStage";
 import { useEconomy } from "./EconomyProvider";
@@ -91,6 +92,19 @@ export function ItemSheet() {
       </AppText>
       {owned ? (
         <>
+          {item.source === "founder" ? (
+            <View style={[styles.panel, styles.founder]} testID="founder-reward">
+              <Image source={itemIcon(item.id)} resizeMode="contain" style={styles.founderIcon} accessibilityIgnoresInvertColors />
+              <View style={styles.grow}>
+                <AppText variant="sectionHeader" tone="textAccent">
+                  Founder reward
+                </AppText>
+                <AppText variant="rowValue" tone="textSecondary">
+                  Yours to keep. Not sold in the shop.
+                </AppText>
+              </View>
+            </View>
+          ) : null}
           <Capsule label="In your collection" icon="owned" testID="item-owned" />
           <Button
             label="Customize avatar"
@@ -152,6 +166,8 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },
   chips: { flexDirection: "row", gap: 8 },
+  founder: { flexDirection: "row", alignItems: "center", gap: 14 },
+  founderIcon: { width: 56, height: 56 },
   panel: { padding: 16, gap: 8, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
   line: { flexDirection: "row", alignItems: "center" },
   total: { borderTopWidth: 1, borderTopColor: color.progressTrack, paddingTop: 10 },

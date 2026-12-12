@@ -6,13 +6,15 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { AppState, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";
-import { DEFAULT_LOOK, normalizeLook, type Look } from "../avatar/appearance";
+import { DEFAULT_LOOK, normalizeAvatar } from "../avatar/appearance";
+import { DEFAULT_CHARACTER, type Avatar } from "../avatar/character";
 import { useSync } from "../SyncProvider";
 import { economyApi } from "./api";
 import { purchaseKey } from "./model";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
-type Cached = { balance: number; look: Look };
+type Cached = { balance: number; look: Avatar };
+const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
 async function readCache(accountId: string): Promise<Cached | null> {
@@ -23,7 +25,7 @@ async function readCache(accountId: string): Promise<Cached | null> {
         : await SecureStore.getItemAsync(cacheKey(accountId));
     if (!raw) return null;
     const value = JSON.parse(raw);
-    return typeof value?.balance === "number" ? { balance: value.balance, look: normalizeLook(value.look) } : null;
+    return typeof value?.balance === "number" ? { balance: value.balance, look: normalizeAvatar(value.look) } : null;
   } catch {
     return null;
   }
@@ -44,8 +46,8 @@ type Value = {
   state: EconomyState | null;
   /** Confirmed coin balance, or null when this device has never received it. */
   balance: number | null;
-  /** The saved look, shown on Profile and the Map. Never a preview. */
-  look: Look;
+  /** The saved look and character, shown on Profile and the Map. Never a preview. */
+  look: Avatar;
   owned: ReadonlySet<string>;
   goals: GoalsView | null;
   /** When `goals` was received, to run its countdown on the server's clock. */
@@ -55,7 +57,7 @@ type Value = {
   refresh: () => Promise<void>;
   /** null: the server couldn't be reached, so nothing is known to have happened. */
   purchase: (itemId: string, price: number) => Promise<PurchaseResult | null>;
-  equip: (look: Look) => Promise<EquipResult | null>;
+  equip: (look: Avatar) => Promise<EquipResult | null>;
   claim: (goalId: string, windowStart: number) => Promise<ClaimResult | null>;
 };
 const Context = createContext<Value | null>(null);
@@ -94,7 +96,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     if (totals) setRecords(totals);
     if (next) {
       setState(next);
-      const value = { balance: next.wallet.balance, look: normalizeLook(next.appearance) };
+      const value = { balance: next.wallet.balance, look: normalizeAvatar(next.appearance) };
       setCached(value);
       void writeCache(accountId, value);
     }
@@ -129,8 +131,9 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     [api, refresh],
   );
   const equip = useCallback(
-    async (look: Look) => {
-      const result = await api.equip(look.head, look.outfit, look.pack);
+    async (look: Avatar) => {
+      const { base, skin, hair, hairColour, eyes, facialHair, detail } = look;
+      const result = await api.equip(look.head, look.outfit, look.pack, { base, skin, hair, hairColour, eyes, facialHair, detail });
       if (result) await refresh();
       return result;
     },
@@ -155,7 +158,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       status,
       state,
       balance: state?.wallet.balance ?? cached?.balance ?? null,
-      look: state ? normalizeLook(state.appearance) : (cached?.look ?? DEFAULT_LOOK),
+      look: state ? normalizeAvatar(state.appearance) : (cached?.look ?? DEFAULT_AVATAR),
       owned: new Set(state?.inventory.map((entry) => entry.itemId) ?? []),
       goals: goals?.view ?? null,
       goalsAt: goals?.at ?? 0,

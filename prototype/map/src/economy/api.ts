@@ -2,6 +2,7 @@
 // player's purchase, equip or claim can never be sent with another's token. A null result means the
 // server could not be asked (offline, unreachable or not deployed): nothing is assumed to have happened.
 import { accounts } from "../auth";
+import type { Character } from "../avatar/character";
 import type {
   AchievementsView,
   ClaimResult,
@@ -36,8 +37,8 @@ export function economyApi(accountId: string) {
     wallet: (before?: number) => call<WalletPage>(accountId, "wallet_history", before ? { p_before: before } : {}),
     purchase: (itemId: string, key: string, expectedPrice: number) =>
       call<PurchaseResult>(accountId, "purchase_item", { p_item: itemId, p_key: key, p_expected_price: expectedPrice }),
-    equip: (head: string, outfit: string, pack: string) =>
-      call<EquipResult>(accountId, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack }),
+    equip: (head: string, outfit: string, pack: string, character?: Character) =>
+      call<EquipResult>(accountId, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack, p_character: character ?? null }),
     claim: (goalId: string, windowStart: number) =>
       call<ClaimResult>(accountId, "goal_claim", { p_goal: goalId, p_window_start: windowStart }),
   };

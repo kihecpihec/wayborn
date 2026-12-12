@@ -218,4 +218,5 @@ export const itemSources: Record<string, number> = {
   "map_tube_pack": require("../../assets/ui/items/map_tube_pack.png"),
   "lantern_pack": require("../../assets/ui/items/lantern_pack.png"),
   "bedroll": require("../../assets/ui/items/bedroll.png"),
+  "founders_crown": require("../../assets/ui/items/founders_crown.png"),
 };

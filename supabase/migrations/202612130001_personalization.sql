@@ -24,7 +24,7 @@ alter table public.cosmetic_items add constraint cosmetic_items_source_check
   check (source in ('starter', 'shop', 'achievement', 'founder'));
 
 insert into public.cosmetic_items (id, slot, name, description, price, source, unlock_hint, sort_order) values
-  ('founders_crown', 'head', 'Founder''s Crown', 'Worn by the people who built Wayborn.', null, 'founder', null, 60);
+  ('founders_crown', 'head', 'Founder''s Crown', 'A gold crown set with a ruby and two sapphires, for the people who walked here first. It changes how you look, nothing else.', null, 'founder', null, 60);
 
 alter table public.inventory drop constraint inventory_source_check;
 alter table public.inventory add constraint inventory_source_check

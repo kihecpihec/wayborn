@@ -1,16 +1,30 @@
-// COS-01 Customize avatar. A tile only previews; Profile and the Map change after the server saves.
+// COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free) and Equipment (items you own). A tile only
+// previews; Profile and the Map change after the server saves. One Save and one Reset cover both sections.
 import React, { useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { largeSprite, miniSprite, itemIcon } from "../avatar/sprites";
-import type { Look } from "../avatar/appearance";
+import { itemIcon, largeSprite, miniSprite } from "../avatar/sprites";
+import { BARE_HEAD, type Look } from "../avatar/appearance";
+import {
+  CHARACTER_OPTIONS,
+  OPTION_NAMES,
+  sameCharacter,
+  swatch,
+  type Avatar,
+  type Character,
+} from "../avatar/character";
+import { portraitUri } from "../avatar/spriteUris";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, AvatarWorldPresence, Button, Capsule, Icon, ItemTile, Segmented, color, haptics, radius } from "../ui";
+import { AppText, AvatarWorldPresence, Button, Capsule, Icon, ItemTile, OptionTile, Segmented, Swatch, color, haptics, radius } from "../ui";
 import { AvatarStage } from "./AvatarStage";
 import { useEconomy } from "./EconomyProvider";
-import { SLOTS, SLOT_LABELS, lookLabel, sameLook } from "./model";
+import { SLOTS, SLOT_LABELS, lookLabel, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { CosmeticSlot } from "./types";
+
+type Section = "appearance" | "equipment";
+type Part = "body" | "hair" | "face";
+const rgb = ([r, g, b]: readonly number[]) => `rgb(${r}, ${g}, ${b})`;
 
 export function CustomizeScreen() {
   const router = useRouter();
@@ -18,14 +32,23 @@ export function CustomizeScreen() {
   const saved = economy.look;
   const catalog = economy.state?.catalog ?? [];
   /** Unsaved choices only, so a refreshed saved look is never overwritten by an old preview. */
-  const [changes, setChanges] = useState<Partial<Look>>({});
+  const [changes, setChanges] = useState<Partial<Avatar>>({});
+  const [section, setSection] = useState<Section>("appearance");
+  const [part, setPart] = useState<Part>("body");
   const [slot, setSlot] = useState<CosmeticSlot>("head");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const preview: Look = { ...saved, ...changes };
-  const changed = !sameLook(preview, saved);
+  const preview: Avatar = { ...saved, ...changes };
+  const changed = !sameAvatar(preview, saved);
+  const itemsChanged = !sameLook(preview, saved);
+  const characterChanged = !sameCharacter(preview, saved);
   const selected = catalog.find((item) => item.id === preview[slot]);
   const owned = catalog.filter((item) => item.slot === slot && economy.owned.has(item.id));
+
+  const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
+    setError(null);
+    setChanges((current) => ({ ...current, [key]: value }));
+  };
 
   const save = async () => {
     setSaving(true);
@@ -38,65 +61,171 @@ export function CustomizeScreen() {
       return;
     }
     haptics.failure();
-    setError(result ? "That item isn't in your collection." : "Couldn't save. Check your connection and try again.");
+    setError(
+      result
+        ? result.status === "invalid_character"
+          ? "That appearance isn't available."
+          : "That item isn't in your collection."
+        : "Couldn't save. Check your connection and try again.",
+    );
   };
+
+  /** A portrait with one option applied, drawn with the rest of the preview and a bare head. */
+  const tile = (key: keyof Character, id: string, size: 3 | 5 = 3) => portraitUri({ ...preview, [key]: id, head: BARE_HEAD }, size);
+
+  const tiles = (key: keyof Character, ids: readonly string[], testPrefix: string) => (
+    <View style={styles.tileGrid}>
+      {ids.map((id) => (
+        <OptionTile
+          key={id}
+          testID={`${testPrefix}-${id}`}
+          source={{ uri: tile(key, id) }}
+          label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+          selected={preview[key] === id}
+          onPress={() => choose(key, id as never)}
+        />
+      ))}
+    </View>
+  );
+  const swatches = (key: "skin" | "hairColour" | "eyes", ids: readonly string[], testPrefix: string) => (
+    <View style={styles.swatches}>
+      {ids.map((id) => (
+        <Swatch
+          key={id}
+          testID={`${testPrefix}-${id}`}
+          colour={rgb(swatch(key, id))}
+          label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+          selected={preview[key] === id}
+          onPress={() => choose(key, id as never)}
+        />
+      ))}
+    </View>
+  );
+  const heading = (title: string, key: keyof Character) => (
+    <AppText variant="sectionHeader">{`${title} · ${(OPTION_NAMES[key] as Record<string, string>)[preview[key]]}`}</AppText>
+  );
 
   return (
     <PushedScreen title="Customize" testID="customize-screen" onBack={() => router.back()}>
+      {economy.state ? (
+        <Segmented
+          label="Customize section"
+          value={section}
+          onChange={setSection}
+          options={[
+            { value: "appearance", label: "Appearance", marked: characterChanged },
+            { value: "equipment", label: "Equipment", marked: itemsChanged },
+          ]}
+        />
+      ) : null}
       <AvatarStage
         look={preview}
+        bareHead={section === "appearance"}
         chip={changed ? { label: "Preview · not saved", icon: "show" } : { label: "Equipped · Saved", icon: "check" }}
       />
       {!economy.state ? (
         <OfflineNotice />
       ) : (
         <>
-          <Segmented
-            label="Item type"
-            value={slot}
-            onChange={setSlot}
-            options={SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] }))}
-          />
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slots}>
-            {owned.map((item) => {
-              const equipped = saved[slot] === item.id;
-              const previewed = !equipped && preview[slot] === item.id;
-              return (
-                <ItemTile
-                  key={item.id}
-                  testID={`slot-${item.id}`}
-                  size="small"
-                  source={itemIcon(item.id)}
-                  name={item.name}
-                  state={previewed ? "preview" : equipped ? "equipped" : "owned"}
-                  caption={previewed ? "Preview" : equipped ? "Equipped" : "Owned"}
-                  onPress={() => {
-                    haptics.selection();
-                    setError(null);
-                    setChanges((current) => ({ ...current, [slot]: item.id }));
-                  }}
-                />
-              );
-            })}
-            <Pressable
-              testID="open-shop"
-              accessibilityRole="button"
-              accessibilityLabel="Shop"
-              onPress={() => router.push("/profile/shop")}
-              style={styles.shopTile}
-            >
-              <Icon name="shop" size={24} color={color.accent} />
-              <AppText variant="captionStrong" tone="textAccent" chrome>
-                Shop
-              </AppText>
-            </Pressable>
-          </ScrollView>
-          <View style={styles.nameRow}>
-            <AppText variant="sheetTitle" style={styles.grow}>
-              {selected?.name ?? ""}
-            </AppText>
-            <Capsule label="Owned" icon="owned" />
-          </View>
+          {section === "appearance" ? (
+            <>
+              <Segmented
+                label="Appearance part"
+                value={part}
+                onChange={setPart}
+                options={[
+                  { value: "body", label: "Body" },
+                  { value: "hair", label: "Hair" },
+                  { value: "face", label: "Face" },
+                ]}
+              />
+              {part === "body" ? (
+                <>
+                  <AppText variant="sectionHeader">Base character</AppText>
+                  <View style={styles.pair}>
+                    {CHARACTER_OPTIONS.base.map((id) => (
+                      <OptionTile
+                        key={id}
+                        testID={`base-${id}`}
+                        size="large"
+                        showLabel
+                        source={{ uri: tile("base", id, 5) }}
+                        label={OPTION_NAMES.base[id]}
+                        selected={preview.base === id}
+                        onPress={() => choose("base", id)}
+                      />
+                    ))}
+                  </View>
+                  {heading("Skin tone", "skin")}
+                  {swatches("skin", CHARACTER_OPTIONS.skin, "skin")}
+                </>
+              ) : part === "hair" ? (
+                <>
+                  {heading("Hairstyle", "hair")}
+                  {tiles("hair", CHARACTER_OPTIONS.hair, "hair")}
+                  {heading("Hair colour", "hairColour")}
+                  {swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}
+                </>
+              ) : (
+                <>
+                  {heading("Eyes", "eyes")}
+                  {swatches("eyes", CHARACTER_OPTIONS.eyes, "eyes")}
+                  {heading("Facial hair", "facialHair")}
+                  {tiles("facialHair", CHARACTER_OPTIONS.facialHair, "facial")}
+                  {heading("Detail", "detail")}
+                  {tiles("detail", CHARACTER_OPTIONS.detail, "detail")}
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Segmented
+                label="Item type"
+                value={slot}
+                onChange={setSlot}
+                options={SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] }))}
+              />
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slots}>
+                {owned.map((item) => {
+                  const equipped = saved[slot] === item.id;
+                  const previewed = !equipped && preview[slot] === item.id;
+                  return (
+                    <ItemTile
+                      key={item.id}
+                      testID={`slot-${item.id}`}
+                      size="small"
+                      source={itemIcon(item.id)}
+                      name={item.name}
+                      state={previewed ? "preview" : equipped ? "equipped" : "owned"}
+                      caption={previewed ? "Preview" : equipped ? "Equipped" : "Owned"}
+                      onPress={() => {
+                        haptics.selection();
+                        choose(slot as keyof Look, item.id);
+                      }}
+                    />
+                  );
+                })}
+                <Pressable
+                  testID="open-shop"
+                  accessibilityRole="button"
+                  accessibilityLabel="Shop"
+                  onPress={() => router.push("/profile/shop")}
+                  style={styles.shopTile}
+                >
+                  <Icon name="shop" size={24} color={color.accent} />
+                  <AppText variant="captionStrong" tone="textAccent" chrome>
+                    Shop
+                  </AppText>
+                </Pressable>
+              </ScrollView>
+              <View style={styles.nameRow}>
+                <AppText variant="sheetTitle" style={styles.grow}>
+                  {selected?.name ?? ""}
+                </AppText>
+                <Capsule label={selected?.source === "founder" ? "Founder reward" : "Owned"} icon="owned" />
+              </View>
+            </>
+          )}
           <View style={styles.actions}>
             <Button label="Save appearance" icon="check" disabled={!changed} loading={saving} onPress={() => void save()} style={styles.grow} />
             <Button variant="secondary" label="Reset" disabled={!changed || saving} onPress={() => setChanges({})} />
@@ -138,6 +267,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 4,
   },
+  pair: { flexDirection: "row", gap: 12 },
+  tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  swatches: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -2 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   actions: { flexDirection: "row", gap: 12 },
   grow: { flex: 1 },

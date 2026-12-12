@@ -50,6 +50,8 @@ ITEM_ICONS = {
     **{server_id(item): f"hat-{item}.png" for item in HEADS},
     **{server_id(item): f"outfit-{item}.png" for item in OUTFITS},
     **{server_id(item): f"pack-{item}.png" for item in PACKS},
+    # The Founder's Crown (D24): drawn by design/assets/cosmetics/source/character.py, owned only through a server grant.
+    "founders_crown": "character/hat-founders-crown.png",
 }
 
 

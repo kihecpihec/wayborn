@@ -135,7 +135,7 @@ export default function MapHome() {
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
   const { look } = useEconomy();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
-  const territory = useMemo(() => territoryOverlay(walks.territory.cells), [walks.territory]);
+  const territory = useMemo(() => territoryOverlay(walks.territory.cells, walks.territory.owners, look), [walks.territory, look]);
   const detail = selected && territoryDetail(walks.territory.cells, selected);
   // D21: the player is shown without an adventure too. Display only.
   const idle = useIdlePosition(model.mode);

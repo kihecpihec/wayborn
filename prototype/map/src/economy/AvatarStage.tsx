@@ -1,7 +1,8 @@
 // The pixel stage with the character and the "On map" tile (COS-01, COS-04).
 import React, { type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import type { Look } from "../avatar/appearance";
+import { BARE_HEAD } from "../avatar/appearance";
+import type { Wearing } from "../avatar/sprites";
 import { largeSprite, miniSprite } from "../avatar/sprites";
 import { AppText, AvatarWorldPresence, Capsule, color, radius, type IconName } from "../ui";
 
@@ -13,11 +14,14 @@ const stages = {
 
 export function AvatarStage({
   look,
+  bareHead = false,
   stage = "wardrobe",
   chip,
   children,
 }: {
-  look: Look;
+  look: Wearing;
+  /** Appearance (COS-05 to COS-07) shows the head bare so hair and face can be judged; the map tile still wears the head item. */
+  bareHead?: boolean;
   stage?: keyof typeof stages;
   chip: { label: string; icon: IconName };
   children?: ReactNode;
@@ -27,7 +31,7 @@ export function AvatarStage({
     <View style={[styles.stage, { height }]}>
       <Image source={art} resizeMode="cover" style={[styles.art, { top, height: artHeight }]} accessibilityIgnoresInvertColors />
       <Image
-        source={largeSprite(look)}
+        source={largeSprite(bareHead ? { ...look, head: BARE_HEAD } : look)}
         resizeMode="contain"
         accessibilityRole="image"
         accessibilityLabel="Your character"

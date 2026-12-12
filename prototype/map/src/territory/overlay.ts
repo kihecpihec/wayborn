@@ -1,7 +1,10 @@
 // Current territory as map shapes and detail values (TERRITORY, D15). Input is the server's
 // revealed-area projection only, so nothing outside the player's revealed map can be drawn.
 import { cellArea, cellToBoundary, cellsToMultiPolygon, cellToLatLng, UNITS } from "h3-js";
-import type { TerritoryCell } from "../contracts/expedition.ts";
+import type { TerritoryCell, TerritoryOwners } from "../contracts/expedition.ts";
+import { normalizeAvatar } from "../avatar/appearance.ts";
+import { FOUNDERS_CROWN } from "../avatar/character.ts";
+import { portraitUri } from "../avatar/spriteUris.ts";
 
 export type OwnerTerritory = {
   name: string;
@@ -9,18 +12,26 @@ export type OwnerTerritory = {
   /** Merged outlines: polygons of rings of [lat, lng], the first ring of each being the outer edge. */
   polygons: [number, number][][][];
   label: [number, number];
+  /** The owner's current head and shoulders as an image (D24); the shipped character when none is known. */
+  portrait: string;
+  /** Wearing the Founder's Crown. */
+  crown: boolean;
 };
 export type TerritoryOverlay = OwnerTerritory[];
 
-export function territoryOverlay(cells: readonly TerritoryCell[]): TerritoryOverlay {
-  const owners = new Map<string, { name: string; mine: boolean; cells: string[] }>();
+/**
+ * `owners` holds the other owners' current appearance by display name and `mine` the player's own saved look; an owner
+ * with no known appearance is drawn with the shipped character.
+ */
+export function territoryOverlay(cells: readonly TerritoryCell[], owners: TerritoryOwners = {}, mine?: unknown): TerritoryOverlay {
+  const groups = new Map<string, { name: string; mine: boolean; cells: string[] }>();
   for (const [cell, name, mine] of cells) {
     const key = mine ? "" : name;
-    const owner = owners.get(key) ?? { name, mine, cells: [] };
+    const owner = groups.get(key) ?? { name, mine, cells: [] };
     owner.cells.push(cell);
-    owners.set(key, owner);
+    groups.set(key, owner);
   }
-  return [...owners.values()].map((owner) => {
+  return [...groups.values()].map((owner) => {
     const points = owner.cells.map((cell) => cellToLatLng(cell));
     const mean = points.reduce(([a, b], [lat, lng]) => [a + lat / points.length, b + lng / points.length], [0, 0]);
     // The tag sits on one of the owner's own cells, the one nearest their middle.
@@ -31,8 +42,14 @@ export function territoryOverlay(cells: readonly TerritoryCell[]): TerritoryOver
       mine: owner.mine,
       polygons: cellsToMultiPolygon(owner.cells) as [number, number][][][],
       label: label as [number, number],
+      ...appearanceOf(owner.mine ? mine : owners[owner.name]),
     };
   });
+}
+
+function appearanceOf(value: unknown): { portrait: string; crown: boolean } {
+  const avatar = normalizeAvatar(value);
+  return { portrait: portraitUri(avatar, 3), crown: avatar.head === FOUNDERS_CROWN };
 }
 
 export const cellsArea = (cells: Iterable<string>) => {

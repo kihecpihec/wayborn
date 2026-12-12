@@ -247,7 +247,107 @@ export function ProgressTrack({
   );
 }
 
+/**
+ * Appearance option (COS-05 to COS-07): a pixel portrait on a tile, gold border when chosen. `large` is the base character
+ * pair, `small` the 4-up rows. Presentational.
+ */
+export function OptionTile({
+  source,
+  label,
+  selected,
+  onPress,
+  size = "small",
+  showLabel = false,
+  testID,
+}: {
+  source: ImageSourcePropType;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  size?: "small" | "large";
+  /** Large tiles name themselves below the tile; small ones are named by screen readers only. */
+  showLabel?: boolean;
+  testID?: string;
+}) {
+  const large = size === "large";
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      aria-selected={selected}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      style={({ pressed }) => [large ? styles.optionLarge : styles.optionSmall, pressed && styles.pressed]}
+    >
+      <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, selected && styles.tilePreview]}>
+        <Image source={source} resizeMode="contain" style={large ? styles.portraitLarge : styles.portraitSmall} accessibilityIgnoresInvertColors />
+      </View>
+      {showLabel ? (
+        <AppText variant="rowValue" align="center" chrome tone={selected ? "textAccent" : "textSecondary"}>
+          {label}
+        </AppText>
+      ) : null}
+    </Pressable>
+  );
+}
+
+/** Colour choice (skin tone, hair colour, eyes): a 44 pt disc inside a 48 pt touch target. */
+export function Swatch({
+  colour,
+  label,
+  selected,
+  onPress,
+  testID,
+}: {
+  colour: string;
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      aria-selected={selected}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.swatchTarget, pressed && styles.pressed]}
+    >
+      <View style={[styles.swatchRing, selected && styles.swatchRingSelected]}>
+        <View style={[styles.swatch, { backgroundColor: colour }]} />
+      </View>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  optionSmall: { width: 77, gap: 4 },
+  optionLarge: { flex: 1, gap: 6 },
+  optionTile: {
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: "#7c97c2",
+    backgroundColor: "#3a5683",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  optionTileSmall: { width: 77, height: 64 },
+  optionTileLarge: { height: 100 },
+  portraitSmall: { width: 51, height: 51 },
+  portraitLarge: { width: 85, height: 85 },
+  swatchTarget: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
+  swatchRing: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
+  swatchRingSelected: { borderColor: color.accent },
+  swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: "#ffffff33" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   pressed: { opacity: 0.82 },
   balance: {

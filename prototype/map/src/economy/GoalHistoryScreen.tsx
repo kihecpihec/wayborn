@@ -130,7 +130,7 @@ export function GoalHistoryScreen() {
             </View>
           )}
           <AppText variant="caption" tone="textTertiary">
-            Rewards are given once per goal and window. A completed goal can be claimed until six hours after its window closes.
+            Rewards are given once per goal and window. A completed goal can be claimed until 24 hours after its window closes.
           </AppText>
         </>
       )}

@@ -1,8 +1,9 @@
 // Sprite images as data URIs, for the map page and for composed (non-default) characters.
 // The 100 shipped looks with the default character keep their shipped PNGs, so existing players see no change.
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
-import { avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
-import { characterPalette, composeGrid, isDefaultCharacter, miniGrid, portraitGrid, FOUNDERS_CROWN, type Avatar } from "./character.ts";
+import { HEADS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
+import { CHARACTER_DATA } from "./characterData.generated.ts";
+import { characterPalette, composeGrid, isDefaultCharacter, miniGrid, portraitGrid, type Avatar } from "./character.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
 import { pngDataUri } from "./png.ts";
 
@@ -18,7 +19,7 @@ function remember(key: string, make: () => string): string {
 }
 
 /** Looks that are exactly one of the shipped sprites. */
-export const isShipped = (avatar: Avatar) => isDefaultCharacter(avatar) && avatar.head !== FOUNDERS_CROWN;
+export const isShipped = (avatar: Avatar) => isDefaultCharacter(avatar) && HEADS.includes(avatar.head);
 
 /** Full character, 336 x 416 px. */
 export const composedLargeUri = (value: unknown) => {
@@ -38,3 +39,12 @@ export const portraitUri = (value: unknown, scale = 4) => {
   const avatar = normalizeAvatar(value);
   return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(portraitGrid(avatar), characterPalette(avatar), scale));
 };
+
+/** The Founder's Crown alone, for the small mark beside a founder's name on the map. */
+export const crownIconUri = () =>
+  remember("crown-icon", () => {
+    const rows = Object.entries(CHARACTER_DATA.crown).map(([, text]) => [...text]);
+    const used = rows.flatMap((row) => row.flatMap((c, i) => (c === "." ? [] : [i])));
+    const [left, right] = [Math.min(...used), Math.max(...used)];
+    return pngDataUri(rows.map((row) => row.slice(left, right + 1)), characterPalette(normalizeAvatar({})), 2);
+  });
