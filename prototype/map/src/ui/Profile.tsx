@@ -29,7 +29,7 @@ export function ProfileHeroCard({
   testID?: string;
   /** The saved (equipped) look. */
   character?: ImageSourcePropType;
-  /** "Equipped · Saved", once the server has confirmed the look. */
+  /** An optional transient state badge; Profile shows none, since the saved look is the normal state. */
   chip?: React.ReactNode;
 }) {
   return (

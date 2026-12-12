@@ -119,7 +119,6 @@ export function ProfileScreen() {
       <ProfileHeroCard
         testID="profile-hero"
         character={largeSprite(economy.look)}
-        chip={economy.state ? <Capsule tone="gold" icon="check" label="Equipped · Saved" /> : undefined}
         stats={
           model.kind === "ready"
             ? [
