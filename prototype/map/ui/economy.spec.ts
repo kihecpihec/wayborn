@@ -99,7 +99,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await shot(page, 'customize-preview');
   await customize.getByRole('button', { name: 'Save appearance' }).click();
   await expect(customize.getByTestId('active-look')).toContainText('Star beanie · Trail jacket · Daypack');
-  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+  await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
 
   await page.goto('/');
   await expect(home(page)).toBeVisible();
@@ -193,7 +193,7 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
   await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
   await customize.getByRole('button', { name: 'Save appearance' }).click();
-  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+  await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
 
   const saved = async () => {
     const { data, error } = await admin().from('appearance').select('*').eq('user_id', await userId(email)).single();
@@ -205,12 +205,13 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
     head: 'gold_cap', outfit: 'trail_jacket', pack: 'daypack',
   });
   await reopen(page, 'Profile');
+  await expect(profile(page).getByText('Equipped · Saved')).toHaveCount(0);
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
   await customize.getByTestId('base-masculine').click();
   await customize.getByRole('button', { name: 'Reset' }).click();
   await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
-  await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+  await expect(customize.getByTestId('stage-chip')).toHaveCount(0);
 });
 
 test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
@@ -239,7 +240,7 @@ test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody el
     await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
     await shot(page, 'founders-crown');
     await customize.getByRole('button', { name: 'Save appearance' }).click();
-    await expect(customize.getByTestId('stage-chip')).toContainText('Equipped · Saved');
+    await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
     await expect(customize.getByTestId('active-look')).toContainText("Founder's Crown");
     // Taking it off is free and keeps it.
     await customize.getByTestId('slot-gold_cap').click();
