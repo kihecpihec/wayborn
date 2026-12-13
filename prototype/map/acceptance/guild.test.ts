@@ -5,6 +5,7 @@ import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { gridDisk, latLngToCell } from "h3-js";
+import { claimOwn } from "./pushClaim.ts";
 
 // Database-layer tests for M7 (guilds) against the real local Supabase. Expected values come from D26 and
 // docs/m7-guilds.md, never from the functions under test. The suite is deliberately small in memory: a handful of
@@ -643,8 +644,8 @@ describe("notifications and moderation", () => {
     assert.equal((await rpc(p.client, "push_token_register", { p_token: token, p_platform: "ios" })).status, "ok");
     return token;
   };
-  const claimFor = async (p: Player, token: string) =>
-    ((await rpc(admin, "push_claim", { p_limit: 200 })) as unknown as Result[]).filter((g) => g.tokens.includes(token));
+  const claimFor = async (_p: Player, token: string, retries = 0) =>
+    (await claimOwn(admin, (t) => t === token, retries)) as unknown as Result[];
 
   test("an invitation is one inbox event and one generic push, and the old inbox lists do not change", async () => {
     const lead = await player();
@@ -663,7 +664,12 @@ describe("notifications and moderation", () => {
     }
     assert.ok((await rpc(friend.client, "inbox_view", { p_kind: "every" })).events.some((e: Result) => e.kind === "guild_invite"));
     // The earlier friendship also left a friends message; only the guild one is checked here.
-    const pushes = (await claimFor(friend, token)).filter((x) => x.body.includes("guild"));
+    // Another file's claim may hold this push for a moment; claim again until it is back.
+    let pushes = (await claimFor(friend, token)).filter((x) => x.body.includes("guild"));
+    for (let again = 0; again < 8 && pushes.length === 0; again += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      pushes = (await claimFor(friend, token)).filter((x) => x.body.includes("guild"));
+    }
     assert.equal(pushes.length, 1);
     assert.equal(pushes[0].body, "You have news from your guild.");
     assert.doesNotMatch(JSON.stringify(pushes[0]), new RegExp(`${g.name}|${lead.name}`));

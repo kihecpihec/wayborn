@@ -5,6 +5,7 @@ import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { gridDisk, latLngToCell } from "h3-js";
+import { claimOwn } from "./pushClaim.ts";
 import { runWorker, type ClaimedGroup, type ExpoMessage, type ExpoTicket, type Receipt, type Store } from "../src/social/pushDelivery.ts";
 
 // Database-layer tests for M6 (friends, sharing, inbox, push outbox) against the real local Supabase.
@@ -474,8 +475,7 @@ describe("territory takeover events and push", () => {
 
   const token = () => `ExponentPushToken[${randomUUID()}]`;
   const claimFor = async (p: Player) => {
-    const batch = (await rpc(admin, "push_claim", { p_limit: 200 })) as unknown as Result[];
-    return batch.filter((m) => (m.tokens as string[]).some((t) => tokens.get(p.id)?.includes(t)));
+    return (await claimOwn(admin, (t) => tokens.get(p.id)?.includes(t) ?? false)) as unknown as Result[];
   };
   const tokens = new Map<string, string[]>();
   async function register(p: Player) {

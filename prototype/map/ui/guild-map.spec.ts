@@ -92,9 +92,11 @@ test('TEAM-17: the guild layer marks guild ground only, inside the revealed map'
   await page.goto('/guild/' + g!.id + '?tab=territory');
   await page.getByTestId('guild-show-on-map').click();
   await expect(page.getByTestId('map-screen')).toBeVisible();
-  await expect.poll(async () => (await view(page))?.zoom, { timeout: 20_000 }).toBeGreaterThanOrEqual(16);
-  const framed = (await view(page))!;
+  // The Map opens at zoom 17 on its default place, so wait for the framing itself: the centre must reach the ground.
   const [lat, lng] = cellToLatLng(ground[10]);
+  await expect.poll(async () => Math.abs(((await view(page))?.centre.lng ?? 0) - lng), { timeout: 20_000 }).toBeLessThan(0.02);
+  const framed = (await view(page))!;
+  expect(framed.zoom).toBeGreaterThanOrEqual(16);
   expect(Math.abs(framed.centre.lat - lat)).toBeLessThan(0.02);
   expect(Math.abs(framed.centre.lng - lng)).toBeLessThan(0.02);
   expect(framed.guilds).toEqual([mate.name, 'You'].sort());
