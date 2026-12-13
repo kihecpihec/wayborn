@@ -1,35 +1,52 @@
 {
   "expo": {
-    "name": "Wayborn \u00b7 Field Demo",
-    "slug": "demo1",
+    "name": "Wayborn · Field Demo",
+    "slug": "wayborn-field-demo",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/wayborn-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "bundleIdentifier": "app.wayborn.fielddemo",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#f3f4ee",
+        "foregroundImage": "./assets/wayborn-icon.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png",
-      "name": "Wayborn \u00b7 Field Demo"
+      "favicon": "./assets/wayborn-icon.png",
+      "name": "Wayborn · Field Demo"
     },
     "plugins": [
       "expo-font",
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wayborn uses your location to follow your walk and show your trail on OpenStreetMap."
+          "locationWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
+          "locationAlwaysAndWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "isAndroidBackgroundLocationEnabled": false
         }
-      ]
-    ]
+      ],
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "owner": "ismar_m",
+    "extra": {
+      "eas": {
+        "projectId": "0bfd9468-d134-4fb5-872c-6eaf677f9b36"
+      }
+    },
+    "scheme": "wayborn-field-demo"
   }
 }

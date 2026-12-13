@@ -19,6 +19,9 @@ jobs:
       - run: python scripts/specifications.py
       - run: python scripts/test_baseline.py
       - run: python scripts/check_baseline.py
+      - run: python scripts/check_contract.py
+      - run: python scripts/check_runtime_compat.py
+      - run: python -m unittest discover -s scripts -p 'test_beta_*.py'
       - name: Review specification changes against PR base
         if: github.event_name == 'pull_request'
         env:
@@ -39,5 +42,78 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npx playwright install --with-deps chromium
+      - name: Start local account backend
+        working-directory: .
+        run: npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
+      - name: Serve the real submission function
+        working-directory: .
+        run: |
+          npx --yes supabase@2.122.1 functions serve expeditions --no-verify-jwt > /tmp/wayborn-functions.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:54321/functions/v1/expeditions -X OPTIONS > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/wayborn-functions.log
+          exit 1
+      - name: Check Deno imports and types
+        working-directory: .
+        run: npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
       - run: npm test
       - run: npm run build:web
+  # Starts only after every check above passed on a push to dev. Expo decides whether the tested
+  # commit needs new native builds (fingerprint changed) or only an over-the-air update.
+  beta-distribution:
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev'
+    needs: [documentation, map-prototype]
+    runs-on: ubuntu-latest
+    concurrency:
+      group: beta-distribution
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: prototype/map
+    steps:
+      - name: Check for EXPO_TOKEN
+        id: token
+        working-directory: .
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::EXPO_TOKEN is not configured; beta distribution skipped."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.present == 'true'
+        with:
+          fetch-depth: 0
+      - name: Skip pushes that cannot change the app (docs, design, backend, CI, tests)
+        id: paths
+        if: steps.token.outputs.present == 'true'
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "distribute=true" >> "$GITHUB_OUTPUT"   # a manual run always distributes
+          else
+            python3 scripts/beta_paths.py "${{ github.event.before }}" "${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.paths.outputs.distribute == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototype/map/package-lock.json
+      - name: Install app dependencies (Expo config plugins and the fingerprint need them)
+        if: steps.paths.outputs.distribute == 'true'
+        run: npm ci
+      - name: Ship to beta testers (OTA update, or one native build when the fingerprint changed)
+        if: steps.paths.outputs.distribute == 'true'
+        working-directory: .
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: python3 scripts/beta_distribute.py

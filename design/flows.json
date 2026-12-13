@@ -1,0 +1,311 @@
+{
+  "note": "Review journeys by screen ID. Resolve every ID through screen-manifest.json: canonical steps point to wayborn.pen pages 04 to 11; draftReferenceOnly steps have no canonical native design yet and point to state references in archive/wayborn-explorations.pen. Journey order is unchanged from the draft walkthrough and still needs review against the canonical screens (FINAL_DESIGN_AUDIT.md A-61). Onboarding must start with authentication (REVIEW-CORRECTIONS.md section 3).",
+  "journeys": {
+    "Onboarding": [
+      "ENT-01",
+      "ENT-02",
+      "ENT-03",
+      "ENT-16",
+      "ENT-17",
+      "ENT-04",
+      "ENT-05",
+      "ENT-06",
+      "ENT-07",
+      "ENT-10",
+      "ENT-11",
+      "MAP-01"
+    ],
+    "Adventure": [
+      "MAP-01",
+      "MAP-02",
+      "MAP-03",
+      "MAP-08",
+      "MAP-10",
+      "MAP-11",
+      "MAP-05",
+      "MAP-13",
+      "MAP-14",
+      "ACT-04"
+    ],
+    "Recovery": [
+      "MAP-03",
+      "MAP-07",
+      "MAP-06",
+      "MAP-15",
+      "MAP-03",
+      "MAP-11",
+      "MAP-21",
+      "MAP-13",
+      "ENT-14",
+      "MAP-23"
+    ],
+    "Territory": [
+      "MAP-01",
+      "MAP-04",
+      "MAP-19",
+      "MAP-10",
+      "SOC-02",
+      "MAP-09"
+    ],
+    "Appearance": [
+      "CHR-01",
+      "CHR-02",
+      "CHR-09",
+      "CHR-10",
+      "CHR-11",
+      "CHR-02"
+    ],
+    "Guild": [
+      "GLD-01",
+      "GLD-03",
+      "GLD-04",
+      "GLD-07",
+      "GLD-12",
+      "GLD-02",
+      "GLD-05",
+      "GLD-06",
+      "GLD-13",
+      "GLD-14",
+      "GLD-15",
+      "GLD-16"
+    ],
+    "Goals": [
+      "GOL-01",
+      "GOL-02",
+      "GOL-07",
+      "GOL-03",
+      "GOL-04",
+      "GOL-06"
+    ],
+    "Social": [
+      "SOC-03",
+      "SOC-04",
+      "CHR-13",
+      "SOC-05",
+      "ACT-03",
+      "ACT-10",
+      "SOC-06",
+      "SOC-08",
+      "SOC-09",
+      "SOC-10"
+    ],
+    "Account": [
+      "SET-01",
+      "SET-02",
+      "SET-08",
+      "ENT-03"
+    ],
+    "Deletion": [
+      "SET-01",
+      "SET-02",
+      "SET-09",
+      "SET-10",
+      "SET-11"
+    ],
+    "M2 walking and discovery (build in M2)": [
+      "M2-01",
+      "M2-11",
+      "M2-03",
+      "M2-12",
+      "M2-04",
+      "M2-05",
+      "M2-06",
+      "M2-07",
+      "M2-09"
+    ],
+    "M2 sync failures and recovery": [
+      "M2-13",
+      "M2-06",
+      "M2-09",
+      "M2-10",
+      "M2-08",
+      "M2-14",
+      "M2-11b"
+    ],
+    "M2 browse tabs during an adventure": [
+      "M2-03",
+      "M2-15",
+      "M2-09",
+      "M2-03",
+      "M2-04",
+      "M2-09",
+      "M2-04"
+    ]
+  },
+  "coverage": {
+    "Onboarding": {
+      "canonical": [
+        "ENT-01",
+        "ENT-02",
+        "ENT-03",
+        "ENT-16",
+        "ENT-17",
+        "ENT-04",
+        "ENT-05",
+        "ENT-06",
+        "ENT-07",
+        "ENT-10",
+        "ENT-11",
+        "MAP-01"
+      ],
+      "draftReferenceOnly": []
+    },
+    "Adventure": {
+      "canonical": [
+        "MAP-01",
+        "MAP-02",
+        "MAP-03",
+        "MAP-08",
+        "MAP-10",
+        "MAP-05",
+        "ACT-04"
+      ],
+      "draftReferenceOnly": [
+        "MAP-11",
+        "MAP-13",
+        "MAP-14"
+      ]
+    },
+    "Recovery": {
+      "canonical": [
+        "MAP-03",
+        "MAP-06"
+      ],
+      "draftReferenceOnly": [
+        "MAP-07",
+        "MAP-15",
+        "MAP-11",
+        "MAP-21",
+        "MAP-13",
+        "ENT-14",
+        "MAP-23"
+      ]
+    },
+    "Territory": {
+      "canonical": [
+        "MAP-01",
+        "MAP-04",
+        "MAP-10",
+        "SOC-02",
+        "MAP-09"
+      ],
+      "draftReferenceOnly": [
+        "MAP-19"
+      ]
+    },
+    "Appearance": {
+      "canonical": [],
+      "draftReferenceOnly": [
+        "CHR-01",
+        "CHR-02",
+        "CHR-09",
+        "CHR-10",
+        "CHR-11"
+      ]
+    },
+    "Guild": {
+      "canonical": [
+        "GLD-01",
+        "GLD-03",
+        "GLD-04",
+        "GLD-07",
+        "GLD-12"
+      ],
+      "draftReferenceOnly": [
+        "GLD-02",
+        "GLD-05",
+        "GLD-06",
+        "GLD-13",
+        "GLD-14",
+        "GLD-15",
+        "GLD-16"
+      ]
+    },
+    "Goals": {
+      "canonical": [
+        "GOL-01",
+        "GOL-02",
+        "GOL-03",
+        "GOL-04"
+      ],
+      "draftReferenceOnly": [
+        "GOL-07",
+        "GOL-06"
+      ]
+    },
+    "Social": {
+      "canonical": [
+        "SOC-03",
+        "SOC-04"
+      ],
+      "draftReferenceOnly": [
+        "CHR-13",
+        "SOC-05",
+        "ACT-03",
+        "ACT-10",
+        "SOC-06",
+        "SOC-08",
+        "SOC-09",
+        "SOC-10"
+      ]
+    },
+    "Account": {
+      "canonical": [
+        "SET-01",
+        "SET-02",
+        "SET-08",
+        "ENT-03"
+      ],
+      "draftReferenceOnly": []
+    },
+    "Deletion": {
+      "canonical": [
+        "SET-01",
+        "SET-02",
+        "SET-09"
+      ],
+      "draftReferenceOnly": [
+        "SET-10",
+        "SET-11"
+      ]
+    },
+    "M2 walking and discovery (build in M2)": {
+      "canonical": [
+        "M2-01",
+        "M2-11",
+        "M2-03",
+        "M2-12",
+        "M2-04",
+        "M2-05",
+        "M2-06",
+        "M2-07",
+        "M2-09"
+      ],
+      "draftReferenceOnly": []
+    },
+    "M2 sync failures and recovery": {
+      "canonical": [
+        "M2-13",
+        "M2-06",
+        "M2-09",
+        "M2-10",
+        "M2-08",
+        "M2-14",
+        "M2-11b"
+      ],
+      "draftReferenceOnly": []
+    },
+    "M2 browse tabs during an adventure": {
+      "canonical": [
+        "M2-03",
+        "M2-15",
+        "M2-09",
+        "M2-03",
+        "M2-04",
+        "M2-09",
+        "M2-04"
+      ],
+      "draftReferenceOnly": []
+    }
+  }
+}

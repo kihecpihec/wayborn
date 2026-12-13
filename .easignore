@@ -1,0 +1,12 @@
+# Keep Expo upload archives small: only prototype/map builds the app. Everything else in this
+# repository (design exports, documentation, backend, CI) cannot change the app or its fingerprint.
+/design/
+/docs/
+/supabase/
+/scripts/
+/.github/
+/prototype/map/test-results/
+/prototype/map/playwright-report/
+/prototype/map/acceptance/
+/prototype/map/ui/
+/prototype/map/dist/

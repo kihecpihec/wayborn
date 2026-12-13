@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "GEO",
+      "before": "ff2967ddc29dfdfa6839d6c62750a437c76c2db8680f6f2c8160cb133b3545c3",
+      "after": "577fa89b96c611a85d4d4a9632daa7397bfcf83e43f8df93ef0db6ad35e3e566",
+      "rationale": "D02 accepted by Ismar and Hanan on 6 December 2026: H3 resolution 11 is the single game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; H3 cells are derived and need not be drawn as hexagon borders.",
+      "impact": "Adds one rule. Status stays planned, scenarios and expectations unchanged (GEO-03 keeps its historical 10-vs-11 comparison). No stored gameplay data exists, so no migration. Approval of h3-walk-segments-v1 as the production M2 rules version remains open in the decision register.",
+      "review": "Rule text only. Confirm it matches the agreed decision and that GEO-01..05 handlers are unchanged."
+    }
+  ]
+}

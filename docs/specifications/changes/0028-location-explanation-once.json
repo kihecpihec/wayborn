@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "ACCESS",
+      "before": "34a0fe02db411ece4576a9b7d9c0464637318f20a4f316d56e94eed0fae234d0",
+      "after": "f029817b1fde8003303a41bee6d147a0e62cf1bf735d34dceccffc5bd5ecb8cc",
+      "rationale": "Reopening the app after iOS 'Allow Once' repeated Wayborn's confirmation before the system prompt (reported by Ismar, 10 December 2026).",
+      "impact": "One rule and ACCESS-04 added. ACCESS-03 is unchanged: a first request is still preceded by the explanation.",
+      "review": "Check that a player who never saw the explanation still gets it before the first system prompt."
+    }
+  ]
+}

@@ -34,6 +34,7 @@ integrated behavior, executed acceptance cases, required evidence and a reviewed
 Device evidence fields: scenario ID, date, tester/reviewer, commit/build, OS/device,
 rules version, steps, observed result, artifact location and limitations. Sanitize
 real routes before attaching evidence. Device tests are not claimed by a Node runner.
+M1 phone results go in [the M1 device evidence record](m1-device-evidence.md).
 
 ## Protect the specification baseline
 
@@ -89,3 +90,7 @@ old clients and queued expeditions. Avoid premature microservices: one modular b
 with explicit transaction boundaries is the starting design.
 
 For M3–M8, test free preference changes independently from activity mode, permissions and historical rewards. Use D14 fairness fixtures for walking/running/cycling; cycling is a required full-release gate.
+
+## Memory-capped test runs
+
+On a developer machine run `prototype/map/tools/test-capped.sh unit` or `acceptance` (4 GB Node heap, one test file at a time). Do not put heap flags into `package.json` scripts: the Expo fingerprint hashes them and the next push to `dev` would start a native build instead of an OTA update (seen on 12 December 2026).

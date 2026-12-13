@@ -17,6 +17,17 @@ reliable; discovery XP does not depend on territory capture.
 Two developers work concurrently on different parts of the same milestone:
 **Hanan** owns GPS, geography, renderer/overlays and capture rules. **Ismar** owns
 navigation, accounts, persistence, backend, economy and social/event integration.
+
+**Ownership change (8 December 2026, decided by Ismar).** Ismar owns the whole design
+implementation: the World Map presentation (fog renderer, terrain reveal, pending
+outline, pixel avatar marker and map controls), the shared UI foundation, native
+navigation, authentication and onboarding screens, and every other screen built from
+`design/`. Hanan keeps GPS acquisition, the geography and rules module
+(`prototype/map/src/rules/`, the evaluator and H3 traversal), the provisional discovery
+set the map consumes, and capture rules. Hanan reviews UI PRs, but his approval is not a
+prerequisite for implementing the approved visual direction (D17). The owner fields in the
+feature catalog name the rules owner and are unchanged; see the
+[UI implementation plan](10-ui-implementation-plan.md).
 Each reviews the other's changes. Ownership is expertise, not a permanent integration
 queue: each PR includes its contract consumer and end-to-end acceptance evidence.
 
@@ -65,6 +76,130 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
 - Exit: map opens without network-dependent infinite loading; start is explicit; denial
   allows browsing; recording survives restart; resume cannot bridge a gap.
 
+**Open M1 work after the account PR (#15), 22 November 2026:**
+
+- Accounts: AUTH-02 is covered for email/password (wrong password message; expired or revoked
+  session returns to sign-in with a notice; saved walks stay with their owner, tested against
+  the local backend and real SQLite). The submission half waits for M2 sync, and AUTH stays
+  planned until device evidence exists. Still open: Google
+  sign-in via a hosted development Supabase project and `wayborn-field-demo://auth/callback`;
+  keyboard layout, secure-store development build and sign-out
+  on the iPhone; verify CI on the new PR head.
+- Hosted auth infrastructure: private-profile migration `202611220001` is deployed;
+  real two-account profile/RLS checks pass and both SMTP code flows were verified
+  through a real temporary mailbox and hosted web app. This is not device evidence.
+- Storage and identity: the signed-in user now owns account-partitioned SQLite storage on
+  native builds (recorder, draft recovery/discard, pending list on Activity; acceptance
+  STORE-01, STORE-02 write-failure recovery, STORE-04, ISOLATION-01/02 run against real SQLite).
+  STORE-03 now upgrades a frozen version-1 database with pending work (24 November).
+  Still open: physical-device restart/termination evidence,
+  browser storage (not provided; walks
+  are in-memory there) and server-derived identity for expeditions (M2).
+- Carried over from `t3/check-m0-start-m1`, ported onto `dev`'s own shell: Activity lists
+  every walk completed in the session; browser tests NAV-04 (five tabs, no GPS request)
+  and NAV-05 (several finished walks in Activity), added as new scenarios so NAV-03's
+  paused-walk expectation is kept; map-document fixes for the tile-job cleanup race and
+  pan-only-when-moved; tile-source and cache-open timeouts; unit tests `mapUpdates`,
+  `pixelReload` and `tileLoading`. Not ported because `dev` already covers them or the
+  layout differs: cached-tile paint ordering (`dev` uses `requestAnimationFrame`), pixel
+  status wording, zoom/status controls (the walk panel is outside the map on `dev`).
+
+- 24 November 2026: browser cases now run for MAP-01..03, LIFE-01, LIFE-03,
+  ACCESS-03 (new: location-use explanation, labeled 44 px walk controls) and
+  STARTUP-01 (saved account opens the map without waiting for a token refresh, behind
+  a static branded screen). MAP-04/05 already ran. Still open for M1: every device
+  scenario (see [the M1 device evidence record](testing/m1-device-evidence.md)),
+  STARTUP-02 (needs notifications), Google sign-in, and AUTH-02's submission half (M2).
+
+- 24 November 2026, device evidence: the owner reported the M1 checklist passing on
+  the iPhone 13 Pro Max (iOS 26, development build `8871de65`). STORE, LIFE and MAP
+  are now implemented (change record 0012); LIFE-02 and LIFE-01's phone half are
+  registered through the evidence-backed adapter `requireDeviceEvidence`. Still planned:
+  ISOLATION (ISOLATION-02 needs M2 sync), NAV (NAV-01 finish-cancel and NAV-02
+  summary reopen have no cases yet), ACCESS (full-scope VoiceOver and largest-text
+  rows not reported), STARTUP (offline cold start needs an embedded-bundle build;
+  STARTUP-02 needs notifications) and AUTH (Google sign-in, submission half of AUTH-02).
+  When M2 adds discoveries and XP, extend the MAP-01 case to assert them.
+
+- 6 December 2026, Google sign-in: configured in the hosted development project
+  (Google Cloud Web client, Supabase Google provider, redirect allow-list for
+  `wayborn-field-demo://auth/callback`). The app uses the browser-based Supabase OAuth
+  authorization-code flow with PKCE and links a Google identity to an existing account
+  with the same verified email. Scenarios AUTH-05..07 are specified (change record 0014);
+  AUTH-06 runs as a browser test and also needs its phone result. On 6 December 2026 the
+  owner reported AUTH-05, AUTH-06 and AUTH-07 passing on an iPhone with development build
+  `bb3ee90b` (new native module `expo-web-browser`); see
+  [the evidence record](testing/m1-device-evidence.md). AUTH stays planned until the
+  submission half of AUTH-02 (M2). Not tested: Android, and a real Google sign-in from CI.
+
+- 6 December 2026, M1 exit review. NAV-01 now runs as two browser cases (paused walk keeps
+  its state and totals, active walk keeps recording) and was checked by breaking the
+  behavior. The owner reported the remaining M1 functionality working on the iPhone, which
+  closes the full-scope ACCESS rows; ACCESS is implemented (change record 0015). NAV-02
+  stays with the M2 activity summary, as agreed. Exit criteria against the evidence:
+
+  | Criterion | Evidence | Status |
+  | --- | --- | --- |
+  | Map opens without network-dependent infinite loading | MAP-04/05 run the real tile deadline logic; STARTUP-01 browser case; iPhone reported opening normally | Met online. Offline cold start on a phone is not tested (needs an embedded-bundle build) |
+  | Start is explicit | LIFE-01, NAV-04 (no GPS request while browsing), ACCESS-03 | Met |
+  | Denial allows browsing | LIFE-01 browser case and iPhone | Met |
+  | Recording survives restart | STORE-01..04 on real SQLite; STORE-01 iPhone force-quit | Met |
+  | Resume cannot bridge a gap | GPS domain cases; LIFE-02 iPhone pause/background/resume | Met |
+
+  Still planned after M1, all by design: AUTH-02's submission half, NAV-02 and ISOLATION-02
+  (M2 sync and summary), STARTUP-01's offline phone run, STARTUP-02 (notifications), browser
+  walk storage, Android, and independent review of the owner-recorded device rows.
+
+- 6 December 2026, D02/D05 for M2: `h3-walk-segments-v1` with the D05 walking thresholds is
+  approved as the M2 rules version, provisional until the
+  [geography field test plan](testing/m2-geography-field-test.md) (GEO-06) shows the 50 m
+  accuracy limit does not cause excessive discovery.
+
+- 6 December 2026, D07 for M2: `xp-rules-v1` (trial) is 10 XP per newly discovered cell with
+  cumulative level thresholds of 50 x n x (n - 1); one player level for every XP reason, no daily
+  discovery cap, earned XP permanent. Scenarios XP-05 and XP-06 are specified. Revisit after
+  GEO-06 and when capture ships.
+
+- 6 December 2026, D06 for M2: every expedition uploads as ordered hashed chunks plus a
+  commit, with trial limits (1,000-sample client chunks, 100,000 samples per expedition).
+  Chunk boundaries never break a valid segment (GEO-07) or affect loop capture, the
+  identity hash covers all samples in order (API-04, API-05), and the sample cap never
+  drops recorded data (SYNC-04). Limits are frozen only after the CPU and finalization
+  measurements listed in the decision record.
+
+- 6 December 2026, D16 for M2: any walk age is accepted, `clock_ahead` is retryable, implausible
+  times are terminal, and no rejection deletes recorded samples (API-06, SYNC-05).
+
+- 6 December 2026: the proposed split of M2 between Ismar and Hanan, with the interfaces,
+  branches and still-open decisions, is in [the M2 work plan](m2-work-plan.md). It does not
+  change the M2 outcome or exit below; decisions 5, 7 and 8 there need both developers' approval.
+
+- 6 December 2026, M2 backend: migration `202612060001_expedition_finalization` adds the progress,
+  expedition, discovery, reward-ledger and raw-sample tables with owner-only row-level security,
+  `finalize_expedition` (one transaction, per-player lock, gap-free cursor) and `progress_changes`.
+  Database-layer tests in `prototype/map/acceptance/finalization.test.ts` run against the real local
+  Supabase (concurrent awards, retries, conflict, rollback, privileges). They are not registered as
+  the XP, API or PRIVACY scenarios: those need the submission endpoints, which do not exist yet.
+  The runtime spike passed locally on wall time, with a hosted-runtime check still pending ([results](testing/m2-runtime-spike.md)).
+
+- 6 December 2026, M2 submission, validation and staging (no evaluator): pure request validation
+  (`src/contracts/validate.ts`, driven by the contract's fixture cases), migration
+  `202612060002_expedition_staging` (`stage_chunk`, `staged_expedition`, `expire_staged_chunks`; finalize
+  now clears the expiry of committed chunks), database tests for staging, and
+  `scripts/check_runtime_compat.py` enforcing the Deno rules. The HTTP endpoints and the evaluator
+  integration wait for Hanan's evaluator.
+
+- 6 December 2026, M2 phone-side sync (branch `t3/m2-sqlite-sync`, no endpoint integration): the chunk
+  planner and payload builder, SQLite migration v2 (per-walk mode and rules version, the persisted chunk
+  plan, sync state, the confirmed cache), a sync worker over a transport port, a trigger controller
+  (sign-in, foreground, finish, manual, retry timers) and Activity states for pending, uploading, held,
+  rejected and confirmed walks, with a discard that only the player can ask for. The real transport is
+  `null` in `src/submissionTransport.ts`, so the app says "Syncing isn't available in this build yet" and
+  keeps every walk on the device; it is wired in when the submission endpoints and Hanan's evaluator land.
+  Not covered: the real SYNC-01..05, PROGRESS and NAV-02 scenarios (they need the endpoints), and any phone
+  run of the new Activity screen. The worker and controller tests use scripted transports, which are test
+  doubles and not evidence for those scenarios.
+
 ## Milestone 2 — First complete walking-and-discovery alpha
 
 Required feature IDs: `FOG, API, XP, SYNC, RECONCILE, PRIVACY, PROGRESS`.
@@ -105,9 +240,20 @@ supported native builds. Background execution is limited to an explicitly active
   fails, remain a clearly labeled foreground alpha; do not ship full v1 as a running app.
 - Cycling has its own required M3 validation gate. Do not loosen walking rules to accommodate running or cycling.
 
+**M3 implementation status (10 December 2026, in review, nothing on a device yet):** the mode chooser,
+per-mode rules (D20 trial values), mode on the wire and in storage, Walker/Runner/Cyclist specialization in
+Settings, per-mode statistics and the mode on Activity cards are built and covered by executable cases
+(MODE-01..09, CYCLING-01, SPECIALIZATION-01..03). Still open: every device row of
+[the M3 evidence record](testing/m3-device-evidence.md), the hosted deployment, field evidence for the provisional D20
+values, and the cycling validation gate. See [M3 activity modes](m3-activity-modes.md).
+
 ## Milestone 4 — Territory capture and activity cards
 
 Required feature IDs: `CAPTURE, CLAIM, TERRITORY, ACTIVITY`.
+
+**M4 implementation status (11 December 2026, released to the beta, device validation open):** merged to `dev` with
+the continuity hotfix, deployed to the hosted project and published over the air. The iPhone checklist and the
+two-player exit trial are pending. See [M4 territory capture](m4-territory-capture.md#release-record).
 
 **Outcome:** run/walk to capture cells, see competitors' territory, and review a card
 showing the confirmed captured shape, area and duration.
@@ -126,6 +272,10 @@ showing the confirmed captured shape, area and duration.
   change. Map, card, server and profile agree after retry and on another device.
 
 ## Milestone 5 — Progression, coins, cosmetics and goals
+
+**M5 implementation status (10 December 2026, in review):** built and covered locally against the real backend and a
+browser; economy values are proposed (D23), the migration is not deployed and nothing was tried on a phone. See
+[M5 progression and economy](m5-economy.md).
 
 Required feature IDs: `PROFILE, CHALLENGE, COSMETIC, WALLET, GOALS, MODE_REWARDS`.
 

@@ -1,0 +1,31 @@
+{
+  "document": "archive/wayborn-explorations.pen",
+  "page": "16 Exploration · Profile pass 2 (former main 11)",
+  "formerPage": "11 Profile Exploration",
+  "status": "superseded-exploration (canonical profile: PRF-01, wayborn.pen page 07)",
+  "avatar": "assets/profile-player-v2.png",
+  "identity": "Same equipped personal avatar in profile, moving world-map presence and customization preview.",
+  "proposals": [
+    "Head / outfit / pack category taxonomy",
+    "Specific cosmetic inventory and shop flows",
+    "Illustrative medal names"
+  ],
+  "concepts": [
+    {
+      "id": "PRF2-A",
+      "node": "cDjQ0",
+      "title": "In-world Adventurer"
+    },
+    {
+      "id": "PRF2-B",
+      "node": "R3DMA",
+      "title": "RPG Status Screen"
+    },
+    {
+      "id": "PRF2-C",
+      "node": "U4YS7w",
+      "title": "Wardrobe / Identity-first"
+    }
+  ],
+  "rejectedPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)"
+}

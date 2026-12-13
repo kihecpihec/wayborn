@@ -2,41 +2,67 @@
   "version": 1,
   "features": {
     "MAP": {
-      "digest": "68da20e83172d07f6cedf6dd773f4977ad20372255feb6ba02c39adc004564f8",
-      "status": "planned",
+      "digest": "d8d873a02c6848ddd1675d034ab4e8cda1680267dd3863049c1eb583d48617bd",
+      "status": "implemented",
       "scenarios": [
         "MAP-01",
         "MAP-02",
-        "MAP-03"
+        "MAP-03",
+        "MAP-04",
+        "MAP-05",
+        "MAP-06",
+        "MAP-07",
+        "MAP-08",
+        "MAP-09",
+        "MAP-10"
       ]
     },
     "AUTH": {
-      "digest": "57b7453a963167cc9c53a50cc0d357deb03b39101e1ddf36dd61782154b04015",
+      "digest": "1c490c982245bc3a4c74e170a6be2ff3cecb9e51c530f058c81738d99ee3f3a9",
       "status": "planned",
       "scenarios": [
         "AUTH-01",
         "AUTH-02",
-        "AUTH-03"
+        "AUTH-03",
+        "AUTH-04",
+        "AUTH-05",
+        "AUTH-06",
+        "AUTH-07",
+        "AUTH-08",
+        "AUTH-09",
+        "AUTH-10",
+        "AUTH-11"
       ]
     },
     "NAV": {
-      "digest": "eda55db820601eb957775c680eea15e5c70d55ae61e097df61de0602630feea8",
+      "digest": "68868aa8fda17c873a02a0709482a688efc491efe91c541e652a3235581c4eaa",
       "status": "planned",
       "scenarios": [
         "NAV-01",
-        "NAV-02"
+        "NAV-02",
+        "NAV-03",
+        "NAV-04",
+        "NAV-05",
+        "NAV-06",
+        "NAV-07",
+        "NAV-08"
       ]
     },
     "GEO": {
-      "digest": "824ece0759060498dcbfd9d896a7eec5c2f17395b93c64ac8f63a21a50de9bc8",
+      "digest": "46b4b4d1183217ab62c7c8c0551036bfc012f51baf865a20a4b6abe0975f23ee",
       "status": "planned",
       "scenarios": [
         "GEO-01",
-        "GEO-02"
+        "GEO-02",
+        "GEO-03",
+        "GEO-04",
+        "GEO-05",
+        "GEO-06",
+        "GEO-07"
       ]
     },
     "GPS": {
-      "digest": "f50803c6d84ee2c07203b936eed8a39b0a0535ba541609b33dfd192c36e11ac3",
+      "digest": "beaabdf5c389196ddf520f10967947362b43573c34e18624fbedde1451142a35",
       "status": "implemented",
       "scenarios": [
         "GPS-01",
@@ -55,89 +81,129 @@
         "GPS-14",
         "GPS-15",
         "GPS-16",
-        "GPS-17"
+        "GPS-17",
+        "GPS-18",
+        "GPS-19",
+        "GPS-20"
       ]
     },
     "LIFE": {
-      "digest": "fda076ecf93940ff6f3e2e81ca28df0dad17d5cd088284cbf11df3bf438d7696",
-      "status": "planned",
+      "digest": "0888dffb9b11957073c61fa6287a9325c7bd16dd4d63de03aea4a9de3c0bdfb7",
+      "status": "implemented",
       "scenarios": [
         "LIFE-01",
         "LIFE-02",
-        "LIFE-03"
+        "LIFE-03",
+        "LIFE-04",
+        "LIFE-05",
+        "LIFE-06",
+        "LIFE-07",
+        "LIFE-08",
+        "LIFE-09",
+        "LIFE-10",
+        "LIFE-11",
+        "LIFE-12",
+        "LIFE-13"
       ]
     },
     "STORE": {
-      "digest": "77a6d89c65e590b0275599c6ca140963d80f4dabe85623b7254af88edd81c566",
-      "status": "planned",
+      "digest": "f68cc1e10a4ed80ce6dc9a1726d594d30a66585f4e401aae7f58afccc7fb6073",
+      "status": "implemented",
       "scenarios": [
         "STORE-01",
         "STORE-02",
-        "STORE-03"
+        "STORE-03",
+        "STORE-04"
       ]
     },
     "ISOLATION": {
-      "digest": "14cb1518ab74eec7674fba2b19ecbd3eef43683d361aed8c41be465d2a586bb0",
+      "digest": "dfdc118908809ddd488145fefcefc301cd197aad67f1c8a330e224d760a31aa9",
       "status": "planned",
       "scenarios": [
         "ISOLATION-01",
-        "ISOLATION-02"
+        "ISOLATION-02",
+        "ISOLATION-03",
+        "ISOLATION-04"
       ]
     },
     "FOG": {
-      "digest": "1781bab9ad769c06ecf57ae11f81b66a670e5287d7d3d9d382147bdcad625fd4",
+      "digest": "b0656c6fa30a996d0cc9844fbbfedb2ed25e762a55c3b2c1939e44e99521adb7",
       "status": "planned",
       "scenarios": [
         "FOG-01",
         "FOG-02",
-        "FOG-03"
+        "FOG-03",
+        "FOG-04",
+        "FOG-05"
       ]
     },
     "API": {
-      "digest": "e41400d94766444bd3649f46abeb14e15b4fae64395d9b98396659795cfbf692",
+      "digest": "56797ea9afab8aa6e5dbc2bf31961d3e448e50a9dc60a7862596304b458fe85c",
       "status": "planned",
       "scenarios": [
         "API-01",
         "API-02",
-        "API-03"
+        "API-03",
+        "API-04",
+        "API-05",
+        "API-06"
       ]
     },
     "CAPTURE": {
-      "digest": "fe263a760ee7d9c233ac003eb04a9217e22dd5d02534b62a01afb02649b9f494",
+      "digest": "45655347bb24776ecb9d056b9fc6b8fc060d0b8fe8844b56b993e379986675c4",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
         "CAPTURE-02",
         "CAPTURE-03",
-        "CAPTURE-04"
+        "CAPTURE-04",
+        "CAPTURE-05",
+        "CAPTURE-06",
+        "CAPTURE-07",
+        "CAPTURE-08",
+        "CAPTURE-09",
+        "CAPTURE-10",
+        "CAPTURE-11",
+        "CAPTURE-12",
+        "CAPTURE-13",
+        "CAPTURE-14",
+        "CAPTURE-15",
+        "CAPTURE-16"
       ]
     },
     "CLAIM": {
-      "digest": "053304dcbd6bef005b71c7d35a5e8c35a5364e0b7be8284aa275ae2393a5ffcb",
+      "digest": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
       "status": "planned",
       "scenarios": [
         "CLAIM-01",
         "CLAIM-02",
-        "CLAIM-03"
+        "CLAIM-03",
+        "CLAIM-04",
+        "CLAIM-05",
+        "CLAIM-06"
       ]
     },
     "XP": {
-      "digest": "31eadfdbaac8f147f7d5e21f7679a2b1721c92ea44c9b9574a3b575f94f97d9f",
+      "digest": "3ffb22538b53af119aaec4adfdec6ea112bf804bc3bfa1316f929ab046b85d8d",
       "status": "planned",
       "scenarios": [
         "XP-01",
         "XP-02",
         "XP-03",
-        "XP-04"
+        "XP-04",
+        "XP-05",
+        "XP-06"
       ]
     },
     "SYNC": {
-      "digest": "834e4ccae3c516131f2271d36e7d6ddf8faa94e63f4a1c8374255c866afe4f19",
+      "digest": "58b780d936a8165f67ea024cdb2bb061fa441fbf1dadd8b4ca559e676292d565",
       "status": "planned",
       "scenarios": [
         "SYNC-01",
         "SYNC-02",
-        "SYNC-03"
+        "SYNC-03",
+        "SYNC-04",
+        "SYNC-05"
       ]
     },
     "RECONCILE": {
@@ -150,7 +216,7 @@
       ]
     },
     "PROFILE": {
-      "digest": "99e9f2d34abb768b6c613578c4de1d0554e7f1463d3dc55d484a20de6776877c",
+      "digest": "0e816398cfa809f670abf3c8c2baa81ff5cf1e9ab005dbde01a2ca729d379b3a",
       "status": "planned",
       "scenarios": [
         "PROFILE-01",
@@ -158,11 +224,12 @@
       ]
     },
     "PRIVACY": {
-      "digest": "2fc8a20a90ff1bd57077e256b574127d17e74921c38898e13fd3fbec508bf196",
+      "digest": "93ed670bec4a8080dffefa0f3f5261874975797a48a0e4faf8c3db03e4f1f01e",
       "status": "planned",
       "scenarios": [
         "PRIVACY-01",
-        "PRIVACY-02"
+        "PRIVACY-02",
+        "PRIVACY-03"
       ]
     },
     "DELETE": {
@@ -174,11 +241,13 @@
       ]
     },
     "ACCESS": {
-      "digest": "5fdcc62dd169b5100172ef1f0c543e6160d69733ff8b85b6f9e6aae922b26e1e",
-      "status": "planned",
+      "digest": "f029817b1fde8003303a41bee6d147a0e62cf1bf735d34dceccffc5bd5ecb8cc",
+      "status": "implemented",
       "scenarios": [
         "ACCESS-01",
-        "ACCESS-02"
+        "ACCESS-02",
+        "ACCESS-03",
+        "ACCESS-04"
       ]
     },
     "RELEASE": {
@@ -199,11 +268,17 @@
       ]
     },
     "COSMETIC": {
-      "digest": "aae10053d75430e18edea3ef9072bbed4122d6a683eefa86cf7004a600c74af9",
+      "digest": "b5c8eb78f02a8dd8f8c89aabf73a831055ee189fd7af71330922d03a3be81e8e",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
-        "COSMETIC-02"
+        "COSMETIC-02",
+        "COSMETIC-03",
+        "COSMETIC-04",
+        "COSMETIC-05",
+        "COSMETIC-06",
+        "COSMETIC-07",
+        "COSMETIC-08"
       ]
     },
     "CHEST": {
@@ -225,14 +300,19 @@
       ]
     },
     "MODE": {
-      "digest": "2265492cd7446f4d780a29a1ea36773f19662ad97c83ad4328cd08d2a9ab77b1",
+      "digest": "78fb37a3be6271367eeb5a6a1dfa2f185409ebd2205396a0ef07c4bb4c42cbbd",
       "status": "planned",
       "scenarios": [
         "MODE-01",
         "MODE-02",
         "MODE-03",
         "MODE-04",
-        "MODE-05"
+        "MODE-05",
+        "MODE-06",
+        "MODE-07",
+        "MODE-08",
+        "MODE-09",
+        "MODE-10"
       ]
     },
     "EVENT": {
@@ -244,7 +324,7 @@
       ]
     },
     "STARTUP": {
-      "digest": "0ba70fb4cd3c2b8ffe857e014daea78022692560440309f1393ab677ce30ea30",
+      "digest": "2d5c974516d7eeff25b08177835cdf57542f456cdc01c0e28354f858bffedcd4",
       "status": "planned",
       "scenarios": [
         "STARTUP-01",
@@ -252,7 +332,7 @@
       ]
     },
     "BACKGROUND": {
-      "digest": "996e6e64c37420d29f100550033350e6da3f1e0028d56749b5dab2621c150b97",
+      "digest": "97a3f851553b5e34b232a2c28cfe705d419466c43b0e6e96449ed83dc828704c",
       "status": "planned",
       "scenarios": [
         "BACKGROUND-01",
@@ -261,15 +341,16 @@
       ]
     },
     "TERRITORY": {
-      "digest": "3acac7b5fd9d4f75649d86b20f8694e6b0c69d86b3063fe46342d57f07307805",
+      "digest": "7728e8e43e7326873ac2f921625868facb78f9676024fff3f00ba4544b9be413",
       "status": "planned",
       "scenarios": [
         "TERRITORY-01",
-        "TERRITORY-02"
+        "TERRITORY-02",
+        "TERRITORY-03"
       ]
     },
     "ACTIVITY": {
-      "digest": "265828518dcbb5773f7ed9500b43bbb70e78208fba0d1dff9eeb36b2742bcccb",
+      "digest": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
       "status": "planned",
       "scenarios": [
         "ACTIVITY-01",
@@ -287,13 +368,17 @@
       ]
     },
     "GOALS": {
-      "digest": "142c440f1b9209262c9d52a910c3d04877f640d588fb76252353cf94b0249af8",
+      "digest": "a7c672c9da6d320b9ef22c9fc80f93da99ddd7199b1a3a444833e4b94e1bbd9d",
       "status": "planned",
       "scenarios": [
         "GOALS-01",
         "GOALS-02",
         "GOALS-03",
-        "GOALS-04"
+        "GOALS-04",
+        "GOALS-05",
+        "GOALS-06",
+        "GOALS-07",
+        "GOALS-08"
       ]
     },
     "FRIENDS": {
@@ -341,30 +426,37 @@
       ]
     },
     "PROGRESS": {
-      "digest": "6e95bf5185deedfcc9d4268aee54e239ff6bb7d530ea32b88dfe562f6edad757",
+      "digest": "9df1d3d74336d52d3f382ed6c1b653a944ce756c476a974988343afd14f0b4e6",
       "status": "planned",
       "scenarios": [
         "PROGRESS-01",
-        "PROGRESS-02"
+        "PROGRESS-02",
+        "PROGRESS-03",
+        "PROGRESS-04",
+        "PROGRESS-05",
+        "PROGRESS-06"
       ]
     },
     "SPECIALIZATION": {
-      "digest": "3671cf12bc3bb83639cb6773c62e076aff6b2b5220ebc669a315ef8a3615ad50",
+      "digest": "86750e26bdc26f733ec14b325c8d68d60a43c8de9aae0f175cf3b93f259ed06f",
       "status": "planned",
       "scenarios": [
         "SPECIALIZATION-01",
         "SPECIALIZATION-02",
-        "SPECIALIZATION-03"
+        "SPECIALIZATION-03",
+        "SPECIALIZATION-04",
+        "SPECIALIZATION-05"
       ]
     },
     "MODE_REWARDS": {
-      "digest": "3bb55260e8bc2346b2be6b3477ccf6f2aa3c7b0ce1f87f8bb4c994ca8baf96c0",
+      "digest": "be04814fa2f70e54f249e9a62cf3780ad2ac74fd2bbe67fe7659dba99569f000",
       "status": "planned",
       "scenarios": [
         "MODE_REWARDS-01",
         "MODE_REWARDS-02",
         "MODE_REWARDS-03",
-        "MODE_REWARDS-04"
+        "MODE_REWARDS-04",
+        "MODE_REWARDS-05"
       ]
     }
   }

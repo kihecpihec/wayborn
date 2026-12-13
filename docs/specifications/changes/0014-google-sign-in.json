@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "AUTH",
+      "before": "e8effbbf56a023dcdabadc7618469602d8088b70ba0f630572df5fb8bc91cc7e",
+      "after": "810d7d8296f5cb68da15c698c5f2a073f00ad54198aaea97523b56fad53267cc",
+      "rationale": "Ismar and Hanan's M1 plan includes Google sign-in. On 6 December 2026 Ismar approved the browser-based Supabase OAuth flow with PKCE and automatic linking by verified email (AUTH-07).",
+      "impact": "Adds one rule and scenarios AUTH-05 (device), AUTH-06 (ui) and AUTH-07 (device). AUTH-01..04 are unchanged. AUTH stays planned: AUTH-05 and AUTH-07 need device evidence, and AUTH-02's submission half needs M2.",
+      "review": "Check that AUTH-01..04 are unchanged and that AUTH-06 runs a real browser test. AUTH-05/07 are not covered by CI because CI cannot sign in to Google."
+    }
+  ]
+}

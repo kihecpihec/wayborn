@@ -1,0 +1,156 @@
+{
+  "description": "Synthetic walk of 12 accepted samples in two segments (a 60 s pause before the second). Hashes are computed with Python hashlib over the canonical text form in docs/m2-submission-contract.md, never by production code. Plan A cuts at the segment break, plan B inside both segments, plan C is a single chunk; all three describe the same expedition.",
+  "expedition": {
+    "schema": "wayborn.expedition.v1",
+    "id": "6f1d1c52-3b0e-4d6a-9c1e-2a7d5f0b8e11",
+    "mode": "walk",
+    "rulesVersion": "h3-walk-segments-v1",
+    "startedAt": 1796551200000,
+    "finishedAt": 1796551316000,
+    "sampleCount": 12,
+    "contentHash": "2dfc06a9dcd89fd8b358e4d2153da60836642a031d4477676e8d33376acdc5d8"
+  },
+  "samples": [
+    [
+      0,
+      0,
+      46.05,
+      14.5,
+      8.5,
+      1796551200000
+    ],
+    [
+      1,
+      0,
+      46.050063,
+      14.50002,
+      5.0,
+      1796551205000
+    ],
+    [
+      2,
+      0,
+      46.050126,
+      14.50004,
+      5.0,
+      1796551210000
+    ],
+    [
+      3,
+      0,
+      46.050189,
+      14.50006,
+      8.5,
+      1796551215000
+    ],
+    [
+      4,
+      0,
+      46.050252,
+      14.50008,
+      5.0,
+      1796551220000
+    ],
+    [
+      5,
+      0,
+      46.050315,
+      14.5001,
+      5.0,
+      1796551225000
+    ],
+    [
+      6,
+      1,
+      46.050378,
+      14.50012,
+      8.5,
+      1796551290000
+    ],
+    [
+      7,
+      1,
+      46.050441,
+      14.50014,
+      5.0,
+      1796551295000
+    ],
+    [
+      8,
+      1,
+      46.050504,
+      14.50016,
+      5.0,
+      1796551300000
+    ],
+    [
+      9,
+      1,
+      46.050567,
+      14.50018,
+      8.5,
+      1796551305000
+    ],
+    [
+      10,
+      1,
+      46.05063,
+      14.5002,
+      5.0,
+      1796551310000
+    ],
+    [
+      11,
+      1,
+      46.050693,
+      14.50022,
+      5.0,
+      1796551315000
+    ]
+  ],
+  "chunkPlans": {
+    "A": [
+      {
+        "index": 0,
+        "firstSequence": 0,
+        "sampleCount": 6,
+        "sha256": "420a8f567a09bde73aac76134b5f190932bad80724079f1ed42ef05625b8b659"
+      },
+      {
+        "index": 1,
+        "firstSequence": 6,
+        "sampleCount": 6,
+        "sha256": "cb030e06b547dcbb5a3cc9263ee8030ea0b6e6102f4e928e219299cf814a33ef"
+      }
+    ],
+    "B": [
+      {
+        "index": 0,
+        "firstSequence": 0,
+        "sampleCount": 4,
+        "sha256": "c5ff9f941565e08f1926d1982c1280232b73e81b9e93d7a96fcaac3c9c052065"
+      },
+      {
+        "index": 1,
+        "firstSequence": 4,
+        "sampleCount": 4,
+        "sha256": "24ca3c2000f5cfde267d10938a3fe4997b89b182ba187d6ff5baabca31b4adde"
+      },
+      {
+        "index": 2,
+        "firstSequence": 8,
+        "sampleCount": 4,
+        "sha256": "32fb57c1fbadd998d72cbaafb20bd2e5fe3fe84adc0d5d0508bbf63d7a47e1e6"
+      }
+    ],
+    "C": [
+      {
+        "index": 0,
+        "firstSequence": 0,
+        "sampleCount": 12,
+        "sha256": "2dfc06a9dcd89fd8b358e4d2153da60836642a031d4477676e8d33376acdc5d8"
+      }
+    ]
+  },
+  "serverNowMs": 1796558400000
+}

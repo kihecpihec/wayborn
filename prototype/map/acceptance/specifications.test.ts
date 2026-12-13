@@ -1,6 +1,33 @@
+import { exerciseSubmission } from "./exerciseSubmission.ts";
+import * as capture from "./exerciseCapture.ts";
+import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
+import * as continuity from "./exerciseContinuity.ts";
+import { exerciseIdlePositionGating } from "./exercisePosition.ts";
+import {
+  exerciseM2Upgrade,
+  exerciseModeLimits, exerciseModePersistence, exerciseModeSession, exerciseModeStats,
+  exerciseModeSubmission, exerciseSpecializationAccount,
+} from "./exerciseModes.ts";
+import { exerciseSegmentCoverage } from "./exerciseSegmentCoverage";
+import { exerciseChunkEvaluation } from "./exerciseChunkEvaluation.ts";
+import { exerciseGeographyBoundary, exerciseGeographyParity } from "./exerciseGeographyParity";
+import { exerciseH3Trial, exerciseVersionedGeography } from "./exerciseH3Trial";
+import { exerciseAccountIsolation, exerciseDraftRecovery, exerciseInterruptedFinish } from "./exerciseAccountIsolation";
+import { exerciseWalkStorage } from "./exerciseWalkStorage";
+import { exerciseSchemaUpgrade } from "./exerciseSchemaUpgrade";
+import { requireDeviceEvidence } from "./deviceEvidence";
+import { exerciseFogRejection } from "./exerciseFogRejection";
+import { exerciseAutomaticRecovery, exercisePauseDuringWeakSignal, exerciseProlongedSignalLoss, exerciseRepeatedInaccurateSamples } from "./exerciseGpsRecovery";
+import { exerciseAccessLifecycle, exerciseDeliveryOnlyWhileRecording, exerciseStaleTaskAndRapidResume } from "./exerciseTracking";
+import { exerciseProfileProgress, exerciseProfileStates, exerciseSignOutDuringAdventure, exerciseSignOutWithUnsynced } from "./exerciseProfile";
+import { discoveryHeadline, formatArea } from "../src/progressDisplay";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { runInNewContext } from "node:vm";
+import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
 import { initial, walkReducer } from "../src/walkState";
 
 type Step = {
@@ -94,6 +121,38 @@ function exerciseWalk(scenario: Scenario) {
   }
 }
 
+// Execute the same JavaScript used by the iframe and WebView with a controlled clock.
+async function exerciseMapLoading(scenario: Scenario) {
+  const { mapLoadingSource } = await import("../src/mapLoading");
+  const states: string[] = [];
+  let expire: (() => void) | undefined;
+  const create = runInNewContext(mapLoadingSource, {
+    setTimeout(callback: () => void, delay: number) {
+      assert.equal(delay, 3000);
+      expire = callback;
+      return 1;
+    },
+    clearTimeout() {
+      expire = undefined;
+    },
+  }) as (show: (state: string) => void) => { begin(): void; tileDrawn(): void };
+  const loading = create((state) => states.push(state));
+  loading.begin();
+  if (scenario.id === "MAP-04") {
+    assert.ok(expire);
+    expire();
+    loading.begin();
+  }
+  loading.tileDrawn();
+  expire?.();
+  assert.deepEqual(
+    states,
+    scenario.id === "MAP-04"
+      ? ["loading", "unavailable", "loading", "ready"]
+      : ["loading", "ready"],
+  );
+}
+
 // Explicit per-scenario registration prevents a new implemented case from being
 // accidentally counted as covered. Future integration/UI adapters belong here or
 // in their real service test suite; never use a mock as proof of the real feature.
@@ -119,6 +178,189 @@ const executable: Record<string, (scenario: Scenario) => void | Promise<void>> =
       "GPS-17",
     ].map((id) => [id, exerciseWalk]),
   );
+
+executable["MAP-04"] = exerciseMapLoading;
+executable["MAP-05"] = exerciseMapLoading;
+
+const sample = (latitude: number, timestamp: number, accuracy = 5) =>
+  ({ type: "fix", fix: { latitude, longitude: 0, timestamp, accuracy } }) as const;
+
+executable["LIFE-04"] = () => {
+  assert.deepEqual(foregroundWalk(idleWalk, sample(0, 1000)), idleWalk);
+  const waiting = foregroundWalk(idleWalk, { type: "start" });
+  assert.equal(waiting.phase, "waiting");
+  assert.equal(foregroundWalk(waiting, sample(0, 1000, 60)).phase, "waiting");
+  assert.equal(foregroundWalk(waiting, sample(0, 2000)).phase, "active");
+};
+
+executable["LIFE-05"] = () => {
+  let walk = foregroundWalk(idleWalk, { type: "start" });
+  walk = foregroundWalk(walk, sample(0, 1000));
+  walk = foregroundWalk(walk, sample(0.0001, 11000));
+  assert.ok(walk.track.meters > 11 && walk.track.meters < 12);
+  walk = foregroundWalk(walk, { type: "interrupt" });
+  assert.equal(walk.phase, "interrupted");
+  assert.equal(walk.track.path.length, 0);
+  assert.deepEqual(foregroundWalk(walk, { type: "tick", seconds: 60 }), walk);
+  walk = foregroundWalk(walk, { type: "start" });
+  walk = foregroundWalk(walk, sample(0.01, 71000));
+  assert.ok(walk.track.meters > 11 && walk.track.meters < 12);
+  assert.equal(walk.track.path.length, 1);
+  assert.deepEqual(walk.track.cells, []);
+};
+
+// D18 automatic GPS recovery through the production lifecycle reducer.
+executable["LIFE-06"] = exerciseAutomaticRecovery;
+executable["LIFE-07"] = exerciseProlongedSignalLoss;
+executable["LIFE-08"] = exerciseRepeatedInaccurateSamples;
+executable["LIFE-09"] = exercisePauseDuringWeakSignal;
+// D19 background adventure tracking: delivery gating, access lifecycle, stale task cleanup.
+executable["LIFE-11"] = exerciseDeliveryOnlyWhileRecording;
+executable["LIFE-12"] = exerciseAccessLifecycle;
+executable["LIFE-13"] = exerciseStaleTaskAndRapidResume;
+
+executable["STORE-01"] = exerciseDraftRecovery;
+executable["STORE-02"] = exerciseInterruptedFinish;
+executable["STORE-03"] = exerciseSchemaUpgrade;
+executable["STORE-04"] = exerciseWalkStorage;
+executable["ISOLATION-01"] = exerciseAccountIsolation;
+executable["ISOLATION-02"] = exerciseAccountIsolation;
+executable["GEO-01"] = async (scenario) => {
+  exerciseGeographyParity();
+  await exerciseSubmission(scenario);
+};
+executable["GEO-02"] = exerciseGeographyBoundary;
+executable["GEO-03"] = exerciseH3Trial;
+executable["GEO-04"] = exerciseVersionedGeography;
+executable["GEO-05"] = exerciseSegmentCoverage;
+executable["GEO-07"] = exerciseChunkEvaluation;
+executable["API-01"] = exerciseSubmission;
+executable["API-02"] = exerciseSubmission;
+executable["API-03"] = exerciseSubmission;
+executable["API-04"] = exerciseSubmission;
+executable["API-05"] = exerciseSubmission;
+executable["API-06"] = exerciseSubmission;
+executable["SYNC-01"] = exerciseSubmission;
+executable["SYNC-02"] = exerciseSubmission;
+executable["SYNC-03"] = exerciseSubmission;
+executable["SYNC-05"] = exerciseSubmission;
+executable["RECONCILE-01"] = exerciseSubmission;
+executable["FOG-05"] = exerciseFogRejection;
+// M3 (D13, D20): Walk, Run and Cycle, and the saved specialization.
+for (const id of ["MODE-01", "MODE-02", "MODE-04", "MODE-06", "CYCLING-01"]) executable[id] = exerciseModeSubmission;
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"]) executable[id] = exerciseModeSession;
+executable["MODE-07"] = exerciseModeLimits;
+executable["MODE-08"] = exerciseModePersistence;
+executable["MODE-09"] = exerciseModeStats;
+executable["MODE-10"] = exerciseM2Upgrade;
+executable["MAP-09"] = exerciseIdlePositionGating;
+for (const id of ["MAP-07", "MAP-08", "MAP-10", "SPECIALIZATION-05"]) executable[id] = () => runBrowser(id);
+executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
+executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
+// M5: wallet, cosmetics, goals and achievements.
+for (const id of economyScenarios) executable[id] = exerciseEconomy;
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
+// PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
+executable["PROGRESS-03"] = () => {
+  assert.deepEqual(
+    [2150, 8600, 9940, 9960, 12900].map(formatArea),
+    ["2,200 m²", "8,600 m²", "9,900 m²", "1.0 ha", "1.3 ha"],
+  );
+  assert.equal(discoveryHeadline(0), "No new ground this time");
+};
+
+// M2 Profile and sign-out (plan steps 8 and 9): real storage and the screens' models.
+// M4 capture: real backend cases, the shared card model and the browser views.
+executable["CAPTURE-01"] = capture.exerciseLoopCapture;
+executable["CAPTURE-02"] = capture.exerciseOpenAndLargeRoutes;
+executable["CAPTURE-03"] = capture.exerciseCrossedAndInterrupted;
+executable["CAPTURE-05"] = capture.exerciseRecapture;
+for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07"]) executable[id] = () => runBrowser(id);
+executable["CAPTURE-08"] = capture.exerciseOldClientsAndUnnamed;
+executable["CAPTURE-09"] = capture.exerciseDisplayNames;
+executable["CAPTURE-10"] = capture.exerciseManyLoops;
+executable["CAPTURE-11"] = capture.exerciseRetriedCapture;
+executable["CAPTURE-12"] = capture.exerciseLargestCapture;
+executable["CAPTURE-14"] = capture.exerciseResumedTrack;
+executable["CAPTURE-15"] = capture.exerciseCaptureRecovery;
+executable["CAPTURE-16"] = continuity.exerciseManualPause;
+executable["GPS-18"] = continuity.exerciseLongStops;
+executable["GPS-19"] = continuity.exerciseNoisyReadings;
+executable["GPS-20"] = continuity.exerciseSignalLoss;
+executable["CLAIM-01"] = capture.exercisePartialTakeover;
+executable["CLAIM-02"] = capture.exerciseConcurrentClaims;
+executable["CLAIM-03"] = capture.exerciseCaptureRollback;
+executable["CLAIM-04"] = capture.exerciseLateUpload;
+executable["CLAIM-05"] = capture.exerciseTiedClaims;
+executable["CLAIM-06"] = capture.exerciseRewardCooldown;
+executable["CAPTURE-13"] = () => runBrowser("CAPTURE-13");
+executable["TERRITORY-01"] = capture.exerciseRevealedTerritory;
+executable["TERRITORY-02"] = capture.exerciseStaleTerritory;
+executable["PRIVACY-01"] = capture.exerciseRevealedTerritory;
+executable["PRIVACY-02"] = capture.exerciseForbiddenWrites;
+executable["ACTIVITY-01"] = capture.exerciseHistoricalCard;
+executable["ACTIVITY-02"] = capture.exerciseHistoricalCard;
+executable["ACTIVITY-03"] = capture.exercisePrivateCapture;
+
+executable["PROGRESS-04"] = exerciseProfileProgress;
+executable["PROGRESS-05"] = exerciseProfileProgress;
+executable["ISOLATION-03"] = exerciseSignOutWithUnsynced;
+
+async function runBrowser(id: string) {
+  try {
+    await promisify(execFile)(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--grep", id], {
+      cwd: new URL("..", import.meta.url), timeout: 180000,
+    });
+  } catch (error) {
+    // Surface Playwright's own report so a CI failure says which assertion failed.
+    const { stdout = "" } = error as { stdout?: string };
+    throw new Error(`${id} browser test failed:\n${stdout.slice(-4000)}`, { cause: error });
+  }
+}
+
+for (const id of [
+  "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
+  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01",
+]) {
+  executable[id] = () => runBrowser(id);
+}
+
+// M3 ui scenarios run their reducer model (exerciseModeSession, registered above) and then the browser case.
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"]) {
+  const model = executable[id];
+  executable[id] = async (scenario) => {
+    await model(scenario);
+    await runBrowser(id);
+  };
+}
+
+// Device-level scenarios: LIFE-02 has no automated equivalent; LIFE-01 runs its
+// browser case above and also needs the recorded phone result.
+executable["LIFE-02"] = () => requireDeviceEvidence("LIFE-02");
+executable["AUTH-05"] = () => requireDeviceEvidence("AUTH-05");
+executable["AUTH-07"] = () => requireDeviceEvidence("AUTH-07");
+executable["ACCESS-01"] = () => requireDeviceEvidence("ACCESS-01");
+executable["ACCESS-02"] = () => requireDeviceEvidence("ACCESS-02");
+const lifeBrowser = executable["LIFE-01"];
+executable["LIFE-01"] = async (scenario) => {
+  await lifeBrowser(scenario);
+  requireDeviceEvidence("LIFE-01");
+};
+
+// The models cover every state; the browser cases check the screens that render them.
+for (const [id, model] of [["PROGRESS-06", exerciseProfileStates], ["ISOLATION-04", exerciseSignOutDuringAdventure]] as const) {
+  const browser = executable[id];
+  executable[id] = async (scenario) => {
+    await model();
+    await browser(scenario);
+  };
+}
+
+const authBrowser = executable["AUTH-06"];
+executable["AUTH-06"] = async (scenario) => {
+  await authBrowser(scenario);
+  requireDeviceEvidence("AUTH-06");
+};
 
 test("specification baseline has complete implemented coverage and no orphan tests", () => {
   const ids = new Set<string>();

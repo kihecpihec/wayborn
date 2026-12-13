@@ -1,20 +1,45 @@
 import React, { useEffect, useRef, useState } from "react";
-import type { MapProps } from "./MapView";
+import { locationMessage, territoryPress, type MapProps } from "./mapMessages";
 import { mapDocument } from "./mapDocument";
 export default function MapView(props: MapProps) {
+  const { point, path, segments, phase, weak, insets, recenter, pixel, discovery, reduceMotion, territory, capture, onTerritoryPress, look } = props;
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const top = insets?.top;
+  const bottom = insets?.bottom;
+  const attribution = insets?.attribution;
   useEffect(() => {
     if (loaded)
       frame.current?.contentWindow?.postMessage(
-        { type: "wayborn-location", ...props },
+        locationMessage({
+          point, path, segments, phase, weak, recenter, pixel, reduceMotion, look,
+          insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution },
+        }),
         "*",
       );
-  }, [props, loaded]);
+  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, pixel, reduceMotion, look, loaded]);
+  useEffect(() => {
+    if (loaded && discovery)
+      frame.current?.contentWindow?.postMessage({ type: "wayborn-discovery", discovery }, "*");
+  }, [discovery, loaded]);
+  useEffect(() => {
+    if (loaded)
+      frame.current?.contentWindow?.postMessage(
+        { type: "wayborn-territory-layer", territory: territory ?? [], capture: capture ?? null }, "*");
+  }, [territory, capture, loaded]);
+  useEffect(() => {
+    const listen = (event: MessageEvent) => {
+      if (event.source !== frame.current?.contentWindow) return;
+      const owner = territoryPress(event.data);
+      if (owner) onTerritoryPress?.(owner);
+    };
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [onTerritoryPress]);
   return (
     <iframe
       ref={frame}
-      title="OpenStreetMap walking map"
+      title="Wayborn map"
       srcDoc={mapDocument}
       onLoad={() => setLoaded(true)}
       style={{ width: "100%", height: "100%", border: 0 }}

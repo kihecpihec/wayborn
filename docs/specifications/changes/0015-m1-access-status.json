@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "ACCESS",
+      "before": "e34b3692449eb1ca4d2d5df37aa85e2ecab0137435d7192ee77aee3db22d314f",
+      "after": "9bc87a126af1c336ecc35e6938c5dfda4c525d3e2134100d07db2d94b55ea066",
+      "rationale": "ACCESS-03 runs as a browser case. ACCESS-01 and ACCESS-02 are registered through requireDeviceEvidence and need rows starting with Passed. On 6 December 2026 the owner reported the remaining M1 functionality working on an iPhone, which closes the full-scope rows that were open (sign-up and the other tabs).",
+      "impact": "Status planned -> implemented. Scenarios and expectations unchanged. The device rows rest on one summary report without per-check notes and without the build, model or iOS version named again; the evidence record says so. Review covers ACCESS only, not the rest of the large-text or VoiceOver surface of later milestones.",
+      "review": "Feature owner is Ismar and the tester is also Ismar, so there is no independent review. Hanan should confirm the two ACCESS rows, and a screen-reader pass over the screens added in M2 is still needed."
+    }
+  ]
+}

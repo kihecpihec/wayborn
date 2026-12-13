@@ -3,12 +3,15 @@
 ## Layers
 
 - Client: React Native, Expo, TypeScript; current demo uses Expo 58.
-- Navigation: planned Expo Router; currently a single app screen.
+- Navigation: Expo Router with Map, Activity, Guild, Goals and Profile tabs; accounts gate entry.
 - Location: foreground Expo Location in the current demo; full v1 requires separately validated native screen-lock recording (M3).
 - Map: existing Leaflet/WebView or iframe and pixel renderer, OpenFreeMap/OSM data.
-- Local persistence: planned SQLite with account-partitioned drafts and durable outbox.
-- Backend: planned Supabase Auth, PostgreSQL/RLS, and authoritative server validation.
-- Geography: planned H3; resolution remains a field-test decision. IDs are strings.
+- Local persistence: native SQLite with account-partitioned drafts and local completion outbox;
+  browser recordings are in-memory only. Persisted H3 gameplay is planned for M2.
+- Backend: Supabase Auth and private PostgreSQL profiles protected by RLS. Authoritative
+  expedition validation and reward transactions remain planned.
+- Geography: H3 resolution 11 (D02 accepted) for discovery, fog, XP and territory; IDs are
+  strings. Segmented GPS samples remain the source of truth for routes and distance.
 
 Device GPS → client → local store/outbox → authenticated submission → server
 validation → atomic database finalization → confirmed client reconciliation.
@@ -26,7 +29,8 @@ Choose a browser persistence strategy before promising web gameplay parity.
 - Cell: H3 string primary key and resolution; geometry derived from H3.
 - Discovery: user + cell primary key, discovery time and source expedition.
 - Ownership: cell primary key, owner, claim time, source expedition and version.
-- XpEvent: ID, user, expedition, reason, amount, unique reward key.
+- XpEvent: ID, user, expedition, reason, amount, rules version, unique reward key. One player
+  level derives from the sum of all reasons (D07); each reason is a separate source.
 
 Use foreign keys, coordinate bounds, and appropriate amount constraints. Personal
 discovery is separate from mutable ownership. First-discovery reward identity is
@@ -35,7 +39,7 @@ produce first-discovery rewards, including under concurrent different expedition
 
 ## Persistence, security, and synchronization
 
-Persist active points incrementally. On finish, save the immutable expedition and
+Persist active points incrementally and upload them in ordered, hashed chunks (D06). On finish, save the immutable expedition and
 outbox entry atomically. Recover interrupted drafts as new segments or explicitly
 discard them. Never lose a queue on logout or send another account's data.
 
@@ -49,14 +53,16 @@ for competing captures. Return the same result after retries or response loss.
 Apply versioned/cursor-based reconciliation so stale clients cannot overwrite newer
 ownership or erase discovery. Define old-rule acceptance and reset-event boundaries.
 
-RLS protects raw tracks and personal discovery. A bounded public-territory projection
-returns anonymous current cells even outside personal fog; identities and activity media
-use explicit audience checks. Never expose unrestricted private ownership metadata or
+RLS protects raw tracks and personal discovery. A bounded territory projection
+returns current cells, owner display names and owners' current appearance only inside the viewer's revealed map (D15, D24); activity
+media use explicit audience checks. Never expose unrestricted private ownership metadata or
 raw tracks. Block client reward/owner writes.
 Service credentials never enter the client or repository. Redact coordinates from
 routine logging; define retention/deletion and backup/restore before production.
 
-Captured-interior discovery semantics remain a recorded decision before A3/A4/B4.
+A valid loop captures and permanently reveals its enclosed area (D15). Capture reveal is
+stored separately from movement discovery: it earns capture XP only, and later movement
+through those cells can still earn discovery XP. Fog shows the union of both.
 See [specifications](specifications/README.md) and [roadmap](08-development-roadmap.md).
 
 
@@ -71,7 +77,12 @@ milliseconds, meters, square meters, integer currency units and H3 strings.
 Extend the planned schema in owning milestones, never all at once:
 
 - **M2:** immutable ExpeditionResult plus request hash, Discovery/XpEvent ledger and
-  a server EventOutbox row committed with finalization; cursor/version for reconciliation.
+  cursor/version for reconciliation. The server EventOutbox is deferred to M5, its first
+  consumer (decided 6 December 2026): nothing in M2 reads it, and finalized expeditions can be
+  turned into events later by an idempotent backfill from the expedition and XP ledger rows.
+  Discovery means movement only (M4 adds a separate capture-reveal set); rewards are keyed by
+  user + reason + key so M4's area-capture XP needs no migration; the segmented track
+  is kept per expedition, uploaded in chunks (D06), for later loop evaluation.
 - **M4:** CaptureEvent, versioned Ownership (season dimension when seasons arrive),
   ActivitySnapshot and MediaAsset. Store confirmed cell union/area/duration, not a
   screenshot of the player's live map. Thumbnail work retries from the outbox; images
@@ -79,7 +90,9 @@ Extend the planned schema in owning milestones, never all at once:
 - **M5:** WalletEvent with unique source key, CatalogItem/version, Purchase/idempotency
   key, Inventory unique user/item, EquippedAppearance, ObjectiveDefinition/Window,
   ObjectiveProgress/RewardClaim and AchievementUnlock. Atomic debit plus unlock; no
-  separate client balance update. Consumers deduplicate by committed event ID.
+  separate client balance update. EventOutbox: one row per committed game effect, written in the
+  same transaction as the effect (the finalize step gains one insert), backfilled for earlier
+  expeditions. Consumers deduplicate by committed event ID.
 - **M6:** Friendship state, Block, ActivityAudience, Report/ModerationAction,
   NotificationInbox, DeviceToken and NotificationPreference. Account-bound tokens are
   revoked on logout; notification transport retries never mutate gameplay rewards.

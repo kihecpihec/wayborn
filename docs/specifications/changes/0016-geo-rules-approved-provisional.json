@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "GEO",
+      "before": "577fa89b96c611a85d4d4a9632daa7397bfcf83e43f8df93ef0db6ad35e3e566",
+      "after": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
+      "rationale": "On 6 December 2026 Ismar approved h3-walk-segments-v1 with the D05 walking thresholds and edge-touching traversal for M2, as provisional until real-world tests show the 50 m accuracy limit does not cause excessive discovery.",
+      "impact": "Adds one rule and scenario GEO-06 (device). GEO-01..05 and every earlier rule are unchanged. GEO stays planned. GEO-06 has no executable handler yet; it needs the field test plan results.",
+      "review": "Check GEO-01..05 are unchanged and that GEO-06 does not set a numeric limit. Hanan, as feature owner, should review the approval and the field test plan."
+    },
+    {
+      "feature": "GEO",
+      "before": "ff2967ddc29dfdfa6839d6c62750a437c76c2db8680f6f2c8160cb133b3545c3",
+      "after": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
+      "rationale": "Cumulative change of the M1 completion PR against dev: D02 resolution 11 and the role of H3 (record 0013) plus the provisional approval of h3-walk-segments-v1 with scenario GEO-06 (this record).",
+      "impact": "Adds two rules and GEO-06 (device); GEO-01..05 unchanged; GEO stays planned.",
+      "review": "Review as the two step records above. This entry only lets the comparison against the PR base match the combined change."
+    }
+  ]
+}

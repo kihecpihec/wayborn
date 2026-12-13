@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "GEO",
+      "before": "9c45165c264905fda7e16d86272a95fba4ae92948701f6a6272c6a230cd7e500",
+      "after": "75c9af9995e35ac2b61f18f9806478c2ef731ccdead9502314ff5f72b23e54af",
+      "rationale": "D06 (accepted 6 December 2026): chunk boundaries must never break a valid GPS segment or affect later loop capture.",
+      "impact": "Adds one rule and GEO-07 (domain). GEO-01..06 unchanged. GEO stays planned; GEO-07 has no handler until the chunk-aware evaluator exists.",
+      "review": "Check the earlier scenarios of this feature are unchanged and that the new scenarios state observable results. Numeric limits are trial values and are not frozen by these scenarios."
+    },
+    {
+      "feature": "API",
+      "before": "e41400d94766444bd3649f46abeb14e15b4fae64395d9b98396659795cfbf692",
+      "after": "5a81e30843ef1b72ed2a81d9dc235743ebd170f8ff3ea6a61538f40ad5d1af15",
+      "rationale": "D06 (accepted 6 December 2026): every expedition uploads as hashed chunks plus a commit; identity hash over ordered samples.",
+      "impact": "Adds one rule and API-04 and API-05 (integration). API-01..03 unchanged. API stays planned; no handlers yet.",
+      "review": "Check the earlier scenarios of this feature are unchanged and that the new scenarios state observable results. Numeric limits are trial values and are not frozen by these scenarios."
+    },
+    {
+      "feature": "SYNC",
+      "before": "834e4ccae3c516131f2271d36e7d6ddf8faa94e63f4a1c8374255c866afe4f19",
+      "after": "c85a5658c2ce821d7969fdb4726f7b03d84727b87214025cbc4656d28f353be8",
+      "rationale": "D06 (accepted 6 December 2026): the sample cap must never cause recorded data to be lost.",
+      "impact": "Adds one rule and SYNC-04 (integration). SYNC-01..03 unchanged. SYNC stays planned; no handler yet.",
+      "review": "Check the earlier scenarios of this feature are unchanged and that the new scenarios state observable results. Numeric limits are trial values and are not frozen by these scenarios."
+    }
+  ]
+}

@@ -6,7 +6,7 @@ Implemented means the listed acceptance scenarios execute; it does not imply adj
 
 ## MAP: Map presentation
 
-Owner: Hanan. Milestone: M1. Status: **planned**.
+Owner: Hanan. Milestone: M1. Status: **implemented**.
 
 Goal: Show real geography in a readable pixel-art world.
 
@@ -16,6 +16,12 @@ Rules:
 - Camera changes never change gameplay position or rewards.
 - Unavailable tiles must not lose recorded walks.
 - Map opening does not start recording. Show labeled preview without a valid permitted fix.
+- The Map never asks for location by being opened. Without permission it shows the Ljubljana preview in pixel mode and creates no walk.
+- Give the initial basemap attempt 3 seconds to show a drawable raster or pixel tile, then offer retry. Keep the preview shell usable throughout.
+- The map style chosen in Map & display or on the Map is kept per account on the device and applies to the Map (approved by Ismar in the iPhone review on 8 December 2026); style never changes position or rewards.
+- With location permission granted, opening the Map (including returning to it or to the app) centres on the player and shows the pixel avatar, with or without an adventure (D21).
+- Idle positioning is separate from adventure recording: it reads the position only while the Map tab is open with the app in the foreground and no adventure is under way, keeps it in memory for display, and never records a route, reveals fog or awards XP (D21).
+- Recenter works without an adventure. While the permission is undecided or refused, pressing it explains location use before asking; a blocked permission points to the system settings.
 
 End result: A usable map with explicit loading/error states and independently controlled camera.
 
@@ -26,6 +32,13 @@ Acceptance scenarios:
 - **MAP-01** (ui): Given A visible map and active walk; when pan, change style, and recenter; then position, discoveries and XP remain unchanged.
 - **MAP-02** (integration): Given The tile provider is unavailable; when open the map and record a walk; then show failure/retry state and retain the walk.
 - **MAP-03** (ui): Given A loaded map; when switch between pixel and normal styles; then both styles retain provider attribution.
+- **MAP-04** (domain): Given An initial basemap attempt with no drawable tiles; when 3 seconds pass; then offer retry; retry begins a fresh loading attempt and the first visible tile clears the message.
+- **MAP-05** (domain): Given The first drawable raster or pixel tile arrives before the deadline; when the initial deadline passes; then keep the map visible without an unavailable message.
+- **MAP-06** (ui): Given A player chose the standard style in Map & display; when open the Map, then reload the app; then the Map shows the standard style with provider attribution both times, the Map's own style control agrees, and no adventure starts.
+- **MAP-07** (ui): Given A signed-in player with location permission granted and no adventure; when open the Map; then the pixel avatar is shown at the current position in the centre of the map without any prompt; readings move it, and no adventure, route, revealed ground, XP or Activity entry results.
+- **MAP-08** (ui): Given The idle Map with permission granted, panned away from the player; when press recenter, or pan away again and return from another tab; then the map centres on the player both times without starting an adventure.
+- **MAP-09** (domain): Given Every combination of permission, Map visibility, app state and adventure state; when decide whether to read the idle position and which position the Map shows; then idle reading happens only with permission granted, the Map visible, the app in the foreground and no adventure searching, recording, paused, interrupted or awaiting recovery; an adventure under way shows its last accepted point and never the idle position.
+- **MAP-10** (ui): Given A player whose location permission is undecided; when open the Map, then press recenter; then opening asks nothing; recenter first explains that location shows the player on the map and is recorded only during adventures, asks only after Continue, then shows and centres the avatar without starting an adventure.
 
 ## AUTH: Accounts and session recovery
 
@@ -38,6 +51,10 @@ Rules:
 - Derive identity from authentication.
 - Support sign-in/out and the selected flow’s verification and recovery.
 - Never discard queued work on session expiration.
+- Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks.
+- A returning player with a valid session skips account entry and opens the Map (D17).
+- Passwords have at least 8 characters; the minimum applies whenever a password is set (sign-up, reset), and existing accounts with shorter passwords can still sign in. Sign-up verification and password reset use 6-digit email codes; recovery has two steps (email, then code plus new password). Codes can be resent after a visible 30-second cooldown (decided 8 December 2026) that matches the server's minimum interval between emails; a wait reported by the server takes precedence and its rate limits show a useful message. Resend limits per hour and whether a new code invalidates the previous one stay open (D17) and must not be invented.
+- A new player completes onboarding after account entry and before the Map (D17). In M2 onboarding is the location explanation (with Allow or Not now) and the intro; display names and specialization join in their own milestones. Onboarding progress belongs to the account (decided 8 December 2026): an unfinished onboarding resumes at its first missing step on any device and a finished one is never shown again. Location permission stays a per-device setting: it is requested only when the player chooses Allow, never by browsing, no fix is taken, and the answer is never stored with the account.
 
 End result: A restored authenticated session or an actionable entry error.
 
@@ -48,6 +65,14 @@ Acceptance scenarios:
 - **AUTH-01** (integration): Given A new user; when register and verify using the chosen auth flow; then a single profile is created and map entry succeeds.
 - **AUTH-02** (integration): Given Invalid credentials or expired session; when attempt sign-in or submission; then deny access, show a useful error, and preserve pending work.
 - **AUTH-03** (integration): Given A player who lost access; when complete the supported recovery flow; then regain only their own account.
+- **AUTH-04** (ui): Given A signed-out player; when open Map or a destination directly; then show account entry before any gameplay or location request.
+- **AUTH-05** (device): Given A signed-out player whose Google account is allowed to sign in; when choose Continue with Google on a phone and finish Google's sign-in, then fully restart the app; then the map opens under exactly one profile and the same account is restored after the restart.
+- **AUTH-06** (ui): Given The Google sign-in is cancelled, closed, or returns an error or no authorization code; when the app receives the result; then the player stays on sign-in with a useful message, no session exists, no location request is made, and walks saved on the device are kept.
+- **AUTH-07** (device): Given A verified email/password account with a saved walk, and a Google account with the same verified email; when sign in with Google on a phone; then the same account opens with its saved walk and no second profile is created.
+- **AUTH-08** (ui): Given A returning player with a valid saved session; when launch the app; then the Map opens without account entry, no walk starts and no location permission is requested before the player starts an adventure or presses recenter.
+- **AUTH-09** (integration): Given A signed-out player registering or resetting a password; when submit a 7-character password, then an 8-character password; then the 7-character password is rejected with a message naming the 8-character minimum and changes no account, and the 8-character password proceeds to the code step.
+- **AUTH-10** (ui): Given A verification or reset code was just sent; when ask to resend during the cooldown, after the cooldown, and beyond the server rate limit; then resend is unavailable with a visible countdown during the cooldown, a new code is sent after it, and the rate limit shows a useful message while saved walks are kept.
+- **AUTH-11** (ui): Given A player who has just created and verified an account; when sign-in completes, the app is reopened before onboarding is finished, onboarding is finished, the app is reopened again, and the player signs in on a second device; then the location explanation and intro appear before any tab, reopening resumes at the first unfinished step, finished onboarding is not shown again for that account on any device, no location request is made unless the player chooses Allow location access, and the account stores no location permission.
 
 ## NAV: Navigation and app shell
 
@@ -60,8 +85,12 @@ Rules:
 - Use Expo Router.
 - Keep business logic outside routes.
 - Unconfigured services fail clearly.
-- Open into Map after bounded branded loading; browsing is available before account/permission prompts.
-- Map, Activity, Guild, Goals and Profile are primary destinations. Require authentication to record durable rewarded activities, not to browse.
+- Authentication is mandatory (D17): without a valid session the app opens to account entry and no route renders the Map or a tab; with a valid session it opens into the Map after bounded branded loading. Location permission stays contextual.
+- Map, Activity, Guild, Goals and Profile are primary destinations; each becomes functional in its own milestone and an unavailable destination says so.
+- Primary tabs stay visible and usable while an adventure is waiting for a fix, recording, paused or awaiting recovery; only an open finish confirmation blocks them (D17). Switching tabs never pauses, finishes or discards an adventure. The location subscription, active-time clock, durable sample writer and provisional discovery live in the session layer above the tabs, never in the Map route. Backgrounding the app is separate and still interrupts the foreground alpha (LIFE-02).
+- On every tab except Map, a persistent active-adventure banner above the tab bar shows the adventure status, live active time and distance, and returns to the Map tab in the same state. The Map tab shows its own recording controls instead of the banner.
+- Player-facing copy calls the activity an adventure and names its type (Walk; Run and Cycle from M3); contracts and storage keep expedition (D17). Existing scenario wording that says walk refers to the Walk type.
+- Profile opens Settings inside the Profile tab, so the tabs and the active-adventure banner stay available. M2 Settings contains only working items: the account (email and sign-in methods), location permission status with a link to the system settings, map style, map data and licences, the version and sign-out. Settings for later milestones are not shown.
 
 End result: Entry, map, permission, summary, territory and profile routes share one consistent state.
 
@@ -71,6 +100,12 @@ Acceptance scenarios:
 
 - **NAV-01** (ui): Given An active or paused expedition; when open finish confirmation and cancel; then restore the exact preceding lifecycle state and totals.
 - **NAV-02** (ui): Given A persisted pending summary; when return to map then reopen the summary; then the same expedition remains queued and visible.
+- **NAV-03** (ui): Given Map Home is open with a walk paused; when visit Activity and return to Map; then show the current session in Activity and retain the paused walk and totals on Map.
+- **NAV-04** (ui): Given A signed-in player launches the development shell; when browse Map, Activity, Guild, Goals and Profile then return to Map; then all five destinations are reachable without location permission; unavailable services are explained and no walk starts.
+- **NAV-05** (ui): Given A signed-in player on the full-height Map; when start, pause and finish a walk, open Activity, then record and finish a second walk; then Activity lists both completed walks from this session in order, and the Map keeps its Start walk control.
+- **NAV-06** (ui): Given A recording adventure on Map; when switch to Activity, Guild, Goals and Profile and then back to Map; then recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state.
+- **NAV-07** (ui): Given A paused adventure; when switch between tabs, use the banner to return to Map, and wait; then the adventure stays paused with unchanged totals until Resume, and nothing finishes or is discarded without the explicit confirmation.
+- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; no coins, cosmetics, notifications, guild or territory settings appear, and going back returns to Profile.
 
 ## GEO: Versioned geographic rules
 
@@ -82,7 +117,12 @@ Rules:
 
 - H3 IDs are strings; never reinterpret demo cell keys.
 - Record resolution, units, supported region and rules version.
+- D02 accepted: H3 resolution 11 is the only game-geography resolution for discovery, fog, XP and territory. Segmented GPS samples remain the source of truth for routes and distance; cells are derived by a versioned rule and need not be drawn as hexagon borders.
 - Field-test thresholds; define path coverage, boundaries and captured-interior discovery before persistence.
+- The M0 sample-only trial uses h3-samples-v1 at resolution 11. Use H3 point containment for globally valid coordinates, deduplicate in first-seen order, and reject invalid coordinates or unknown versions. This trial derives no traversed or captured interior.
+- h3-walk-segments-v1 reveals cells touched by reliable segments, using resolution 11 and straight lines in locally unwrapped WGS84 coordinates between accepted fixes. Segment changes, gaps over 15 seconds between reliable fixes and speeds over 4 m/s break continuity. Latitude beyond 85 degrees is explicitly unsupported for this trial.
+- h3-walk-segments-v1 with the D05 walking thresholds is approved for the M2 walking alpha as provisional (6 December 2026). Real-world evidence decides whether the 50 m accuracy limit discovers too much; a change ships as a new rules version and never recomputes stored results. Running and cycling use their own versions.
+- Chunk boundaries never affect a result: evaluating a track in one pass or split into chunks at any sample boundary gives identical cells and distance, and state (last accepted fix and segment) carries across chunks (D06).
 
 End result: Documented rule decisions and shared deterministic geographic fixtures.
 
@@ -92,6 +132,11 @@ Acceptance scenarios:
 
 - **GEO-01** (integration): Given The same trace and rules version; when evaluate on client and server; then candidate cells and reasons agree exactly.
 - **GEO-02** (integration): Given A boundary/antimeridian or unsupported-region trace; when evaluate coverage; then apply the documented boundary policy or explicit rejection without giant accidental capture.
+- **GEO-03** (domain): Given Synthetic street, park, antimeridian and high-latitude samples; when index them with H3 at trial resolutions 10 and 11; then return valid string IDs at the requested resolution and match the documented H3 reference coordinate.
+- **GEO-04** (domain): Given The versioned H3 sample-only rules; when evaluate duplicates, an antimeridian trace, invalid coordinates and an unknown version; then return first-seen unique string cells for valid samples, one local cell for the fixture crossing, and explicit reasons for incompatible input.
+- **GEO-05** (integration): Given A reliable walking segment crosses three cells and its endpoints occupy two; when evaluate normally and with a pause, poor fix, long gap, jump or unsupported latitude; then include the middle cell only for the reliable segment, reject unsupported latitude, and match the local server result.
+- **GEO-06** (device): Given Real walks in an open area, a dense urban street, standing still, and through a signal interruption; when record the discovered cells and compare them with the same samples under stricter accuracy limits; then stationary jitter adds no cells beyond the standing position, a signal interruption leaves the cells between its fixes undiscovered, and cells per 100 m for each case and the cells that exist only because of fixes between the stricter limit and 50 m are recorded and reviewed.
+- **GEO-07** (domain): Given A recorded walking track with a continuous segment, a segment break and a gap over 15 seconds; when evaluate it in one pass and split into chunks at every possible sample boundary; then every split gives identical cells and distance to the one-pass result, the crossing between the last sample of one chunk and the first of the next is evaluated, and no cell appears across the segment break or the gap.
 
 ## GPS: Accepted walking samples
 
@@ -103,13 +148,13 @@ Rules:
 
 - Only finite, in-range coordinates with finite nonnegative timestamps and known accuracy from 0 through 50 m are accepted.
 - Samples must have strictly increasing timestamps.
-- Movement below 3 m is jitter and grants no distance.
+- Movement below 3 m is jitter and grants no distance. It still proves reception: a stationary phone records such a reading about every third of the mode's gap (5 s walking), so standing still for any length of time is not a gap.
 - Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second.
-- Weak/invalid fixes break continuity; recovery establishes a new baseline.
-- A speed jump earns no cells or distance; it establishes a new baseline.
+- A weak or invalid fix counts for nothing and by itself breaks nothing. Continuity ends when no reliable fix arrives within the mode's gap; the next reliable fix is then a new baseline. After more than 5 s of weak reception, a fix that does not fit the track is a new baseline at once.
+- A speed jump earns no cells or distance. A single one is set aside; it becomes a new baseline when the next reliable fix agrees with it. Speed is checked against both the last movement and the latest reliable fix, so a long stop never permits a teleport.
 - Paused or finished walks ignore samples; finish requires explicit reset to start another demo walk.
 - Elapsed-time updates must be finite and positive, and only count while running.
-- An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).
+- An interval greater than 15 seconds since the latest reliable fix starts a new segment and contributes no connecting distance (D05 trial). A manual pause always starts a new segment.
 - A location-service interruption explicitly clears continuity.
 - Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.
 
@@ -136,21 +181,32 @@ Acceptance scenarios:
 - **GPS-15** (domain): Given An accepted start; when receive a location-service interruption then recover; then retain progress but establish a new baseline.
 - **GPS-16** (domain): Given An accepted displayed position; when receive a speed jump; then keep the accepted displayed position instead of teleporting the marker.
 - **GPS-17** (domain): Given An accepted displayed position; when receive weak accuracy; then keep the accepted displayed position.
+- **GPS-18** (integration): Given A walked block with a stop of 90 s, 5 min or 30 min, in each mode; when record it and evaluate the recorded samples; then stay one segment and capture it, with the same cells and distance as without the stop and no extra route points.
+- **GPS-19** (integration): Given A walked block with single jumps or a few weak readings, a jump after a long stop, and a vehicle; when record and evaluate; then keep one segment through isolated noise, add no distance or discovery for bad readings, and never turn a jump or a vehicle into route.
+- **GPS-20** (integration): Given Signal lost in place for 60 s or 200 s, weak for 180 s, lost while walking a side, and submitted streams that claim continuity; when record and evaluate; then start a new segment; recover capture only for the short loss in place; count nothing unseen; judge submitted streams from their timestamps and positions alone.
 
 ## LIFE: Foreground expedition lifecycle
 
-Owner: Hanan. Milestone: M1. Status: **planned**.
+Owner: Hanan. Milestone: M1. Status: **implemented**.
 
 Goal: Record only deliberately started foreground walking.
 
 Rules:
 
-- Start idle and request permission only through the start flow.
+- Start idle and request permission only through the start flow or an explicit recenter on the Map; opening a screen never asks.
 - Permission alone is not a valid fix.
-- Pause, signal loss and actual tracking interruptions break segments. The M1 foreground alpha interrupts on backgrounding; validated M3 background recording may continue across screen lock without inventing gap samples.
+- Pause, signal loss and actual tracking interruptions break segments. On native builds recording continues while the screen is locked or another app is open (D19) without inventing gap samples; only the browser still interrupts when its page is hidden.
 - Separate active time from wall-clock duration.
+- Weak or temporarily unavailable GPS never stops the foreground location watcher or ends the adventure (D18). A sample the GPS rules reject is not counted; the segment breaks only under the GPS continuity rules.
+- After 15 s without any fix the adventure shows signal lost and breaks the segment; after 60 s of unreliable reception the player is notified and the search continues.
+- The first valid fix after weak or lost reception resumes tracking automatically on a new segment; no distance, discovery or XP spans the gap.
+- Active time counts only within 15 s of the last valid fix: during sustained unreliable reception (weak samples or no fix) it stops, and it resumes with the next valid fix.
+- Manual pause keeps its behaviour: tracking stops until the player resumes, and resuming waits for a valid fix. In the browser, hiding the page interrupts the same way.
+- Location is collected for an adventure only between an explicit start or resume and the next pause, finish or interruption (D19). A reading that arrives at any other time, such as a late batch after a pause or a task left by an earlier process, is discarded and never recorded. Background collection happens only during an adventure; idle Map positioning (D21) is foreground-only and never enters an adventure.
+- Resuming after a pause or interruption never asks for location again while access is still granted; access revoked meanwhile ends tracking visibly at the last accepted point instead of retrying silently. Only while-using access is requested, never always or background-location access.
+- After the operating system or the player force-quits the app, no tracking task keeps running into the next launch; the persisted draft is offered for recovery and the missing interval is never connected.
 
-End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics.
+End result: Explicit idle/waiting/active/paused/interrupted/finished states with accurate statistics; weak or lost GPS recovers automatically without bridging gaps or counting unreliable time. Record only deliberately started walking, including with the screen locked on native builds.
 
 Dependencies: GPS, NAV.
 
@@ -159,10 +215,20 @@ Acceptance scenarios:
 - **LIFE-01** (device): Given A fresh install with denied permission; when try to start; then show denial and permit browsing without recorded progress.
 - **LIFE-02** (device): Given An active walk; when pause, background, return and resume; then in the foreground alpha, no background gap earns progress and resume starts a new segment; full background support is separately gated by BACKGROUND.
 - **LIFE-03** (ui): Given An idle screen; when wait before explicitly starting; then no expedition time, discovery or XP accrues.
+- **LIFE-04** (domain): Given The walk is idle; when submit a sample, then explicitly start and receive poor followed by usable GPS; then stay idle until start and start recording only on the usable sample.
+- **LIFE-05** (domain): Given An active walk with about 11 metres recorded; when interrupt, wait, resume and receive a fix far away; then preserve distance, exclude interrupted time and begin a new display segment.
+- **LIFE-06** (domain): Given An active walk with about 11 metres recorded; when receive inaccurate samples for 10 s, then a valid fix far away, then a valid fix about 11 metres further; then stay active with the watcher running, count nothing across the gap, keep counting the 10 s of active time, start a new segment on the first valid fix and resume counting distance from it.
+- **LIFE-07** (domain): Given An active walk with about 11 metres recorded; when receive no fix for 15 s, then for 60 s in total, then a valid fix; then show signal lost at 15 s with the segment broken, notify at 60 s while still active, exclude the lost time from active time and resume tracking on a new segment.
+- **LIFE-08** (domain): Given An active walk with about 11 metres recorded; when receive an inaccurate sample every 2 s for 70 s; then stay active with weak status, count no distance or discovery, stop active time 15 s after the last valid fix and notify after 60 s.
+- **LIFE-09** (domain): Given An active walk with weak reception; when pause, wait, resume and receive a valid fix; then search with no fix for 60 s; then pause stops tracking and time as before; resuming waits for a valid fix and starts a new segment; a search without a fix keeps searching and notifies at 60 s.
+- **LIFE-10** (ui): Given An adventure recording in the browser; when the GPS turns inaccurate, the player visits another tab, and valid readings return; then the Map shows weak GPS and the banner says Recording · weak GPS, recording never stops, and tracking and distance resume with the valid readings.
+- **LIFE-11** (domain): Given An adventure that was started, paused and resumed; when location readings arrive before the start, while recording, after the pause and again after the resume; then only the readings that arrive while recording are delivered to the walk; readings before the start and during the pause are dropped.
+- **LIFE-12** (domain): Given Location access that is granted, undetermined, askable-denied or blocked; when an adventure starts or resumes; then granted never asks again; undetermined or askable-denied asks once; a refusal is reported as denied when it can be asked again and blocked when it cannot.
+- **LIFE-13** (domain): Given A tracking task left running by a previous process and a quick pause followed by a resume; when the app launches and the walk then pauses and resumes rapidly; then the stale task is stopped before anything is recorded and rapid pause and resume never leaves tracking running while paused.
 
 ## STORE: Durable drafts and migrations
 
-Owner: Ismar. Milestone: M1. Status: **planned**.
+Owner: Ismar. Milestone: M1. Status: **implemented**.
 
 Goal: Protect an unfinished walk from app termination.
 
@@ -181,6 +247,7 @@ Acceptance scenarios:
 - **STORE-01** (integration): Given A recorded active draft; when terminate the process and reopen; then offer recovery or explicit discard; recovery starts a fresh segment.
 - **STORE-02** (integration): Given A draft during finish; when interrupt the local transaction; then recover either the draft or the complete queued expedition, never a half-finished record.
 - **STORE-03** (integration): Given An existing database with pending work; when upgrade the schema; then preserve samples, account ownership and queue contents.
+- **STORE-04** (integration): Given An account has a draft with a stored sample; when reopen SQLite, try a different account, then fail and retry finalization; then the owner retains the draft after the failed write and one pending result after retry, and the other account sees neither.
 
 ## ISOLATION: Local account isolation
 
@@ -192,6 +259,8 @@ Rules:
 
 - Partition local data by account.
 - Never submit under the wrong session.
+- Signing out never deletes or submits local work. Before signing out, the player sees, listed apart, how many finished adventures of this account are waiting to sync (waiting, uploading or retrying) and how many interrupted adventures need recovery (finish and save or discard on the Map), and can sync first or sign out anyway; both stay on the device for this account only. Sync now signs out only when nothing is left to sync (approved by Ismar in the iPhone review on 8 December 2026).
+- Sign-out is not offered while an adventure is waiting for a fix, recording or paused; the player finishes it first (approved by Ismar in the iPhone review on 8 December 2026; sign-out with pending work has no design).
 
 End result: Switching accounts does not leak or lose another account’s data.
 
@@ -201,6 +270,8 @@ Acceptance scenarios:
 
 - **ISOLATION-01** (integration): Given Account A has a pending walk; when sign out and enter account B; then B cannot read or submit A’s walk.
 - **ISOLATION-02** (integration): Given A has preserved pending work; when sign back into A; then A can resume synchronization of the same expedition ID.
+- **ISOLATION-03** (integration): Given Account A has two finished adventures not synced yet and one interrupted adventure on this device; when A opens Sign out, chooses Sign out anyway, B signs in, then A signs in again; then the sheet listed '2 finished adventures waiting to sync' apart from '1 interrupted adventure needs recovery' and offered Sync now, then sign out; B sees none of A's adventures; A again has the same three adventures with the same IDs, the finished ones ready to sync and the interrupted one ready to recover; with only the interrupted adventure left, the sheet asks for recovery and offers no sync.
+- **ISOLATION-04** (ui): Given An adventure is recording or paused; when open Profile, Settings and Sign out; then sign-out is not offered until the adventure is finished, and the adventure keeps its lifecycle state and totals.
 
 ## FOG: Persistent personal discovery
 
@@ -214,6 +285,7 @@ Rules:
 - Separate pending discovery from confirmed discovery.
 - Ownership changes never erase personal discovery.
 - Record the captured-interior discovery policy before M4; first-discovery rewards remain separate from seasonal capture rewards.
+- Rendering (D17): revealed cells remove the fog and show the basemap terrain unchanged, with no gold, coloured or tinted fill. Pending ground shows the same terrain with only a thin dashed outline (2 px, 4 on 4 off); confirmed ground has no outline. Rejecting an expedition returns its pending-only ground to fog and never touches confirmed discovery. Capture-revealed cells (M4) use the same treatment.
 
 End result: Persistent, account-specific revealed cells across restarts and devices.
 
@@ -224,6 +296,8 @@ Acceptance scenarios:
 - **FOG-01** (integration): Given A confirmed discovered cell; when restart or change its owner; then the cell remains personally discovered.
 - **FOG-02** (integration): Given A weak fix or interrupted segment; when process the trace; then no intervening cells become discovered.
 - **FOG-03** (integration): Given An already visited cell; when visit again; then do not count another first discovery.
+- **FOG-04** (ui): Given Confirmed cells, pending cells and undiscovered cells in view; when the map renders them in pixel and standard styles; then confirmed and pending cells both show the unchanged basemap terrain without fill, only pending ground has the dashed outline, undiscovered cells stay fogged, and attribution stays visible.
+- **FOG-05** (ui): Given A pending expedition whose cells partly overlap confirmed discovery; when the server rejects the expedition; then its pending-only cells return to fog, the overlapping confirmed cells stay revealed without an outline, and the expedition's samples remain stored.
 
 ## API: Validated expedition submission
 
@@ -237,6 +311,8 @@ Rules:
 - Validate coordinates, order, time, segments, mode, rules version and payload limits.
 - Define clock skew, rate limits and retryable versus terminal errors.
 - Discovery-only submission and result lookup must work before territory capture is available.
+- Expeditions upload as ordered, immutable, hashed chunks plus a commit (D06). The expedition identity hash covers all samples in order, not the chunk list; chunk indices and sizes never appear in results. Only the commit grants anything; a commit with a missing chunk is retryable. Limits are trial values frozen after CPU and finalization measurements.
+- Time policy (D16, trial): any expedition age is accepted and the server stores its receipt time separately from claimed times. finishedAt more than 10 minutes ahead of server time at commit is retryable clock_ahead. finishedAt before startedAt or startedAt before 2026-01-01 UTC is terminal invalid_time; samples outside the activity or not strictly increasing are terminal sample_outside_activity or out_of_order. Terminal rejections change nothing on the server.
 
 End result: An authorized accepted payload or actionable rejection without reward.
 
@@ -247,6 +323,9 @@ Acceptance scenarios:
 - **API-01** (integration): Given A payload claiming another user or fabricated rewards; when submit it; then deny impersonation and ignore/reject client reward authority.
 - **API-02** (integration): Given Invalid, oversized, reordered or unsupported-version input; when submit it; then reject with a stable reason and no database effects.
 - **API-03** (integration): Given An ID already submitted; when resubmit altered content; then reject the conflict without altering the original result.
+- **API-04** (integration): Given The same recorded track uploaded twice as chunks of different sizes; when commit both; then both have the same content hash and one result with identical cells, distance and XP, the second upload is recognized as the same expedition, and chunk boundaries appear nowhere in the result.
+- **API-05** (integration): Given A chunked upload in progress; when resend a chunk with the same hash, send different content for an existing chunk index, commit with a missing chunk, and commit with a content hash that does not match the staged samples; then the repeated chunk succeeds without duplication, the different content is rejected as a conflict, the missing chunk is a retryable error, the hash mismatch is a terminal rejection, and none of them grants discovery, XP or a result.
+- **API-06** (integration): Given Expeditions from a phone whose clock is three days behind, from one whose finish time is three hours ahead of server time, and malformed ones with the start in 2025 or the finish before the start; when commit each; then the old expedition is accepted with its own receipt time recorded separately, the future one gets a retryable clock_ahead with no effects and is accepted once server time passes its finish time plus the allowed skew, and the malformed ones are terminally rejected with a stable reason and no server effects.
 
 ## CAPTURE: Territory capture and preview
 
@@ -256,10 +335,16 @@ Goal: Convert eligible walking geometry into bounded territory.
 
 Rules:
 
-- Use approved closure, minimum distance, area and perimeter thresholds.
-- Small simple loops may capture interior; large/open routes capture only the approved path band.
-- Reject self-crossing interiors and gaps.
-- Client previews remain provisional; zero capture is valid.
+- capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.
+- Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.
+- A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.
+- Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes where it stopped: at most 25 m on and 120 s after the last confirmed reception, both fixes accurate to 25 m or better, and the movement over the preceding 10 s no faster than the mode allows. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is joined for capture only when the player resumes at most 15 m from where they paused, both fixes accurate to 25 m or better, after any length of time. Distance and discovery never join a break, and nothing done during a pause counts.
+- An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.
+- Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.
+- Capture awards 10 XP per eligible cell newly transferred to the player (capture-xp-v1, trial), at most once per player and cell in any rolling 24 hours of server time. The cooldown never restricts ownership. Overlapping loops, repeated laps, retries and cells already owned add no reward. Capture never awards discovery XP (D15, D17).
+- Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.
+- At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).
+- A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes.
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
 
@@ -267,10 +352,22 @@ Dependencies: GEO, GPS.
 
 Acceptance scenarios:
 
-- **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the approved interior and route cells.
-- **CAPTURE-02** (integration): Given A large or open-route fixture; when evaluate capture; then include only the approved path band.
+- **CAPTURE-01** (integration): Given A fixture within approved small-loop thresholds; when evaluate capture; then include the cells centred inside the walked loop, never more than 30% beyond its area, and at least one cell.
+- **CAPTURE-02** (integration): Given An open route, and a loop enclosing more than 4 km²; when evaluate capture; then capture nothing, including no path band; report the oversized area; discovery XP still counts.
 - **CAPTURE-03** (integration): Given A self-crossing or interrupted loop; when evaluate capture; then do not capture the interior across crossings or gaps.
 - **CAPTURE-04** (ui): Given An expedition with no eligible cells; when finish and preview; then show zero capture without inventing a failure or reward.
+- **CAPTURE-05** (integration): Given A player's own territory and a loop around it, then a loop around it plus adjacent unowned ground; when finalize both expeditions; then the first changes no ownership and adds no capture ledger row; the second pays capture XP only for the newly captured ground.
+- **CAPTURE-06** (ui): Given A player with a username recording an adventure; when their track closes a loop; then show the pending preview and the one-time ownership explanation with their username, then a pending capture on the result and the Activity card.
+- **CAPTURE-07** (ui): Given A player without a username; when open the Map, then record a loop; then a username is offered on the Map; the adventure records without any capture preview or explanation.
+- **CAPTURE-08** (integration): Given The same loop submitted without capture rules by an older app, and by a player without a username; when finalize; then discovery is unchanged and no territory or capture XP is created.
+- **CAPTURE-09** (integration): Given Two players choosing usernames; when submit invalid, reserved, duplicate-in-another-case and rapid repeat changes, and a direct table write; then each is refused with its own reason; a change of capitals is allowed.
+- **CAPTURE-10** (integration): Given One adventure that starts away from its loops and walks two blocks sharing a side and a third loop elsewhere; when finalize; then all three areas are captured, ground only passed by is not, and each cell is rewarded once.
+- **CAPTURE-11** (integration): Given A captured adventure whose commit is sent twice at once and again after a lost response; when finalize; then every answer is the same result and capture XP is granted once.
+- **CAPTURE-12** (integration): Given A walked loop just under 4 km²; when upload and commit through the real endpoint; then all of it is captured within the server's limits.
+- **CAPTURE-13** (ui): Given A player with a username whose route encloses more than 4 km²; when record and finish; then warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts.
+- **CAPTURE-14** (integration): Given A walked loop with a 16 s interruption in recording at the same place, as older app versions record a short wait, and another resuming 30 m away; when finalize; then the first is captured; the second captures nothing and reports the interrupted track.
+- **CAPTURE-15** (integration): Given A confirmed adventure whose split loop was missed, partly overlapped by a rival's newer capture, and one recorded without a username; when recover as a dry run, then apply twice; then the dry run writes nothing; applying grants the unclaimed ground, reveal and XP once and sends them to the phone; the rival keeps the overlap; the nameless adventure gains nothing; players cannot call it.
+- **CAPTURE-16** (integration): Given A walked block paused and resumed on the spot after 5 s, 60 s or 10 min, and one resumed 20 m or 60 m further on; when record and evaluate; then capture the same ground as without the pause when resumed on the spot, nothing when resumed further on, and count no distance across the pause.
 
 ## CLAIM: Partial and concurrent takeover
 
@@ -281,7 +378,7 @@ Goal: Transfer only legitimately captured cells.
 Rules:
 
 - Finalize discovery, ownership, reward and result atomically.
-- Lock contested cells in stable order; document commit ordering.
+- Capture commits are applied one at a time. A cell goes to the claim with the later activity time: the time of the adventure's last recorded fix, read by the server from the uploaded samples and never later than its finish or its arrival. A late upload of an old adventure does not take ground claimed since, though it still reveals it. Equal times are settled by adventure ID, so ownership never depends on commit order.
 
 End result: Consistent cell-level ownership with no partial transactions.
 
@@ -292,6 +389,9 @@ Acceptance scenarios:
 - **CLAIM-01** (integration): Given A foreign territory with ten cells and a capture of two; when finalize capture; then only those two change owner.
 - **CLAIM-02** (integration): Given Two players capture overlapping cells concurrently; when commit both requests; then results obey documented ordering without deadlock-induced partial writes.
 - **CLAIM-03** (integration): Given A failure during finalization; when roll back; then no discovery, ownership, XP or final result is partially committed.
+- **CLAIM-04** (integration): Given Ground captured today and an older adventure around it uploaded afterwards; when finalize the late adventure; then the owner keeps the ground; the late uploader still sees it revealed and earns no capture XP for it.
+- **CLAIM-05** (integration): Given Two players' adventures with the same activity time; when commit them in either order; then the same adventure owns the ground both times.
+- **CLAIM-06** (integration): Given Two players taking the same ground back and forth; when finalize within 24 hours and again after 24 hours; then ownership moves every time; each player is rewarded for a cell at most once in 24 hours.
 
 ## XP: Authoritative unique rewards
 
@@ -305,6 +405,7 @@ Rules:
 - Only authoritative expedition finalization updates confirmed totals. Discovery-only XP ships in M2 without capture; M4 extends that transaction with ownership.
 - Profile level derives from the approved reward/level schedule.
 - First-discovery base XP and uniqueness remain consistent per user/cell across all modes; mode-based activity/goal rewards are separate reward reasons.
+- xp-rules-v1 (trial, D07): 10 XP per newly physically discovered cell; cumulative XP to reach level n is 50 x n x (n - 1). One player level derives from the total of all XP reasons; discovery, capture, quests and achievements are separate ledger reasons. A ledger row stores its amount and rules version and is never rewritten; earned XP is permanent. No daily or per-expedition discovery cap.
 
 End result: A durable ledger whose totals cannot be inflated by replay or concurrency.
 
@@ -316,6 +417,8 @@ Acceptance scenarios:
 - **XP-02** (integration): Given A finalized expedition; when submit its identical payload repeatedly; then return the same result without additional XP.
 - **XP-03** (ui): Given A pending expedition; when view profile; then pending XP is separate from confirmed XP.
 - **XP-04** (integration): Given A cell already rewarded during a walk; when revisit it during running and cycling; then grant no additional first-discovery reward in either mode.
+- **XP-05** (domain): Given Players with total XP of 0, 99, 100, 299, 300, 999, 1000, 4499, 4500, 18999 and 19000; when read their level; then the levels are 1, 1, 2, 2, 3, 4, 5, 9, 10, 19 and 20.
+- **XP-06** (integration): Given A player who discovers 300 new cells in one expedition and 200 more in another expedition the same day; when both expeditions finalize; then the player has 5000 discovery XP with no daily or per-expedition cap, the ledger rows keep their amounts and rules version, and later losing or never owning any territory removes nothing.
 
 ## SYNC: Durable outbox and retry
 
@@ -328,6 +431,8 @@ Rules:
 - Retry with bounded backoff under the original account and ID.
 - Continue after summary closes.
 - Preserve immutable payload; handle response loss, offline state and expired auth.
+- The sample cap limits submission, never recording: no recorded sample is dropped. Near the cap the app finishes the expedition and continues in a new expedition with its own segment and no bridged gap (D06).
+- A rejection, terminal or retryable, never deletes recorded samples: the walk stays stored on the device with its reason until the player discards it. A held clock_ahead walk is retried automatically after the clock agrees (D16).
 
 End result: Each queued walk reaches a visible confirmed or rejected state.
 
@@ -338,6 +443,8 @@ Acceptance scenarios:
 - **SYNC-01** (integration): Given A walk finished offline; when restart, close summary, then reconnect; then submit persisted work and show its authoritative result.
 - **SYNC-02** (integration): Given Server commits but its response is lost; when restart and retry; then recover one result and one reward.
 - **SYNC-03** (integration): Given A terminal rejection; when run the worker again; then show reason without retrying forever or blocking unrelated valid entries.
+- **SYNC-04** (integration): Given A recording that reaches the per-expedition sample limit while the player keeps moving; when the app warns, finishes the expedition and continues; then every recorded sample is stored and eventually confirmed, the continuation starts a new segment with no cells discovered across the split, and the player is told what happened.
+- **SYNC-05** (integration): Given A walk held by clock_ahead and another rejected as invalid_time; when sync, restart the app and later correct the phone clock; then all samples of both walks stay stored, the player sees each reason, the held walk is confirmed automatically once the clock agrees, and the rejected walk is deleted only when the player discards it.
 
 ## RECONCILE: Multi-device reconciliation
 
@@ -374,6 +481,7 @@ Rules:
 - History must paginate without duplicate or missing expeditions.
 - Full profile adds server-confirmed coin balance, inventory/shop links, achievements and statistics; never merge pending rewards into spendable balance.
 - Show the saved Walker, Runner or Cyclist specialization; allow free changes without resetting XP, wallet, inventory or history.
+- Usernames are unique, changeable, moderated in-game display names and are the name shown on territory (D17). Creation and changes are validated server-side, with distinct uniqueness and moderation messages. Allowed characters, length, normalisation, reserved words, moderation policy and change frequency are open and must not be invented.
 
 End result: Editable identity, confirmed level/XP and recoverable expedition history.
 
@@ -393,7 +501,7 @@ Goal: Keep tracks, discovery and hidden ownership private.
 Rules:
 
 - RLS restricts private rows to their owner.
-- Public territory projection is bounded and anonymous by default even outside personal fog; private routes, exact live location, identity links and activity media remain audience-controlled.
+- The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name and current appearance (D15 as amended by D24); private routes, exact live location, identity links and activity media remain audience-controlled.
 - Block direct reward/ownership writes; never ship server secrets.
 
 End result: Two-user isolation verified against a real test backend.
@@ -402,8 +510,9 @@ Dependencies: AUTH, API.
 
 Acceptance scenarios:
 
-- **PRIVACY-01** (integration): Given Two users with different discoveries and private activity histories; when query tracks, discoveries, identity links and public territory as the other user; then deny private rows and unauthorized identity/media; permit only bounded anonymous territory outside fog.
+- **PRIVACY-01** (integration): Given Two users with different discoveries and private activity histories; when query tracks, discoveries, identity links and public territory as the other user; then deny private rows and unauthorized identity/media; return territory only inside the querying user's revealed map, labelled with display names and no account identifiers.
 - **PRIVACY-02** (integration): Given An authenticated client; when directly write XP or ownership; then database authorization rejects it.
+- **PRIVACY-03** (integration): Given Two players where one has equipped a customized appearance; when the other reads the territory without having revealed the first one's ground, then after revealing it; then no appearance is returned before the ground is revealed, and afterwards only the worn items and character are returned, never an account id, wallet, inventory, entitlement or timestamp.
 
 ## DELETE: Retention and account deletion
 
@@ -428,15 +537,17 @@ Acceptance scenarios:
 
 ## ACCESS: Safe and accessible interaction
 
-Owner: Ismar. Milestone: M1. Status: **planned**.
+Owner: Ismar. Milestone: M1. Status: **implemented**.
 
 Goal: Support understandable walking without unsafe attention demands.
 
 Rules:
 
-- Explain foreground location use and safe/private access boundaries.
+- Explain location use (showing the player while the app is open, recording only during adventures) and safe/private access boundaries.
 - Use readable text, accessible labels and adequate targets.
 - Do not promise safe/public routing.
+- Onboarding's location step explains that location shows the player on the open Map and records only during an adventure, and asks players to stay aware of their surroundings without promising safe routes; the idle Map shows no permanent explanation. A location request that onboarding did not settle is preceded by the same explanation in context (decided by Ismar, 8 December 2026, updated for D21).
+- The in-context explanation is shown at most once per phone. A permission the system later returns to undecided (for example iOS "Allow Once" after the app closes) goes straight to the system prompt (requested by Ismar, 10 December 2026).
 
 End result: Core flows usable with a screen reader and without continuous map attention.
 
@@ -446,6 +557,8 @@ Acceptance scenarios:
 
 - **ACCESS-01** (device): Given A new player; when complete onboarding with a screen reader; then understand location use and safety; reach start/pause/finish controls.
 - **ACCESS-02** (device): Given Large text or a narrow screen; when open all core screens; then essential text and actions remain readable and reachable.
+- **ACCESS-03** (ui): Given A signed-in player on the map who postponed location in onboarding and has not started a walk; when read the map screen, then start, pause and finish a walk using only labeled controls; then the idle map shows no permanent location explanation; before the location request an explanation says location shows the player on the map while Wayborn is open without being recorded, that the route is recorded only during an adventure the player starts, even when the screen is locked or another app is open, and asks the player to stay aware of their surroundings without promising safe routes; start, pause and finish are labeled buttons at least 44 px high.
+- **ACCESS-04** (ui): Given A player who already saw the explanation on this phone and whose permission is undecided again; when reopen the app and ask for their location; then no Wayborn confirmation is repeated; only the system permission prompt applies.
 
 ## RELEASE: Operational release readiness
 
@@ -503,6 +616,9 @@ Rules:
 - Cosmetics do not silently modify movement/capture rules.
 - No payments assumed.
 - Price and availability come from server catalog; purchase debits and unlocks atomically with a stable idempotency key.
+- Personal appearance (base character, skin tone, hairstyle, hair colour, eye colour, facial hair and face detail) is free, never sold, saved with the worn items in one transaction, validated by the server, and open to every combination on both base characters (D24).
+- Customize has separate Appearance and Equipment sections; Appearance previews the character with a bare head so hair and face can be judged.
+- The Founder's Crown is a permanent, immutable server-side entitlement granted by migration to two named accounts (D24). It is never sold, unlocked or shown to anyone else, is in a founder's inventory by default, can be worn and removed freely, is visible to other players when worn, and gives no gameplay advantage. No role, sign-up date or administrator status grants it.
 
 End result: Authorized inventory and persistent selected appearance.
 
@@ -512,6 +628,12 @@ Acceptance scenarios:
 
 - **COSMETIC-01** (integration): Given An unlocked cosmetic; when equip then sign in on another device; then show the same selection.
 - **COSMETIC-02** (integration): Given A locked item; when attempt to equip by API; then reject without changing gameplay or selection.
+- **COSMETIC-03** (ui): Given A signed-in player on the default look with enough coins for a shop item; when preview and buy it, equip it in Customize and reload; then buying charges the server price once without equipping, a preview changes nothing until saved, and the saved look persists on Profile and in the collection.
+- **COSMETIC-04** (ui): Given A signed-in player on the shipped character; when open Customize, change the base, skin tone, hair, hair colour, eyes, facial hair and detail across the Appearance parts, look at Equipment, save, reload and reset another change; then Appearance and Equipment are separate sections sharing one preview, Save stores everything once, the saved appearance persists, Reset returns to it, and every option is available on both bases.
+- **COSMETIC-05** (integration): Given A player with the shipped character; when save appearances through the API, including unknown values, unknown fields, wrong types and repeated saves; then valid options are saved for free in one transaction with the worn items, partial changes keep the other fields, invalid input changes nothing, an unchanged save keeps its timestamp, and no direct table write is allowed.
+- **COSMETIC-06** (integration): Given An account that is not entitled to the Founder's Crown; when look for it in the catalog and try to buy it, wear it, insert it into the inventory or earn it by achievements; then it is absent from the catalog, purchases and equips are refused, even a full-rights insert is rejected, no achievement grants it, and the account cannot create an entitlement.
+- **COSMETIC-07** (integration): Given The two founder accounts named by the migration and an entitled test account; when open the state, wear and remove the crown, buy it, and try to change or delete the entitlement; then the crown is in their inventory by default and in the catalog as a founder reward, it can be worn and removed freely with no effect on coins, XP or goals, it cannot be bought, and the entitlement cannot be changed or deleted while the account exists.
+- **COSMETIC-08** (ui): Given A signed-in player without the crown, then the same account after being entitled; when open Equipment, wear the crown, save and take it off again; then the crown is absent before and present after, wearing and removing it is free, and it is kept in Equipment afterwards.
 
 ## CHEST: Exploration chests
 
@@ -573,6 +695,9 @@ Rules:
 - Lock activity mode and rules version on start; v1 mode changes require finishing the expedition and starting another. No mid-session relabeling or implicit mixed-mode segments.
 - Persist the chosen mode through pause, interruption, offline submission and retry. Reject conflicting mode changes under the same expedition ID.
 - Selecting a mode is not proof of effort and never grants a reward multiplier on its own.
+- Walking, running and cycling are evaluated by three separate rule sets (D05 for walking, D20 trial values for running and cycling), each with its own rules version: h3-walk-segments-v1 (4 m/s, 15 s gap), h3-run-segments-v1 (8 m/s, 15 s gap) and h3-cycle-segments-v1 (15 m/s, 10 s gap), all with the 50 m accuracy limit and 3 m jitter filter. The phone preview and the server share the same limits, a mode is only valid with its own rules version, and walking's limits never loosen to admit running or cycling.
+- The mode is sent with every uploaded chunk and the commit; a chunk without a mode (an M2 client) is walking. A request that names another mode or rules version under an existing expedition ID is refused as a conflict and changes neither the stored mode nor its rewards.
+- Updating an M2 install keeps every stored adventure and queued or half-uploaded submission; they stay walking under h3-walk-segments-v1 and complete against the updated server, which keeps accepting the M2 request shape.
 
 End result: Correct mode-specific progress without weakening walking checks.
 
@@ -585,6 +710,11 @@ Acceptance scenarios:
 - **MODE-03** (ui): Given A player whose preferred specialization is Walker; when choose Cycle before starting; then record a cycling expedition while the saved specialization remains Walker.
 - **MODE-04** (integration): Given A started Run expedition saved offline; when change mode in a retry payload under the same ID; then reject the conflicting payload without changing original mode or rewards.
 - **MODE-05** (ui): Given A paused Run expedition; when resume or try changing mode; then resume as Run; require finish and a new expedition to switch.
+- **MODE-06** (integration): Given Run paired with the walking rules version, Walk paired with the cycling rules version, and a chunk from an M2 client that names no mode; when commit them; then the mismatched pairs are refused as unsupported_rules_version without rewards, and the chunk without a mode is evaluated and stored as walking.
+- **MODE-07** (domain): Given The same fixes recorded as Walk, Run and Cycle at 3.6, 5.56, 10 and 20 metres per second, and a 12 second gap between fixes; when the phone previews each mode; then each mode counts only speeds up to its own limit (4, 8 and 15 m/s) and a gap longer than its own maximum (15, 15 and 10 s) starts a new segment that adds no distance.
+- **MODE-08** (integration): Given A Cycle expedition recorded on the device, the app restarted, and the first commit response lost after the server accepted it; when synchronize and retry; then the stored mode and rules version survive the restart, belong only to the recording account, and every chunk and commit of every attempt carries Cycle unchanged.
+- **MODE-09** (domain): Given A 5 km run in 25:00 active, a 1 km walk in 12:30, an 18 km ride in 60:00, and a trace with too little movement; when format the mode statistics; then they read 'Avg pace 5:00 /km', 'Avg pace 12:30 /km' and 'Avg speed 18.0 km/h', and too little movement shows no rate.
+- **MODE-10** (integration): Given An M2 install holding a half-uploaded walk, a never-sent walk and an unfinished walk; when the app is updated to M3 and synchronizes; then all three are confirmed as walking with their rules version and rewards, no sample is lost, and the chunk M2 had already uploaded without a mode is accepted.
 
 ## EVENT: Ownership-reset events
 
@@ -618,7 +748,7 @@ Rules:
 
 - Use the landing-page cream/navy/gold pixel-art style; respect reduced motion.
 - No forced animation delay, permission loop or infinite network-dependent splash.
-- Restore local active work before following deep links; first-time account/location requests are contextual.
+- Restore local active work before following deep links. Account entry precedes the Map (D17); only location requests are contextual.
 
 End result: A restored map/home with clear preview, loading, offline and recovery states.
 
@@ -649,7 +779,7 @@ Dependencies: LIFE, STORE, MODE.
 Acceptance scenarios:
 
 - **BACKGROUND-01** (device): Given An active permitted native run; when lock for ten minutes, unlock and finish; then retain accepted samples and correct stats without duplicate segments or rewards.
-- **BACKGROUND-02** (device): Given Background access is denied or revoked; when start or continue recording; then explain foreground-only/interrupted behavior and retain prior samples.
+- **BACKGROUND-02** (device): Given Location access is revoked during an adventure, or was never granted; when start or continue recording; then explain that nothing is recorded, end tracking at the last accepted point without silent retries, and retain prior samples.
 - **BACKGROUND-03** (device): Given OS terminates the app; when reopen; then recover persisted draft without connecting the missing interval.
 
 ## TERRITORY: Public territory map and detail
@@ -661,8 +791,9 @@ Goal: Show competition on the map without publishing private movement.
 Rules:
 
 - Separate personal fog from public game-board cells.
-- Use anonymous ownership by default and explicit identity visibility.
-- Filter mine/others/guild; limit viewport size and pagination.
+- Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name and current appearance (D24), never a Google or real name or email (D15).
+- The server returns only revealed cells, paged and rate limited, with no account identifiers and no capture time except for the viewer's own cells. Own and others' territory are distinguished; guild filtering arrives with M7.
+- A rival's detail shows only the area visible to the viewer, never the zone's full size, outline or hidden share.
 
 End result: Current simplified captured areas with correct authorized detail.
 
@@ -670,8 +801,9 @@ Dependencies: CLAIM, PRIVACY, MAP.
 
 Acceptance scenarios:
 
-- **TERRITORY-01** (integration): Given An unexplored viewport containing foreign territory; when open the map; then show anonymous territory but no raw path, exact live marker or private identity.
+- **TERRITORY-01** (integration): Given A viewport containing foreign territory that is partly inside the viewer's revealed map; when open the map; then show only the revealed part with its owner's display name, show no territory, owner or outline under fog, never reveal the zone's full size or shape, and show no raw path, exact live marker or private identity.
 - **TERRITORY-02** (ui): Given A newer takeover followed by a stale response; when refresh detail; then keep current version and correct own/foreign style.
+- **TERRITORY-03** (integration): Given A rival who wears the Founder's Crown and another who does not, holding ground the viewer has revealed, and a stranger who has revealed nothing; when load the territory; then the viewer gets each owner's current worn look and character by display name for revealed ground only, the stranger gets none, no account identifier is sent, a later change shows on the next load, and an unknown look is drawn with the shipped character.
 
 ## ACTIVITY: Personal capture cards and zone images
 
@@ -684,7 +816,7 @@ Rules:
 - Cards use confirmed capture geometry, area, duration, mode and reward result.
 - Area is derived from the union of confirmed cells, not a bounding box.
 - Preserve historical snapshots after later takeovers/reset; mark pending results clearly.
-- Private by default; thumbnails cannot expose raw endpoints or bypass audience checks.
+- Private by default; zone images are drawn on the owner's device from their own confirmed cells, with no route, endpoint or image URL. Sharing and audiences arrive with M6.
 
 End result: A personal activity feed and detail with accurate zone image, area and time.
 
@@ -694,7 +826,7 @@ Acceptance scenarios:
 
 - **ACTIVITY-01** (integration): Given A confirmed irregular capture; when open its activity card; then image depicts the confirmed cell union with its area and active/elapsed duration clearly labeled.
 - **ACTIVITY-02** (ui): Given That territory is later lost or reset; when open the old card; then preserve historical capture and label current ownership separately.
-- **ACTIVITY-03** (integration): Given An unauthorized user with a private thumbnail URL; when request the image; then deny access, including after audience revocation.
+- **ACTIVITY-03** (integration): Given Another signed-in player; when request the capture data behind a player's zone image; then deny access; no image file or URL exists.
 
 ## WALLET: Earned coins and wallet ledger
 
@@ -730,6 +862,9 @@ Rules:
 - Use confirmed activity events only; reward once per user/objective/window.
 - Show progress, completion, claimed state and time remaining; do not double-credit replays.
 - Mode-specific distance/time targets use the confirmed expedition mode, not the player’s current specialization. Shared and mode-specific goals have explicit eligibility and caps.
+- The daily distance goal is one shared goal for every mode: 3 km walking, 4 km running or 10 km cycling count the same, mixed activities add up in proportion, and it pays one reward however it is reached (D23).
+- The daily discovery goal can also be completed by revisiting known ground, five revisited places counting as one new place, for the same single reward (D23).
+- A completed goal can be claimed, and a late-synced adventure still counts, until 24 hours after its window ends (D23).
 
 End result: Daily/weekly goals that roll over predictably and grant each eligible reward once.
 
@@ -741,6 +876,10 @@ Acceptance scenarios:
 - **GOALS-02** (integration): Given A client changes timezone/clock across rollover; when claim rewards; then server windows prevent duplicate daily/weekly rewards.
 - **GOALS-03** (integration): Given An offline expedition arrives after a goal cutoff; when submit; then apply the published late-arrival rule and explain eligibility.
 - **GOALS-04** (integration): Given A running goal and a completed walking expedition; when change specialization to Runner and replay the event; then do not make the walking expedition eligible or grant another reward.
+- **GOALS-05** (ui): Given A player whose confirmed walk completed daily goals; when claim one goal, then open its history, achievements and records; then the XP and coins are shown once, the claimed goal cannot be claimed again, and the history, unlocked achievement and confirmed distance are listed.
+- **GOALS-06** (integration): Given Players who walk 3 km, run 4 km, cycle 10 km, or a mix of modes adding up to the same share; when check the daily distance goal one metre short and at the target; then it completes exactly at the target in every case and pays one 40 XP and 10 coin reward, however far or in how many modes they went.
+- **GOALS-07** (integration): Given An established player whose nearby places are already discovered; when revisit known ground, alone or with a few new places, on the same day; then five revisited places count as one new place towards the discovery goal, completing it pays its single reward once, and further new places pay nothing more.
+- **GOALS-08** (integration): Given A goal completed yesterday and one completed two days ago, neither claimed; when claim each after the 24-hour late window is open and again after it closes; then yesterday's goal is claimable until 24 hours after its window ended, the older one is refused as closed, and nothing is paid twice.
 
 ## FRIENDS: Friendship and social access
 
@@ -865,6 +1004,9 @@ Rules:
 - Show confirmed XP and level using the approved versioned schedule.
 - Pending rewards remain separate; account data is private and recoverable on a second device.
 - Basic private history can exist without capture cards, coins or cosmetics.
+- Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.
+- The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.
+- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05).
 
 End result: A durable confirmed profile total and private expedition result history.
 
@@ -874,6 +1016,10 @@ Acceptance scenarios:
 
 - **PROGRESS-01** (integration): Given A walk finished offline and restored after restart; when reconnect and retry submission; then show one confirmed reward and one private expedition entry.
 - **PROGRESS-02** (integration): Given Confirmed progress on one device; when sign in on a second device; then show the same confirmed XP and history without needing a new local walk.
+- **PROGRESS-03** (domain): Given Discovered areas of 2,150, 8,600, 9,940, 9,960 and 12,900 square metres, and an adventure with zero new places; when format them for display; then they read '2,200 m²', '8,600 m²', '9,900 m²', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'.
+- **PROGRESS-04** (ui): Given A player with 7,480 confirmed XP and a pending adventure estimated at 60 XP; when view their level progress; then they are level 12 with the bar filled from confirmed XP only (880 of 1,200 XP toward level 13), and the 60 XP estimate is shown separately.
+- **PROGRESS-05** (ui): Given Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed; when open Profile; then show LV 12, '7,480 / 7,800 XP', '320 to level 13', '2.1 ha' discovered lifetime, '10 places', 3 adventures completed and '4.21 km' confirmed distance, and separately '1 adventure waiting to sync · ≈ +60 XP'; no confirmed value includes the estimate.
+- **PROGRESS-06** (ui): Given A build without durable storage, a fresh device whose first progress download has not finished, and stored progress that cannot be read; when open Profile in each case; then the browser build says progress is not available here, the fresh device says it is loading (or waits for a connection when offline), the read failure offers Retry, and none of them shows level 1 or zero totals as confirmed progress.
 
 ## SPECIALIZATION: Changeable player and guild activity specialization
 
@@ -888,6 +1034,8 @@ Rules:
 - Use the preference to preselect the next activity mode, but allow any supported mode before starting.
 - Guilds display this specialization separately from permission roles. An ongoing activity retains its original mode after preference changes.
 - Specialization is descriptive, not an administrative permission, reward entitlement or retroactive competition category.
+- New players choose or skip on the ENT-05 onboarding screen, before the location step. A player who finished the location step or the intro before M3 is never sent back to it and changes specialization in Settings.
+- Profile shows the current specialization with a Change action that opens the same selection as Settings.
 
 End result: A durable, freely changeable specialization displayed on profile and guild roster, with independent activity choice.
 
@@ -898,6 +1046,8 @@ Acceptance scenarios:
 - **SPECIALIZATION-01** (integration): Given A player with XP, coins, inventory and history; when change Walker to Runner then sign in on another device; then retain all progress and show Runner as the saved preference.
 - **SPECIALIZATION-02** (integration): Given A running expedition is active; when change the saved specialization to Cyclist; then keep the current expedition Run and default the next expedition to Cycle.
 - **SPECIALIZATION-03** (ui): Given A player without a chosen specialization; when open activity setup; then show Walk as the editable default without forcing onboarding.
+- **SPECIALIZATION-04** (ui): Given A new player, and a player who finished onboarding before M3; when each signs in; then the new player sees 'Find your stride.' before the location step, with Walker preselected, and choosing Runner is saved and preselects Run; the existing player opens the Map without it and finds Specialization in Settings.
+- **SPECIALIZATION-05** (ui): Given A signed-in Walker; when open Profile, choose Change and select Cyclist; then Profile shows Cyclist after going back and the next adventure preselects Cycle.
 
 ## MODE_REWARDS: Effort-balanced mode rewards and capture limits
 
@@ -924,3 +1074,4 @@ Acceptance scenarios:
 - **MODE_REWARDS-02** (integration): Given A fixed recorded Walk activity and rules version; when change preference to Runner or Cyclist before submitting and retrying; then return the same Walk rewards exactly once.
 - **MODE_REWARDS-03** (integration): Given A trace outside selected walking limits; when submit as Walk with a claimed bonus; then reject ineligible movement/bonus without auto-upgrading its mode.
 - **MODE_REWARDS-04** (integration): Given A cycling capture exceeding its approved area or reward cap; when finalize and replay it; then enforce mode-specific capture/reward limits and return an unchanged final result.
+- **MODE_REWARDS-05** (integration): Given The same places travelled again by walking, running and cycling; when finalize each adventure in turn; then first-discovery XP is paid once for the places found and never repeated by changing mode.

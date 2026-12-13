@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "aae10053d75430e18edea3ef9072bbed4122d6a683eefa86cf7004a600c74af9",
+      "after": "b5c8eb78f02a8dd8f8c89aabf73a831055ee189fd7af71330922d03a3be81e8e",
+      "rationale": "M5 adds the shop, customization and the equipped look; the existing scenarios only covered the API. Updated for D23/D24 (approved 12 December 2026): D24: the owner approved extended character personalization and the Founder's Crown (design page 07b).",
+      "impact": "Adds browser scenario COSMETIC-03. Existing expected results are unchanged; status stays planned. Adds three rules (free validated appearance, separate Appearance and Equipment, the entitlement-only crown) and scenarios COSMETIC-04..08. Existing scenarios and expectations unchanged; status stays planned.",
+      "review": "Review the crown rule: it names two accounts and no automatic grant. Confirm D24 matches the approval. Review the trial economy-v1 amounts in docs/m5-economy.md before marking the feature implemented."
+    },
+    {
+      "feature": "GOALS",
+      "before": "142c440f1b9209262c9d52a910c3d04877f640d588fb76252353cf94b0249af8",
+      "after": "a7c672c9da6d320b9ef22c9fc80f93da99ddd7199b1a3a444833e4b94e1bbd9d",
+      "rationale": "M5 adds goal claiming, history, achievements and records screens. Updated for D23/D24 (approved 12 December 2026): D23 was approved with adjustments: one shared distance goal, a revisit route for the discovery goal, and a 24-hour late claim window (replacing 6 hours).",
+      "impact": "Adds browser scenario GOALS-05. Existing expected results are unchanged; status stays planned while targets and rewards are trial values. Three rules and scenarios GOALS-06..08 added. GOALS-01..05 keep their expectations; the late-window length they rely on is now 24 hours. Status stays planned.",
+      "review": "Review the proportional distance rule and the 24-hour window. Amounts, prices and reset time are unchanged. Review the trial economy-v1 amounts in docs/m5-economy.md before marking the feature implemented."
+    }
+  ]
+}

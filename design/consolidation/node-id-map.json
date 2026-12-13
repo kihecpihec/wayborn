@@ -1,0 +1,3639 @@
+{
+ "date": "2026-12-07",
+ "description": "Node ID mapping for the Pen.dev consolidation. Node IDs inside wayborn.pen did not change; frames moved to the archive document received new IDs.",
+ "mainDocumentMoves": [
+  {
+   "node": "mdmBw",
+   "name": "Owner Tag (variants)",
+   "from": "03 Shared Components (inside Refined Components)",
+   "to": "03 Native Design System & Shared Components / Pixel world components (nsPQn)"
+  },
+  {
+   "node": "uRuve",
+   "name": "Avatar / Equipped identity",
+   "from": "12 Profile & Avatar Flow",
+   "to": "03 Native Design System & Shared Components / Pixel world components (nsPQn)"
+  },
+  {
+   "node": "nX5nw",
+   "name": "Avatar / World presence",
+   "from": "12 Profile & Avatar Flow",
+   "to": "03 Native Design System & Shared Components / Pixel world components (nsPQn)"
+  },
+  {
+   "node": "O9Wg1L",
+   "name": "Native components (reusable)",
+   "from": "16 World Map & Adventure",
+   "to": "03 Native Design System & Shared Components"
+  },
+  {
+   "node": "o8PGo",
+   "name": "Auth & onboarding components (reusable)",
+   "from": "17 Authentication & Onboarding",
+   "to": "03 Native Design System & Shared Components"
+  }
+ ],
+ "archivedTopLevelFrames": [
+  {
+   "oldNode": "bFpns",
+   "name": "Application screen inventory",
+   "oldPage": "00 Screen Inventory & Flows",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "05 Superseded · Application atlas and journeys (former main 00)",
+   "newNode": "eQNtQ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "A8389D",
+   "name": "Connected navigation journeys",
+   "oldPage": "00 Screen Inventory & Flows",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "05 Superseded · Application atlas and journeys (former main 00)",
+   "newNode": "KyO6p",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "kvROp",
+   "name": "Action / Primary",
+   "oldPage": "03 Shared Components",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "l0qu7",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "TryJv",
+   "name": "Direction status · superseded",
+   "oldPage": "03 Shared Components",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "b5Yb5",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Auv3E",
+   "name": "List / Navigation row",
+   "oldPage": "03 Shared Components",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "AFGXj",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "d8KH2",
+   "name": "Navigation / Primary",
+   "oldPage": "03 Shared Components",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "unqwb",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "h5d6u",
+   "name": "Refined Components",
+   "oldPage": "03 Shared Components",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "PM0hW",
+   "pixelIdentical": false
+  },
+  {
+   "oldNode": "nGVU3",
+   "name": "Direction status · superseded",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "eCo6B",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Zrfnd",
+   "name": "ENT-01 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "V963o",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "MYXqn",
+   "name": "ENT-02 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "g4JIEZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "T80Ibx",
+   "name": "ENT-03 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "EWWWx",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "uoW8n",
+   "name": "ENT-04 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "uS3jY",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "h096V6",
+   "name": "ENT-05 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "CaYx7",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "E9Xvx",
+   "name": "ENT-06 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "Rm56O",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "pufND",
+   "name": "ENT-07 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "nSFlM",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "WpDrq",
+   "name": "ENT-08 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "nccMo",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "SXAXh",
+   "name": "ENT-09 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "sRAxv",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "V8PdI3",
+   "name": "ENT-10 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "YZtY7",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "KzHH1",
+   "name": "ENT-11 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "Z7OTzn",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "QCQCM",
+   "name": "ENT-12 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "YV9PG",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "fLGML",
+   "name": "ENT-13 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "H4WhFq",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "TGVr3",
+   "name": "ENT-14 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "vsY22",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Bijb3",
+   "name": "ENT-15 Review board",
+   "oldPage": "02 Entry & Onboarding",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "MakSo",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "NYoz6",
+   "name": "DRAFT · MAP-06 / Paused adventure",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "DBVEV",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "fCTEr",
+   "name": "DRAFT · MAP-07 / Weak GPS signal",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "a6nRB",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "fpiEv",
+   "name": "DRAFT · MAP-08 / Close the loop",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "HP9cd",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "p76vtf",
+   "name": "DRAFT · MAP-09 / Your territory",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "tsFao",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "F7OnEi",
+   "name": "DRAFT · MAP-10 / Territory captured",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Ntp8c",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "r32m3",
+   "name": "DRAFT · MAP-11 / Finish adventure?",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "zC4ia",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "GHzkk",
+   "name": "DRAFT · MAP-12 / Offline recording",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "DnEDG",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "HjrOr",
+   "name": "DRAFT · MAP-13 / Sync pending",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "hIa6a",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "SQYhb",
+   "name": "DRAFT · MAP-14 / Sync confirmed",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "yMiyM",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "BfMGj",
+   "name": "DRAFT · MAP-15 / Interrupted adventure",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "mdNhN",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Wf8kG",
+   "name": "DRAFT · MAP-16 / Map layers",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "OxHM8",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "g1Rz9",
+   "name": "DRAFT · MAP-17 / Map unavailable",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Pn4rW",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "bNAA7",
+   "name": "DRAFT · MAP-18 / Browse preview",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "csfTA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "WoYOH",
+   "name": "DRAFT · MAP-19 / Overlapping capture",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "reBW6",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "IxGbn",
+   "name": "DRAFT · MAP-20 / Invalid loop",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "gL9D3",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "o2ReNF",
+   "name": "DRAFT · MAP-21 / Save failed",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "q22pdR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "JagnW",
+   "name": "DRAFT · MAP-22 / Tracking permission lost",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "D0p0ZO",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "rLXab",
+   "name": "DRAFT · MAP-23 / Pending account work",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "wcydM",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "PHmCL",
+   "name": "Direction status · superseded",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "oiGTS",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "vCEvj",
+   "name": "Flow Arrow 1",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "lTe2S",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "xbDFq",
+   "name": "Flow Arrow 2",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "d4frsq",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "a9jcpu",
+   "name": "Flow Arrow 3",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "p8kKSg",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "i3c9F",
+   "name": "Flow Arrow 4",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "AwVxi",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "cJx8o",
+   "name": "Flow Step 1",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "vI9Xi",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "oyLlW",
+   "name": "Flow Step 2",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "beMXh",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "xmwzG",
+   "name": "Flow Step 3",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "fUPQK",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "zukMO",
+   "name": "Flow Step 4",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Ayqt5",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "BrX48",
+   "name": "Flow Step 5",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "lrIp3",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "HoDUM",
+   "name": "Refined Direction Brief",
+   "oldPage": "04 Refined World Map",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "b5OwI2",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Xd02U",
+   "name": "ACT-01 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "QbaN1",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "kh2ou",
+   "name": "ACT-02 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "ThJZY",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "qKg0J",
+   "name": "ACT-03 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "W0v3H",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "u6fZsZ",
+   "name": "ACT-04 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "HAJuh",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "f8wed",
+   "name": "ACT-05 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "AW9pA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "FfcXg",
+   "name": "ACT-06 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "VQ6Fe",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "VpjHY",
+   "name": "ACT-07 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "RYsuK",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "RTYrV",
+   "name": "ACT-08 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "XixaW",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "rJGJU",
+   "name": "ACT-09 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "t6Eob",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "EGhGj",
+   "name": "ACT-10 Review board",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "WceQo",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "XFR8u",
+   "name": "Direction status · superseded",
+   "oldPage": "05 Activity & Journal",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "d01I8i",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "fjIaM",
+   "name": "CHR-01 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "f48D0Y",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "nbjkS",
+   "name": "CHR-02 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "akcRR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "UpCRM",
+   "name": "CHR-03 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "xh3by",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "RZ9r9",
+   "name": "CHR-04 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "K1kemN",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "U6yZ53",
+   "name": "CHR-05 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "YJUvG",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "PWHlg",
+   "name": "CHR-06 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "B6AJJI",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "V8ViYA",
+   "name": "CHR-07 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "eO3bl",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "YbAdH",
+   "name": "CHR-08 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "YVhl6",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "bg7F0",
+   "name": "CHR-09 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "DBlwa",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "eFJNI",
+   "name": "CHR-10 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "NONjU",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "e5rNs",
+   "name": "CHR-11 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Q1v10",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "N0ZoxE",
+   "name": "CHR-12 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Qjy66",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "s2n72k",
+   "name": "CHR-13 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Q8eL6S",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "swz96",
+   "name": "CHR-14 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "fQR52",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "KIMEw",
+   "name": "CHR-15 Review board",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "DMkOQ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "u2uxhA",
+   "name": "Direction status · superseded",
+   "oldPage": "06 Character & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "FRrkY",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "F1HJ1S",
+   "name": "Direction status · superseded",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "v9pdwE",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "lHmKm",
+   "name": "GLD-01 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "tyAfk",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "X19pIw",
+   "name": "GLD-02 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "c9gEc",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "u5G2gz",
+   "name": "GLD-03 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "qPb0S",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "rHTSj",
+   "name": "GLD-04 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "nFlwf",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "y7OwxF",
+   "name": "GLD-05 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "H1R4AR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "X3WHCh",
+   "name": "GLD-06 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "RKuwm",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "hwFcn",
+   "name": "GLD-07 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "ADEJu",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "mYgYG",
+   "name": "GLD-08 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "FTYtr",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "c0lQEo",
+   "name": "GLD-09 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "bXpBL",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "EHs71",
+   "name": "GLD-10 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "gAHHg",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "TEf5n",
+   "name": "GLD-11 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "UHlxh",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "S9RScu",
+   "name": "GLD-12 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "K9s2yK",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "pCR7d",
+   "name": "GLD-13 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "yl00Y",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "zKlEh",
+   "name": "GLD-14 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "f8gufI",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "jbNaK",
+   "name": "GLD-15 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "rRsjD",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "yzWJg",
+   "name": "GLD-16 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "qnzaz",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "lJCWQ",
+   "name": "GLD-17 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "z89FA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "iyyCa",
+   "name": "GLD-18 Review board",
+   "oldPage": "07 Guild & Competition",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "GLDEc",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "WX8K6",
+   "name": "Direction status · superseded",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "XFSeK",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "oyZmK",
+   "name": "GOL-01 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "Hd9XN",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "z5k6E9",
+   "name": "GOL-02 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "rheFZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "OQ79Z",
+   "name": "GOL-03 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "ic5nw",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "E1GEX",
+   "name": "GOL-04 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "SZHNG",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "yhp0w",
+   "name": "GOL-05 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "uZTu5",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "NogB5",
+   "name": "GOL-06 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "MgGPV",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "ILzrL",
+   "name": "GOL-07 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "vnuhm",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "bXqET",
+   "name": "GOL-08 Review board",
+   "oldPage": "08 Goals & Rewards",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "Z7RZH3",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "rZST7",
+   "name": "Direction status · superseded",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "rLGLA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "CYCbG",
+   "name": "SOC-01 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "DSPu2",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "j85FSY",
+   "name": "SOC-02 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "jvdXZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "RXPq3",
+   "name": "SOC-03 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "sALat",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "r5e7ri",
+   "name": "SOC-04 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "QwsSO",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "ScA0q",
+   "name": "SOC-05 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "x5WSR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "FzLfV",
+   "name": "SOC-06 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "N4d4nQ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "i6mXm",
+   "name": "SOC-07 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "cKZRb",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "F0uJr",
+   "name": "SOC-08 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "ycfms",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Txtv1",
+   "name": "SOC-09 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "PbKSu",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "qBHlD",
+   "name": "SOC-10 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "h5Zg3a",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "V5CUZ",
+   "name": "SOC-11 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "hkX3E",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "E9okAf",
+   "name": "SOC-12 Review board",
+   "oldPage": "09 Social & Notifications",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "P8FlSN",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "dMbzH",
+   "name": "Direction status · superseded",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "otSIV",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "h4cZG0",
+   "name": "SET-01 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "QrneR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "S8BGn",
+   "name": "SET-02 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "GOXgA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "f1d7dE",
+   "name": "SET-03 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "clu1P",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "k5KVD",
+   "name": "SET-04 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "K2OsKf",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Q9jqf",
+   "name": "SET-05 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "etNDZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "gMBdp",
+   "name": "SET-06 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "aYARW",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "oDWIO",
+   "name": "SET-07 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "vl3Kx",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "K3LmZn",
+   "name": "SET-08 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "O1MEJ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "a9aaM",
+   "name": "SET-09 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "zVbj0",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "Cw75G",
+   "name": "SET-10 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "o7cC3T",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "zfzyb",
+   "name": "SET-11 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "iwLMi",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "aqc8L",
+   "name": "SET-12 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "U0lJrV",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "W3EQI",
+   "name": "SET-13 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "M2c94z",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "q3RG68",
+   "name": "SET-14 Review board",
+   "oldPage": "10 Settings & Account",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "Uzc2d",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "VGlaB",
+   "name": "Profile / Shared craft library",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "B70PVg",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "tV8vR",
+   "name": "Profile Exploration / Art direction",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "CQy6u",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "sBXJx",
+   "name": "REJECTED · PRF-A / Review rationale",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "H7bEe4",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "J4Mmrh",
+   "name": "REJECTED · PRF-A / Starlit Wanderer",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "t0nsfp",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "cDM6R",
+   "name": "REJECTED · PRF-B / Review rationale",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "VpBQs",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "k1WKD",
+   "name": "REJECTED · PRF-B / Travelers Folio",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "sWxSX",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "uFwT8",
+   "name": "REJECTED · PRF-C / Review rationale",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "Nh4eR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "QapDF",
+   "name": "REJECTED · PRF-C / The Living Standard",
+   "oldPage": "Archive / REJECTED Profile Pass 1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "hgHDZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "zMjnM",
+   "name": "Avatar identity contract",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "mIbNO",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "XL9Tf",
+   "name": "Direction status · superseded",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "W02tJT",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "jbXxp",
+   "name": "PRF2-A / Design notes",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "Rx83q",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "AFogh",
+   "name": "PRF2-A / In-world Adventurer",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "cDjQ0",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "OnoBZ",
+   "name": "PRF2-B / Design notes",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "EjWHi",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "XVJP3",
+   "name": "PRF2-B / RPG Status Screen",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "R3DMA",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "aM9Ih",
+   "name": "PRF2-C / Design notes",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "M8YEH",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "y0nsqN",
+   "name": "PRF2-C / Wardrobe / Identity-first",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "U4YS7w",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "bfbMg",
+   "name": "Profile v2 / Aligned navigation",
+   "oldPage": "11 Profile Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "b7zlo",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "qQAoR",
+   "name": "AVT-01 / Customize Avatar",
+   "oldPage": "12 Profile & Avatar Flow",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "yFTzz",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "kLGZA",
+   "name": "Avatar system / One identity three views",
+   "oldPage": "12 Profile & Avatar Flow",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "rXEJJ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "vC5uY",
+   "name": "Direction status · superseded",
+   "oldPage": "12 Profile & Avatar Flow",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "vAVXE",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "NJof8",
+   "name": "PRF-01 / Main Profile",
+   "oldPage": "12 Profile & Avatar Flow",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "nv19J",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "XMkrN",
+   "name": "COS-01 Review board",
+   "oldPage": "13 Cosmetics & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "K2VmxD",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "jbvZf",
+   "name": "COS-02 Review board",
+   "oldPage": "13 Cosmetics & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "dSvvw",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "C2WOT",
+   "name": "COS-03 Review board",
+   "oldPage": "13 Cosmetics & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "O9ONZ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "c806NS",
+   "name": "COS-04 Review board",
+   "oldPage": "13 Cosmetics & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "HK72g",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "lW2bi",
+   "name": "Direction status · approved",
+   "oldPage": "13 Cosmetics & Shop",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "uCaiJ",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "zvX9h",
+   "name": "AVI-01 Review board",
+   "oldPage": "14 Avatar Integration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "F1Ndhp",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "GOgxQ",
+   "name": "AVI-02 Review board",
+   "oldPage": "14 Avatar Integration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "bxTFS",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "F02NG",
+   "name": "AVI-03 Review board",
+   "oldPage": "14 Avatar Integration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "iq9Xi",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "IIS9X",
+   "name": "AVI-04 Review board",
+   "oldPage": "14 Avatar Integration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "vHwm3",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "iQbET",
+   "name": "Direction status · approved",
+   "oldPage": "14 Avatar Integration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "y7gns",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "C8ZKNz",
+   "name": "Direction status · approved",
+   "oldPage": "Native Experience Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "FHfBH",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "sDvwE",
+   "name": "NAT-01 Review board",
+   "oldPage": "Native Experience Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "Y8D2AG",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "ycCQS",
+   "name": "NAT-02 Review board",
+   "oldPage": "Native Experience Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "gqAcR",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "EYgQ5",
+   "name": "NAT-03 Review board",
+   "oldPage": "Native Experience Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "HJxMH",
+   "pixelIdentical": true
+  },
+  {
+   "oldNode": "KwlA0",
+   "name": "NAT-04 Review board",
+   "oldPage": "Native Experience Exploration",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "gavZW",
+   "pixelIdentical": true
+  }
+ ],
+ "archivedReferencedNodes": [
+  {
+   "oldNode": "A1Mn0",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "iTQ3C"
+  },
+  {
+   "oldNode": "A8389D",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "05 Superseded · Application atlas and journeys (former main 00)",
+   "newNode": "KyO6p"
+  },
+  {
+   "oldNode": "AFogh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "cDjQ0"
+  },
+  {
+   "oldNode": "AGDwu",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "g6kVAD"
+  },
+  {
+   "oldNode": "ASMU7",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "kytDa"
+  },
+  {
+   "oldNode": "AbOPO",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "VOvF5"
+  },
+  {
+   "oldNode": "Auv3E",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "AFGXj"
+  },
+  {
+   "oldNode": "BQ8Ej",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "IzP9J"
+  },
+  {
+   "oldNode": "BfMGj",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "mdNhN"
+  },
+  {
+   "oldNode": "Bijb3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "MakSo"
+  },
+  {
+   "oldNode": "BrX48",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "lrIp3"
+  },
+  {
+   "oldNode": "C2WOT",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "O9ONZ"
+  },
+  {
+   "oldNode": "C8ZKNz",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "FHfBH"
+  },
+  {
+   "oldNode": "CYCbG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "DSPu2"
+  },
+  {
+   "oldNode": "Cw75G",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "o7cC3T"
+  },
+  {
+   "oldNode": "DXkEK",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "d9jJ3"
+  },
+  {
+   "oldNode": "E1GEX",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "SZHNG"
+  },
+  {
+   "oldNode": "E5QBum",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "v6DWx"
+  },
+  {
+   "oldNode": "E9Xvx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "Rm56O"
+  },
+  {
+   "oldNode": "E9okAf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "P8FlSN"
+  },
+  {
+   "oldNode": "ECqQZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "yI3wi"
+  },
+  {
+   "oldNode": "EGhGj",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "WceQo"
+  },
+  {
+   "oldNode": "EHcUu",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "n0SCEs"
+  },
+  {
+   "oldNode": "EHs71",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "gAHHg"
+  },
+  {
+   "oldNode": "EYgQ5",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "HJxMH"
+  },
+  {
+   "oldNode": "EbY7c",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "ETQAe"
+  },
+  {
+   "oldNode": "F02NG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "iq9Xi"
+  },
+  {
+   "oldNode": "F0uJr",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "ycfms"
+  },
+  {
+   "oldNode": "F1HJ1S",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "v9pdwE"
+  },
+  {
+   "oldNode": "F3tAtI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "K5YFl4"
+  },
+  {
+   "oldNode": "F71SBn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Esyyd"
+  },
+  {
+   "oldNode": "F7OnEi",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Ntp8c"
+  },
+  {
+   "oldNode": "FfcXg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "VQ6Fe"
+  },
+  {
+   "oldNode": "FzLfV",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "N4d4nQ"
+  },
+  {
+   "oldNode": "G5qoiS",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "c5DlAr"
+  },
+  {
+   "oldNode": "G5smM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "gOmdL"
+  },
+  {
+   "oldNode": "G7oPM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "B3jMZ"
+  },
+  {
+   "oldNode": "G8IZR",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "N9YrMH"
+  },
+  {
+   "oldNode": "G9eQq5",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "lK66D"
+  },
+  {
+   "oldNode": "GAntZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "oBdwf"
+  },
+  {
+   "oldNode": "GDIZ2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Y7wS92"
+  },
+  {
+   "oldNode": "GHzkk",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "DnEDG"
+  },
+  {
+   "oldNode": "GOgxQ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "bxTFS"
+  },
+  {
+   "oldNode": "Gv4qR",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "sIi25"
+  },
+  {
+   "oldNode": "HGwpQ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "LqwJR"
+  },
+  {
+   "oldNode": "HjrOr",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "hIa6a"
+  },
+  {
+   "oldNode": "HoDUM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "b5OwI2"
+  },
+  {
+   "oldNode": "I7Fo7t",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "n1rLz9"
+  },
+  {
+   "oldNode": "IIS9X",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "vHwm3"
+  },
+  {
+   "oldNode": "ILzrL",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "vnuhm"
+  },
+  {
+   "oldNode": "ITu4O",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "OgxsK"
+  },
+  {
+   "oldNode": "IxGbn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "gL9D3"
+  },
+  {
+   "oldNode": "J4Mmrh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "t0nsfp"
+  },
+  {
+   "oldNode": "JagnW",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "D0p0ZO"
+  },
+  {
+   "oldNode": "JlrM2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "QWJyR"
+  },
+  {
+   "oldNode": "K3LmZn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "O1MEJ"
+  },
+  {
+   "oldNode": "K3hYL",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "xZTK3"
+  },
+  {
+   "oldNode": "K4fTcY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "TNfqD"
+  },
+  {
+   "oldNode": "KIMEw",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "DMkOQ"
+  },
+  {
+   "oldNode": "KMk90",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "wIUQc"
+  },
+  {
+   "oldNode": "KbH5r",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "ynjT7"
+  },
+  {
+   "oldNode": "KwlA0",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "gavZW"
+  },
+  {
+   "oldNode": "KzHH1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "Z7OTzn"
+  },
+  {
+   "oldNode": "M382UY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "PMm7i"
+  },
+  {
+   "oldNode": "M5LA9",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "vcjz8"
+  },
+  {
+   "oldNode": "MYXqn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "g4JIEZ"
+  },
+  {
+   "oldNode": "N0ZoxE",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Qjy66"
+  },
+  {
+   "oldNode": "N3DLKx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "GpuBU"
+  },
+  {
+   "oldNode": "NJof8",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "nv19J"
+  },
+  {
+   "oldNode": "NWaDW",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "k3LQp"
+  },
+  {
+   "oldNode": "NYoz6",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "DBVEV"
+  },
+  {
+   "oldNode": "NbcdA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "QOfR5"
+  },
+  {
+   "oldNode": "Nf61S",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "z99yga"
+  },
+  {
+   "oldNode": "NogB5",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "MgGPV"
+  },
+  {
+   "oldNode": "OQ79Z",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "ic5nw"
+  },
+  {
+   "oldNode": "OnoBZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "EjWHi"
+  },
+  {
+   "oldNode": "P3XjMI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "pLbh6"
+  },
+  {
+   "oldNode": "PA6vy",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "l02B4G"
+  },
+  {
+   "oldNode": "PHmCL",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "oiGTS"
+  },
+  {
+   "oldNode": "PWHlg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "B6AJJI"
+  },
+  {
+   "oldNode": "Pik5m",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "gRzgv"
+  },
+  {
+   "oldNode": "Q5Xjtx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "jWDI3"
+  },
+  {
+   "oldNode": "Q9jqf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "etNDZ"
+  },
+  {
+   "oldNode": "QCQCM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "YV9PG"
+  },
+  {
+   "oldNode": "QMPcu",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "YUjpc"
+  },
+  {
+   "oldNode": "QU26G",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "sKEYQ"
+  },
+  {
+   "oldNode": "QapDF",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "hgHDZ"
+  },
+  {
+   "oldNode": "R4H1Q",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "a8l7k"
+  },
+  {
+   "oldNode": "RTYrV",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "XixaW"
+  },
+  {
+   "oldNode": "RXPq3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "sALat"
+  },
+  {
+   "oldNode": "RZ9r9",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "K1kemN"
+  },
+  {
+   "oldNode": "RnfYO",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "fvyvc"
+  },
+  {
+   "oldNode": "RpcM5",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "K8De1"
+  },
+  {
+   "oldNode": "S8BGn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "GOXgA"
+  },
+  {
+   "oldNode": "S9RScu",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "K9s2yK"
+  },
+  {
+   "oldNode": "SQYhb",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "yMiyM"
+  },
+  {
+   "oldNode": "SU25o",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Evvel"
+  },
+  {
+   "oldNode": "SWUzR",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "l9yqU7"
+  },
+  {
+   "oldNode": "SXAXh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "sRAxv"
+  },
+  {
+   "oldNode": "ScA0q",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "x5WSR"
+  },
+  {
+   "oldNode": "SkYgA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "v8bV2"
+  },
+  {
+   "oldNode": "T7xi7",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "hmr84"
+  },
+  {
+   "oldNode": "T80Ibx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "EWWWx"
+  },
+  {
+   "oldNode": "TEf5n",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "UHlxh"
+  },
+  {
+   "oldNode": "TGVr3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "vsY22"
+  },
+  {
+   "oldNode": "TryJv",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "b5Yb5"
+  },
+  {
+   "oldNode": "Txtv1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "PbKSu"
+  },
+  {
+   "oldNode": "U6yZ53",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "YJUvG"
+  },
+  {
+   "oldNode": "Ugddt",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "xncLv"
+  },
+  {
+   "oldNode": "UpCRM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "xh3by"
+  },
+  {
+   "oldNode": "V5CUZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "hkX3E"
+  },
+  {
+   "oldNode": "V8PdI3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "YZtY7"
+  },
+  {
+   "oldNode": "V8ViYA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "eO3bl"
+  },
+  {
+   "oldNode": "VGlaB",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "B70PVg"
+  },
+  {
+   "oldNode": "VpjHY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "RYsuK"
+  },
+  {
+   "oldNode": "W3EQI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "M2c94z"
+  },
+  {
+   "oldNode": "WX8K6",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "XFSeK"
+  },
+  {
+   "oldNode": "WZbYY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "uK21K"
+  },
+  {
+   "oldNode": "Wf8kG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "OxHM8"
+  },
+  {
+   "oldNode": "WoYOH",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "reBW6"
+  },
+  {
+   "oldNode": "WpDrq",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "nccMo"
+  },
+  {
+   "oldNode": "X0qy4",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "gYgHr"
+  },
+  {
+   "oldNode": "X19pIw",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "c9gEc"
+  },
+  {
+   "oldNode": "X3WHCh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "RKuwm"
+  },
+  {
+   "oldNode": "XFR8u",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "d01I8i"
+  },
+  {
+   "oldNode": "XL9Tf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "W02tJT"
+  },
+  {
+   "oldNode": "XMkrN",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "K2VmxD"
+  },
+  {
+   "oldNode": "XVJP3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "R3DMA"
+  },
+  {
+   "oldNode": "Xd02U",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "QbaN1"
+  },
+  {
+   "oldNode": "YbAdH",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "YVhl6"
+  },
+  {
+   "oldNode": "ZUPtA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "uhV3h"
+  },
+  {
+   "oldNode": "Zrfnd",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "V963o"
+  },
+  {
+   "oldNode": "ZtQ96",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "Owiq0"
+  },
+  {
+   "oldNode": "a80nuB",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "I95Zw"
+  },
+  {
+   "oldNode": "a9aaM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "zVbj0"
+  },
+  {
+   "oldNode": "a9jcpu",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "p8kKSg"
+  },
+  {
+   "oldNode": "aM9Ih",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "M8YEH"
+  },
+  {
+   "oldNode": "aqc8L",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "U0lJrV"
+  },
+  {
+   "oldNode": "b3OV2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "jtH0F"
+  },
+  {
+   "oldNode": "bFpns",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "05 Superseded · Application atlas and journeys (former main 00)",
+   "newNode": "eQNtQ"
+  },
+  {
+   "oldNode": "bNAA7",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "csfTA"
+  },
+  {
+   "oldNode": "bP1BA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "C8asQU"
+  },
+  {
+   "oldNode": "bQcTH",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "n1syvh"
+  },
+  {
+   "oldNode": "bXqET",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "Z7RZH3"
+  },
+  {
+   "oldNode": "bfbMg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "b7zlo"
+  },
+  {
+   "oldNode": "bg7F0",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "DBlwa"
+  },
+  {
+   "oldNode": "c0lQEo",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "bXpBL"
+  },
+  {
+   "oldNode": "c806NS",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "HK72g"
+  },
+  {
+   "oldNode": "cDM6R",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "VpBQs"
+  },
+  {
+   "oldNode": "cJx8o",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "vI9Xi"
+  },
+  {
+   "oldNode": "cq4w4",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "fhs8e"
+  },
+  {
+   "oldNode": "d4IC3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "j0K3A"
+  },
+  {
+   "oldNode": "d8KH2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "unqwb"
+  },
+  {
+   "oldNode": "dHSdA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "ZZXQd"
+  },
+  {
+   "oldNode": "dMbzH",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "otSIV"
+  },
+  {
+   "oldNode": "e5rNs",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Q1v10"
+  },
+  {
+   "oldNode": "eFJNI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "NONjU"
+  },
+  {
+   "oldNode": "ePei9",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "U0XkDW"
+  },
+  {
+   "oldNode": "f1d7dE",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "clu1P"
+  },
+  {
+   "oldNode": "f6Qhv",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "K6wDVF"
+  },
+  {
+   "oldNode": "f8wed",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "AW9pA"
+  },
+  {
+   "oldNode": "fCTEr",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "a6nRB"
+  },
+  {
+   "oldNode": "fLGML",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "H4WhFq"
+  },
+  {
+   "oldNode": "fdRmJ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "eouL0"
+  },
+  {
+   "oldNode": "fjIaM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "f48D0Y"
+  },
+  {
+   "oldNode": "fjyat",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "t6Jzrs"
+  },
+  {
+   "oldNode": "fpiEv",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "HP9cd"
+  },
+  {
+   "oldNode": "fwrEw",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "m8fAh"
+  },
+  {
+   "oldNode": "g1Rz9",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Pn4rW"
+  },
+  {
+   "oldNode": "g6h9j8",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "oiqaF"
+  },
+  {
+   "oldNode": "gMBdp",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "aYARW"
+  },
+  {
+   "oldNode": "h096V6",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "CaYx7"
+  },
+  {
+   "oldNode": "h0Yz1b",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "N2Ooqv"
+  },
+  {
+   "oldNode": "h4cZG0",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "QrneR"
+  },
+  {
+   "oldNode": "h5d6u",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "PM0hW"
+  },
+  {
+   "oldNode": "hDBGh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "su24F"
+  },
+  {
+   "oldNode": "hwFcn",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "ADEJu"
+  },
+  {
+   "oldNode": "i3c9F",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "AwVxi"
+  },
+  {
+   "oldNode": "i6mXm",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "cKZRb"
+  },
+  {
+   "oldNode": "iQbET",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "y7gns"
+  },
+  {
+   "oldNode": "iYDCo",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "lwUJX"
+  },
+  {
+   "oldNode": "iyyCa",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "GLDEc"
+  },
+  {
+   "oldNode": "j85FSY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "jvdXZ"
+  },
+  {
+   "oldNode": "jbNaK",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "rRsjD"
+  },
+  {
+   "oldNode": "jbXxp",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "Rx83q"
+  },
+  {
+   "oldNode": "jbvZf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "dSvvw"
+  },
+  {
+   "oldNode": "jlGwz",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "J1xIY"
+  },
+  {
+   "oldNode": "k0kyI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "ie6mo"
+  },
+  {
+   "oldNode": "k1WKD",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "sWxSX"
+  },
+  {
+   "oldNode": "k2M1u",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "j5qWUm"
+  },
+  {
+   "oldNode": "k5KVD",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "K2OsKf"
+  },
+  {
+   "oldNode": "kLGZA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "rXEJJ"
+  },
+  {
+   "oldNode": "kh2ou",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "ThJZY"
+  },
+  {
+   "oldNode": "kulY1",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "lbe70"
+  },
+  {
+   "oldNode": "kvROp",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "06 Superseded · Pixel HUD chrome components (former main 03)",
+   "newNode": "l0qu7"
+  },
+  {
+   "oldNode": "l6WS2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "SRgBT"
+  },
+  {
+   "oldNode": "lArcX",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "w7bU7U"
+  },
+  {
+   "oldNode": "lHmKm",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "tyAfk"
+  },
+  {
+   "oldNode": "lJCWQ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "z89FA"
+  },
+  {
+   "oldNode": "lSYcB",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "K2PZ56"
+  },
+  {
+   "oldNode": "lW2bi",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "uCaiJ"
+  },
+  {
+   "oldNode": "lmoYI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "W0dlV4"
+  },
+  {
+   "oldNode": "mDPlB",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "vnhUl"
+  },
+  {
+   "oldNode": "mYgYG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "FTYtr"
+  },
+  {
+   "oldNode": "nANCM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "C18my"
+  },
+  {
+   "oldNode": "nEiqd",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "ZoHLZ"
+  },
+  {
+   "oldNode": "nGVU3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "eCo6B"
+  },
+  {
+   "oldNode": "nbjkS",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "akcRR"
+  },
+  {
+   "oldNode": "o2ReNF",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "q22pdR"
+  },
+  {
+   "oldNode": "oDWIO",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "vl3Kx"
+  },
+  {
+   "oldNode": "oyLlW",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "beMXh"
+  },
+  {
+   "oldNode": "oyZmK",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "Hd9XN"
+  },
+  {
+   "oldNode": "p76vtf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "tsFao"
+  },
+  {
+   "oldNode": "p7KA4",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "eDtBv"
+  },
+  {
+   "oldNode": "pCR7d",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "yl00Y"
+  },
+  {
+   "oldNode": "pufND",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "nSFlM"
+  },
+  {
+   "oldNode": "q3RG68",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "Uzc2d"
+  },
+  {
+   "oldNode": "q9qQCO",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "pbYZE"
+  },
+  {
+   "oldNode": "qBHlD",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "h5Zg3a"
+  },
+  {
+   "oldNode": "qKg0J",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "W0v3H"
+  },
+  {
+   "oldNode": "qQAoR",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "yFTzz"
+  },
+  {
+   "oldNode": "r32m3",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "zC4ia"
+  },
+  {
+   "oldNode": "r5e7ri",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "QwsSO"
+  },
+  {
+   "oldNode": "r7iKuL",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "M66GH"
+  },
+  {
+   "oldNode": "rHTSj",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "nFlwf"
+  },
+  {
+   "oldNode": "rJGJU",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "t6Eob"
+  },
+  {
+   "oldNode": "rKR4R",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "mvnwG"
+  },
+  {
+   "oldNode": "rLXab",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "wcydM"
+  },
+  {
+   "oldNode": "rZST7",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "rLGLA"
+  },
+  {
+   "oldNode": "rf4Kj",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "Q9gmd2"
+  },
+  {
+   "oldNode": "s1M39",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "QAe7P"
+  },
+  {
+   "oldNode": "s2n72k",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "Q8eL6S"
+  },
+  {
+   "oldNode": "sBXJx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "H7bEe4"
+  },
+  {
+   "oldNode": "sDvwE",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "Y8D2AG"
+  },
+  {
+   "oldNode": "sPHER",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "rPThO"
+  },
+  {
+   "oldNode": "stgKh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "Ayr2I"
+  },
+  {
+   "oldNode": "swz96",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "fQR52"
+  },
+  {
+   "oldNode": "t9YYw",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "M1ctfr"
+  },
+  {
+   "oldNode": "tCihb",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "RVwbn"
+  },
+  {
+   "oldNode": "tV8vR",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "CQy6u"
+  },
+  {
+   "oldNode": "tVYyt",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "O2mHe"
+  },
+  {
+   "oldNode": "u2uxhA",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "FRrkY"
+  },
+  {
+   "oldNode": "u5G2gz",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "qPb0S"
+  },
+  {
+   "oldNode": "u6KOg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "O4Q2zD"
+  },
+  {
+   "oldNode": "u6fZsZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "HAJuh"
+  },
+  {
+   "oldNode": "u9tKZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "18 Superseded · Cosmetics & Shop (former main 13)",
+   "newNode": "Eri1a"
+  },
+  {
+   "oldNode": "uFwT8",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "15 Rejected · Profile pass 1 (former main Archive / REJECTED Profile Pass 1)",
+   "newNode": "Nh4eR"
+  },
+  {
+   "oldNode": "unQCx",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "tDnfm"
+  },
+  {
+   "oldNode": "uoW8n",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "uS3jY"
+  },
+  {
+   "oldNode": "ux44k",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "S6R0U"
+  },
+  {
+   "oldNode": "vC5uY",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "17 Superseded · Profile & Avatar flow (former main 12)",
+   "newNode": "vAVXE"
+  },
+  {
+   "oldNode": "vCEvj",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "lTe2S"
+  },
+  {
+   "oldNode": "w1MydT",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "rbHCF"
+  },
+  {
+   "oldNode": "w4jEq4",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "13 Superseded · Social & Notifications drafts (former main 09)",
+   "newNode": "pFRwG"
+  },
+  {
+   "oldNode": "w5KM2G",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "JaITo"
+  },
+  {
+   "oldNode": "w65xYK",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "OauMA"
+  },
+  {
+   "oldNode": "wXkIl",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "Ueytq"
+  },
+  {
+   "oldNode": "wjsvI",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "07 Superseded · Entry & Onboarding drafts (former main 02)",
+   "newNode": "ORsUF"
+  },
+  {
+   "oldNode": "wv9rg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "e2ln03"
+  },
+  {
+   "oldNode": "xbDFq",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "d4frsq"
+  },
+  {
+   "oldNode": "xmwzG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "fUPQK"
+  },
+  {
+   "oldNode": "y0nsqN",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "U4YS7w"
+  },
+  {
+   "oldNode": "y3m2t",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "m5Isbf"
+  },
+  {
+   "oldNode": "y6eL4",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "jlRYp"
+  },
+  {
+   "oldNode": "y7OwxF",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "H1R4AR"
+  },
+  {
+   "oldNode": "yZ3gf",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "rBn28"
+  },
+  {
+   "oldNode": "ycCQS",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "20 Exploration · Native experience (former main Native Experience Exploration)",
+   "newNode": "gqAcR"
+  },
+  {
+   "oldNode": "yhp0w",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "uZTu5"
+  },
+  {
+   "oldNode": "ywWGZ",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "10 Superseded · Character & Shop drafts (former main 06)",
+   "newNode": "UpvDz"
+  },
+  {
+   "oldNode": "yzWJg",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "qnzaz"
+  },
+  {
+   "oldNode": "z2eYO2",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "aIXVC"
+  },
+  {
+   "oldNode": "z5k6E9",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "12 Superseded · Goals & Rewards drafts (former main 08)",
+   "newNode": "rheFZ"
+  },
+  {
+   "oldNode": "zKlEh",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "f8gufI"
+  },
+  {
+   "oldNode": "zMjnM",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "16 Exploration · Profile pass 2 (former main 11)",
+   "newNode": "mIbNO"
+  },
+  {
+   "oldNode": "zUCyG",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "11 Superseded · Guild & Competition drafts (former main 07)",
+   "newNode": "IoBAT"
+  },
+  {
+   "oldNode": "zfzyb",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "14 Superseded · Settings & Account drafts (former main 10)",
+   "newNode": "iwLMi"
+  },
+  {
+   "oldNode": "zukMO",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "08 Superseded · Refined World Map and MAP state drafts (former main 04)",
+   "newNode": "Ayqt5"
+  },
+  {
+   "oldNode": "zvX9h",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "19 Superseded · Avatar integration (former main 14)",
+   "newNode": "F1Ndhp"
+  },
+  {
+   "oldNode": "zx70a",
+   "newDocument": "archive/wayborn-explorations.pen",
+   "newPage": "09 Superseded · Activity & Journal drafts (former main 05)",
+   "newNode": "MtpUD"
+  }
+ ],
+ "retainedMainFrames": [
+  {
+   "node": "B4FnfY",
+   "name": "GOL-02 Review board",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "B8snR",
+   "name": "COS-01 Review board",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "DIqEm",
+   "name": "MAP-10 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Fb6d3",
+   "name": "ENT-05 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "H4viNM",
+   "name": "Direction status · approved",
+   "oldPage": "15 Activity & Adventure History",
+   "pixelIdentical": false
+  },
+  {
+   "node": "HiXM4",
+   "name": "ENT-06 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "I9Nrb",
+   "name": "SET-01 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "IQ2Kt",
+   "name": "GOL-03 Review board",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Ic8oc",
+   "name": "ENT-03 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "J8f6A",
+   "name": "COS-02 Review board",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Jn6uN",
+   "name": "Direction status · approved",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": false
+  },
+  {
+   "node": "K1OsLb",
+   "name": "ACT-01 Review board",
+   "oldPage": "15 Activity & Adventure History",
+   "pixelIdentical": true
+  },
+  {
+   "node": "LGmBt",
+   "name": "SOC-02 Review board",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  },
+  {
+   "node": "LQyZY",
+   "name": "GLD-03 Review board",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "LUJYS",
+   "name": "SET-09 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Lt0tO",
+   "name": "ENT-07 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "NAJwS",
+   "name": "Direction status · approved",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  },
+  {
+   "node": "NLVYi",
+   "name": "ACT-11 Review board",
+   "oldPage": "15 Activity & Adventure History",
+   "pixelIdentical": true
+  },
+  {
+   "node": "O9Wg1L",
+   "name": "Native components (reusable)",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Q4NLW5",
+   "name": "SOC-14 Review board",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  },
+  {
+   "node": "S90n87",
+   "name": "MAP-01 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "SBreE",
+   "name": "COS-04 Review board",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "U3uAnG",
+   "name": "SET-02 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "VbIBz",
+   "name": "ENT-10 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "WMDpO",
+   "name": "Direction status · approved",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "WMb1M",
+   "name": "GOL-05 Review board",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Wcr6W",
+   "name": "GOL-01 Review board",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "WhAqj",
+   "name": "Direction status · approved",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Wnzuv",
+   "name": "GLD-01 Review board",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "X6vot",
+   "name": "Foundation Board",
+   "oldPage": "01 Foundation",
+   "pixelIdentical": true
+  },
+  {
+   "node": "Zrff8",
+   "name": "ENT-02 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "aAUZO",
+   "name": "MAP-03 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "aOuUE",
+   "name": "Direction status · approved",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "d2qTB",
+   "name": "ENT-11 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "dTA3n",
+   "name": "SOC-01 Review board",
+   "oldPage": "15 Activity & Adventure History",
+   "pixelIdentical": true
+  },
+  {
+   "node": "dX4pD",
+   "name": "Direction status · approved",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "eJOZV",
+   "name": "ENT-17 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "euBbE",
+   "name": "ENT-04 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "fXcPk",
+   "name": "SOC-04 Review board",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  },
+  {
+   "node": "fgkDP",
+   "name": "MAP-08 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "g7FmgK",
+   "name": "Direction status · approved",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "gBA8R",
+   "name": "MAP-02 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "h4Cr3n",
+   "name": "SET-08 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "joxX4",
+   "name": "COS-03 Review board",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "k9Vofd",
+   "name": "SET-06 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "kOY3o",
+   "name": "GLD-12 Review board",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "lmFpA",
+   "name": "MAP-09 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "n7Jb5a",
+   "name": "PRF-01 Review board",
+   "oldPage": "18 Profile & Cosmetics",
+   "pixelIdentical": true
+  },
+  {
+   "node": "nX5nw",
+   "name": "Avatar / World presence",
+   "oldPage": "12 Profile & Avatar Flow",
+   "pixelIdentical": true
+  },
+  {
+   "node": "nfrxY",
+   "name": "SET-05 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "o8PGo",
+   "name": "Auth & onboarding components (reusable)",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": false
+  },
+  {
+   "node": "pHLnr",
+   "name": "ENT-01 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "s1ZpXL",
+   "name": "SOC-13 Review board",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  },
+  {
+   "node": "tAymt",
+   "name": "ACT-04 Review board",
+   "oldPage": "15 Activity & Adventure History",
+   "pixelIdentical": true
+  },
+  {
+   "node": "tebqR",
+   "name": "SET-04 Review board",
+   "oldPage": "22 Settings & Account",
+   "pixelIdentical": true
+  },
+  {
+   "node": "u0o0J",
+   "name": "GLD-07 Review board",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "u9GxQi",
+   "name": "MAP-05 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "uRuve",
+   "name": "Avatar / Equipped identity",
+   "oldPage": "12 Profile & Avatar Flow",
+   "pixelIdentical": true
+  },
+  {
+   "node": "v0XKEf",
+   "name": "MAP-06 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "vWWke",
+   "name": "GOL-04 Review board",
+   "oldPage": "20 Goals & Rewards",
+   "pixelIdentical": true
+  },
+  {
+   "node": "vy8FL",
+   "name": "ENT-16 Review board",
+   "oldPage": "17 Authentication & Onboarding",
+   "pixelIdentical": true
+  },
+  {
+   "node": "xSzqf",
+   "name": "MAP-04 Review board",
+   "oldPage": "16 World Map & Adventure",
+   "pixelIdentical": true
+  },
+  {
+   "node": "yVTcj",
+   "name": "GLD-04 Review board",
+   "oldPage": "19 Guilds & Competition",
+   "pixelIdentical": true
+  },
+  {
+   "node": "z9wWu",
+   "name": "SOC-03 Review board",
+   "oldPage": "21 Social & Notifications",
+   "pixelIdentical": true
+  }
+ ]
+}
