@@ -1,6 +1,7 @@
 import { exerciseSubmission } from "./exerciseSubmission.ts";
 import * as capture from "./exerciseCapture.ts";
 import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
+import { socialScenarios, exerciseSocial } from "./exerciseSocial.ts";
 import * as continuity from "./exerciseContinuity.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
@@ -259,6 +260,7 @@ executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
 executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 // M5: wallet, cosmetics, goals and achievements.
 for (const id of economyScenarios) executable[id] = exerciseEconomy;
+for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
@@ -320,7 +322,7 @@ async function runBrowser(id: string) {
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
-  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01",
+  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01", "NOTIFY-03", "NOTIFY-10",
 ]) {
   executable[id] = () => runBrowser(id);
 }

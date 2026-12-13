@@ -6,6 +6,8 @@ import { AccountProvider } from "../../AccountContext";
 import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { EconomyProvider } from "../../economy/EconomyProvider";
+import { SocialProvider } from "../../social/SocialProvider";
+import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
 import { SpecializationProvider } from "../../specialization/SpecializationProvider";
@@ -48,6 +50,8 @@ export default function SignedInLayout() {
       <AccountProvider userId={accountId}>
         <SyncProvider>
           <EconomyProvider>
+          <SocialProvider>
+          <PushProvider>
           <TerritoryProfileProvider>
           <WalkSessionProvider>
             <MapStyleProvider>
@@ -66,12 +70,20 @@ export default function SignedInLayout() {
                 <Stack.Screen name="claim" options={sheetOptions} />
                 <Stack.Screen name="collected" />
                 <Stack.Screen name="username" options={{ presentation: "modal" }} />
+                {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}
+                <Stack.Screen name="friends" />
+                <Stack.Screen name="find" />
+                <Stack.Screen name="inbox/index" />
+                <Stack.Screen name="inbox/[id]" />
+                <Stack.Screen name="players/[name]" />
               </Stack>
               <ConfirmHost />
               </SpecializationProvider>
             </MapStyleProvider>
           </WalkSessionProvider>
           </TerritoryProfileProvider>
+          </PushProvider>
+          </SocialProvider>
           </EconomyProvider>
         </SyncProvider>
       </AccountProvider>

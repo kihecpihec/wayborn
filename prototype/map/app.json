@@ -29,8 +29,8 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
-          "locationAlwaysAndWhenInUsePermission": "Wayborn uses your location only while an adventure you started is recording, including when your screen is locked or another app is open, to follow your route and reveal the map. It is never used while you browse.",
+          "locationWhenInUsePermission": "Wayborn shows you on the map while open, and records your route only during adventures you start, even with the screen locked.",
+          "locationAlwaysAndWhenInUsePermission": "Wayborn shows you on the map while open, and records your route only during adventures you start, even with the screen locked.",
           "isIosBackgroundLocationEnabled": true,
           "isAndroidForegroundServiceEnabled": true,
           "isAndroidBackgroundLocationEnabled": false
@@ -39,7 +39,14 @@
       "expo-router",
       "expo-sqlite",
       "expo-secure-store",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#0e1a35"
+        }
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "owner": "ismar_m",
     "extra": {

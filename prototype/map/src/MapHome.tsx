@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
+import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { largeSprite } from "./avatar/sprites";
 import { useEconomy } from "./economy/EconomyProvider";
 import { contextualLocationRequest } from "./locationExplanation";
@@ -85,6 +86,7 @@ export default function MapHome() {
   const { style: mapStyle, setStyle: setMapStyle } = useMapStyle();
   const pixel = mapStyle === "pixel";
   const [recenter, setRecenter] = useState(0);
+  const focus = useMapFocus();
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
   const [controlsHeight, setControlsHeight] = useState(0);
   const [lowerHeight, setLowerHeight] = useState(0);
@@ -438,6 +440,7 @@ export default function MapHome() {
             attribution: lowerHeight + Math.max(insets.bottom, 12) + 16,
           }}
           recenter={recenter + idle.openings}
+          focus={focus}
           pixel={pixel}
           discovery={overlay}
           territory={territory}
@@ -515,6 +518,7 @@ export default function MapHome() {
               }
               testID="map-recenter"
               onPress={() => {
+                clearMapFocus();
                 setRecenter((value) => value + 1);
                 // Recenter works without an adventure; without permission it explains and asks.
                 if (!point && !idle.granted) void idle.askToLocate();

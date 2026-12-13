@@ -105,7 +105,7 @@ Acceptance scenarios:
 - **NAV-05** (ui): Given A signed-in player on the full-height Map; when start, pause and finish a walk, open Activity, then record and finish a second walk; then Activity lists both completed walks from this session in order, and the Map keeps its Start walk control.
 - **NAV-06** (ui): Given A recording adventure on Map; when switch to Activity, Guild, Goals and Profile and then back to Map; then recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state.
 - **NAV-07** (ui): Given A paused adventure; when switch between tabs, use the banner to return to Map, and wait; then the adventure stays paused with unchanged totals until Resume, and nothing finishes or is discarded without the explicit confirmation.
-- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; no coins, cosmetics, notifications, guild or territory settings appear, and going back returns to Profile.
+- **NAV-08** (ui): Given A signed-in player with no adventure under way; when open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time; then Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile.
 
 ## GEO: Versioned geographic rules
 
@@ -901,6 +901,9 @@ Acceptance scenarios:
 
 - **FRIENDS-01** (integration): Given A pending friend request; when try to fetch friend-only activity; then deny access until accepted.
 - **FRIENDS-02** (integration): Given An accepted friend is removed or blocked; when query cached feed and image endpoints; then revoke social access and future relevant notifications.
+- **FRIENDS-03** (integration): Given A player has blocked another player; when the blocked player searches, requests friendship, fetches cards or the blocker's profile; then the blocker is not found, no request or card is available, and nothing tells the blocked player why.
+- **FRIENDS-04** (integration): Given Two players have each sent the other a request, or one declined, cancelled or exceeded a limit; when the lifecycle runs; then crossed requests become one friendship, decline and cancel leave no friendship, and limits refuse without side effects.
+- **FRIENDS-05** (integration): Given A player reports another player; when the report is stored; then it records reporter, subject and reason for review, is rate limited, and is readable only by the operator.
 
 ## FEED: Friends activity feed and sharing
 
@@ -910,7 +913,7 @@ Goal: See friends’ captured areas without sharing raw movement by default.
 
 Rules:
 
-- Audience private/friends/public is explicit; private is default.
+- Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).
 - Enforce audience on cards, media and pagination, not only UI.
 - Show historical zone snapshots; no live tracking or raw route endpoints.
 
@@ -923,6 +926,9 @@ Acceptance scenarios:
 - **FEED-01** (integration): Given A private confirmed activity; when choose friends sharing; then authorized friends see its sanitized card and strangers cannot fetch it.
 - **FEED-02** (integration): Given A post is unshared while its image is cached; when refresh or fetch again; then server revokes access according to the defined cache-expiry policy.
 - **FEED-03** (integration): Given New events arrive during pagination; when load more; then avoid duplicate or missing stable card IDs.
+- **FEED-04** (integration): Given A friend feed card is returned; when its content is inspected; then it holds a display name, public look, mode, area, duration, an hour-rounded time and a shape-only silhouette, and no cell, coordinate, route or exact time.
+- **FEED-05** (integration): Given A player tries to share an adventure that is not theirs or is not confirmed, or sends a shape that is not a 32 x 12 one-bit silhouette; when set the audience; then the server refuses (or keeps a summary only for a bad shape) and nothing becomes visible to anyone else.
+- **FEED-06** (integration): Given A player finished a confirmed adventure that captured nothing, or captured ground too small to draw; when share it with friends, then stop sharing; then friends see a summary (mode, time, distance rounded to 100 m, places found) with no zone shape, no cells and no route; stopping removes it at once.
 
 ## NOTIFY: Territory-loss alerts and event inbox
 
@@ -936,6 +942,9 @@ Rules:
 - Push is optional transport; retry delivery cannot repeat game effects.
 - Preferences, quiet hours, token/account isolation, grouping and safe deep links are required.
 - Reset events do not emit a per-cell territory-loss storm.
+- Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.
+- Show on map frames only ground inside the player's own revealed map.
+- Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -946,6 +955,15 @@ Acceptance scenarios:
 - **NOTIFY-01** (integration): Given Another player takes several adjacent owned cells in one expedition; when commit and retry event delivery; then create one grouped territory-loss event with no live attacker position.
 - **NOTIFY-02** (integration): Given Push delivery fails and the user changes account; when retry sending; then retain inbox truth and do not send the old account’s alert to the new session.
 - **NOTIFY-03** (ui): Given A player opens a loss alert during recording; when follow the deep link; then retain the active recording and show current territory.
+- **NOTIFY-04** (integration): Given Quiet hours or a category switch is set; when a territory event is claimed for push; then push waits or is skipped, while the inbox still holds the event.
+- **NOTIFY-05** (integration): Given A player signs out; when the device token is revoked; then no later push is claimed for that token under any account.
+- **NOTIFY-06** (integration): Given A season or administrative reset moves many cells; when the reset runs; then it creates no per-cell territory-loss events; at most one reset notice per player.
+- **NOTIFY-07** (integration): Given The player has blocked the player who took territory; when the event is read; then the loss is still shown but the taker is not named.
+- **NOTIFY-08** (integration): Given A takeover event is queued and the player has a live and a dead device; when the delivery worker runs twice; then one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event.
+- **NOTIFY-09** (integration): Given The push service is unavailable; when the delivery worker runs; then the notification stays pending with its attempt counted and the inbox event is unchanged.
+- **NOTIFY-10** (ui): Given A territory-loss event covers ground that is revealed to the player and ground that never was; when the player opens the event and taps Show on map; then only revealed ground is returned and framed; an event with no revealed ground offers no Show on map.
+- **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
+- **NOTIFY-12** (integration): Given The push service accepted a notification but later reports a device unregistered in its delivery receipt; when the delivery worker checks receipts; then that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours.
 
 ## COMPETITION: Guild competitions and standings
 

@@ -268,7 +268,7 @@
           "id": "NAV-08",
           "given": "A signed-in player with no adventure under way",
           "when": "open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time",
-          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; no coins, cosmetics, notifications, guild or territory settings appear, and going back returns to Profile",
+          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
           "level": "ui"
         }
       ]
@@ -1380,7 +1380,7 @@
           "id": "CAPTURE-13",
           "given": "A player with a username whose route encloses more than 4 km\u00b2",
           "when": "record and finish",
-          "then": "warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
+          "then": "warn during recording that it is over 4 km\u00b2 and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
           "level": "ui"
         },
         {
@@ -2497,6 +2497,27 @@
           "when": "query cached feed and image endpoints",
           "then": "revoke social access and future relevant notifications",
           "level": "integration"
+        },
+        {
+          "id": "FRIENDS-03",
+          "given": "A player has blocked another player",
+          "when": "the blocked player searches, requests friendship, fetches cards or the blocker's profile",
+          "then": "the blocker is not found, no request or card is available, and nothing tells the blocked player why",
+          "level": "integration"
+        },
+        {
+          "id": "FRIENDS-04",
+          "given": "Two players have each sent the other a request, or one declined, cancelled or exceeded a limit",
+          "when": "the lifecycle runs",
+          "then": "crossed requests become one friendship, decline and cancel leave no friendship, and limits refuse without side effects",
+          "level": "integration"
+        },
+        {
+          "id": "FRIENDS-05",
+          "given": "A player reports another player",
+          "when": "the report is stored",
+          "then": "it records reporter, subject and reason for review, is rate limited, and is readable only by the operator",
+          "level": "integration"
         }
       ]
     },
@@ -2508,7 +2529,7 @@
       "status": "planned",
       "goal": "See friends\u2019 captured areas without sharing raw movement by default.",
       "rules": [
-        "Audience private/friends/public is explicit; private is default.",
+        "Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
         "Show historical zone snapshots; no live tracking or raw route endpoints."
       ],
@@ -2538,6 +2559,27 @@
           "when": "load more",
           "then": "avoid duplicate or missing stable card IDs",
           "level": "integration"
+        },
+        {
+          "id": "FEED-04",
+          "given": "A friend feed card is returned",
+          "when": "its content is inspected",
+          "then": "it holds a display name, public look, mode, area, duration, an hour-rounded time and a shape-only silhouette, and no cell, coordinate, route or exact time",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-05",
+          "given": "A player tries to share an adventure that is not theirs or is not confirmed, or sends a shape that is not a 32 x 12 one-bit silhouette",
+          "when": "set the audience",
+          "then": "the server refuses (or keeps a summary only for a bad shape) and nothing becomes visible to anyone else",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-06",
+          "given": "A player finished a confirmed adventure that captured nothing, or captured ground too small to draw",
+          "when": "share it with friends, then stop sharing",
+          "then": "friends see a summary (mode, time, distance rounded to 100 m, places found) with no zone shape, no cells and no route; stopping removes it at once",
+          "level": "integration"
         }
       ]
     },
@@ -2552,7 +2594,10 @@
         "Persist inbox event with stable ID from committed server event outbox.",
         "Push is optional transport; retry delivery cannot repeat game effects.",
         "Preferences, quiet hours, token/account isolation, grouping and safe deep links are required.",
-        "Reset events do not emit a per-cell territory-loss storm."
+        "Reset events do not emit a per-cell territory-loss storm.",
+        "Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.",
+        "Show on map frames only ground inside the player's own revealed map.",
+        "Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours."
       ],
       "endResult": "An inbox and optional grouped push that opens current relevant detail.",
       "dependencies": [
@@ -2580,6 +2625,69 @@
           "when": "follow the deep link",
           "then": "retain the active recording and show current territory",
           "level": "ui"
+        },
+        {
+          "id": "NOTIFY-04",
+          "given": "Quiet hours or a category switch is set",
+          "when": "a territory event is claimed for push",
+          "then": "push waits or is skipped, while the inbox still holds the event",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-05",
+          "given": "A player signs out",
+          "when": "the device token is revoked",
+          "then": "no later push is claimed for that token under any account",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-06",
+          "given": "A season or administrative reset moves many cells",
+          "when": "the reset runs",
+          "then": "it creates no per-cell territory-loss events; at most one reset notice per player",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-07",
+          "given": "The player has blocked the player who took territory",
+          "when": "the event is read",
+          "then": "the loss is still shown but the taker is not named",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-08",
+          "given": "A takeover event is queued and the player has a live and a dead device",
+          "when": "the delivery worker runs twice",
+          "then": "one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-09",
+          "given": "The push service is unavailable",
+          "when": "the delivery worker runs",
+          "then": "the notification stays pending with its attempt counted and the inbox event is unchanged",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-10",
+          "given": "A territory-loss event covers ground that is revealed to the player and ground that never was",
+          "when": "the player opens the event and taps Show on map",
+          "then": "only revealed ground is returned and framed; an event with no revealed ground offers no Show on map",
+          "level": "ui"
+        },
+        {
+          "id": "NOTIFY-11",
+          "given": "A notification carries any data",
+          "when": "it is tapped",
+          "then": "only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored",
+          "level": "domain"
+        },
+        {
+          "id": "NOTIFY-12",
+          "given": "The push service accepted a notification but later reports a device unregistered in its delivery receipt",
+          "when": "the delivery worker checks receipts",
+          "then": "that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours",
+          "level": "integration"
         }
       ]
     },

@@ -22,7 +22,9 @@ import {
 } from "./progressDisplay";
 import { cellsArea } from "./territory/overlay";
 import { ZoneImage } from "./territory/ZoneImage";
-import { AdventureCard, AppText, Button, MapNotice, SectionHeader, type IconName } from "./ui";
+import { AdventureCard, AppText, Button, GlassRoundButton, MapNotice, Segmented, SectionHeader, type IconName } from "./ui";
+import { FriendsFeed } from "./social/FriendsFeed";
+import { useSocial } from "./social/SocialProvider";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const sameDay = (a: Date, b: Date) =>
@@ -53,6 +55,8 @@ type Card = {
 
 export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const router = useRouter();
+  const social = useSocial();
+  const [tab, setTab] = React.useState<"journal" | "friends">("journal");
   const { walks, session, lastFinished, finishedAt, saveError, saving, finish, activeWalkId, capturePreview } = useWalkSession();
   const sync = useSync();
   const online = useOnline();
@@ -158,11 +162,38 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
     <TabScreen
       title="Activity"
       subtitle={
-        walks.status === "unavailable"
-          ? "Private to you · kept in this browser session"
-          : "Private to you · synced across your devices"
+        tab === "friends"
+          ? "Friends' shared adventures"
+          : walks.status === "unavailable"
+            ? "Private to you · kept in this browser session"
+            : "Private to you · synced across your devices"
+      }
+      headerAccessory={
+        <View style={styles.accessory}>
+          <GlassRoundButton
+            testID="open-inbox"
+            icon="bell"
+            accessibilityLabel={social.unread > 0 ? `Inbox, ${social.unread} unread` : "Inbox"}
+            onPress={() => router.push("/inbox")}
+          />
+          {social.unread > 0 ? <View style={styles.unread} pointerEvents="none" /> : null}
+          <GlassRoundButton testID="open-friends" icon="friends" accessibilityLabel="Friends" onPress={() => router.push("/friends")} />
+        </View>
       }
     >
+      <Segmented
+        label="Activity view"
+        value={tab}
+        onChange={setTab}
+        options={[
+          { value: "journal", label: "Journal" },
+          { value: "friends", label: "Friends" },
+        ]}
+      />
+      {tab === "friends" ? (
+        <FriendsFeed />
+      ) : (
+        <>
       {saveError !== "" && session.phase !== "finished" && (
         <MapNotice
           kind="storage"
@@ -238,10 +269,14 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
           {`Confirmed so far: ${walks.progress.xp.toLocaleString("en")} XP · Level ${walks.progress.level}`}
         </AppText>
       )}
+        </>
+      )}
     </TabScreen>
   );
 }
 
 const styles = StyleSheet.create({
   empty: { paddingVertical: 48, gap: 10, alignItems: "center" },
+  accessory: { flexDirection: "row", gap: 10 },
+  unread: { position: "absolute", left: 34, top: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: "#ffc93c" },
 });

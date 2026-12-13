@@ -31,6 +31,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D22 | Agreed 10 Dec 2026 as provisional beta values: territory capture rules `capture-rules-v1`, identical in every mode. Resolves the open parts of D03, D07 (capture XP), D14 (capture caps), D15 and D17 (usernames, explanation timing). See the D22 record. | Hanan / Ismar | Before M4 release | CAPTURE-01..13, CLAIM-01..06, TERRITORY-01, PRIVACY-01; field walks and two-player trial |
 | D23 | Accepted 12 Dec 2026 by Ismar, with adjustments (first proposed 10 Dec 2026): M5 economy `economy-v1` as built, plus one shared daily distance goal (Walk 3 km, Run 4 km, Cycle 10 km, proportional), a revisit route for the discovery goal and a 24 h late claim window. See the D23 record. | Ismar / Hanan | Before M5 release (done); Hanan to review | WALLET-01..03, GOALS-01..08, COSMETIC-01..08, CHALLENGE-01, MODE_REWARDS-01..05; playtest pacing |
 | D24 | Accepted 12 Dec 2026 by Ismar: extended character personalization (base characters, skin tones, hairstyles, hair colours, eyes, facial hair, details; all free), the Founder's Crown for two named accounts, and owners' current appearance shown with their display names (amends D15). Design page 07b. See the D24 record. | Ismar / Hanan | Before M5 release; Hanan to review | COSMETIC-04..08, TERRITORY-03, PRIVACY-03; two-player check on devices |
+| D25 | Accepted 13 Dec 2026 with amendments: M6 social contract. Friends by display name; sharing is Private or Friends only (no public audience) for any confirmed adventure; shape-only zone snapshots or summaries; grouped takeover events; inbox always complete; real iOS push (new native build) as optional transport. See the D25 record and `docs/m6-social.md`. | Ismar / Hanan | Before M6 release | FRIENDS-01..05, FEED-01..06, NOTIFY-01..11 |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -589,3 +590,56 @@ COS-01b, COS-08, MAP-25, MAP-25b, ART-01). Hanan has not reviewed it yet.
 D15 point 4 and the D04 row show a territory owner's display name only inside the viewer's revealed map. From
 12 December 2026 the owner's current appearance is shown with it, under the same rule (see D24 point 5). Spec changes:
 TERRITORY rule 2 and TERRITORY-03, PRIVACY rule 2 and PRIVACY-03.
+
+## D25 record: M6 friends, sharing and notifications (accepted with amendments 13 December 2026)
+
+Status: accepted by Ismar on 13 December 2026 with the amendments marked **(amended)** below. Implemented on a branch (PR #51 to `dev`); nothing is deployed. Limits are provisional beta values.
+
+1. **People are found by display name only** (prefix, at least 2 characters). No email, Google name, contacts or
+   suggestions. Players never receive another player's account id; friendship actions use the friendship id or the
+   current display name.
+2. **Friendship** is explicit: request, accept, decline, cancel, remove. Crossed requests become one friendship.
+   Limits: 200 friends, 20 outgoing requests, 60 searches and 30 requests per hour. A declined request stays silent
+   for 7 days (the requester sees "Requested" and nothing happens).
+3. **Sharing has two audiences: Private (default) and Friends.** There is no public audience in M6: a public feed of
+   strangers' activity has no approved design and is a larger privacy decision. **(amended)** Sharing is per adventure
+   and covers any of the player's own server-confirmed adventures, not only captures; it can be revoked at any time.
+4. **A shared card is a shape, never a place.** It carries the author's display name and current look, mode, area
+   (cell count x the average H3 resolution 11 cell area), active duration, a time rounded down to the hour and a
+   32 x 12 one-bit silhouette. **(amended)** An adventure that captured nothing (or too little to draw) shares a summary
+   instead: mode, active duration, distance rounded to 100 m and the number of places found, with no shape. It never
+   carries cells, coordinates, routes, start or end points or the exact time.
+   The silhouette is drawn by the author's device from its own cells and checked by the server only for shape
+   (length, characters, not empty); it is cosmetic and carries no gameplay value.
+5. **Revocation is immediate on the server.** Every read re-checks the friendship, the block and the audience. A
+   client may keep a cached card for at most 5 minutes; on refresh a card that is no longer returned shows "This story
+   is no longer shared". There are no image files or URLs: the silhouette travels in the same authorized response.
+6. **Blocking** removes the friendship and any request in both directions, hides each player from the other's search
+   and cards, and stops push. The blocked player is told nothing: their requests look sent. A territory loss caused by a
+   blocked player is still shown to the loser, without naming the taker. Ownership is unaffected.
+7. **Reports** (reason: harassment, inappropriate name, cheating, other; note up to 500 characters; 10 per day) are
+   stored for an operator and are readable by nobody else. There is no chat. The review procedure is in
+   `docs/m6-social.md`.
+8. **Territory takeovers** create exactly one inbox event per previous owner and capturing adventure (statement
+   trigger on `territory`, in the same transaction as the capture; the event id is stable and a retry cannot duplicate
+   it). The event holds the lost cells (ground the player once owned, so already revealed to them) and the capture
+   time to the minute; the taker is resolved by current display name when read. Season resets run with the
+   `wayborn.territory_reset` setting and create no per-cell events, only one reset notice per affected player.
+9. **The inbox is the source of truth.** It always holds every event. Push is an optional transport driven by an
+   outbox: preferences (territory, friend requests), quiet hours (device time zone offset) and revoked tokens affect
+   only push. A failed or repeated push never changes the inbox. A push says only that something changed and carries
+   an in-app path (`/inbox/<id>`, or `/inbox` for several) that opens the inbox, never names, places or positions; the
+   unread count is the app badge.
+10. **(amended) Real iOS push ships in M6, with a new native build.** The app adds `expo-notifications` (and
+    `@react-native-community/datetimepicker` for quiet hours), so this release needs a TestFlight build; automatic OTA
+    updates continue on top of that build. The OS permission prompt is shown only from an explicit action (the
+    Notifications screen or the inbox notice), never at launch; a denied permission shows how to enable it in iPhone
+    Settings. Each phone registers its Expo push token with the signed-in account; a token belongs to one account at a
+    time, is revoked on sign-out and is dropped when the push service reports it dead. A delivery worker (Edge
+    function `push-worker`, run every minute by the scheduler, shared-secret protected) claims due notifications,
+    sends one grouped message per player and category and records the result; a push service outage keeps the
+    notification pending for retries (5 attempts). Android push is not part of M6.
+10a. **(amended) Quiet hours** use the system time picker; the window follows the phone's clock offset.
+10b. **(amended) Show on map** frames only the lost cells that are inside the player's own revealed map; if none are
+    revealed on this phone nothing is framed and the button is disabled.
+11. **Retention:** read inbox events are kept 90 days, unread ones until read (cleanup is an operator task).

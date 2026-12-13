@@ -78,11 +78,11 @@ export function territoryDetail(cells: readonly TerritoryCell[], owner: { name: 
  * The cell union as a grid of square blocks (rows of booleans, north first), keeping its shape's
  * proportions. A block is filled when its centre lies inside a cell.
  */
-export function zoneBlocks(cells: readonly string[], columns: number, rows: number): boolean[][] {
+export function zoneBlocks(cells: readonly string[], columns: number, rows: number, frame: readonly string[] = cells): boolean[][] {
   const grid = Array.from({ length: rows }, () => Array<boolean>(columns).fill(false));
   if (!cells.length) return grid;
   const rings = cells.map((cell) => cellToBoundary(cell));
-  const all = rings.flat();
+  const all = (frame === cells ? rings : frame.map((cell) => cellToBoundary(cell))).flat();
   const scale = Math.cos((all[0][0] * Math.PI) / 180);
   const xs = all.map(([, lng]) => lng * scale);
   const ys = all.map(([lat]) => lat);

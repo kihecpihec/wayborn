@@ -6,6 +6,7 @@ import { Platform, Pressable, StyleSheet, View, type ImageSourcePropType } from 
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOutOnRequest } from "../auth";
+import { revokePushOnSignOut } from "../social/pushRoute";
 import { largeSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { useAccountId } from "../AccountContext";
@@ -48,6 +49,7 @@ export function SignOutSheet() {
     setError("");
     try {
       // Account entry replaces the signed-in app; nothing stored on this device is removed.
+      await revokePushOnSignOut();
       await signOutOnRequest();
     } catch {
       setBusy(null);

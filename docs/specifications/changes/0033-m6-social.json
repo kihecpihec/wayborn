@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "FRIENDS",
+      "before": "082bb501c79e26578c6ef142d3b38754910dba0ef011bf9e4ca01f1d77e9787e",
+      "after": "304bf61b5b575f84045b989c4d0e0532c88d08934532752c35a2b0ef259185f2",
+      "rationale": "M6 adds blocking-aware search, request lifecycle limits and reporting.",
+      "impact": "FRIENDS-03..05 added (blocked player invisibility; request lifecycle and limits; reports). FRIENDS-01 and -02 unchanged. Status stays planned until the migration is on the hosted backend.",
+      "review": "Privacy review: a blocked player must learn nothing; check that the request looks sent and that search hides the blocker. Review the 200 friend / 20 request / 7 day limits in D25."
+    },
+    {
+      "feature": "FEED",
+      "before": "9e52c032e9a7c661ed332aa94919b7692d109c10ee220d6ccff5b29c913567a9",
+      "after": "dd567c6dd88c590a0dc1a8f362ac190672ccba6d1d86e3df7f77087d6e96fc07",
+      "rationale": "M6 specifies what a shared card may contain and what can be shared (D25 as approved: any confirmed adventure).",
+      "impact": "FEED-04 (no cells, coordinates, route or exact time on a card), FEED-05 (only the author's own confirmed adventure can be shared; only Private and Friends; a bad shape is refused or kept as a summary) and FEED-06 (any confirmed adventure, with or without a captured zone, can be shared as a summary and revoked) added; FEED rule 1 now says there is no public audience in M6. FEED-01..03 unchanged. Status stays planned.",
+      "review": "Privacy review: no public audience in M6 (D25 point 3); the silhouette is client-drawn and only shape-checked by the server."
+    },
+    {
+      "feature": "NOTIFY",
+      "before": "094c8288a237c958a13b95e35b6ffd2e4666408bf3275c6d6dd3340b8aa8d5dc",
+      "after": "8c443fd1dd9276a53445423fde7ede009128be112ab5f84b226fd69cf25d585e",
+      "rationale": "M6 specifies preferences, quiet hours, token revocation, resets, blocked takers, real push delivery and safe deep links (D25 as approved).",
+      "impact": "NOTIFY-04..07 added (quiet hours, sign-out revocation, resets, blocked takers) and NOTIFY-08..12 (delivery worker once and generic, push outage retry, Show on map frames only revealed ground, tap opens only inbox paths, delivery receipts drop dead devices); two rules added. NOTIFY-01..03 unchanged. Status stays planned until the hosted deployment and an iPhone test.",
+      "review": "Review that the inbox stays complete whatever the push state, and that push text names no player or place."
+    },
+    {
+      "feature": "NAV",
+      "before": "68868aa8fda17c873a02a0709482a688efc491efe91c541e652a3235581c4eaa",
+      "after": "551ecdd63b18d034e0b05f7c1df28812f2201f44cf15608637a320f840a6a67f",
+      "rationale": "M6 adds Notifications (SET-05) and Blocked players under Settings, which NAV-08 said must not appear before their milestone.",
+      "impact": "NAV-08 expected result: from M6 the Settings list has Notifications and Blocked players rows; the other absences (coins, cosmetics, guild, territory) are unchanged. No scenario added or removed. Status stays planned.",
+      "review": "Confirm the two rows are the only M6 additions to Settings."
+    }
+  ]
+}

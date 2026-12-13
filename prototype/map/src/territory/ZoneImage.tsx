@@ -31,3 +31,18 @@ const styles = StyleSheet.create({
   block: { flex: 1 },
   filled: { backgroundColor: color.success },
 });
+
+/** A shared card's shape: the same blocks as ZoneImage from the server's silhouette (no cells, no place). */
+export function SilhouetteImage({ rows, label }: { rows: readonly (readonly boolean[])[]; label: string }) {
+  return (
+    <View style={styles.image} accessible accessibilityRole="image" accessibilityLabel={label} testID="silhouette-image">
+      {rows.map((row, y) => (
+        <View key={y} style={styles.row}>
+          {row.map((filled, x) => (
+            <View key={x} style={[styles.block, filled && styles.filled]} />
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+}

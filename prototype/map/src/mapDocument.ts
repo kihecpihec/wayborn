@@ -289,6 +289,7 @@ function initializeMap(){
 const preview=[46.0514,14.506];
 // No zoom buttons: pinch and double-tap zoom; the native layers and recenter buttons sit above.
 const map=L.map('map',{zoomControl:false}).setView(preview,17);
+window.wbView={center:()=>map.getCenter(),zoom:()=>map.getZoom()};/* read by the UI tests, like wbFog */
 map.attributionControl.setPrefix(false);
 map.attributionControl.setPosition('bottomleft');
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
@@ -435,7 +436,7 @@ const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:100
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
 const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
-let following=true,last=null,nonce=-1,insets={top:0,bottom:0};
+let following=true,last=null,nonce=-1,focusNonce=0,insets={top:0,bottom:0};
 map.on('dragstart',()=>{following=false});
 /* Keep the player in the visible part of the map between the HUD and the bottom controls. */
 function focus(latlng,animate){
@@ -453,6 +454,8 @@ const reframed=!!data.insets&&(data.insets.top!==insets.top||data.insets.bottom!
 if(data.insets)insets=data.insets;
 const recentered=data.recenter!==nonce;
 const moved=data.point&&(!last||last[0]!==data.point.latitude||last[1]!==data.point.longitude);
+if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;following=false;
+  const f=data.focus;map.fitBounds([[f.south,f.west],[f.north,f.east]],{maxZoom:17,padding:[48,48],animate:!still})}
 if(recentered){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false});nonce=data.recenter}
 const held=data.phase==='paused'||data.phase==='interrupted';
 // A new look swaps only the marker's icon; the document and the marker position stay.

@@ -431,3 +431,7 @@ content_path = "./supabase/templates/recovery.html"
 # The handler validates every bearer token with Auth and returns contract error bodies.
 [functions.expeditions]
 verify_jwt = false
+
+# Called by the scheduler with a shared secret (x-worker-secret), not a user token.
+[functions.push-worker]
+verify_jwt = false

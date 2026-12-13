@@ -62,7 +62,7 @@ export function SettingsScreen() {
   const { style } = useMapStyle();
   const { specialization } = useSpecialization();
   const portrait = largeSprite(useEconomy().look);
-  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about") => () => {
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked") => () => {
     haptics.selection();
     router.push(path);
   };
@@ -86,6 +86,11 @@ export function SettingsScreen() {
           onPress={open("/profile/specialization")}
         />
         <ListRow icon="map" iconFill={color.tileBlue} label="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} onPress={open("/profile/map-display")} />
+      </ListGroup>
+      <Label title="Social" />
+      <ListGroup>
+        <ListRow testID="settings-notifications" icon="bell" iconFill={color.tileRed} label="Notifications" onPress={open("/profile/notifications")} />
+        <ListRow testID="settings-blocked" icon="block" iconFill={color.tileNeutral} label="Blocked players" onPress={open("/profile/blocked")} />
       </ListGroup>
       <Label title="Privacy" />
       <ListGroup>
