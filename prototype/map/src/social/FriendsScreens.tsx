@@ -7,6 +7,8 @@ import { AppText, Button, Chip, ListGroup, RaisedSurface, Segmented, TextField, 
 import { AvatarStage } from "../economy/AvatarStage";
 import { normalizeAvatar } from "../avatar/appearance";
 import { ago } from "./model";
+import { GuildChip } from "../guild/parts";
+import type { EmblemId } from "../guild/types";
 import { ActionMenu, FriendCard, Notice, OfflineNotice, PlayerRow } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
@@ -257,6 +259,7 @@ export function PlayerProfileScreen({ name }: { name: string }) {
         <>
           <AvatarStage look={normalizeAvatar(ok.look)} />
           <View style={styles.chips}>
+            {ok.guild ? <GuildChip testID="profile-guild" name={ok.guild.name} emblem={ok.guild.emblem as EmblemId} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: ok.guild!.id } })} /> : null}
             <Chip label={ok.relation === "friend" ? "Friends" : ok.relation === "requested" ? "Requested" : ok.relation === "incoming" ? "Wants to be friends" : "Not friends"} icon={ok.relation === "friend" ? "check" : "person"} surface="outline" />
           </View>
           {ok.relation === "friend" ? (

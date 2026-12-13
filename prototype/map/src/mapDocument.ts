@@ -388,7 +388,7 @@ soonFog();
    revealed map. Pending capture is a dashed outline, never a solid fill. */
 map.createPane('territory').style.zIndex=390;
 const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map);
-const TERRITORY={mine:{fill:'#69d7a0',edge:'#2f6b4a',tag:'#69d7a0',text:'#16243e'},rival:{fill:'#dd5f47',edge:'#8f2e1c',tag:'#dd5f47',text:'#ffffff'}};
+const TERRITORY={mine:{fill:'#69d7a0',edge:'#2f6b4a',tag:'#69d7a0',text:'#16243e'},rival:{fill:'#dd5f47',edge:'#8f2e1c',tag:'#dd5f47',text:'#ffffff'},guild:{fill:'#7fa2d6',edge:'#2f4f86',tag:'#7fa2d6',text:'#16243e'}};
 const CROWN_ICON='${crownIconUri()}';
 function press(owner){
   const message=JSON.stringify({type:'wayborn-territory',name:owner.name,mine:owner.mine});
@@ -398,16 +398,19 @@ applyTerritory=()=>{
   territoryLayer.clearLayers();captureLayer.clearLayers();
   const data=latestTerritory;if(!data)return;
   (data.territory||[]).forEach(owner=>{
-    const look=owner.mine?TERRITORY.mine:TERRITORY.rival;
-    L.polygon(owner.polygons,{pane:'territory',color:look.edge,weight:3,fillColor:look.fill,fillOpacity:.38}).on('click',()=>press(owner)).addTo(territoryLayer);
+    const look=owner.mine?TERRITORY.mine:owner.guild?TERRITORY.guild:TERRITORY.rival;
+    /* Guild ground keeps its owner's name and portrait; the guild colour is the fill (mates) or the edge (yours). */
+    const edge=owner.guild&&owner.mine?TERRITORY.guild.edge:look.edge;
+    L.polygon(owner.polygons,{pane:'territory',color:edge,weight:owner.guild?4:3,fillColor:look.fill,fillOpacity:.38}).on('click',()=>press(owner)).addTo(territoryLayer);
     // Names are other players' input: set as text, never as markup.
     const tag=document.createElement('button');tag.type='button';tag.className='wb-owner';
     tag.style.background=look.tag;tag.style.color=look.text;
-    const face=document.createElement('img');face.className='wb-face';face.alt='';face.src=owner.portrait||'';face.style.borderColor=look.edge;
+    const face=document.createElement('img');face.className='wb-face';face.alt='';face.src=owner.portrait||'';face.style.borderColor=edge;
     const label=document.createElement('span');label.className='wb-name';label.textContent=owner.mine?'You':owner.name;
     tag.appendChild(face);tag.appendChild(label);
     if(owner.crown){const crown=document.createElement('img');crown.className='wb-crown';crown.alt='';crown.src=CROWN_ICON;tag.appendChild(crown)}
-    tag.setAttribute('aria-label',owner.mine?'Your territory':'Territory held by '+owner.name);
+    tag.setAttribute('aria-label',(owner.mine?'Your territory':(owner.guild?'Guild territory held by ':'Territory held by ')+owner.name)+(owner.mine&&owner.guild?', in your guild':''));
+    if(owner.guild)tag.dataset.guild='1';
     L.marker(owner.label,{keyboard:false,zIndexOffset:200,icon:L.divIcon({className:'wb-owner-anchor',iconSize:[0,0],html:tag})}).on('click',()=>press(owner)).addTo(territoryLayer);
   });
   if(data.capture){
@@ -421,7 +424,7 @@ const syncDots=()=>document.getElementById('map').classList.toggle('wb-dots',map
 map.on('zoomend',syncDots);syncDots();
 applyTerritory();
 /* Read-only inspection for browser tests. */
-window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),loops:()=>latestTerritory&&latestTerritory.capture?latestTerritory.capture.loops.length:0};
+window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),guilds:()=>((latestTerritory&&latestTerritory.territory)||[]).filter(o=>o.guild).map(o=>o.mine?'You':o.name),loops:()=>latestTerritory&&latestTerritory.capture?latestTerritory.capture.loops.length:0};
 
 /* Trail: ink casing with a gold line (M2-03), one polyline pair per segment, never joined
    across a pause, interruption or GPS gap. */
@@ -454,9 +457,12 @@ const reframed=!!data.insets&&(data.insets.top!==insets.top||data.insets.bottom!
 if(data.insets)insets=data.insets;
 const recentered=data.recenter!==nonce;
 const moved=data.point&&(!last||last[0]!==data.point.latitude||last[1]!==data.point.longitude);
-if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;following=false;
-  const f=data.focus;map.fitBounds([[f.south,f.west],[f.north,f.east]],{maxZoom:17,padding:[48,48],animate:!still})}
-if(recentered){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false});nonce=data.recenter}
+let framed=false;
+if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;following=false;framed=true;
+  const f=data.focus;map.fitBounds([[f.south,f.west],[f.north,f.east]],{maxZoom:17,padding:[48,48],animate:false});
+  /* The pixel world draws from MINZ; framing a wider area still lands on drawable ground. */
+  if(map.getZoom()<MINZ)map.setZoom(MINZ,{animate:false})}
+if(recentered){if(!framed){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false})}nonce=data.recenter}
 const held=data.phase==='paused'||data.phase==='interrupted';
 // A new look swaps only the marker's icon; the document and the marker position stay.
 if(data.sprite&&data.sprite!==avatarSprite){avatarSprite=data.sprite;avatar.setIcon(avatarIcon(avatarHeld))}

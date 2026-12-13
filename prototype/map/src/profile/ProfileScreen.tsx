@@ -7,6 +7,8 @@ import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
 import { defaultModeFor, specializationLabel } from "../activityMode";
 import { useSpecialization } from "../specialization/SpecializationProvider";
+import { useGuild } from "../guild/GuildProvider";
+import { GuildChip } from "../guild/parts";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
@@ -64,6 +66,7 @@ export function ProfileScreen() {
   const router = useRouter();
   const { walks } = useWalkSession();
   const { specialization } = useSpecialization();
+  const guildState = useGuild().state;
   const { displayName } = useTerritoryProfile();
   const economy = useEconomy();
   const [segment, setSegment] = useState<Segment>("collection");
@@ -111,6 +114,7 @@ export function ProfileScreen() {
           <Capsule label={specializationLabel(specialization)} icon={defaultModeFor(specialization)} />
           <Icon name="chevronUpDown" size={14} color={color.textSecondary} />
         </Pressable>
+        {guildState?.guild ? <GuildChip testID="profile-guild" name={guildState.guild.name} emblem={guildState.guild.emblem} onPress={() => router.navigate("/guild")} /> : null}
         {model.kind === "ready" ? (
           <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`LV ${model.level}`}</AppText>
         ) : null}

@@ -5,7 +5,7 @@
 import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import React, { useCallback } from "react";
-import { Linking, Platform, StyleSheet, View } from "react-native";
+import { Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useLoad, useSocial } from "../social/SocialProvider";
@@ -230,7 +230,7 @@ export function SpecializationScreen() {
 
 export function MapDisplayScreen() {
   const back = useBack();
-  const { style, setStyle } = useMapStyle();
+  const { style, setStyle, guildLayer, setGuildLayer } = useMapStyle();
   const choose = (next: "pixel" | "standard") => () => {
     if (next !== style) haptics.selection();
     setStyle(next);
@@ -243,6 +243,16 @@ export function MapDisplayScreen() {
         <MapStyleOption kind="standard" label="Standard" selected={style === "standard"} onPress={choose("standard")} />
       </View>
       <ListFootnote text="Both styles keep map attribution and never change your position or rewards. Standard preview is illustrative." />
+      <Label title="Territory" />
+      <ListGroup>
+        <View>
+          <ListRow label="Guild territory" icon="shield" iconFill={color.tileBlue} chevron={false} accessibilityLabel={`Guild territory, ${guildLayer ? "on" : "off"}`} />
+          <View style={{ position: "absolute", right: 16, top: 0, bottom: 0, justifyContent: "center" }}>
+            <Switch testID="pref-guild-layer" value={guildLayer} onValueChange={(on) => { haptics.selection(); setGuildLayer(on); }} trackColor={{ false: color.surfaceRaised, true: color.success }} accessibilityLabel="Guild territory" />
+          </View>
+        </View>
+      </ListGroup>
+      <ListFootnote text="Draws your guild's ground in the guild colour on the map. Owners keep their names and portraits. It only shows ground you have already revealed." />
     </PushedScreen>
   );
 }

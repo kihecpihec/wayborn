@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "TEAM",
+      "before": "19a8d51b315427a452635ff6de4faa52176d050b2e5eb201965ce17bdab6af09",
+      "after": "587dfbbcc4ac53b81463d30aead1c51c8fbf2750580ed23f73a281ac23ff81e7",
+      "rationale": "M7 guilds (D26, guild-rules-v1): membership, roles, limits, contribution and territory semantics, privacy and notifications as decided in the owner's consultation.",
+      "impact": "Seven rules and TEAM-05..17 added (create, join and requests, invitations, roles, leaving/removal/wait, contribution and area, visibility, snapshots, notifications, moderation, blocking inside a guild, profile guild identity, optional map layer). TEAM-01..04 are unchanged in meaning and are now also run by guild.test.ts. Status stays planned until the migration is on the hosted backend and an iPhone test is recorded.",
+      "review": "Privacy review: roster, contributions and guild ground are members-only and guild ground is limited to the viewer's revealed map (D26 point 6). Review the 30 member, 24 hour wait and 5 Officer limits, that a block hides a guild and never reveals itself, and that older apps' inbox lists do not change."
+    }
+  ]
+}

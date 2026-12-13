@@ -16,14 +16,18 @@ export type OwnerTerritory = {
   portrait: string;
   /** Wearing the Founder's Crown. */
   crown: boolean;
+  /** In the viewer's own guild (M7): drawn in the guild colour. Ownership and the name stay the owner's. */
+  guild: boolean;
 };
+/** The viewer's guild on the map: the display names that own revealed guild ground, and whether the viewer is in one. */
+export type GuildMapLayer = { names: ReadonlySet<string>; viewerIn: boolean };
 export type TerritoryOverlay = OwnerTerritory[];
 
 /**
  * `owners` holds the other owners' current appearance by display name and `mine` the player's own saved look; an owner
  * with no known appearance is drawn with the shipped character.
  */
-export function territoryOverlay(cells: readonly TerritoryCell[], owners: TerritoryOwners = {}, mine?: unknown): TerritoryOverlay {
+export function territoryOverlay(cells: readonly TerritoryCell[], owners: TerritoryOwners = {}, mine?: unknown, guild?: GuildMapLayer | null): TerritoryOverlay {
   const groups = new Map<string, { name: string; mine: boolean; cells: string[] }>();
   for (const [cell, name, mine] of cells) {
     const key = mine ? "" : name;
@@ -40,6 +44,7 @@ export function territoryOverlay(cells: readonly TerritoryCell[], owners: Territ
     return {
       name: owner.name,
       mine: owner.mine,
+      guild: !!guild && (owner.mine ? guild.viewerIn : guild.names.has(owner.name)),
       polygons: cellsToMultiPolygon(owner.cells) as [number, number][][][],
       label: label as [number, number],
       ...appearanceOf(owner.mine ? mine : owners[owner.name]),

@@ -4,6 +4,7 @@
 // adventure except the player's explicit actions.
 import React, { useEffect, useMemo, useState } from "react";
 import { useMapStyle } from "./settings/MapStyle";
+import { useGuild } from "./guild/GuildProvider";
 import {
   Linking,
   StyleSheet,
@@ -83,7 +84,7 @@ export default function MapHome() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const online = useOnline();
-  const { style: mapStyle, setStyle: setMapStyle } = useMapStyle();
+  const { style: mapStyle, setStyle: setMapStyle, guildLayer } = useMapStyle();
   const pixel = mapStyle === "pixel";
   const [recenter, setRecenter] = useState(0);
   const focus = useMapFocus();
@@ -137,7 +138,11 @@ export default function MapHome() {
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
   const { look } = useEconomy();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
-  const territory = useMemo(() => territoryOverlay(walks.territory.cells, walks.territory.owners, look), [walks.territory, look]);
+  const { mapLayer } = useGuild();
+  const territory = useMemo(
+    () => territoryOverlay(walks.territory.cells, walks.territory.owners, look, guildLayer ? mapLayer : null),
+    [walks.territory, look, guildLayer, mapLayer],
+  );
   const detail = selected && territoryDetail(walks.territory.cells, selected);
   // D21: the player is shown without an adventure too. Display only.
   const idle = useIdlePosition(model.mode);

@@ -7,11 +7,12 @@ import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";
 
 export type MapStyle = "pixel" | "standard";
-type Value = { style: MapStyle; setStyle: (style: MapStyle) => void };
+type Value = { style: MapStyle; setStyle: (style: MapStyle) => void; guildLayer: boolean; setGuildLayer: (on: boolean) => void };
 const MapStyleContext = createContext<Value | null>(null);
 
 // SecureStore keys allow letters, digits, ".", "-" and "_"; account IDs are UUIDs.
 const keyFor = (accountId: string) => `wayborn.map-style.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
+const layerKeyFor = (accountId: string) => `wayborn.guild-layer.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
 const parse = (value: string | null | undefined): MapStyle | null =>
   value === "pixel" || value === "standard" ? value : null;
 
@@ -40,6 +41,28 @@ async function write(key: string, style: MapStyle) {
   await SecureStore.setItemAsync(key, style).catch(() => undefined);
 }
 
+async function readRaw(key: string): Promise<string | null> {
+  if (Platform.OS === "web") {
+    try {
+      return globalThis.localStorage?.getItem(key) ?? null;
+    } catch {
+      return null;
+    }
+  }
+  return SecureStore.getItemAsync(key).catch(() => null);
+}
+async function writeRaw(key: string, value: string) {
+  if (Platform.OS === "web") {
+    try {
+      globalThis.localStorage?.setItem(key, value);
+    } catch {
+      // Private browsing: the choice lasts for this session only.
+    }
+    return;
+  }
+  await SecureStore.setItemAsync(key, value).catch(() => undefined);
+}
+
 /** Mounted with the account-scoped providers, above the tabs. Pixel until a saved choice is read. */
 export function MapStyleProvider({ children }: { children: ReactNode }) {
   const accountId = useAccountId();
@@ -64,7 +87,28 @@ export function MapStyleProvider({ children }: { children: ReactNode }) {
     },
     [key],
   );
-  const value = useMemo(() => ({ style, setStyle }), [style, setStyle]);
+  // The optional guild territory layer (M7): on until the player turns it off. Display only, kept on this device.
+  const layerKey = layerKeyFor(accountId);
+  const [guildLayer, setLayer] = useState(true);
+  const layerChosen = useRef(false);
+  useEffect(() => {
+    let current = true;
+    void readRaw(layerKey).then((saved) => {
+      if (current && saved && !layerChosen.current) setLayer(saved !== "off");
+    });
+    return () => {
+      current = false;
+    };
+  }, [layerKey]);
+  const setGuildLayer = useCallback(
+    (on: boolean) => {
+      layerChosen.current = true;
+      setLayer(on);
+      void writeRaw(layerKey, on ? "on" : "off");
+    },
+    [layerKey],
+  );
+  const value = useMemo(() => ({ style, setStyle, guildLayer, setGuildLayer }), [style, setStyle, guildLayer, setGuildLayer]);
   return <MapStyleContext.Provider value={value}>{children}</MapStyleContext.Provider>;
 }
 
