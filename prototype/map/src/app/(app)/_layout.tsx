@@ -27,6 +27,13 @@ const sheetOptions =
         contentStyle: { backgroundColor: color.surfaceSheet },
       } as const);
 
+// COS-04 scrolls, which a fitToContents form sheet cannot host reliably on iOS (content collapsed to
+// nothing on device). Native uses a full-height "modal" page sheet, as the username route does.
+const itemSheetOptions =
+  Platform.OS === "web"
+    ? sheetOptions
+    : ({ presentation: "modal", contentStyle: { backgroundColor: color.surfaceSheet } } as const);
+
 // The signed-in app. The root layout only makes this group available with a session
 // and finished onboarding (Stack.Protected). Recording state lives here, above the
 // tab routes, so switching tabs never pauses, finishes or discards an adventure.
@@ -55,8 +62,7 @@ export default function SignedInLayout() {
                 {/* Sign out (SET-08): a native form sheet over Profile and Settings. */}
                 <Stack.Screen name="sign-out" options={sheetOptions} />
                 {/* M5: item preview and purchase (COS-04), goal claim (GOL-03) and result (GOL-04). */}
-                {/* COS-04 scrolls inside a fixed-height frame (SheetFrame), so it fits to contents like the others. */}
-                <Stack.Screen name="item/[id]" options={sheetOptions} />
+                <Stack.Screen name="item/[id]" options={itemSheetOptions} />
                 <Stack.Screen name="claim" options={sheetOptions} />
                 <Stack.Screen name="collected" />
                 <Stack.Screen name="username" options={{ presentation: "modal" }} />

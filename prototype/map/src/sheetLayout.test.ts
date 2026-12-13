@@ -6,17 +6,20 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the scrolling native sheet frame has an explicit height, not flex:1", () => {
+test("the scrolling native sheet fills a full-height modal and never a fitToContents sheet", () => {
   const frame = read("./economy/SheetFrame.tsx");
-  assert.doesNotMatch(frame, /fill:\s*\{\s*flex:\s*1/);
-  assert.match(frame, /height:\s*Math\.round\(windowHeight \* SCROLL_SHEET_HEIGHT\)/);
+  assert.match(frame, /fill:\s*\{\s*flex:\s*1/);
+  assert.doesNotMatch(frame, /windowHeight|useWindowDimensions/);
+  const layout = read("./app/(app)/_layout.tsx");
+  assert.match(layout, /presentation: "modal", contentStyle/);
+  assert.ok(layout.includes('name="item/[id]" options={itemSheetOptions}'));
 });
 
-test("every native form sheet fits to contents and none uses a fixed fractional detent", () => {
+test("every short native form sheet fits to contents and none uses a fixed fractional detent", () => {
   const layout = read("./app/(app)/_layout.tsx");
   assert.match(layout, /sheetAllowedDetents: "fitToContents"/);
   assert.doesNotMatch(layout, /sheetAllowedDetents: \[/);
-  for (const name of ["adventure/[id]", "sign-out", "item/[id]", "claim"])
+  for (const name of ["adventure/[id]", "sign-out", "claim"])
     assert.ok(layout.includes(`name="${name}" options={sheetOptions}`), `${name} uses sheetOptions`);
 });
 
