@@ -167,3 +167,14 @@ handler alone is not proof that its assertions are meaningful.
   detailed technical summaries are allowed.
 - Commits keep the human author's identity.
 - Do not rewrite existing Git history.
+
+## Branches and merges (permanent)
+
+- `dev` is the development integration branch. `main` is release-only and stays untouched until the
+  owner (Ismar) explicitly authorizes a release.
+- All development and hotfix branches originate from `dev`.
+- Every development PR explicitly targets `dev` (`gh pr create --base dev`). Never rely on the
+  repository default branch, which is `main`.
+- Before merging any PR, verify its base branch is `dev` and review its changed-file list
+  (`gh pr view <n> --json baseRefName,changedFiles,files`). A docs-only change must list only docs.
+- Never merge into, push to or force-push `main` without the owner's explicit authorization.
