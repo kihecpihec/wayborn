@@ -10,6 +10,7 @@ import { AppText, Button, Card, Icon, IconTile, RaisedSurface, Segmented, Sectio
 import { formatArea } from "../progressDisplay";
 import { useWalkSession } from "../WalkSession";
 import { cellsArea, zoneBlocks } from "../territory/overlay";
+import { focusBounds, requestMapFocus } from "../mapFocus";
 import { ago, inboxSections, inboxText } from "./model";
 import { Notice, OfflineNotice, Portrait } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
@@ -136,6 +137,16 @@ export function LossDetailScreen({ id }: { id: string }) {
     if (!detail) return;
     void api.markRead([id]).then(() => refreshUnread());
   }, [api, id, detail, refreshUnread]);
+  // Frame only cells inside the player's own revealed map; fog around them is never uncovered by this.
+  const framing = useMemo(
+    () => (detail ? focusBounds(detail.cells.map(([cell]) => cell), new Set([...walks.confirmed, ...walks.revealed])) : null),
+    [detail, walks.confirmed, walks.revealed],
+  );
+  const showOnMap = () => {
+    if (!framing) return;
+    requestMapFocus(framing);
+    router.navigate("/");
+  };
   const owner = detail?.cells.find(([, name]) => name)?.[1] ?? null;
   const takenArea = shape ? cellsArea(shape.taken) : 0;
   const stillArea = shape ? cellsArea([...shape.near, ...shape.regained]) : 0;
@@ -171,7 +182,8 @@ export function LossDetailScreen({ id }: { id: string }) {
             <Icon name="shieldCheck" size={18} color={color.success} />
             <AppText variant="caption" tone="textSecondary" style={styles.grow}>Only the changed zone is shown. No routes, no live position, nothing beyond what you have discovered.</AppText>
           </View>
-          <Button label="Show on map" icon="map" onPress={() => router.navigate("/")} />
+          <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} />
+          {!framing ? <AppText variant="caption" tone="textSecondary">This ground isn&apos;t on your revealed map on this phone yet. Open the map once it has loaded.</AppText> : null}
           {detail.event.actor ? <Button variant="secondary" label={`View ${detail.event.actor}'s profile`} onPress={() => router.push({ pathname: "/players/[name]", params: { name: detail.event.actor! } })} /> : null}
         </>
       ) : null}

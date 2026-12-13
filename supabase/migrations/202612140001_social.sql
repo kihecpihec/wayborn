@@ -52,11 +52,12 @@ create table public.capture_shares (
   user_id uuid not null references auth.users(id) on delete cascade,
   expedition_id uuid not null,
   audience text not null check (audience in ('private', 'friends')),
-  silhouette text not null check (char_length(silhouette) = 384 and silhouette ~ '^[01]+$'),
+  -- Only an adventure that captured ground has a shape; any other confirmed adventure shares its summary alone.
+  silhouette text check (silhouette is null or (char_length(silhouette) = 384 and silhouette ~ '^[01]+$')),
   shared_at timestamptz not null,
   updated_at timestamptz not null default now(),
   primary key (user_id, expedition_id),
-  foreign key (user_id, expedition_id) references public.captures(user_id, expedition_id) on delete cascade
+  foreign key (user_id, expedition_id) references public.expeditions(user_id, id) on delete cascade
 );
 create index capture_shares_feed on public.capture_shares (shared_at desc, expedition_id desc) where audience = 'friends';
 
@@ -375,11 +376,15 @@ declare
   v_user uuid := public.social_user();
   v_old public.capture_shares%rowtype;
   v_shared timestamptz := date_trunc('hour', now());
+  v_has_zone boolean;
 begin
   if p_audience is null or p_audience not in ('private', 'friends') then return jsonb_build_object('status', 'invalid'); end if;
   perform pg_advisory_xact_lock(hashtextextended(v_user::text, 7));
-  if not exists (select 1 from public.captures c where c.user_id = v_user and c.expedition_id = p_expedition
-                 and cardinality(c.cells) > 0) then return jsonb_build_object('status', 'not_found'); end if;
+  -- Any confirmed (server-accepted) adventure of the caller's own can be shared, not only a capture.
+  if not exists (select 1 from public.expeditions x where x.user_id = v_user and x.id = p_expedition
+                 and x.result ->> 'status' = 'accepted') then return jsonb_build_object('status', 'not_found'); end if;
+  v_has_zone := exists (select 1 from public.captures c where c.user_id = v_user and c.expedition_id = p_expedition
+                        and cardinality(c.cells) > 0);
   select * into v_old from public.capture_shares where user_id = v_user and expedition_id = p_expedition;
   if p_audience = 'private' then
     update public.capture_shares set audience = 'private', updated_at = now()
@@ -392,10 +397,11 @@ begin
     return jsonb_build_object('status', 'no_display_name');
   end if;
   -- Shape only: 32 x 12 one-bit silhouette, not empty and not a solid block.
-  if p_silhouette is null or char_length(p_silhouette) <> 384 or p_silhouette !~ '^[01]+$'
+  if not v_has_zone then
+    p_silhouette := null; -- nothing was captured, so there is no shape to show
+  elsif p_silhouette is null or char_length(p_silhouette) <> 384 or p_silhouette !~ '^[01]+$'
      or length(replace(p_silhouette, '0', '')) < 4 or length(replace(p_silhouette, '1', '')) < 4 then
-    if v_old.silhouette is null then return jsonb_build_object('status', 'invalid'); end if;
-    p_silhouette := v_old.silhouette; -- re-sharing keeps the stored shape
+    p_silhouette := v_old.silhouette; -- re-sharing keeps the stored shape; a zone too small to draw shares a summary only
   end if;
   insert into public.capture_shares as s(user_id, expedition_id, audience, silhouette, shared_at)
     values (v_user, p_expedition, 'friends', p_silhouette, v_shared)
@@ -422,16 +428,19 @@ begin
 end;
 $$;
 
--- The one place a card is built: area from the cell count (average resolution 11 cell, 2,150 m2), a coarse time,
--- and the silhouette. No cell, coordinate or exact time.
+-- The one place a card is built: mode, minutes, distance rounded to 100 m, the number of new cells, and for a capture
+-- the area from the cell count (average resolution 11 cell, 2,150 m2) with the silhouette. No cell, coordinate, route
+-- or exact time.
 create function public.social_card(p_author uuid, p_expedition uuid) returns jsonb
 language sql stable set search_path = '' as $$
   select jsonb_build_object('id', s.expedition_id, 'author', pr.display_name, 'look', public.social_look(s.user_id),
-    'mode', e.mode, 'areaM2', cardinality(c.cells) * 2150,
+    'mode', e.mode, 'areaM2', case when c.cells is not null and cardinality(c.cells) > 0 then cardinality(c.cells) * 2150 end,
     'minutes', greatest(1, round((e.finished_at - e.started_at) / 60000.0)::integer),
+    'distanceM', (round(coalesce((e.result ->> 'distanceM')::numeric, 0) / 100) * 100)::integer,
+    'newCells', coalesce((e.result ->> 'newCellCount')::integer, 0),
     'sharedAt', public.social_ms(s.shared_at), 'silhouette', s.silhouette)
   from public.capture_shares s
-  join public.captures c on c.user_id = s.user_id and c.expedition_id = s.expedition_id
+  left join public.captures c on c.user_id = s.user_id and c.expedition_id = s.expedition_id
   join public.expeditions e on e.user_id = s.user_id and e.id = s.expedition_id
   join public.profiles pr on pr.id = s.user_id
   where s.user_id = p_author and s.expedition_id = p_expedition and s.audience = 'friends' and pr.display_name is not null;
@@ -686,17 +695,18 @@ begin
     update public.push_outbox set attempts = attempts + 1, next_attempt_at = now() + interval '5 minutes' where id = r.oid;
     v_key := r.user_id::text || ':' || v_cat;
     v_groups := jsonb_set(v_groups, array[v_key], coalesce(v_groups -> v_key, jsonb_build_object(
-      'category', v_cat, 'tokens', v_tokens, 'outbox', '[]'::jsonb, 'events', '[]'::jsonb)), true);
+      'category', v_cat, 'user', r.user_id, 'tokens', v_tokens, 'outbox', '[]'::jsonb, 'events', '[]'::jsonb)), true);
     v_groups := jsonb_set(v_groups, array[v_key, 'outbox'], (v_groups -> v_key -> 'outbox') || to_jsonb(r.oid));
     v_groups := jsonb_set(v_groups, array[v_key, 'events'], (v_groups -> v_key -> 'events') || to_jsonb(r.eid));
   end loop;
   -- One message per player and category. Generic text: no name, place or position on a lock screen.
   select coalesce(jsonb_agg(jsonb_build_object('tokens', g.value -> 'tokens', 'outbox', g.value -> 'outbox',
       'title', 'Wayborn', 'count', jsonb_array_length(g.value -> 'events'),
+      'badge', (select count(*) from public.inbox_events u where u.user_id = (g.value ->> 'user')::uuid and u.read_at is null),
       'body', case when g.value ->> 'category' = 'territory' then 'Part of your territory changed hands.'
                    else 'You have news from friends.' end,
       'link', case when jsonb_array_length(g.value -> 'events') = 1
-                   then 'wayborn://inbox/' || (g.value -> 'events' ->> 0) else 'wayborn://inbox' end)), '[]'::jsonb)
+                   then '/inbox/' || (g.value -> 'events' ->> 0) else '/inbox' end)), '[]'::jsonb)
     into v_out from jsonb_each(v_groups) g;
   return v_out;
 end;
@@ -708,6 +718,12 @@ language sql security definer set search_path = '' as $$
     next_attempt_at = case when p_ok then next_attempt_at else now() + make_interval(mins => attempts * 10) end,
     last_error = case when p_ok then null else left(p_error, 200) end
   where id = any (p_outbox) and status = 'pending';
+$$;
+-- The push service reported a token as no longer valid (app deleted, permission removed): stop sending to it.
+create function public.push_tokens_drop(p_tokens text[]) returns integer
+language sql security definer set search_path = '' as $$
+  with d as (update public.push_tokens set revoked_at = now() where token = any (p_tokens) and revoked_at is null returning 1)
+  select count(*)::integer from d;
 $$;
 -- A season reset: no per-cell events (the update trigger is silenced for it), one notice per affected player.
 create function public.territory_reset(p_season text, p_cells text[]) returns integer
@@ -742,7 +758,7 @@ begin
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
-  foreach f in array array['push_claim(integer)', 'push_complete(bigint[], boolean, text)', 'territory_reset(text, text[])']
+  foreach f in array array['push_claim(integer)', 'push_complete(bigint[], boolean, text)', 'push_tokens_drop(text[])', 'territory_reset(text, text[])']
   loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);

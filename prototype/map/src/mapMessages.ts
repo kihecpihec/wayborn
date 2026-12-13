@@ -19,6 +19,8 @@ export type MapProps = {
   /** Space taken by native chrome, so the player stays visible between the HUD and controls. */
   insets?: { top: number; bottom: number; attribution?: number };
   recenter: number;
+  /** Frame this box once per `nonce` (Show on map). Built only from revealed cells. */
+  focus?: { north: number; south: number; east: number; west: number; nonce: number } | null;
   /** The avatar's equipped cosmetics; the default look when absent. */
   look?: Look & Partial<Character>;
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
@@ -48,10 +50,10 @@ export function territoryPress(data: unknown): { name: string; mine: boolean } |
 }
 
 export function locationMessage(props: MapProps) {
-  const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel, reduceMotion = false } = props;
+  const { point, path, segments = [], phase = "idle", weak = false, insets, recenter, pixel, reduceMotion = false, focus = null } = props;
   // The document cannot load bundled assets, so only the chosen look's sprite travels with the message.
   const avatar = normalizeAvatar(props.look);
   const look = avatarKey(avatar);
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, pixel, reduceMotion, look, sprite: miniUri(avatar) };
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar) };
 }
 

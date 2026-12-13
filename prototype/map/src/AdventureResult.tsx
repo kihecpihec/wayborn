@@ -263,7 +263,7 @@ export function AdventureResultView({
             </View>
           </View>
           {model.note && <InfoLine icon={pending ? "shieldCheck" : "info"} text={model.note} />}
-          {!pending && expeditionId && zone?.length ? <ShareRow expeditionId={expeditionId} cells={zone} /> : null}
+          {!pending && expeditionId ? <ShareRow expeditionId={expeditionId} cells={zone ?? []} /> : null}
           <Button label="Done" icon="check" onPress={close} />
         </>
       );

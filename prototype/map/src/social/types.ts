@@ -15,12 +15,18 @@ export type Card = {
   author: string;
   look: Look;
   mode: "walk" | "run" | "cycle";
-  areaM2: number;
+  /** Null when the adventure captured nothing. */
+  areaM2: number | null;
   minutes: number;
+  /** Rounded to 100 m on the server. */
+  distanceM: number;
+  /** Places the author found on it. */
+  newCells: number;
   /** Rounded down to the hour on the server. */
   sharedAt: number;
   /** 32 x 12 one-bit shape, row by row, north first. */
-  silhouette: string;
+  /** Null when there is no zone to draw. */
+  silhouette: string | null;
 };
 export type FeedPage = { cards: Card[]; hasMore: boolean };
 

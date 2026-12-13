@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { gridDisk, latLngToCell } from "h3-js";
+import { focusBounds } from "./mapFocus.ts";
+import { pushPath } from "./social/pushRoute.ts";
 import { ago, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable, type FeedItem } from "./social/model.ts";
 import type { Card, InboxEvent } from "./social/types.ts";
 
-const card = (id: string, sharedAt: number): Card => ({ id, author: "Maja", look: null, mode: "walk", areaM2: 28000, minutes: 38, sharedAt, silhouette: "" });
+const card = (id: string, sharedAt: number): Card => ({ id, author: "Maja", look: null, mode: "walk", areaM2: 28000, minutes: 38, distanceM: 3200, newCells: 0, sharedAt, silhouette: "" });
 const event = (over: Partial<InboxEvent>): InboxEvent => ({ id: "e", kind: "territory_loss", at: 0, read: false, actor: "Luka", look: null, ...over });
 
 test("a silhouette survives the round trip and keeps its 32 x 12 shape", () => {
@@ -51,4 +54,25 @@ test("a card that stops coming back becomes a notice, and older unloaded cards a
 test("quiet-hour times", () => {
   assert.equal(minutesToClock(1320), "22:00");
   assert.equal(minutesToClock(450), "07:30");
+});
+
+test("Show on map frames only revealed ground", () => {
+  const [a, b, c] = gridDisk(latLngToCell(46.05, 14.5, 11), 1);
+  assert.equal(focusBounds([a, b, c], new Set()), null);
+  const one = focusBounds([a, b, c], new Set([a]))!;
+  const all = focusBounds([a, b, c], new Set([a, b, c]))!;
+  assert.ok(one.north > one.south && one.east > one.west);
+  assert.ok(all.north >= one.north && all.south <= one.south && all.east >= one.east && all.west <= one.west);
+  // A cell that is not revealed never widens the frame.
+  assert.deepEqual(focusBounds([a, b], new Set([a])), one);
+});
+
+test("a tapped notification opens only inbox paths", () => {
+  const id = "0b9f3a52-1c1e-4f2a-9a55-3a8f2f0c7d11";
+  assert.equal(pushPath({ path: "/inbox" }), "/inbox");
+  assert.equal(pushPath({ path: `/inbox/${id}` }), `/inbox/${id}`);
+  for (const bad of ["/profile", "/inbox/..", "/inbox/x", `//evil.example/inbox/${id}`, `wayborn://inbox/${id}`, `/inbox/${id}/extra`, 5, null])
+    assert.equal(pushPath({ path: bad }), null);
+  assert.equal(pushPath(null), null);
+  assert.equal(pushPath({}), null);
 });

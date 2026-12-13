@@ -11,17 +11,17 @@
     {
       "feature": "FEED",
       "before": "9e52c032e9a7c661ed332aa94919b7692d109c10ee220d6ccff5b29c913567a9",
-      "after": "cb7276d35655240d04aebb4fbd4a1e3de237202995d7e99138ba4cbaa3f8a017",
-      "rationale": "M6 specifies what a shared card may contain and what can be shared.",
-      "impact": "FEED-04 (no cells, coordinates, route or exact time on a card) and FEED-05 (only own confirmed capture with a zone can be shared; only Private and Friends) added. FEED-01..03 unchanged. Status stays planned.",
+      "after": "dd567c6dd88c590a0dc1a8f362ac190672ccba6d1d86e3df7f77087d6e96fc07",
+      "rationale": "M6 specifies what a shared card may contain and what can be shared (D25 as approved: any confirmed adventure).",
+      "impact": "FEED-04 (no cells, coordinates, route or exact time on a card), FEED-05 (only the author's own confirmed adventure can be shared; only Private and Friends; a bad shape is refused or kept as a summary) and FEED-06 (any confirmed adventure, with or without a captured zone, can be shared as a summary and revoked) added; FEED rule 1 now says there is no public audience in M6. FEED-01..03 unchanged. Status stays planned.",
       "review": "Privacy review: no public audience in M6 (D25 point 3); the silhouette is client-drawn and only shape-checked by the server."
     },
     {
       "feature": "NOTIFY",
       "before": "094c8288a237c958a13b95e35b6ffd2e4666408bf3275c6d6dd3340b8aa8d5dc",
-      "after": "e4ab4bcd50df13d29275e62d928ddbe75928866ddc50ca932238d2371e644726",
-      "rationale": "M6 specifies preferences, quiet hours, token revocation, resets and blocked takers.",
-      "impact": "NOTIFY-04..07 added. NOTIFY-01..03 unchanged. Status stays planned: push delivery needs a native build and a deployed sender (D25 point 10).",
+      "after": "15234e75cab812129ba5b05a929e402b9048196eabf69b824df199e267299506",
+      "rationale": "M6 specifies preferences, quiet hours, token revocation, resets, blocked takers, real push delivery and safe deep links (D25 as approved).",
+      "impact": "NOTIFY-04..07 added (quiet hours, sign-out revocation, resets, blocked takers) and NOTIFY-08..11 (delivery worker once and generic, push outage retry, Show on map frames only revealed ground, tap opens only inbox paths); two rules added. NOTIFY-01..03 unchanged. Status stays planned until the hosted deployment and an iPhone test.",
       "review": "Review that the inbox stays complete whatever the push state, and that push text names no player or place."
     },
     {

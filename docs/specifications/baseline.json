@@ -393,18 +393,19 @@
       ]
     },
     "FEED": {
-      "digest": "cb7276d35655240d04aebb4fbd4a1e3de237202995d7e99138ba4cbaa3f8a017",
+      "digest": "dd567c6dd88c590a0dc1a8f362ac190672ccba6d1d86e3df7f77087d6e96fc07",
       "status": "planned",
       "scenarios": [
         "FEED-01",
         "FEED-02",
         "FEED-03",
         "FEED-04",
-        "FEED-05"
+        "FEED-05",
+        "FEED-06"
       ]
     },
     "NOTIFY": {
-      "digest": "e4ab4bcd50df13d29275e62d928ddbe75928866ddc50ca932238d2371e644726",
+      "digest": "15234e75cab812129ba5b05a929e402b9048196eabf69b824df199e267299506",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
@@ -413,7 +414,11 @@
         "NOTIFY-04",
         "NOTIFY-05",
         "NOTIFY-06",
-        "NOTIFY-07"
+        "NOTIFY-07",
+        "NOTIFY-08",
+        "NOTIFY-09",
+        "NOTIFY-10",
+        "NOTIFY-11"
       ]
     },
     "COMPETITION": {

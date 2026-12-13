@@ -2529,7 +2529,7 @@
       "status": "planned",
       "goal": "See friends\u2019 captured areas without sharing raw movement by default.",
       "rules": [
-        "Audience private/friends/public is explicit; private is default.",
+        "Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
         "Show historical zone snapshots; no live tracking or raw route endpoints."
       ],
@@ -2569,9 +2569,16 @@
         },
         {
           "id": "FEED-05",
-          "given": "A player tries to share a capture that is not theirs, is not confirmed or has no zone",
+          "given": "A player tries to share an adventure that is not theirs or is not confirmed, or sends a shape that is not a 32 x 12 one-bit silhouette",
           "when": "set the audience",
-          "then": "the server refuses and nothing becomes visible",
+          "then": "the server refuses (or keeps a summary only for a bad shape) and nothing becomes visible to anyone else",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-06",
+          "given": "A player finished a confirmed adventure that captured nothing, or captured ground too small to draw",
+          "when": "share it with friends, then stop sharing",
+          "then": "friends see a summary (mode, time, distance rounded to 100 m, places found) with no zone shape, no cells and no route; stopping removes it at once",
           "level": "integration"
         }
       ]
@@ -2587,7 +2594,9 @@
         "Persist inbox event with stable ID from committed server event outbox.",
         "Push is optional transport; retry delivery cannot repeat game effects.",
         "Preferences, quiet hours, token/account isolation, grouping and safe deep links are required.",
-        "Reset events do not emit a per-cell territory-loss storm."
+        "Reset events do not emit a per-cell territory-loss storm.",
+        "Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.",
+        "Show on map frames only ground inside the player's own revealed map."
       ],
       "endResult": "An inbox and optional grouped push that opens current relevant detail.",
       "dependencies": [
@@ -2643,6 +2652,34 @@
           "when": "the event is read",
           "then": "the loss is still shown but the taker is not named",
           "level": "integration"
+        },
+        {
+          "id": "NOTIFY-08",
+          "given": "A takeover event is queued and the player has a live and a dead device",
+          "when": "the delivery worker runs twice",
+          "then": "one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-09",
+          "given": "The push service is unavailable",
+          "when": "the delivery worker runs",
+          "then": "the notification stays pending with its attempt counted and the inbox event is unchanged",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-10",
+          "given": "A territory-loss event whose cells are partly outside the player's revealed map",
+          "when": "the player taps Show on map",
+          "then": "the map frames only the revealed cells and nothing is framed when none are revealed",
+          "level": "domain"
+        },
+        {
+          "id": "NOTIFY-11",
+          "given": "A notification carries any data",
+          "when": "it is tapped",
+          "then": "only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored",
+          "level": "domain"
         }
       ]
     },

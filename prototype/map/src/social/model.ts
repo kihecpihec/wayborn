@@ -1,6 +1,6 @@
 // Pure rules for the social screens: card and inbox copy, grouping, the silhouette codec, quiet-hour
 // times and the feed's no-longer-shared notice. No React, so Node tests run it.
-import { formatArea } from "../progressDisplay";
+import { formatArea, formatDistance, formatPlaces } from "../progressDisplay";
 import type { Card, InboxEvent, InboxKind } from "./types";
 
 export const SILHOUETTE_COLUMNS = 32;
@@ -34,7 +34,12 @@ export function ago(at: number, now = Date.now()): string {
   return new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
 }
 
-export const cardStats = (card: Card) => ({ area: formatArea(card.areaM2), duration: `${card.minutes} min` });
+export const cardStats = (card: Card) => ({
+  area: card.areaM2 ? formatArea(card.areaM2) : null,
+  duration: `${card.minutes} min`,
+  distance: formatDistance(card.distanceM),
+  places: card.newCells > 0 ? formatPlaces(card.newCells) : null,
+});
 
 export type Section = { title: "Today" | "Earlier this week" | "Earlier"; events: InboxEvent[] };
 /** Inbox sections as in SOC-13. `events` are newest first. */
@@ -69,7 +74,7 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
     case "friend_accepted":
       return { title: `${who} accepted your request`, detail: "You are friends" };
     default:
-      return { title: `${who} shared a capture`, detail: `${formatArea(event.areaM2 ?? 0)} · zone snapshot` };
+      return { title: `${who} shared an adventure`, detail: event.areaM2 ? `${formatArea(event.areaM2)} · zone snapshot` : "Summary only" };
   }
 }
 

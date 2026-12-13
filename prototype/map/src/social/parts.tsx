@@ -93,7 +93,7 @@ export function ActionMenu({ label, items, testID }: { label: string; items: Men
   );
 }
 
-export function Notice({ title, body, action }: { title: string; body: string; action?: { label: string; onPress: () => void } }) {
+export function Notice({ title, body, action }: { title: string; body: string; action?: { label: string; onPress: () => void; icon?: IconName } }) {
   return (
     <RaisedSurface style={styles.notice}>
       <AppText variant="noticeTitle" accessibilityRole="header">
@@ -102,7 +102,7 @@ export function Notice({ title, body, action }: { title: string; body: string; a
       <AppText variant="body" tone="textSecondary">
         {body}
       </AppText>
-      {action ? <Button variant="secondary" label={action.label} icon="retry" onPress={action.onPress} /> : null}
+      {action ? <Button variant="secondary" label={action.label} icon={action.icon ?? "retry"} onPress={action.onPress} /> : null}
     </RaisedSurface>
   );
 }
@@ -113,28 +113,32 @@ export const OfflineNotice = ({ retry, what }: { retry: () => void; what: string
 /** A friend's shared capture (SOC-01): shape only, no route, no place. */
 export function FriendCard({ card, now, onOpen }: { card: FeedCard; now?: number; onOpen?: () => void }) {
   const stats = cardStats(card);
+  const headline = card.silhouette ? "Captured a zone" : `Finished a ${modeLabel(card.mode).toLowerCase()}`;
   return (
     <Card testID="friend-card">
-      <Pressable accessibilityRole="button" accessibilityLabel={`${card.author}, captured a zone, ${ago(card.sharedAt, now)}`} onPress={onOpen} style={styles.cardHead}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${card.author}, ${headline}, ${ago(card.sharedAt, now)}`} onPress={onOpen} style={styles.cardHead}>
         <Portrait look={card.look} size={48} />
         <View style={styles.rowText}>
           <AppText variant="cardTitle" numberOfLines={1}>
             {card.author}
           </AppText>
-          <AppText variant="caption" tone="textSecondary">{`Captured a zone · ${ago(card.sharedAt, now)}`}</AppText>
+          <AppText variant="caption" tone="textSecondary">{`${headline} · ${ago(card.sharedAt, now)}`}</AppText>
         </View>
         <Chip label="Friends" icon="friends" surface="glass" />
       </Pressable>
-      <View>
-        <SilhouetteImage rows={decodeSilhouette(card.silhouette)} label={`Zone snapshot of ${stats.area}`} />
-        <View style={styles.badge}>
-          <Chip label="Zone snapshot" icon="place" surface="glass" />
+      {card.silhouette ? (
+        <View>
+          <SilhouetteImage rows={decodeSilhouette(card.silhouette)} label={`Zone snapshot of ${stats.area}`} />
+          <View style={styles.badge}>
+            <Chip label="Zone snapshot" icon="place" surface="glass" />
+          </View>
         </View>
-      </View>
+      ) : null}
       <View style={styles.cardStats}>
         <Chip label={modeLabel(card.mode)} icon={card.mode} surface="glass" />
-        <Stat icon="place" text={stats.area} />
+        {stats.area ? <Stat icon="place" text={stats.area} /> : <Stat icon="route" text={stats.distance} />}
         <Stat icon="timer" text={stats.duration} />
+        {stats.places ? <Stat icon="compass" text={stats.places} /> : null}
       </View>
     </Card>
   );

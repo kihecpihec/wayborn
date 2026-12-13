@@ -72,6 +72,7 @@ export function socialApi(accountId: string) {
         p_quiet_end: p.quietEnd,
         p_utc_offset: p.utcOffset,
       }),
+    registerToken: (token: string) => call<Status>(accountId, "push_token_register", { p_token: token, p_platform: "ios" }),
     revokeToken: (token: string) => call<Status>(accountId, "push_token_revoke", { p_token: token }),
   };
 }

@@ -7,13 +7,15 @@ import { Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
 import { AppText, Button, ListGroup, ListRow, color } from "../ui";
-import { deviceUtcOffset, minutesToClock } from "./model";
+import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerRow } from "./parts";
+import { usePush } from "./PushProvider";
+import { openSystemSettings, pushSupported } from "./push";
+import { TimeField } from "./TimeField";
 import { useLoad, useSocial } from "./SocialProvider";
 import type { NotificationPrefs } from "./types";
 
 const track = { false: color.surfaceRaised, true: color.success } as const;
-const STEP = 30;
 
 function SwitchRow({ label, icon, value, onChange, testID }: { label: string; icon: "bell" | "flag" | "friends" | "moon"; value: boolean; onChange: (v: boolean) => void; testID: string }) {
   return (
@@ -42,13 +44,27 @@ export function NotificationsScreen() {
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
-  const shift = (key: "quietStart" | "quietEnd") => prefs && void save({ ...prefs, [key]: (prefs[key] + STEP) % 1440 });
+  const push = usePush();
+  const [asking, setAsking] = useState(false);
+  const turnOn = async () => {
+    setAsking(true);
+    await push.ask();
+    setAsking(false);
+  };
   return (
     <PushedScreen title="Notifications" testID="notifications-screen" onBack={() => router.back()}>
       {view.status === "offline" && !prefs ? <OfflineNotice what="your notification choices" retry={() => void view.reload()} /> : null}
       {prefs ? (
         <>
-          <Notice title="Your inbox is always complete" body="Alerts on this device need an app build that supports push. Until then everything arrives in your inbox, and these choices are saved for when alerts start." />
+          {!pushSupported ? (
+            <Notice title="Alerts need the iPhone app" body="Your inbox is always complete. Alerts arrive on iPhone; these choices are saved for it." />
+          ) : push.permission === "undetermined" ? (
+            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands or a friend asks to connect. Messages never show names or places. Your inbox is always complete." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
+          ) : push.permission === "denied" ? (
+            <Notice title="Alerts are off in iPhone Settings" body="Your inbox is still complete. To get alerts, allow notifications for Wayborn in Settings." action={{ label: "Open Settings", onPress: openSystemSettings, icon: "settings" }} />
+          ) : (
+            <Notice title="Alerts are on for this iPhone" body="Your inbox is always complete, even when alerts are off or paused by quiet hours." />
+          )}
           <ListGroup>
             <SwitchRow testID="pref-push" label="Allow notifications" icon="bell" value={prefs.push} onChange={(push) => void save({ ...prefs, push })} />
           </ListGroup>
@@ -61,8 +77,8 @@ export function NotificationsScreen() {
           <AppText variant="overline" tone="textSecondary">QUIET HOURS</AppText>
           <ListGroup>
             <SwitchRow testID="pref-quiet" label="Quiet hours" icon="moon" value={prefs.quiet} onChange={(quiet) => void save({ ...prefs, quiet })} />
-            <ListRow label="From" value={minutesToClock(prefs.quietStart)} onPress={() => shift("quietStart")} accessibilityHint="Moves the start by 30 minutes" />
-            <ListRow label="Until" value={minutesToClock(prefs.quietEnd)} onPress={() => shift("quietEnd")} accessibilityHint="Moves the end by 30 minutes" />
+            <TimeField testID="quiet-from" label="From" minutes={prefs.quietStart} onChange={(quietStart) => void save({ ...prefs, quietStart })} />
+            <TimeField testID="quiet-until" label="Until" minutes={prefs.quietEnd} onChange={(quietEnd) => void save({ ...prefs, quietEnd })} />
           </ListGroup>
           <AppText variant="caption" tone="textSecondary">During quiet hours alerts wait; your inbox still shows everything. Times follow this phone&apos;s clock.</AppText>
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}

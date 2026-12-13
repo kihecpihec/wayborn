@@ -5,6 +5,7 @@ import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { gridDisk, latLngToCell } from "h3-js";
+import { runWorker, type ClaimedGroup, type ExpoMessage, type ExpoTicket } from "../src/social/pushDelivery.ts";
 
 // Database-layer tests for M6 (friends, sharing, inbox, push outbox) against the real local Supabase.
 // Expected values come from docs/m6-social.md and D25, never from the functions under test.
@@ -251,7 +252,7 @@ describe("sharing and the feed", () => {
     const id = await capture(author, cells);
     await share(author, id);
     const card = (await feed(friend)).cards[0];
-    assert.deepEqual(Object.keys(card).sort(), ["areaM2", "author", "id", "look", "minutes", "mode", "sharedAt", "silhouette"]);
+    assert.deepEqual(Object.keys(card).sort(), ["areaM2", "author", "distanceM", "id", "look", "minutes", "mode", "newCells", "sharedAt", "silhouette"]);
     const text = JSON.stringify(await rpc(friend.client, "player_profile", { p_name: author.name })) + JSON.stringify(card);
     for (const cell of cells) assert.ok(!text.includes(cell));
     assert.equal(card.areaM2, 5 * 2150);
@@ -259,7 +260,7 @@ describe("sharing and the feed", () => {
     assert.equal(card.author, author.name);
   });
 
-  test("only an own capture with a zone can be shared", async () => {
+  test("only the author can share, and only a confirmed adventure of their own", async () => {
     const author = await player();
     const other = await player();
     const unnamed = await player(false);
@@ -267,11 +268,35 @@ describe("sharing and the feed", () => {
     assert.equal((await share(other, id)).status, "not_found");
     assert.equal((await share(author, randomUUID())).status, "not_found");
     assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "public", p_silhouette: silhouette })).status, "invalid");
-    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends", p_silhouette: "0".repeat(384) })).status, "invalid");
-    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends", p_silhouette: "12" })).status, "invalid");
-    const empty = await finalizeEmpty(author);
-    assert.equal((await share(author, empty)).status, "not_found");
+    // A shape that is not a drawable 32 x 12 silhouette is never stored; the adventure is shared as a summary.
+    for (const bad of ["0".repeat(384), "12", "1".repeat(384)]) {
+      assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends", p_silhouette: bad })).status, "ok");
+      assert.equal((await admin.from("capture_shares").select("silhouette").eq("expedition_id", id).single()).data!.silhouette, null);
+    }
     assert.equal((await share(unnamed, randomUUID())).status, "not_found");
+  });
+
+  test("any confirmed adventure can be shared as a summary, and sharing it can be revoked", async () => {
+    const author = await player();
+    const friend = await player();
+    await befriend(friend, author);
+    const walkOnly = await finalizeEmpty(author); // confirmed, but captured nothing
+    assert.equal((await share(author, walkOnly)).status, "ok");
+    const card = (await feed(friend)).cards[0];
+    assert.equal(card.id, walkOnly);
+    assert.equal(card.areaM2, null);
+    assert.equal(card.silhouette, null);
+    assert.equal(card.distanceM % 100, 0);
+    assert.equal(card.distanceM, 100);
+    assert.equal(card.minutes, 1);
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: walkOnly, p_audience: "private" })).status, "ok");
+    assert.equal((await feed(friend)).cards.length, 0);
+    // A capture too small to draw still shares, as a summary.
+    const tiny = await capture(author, take(1));
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: tiny, p_audience: "friends", p_silhouette: "0".repeat(384) })).status, "ok");
+    const shown = (await feed(friend)).cards[0];
+    assert.equal(shown.silhouette, null);
+    assert.equal(shown.areaM2, 2150);
   });
 });
 async function finalizeEmpty(p: Player) {
@@ -356,11 +381,64 @@ describe("territory takeover events and push", () => {
     const mine = await claimFor(loser);
     assert.equal(mine.length, 1);
     assert.equal(mine[0].body, "Part of your territory changed hands.");
-    assert.match(mine[0].link, /^wayborn:\/\/inbox\/[0-9a-f-]{36}$/);
+    assert.match(mine[0].link, /^\/inbox\/[0-9a-f-]{36}$/);
+    assert.equal(mine[0].badge, 1);
     // Claimed rows are leased: a second claim does not hand the same message out again.
     assert.equal((await claimFor(loser)).length, 0);
     await rpc(admin, "push_complete", { p_outbox: mine[0].outbox, p_ok: true });
     assert.equal((await inbox(loser)).events.length, 1);
+  });
+
+  test("the delivery worker sends one generic message once, drops dead devices and never sends twice", async () => {
+    const { loser } = await takeover(3);
+    const good = await register(loser);
+    const dead = await register(loser);
+    const sent: ExpoMessage[] = [];
+    const send = async (messages: ExpoMessage[]): Promise<ExpoTicket[]> =>
+      messages.map((m) => {
+        if (m.to === good || m.to === dead) sent.push(m);
+        return m.to === dead ? { status: "error", message: "gone", details: { error: "DeviceNotRegistered" } } : { status: "ok", id: "t" };
+      });
+    const store = {
+      claim: async (limit: number) => (await rpc(admin, "push_claim", { p_limit: limit })) as unknown as ClaimedGroup[],
+      complete: async (outbox: number[], ok: boolean, error?: string) => void (await rpc(admin, "push_complete", { p_outbox: outbox, p_ok: ok, p_error: error ?? null })),
+      dropTokens: async (list: string[]) => void (await rpc(admin, "push_tokens_drop", { p_tokens: list })),
+    };
+    await runWorker(store, send);
+    const mine = sent.filter((m) => m.to === good);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].body, "Part of your territory changed hands.");
+    assert.equal(mine[0].title, "Wayborn");
+    assert.match(mine[0].data.path, /^\/inbox\/[0-9a-f-]{36}$/);
+    assert.equal(mine[0].badge, 1);
+    assert.doesNotMatch(JSON.stringify(mine[0]), new RegExp(loser.name));
+    const { data: rows } = await admin.from("push_outbox").select("status").eq("user_id", loser.id);
+    assert.deepEqual(rows!.map((r) => r.status), ["sent"]);
+    const { data: toks } = await admin.from("push_tokens").select("token, revoked_at").in("token", [good, dead]);
+    assert.ok(toks!.find((t) => t.token === dead)!.revoked_at);
+    assert.equal(toks!.find((t) => t.token === good)!.revoked_at, null);
+    // A second round finds nothing to send.
+    await runWorker(store, send);
+    assert.equal(sent.filter((m) => m.to === good).length, 1);
+    assert.equal((await inbox(loser)).events.length, 1);
+  });
+
+  test("a push service outage keeps the notification for a retry", async () => {
+    const { loser } = await takeover(2);
+    const t = await register(loser);
+    const store = {
+      claim: async (limit: number) => (await rpc(admin, "push_claim", { p_limit: limit })) as unknown as ClaimedGroup[],
+      complete: async (outbox: number[], ok: boolean, error?: string) => void (await rpc(admin, "push_complete", { p_outbox: outbox, p_ok: ok, p_error: error ?? null })),
+      dropTokens: async (list: string[]) => void (await rpc(admin, "push_tokens_drop", { p_tokens: list })),
+    };
+    const report = await runWorker(store, async (messages) => {
+      if (messages.some((m) => m.to === t)) throw new Error("push service 503");
+      return messages.map(() => ({ status: "ok" as const }));
+    });
+    assert.ok(report.failed >= 1);
+    const { data } = await admin.from("push_outbox").select("status, attempts, last_error").eq("user_id", loser.id).single();
+    assert.deepEqual([data!.status, data!.attempts], ["pending", 1]);
+    assert.match(data!.last_error, /503/);
   });
 
   test("a failed delivery is retried later and never duplicates the inbox event", async () => {

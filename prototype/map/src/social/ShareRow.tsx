@@ -9,7 +9,7 @@ import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS
 import { useLoad, useSocial } from "./SocialProvider";
 import type { Audience } from "./types";
 
-export function ShareRow({ expeditionId, cells }: { expeditionId: string; cells: readonly string[] }) {
+export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; cells?: readonly string[] }) {
   const { api } = useSocial();
   const current = useLoad(() => api.audience(expeditionId), expeditionId);
   const [audience, setAudience] = useState<Audience | null>(null);
@@ -17,10 +17,11 @@ export function ShareRow({ expeditionId, cells }: { expeditionId: string; cells:
   const [error, setError] = useState("");
   const shape = useMemo(() => encodeSilhouette(zoneBlocks(cells, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS)), [cells]);
   const shown: Audience = audience ?? current.data?.audience ?? "private";
-  if (cells.length === 0 || !silhouetteUsable(shape)) return null;
+  // Any confirmed adventure can be shared; only one that captured ground carries a shape.
+  const zone = cells.length > 0 && silhouetteUsable(shape);
   const change = async (next: Audience) => {
     setBusy(true);
-    const result = await api.setAudience(expeditionId, next, next === "friends" ? shape : undefined);
+    const result = await api.setAudience(expeditionId, next, next === "friends" && zone ? shape : undefined);
     setBusy(false);
     if (result?.status === "ok") {
       setAudience(next);
@@ -35,10 +36,12 @@ export function ShareRow({ expeditionId, cells }: { expeditionId: string; cells:
     <View style={styles.box} testID="share-row">
       <View style={styles.head}>
         <Icon name={shown === "friends" ? "friends" : "lock"} size={20} color={color.textSecondary} />
-        <AppText variant="rowLabel" style={styles.grow}>{shown === "friends" ? "Friends can see this zone" : "Only you can see this"}</AppText>
+        <AppText variant="rowLabel" style={styles.grow}>{shown === "friends" ? "Friends can see this adventure" : "Only you can see this"}</AppText>
       </View>
       <AppText variant="caption" tone="textSecondary">
-        {shown === "friends" ? "Friends see a shape, the area and your name. Never the route or where it is." : "Share a shape-only snapshot of the zone with your friends. You can stop any time."}
+        {shown === "friends"
+          ? `Friends see ${zone ? "a zone shape, " : ""}the time, distance and your name. Never the route or where it is.`
+          : `Share ${zone ? "a shape-only zone snapshot and " : ""}a summary with your friends. You can stop any time.`}
       </AppText>
       <Button
         variant="secondary"

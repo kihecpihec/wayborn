@@ -913,7 +913,7 @@ Goal: See friends’ captured areas without sharing raw movement by default.
 
 Rules:
 
-- Audience private/friends/public is explicit; private is default.
+- Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).
 - Enforce audience on cards, media and pagination, not only UI.
 - Show historical zone snapshots; no live tracking or raw route endpoints.
 
@@ -927,7 +927,8 @@ Acceptance scenarios:
 - **FEED-02** (integration): Given A post is unshared while its image is cached; when refresh or fetch again; then server revokes access according to the defined cache-expiry policy.
 - **FEED-03** (integration): Given New events arrive during pagination; when load more; then avoid duplicate or missing stable card IDs.
 - **FEED-04** (integration): Given A friend feed card is returned; when its content is inspected; then it holds a display name, public look, mode, area, duration, an hour-rounded time and a shape-only silhouette, and no cell, coordinate, route or exact time.
-- **FEED-05** (integration): Given A player tries to share a capture that is not theirs, is not confirmed or has no zone; when set the audience; then the server refuses and nothing becomes visible.
+- **FEED-05** (integration): Given A player tries to share an adventure that is not theirs or is not confirmed, or sends a shape that is not a 32 x 12 one-bit silhouette; when set the audience; then the server refuses (or keeps a summary only for a bad shape) and nothing becomes visible to anyone else.
+- **FEED-06** (integration): Given A player finished a confirmed adventure that captured nothing, or captured ground too small to draw; when share it with friends, then stop sharing; then friends see a summary (mode, time, distance rounded to 100 m, places found) with no zone shape, no cells and no route; stopping removes it at once.
 
 ## NOTIFY: Territory-loss alerts and event inbox
 
@@ -941,6 +942,8 @@ Rules:
 - Push is optional transport; retry delivery cannot repeat game effects.
 - Preferences, quiet hours, token/account isolation, grouping and safe deep links are required.
 - Reset events do not emit a per-cell territory-loss storm.
+- Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.
+- Show on map frames only ground inside the player's own revealed map.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -955,6 +958,10 @@ Acceptance scenarios:
 - **NOTIFY-05** (integration): Given A player signs out; when the device token is revoked; then no later push is claimed for that token under any account.
 - **NOTIFY-06** (integration): Given A season or administrative reset moves many cells; when the reset runs; then it creates no per-cell territory-loss events; at most one reset notice per player.
 - **NOTIFY-07** (integration): Given The player has blocked the player who took territory; when the event is read; then the loss is still shown but the taker is not named.
+- **NOTIFY-08** (integration): Given A takeover event is queued and the player has a live and a dead device; when the delivery worker runs twice; then one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event.
+- **NOTIFY-09** (integration): Given The push service is unavailable; when the delivery worker runs; then the notification stays pending with its attempt counted and the inbox event is unchanged.
+- **NOTIFY-10** (domain): Given A territory-loss event whose cells are partly outside the player's revealed map; when the player taps Show on map; then the map frames only the revealed cells and nothing is framed when none are revealed.
+- **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
 
 ## COMPETITION: Guild competitions and standings
 

@@ -16,29 +16,36 @@ visually. Please approve, change or replace each proposal in a design task; none
 | 4 | **Inbox entry point** | A bell button (with a gold unread dot) next to the Friends button in the Activity header. SOC-13 only defines the screen. | Confirm the bell in the Activity header, or place it on the Map header. |
 | 5 | **Non-friend profile** (SOC-14 shows a friend) | Name, current look and relation, plus "Friends see more" and an Add friend / Accept button. | Add a frame for a non-friend and a pending-request state. |
 | 6 | **Offline, loading and empty states** for every M6 screen | `Notice` surfaces (title, text, Try again). | Add one frame per state to the M6 package. |
-| 7 | **Quiet-hours time picker** (SET-05 shows From/Until rows) | Tapping From or Until moves the time by 30 minutes. | A native time picker sheet. |
+| 7 | **Quiet-hours time picker** (SET-05 shows From/Until rows) | **(updated)** Tapping From or Until opens the system time picker: on iPhone the row expands to the native spinner and saves when closed; Android uses the system dialog; web uses the browser's time field. | Confirm the expanding-row pattern or ask for a sheet with detents. |
+| 8 | **Alert permission** (no frame) | **(new)** A `Notice` at the top of Notifications: "Get alerts on this iPhone" with a Turn on alerts button (shows the iOS prompt), "Alerts are off in iPhone Settings" with Open Settings, or "Alerts are on". The prompt is never shown at launch. | A frame for each state, and a decision whether to offer the prompt at a better moment (for example after the first friend request). |
+| 9 | **Shared adventure without a zone** (SOC-01 only shows a zone card) | **(new)** The card drops the snapshot and shows the mode chip, distance (rounded to 100 m), time and the number of places found; its title reads "Finished a walk". | A frame for the summary card. |
 
 ## Visual deviations from the canonical frames
 
 - **Zone snapshot** (SOC-01): the card draws the 32 x 12 silhouette as green pixel blocks on the deep navy, not the pixel
   basemap with the blue zone. A basemap would reveal where the zone is. A shape is all a friend may see (D25 point 4).
 - **Territory loss** (SOC-02): the "map" is the same block shape, red for taken and green for still yours, not the pixel map
-  with polygons, and "Show on map" opens the Map tab without centring it (the Map only centres on the player). Place names
-  ("River Bend") do not exist in the data, so the title is "Territory changed". Needs a design and product decision.
+  with polygons. **"Show on map" now frames the lost ground**: it opens the Map tab and fits the box around the lost cells
+  that are inside the player's own revealed map (the button is disabled when none are revealed on this phone, so fog is
+  never uncovered). Recentering on the player ends it. Place names ("River Bend") do not exist in the data, so the title
+  is "Territory changed". Needs a design and product decision.
 - **Areas** use the app's formatter (m2 below one hectare), so 0.9 ha reads "9,000 m2".
 - **Inbox** (SOC-13): Territory, Friends and All filters only. Guild (M7), Competitions and Goal events have no source in M6,
   so their filter, rows and settings switches are not shown. The inbox has no map thumbnail on a takeover card.
 - **Profile** (SOC-14): the guild and specialization chips are omitted (guilds are M7; specialization is account-local).
   "Shared with friends" shows full cards, not thumbnails. "Which public stats appear" follows D25: non-friends see name and
   look only.
-- **Notifications** (SET-05): only Territory changes and Friend requests exist. A note explains alerts need a native build.
+- **Notifications** (SET-05): only Territory changes and Friend requests exist. The permission notice is proposal 8.
 - **Friends** (SOC-03): no guild badges (M7) and no Runner/Walker label; the menu is a centred pop-up, not anchored to the row.
 - **Players are drawn with the shared portrait renderer** at 44 pt in a gold ring, as the other portraits in the app.
 
 ## Handoff
 
-- Contracts: `docs/m6-social.md`, D25, `FRIENDS`/`FEED`/`NOTIFY` scenarios and change record `0033-m6-social.json`.
-- Migration: `supabase/migrations/202612140001_social.sql` (additive; apply before the OTA update; no Edge function change).
-- Not done, by decision: push registration and the delivery worker (needs `expo-notifications`, a native build and a deployed
-  sender); a public audience; chat; place names. Cold-start deep links (`wayborn://inbox/<id>`) and everything on a device are
-  untested; only the in-app route was tested in a browser.
+- Contracts: `docs/m6-social.md`, D25 (accepted with amendments), `FRIENDS`/`FEED`/`NOTIFY` scenarios and change record
+  `0033-m6-social.json`.
+- Migration: `supabase/migrations/202612140001_social.sql` (additive; apply before the OTA update). New Edge function
+  `push-worker` and the scheduler step in `supabase/operations/push-worker.sql`.
+- Native build: this release adds `expo-notifications` and `@react-native-community/datetimepicker`, so it needs a new
+  TestFlight build and an Apple push key on the Expo project. Push registration, delivery, deep links and the time picker
+  are untested on a device until that build exists.
+- Not done, by decision: a public audience; chat; place names; Android push.

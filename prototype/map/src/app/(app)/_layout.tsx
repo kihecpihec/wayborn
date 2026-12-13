@@ -7,6 +7,7 @@ import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { EconomyProvider } from "../../economy/EconomyProvider";
 import { SocialProvider } from "../../social/SocialProvider";
+import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
 import { SpecializationProvider } from "../../specialization/SpecializationProvider";
@@ -50,6 +51,7 @@ export default function SignedInLayout() {
         <SyncProvider>
           <EconomyProvider>
           <SocialProvider>
+          <PushProvider>
           <TerritoryProfileProvider>
           <WalkSessionProvider>
             <MapStyleProvider>
@@ -80,6 +82,7 @@ export default function SignedInLayout() {
             </MapStyleProvider>
           </WalkSessionProvider>
           </TerritoryProfileProvider>
+          </PushProvider>
           </SocialProvider>
           </EconomyProvider>
         </SyncProvider>
