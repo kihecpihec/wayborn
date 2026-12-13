@@ -49,7 +49,7 @@ test('M6 screenshots', async ({ page }) => {
   const { email } = await register(page);
   const viewer = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!;
   expect((await admin.from('profiles').update({ display_name: 'Ismar' + Math.random().toString(36).slice(2, 4) }).eq('id', viewer.id)).error).toBeNull();
-  const maja = await named('Maja'), luka = await named('Luka'), ana = await named('Ana'), tilen = await named('Tilen'), rok = await named('Rok');
+  const maja = await named('Maja'), luka = await named('Luka'), ana = await named('Ana'), tilen = await named('Tilen'), rok = await named('Rok'), zala = await named('Zala');
   const ground = gridDisk(latLngToCell(-70 + Math.random() * 8, -150 + Math.random() * 300, 11), 4);
   const mine = ground.slice(0, 10);
   await adventure(viewer.id, mine, 7_200_000);
@@ -85,7 +85,13 @@ test('M6 screenshots', async ({ page }) => {
   await shot(page, '04-friends-list');
   await page.getByRole('button', { name: `More for ${maja.name}` }).click();
   await shot(page, '05-friend-action-menu');
-  await page.keyboard.press('Escape');
+  await page.getByRole('menuitem', { name: 'Report' }).filter({ visible: true }).first().click();
+  await shot(page, '05b-report-sheet');
+  await page.getByRole('button', { name: 'Cancel' }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: `More for ${maja.name}` }).click();
+  await page.getByRole('menuitem', { name: 'Block' }).filter({ visible: true }).first().click();
+  await shot(page, '05c-block-confirmation');
+  await page.getByRole('button', { name: 'Cancel' }).filter({ visible: true }).first().click();
   await page.reload();
   await page.getByRole('button', { name: 'Find', exact: true }).click();
   await page.getByLabel('Search by display name').filter({ visible: true }).fill('Ma');
@@ -102,6 +108,8 @@ test('M6 screenshots', async ({ page }) => {
   await shot(page, '09-friend-profile');
   await page.goto(`/players/${tilen.name}`);
   await shot(page, '10-incoming-request-profile');
+  await page.goto(`/players/${zala.name}`);
+  await shot(page, '10b-stranger-profile');
   await page.goto('/profile/notifications');
   await expect(page.getByTestId('pref-quiet')).toBeVisible();
   await page.getByTestId('pref-quiet').click();

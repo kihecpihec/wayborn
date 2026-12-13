@@ -22,12 +22,19 @@ export type ExpoMessage = {
 };
 export type ExpoTicket = { status: "ok"; id?: string } | { status: "error"; message?: string; details?: { error?: string } };
 export type Sender = (messages: ExpoMessage[]) => Promise<ExpoTicket[]>;
+export type Receipt = { status: "ok" } | { status: "error"; message?: string; details?: { error?: string } };
+/** Receipts by ticket id; an id missing from the answer is not ready yet. */
+export type ReceiptFetcher = (ids: string[]) => Promise<Record<string, Receipt>>;
+export type SavedTicket = { ticket: string; token: string };
 export type Store = {
   claim: (limit: number) => Promise<ClaimedGroup[]>;
+  saveTickets: (tickets: SavedTicket[]) => Promise<void>;
+  dueReceipts: (limit: number) => Promise<SavedTicket[]>;
+  doneReceipts: (tickets: string[]) => Promise<void>;
   complete: (outbox: number[], ok: boolean, error?: string) => Promise<void>;
   dropTokens: (tokens: string[]) => Promise<void>;
 };
-export type DeliveryReport = { groups: number; sent: number; failed: number; dropped: number };
+export type DeliveryReport = { groups: number; sent: number; failed: number; dropped: number; receipts: number; credentialErrors: number };
 
 const EXPO_BATCH = 100;
 
@@ -35,8 +42,8 @@ export const expoMessages = (group: ClaimedGroup): ExpoMessage[] =>
   group.tokens.map((to) => ({ to, title: group.title, body: group.body, sound: "default", badge: group.badge, priority: "high", data: { path: group.link } }));
 
 /** Sends every claimed group. A group counts as sent when at least one device accepted it. */
-export async function deliver(groups: ClaimedGroup[], send: Sender, store: Pick<Store, "complete" | "dropTokens">): Promise<DeliveryReport> {
-  const report: DeliveryReport = { groups: groups.length, sent: 0, failed: 0, dropped: 0 };
+export async function deliver(groups: ClaimedGroup[], send: Sender, store: Pick<Store, "complete" | "dropTokens" | "saveTickets">): Promise<DeliveryReport> {
+  const report: DeliveryReport = { groups: groups.length, sent: 0, failed: 0, dropped: 0, receipts: 0, credentialErrors: 0 };
   for (const group of groups) {
     const messages = expoMessages(group);
     const tickets: ExpoTicket[] = [];
@@ -54,6 +61,12 @@ export async function deliver(groups: ClaimedGroup[], send: Sender, store: Pick<
       await store.dropTokens(dead);
       report.dropped += dead.length;
     }
+    // Remember accepted tickets: the service reports bad devices in their receipts, later.
+    const saved = messages.flatMap((message, i) => {
+      const ticket = tickets[i];
+      return ticket?.status === "ok" && ticket.id ? [{ ticket: ticket.id, token: message.to }] : [];
+    });
+    if (saved.length) await store.saveTickets(saved).catch(() => undefined);
     const accepted = tickets.some((ticket) => ticket.status === "ok");
     if (accepted) {
       await store.complete(group.outbox, true);
@@ -71,14 +84,43 @@ export async function deliver(groups: ClaimedGroup[], send: Sender, store: Pick<
   return report;
 }
 
-/** One claim-and-send round per call, repeated while the claim keeps returning work. */
-export async function runWorker(store: Store, send: Sender, rounds = 5, batch = 50): Promise<DeliveryReport> {
-  const total: DeliveryReport = { groups: 0, sent: 0, failed: 0, dropped: 0 };
+/**
+ * Looks at the receipts of tickets sent at least 15 minutes ago. A device the service calls unregistered is dropped;
+ * answered tickets are forgotten; tickets without an answer yet stay for the next run (the database forgets them after
+ * 24 hours). Credential errors are counted so the operator sees a broken push key.
+ */
+export async function checkReceipts(store: Pick<Store, "dueReceipts" | "doneReceipts" | "dropTokens">, fetchReceipts: ReceiptFetcher, report: DeliveryReport, batch = 300) {
+  const due = await store.dueReceipts(batch);
+  for (let i = 0; i < due.length; i += EXPO_BATCH) {
+    const part = due.slice(i, i + EXPO_BATCH);
+    const answers = await fetchReceipts(part.map((t) => t.ticket));
+    const answered = part.filter((t) => answers[t.ticket]);
+    const dead = answered.filter((t) => {
+      const r = answers[t.ticket];
+      return r.status === "error" && r.details?.error === "DeviceNotRegistered";
+    }).map((t) => t.token);
+    report.credentialErrors += answered.filter((t) => {
+      const r = answers[t.ticket];
+      return r.status === "error" && r.details?.error === "InvalidCredentials";
+    }).length;
+    if (dead.length) {
+      await store.dropTokens([...new Set(dead)]);
+      report.dropped += dead.length;
+    }
+    if (answered.length) await store.doneReceipts(answered.map((t) => t.ticket));
+    report.receipts += answered.length;
+  }
+}
+
+/** One claim-and-send round per call, repeated while the claim keeps returning work, then a receipt check. */
+export async function runWorker(store: Store, send: Sender, fetchReceipts?: ReceiptFetcher, rounds = 5, batch = 50): Promise<DeliveryReport> {
+  const total: DeliveryReport = { groups: 0, sent: 0, failed: 0, dropped: 0, receipts: 0, credentialErrors: 0 };
   for (let round = 0; round < rounds; round += 1) {
     const groups = await store.claim(batch);
     if (!groups.length) break;
     const report = await deliver(groups, send, store);
     for (const key of Object.keys(total) as (keyof DeliveryReport)[]) total[key] += report[key];
   }
+  if (fetchReceipts) await checkReceipts(store, fetchReceipts, total).catch(() => undefined);
   return total;
 }

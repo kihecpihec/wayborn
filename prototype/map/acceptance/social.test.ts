@@ -5,7 +5,7 @@ import { after, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { gridDisk, latLngToCell } from "h3-js";
-import { runWorker, type ClaimedGroup, type ExpoMessage, type ExpoTicket } from "../src/social/pushDelivery.ts";
+import { runWorker, type ClaimedGroup, type ExpoMessage, type ExpoTicket, type Receipt, type Store } from "../src/social/pushDelivery.ts";
 
 // Database-layer tests for M6 (friends, sharing, inbox, push outbox) against the real local Supabase.
 // Expected values come from docs/m6-social.md and D25, never from the functions under test.
@@ -389,6 +389,15 @@ describe("territory takeover events and push", () => {
     assert.equal((await inbox(loser)).events.length, 1);
   });
 
+  const store: Store = {
+    claim: async (limit) => (await rpc(admin, "push_claim", { p_limit: limit })) as unknown as ClaimedGroup[],
+    complete: async (outbox, ok, error) => void (await rpc(admin, "push_complete", { p_outbox: outbox, p_ok: ok, p_error: error ?? null })),
+    dropTokens: async (list) => void (await rpc(admin, "push_tokens_drop", { p_tokens: list })),
+    saveTickets: async (tickets) => void (await rpc(admin, "push_tickets_save", { p_tickets: tickets })),
+    dueReceipts: async (limit) => (await rpc(admin, "push_receipts_due", { p_limit: limit })) as unknown as { ticket: string; token: string }[],
+    doneReceipts: async (tickets) => void (await rpc(admin, "push_receipts_done", { p_tickets: tickets })),
+  };
+
   test("the delivery worker sends one generic message once, drops dead devices and never sends twice", async () => {
     const { loser } = await takeover(3);
     const good = await register(loser);
@@ -397,13 +406,8 @@ describe("territory takeover events and push", () => {
     const send = async (messages: ExpoMessage[]): Promise<ExpoTicket[]> =>
       messages.map((m) => {
         if (m.to === good || m.to === dead) sent.push(m);
-        return m.to === dead ? { status: "error", message: "gone", details: { error: "DeviceNotRegistered" } } : { status: "ok", id: "t" };
+        return m.to === dead ? { status: "error", message: "gone", details: { error: "DeviceNotRegistered" } } : { status: "ok", id: `tk-${m.to}` };
       });
-    const store = {
-      claim: async (limit: number) => (await rpc(admin, "push_claim", { p_limit: limit })) as unknown as ClaimedGroup[],
-      complete: async (outbox: number[], ok: boolean, error?: string) => void (await rpc(admin, "push_complete", { p_outbox: outbox, p_ok: ok, p_error: error ?? null })),
-      dropTokens: async (list: string[]) => void (await rpc(admin, "push_tokens_drop", { p_tokens: list })),
-    };
     await runWorker(store, send);
     const mine = sent.filter((m) => m.to === good);
     assert.equal(mine.length, 1);
@@ -426,11 +430,6 @@ describe("territory takeover events and push", () => {
   test("a push service outage keeps the notification for a retry", async () => {
     const { loser } = await takeover(2);
     const t = await register(loser);
-    const store = {
-      claim: async (limit: number) => (await rpc(admin, "push_claim", { p_limit: limit })) as unknown as ClaimedGroup[],
-      complete: async (outbox: number[], ok: boolean, error?: string) => void (await rpc(admin, "push_complete", { p_outbox: outbox, p_ok: ok, p_error: error ?? null })),
-      dropTokens: async (list: string[]) => void (await rpc(admin, "push_tokens_drop", { p_tokens: list })),
-    };
     const report = await runWorker(store, async (messages) => {
       if (messages.some((m) => m.to === t)) throw new Error("push service 503");
       return messages.map(() => ({ status: "ok" as const }));
@@ -439,6 +438,42 @@ describe("territory takeover events and push", () => {
     const { data } = await admin.from("push_outbox").select("status, attempts, last_error").eq("user_id", loser.id).single();
     assert.deepEqual([data!.status, data!.attempts], ["pending", 1]);
     assert.match(data!.last_error, /503/);
+  });
+
+  test("delivery receipts drop devices the service reports unregistered and keep unanswered tickets", async () => {
+    const { loser } = await takeover(2);
+    const stale = await register(loser);
+    const fine = await register(loser);
+    const waiting = await register(loser);
+    const send = async (messages: ExpoMessage[]): Promise<ExpoTicket[]> => messages.map((m) => ({ status: "ok" as const, id: `tk-${m.to}` }));
+    await runWorker(store, send);
+    const ids = [stale, fine, waiting].map((t) => `tk-${t}`);
+    const stored = async () => (await admin.from("push_tickets").select("ticket").in("ticket", ids)).data!.map((r) => r.ticket).sort();
+    assert.deepEqual(await stored(), [...ids].sort());
+    // Too early: nothing is asked for yet.
+    let asked: string[] = [];
+    const receipts = async (list: string[]): Promise<Record<string, Receipt>> => {
+      asked = list;
+      return Object.fromEntries(list.flatMap((id) => (id === `tk-${stale}` ? [[id, { status: "error", details: { error: "DeviceNotRegistered" } } as Receipt]] : id === `tk-${fine}` ? [[id, { status: "ok" } as Receipt]] : [])));
+    };
+    await runWorker(store, send, receipts);
+    assert.deepEqual(asked.filter((id) => ids.includes(id)), []);
+    // Fifteen minutes on, they are checked.
+    await admin.from("push_tickets").update({ created_at: new Date(Date.now() - 20 * 60_000).toISOString() }).in("ticket", ids);
+    const report = await runWorker(store, send, receipts);
+    assert.ok(report.receipts >= 2);
+    assert.deepEqual(await stored(), [`tk-${waiting}`]); // unanswered stays
+    const { data: toks } = await admin.from("push_tokens").select("token, revoked_at").in("token", [stale, fine, waiting]);
+    assert.ok(toks!.find((t) => t.token === stale)!.revoked_at);
+    assert.equal(toks!.find((t) => t.token === fine)!.revoked_at, null);
+    // The unanswered ticket is leased for a while, so a second worker does not ask again at once.
+    asked = [];
+    await runWorker(store, send, receipts);
+    assert.ok(!asked.includes(`tk-${waiting}`));
+    // After 24 hours the service has forgotten it, so it is forgotten here too.
+    await admin.from("push_tickets").update({ created_at: new Date(Date.now() - 25 * 3_600_000).toISOString() }).eq("ticket", `tk-${waiting}`);
+    await runWorker(store, send, receipts);
+    assert.deepEqual(await stored(), []);
   });
 
   test("a failed delivery is retried later and never duplicates the inbox event", async () => {

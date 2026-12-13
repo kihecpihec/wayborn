@@ -2596,7 +2596,8 @@
         "Preferences, quiet hours, token/account isolation, grouping and safe deep links are required.",
         "Reset events do not emit a per-cell territory-loss storm.",
         "Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.",
-        "Show on map frames only ground inside the player's own revealed map."
+        "Show on map frames only ground inside the player's own revealed map.",
+        "Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours."
       ],
       "endResult": "An inbox and optional grouped push that opens current relevant detail.",
       "dependencies": [
@@ -2680,6 +2681,13 @@
           "when": "it is tapped",
           "then": "only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored",
           "level": "domain"
+        },
+        {
+          "id": "NOTIFY-12",
+          "given": "The push service accepted a notification but later reports a device unregistered in its delivery receipt",
+          "when": "the delivery worker checks receipts",
+          "then": "that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours",
+          "level": "integration"
         }
       ]
     },

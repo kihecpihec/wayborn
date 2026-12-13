@@ -405,7 +405,7 @@
       ]
     },
     "NOTIFY": {
-      "digest": "d93f70811b3ace243b39b1dc363ed145ef63b27bdc737707db5c8178684c8e20",
+      "digest": "8c443fd1dd9276a53445423fde7ede009128be112ab5f84b226fd69cf25d585e",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
@@ -418,7 +418,8 @@
         "NOTIFY-08",
         "NOTIFY-09",
         "NOTIFY-10",
-        "NOTIFY-11"
+        "NOTIFY-11",
+        "NOTIFY-12"
       ]
     },
     "COMPETITION": {

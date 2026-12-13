@@ -23,6 +23,7 @@ const cases: Record<string, string> = {
   "NOTIFY-07": "a blocked taker is not named",
   "NOTIFY-08": "the delivery worker sends one generic message",
   "NOTIFY-09": "a push service outage keeps the notification",
+  "NOTIFY-12": "delivery receipts drop devices",
 };
 // Pure client rules (framing and tap routing) are unit cases in src/socialModel.test.ts.
 const unitCases: Record<string, string> = {

@@ -944,6 +944,7 @@ Rules:
 - Reset events do not emit a per-cell territory-loss storm.
 - Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.
 - Show on map frames only ground inside the player's own revealed map.
+- Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -962,6 +963,7 @@ Acceptance scenarios:
 - **NOTIFY-09** (integration): Given The push service is unavailable; when the delivery worker runs; then the notification stays pending with its attempt counted and the inbox event is unchanged.
 - **NOTIFY-10** (ui): Given A territory-loss event covers ground that is revealed to the player and ground that never was; when the player opens the event and taps Show on map; then only revealed ground is returned and framed; an event with no revealed ground offers no Show on map.
 - **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
+- **NOTIFY-12** (integration): Given The push service accepted a notification but later reports a device unregistered in its delivery receipt; when the delivery worker checks receipts; then that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours.
 
 ## COMPETITION: Guild competitions and standings
 

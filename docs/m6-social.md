@@ -44,19 +44,18 @@ and `push_tokens_drop`; the shared logic is `prototype/map/src/social/pushDelive
 database with a fake push service). The app opens `link` only when it is `/inbox` or `/inbox/<uuid>`
 (`src/social/pushRoute.ts`). Quiet hours hold a notification until the window ends; they never drop it.
 
-Known limits: Expo delivery receipts (a second look at tickets later) are not polled, so a token that only fails at
-the platform is dropped the next time the service reports it in a ticket. Android push is not set up.
+Receipts: each accepted ticket is stored (`push_tickets`) and checked 15 minutes later; a device reported
+`DeviceNotRegistered` is dropped, answered tickets are forgotten, unanswered ones are leased and retried, and all expire
+after 24 hours. Setup and credentials: `docs/m6-push-setup.md`. Android push is not set up.
 
 ## Deployment notes
 
 1. Apply the migration (additive; installed apps call only new RPCs).
 2. Deploy the worker and schedule it (`supabase/operations/push-worker.sql`):
    `supabase secrets set PUSH_WORKER_SECRET=...` then `supabase functions deploy push-worker --no-verify-jwt`.
-3. Push needs an Apple push key on the Expo project (`eas credentials`), a new TestFlight build that includes
+3. Push needs an Apple push key assigned to the Expo project (`eas credentials`; see `docs/m6-push-setup.md`), a new TestFlight build that includes
    `expo-notifications` and `@react-native-community/datetimepicker`, then OTA updates continue on that build.
    The fingerprint changes, so builds without the modules do not receive this update and keep running their current
    version; testers must install the new build to get M6 at all.
-4. Since this build is native anyway, decide whether it also carries the corrected iOS location purpose string that
-   `app.config.ts` holds back (`WAYBORN_NATIVE_NEXT=1`, see `docs/beta-distribution.md`). The build and every later
-   update must use the same setting, or the fingerprints differ and updates stop matching the build.
+4. This native build also carries the corrected iOS location purpose string (approved; now in `app.json`).
 5. Operator cleanup: delete read inbox events older than 90 days (statement in the operations file).

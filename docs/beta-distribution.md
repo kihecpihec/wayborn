@@ -49,11 +49,9 @@ secret or signing key in these files.
 
 ## Authentication, deep links, location
 
-- **Pending for the next native build:** the corrected iOS location purpose string
-  (`pendingLocationDescription` in `app.config.ts`). The installed string says location is never used
-  while browsing, which is wrong since D21. It is held back because changing it changes the native
-  fingerprint and would stop over-the-air updates. At the next native build, move the text into
-  `app.json` and remove the switch (or build with `WAYBORN_NATIVE_NEXT=1`).
+- The corrected iOS location purpose string (D21: shows you on the map while open, records the route only during
+  adventures you start) ships with the M6 native build; it is in `app.json`. Any further purpose-string or plugin change
+  changes the native fingerprint and needs a new build.
 
 - Google sign-in uses Supabase PKCE. The app opens the system browser and returns to
   `wayborn-beta://auth/callback`; the Google client secret stays in Supabase.

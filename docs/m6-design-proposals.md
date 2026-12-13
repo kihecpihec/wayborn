@@ -37,6 +37,9 @@ visually. Please approve, change or replace each proposal in a design task; none
   look only.
 - **Notifications** (SET-05): only Territory changes and Friend requests exist. The permission notice is proposal 8.
 - **Friends** (SOC-03): no guild badges (M7) and no Runner/Walker label; the menu is a centred pop-up, not anchored to the row.
+- **Find players** (SOC-04): results only; incoming and sent requests are on the Friends screen. No Nearby or guild hints.
+- **Territory loss** (SOC-02): no Taken / Still yours / Discovery kept stat tiles, only the legend.
+- **Friends** (SOC-03): the request summary shows one name, not stacked avatars.
 - **Players are drawn with the shared portrait renderer** at 44 pt in a gold ring, as the other portraits in the app.
 
 ## Screenshots

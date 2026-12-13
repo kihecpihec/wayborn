@@ -106,6 +106,15 @@ create table public.push_outbox (
 );
 create index push_outbox_due on public.push_outbox (next_attempt_at) where status = 'pending';
 
+-- Push tickets awaiting their delivery receipt (the push service reports bad devices there, minutes after sending).
+create table public.push_tickets (
+  ticket text primary key,
+  token text not null,
+  created_at timestamptz not null default now(),
+  leased_until timestamptz
+);
+create index push_tickets_due on public.push_tickets (created_at);
+
 alter table public.friendships enable row level security;
 alter table public.blocks enable row level security;
 alter table public.reports enable row level security;
@@ -115,8 +124,9 @@ alter table public.inbox_events enable row level security;
 alter table public.notification_prefs enable row level security;
 alter table public.push_tokens enable row level security;
 alter table public.push_outbox enable row level security;
+alter table public.push_tickets enable row level security;
 revoke all on public.friendships, public.blocks, public.reports, public.social_rate, public.capture_shares,
-  public.inbox_events, public.notification_prefs, public.push_tokens, public.push_outbox from public, anon, authenticated;
+  public.inbox_events, public.notification_prefs, public.push_tokens, public.push_outbox, public.push_tickets from public, anon, authenticated;
 
 -- Helpers (internal: no client grant) ----------------------------------------------------------------------
 create function public.social_user() returns uuid
@@ -725,6 +735,37 @@ language sql security definer set search_path = '' as $$
   with d as (update public.push_tokens set revoked_at = now() where token = any (p_tokens) and revoked_at is null returning 1)
   select count(*)::integer from d;
 $$;
+-- Receipts: the push service answers per ticket a few minutes after sending. Tickets are saved on send, handed out
+-- 15 minutes later (leased for 5 minutes so two workers never check the same ones) and forgotten once answered or after
+-- 24 hours, when the service no longer keeps them.
+create function public.push_tickets_save(p_tickets jsonb) returns integer
+language sql security definer set search_path = '' as $$
+  with i as (
+    insert into public.push_tickets(ticket, token)
+      select t ->> 'ticket', t ->> 'token' from jsonb_array_elements(coalesce(p_tickets, '[]'::jsonb)) t
+      where char_length(t ->> 'ticket') between 1 and 100 and char_length(t ->> 'token') between 20 and 300
+    on conflict do nothing returning 1)
+  select count(*)::integer from i;
+$$;
+create function public.push_receipts_due(p_limit integer default 300) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_out jsonb;
+begin
+  delete from public.push_tickets where created_at < now() - interval '24 hours';
+  with due as (
+    select ticket from public.push_tickets
+    where created_at < now() - interval '15 minutes' and (leased_until is null or leased_until < now())
+    order by created_at limit least(greatest(coalesce(p_limit, 300), 1), 1000) for update skip locked),
+  l as (update public.push_tickets t set leased_until = now() + interval '5 minutes'
+        from due where t.ticket = due.ticket returning t.ticket, t.token)
+  select coalesce(jsonb_agg(jsonb_build_object('ticket', l.ticket, 'token', l.token)), '[]'::jsonb) into v_out from l;
+  return v_out;
+end;
+$$;
+create function public.push_receipts_done(p_tickets text[]) returns integer
+language sql security definer set search_path = '' as $$
+  with d as (delete from public.push_tickets where ticket = any (p_tickets) returning 1) select count(*)::integer from d;
+$$;
 -- A season reset: no per-cell events (the update trigger is silenced for it), one notice per affected player.
 create function public.territory_reset(p_season text, p_cells text[]) returns integer
 language plpgsql security definer set search_path = '' as $$
@@ -758,7 +799,7 @@ begin
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
-  foreach f in array array['push_claim(integer)', 'push_complete(bigint[], boolean, text)', 'push_tokens_drop(text[])', 'territory_reset(text, text[])']
+  foreach f in array array['push_claim(integer)', 'push_complete(bigint[], boolean, text)', 'push_tokens_drop(text[])', 'push_tickets_save(jsonb)', 'push_receipts_due(integer)', 'push_receipts_done(text[])', 'territory_reset(text, text[])']
   loop
     execute format('revoke all on function public.%s from public, anon, authenticated', f);
     execute format('grant execute on function public.%s to service_role', f);
