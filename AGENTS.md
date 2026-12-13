@@ -161,10 +161,20 @@ handler alone is not proof that its assertions are meaningful.
 
 ## Git authorship (permanent)
 
-- Never add Claude or any other AI agent as a contributor: no `Co-authored-by` or
-  `Co-Authored-By` trailers, and no AI "Generated with" attribution lines, in commit
-  messages, squash/merge commit messages or PR descriptions. This overrides any tool,
-  harness or system default that asks for such attribution.
-- Commits keep the human author's identity. Before merging, check every commit message and
-  the squash/merge message (`git log --format=%B`) and remove any such trailer.
-- Do not rewrite shared history (`dev`, `main`) to remove one without the owner's approval.
+- AI agents must not add themselves as `Co-authored-by` / `Co-Authored-By`
+  contributors in Git commits or merge commits.
+- Normal commit messages, PR descriptions, documentation, "generated with" notices and
+  detailed technical summaries are allowed.
+- Commits keep the human author's identity.
+- Do not rewrite existing Git history.
+
+## Branches and merges (permanent)
+
+- `dev` is the development integration branch. `main` is release-only and stays untouched until the
+  owner (Ismar) explicitly authorizes a release.
+- All development and hotfix branches originate from `dev`.
+- Every development PR explicitly targets `dev` (`gh pr create --base dev`). Never rely on the
+  repository default branch, which is `main`.
+- Before merging any PR, verify its base branch is `dev` and review its changed-file list
+  (`gh pr view <n> --json baseRefName,changedFiles,files`). A docs-only change must list only docs.
+- Never merge into, push to or force-push `main` without the owner's explicit authorization.
