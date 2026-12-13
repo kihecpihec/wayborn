@@ -3,7 +3,7 @@
 import type { ImageSourcePropType } from "react-native";
 import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from "./appearance";
 import type { Character } from "./character";
-import { composedLargeUri, isShipped, miniUri } from "./spriteUris";
+import { composedLargeUri, faceUri, isShipped, miniUri } from "./spriteUris";
 import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
 
 /** A look, with the personal character when it is not the shipped one. */
@@ -20,6 +20,9 @@ export const miniSprite = (look: Wearing): ImageSourcePropType => {
   const avatar = normalizeAvatar(look);
   return isShipped(avatar) ? miniSources[lookKey(normalizeLook(avatar))] : { uri: miniUri(avatar) };
 };
+
+/** The face crop of the circular chips (13 x 13 cells centred on the eyes), for every look, shipped or composed. */
+export const faceSprite = (look: Wearing): ImageSourcePropType => ({ uri: faceUri(look) });
 
 /** Square wardrobe/shop icon; an unknown id shows the default hat. */
 export const itemIcon = (itemId: string): ImageSourcePropType =>

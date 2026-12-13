@@ -15,6 +15,7 @@ import type {
   ReportReason,
   RequestStatus,
   SearchHit,
+  SharingPrefs,
 } from "./types";
 
 async function call<T>(accountId: string, name: string, args?: Record<string, unknown>): Promise<T | null> {
@@ -53,6 +54,11 @@ export function socialApi(accountId: string) {
         p_audience: audience,
         p_silhouette: silhouette ?? null,
       }),
+    sharingPrefs: () => call<SharingPrefs>(accountId, "sharing_prefs_get"),
+    setSharingPrefs: (audience: Audience) => call<{ status: "ok" | "invalid"; audience?: Audience }>(accountId, "sharing_prefs_set", { p_audience: audience }),
+    shapesPending: () => call<string[]>(accountId, "capture_shapes_pending"),
+    attachShape: (expeditionId: string, silhouette: string) =>
+      call<Status>(accountId, "capture_shape_attach", { p_expedition: expeditionId, p_silhouette: silhouette }),
     inbox: (filter: InboxFilter, before?: { at: number; id: string }) =>
       call<InboxPage>(accountId, "inbox_view", {
         p_kind: filter === "all" ? null : filter,

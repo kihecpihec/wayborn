@@ -4,7 +4,7 @@ import { cellArea, cellToBoundary, cellsToMultiPolygon, cellToLatLng, UNITS } fr
 import type { TerritoryCell, TerritoryOwners } from "../contracts/expedition.ts";
 import { normalizeAvatar } from "../avatar/appearance.ts";
 import { FOUNDERS_CROWN } from "../avatar/character.ts";
-import { portraitUri } from "../avatar/spriteUris.ts";
+import { faceUri } from "../avatar/spriteUris.ts";
 
 export type OwnerTerritory = {
   name: string;
@@ -49,7 +49,7 @@ export function territoryOverlay(cells: readonly TerritoryCell[], owners: Territ
 
 function appearanceOf(value: unknown): { portrait: string; crown: boolean } {
   const avatar = normalizeAvatar(value);
-  return { portrait: portraitUri(avatar, 3), crown: avatar.head === FOUNDERS_CROWN };
+  return { portrait: faceUri(avatar, 6), crown: avatar.head === FOUNDERS_CROWN };
 }
 
 export const cellsArea = (cells: Iterable<string>) => {

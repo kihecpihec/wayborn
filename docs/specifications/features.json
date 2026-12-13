@@ -268,7 +268,7 @@
           "id": "NAV-08",
           "given": "A signed-in player with no adventure under way",
           "when": "open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time",
-          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
+          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 an Activity sharing row (showing Friends or Private), a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
           "level": "ui"
         }
       ]
@@ -1898,7 +1898,8 @@
         "Price and availability come from server catalog; purchase debits and unlocks atomically with a stable idempotency key.",
         "Personal appearance (base character, skin tone, hairstyle, hair colour, eye colour, facial hair and face detail) is free, never sold, saved with the worn items in one transaction, validated by the server, and open to every combination on both base characters (D24).",
         "Customize has separate Appearance and Equipment sections; Appearance previews the character with a bare head so hair and face can be judged.",
-        "The Founder's Crown is a permanent, immutable server-side entitlement granted by migration to two named accounts (D24). It is never sold, unlocked or shown to anyone else, is in a founder's inventory by default, can be worn and removed freely, is visible to other players when worn, and gives no gameplay advantage. No role, sign-up date or administrator status grants it."
+        "The Founder's Crown is a permanent, immutable server-side entitlement granted by migration to two named accounts (D24). It is never sold, unlocked or shown to anyone else, is in a founder's inventory by default, can be worn and removed freely, is visible to other players when worn, and gives no gameplay advantage. No role, sign-up date or administrator status grants it.",
+        "The small avatar chips (Friends, Find players, Inbox, Activity feed, Profile and Settings identity, territory owner labels) show the player's face, with both eyes, glasses, beard and the lower hat or hair visible and the headwear never filling the chip, for both bases, every hairstyle and every headwear. The World Map character is drawn from the same layer data as the saved appearance: skin tone, hair style and colour, eye colour, glasses, freckles, blush, stubble, moustache, beard and worn items are recognisable at the existing sprite size, in whole pixels, with the shipped size, outline and map anchor unchanged. A detail never vanishes against the chosen skin or hair."
       ],
       "endResult": "Authorized inventory and persistent selected appearance.",
       "dependencies": [
@@ -1961,6 +1962,20 @@
           "when": "open Equipment, wear the crown, save and take it off again",
           "then": "the crown is absent before and present after, wearing and removing it is free, and it is kept in Equipment afterwards",
           "level": "ui"
+        },
+        {
+          "id": "COSMETIC-09",
+          "given": "Every combination of base, hairstyle and headwear, and a set of faces with glasses, beards, freckles and blush",
+          "when": "draw the circular face chip",
+          "then": "both eyes and a large part of the face are in the chip, the eyes are near its middle, the headwear fills less than half of it, and the face details of the saved appearance are inside it",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-10",
+          "given": "Representative saved appearances across both bases, all skin tones, hair colours, hairstyles, glasses, facial hair, freckles, blush and every headwear",
+          "when": "draw the World Map character",
+          "then": "each face detail, hairstyle and colour is visible and different from the others for every skin tone, glasses and beards stand out from the skin, the sprite size, outline and anchor are exactly those of the shipped sprite, the default character is unchanged, and the reviewed images still match",
+          "level": "domain"
         }
       ]
     },
@@ -2531,7 +2546,8 @@
       "rules": [
         "Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
-        "Show historical zone snapshots; no live tracking or raw route endpoints."
+        "Show historical zone snapshots; no live tracking or raw route endpoints.",
+        "Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition."
       ],
       "endResult": "A paginated own/friends feed with safe sharing and revocation.",
       "dependencies": [
@@ -2580,6 +2596,41 @@
           "when": "share it with friends, then stop sharing",
           "then": "friends see a summary (mode, time, distance rounded to 100 m, places found) with no zone shape, no cells and no route; stopping removes it at once",
           "level": "integration"
+        },
+        {
+          "id": "FEED-07",
+          "given": "A new player who never chose a sharing default, with a friend",
+          "when": "an adventure is confirmed by the server, then the author's device attaches the zone shape",
+          "then": "the default is Friends, the friend sees the card at once as a summary and then with the shape, is notified once in the inbox, a shape cannot be attached to an adventure that is not shared with friends, and an adventure that captured nothing is shared as a summary too",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-08",
+          "given": "A player whose default is Private, then Friends, then Private again",
+          "when": "adventures are confirmed and the default is changed",
+          "then": "only adventures confirmed while the default is Friends are shared, changing the default never changes an adventure that exists, an adventure confirmed earlier is not exposed, and anything but Private or Friends is refused",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-09",
+          "given": "An adventure shared automatically, and an older private one",
+          "when": "the player makes the first private, changes the default and shares the older one by hand",
+          "then": "the choice for each adventure wins over the default, the friend's card and inbox notice disappear for the first and nothing re-shares it, and the older one appears in the friend's feed",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-10",
+          "given": "A player without a display name, a blocked friend and a stranger",
+          "when": "adventures are confirmed with the default Friends",
+          "then": "nothing is shared without a display name, not even after one is chosen later, the blocked friend and the stranger see and are told nothing, and a shared card carries only its sanctioned fields with an hour-rounded time",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-11",
+          "given": "A signed-in new player",
+          "when": "open Settings, then Activity sharing, choose Private, leave and return",
+          "then": "the row shows Friends at first, the screen says what Friends shares and that earlier adventures are unchanged, and the Private choice is kept on return",
+          "level": "ui"
         }
       ]
     },

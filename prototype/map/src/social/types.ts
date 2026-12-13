@@ -66,4 +66,6 @@ export type NotificationPrefs = {
   utcOffset: number;
 };
 export type Audience = "private" | "friends";
+/** The default for new adventures (D25 amendment). `chosen` is false until the player picks one. */
+export type SharingPrefs = { audience: Audience; chosen: boolean };
 export type ReportReason = "harassment" | "inappropriate_name" | "cheating" | "other";

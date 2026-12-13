@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { normalizeAvatar } from "./avatar/appearance.ts";
+import {
+  CHARACTER_OPTIONS, DEFAULT_CHARACTER, characterPalette, composeGrid, contrastRatio, facePortraitGrid, mapGrid, miniGrid, type Avatar,
+} from "./avatar/character.ts";
+import { faceUri, miniUri } from "./avatar/spriteUris.ts";
+
+// Visual regression for the personal character at small sizes (M6 hotfix): the circular face chips and the map sprite.
+// Expected pixels were reviewed as images (docs/m6-screenshots/hotfix-*.png) and are stored in appearanceGolden.json;
+// the other cases state the requirement itself and never reuse a production helper to derive the expectation.
+const HEADS = ["gold_cap", "straw_hat", "star_beanie", "goggle_cap", "ranger_hat", "founders_crown", "none"] as const;
+const avatar = (over: Partial<Avatar>): Avatar => normalizeAvatar({ ...DEFAULT_CHARACTER, head: "gold_cap", outfit: "trail_jacket", pack: "daypack", ...over });
+
+test("the face chip shows the face, not the headwear, for both bases, every hairstyle and every head", () => {
+  for (const base of CHARACTER_OPTIONS.base) {
+    for (const hair of CHARACTER_OPTIONS.hair) {
+      for (const head of HEADS) {
+        const look = avatar({ base, hair, head });
+        const crop = facePortraitGrid(look);
+        const label = `${base}/${hair}/${head}`;
+        assert.deepEqual([crop.length, crop[0].length], [13, 13], label);
+        const flat = crop.flat();
+        // Skin and both eyes are in the crop; the headwear and hair fill less than half of it.
+        assert.ok(flat.filter((c) => c === "s").length >= 30, `${label}: not enough face`);
+        assert.ok(flat.filter((c) => c === "e").length >= 2, `${label}: eyes hidden`);
+        const eyeRow = crop.findIndex((row) => row.includes("e"));
+        assert.ok(eyeRow >= 4 && eyeRow <= 8, `${label}: the eyes are not near the middle (row ${eyeRow})`);
+        const covering = flat.filter((c) => "gGqcyYTBVvLgaiAdXx".includes(c) && c !== "s").length;
+        assert.ok(covering < 169 / 2, `${label}: headwear fills the chip`);
+      }
+    }
+  }
+});
+
+test("glasses, beard, stubble and freckles of the saved character are inside the face chip", () => {
+  const full = (over: Partial<Avatar>) => facePortraitGrid(avatar(over)).map((row) => row.join(""));
+  const bare = full({});
+  for (const detail of ["glasses", "freckles", "blush"] as const) assert.notDeepEqual(full({ detail }), bare, detail);
+  for (const facialHair of ["stubble", "moustache", "beard"] as const) assert.notDeepEqual(full({ facialHair }), bare, facialHair);
+  assert.ok(full({ facialHair: "beard", hairColour: "ocean" }).join("").includes("h"));
+  // The chin of the beard (full sprite row 15) is the last rows of the crop, not cut off.
+  assert.ok(composeGrid(avatar({ facialHair: "beard" }))[15].includes("h"));
+  assert.ok(full({ facialHair: "beard" })[10].includes("h"));
+});
+
+test("the map sprite keeps the shipped size, outline and anchor; only the face rows change", () => {
+  for (const base of CHARACTER_OPTIONS.base) {
+    for (const head of HEADS) {
+      const look = avatar({ base, head, hair: "curls", detail: "glasses", facialHair: "beard" });
+      const bare = miniGrid(look);
+      const drawn = mapGrid(look);
+      assert.deepEqual([drawn.length, drawn[0].length], [15, 13]);
+      for (let j = 0; j < 15; j++) {
+        for (let i = 0; i < 13; i++) {
+          // Transparency and outline never move: the sprite is not enlarged and the map anchor is unchanged.
+          assert.equal(drawn[j][i] === "." , bare[j][i] === ".", `${head} ${j},${i}`);
+          assert.equal(drawn[j][i] === "O", bare[j][i] === "O", `${head} ${j},${i}`);
+          if (j < 5 || j > 8) assert.equal(drawn[j][i], bare[j][i], `${head} ${j},${i} outside the face`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(mapGrid(avatar({})), miniGrid(avatar({})), "the default character has no extra details");
+  assert.match(miniUri(avatar({ detail: "glasses" })), /^data:image\/png;base64,/);
+});
+
+test("every face detail changes the map sprite for every skin tone and hair colour, and the options differ from each other", () => {
+  for (const skin of CHARACTER_OPTIONS.skin) {
+    for (const hairColour of CHARACTER_OPTIONS.hairColour) {
+      const text = (over: Partial<Avatar>) => mapGrid(avatar({ skin, hairColour, ...over })).map((row) => row.join("")).join("\n");
+      const bare = text({});
+      const seen = new Set([bare]);
+      for (const over of [{ detail: "glasses" }, { detail: "freckles" }, { detail: "blush" }, { facialHair: "stubble" }, { facialHair: "moustache" }, { facialHair: "beard" }] as Partial<Avatar>[]) {
+        const next = text(over);
+        assert.ok(!seen.has(next), `${skin}/${hairColour}/${JSON.stringify(over)} looks like another option`);
+        seen.add(next);
+      }
+      assert.notEqual(text({ detail: "glasses", facialHair: "beard" }), text({ detail: "glasses" }));
+    }
+  }
+});
+
+test("glasses, beard and moustache stand out from every skin tone at the map sprite's size", () => {
+  for (const skin of CHARACTER_OPTIONS.skin) {
+    for (const hairColour of CHARACTER_OPTIONS.hairColour) {
+      const look = avatar({ skin, hairColour, detail: "glasses", facialHair: "beard" });
+      const colours = characterPalette(look);
+      const glassesOnly = mapGrid(avatar({ skin, hairColour, detail: "glasses" }));
+      const frame = glassesOnly[5 + 1][5 + 1]; // the bridge between the eyes
+      assert.ok(contrastRatio(colours[frame], colours.s) >= 3, `${skin}: glasses frame ${contrastRatio(colours[frame], colours.s)}`);
+      const beard = mapGrid(avatar({ skin, hairColour, facialHair: "beard" }))[8][6];
+      assert.ok(contrastRatio(colours[beard], colours.s) >= 1.5, `${skin}/${hairColour}: beard ${contrastRatio(colours[beard], colours.s)}`);
+    }
+  }
+});
+
+test("hair colour and style reach the map sprite", () => {
+  const grid = (over: Partial<Avatar>) => mapGrid(avatar({ ...over })).map((row) => row.join("")).join("\n");
+  for (const hair of CHARACTER_OPTIONS.hair.filter((id) => id !== "crop")) assert.notEqual(grid({ hair }), grid({}), hair);
+  const palette = (over: Partial<Avatar>) => characterPalette(avatar(over));
+  assert.notDeepEqual(palette({ hairColour: "ginger" }).h, palette({}).h);
+  assert.notDeepEqual(palette({ skin: "deep" }).s, palette({}).s);
+});
+
+test("face crops and map sprites match the reviewed images for representative appearances", () => {
+  const golden: { look: Partial<Avatar>; face: string[]; map: string[] }[] = JSON.parse(readFileSync(new URL("./avatar/appearanceGolden.json", import.meta.url), "utf8"));
+  assert.ok(golden.length >= 12);
+  for (const { look, face, map } of golden) {
+    const wearing = avatar(look);
+    assert.deepEqual(facePortraitGrid(wearing).map((row) => row.join("")), face, `face ${JSON.stringify(look)}`);
+    assert.deepEqual(mapGrid(wearing).map((row) => row.join("")), map, `map ${JSON.stringify(look)}`);
+  }
+});
+
+test("a face chip is a nearest-neighbour image of whole pixels at a fixed size", () => {
+  const uri = faceUri(avatar({ detail: "glasses" }), 12);
+  const bytes = Buffer.from(uri.split(",")[1], "base64");
+  assert.equal(bytes.readUInt32BE(16), 13 * 12);
+  assert.equal(bytes.readUInt32BE(20), 13 * 12);
+});

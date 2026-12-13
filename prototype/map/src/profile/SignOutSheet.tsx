@@ -7,7 +7,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOutOnRequest } from "../auth";
 import { revokePushOnSignOut } from "../social/pushRoute";
-import { largeSprite } from "../avatar/sprites";
+import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { useAccountId } from "../AccountContext";
 import { syncStorage } from "../syncStorage";
@@ -83,7 +83,7 @@ export function SignOutSheet() {
     <SignOutSheetView
       model={model}
       email={identity?.email ?? null}
-      portrait={largeSprite(look)}
+      portrait={faceSprite(look)}
       busy={busy}
       error={error}
       afterSync={afterSync}

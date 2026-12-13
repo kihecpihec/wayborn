@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "FEED",
+      "before": "dd567c6dd88c590a0dc1a8f362ac190672ccba6d1d86e3df7f77087d6e96fc07",
+      "after": "2b096196cf3941599c4473508ead3f9e10cab60c9bf2e63826e3f4a4bb2e825b",
+      "rationale": "A default audience with automatic sharing of confirmed adventures, per the owner's iPhone feedback (D25 amendment).",
+      "impact": "FEED rule added; FEED-07..11 added (automatic Friends default for new players, Private for existing, no change to existing adventures, per-adventure override, blocked/unnamed exclusion, Settings screen). FEED-01..06 unchanged. Status stays planned.",
+      "review": "Privacy review: previously private adventures must never become visible without a player's action (FEED-08/09/10); the backfill keeps every existing player Private. Check that an automatic share starts as a summary and that the shape is only attached while shared."
+    },
+    {
+      "feature": "COSMETIC",
+      "before": "b5c8eb78f02a8dd8f8c89aabf73a831055ee189fd7af71330922d03a3be81e8e",
+      "after": "02201dd6e7b667b52cce7ac5f2ccb65def8c1d022e7fc6a391a283e569475537",
+      "rationale": "Portrait chips and the map sprite must show the saved face (iPhone feedback after M6).",
+      "impact": "One rule and COSMETIC-09, COSMETIC-10 added. COSMETIC-01..08 unchanged. Status stays planned.",
+      "review": "Review the reviewed-image golden (docs/m6-screenshots/hotfix-*.png) against src/avatar/appearanceGolden.json; face rows changed only inside the existing 13 x 15 map sprite."
+    },
+    {
+      "feature": "NAV",
+      "before": "551ecdd63b18d034e0b05f7c1df28812f2201f44cf15608637a320f840a6a67f",
+      "after": "186d559cd484377c0609be682ff7ff85d15e7d643d8c0f04798abda144d4e5f8",
+      "rationale": "Settings gains one row for the default sharing audience (D25 amendment).",
+      "impact": "NAV-08 expected result mentions the Activity sharing row; no scenario added or removed. Status stays planned.",
+      "review": "Confirm the row is the only Settings addition of this hotfix."
+    }
+  ]
+}

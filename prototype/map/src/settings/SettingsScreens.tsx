@@ -2,12 +2,13 @@
 // SET-06 Privacy (location only), SET-04 Map & display (style only) and an undesigned Map data
 // and licences page, plus Specialization (M3). Items of later milestones (notifications, sharing, blocked
 // players, territory filters, devices, deletion) are not shown (NAV-08).
-import { largeSprite } from "../avatar/sprites";
+import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
-import React from "react";
+import React, { useCallback } from "react";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
-import { useRouter } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useLoad, useSocial } from "../social/SocialProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import {
   AppText,
@@ -61,8 +62,13 @@ export function SettingsScreen() {
   const location = describeLocationAccess(useLocationAccess());
   const { style } = useMapStyle();
   const { specialization } = useSpecialization();
-  const portrait = largeSprite(useEconomy().look);
-  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked") => () => {
+  const social = useSocial();
+  const portrait = faceSprite(useEconomy().look);
+  // The default audience for new adventures, refreshed whenever this screen is shown again.
+  const prefs = useLoad(() => social.api.sharingPrefs(), "settings-sharing");
+  const sharing = prefs.data ? (prefs.data.audience === "friends" ? "Friends" : "Private") : undefined;
+  useFocusEffect(useCallback(() => void prefs.reload(), [prefs.reload])); // eslint-disable-line react-hooks/exhaustive-deps
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing") => () => {
     haptics.selection();
     router.push(path);
   };
@@ -89,6 +95,7 @@ export function SettingsScreen() {
       </ListGroup>
       <Label title="Social" />
       <ListGroup>
+        <ListRow testID="settings-sharing" icon="friends" iconFill={color.tileGreen} label="Activity sharing" value={sharing} onPress={open("/profile/sharing")} />
         <ListRow testID="settings-notifications" icon="bell" iconFill={color.tileRed} label="Notifications" onPress={open("/profile/notifications")} />
         <ListRow testID="settings-blocked" icon="block" iconFill={color.tileNeutral} label="Blocked players" onPress={open("/profile/blocked")} />
       </ListGroup>

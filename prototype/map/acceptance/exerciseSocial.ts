@@ -15,6 +15,10 @@ const cases: Record<string, string> = {
   "FEED-04": "a card holds no cells, coordinates or exact time",
   "FEED-05": "only the author can share, and only a confirmed adventure",
   "FEED-06": "any confirmed adventure can be shared as a summary",
+  "FEED-07": "a new player shares confirmed adventures with friends by default",
+  "FEED-08": "the Private default keeps confirmed adventures private",
+  "FEED-09": "a choice for one adventure always wins",
+  "FEED-10": "automatic sharing needs a display name",
   "NOTIFY-01": "a takeover of several cells makes one grouped event",
   "NOTIFY-02": "a token moved to another account|a failed delivery is retried",
   "NOTIFY-04": "quiet hours hold push",
@@ -28,7 +32,10 @@ const cases: Record<string, string> = {
 // Pure client rules (framing and tap routing) are unit cases in src/socialModel.test.ts.
 const unitCases: Record<string, string> = {
   "NOTIFY-11": "a tapped notification opens only inbox paths",
+  "COSMETIC-09": "the face chip shows the face|face details of the saved character are inside the face chip|nearest-neighbour image",
+  "COSMETIC-10": "the map sprite keeps the shipped size|every face detail changes the map sprite|stand out from every skin tone|hair colour and style reach|match the reviewed images",
 };
+const unitFiles: Record<string, string> = { "NOTIFY-11": "src/socialModel.test.ts" };
 export const socialScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 // NOTIFY-10 is a browser scenario (ui/social.spec.ts); a unit case in socialModel.test.ts covers the framing maths.
 
@@ -37,7 +44,7 @@ export async function exerciseSocial({ id }: { id: string }) {
   const env = { ...process.env };
   delete env.NODE_TEST_CONTEXT;
   const unit = id in unitCases;
-  const args = ["--import", "tsx", "--test", "--test-reporter=tap", `--test-name-pattern=${unit ? unitCases[id] : cases[id]}`, unit ? "src/socialModel.test.ts" : "acceptance/social.test.ts"];
+  const args = ["--import", "tsx", "--test", "--test-reporter=tap", `--test-name-pattern=${unit ? unitCases[id] : cases[id]}`, unit ? (unitFiles[id] ?? "src/appearanceVisual.test.ts") : "acceptance/social.test.ts"];
   let output: string;
   try {
     ({ stdout: output } = await promisify(execFile)(process.execPath, args, { cwd: new URL("..", import.meta.url), env, timeout: 120000 }));

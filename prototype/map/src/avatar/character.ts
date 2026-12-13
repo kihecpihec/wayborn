@@ -135,6 +135,16 @@ export function composeGrid(avatar: Avatar): Grid {
 /** Head and shoulders (rows 0 to 16, columns 2 to 18): option tiles and territory owner labels. */
 export const portraitGrid = (avatar: Avatar): Grid => composeGrid(avatar).slice(0, 17).map((row) => row.slice(2, 19));
 
+/**
+ * The face portrait of the circular avatar chips: rows 5 to 17 and columns 4 to 16 (13 x 13), the lower hat or hair,
+ * the whole face (rows 9 to 15, so glasses and beards are inside) and the collar, centred on the eyes. The head
+ * and shoulders crop above is for the option tiles, where the top of the hair must show.
+ */
+export const FACE_ROWS = [5, 18] as const;
+export const FACE_COLUMNS = [4, 17] as const;
+export const facePortraitGrid = (avatar: Avatar): Grid =>
+  composeGrid(avatar).slice(FACE_ROWS[0], FACE_ROWS[1]).map((row) => row.slice(FACE_COLUMNS[0], FACE_COLUMNS[1]));
+
 /** The 13 x 15 map sprite, outlined like the shipped one. */
 export function miniGrid(avatar: Avatar): Grid {
   const character = normalizeCharacter(avatar);
@@ -163,4 +173,65 @@ export function miniGrid(avatar: Avatar): Grid {
     }
   }
   return result;
+}
+
+/**
+ * Face details on the map sprite's three face rows (inner rows 4 to 6 of the 11 x 13 sprite, eyes at row 5, columns 3
+ * and 7). Each is a few whole pixels in the same palette keys as the large sprite, so nothing is smoothed or enlarged:
+ * glasses are two dark rings round the eyes joined by a bridge, a beard fills the chin row and hangs onto the collar,
+ * a moustache is two dashes, stubble alternates the darker skin shade (coordinates only; the colour is chosen below), freckles and blush mark the cheeks.
+ */
+export const MINI_DETAILS: Record<"glasses" | "freckles" | "blush", readonly (readonly [number, number])[]> = {
+  glasses: [[4, 3], [4, 7], [5, 2], [5, 4], [5, 5], [5, 6], [5, 8], [6, 3], [6, 7]],
+  freckles: [[6, 3], [6, 5], [6, 7]],
+  blush: [[6, 2], [6, 3], [6, 7], [6, 8]],
+};
+export const MINI_FACIAL_HAIR: Record<"stubble" | "moustache" | "beard", readonly (readonly [number, number])[]> = {
+  stubble: [[6, 2], [6, 4], [6, 6], [6, 8], [5, 2], [5, 8]],
+  moustache: [[6, 3], [6, 4], [6, 6], [6, 7]],
+  beard: [[5, 2], [5, 8], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [6, 8], [7, 4], [7, 5], [7, 6]],
+};
+
+const luminance = ([r, g, b]: Rgb) => {
+  const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+};
+export const contrastRatio = (a: Rgb, b: Rgb) => {
+  const [x, y] = [luminance(a), luminance(b)];
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+/** The first palette key that stands out from the skin at the sprite's size, else the one that stands out most. */
+function legible(colours: Record<string, Rgb>, keys: readonly string[], skin: Rgb, minimum: number): string {
+  let best = keys[0];
+  for (const key of keys) {
+    if (contrastRatio(colours[key], skin) >= minimum) return key;
+    if (contrastRatio(colours[key], skin) > contrastRatio(colours[best], skin)) best = key;
+  }
+  return best;
+}
+
+/**
+ * The map sprite with the saved face details: what the World Map draws for the player. `miniGrid` is the bare design
+ * sprite. A detail whose design colour would vanish against the chosen skin or hair (dark frames on deep skin, an
+ * auburn beard on a brown face) takes the next legible shade of the same palette instead.
+ */
+export function mapGrid(avatar: Avatar): Grid {
+  const character = normalizeCharacter(avatar);
+  const grid = miniGrid(avatar);
+  const colours = palette(character);
+  const skin = colours.s;
+  const put = (list: readonly (readonly [number, number])[], key: string) => {
+    for (const [j, i] of list) if (grid[j + 1][i + 1] !== "." && grid[j + 1][i + 1] !== "O") grid[j + 1][i + 1] = key;
+  };
+  const choose = {
+    glasses: () => legible(colours, ["d", "z", "w"], skin, 3),
+    freckles: () => legible(colours, ["r", "O"], skin, 1.6),
+    blush: () => legible(colours, ["P", "x", "w"], skin, 1.5),
+    stubble: () => "k",
+    moustache: () => legible(colours, ["h", "H", "O", "z"], skin, 1.5),
+    beard: () => legible(colours, ["h", "H", "O", "z"], skin, 1.5),
+  };
+  if (character.detail !== "none") put(MINI_DETAILS[character.detail], choose[character.detail]());
+  if (character.facialHair !== "none") put(MINI_FACIAL_HAIR[character.facialHair], choose[character.facialHair]());
+  return grid;
 }

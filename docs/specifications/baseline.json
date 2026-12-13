@@ -35,7 +35,7 @@
       ]
     },
     "NAV": {
-      "digest": "551ecdd63b18d034e0b05f7c1df28812f2201f44cf15608637a320f840a6a67f",
+      "digest": "186d559cd484377c0609be682ff7ff85d15e7d643d8c0f04798abda144d4e5f8",
       "status": "planned",
       "scenarios": [
         "NAV-01",
@@ -268,7 +268,7 @@
       ]
     },
     "COSMETIC": {
-      "digest": "b5c8eb78f02a8dd8f8c89aabf73a831055ee189fd7af71330922d03a3be81e8e",
+      "digest": "02201dd6e7b667b52cce7ac5f2ccb65def8c1d022e7fc6a391a283e569475537",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
@@ -278,7 +278,9 @@
         "COSMETIC-05",
         "COSMETIC-06",
         "COSMETIC-07",
-        "COSMETIC-08"
+        "COSMETIC-08",
+        "COSMETIC-09",
+        "COSMETIC-10"
       ]
     },
     "CHEST": {
@@ -393,7 +395,7 @@
       ]
     },
     "FEED": {
-      "digest": "dd567c6dd88c590a0dc1a8f362ac190672ccba6d1d86e3df7f77087d6e96fc07",
+      "digest": "2b096196cf3941599c4473508ead3f9e10cab60c9bf2e63826e3f4a4bb2e825b",
       "status": "planned",
       "scenarios": [
         "FEED-01",
@@ -401,7 +403,12 @@
         "FEED-03",
         "FEED-04",
         "FEED-05",
-        "FEED-06"
+        "FEED-06",
+        "FEED-07",
+        "FEED-08",
+        "FEED-09",
+        "FEED-10",
+        "FEED-11"
       ]
     },
     "NOTIFY": {

@@ -3,7 +3,7 @@
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
 import { HEADS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
-import { characterPalette, composeGrid, isDefaultCharacter, miniGrid, portraitGrid, type Avatar } from "./character.ts";
+import { characterPalette, composeGrid, facePortraitGrid, isDefaultCharacter, mapGrid, portraitGrid, type Avatar } from "./character.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
 import { pngDataUri } from "./png.ts";
 
@@ -31,13 +31,19 @@ export const composedLargeUri = (value: unknown) => {
 export function miniUri(value: unknown): string {
   const avatar = normalizeAvatar(value);
   if (isShipped(avatar)) return miniDataUris[lookKey(avatar)];
-  return remember(`m:${avatarKey(avatar)}`, () => pngDataUri(miniGrid(avatar), characterPalette(avatar), 10));
+  return remember(`m:${avatarKey(avatar)}`, () => pngDataUri(mapGrid(avatar), characterPalette(avatar), 10));
 }
 
 /** Head and shoulders, 17 x 17 cells, for option tiles and territory owner labels. */
 export const portraitUri = (value: unknown, scale = 4) => {
   const avatar = normalizeAvatar(value);
   return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(portraitGrid(avatar), characterPalette(avatar), scale));
+};
+
+/** The face of the circular chips (Friends, Find, Inbox, feed, territory tags, Profile): 13 x 13 cells centred on the eyes. */
+export const faceUri = (value: unknown, scale = 12) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`f${scale}:${avatarKey(avatar)}`, () => pngDataUri(facePortraitGrid(avatar), characterPalette(avatar), scale));
 };
 
 /** The Founder's Crown alone, for the small mark beside a founder's name on the map. */

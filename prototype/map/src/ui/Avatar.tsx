@@ -5,6 +5,7 @@ import {
   View,
   type ImageSourcePropType,
 } from "react-native";
+import { faceUri } from "../avatar/spriteUris";
 import { AppText } from "./AppText";
 import { XpBar } from "./Progress";
 import { color, shadow } from "./tokens";
@@ -13,23 +14,22 @@ import type { XpBarInput } from "./xpBar";
 // Canonical artwork copied unchanged from design/assets (default look). Callers pass
 // the equipped sources (M5); appearance never changes gameplay.
 const art = {
-  portrait: require("../../assets/ui/char-default.png"),
   identity: require("../../assets/ui/profile-player-v2.png"),
   worldPresence: require("../../assets/ui/mini-default.png"),
 };
 
 /**
- * Circular head crop of the equipped character with a gold ring (player chip,
- * settings identity card). `size` is the outer diameter.
+ * Circular face of the equipped character with a gold ring (player chip, settings identity card, friends, inbox,
+ * feed). `source` is the 13 x 13 face crop from `faceSprite`/`faceUri` (centred on the eyes), drawn to fill the
+ * circle; `size` is the outer diameter. Without a source it shows the shipped default character.
  */
 export function AvatarPortrait({
   size = 40,
-  source = art.portrait,
+  source,
 }: {
   size?: number;
   source?: ImageSourcePropType;
 }) {
-  // Crop geometry from the Player chip: a 52x64 sprite at (-6, 0) inside a 40 pt circle.
   const k = size / 40;
   return (
     <View
@@ -44,15 +44,9 @@ export function AvatarPortrait({
       ]}
     >
       <Image
-        source={source}
+        source={source ?? { uri: faceUri({}) }}
         resizeMode="stretch"
-        style={{
-          position: "absolute",
-          left: -6 * k,
-          top: 0,
-          width: 52 * k,
-          height: 64 * k,
-        }}
+        style={[styles.face, { imageRendering: "pixelated" } as object]}
       />
     </View>
   );
@@ -175,6 +169,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.avatarPortraitFill,
     borderColor: color.accent,
   },
+  face: { width: "100%", height: "100%" },
   chip: {
     alignSelf: "flex-start",
     height: 48,

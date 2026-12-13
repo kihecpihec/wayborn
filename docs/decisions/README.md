@@ -643,3 +643,15 @@ Status: accepted by Ismar on 13 December 2026 with the amendments marked **(amen
 10b. **(amended) Show on map** frames only the lost cells that are inside the player's own revealed map; if none are
     revealed on this phone nothing is framed and the button is disabled.
 11. **Retention:** read inbox events are kept 90 days, unread ones until read (cleanup is an operator task).
+12. **(amended 13 December 2026, owner iPhone feedback) Default activity audience.** Settings has Activity sharing with
+    two choices for adventures confirmed from then on: Friends or Private. New players start with Friends and the
+    screen says what it shares (summary, time, distance, places found, zone shape; never route or place). Every player
+    who existed when it shipped is set to Private by the migration and stays so until they choose. A confirmed
+    adventure follows the default automatically (best effort, needs a display name, honours friendships and blocks, never
+    blocks an expedition). A choice for one adventure always wins and is never overwritten; changing the default never
+    changes an existing adventure; older adventures can still be shared by hand. The zone shape stays drawn by the
+    author's device and is attached afterwards, only while the adventure is shared. Scenarios FEED-07..11.
+13. **(amended 13 December 2026) Faces on small avatars.** Circular chips show a 13 x 13 face crop centred on the eyes,
+    and the World Map character draws glasses, freckles, blush, stubble, moustache and beard in whole pixels inside the
+    existing 13 x 15 sprite (colours that would vanish against skin or hair use a legible shade of the same palette).
+    Scenarios COSMETIC-09, COSMETIC-10.
