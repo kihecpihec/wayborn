@@ -16,7 +16,7 @@ import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
-import { largeSprite } from "./avatar/sprites";
+import { faceSprite } from "./avatar/sprites";
 import { useEconomy } from "./economy/EconomyProvider";
 import { contextualLocationRequest } from "./locationExplanation";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
@@ -453,7 +453,7 @@ export default function MapHome() {
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {model.top === "player" ? (
           <PlayerChip
-          portrait={largeSprite(look)}
+          portrait={faceSprite(look)}
             level={progressKnown ? level : null}
             confirmedXp={walks.progress.xp}
             levelStartXp={bounds.start}

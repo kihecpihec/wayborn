@@ -3,14 +3,15 @@
 import React, { useState, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { AppText, AvatarPortrait, Button, Card, Chip, Icon, RaisedSurface, color, radius, type IconName } from "../ui";
-import { portraitUri } from "../avatar/spriteUris";
+import { normalizeAvatar } from "../avatar/appearance";
+import { faceSprite } from "../avatar/sprites";
 import { modeLabel } from "../activityMode";
 import { SilhouetteImage } from "../territory/ZoneImage";
 import { ago, cardStats, decodeSilhouette } from "./model";
 import type { Card as FeedCard, Look } from "./types";
 
 export const Portrait = ({ look, size = 44 }: { look: Look; size?: number }) => (
-  <AvatarPortrait size={size} source={{ uri: portraitUri(look, 3) }} />
+  <AvatarPortrait size={size} source={faceSprite(normalizeAvatar(look))} />
 );
 
 export function PlayerRow({

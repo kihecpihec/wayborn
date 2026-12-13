@@ -59,3 +59,13 @@ after 24 hours. Setup and credentials: `docs/m6-push-setup.md`. Android push is 
    version; testers must install the new build to get M6 at all.
 4. This native build also carries the corrected iOS location purpose string (approved; now in `app.json`).
 5. Operator cleanup: delete read inbox events older than 90 days (statement in the operations file).
+
+## Hotfix: automatic sharing and faces (13 December 2026)
+
+Migration `202612150001_activity_sharing.sql` (additive): table `sharing_prefs` (no row = Friends; existing users backfilled
+Private with `chosen = false`), RPCs `sharing_prefs_get`, `sharing_prefs_set`, `capture_shapes_pending`, `capture_shape_attach`
+and the insert trigger `expedition_auto_share` on `expeditions` (exceptions are swallowed so an expedition is never
+affected). The client attaches the shape from its own cells (`src/social/ShareShapeSync.tsx`). Settings > Activity sharing
+(`/profile/sharing`) uses the Specialization list pattern because no dedicated design exists (report to design).
+Chips use `faceUri`/`faceSprite` (rows 5 to 17, columns 4 to 16 of the full sprite); the map sprite is `mapGrid`.
+Review images: `docs/m6-screenshots/hotfix-*.png`. Not verified on a device.

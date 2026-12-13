@@ -6,14 +6,14 @@ import React, { useState } from "react";
 import { Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ListGroup, ListRow, color } from "../ui";
+import { AppText, Button, ListFootnote, ListGroup, ListRow, color, haptics } from "../ui";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerRow } from "./parts";
 import { usePush } from "./PushProvider";
 import { openSystemSettings, pushSupported } from "./push";
 import { TimeField } from "./TimeField";
 import { useLoad, useSocial } from "./SocialProvider";
-import type { NotificationPrefs } from "./types";
+import type { Audience, NotificationPrefs } from "./types";
 
 const track = { false: color.surfaceRaised, true: color.success } as const;
 
@@ -110,6 +110,74 @@ export function BlockedScreen() {
         </ListGroup>
       ) : null}
       {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
+    </PushedScreen>
+  );
+}
+
+// Activity sharing (D25 amendment): the default for adventures confirmed from now on. Friends for new players; a player
+// who existed before it keeps Private until they choose. It never changes an adventure that already exists: each one
+// can still be shared or hidden from its own screen. Pattern: the Specialization list (no dedicated design yet).
+const OPTIONS: { audience: Audience; label: string; detail: string; icon: "friends" | "lock" }[] = [
+  { audience: "friends", label: "Friends", detail: "Share a summary and a zone shape automatically", icon: "friends" },
+  { audience: "private", label: "Private", detail: "Share only the adventures you choose", icon: "lock" },
+];
+export function ActivitySharingScreen() {
+  const router = useRouter();
+  const { api } = useSocial();
+  const view = useLoad(() => api.sharingPrefs(), "sharing-prefs");
+  const [edited, setEdited] = useState<Audience | null>(null);
+  const [error, setError] = useState("");
+  const current = edited ?? view.data?.audience ?? null;
+  const choose = async (next: Audience) => {
+    if (next === current) return;
+    haptics.selection();
+    const before = edited;
+    setEdited(next);
+    const result = await api.setSharingPrefs(next);
+    if (result?.status !== "ok") {
+      setEdited(before);
+      setError("Can't reach Wayborn. Your choice was not saved.");
+    } else setError("");
+  };
+  return (
+    <PushedScreen title="Activity sharing" testID="sharing-screen" onBack={() => router.back()}>
+      {view.status === "offline" && !current ? <OfflineNotice what="your sharing choice" retry={() => void view.reload()} /> : null}
+      {current ? (
+        <>
+          <AppText variant="overline" tone="textSecondary">NEW ADVENTURES</AppText>
+          <ListGroup>
+            {OPTIONS.map((option) => (
+              <ListRow
+                key={option.audience}
+                testID={`sharing-${option.audience}`}
+                icon={option.icon}
+                iconFill={color.tileBlue}
+                label={option.label}
+                value={option.audience === current ? "Selected" : undefined}
+                valueTone={option.audience === current ? "textSuccess" : "textSecondary"}
+                accessibilityLabel={`${option.label}. ${option.detail}${option.audience === current ? ", selected" : ""}`}
+                onPress={() => void choose(option.audience)}
+                chevron={false}
+              />
+            ))}
+          </ListGroup>
+          <ListFootnote
+            text={
+              current === "friends"
+                ? "Each adventure you finish is shared with your friends once it is confirmed: the time, distance, places found and a zone shape. Never the route or where it is. Blocked players never see it."
+                : "Nothing is shared unless you choose to. You can share any adventure from its own screen."
+            }
+          />
+          {view.data && !view.data.chosen && !edited ? (
+            <Notice title={view.data.audience === "private" ? "Kept private until you choose" : "Friends is the default"} body={view.data.audience === "private" ? "You joined before automatic sharing, so nothing changed for you. Pick Friends to share new adventures automatically." : "New adventures are shared with friends unless you change this. Adventures you finished earlier stay private."} />
+          ) : null}
+          <AppText variant="caption" tone="textSecondary">
+            Changing this never changes adventures you already finished. Open any adventure to share it, or to stop sharing it, whenever you like.
+          </AppText>
+          {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
+        </>
+      ) : null}
+      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
     </PushedScreen>
   );
 }

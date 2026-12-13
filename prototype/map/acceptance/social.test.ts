@@ -36,7 +36,9 @@ const take = (count: number) => {
 type Result = Record<string, any>;
 type Player = { id: string; name: string; email: string; password: string; client: SupabaseClient };
 const created: string[] = [];
-async function player(named = true): Promise<Player> {
+// `sharing`: "private" sets the historic Private default explicitly, so the older cases keep their meaning;
+// "new" is a player who has never chosen (no row), which is what a new account is.
+async function player(named = true, sharing: "private" | "new" = "private"): Promise<Player> {
   const email = `${randomUUID()}@example.test`;
   const password = randomUUID();
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
@@ -46,6 +48,7 @@ async function player(named = true): Promise<Player> {
   assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
   const name = `S${randomUUID().replace(/-/g, "").slice(0, 10)}`;
   if (named) assert.equal((await client.rpc("set_display_name", { p_name: name })).data.status, "ok");
+  if (sharing === "private") assert.equal((await client.rpc("sharing_prefs_set", { p_audience: "private" })).data.status, "ok");
   return { id: data.user!.id, name, email, password, client };
 }
 after(async () => {
@@ -299,6 +302,115 @@ describe("sharing and the feed", () => {
     assert.equal(shown.areaM2, 2150);
   });
 });
+describe("automatic sharing and the default audience", () => {
+  const prefs = (p: Player) => rpc(p.client, "sharing_prefs_get");
+  const setDefault = (p: Player, audience: string) => rpc(p.client, "sharing_prefs_set", { p_audience: audience });
+  const audienceOf = async (p: Player, id: string) => (await rpc(p.client, "capture_audience_get", { p_expedition: id })).audience;
+
+  test("a new player shares confirmed adventures with friends by default, and the shape follows from the device", async () => {
+    const author = await player(true, "new");
+    const friend = await player();
+    await befriend(friend, author);
+    assert.deepEqual(await prefs(author), { audience: "friends", chosen: false });
+    const id = await capture(author, take(4));
+    assert.equal(await audienceOf(author, id), "friends");
+    const card = (await feed(friend)).cards[0];
+    assert.equal(card.id, id);
+    assert.equal(card.silhouette, null); // a summary until the author's device draws the shape
+    assert.equal(card.areaM2, 4 * 2150);
+    assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 1);
+    // The device attaches the shape; the share, its time and the notice stay as they were.
+    assert.deepEqual(await rpc(author.client, "capture_shapes_pending"), [id]);
+    assert.equal((await rpc(author.client, "capture_shape_attach", { p_expedition: id, p_silhouette: "1".repeat(384) })).status, "invalid");
+    assert.equal((await rpc(author.client, "capture_shape_attach", { p_expedition: id, p_silhouette: silhouette })).status, "ok");
+    assert.deepEqual(await rpc(author.client, "capture_shapes_pending"), []);
+    assert.equal((await feed(friend)).cards[0].silhouette, silhouette);
+    assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 1);
+    // A late device can never re-share what the author made private in the meantime, nor attach to someone else's adventure.
+    const quick = await capture(author, take(4));
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: quick, p_audience: "private" })).status, "ok");
+    assert.equal((await rpc(author.client, "capture_shape_attach", { p_expedition: quick, p_silhouette: silhouette })).status, "not_found");
+    assert.equal(await audienceOf(author, quick), "private");
+    assert.equal((await rpc(friend.client, "capture_shape_attach", { p_expedition: id, p_silhouette: silhouette })).status, "not_found");
+    // An adventure that captured nothing is shared too, as a summary, and needs no shape.
+    const walk = await finalizeEmpty(author);
+    assert.equal(await audienceOf(author, walk), "friends");
+    assert.deepEqual(await rpc(author.client, "capture_shapes_pending"), []);
+  });
+
+  test("the Private default keeps confirmed adventures private, and changing it never touches an existing adventure", async () => {
+    const author = await player();
+    const friend = await player();
+    await befriend(friend, author);
+    await setDefault(author, "private");
+    const before = await capture(author, take(3));
+    assert.equal(await audienceOf(author, before), "private");
+    assert.equal((await feed(friend)).cards.length, 0);
+    assert.deepEqual(await setDefault(author, "friends"), { status: "ok", audience: "friends" });
+    // The older private adventure is not exposed by the change.
+    assert.equal(await audienceOf(author, before), "private");
+    assert.equal((await feed(friend)).cards.length, 0);
+    const after = await capture(author, take(3));
+    assert.equal(await audienceOf(author, after), "friends");
+    assert.deepEqual((await feed(friend)).cards.map((c: Result) => c.id), [after]);
+    // Switching back stops sharing new adventures, and the one already shared keeps its audience until the author changes it.
+    await setDefault(author, "private");
+    const later = await capture(author, take(3));
+    assert.equal(await audienceOf(author, later), "private");
+    assert.equal(await audienceOf(author, after), "friends");
+    assert.equal((await setDefault(author, "public")).status, "invalid");
+    assert.equal((await setDefault(author, null as never)).status, "invalid");
+    assert.deepEqual(await prefs(author), { audience: "private", chosen: true });
+  });
+
+  test("a choice for one adventure always wins over the default, and an older adventure can be shared later", async () => {
+    const author = await player(true, "new");
+    const friend = await player();
+    await befriend(friend, author);
+    const first = await capture(author, take(3));
+    assert.equal(await audienceOf(author, first), "friends");
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: first, p_audience: "private" })).status, "ok");
+    assert.equal((await feed(friend)).cards.length, 0);
+    assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 0);
+    // Nothing re-shares it later: not another adventure and not a change of the default.
+    await capture(author, take(3));
+    await setDefault(author, "friends");
+    assert.equal(await audienceOf(author, first), "private");
+    // An adventure from before the player chose Friends can still be shared by hand.
+    await setDefault(author, "private");
+    const older = await capture(author, take(3));
+    assert.equal(await audienceOf(author, older), "private");
+    assert.equal((await share(author, older)).status, "ok");
+    assert.equal((await feed(friend)).cards.some((c: Result) => c.id === older), true);
+  });
+
+  test("automatic sharing needs a display name, skips blocked friends and exposes no place", async () => {
+    const unnamed = await player(false, "new");
+    assert.equal(await audienceOf(unnamed, await finalizeEmpty(unnamed)), "private");
+    // Choosing a name later exposes nothing that was confirmed before it.
+    const earlier = await finalizeEmpty(unnamed);
+    assert.equal((await unnamed.client.rpc("set_display_name", { p_name: unnamed.name })).data.status, "ok");
+    assert.equal(await audienceOf(unnamed, earlier), "private");
+    const author = await player(true, "new");
+    const friend = await player();
+    const blocked = await player();
+    await befriend(friend, author);
+    await befriend(blocked, author);
+    await rpc(author.client, "player_block", { p_name: blocked.name });
+    const id = await capture(author, take(5));
+    assert.equal((await feed(blocked)).cards.length, 0);
+    assert.equal((await inbox(blocked, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 0);
+    const card = (await feed(friend)).cards[0];
+    assert.equal(card.id, id);
+    assert.deepEqual(Object.keys(card).sort(), ["areaM2", "author", "distanceM", "id", "look", "minutes", "mode", "newCells", "sharedAt", "silhouette"]);
+    assert.equal(card.sharedAt % 3_600_000, 0);
+    const stranger = await player();
+    assert.equal((await feed(stranger)).cards.length, 0);
+    // Tables stay closed to clients; the preference is reachable only through its RPCs.
+    assert.ok((await author.client.from("sharing_prefs").select("*")).error);
+  });
+});
+
 async function finalizeEmpty(p: Player) {
   const id = randomUUID();
   const at = Date.now() - 1000;

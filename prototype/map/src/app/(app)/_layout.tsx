@@ -7,6 +7,7 @@ import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { EconomyProvider } from "../../economy/EconomyProvider";
 import { SocialProvider } from "../../social/SocialProvider";
+import { ShareShapeSync } from "../../social/ShareShapeSync";
 import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
@@ -58,6 +59,7 @@ export default function SignedInLayout() {
               <SpecializationProvider>
               {/* Default for the Map; navy tabs set "light" while focused. */}
               <StatusBar style="dark" />
+              <ShareShapeSync />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 {/* Completion and sync results (M2-06..M2-08, M2-10): a native form sheet over

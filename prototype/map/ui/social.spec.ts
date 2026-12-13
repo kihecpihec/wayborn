@@ -135,3 +135,28 @@ test('NOTIFY-10: Show on map is offered only for revealed ground', async ({ page
     .toEqual([-48, 103]);
   await admin.auth.admin.deleteUser(taker.id);
 });
+
+// FEED-11: the default audience for new adventures, chosen in Settings. A new account starts with Friends, says what that
+// shares and that earlier adventures are unchanged, and a change to Private is kept.
+test('FEED-11: Activity sharing defaults to Friends for a new player and a change is kept', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.getByRole('tab', { name: 'Profile', exact: true }).click();
+  await page.getByRole('button', { name: /Settings/ }).first().click();
+  await expect(page.getByTestId('settings-sharing')).toContainText('Friends');
+  await page.getByTestId('settings-sharing').click();
+  const screen = page.getByTestId('sharing-screen');
+  await expect(screen.getByTestId('sharing-friends')).toContainText('Selected');
+  await expect(screen.getByText('Never the route or where it is.', { exact: false })).toBeVisible();
+  await expect(screen.getByText('Adventures you finished earlier stay private.', { exact: false })).toBeVisible();
+  await screen.getByTestId('sharing-private').click();
+  await expect(screen.getByTestId('sharing-private')).toContainText('Selected');
+  await expect(screen.getByText('Nothing is shared unless you choose to.', { exact: false })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId('settings-sharing')).toContainText('Private');
+  await page.getByTestId('settings-sharing').click();
+  await expect(page.getByTestId('sharing-screen').getByTestId('sharing-private')).toContainText('Selected');
+  expect(errors).toEqual([]);
+});

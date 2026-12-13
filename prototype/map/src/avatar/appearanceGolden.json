@@ -1,0 +1,493 @@
+[
+ {
+  "look": {},
+  "face": [
+   "OggGGGGGGGggO",
+   "OGGgggggggGGO",
+   "OgggGGGGGgggO",
+   "OGGGOOOOOGGGO",
+   "hhOOhhhOsOOhh",
+   "OhOsOhOsssOhO",
+   "sOsweOssewsOs",
+   "srswesssewsrs",
+   "OOsssssssssOO",
+   ".OOsssssssOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OgggggO...",
+   "..OgggggggO..",
+   ".OgggcggggO..",
+   ".OgGGGGGGGgO.",
+   ".OhhssssshhO.",
+   ".OhsessseshO.",
+   "..OsssssssO..",
+   ".OnvnNzNnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "detail": "glasses"
+  },
+  "face": [
+   "OggGGGGGGGggO",
+   "OGGgggggggGGO",
+   "OgggGGGGGgggO",
+   "OGGGOOOOOGGGO",
+   "hhOOhhhOsOOhh",
+   "OhOdOhOsddOhO",
+   "sdsweOddewsds",
+   "sdswedsdewsds",
+   "OOdddsssdddOO",
+   ".OOsssssssOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OgggggO...",
+   "..OgggggggO..",
+   ".OgggcggggO..",
+   ".OgGGGGGGGgO.",
+   ".OhhdsssdhhO.",
+   ".OhdedddedhO.",
+   "..OsdsssdsO..",
+   ".OnvnNzNnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "detail": "glasses",
+   "skin": "deep",
+   "hair": "curls",
+   "hairColour": "ink"
+  },
+  "face": [
+   "OggGGGGGGGggO",
+   "OGGgggggggGGO",
+   "OgggGGGGGgggO",
+   "OGGGOOOOOGGGO",
+   "HOsssssssssOh",
+   "hOdddsssdddOh",
+   "OdswedddewsdO",
+   "sdswedsdewsds",
+   "OOdddsssdddOO",
+   ".OOsssssssOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OgggggO...",
+   "..OgggggggO..",
+   ".OgggcggggO..",
+   ".OgGGGGGGGgO.",
+   "OhhhzssszhhhO",
+   "OhhzezzzezhO.",
+   ".OhszssszshO.",
+   ".OhvnNzNnvhO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "facialHair": "beard",
+   "hair": "sweep",
+   "hairColour": "auburn",
+   "skin": "brown"
+  },
+  "face": [
+   "OggGGGGGGGggO",
+   "OGGgggggggGGO",
+   "OgggGGGGGgggO",
+   "OGGGOOOOOGGGO",
+   "hhhhhhOOssssO",
+   "hhhOOOssssssO",
+   "OOswesssewsOs",
+   "shswesssewshs",
+   "OhhssssssshhO",
+   ".OhhhhshhhhO.",
+   ".OnvhhhhhvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OgggggO...",
+   "..OgggggggO..",
+   ".OgggcggggO..",
+   ".OgGGGGGGGgO.",
+   ".OhhhhhssssO.",
+   ".OhOessseOhO.",
+   "..OOOOOOOOO..",
+   ".OnvnOOOnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "facialHair": "moustache",
+   "hair": "crop",
+   "hairColour": "silver",
+   "skin": "porcelain",
+   "head": "straw_hat"
+  },
+  "face": [
+   ".OyyyyyyyyyO.",
+   ".OTTTTTTTTTO.",
+   "yyyyyyyyyyyyy",
+   "yyyyYYYYYYYyy",
+   "hhOOhhhOsOOhh",
+   "OhOsOhOsssOhO",
+   "sOsweOssewsOs",
+   "srswesssewsrs",
+   "OOsshhshhssOO",
+   ".OOsssssssOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OyyyyyO...",
+   "...OyyyyyO...",
+   ".OOTTTTTTTOO.",
+   "OyyyyyyyyyyyO",
+   ".OhhssssshhO.",
+   ".OhsessseshO.",
+   "..OshhshhsO..",
+   ".OnvnNzNnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "facialHair": "stubble",
+   "detail": "glasses",
+   "hair": "buzz",
+   "skin": "tan",
+   "head": "ranger_hat"
+  },
+  "face": [
+   ".OvvvvvvvvvO.",
+   ".OgggqgggggO.",
+   "OVVVVVVVVVVVO",
+   "vvVVVVVVVVVvv",
+   "OhssssssssshO",
+   "OsdddsssdddsO",
+   "sdswedddewsds",
+   "sdswedsdewsds",
+   "OOkdkskskdkOO",
+   ".OOkskskskOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OvvvvvO...",
+   "...OvvLvvO...",
+   ".OOgggggggOO.",
+   "OVVVVVVVVVVVO",
+   ".OOhdsssdhOO.",
+   "..OkedddeksO.",
+   "..OkdkskdkO..",
+   ".OnvnNzNnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "feminine",
+   "hair": "long",
+   "hairColour": "blond",
+   "detail": "freckles",
+   "eyes": "green",
+   "head": "star_beanie"
+  },
+  "face": [
+   "OaaAaaAaaAaaO",
+   "aaAaaAaaAaaAa",
+   "iAiAiAiAiAiAi",
+   "OAiAiAiAiAiAO",
+   "hOsssssssssOh",
+   "hOsssssssssOh",
+   "hOOwesssewOOh",
+   "hOrwesssewrOh",
+   "hOsrssPssrsOh",
+   "hOOOsssssOOOh",
+   "hOnvnsssnvnOh",
+   "hOnvNNkNNvnOh",
+   "OnnvnNzNnvnnh"
+  ],
+  "map": [
+   "......O......",
+   "....OOgOO....",
+   "...OaaaaaOO..",
+   "..OaaAaaAaaO.",
+   ".OiAiAiAiAiO.",
+   ".OhhssssshhO.",
+   ".OhsessseshO.",
+   ".OhsrsrsrshO.",
+   "OhhvnNzNnvhhO",
+   "OnhvnNzNnvhnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "feminine",
+   "hair": "ponytail",
+   "hairColour": "ocean",
+   "detail": "blush",
+   "skin": "honey",
+   "eyes": "blue",
+   "head": "goggle_cap"
+  },
+  "face": [
+   "OBBBBBBBBBBBO",
+   "BBBBBBBBBBBBB",
+   "dGiiGdddGiiGd",
+   "OGGGOOOOOGGGO",
+   "hOsssssssssOh",
+   "OsssssssssssO",
+   "sOOwesssewOOs",
+   "srswesssewsrs",
+   "OOPPssPssPPOO",
+   ".OOOsssssOOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OBBBBBO...",
+   "..OBBBBBBBO..",
+   "..OBBBBBBBO..",
+   ".OGiGBBBGiGO.",
+   ".OhhssssshhO.",
+   ".OhsessseshhO",
+   "..OxxsssxxhhO",
+   ".OnvnNzNnvnhO",
+   "OnnvnNzNnvnhO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "feminine",
+   "hair": "bun",
+   "hairColour": "ginger",
+   "detail": "glasses",
+   "skin": "peach",
+   "head": "founders_crown"
+  },
+  "face": [
+   "ggOOggggggOgg",
+   "gggggOxOggggg",
+   "gaggxxXxxggag",
+   "GGGGGGGGGGGGG",
+   "OOsssssssssOO",
+   "OsdddsssdddsO",
+   "sdOwedddewOds",
+   "sdswedsdewsds",
+   "OOdddsPsdddOO",
+   ".OOOsssssOOO.",
+   ".OnvnsssnvnO.",
+   ".OnvNNkNNvnO.",
+   "OnnvnNzNnvnn."
+  ],
+  "map": [
+   "...O..O..O...",
+   "..OgOOgOOgO..",
+   "..OggOgOggO..",
+   "..OgggxgggO..",
+   "..OGGGGGGGO..",
+   ".OhhdsssdhhO.",
+   "..OdedddedsO.",
+   "..OsdsssdsO..",
+   ".OnvnNzNnvnO.",
+   "OnnvnNzNnvnnO",
+   "OsNnnNzNnnNsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "feminine",
+   "hair": "braids",
+   "hairColour": "chestnut",
+   "skin": "deep",
+   "head": "none"
+  },
+  "face": [
+   "OhhhhhOhhhhhO",
+   "hhhhhOhOhhhhh",
+   "hhhOOsssOOhhh",
+   "hOOsssssssOOh",
+   "hOsssssssssOh",
+   "hOsssssssssOh",
+   "OOOwesssewOOO",
+   "hOswesssewsOh",
+   "hOssssPssssOh",
+   "hOOOsssssOOOh",
+   "OOnvnsssnvnOO",
+   "gOnvNNkNNvnOg",
+   "OnnvnNzNnvnnh"
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OgggggO...",
+   "..OgggggggO..",
+   ".OgggcggggO..",
+   ".OgGGGGGGGgO.",
+   ".OhhssssshhO.",
+   ".OhsessseshO.",
+   ".OhssssssshO.",
+   ".OhvnNzNnvhO.",
+   "OnhvnNzNnvhnO",
+   "OshnnNzNnnhsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "masculine",
+   "hair": "curls",
+   "hairColour": "ocean",
+   "facialHair": "beard",
+   "detail": "glasses",
+   "skin": "honey",
+   "head": "founders_crown",
+   "outfit": "rain_slicker"
+  },
+  "face": [
+   "ggOOggggggOgg",
+   "gggggOxOggggg",
+   "gaggxxXxxggag",
+   "GGGGGGGGGGGGG",
+   "HOsssssssssOh",
+   "hOdddsssdddOh",
+   "OdswedddewsdO",
+   "shswedsdewshs",
+   "OhhddsssddhhO",
+   ".OhhhhshhhhO.",
+   ".OgvhhhhhvgO.",
+   ".OgvGGkGGvgO.",
+   "OgqvgGNGgvqgO"
+  ],
+  "map": [
+   "...O..O..O...",
+   "..OgOOgOOgO..",
+   "..OggOgOggO..",
+   "..OgggxgggO..",
+   ".OOGGGGGGGOO.",
+   "OhhhdsssdhhhO",
+   "OhhhedddehhO.",
+   ".OhhhhhhhhhO.",
+   ".OhvghhhgvhO.",
+   "OggvgGNGgvggO",
+   "OsGggGNGggGsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ },
+ {
+  "look": {
+   "base": "masculine",
+   "hair": "long",
+   "hairColour": "silver",
+   "facialHair": "moustache",
+   "detail": "blush",
+   "skin": "deep",
+   "head": "ranger_hat",
+   "outfit": "ranger_coat",
+   "pack": "bedroll"
+  },
+  "face": [
+   ".OvvvvvvvvvO.",
+   ".OgggqgggggO.",
+   "OVVVVVVVVVVVO",
+   "vvVVVVVVVVVvv",
+   "hOsssssssssOh",
+   "hOsssssssssOh",
+   "hOswesssewsOh",
+   "hOswesssewsOh",
+   "hOPPhhshhPPOh",
+   "OOOsssssssOOO",
+   "OOgBtssstBgOO",
+   "OOVBFFkFFBVOO",
+   "OVVgVFcFVgVVO"
+  ],
+  "map": [
+   "....OOOOO....",
+   "...OvvvvvO...",
+   "...OvvLvvO...",
+   ".OOgggggggOO.",
+   "OVVVVVVVVVVVO",
+   ".OhhssssshhO.",
+   ".OhsessseshO.",
+   ".OhPhhshhPhO.",
+   "OhhBVFcFVBhhO",
+   "OVhBVFcFVBhVO",
+   "OsFVVFcFVVFsO",
+   ".OOtttTtttOO.",
+   "..OtttOtttO..",
+   "..ObbO.ObbO..",
+   "...OO...OO..."
+  ]
+ }
+]
