@@ -1,55 +1,61 @@
 # M7 — Guilds: final review before deployment
 
-Date: 13 December 2026. Branch `t3/m7-guilds-1`, PR to `dev`. Nothing is deployed. D26 records the owner's answers.
+Date: 13 December 2026. Branch `t3/m7-guilds-1`, PR #53 to `dev`. Nothing is merged or deployed. D26 records the owner's answers and amendments.
 
 ## What changed
 
-- **Decision D26** (`guild-rules-v1`, trial): one guild per player; join by request, open guild or friend invitation;
-  Leader / Officer (max 5) / Member; 30 members; 24 h wait after leaving or removal (none after a disband); contribution = ground a member
-  holds now; guild area = sum over members (no double counting). Spec: TEAM rules and TEAM-05..14 (TEAM-01..04 unchanged, now executed).
-- **Backend**: `supabase/migrations/202612160001_guilds.sql` (additive). 7 tables, 23 client RPCs, 2 service-role functions,
-  new inbox kinds, a Guild alert preference and push category. Docs: `docs/m7-guilds.md`.
-- **App**: Guild tab (Discover / Overview), guild details (About, Members, Territory), Create and Edit, Invite, inbox Guild
-  filter and rows, "Guild news" switch, badge sync of the saved Walker/Runner/Cyclist preference. New route group `guild/`.
-  No new dependency or native module.
-- **Specs/tests**: `acceptance/guild.test.ts` (25 database cases), `src/guildModel.test.ts` (6), runner `exerciseGuild.ts`
-  (child process, `--max-old-space-size=384`), baseline + change record `0035-m7-guilds.json`.
+- **D26** (`guild-rules-v1`): one guild per player; request, open guild or friend invitation; Leader / Officer (max 5) / Member; 30 members;
+  24 h wait after leaving or removal; contribution = ground a member holds now. Spec: TEAM rules and TEAM-01..17.
+- **Backend** `202612160001_guilds.sql` (additive): guild tables and RPCs, inbox kinds, Guild alerts, `player_profile` returns `guild` for friends and
+  fellow members. **App**: Guild tab, details, create/edit, invite, inbox filter, "Guild news" switch, guild chip on profiles, optional guild layer on
+  the Map (Settings > Map & display, default on). No dependency or native module added.
+- **Blocking**: members who block each other stay in the guild; appearance, profile and shortcuts are withheld; management is unchanged.
+- "Your share" stays until M8; no weekly standings; temporary disclaimers removed.
 
-## Evidence (this machine, real local Supabase)
+## Map rendering: root cause and fixes
+
+Traced backend (`territory_view`, `progress_changes`) → sync worker → local storage → fog and territory overlay → renderer.
+
+- **The missing ground was a test fixture limit, not a product bug.** The web build has no durable storage (`walkDatabase.ts` returns null), so sync never
+  ran in browser tests; phones use SQLite. A test seam (`globalThis.__waybornWalkDatabase`, backed by real SQLite in Node by `ui/sqliteBridge.ts`) lets the
+  unchanged sync, storage, fog and renderer run end to end. Nothing is injected into the map; fog is not bypassed.
+- **A real bug, fixed**: "Show on map" could be undone by the recenter logic, and the framing could land at zoom 15, where the pixel world is not drawn
+  (blank map). It now keeps the framing and never goes below zoom 16.
+- **Regression test** `ui/guild-map.spec.ts` (TEAM-17, also run by the specification suite): no guild marks nothing; in a guild the viewer and the mate are
+  marked and the rival is not; layer off leaves owners and names identical; a guild mate's unrevealed ground is never present; Show on map lands at zoom
+  16 or more on the ground; recenter returns to the player's place.
+- **Territory tab preview**: it keeps the zone shape. A pixel-terrain preview inside the tab was considered and not built (a second renderer with live tile
+  traffic in a scrolling screen); the real terrain is on the Map through "Show on map". Your decision if you want it.
+
+## Evidence (local Supabase and local Edge functions)
 
 | Check | Result |
 | --- | --- |
-| `guild.test.ts` under a 384 MB heap cap | 25 / 25 pass (incl. 30-member race, privacy, snapshots, push) |
-| `social.test.ts` (M6 regression: friends, feed, inbox, push, receipts) | 30 / 30 pass |
-| `specifications.test.ts` TEAM-01..14 + coverage gate | 15 / 15 pass |
-| Unit tests | 288 / 288 pass before the M7 spec registration (full run) |
-| `typecheck`, `lint`, `build:web` | pass |
-| Playwright `navigation`, `map`, `social` | pass (NAV-04/06/07 and the map spec updated: Guild heading is "Discover") |
-| `check_docs`, `specifications`, `check_baseline --base-ref HEAD`, `test_baseline` | pass |
-| Full `npm run test:acceptance` | **Not green on this machine**: API-*, CAPTURE-*, CLAIM-*, GEO-01 fail with HTTP 503 because the local Edge function is not served here (environment, not caused by M7; they need `supabase functions serve`). Not re-verified against the base commit. Run in CI or with the function served before merging. |
+| Unit tests | 289 / 289 |
+| Playwright, whole suite (map, fog, capture, social, profile, navigation, `guild-map`) | 64 / 64 |
+| Acceptance suite, one full run | 355 pass, 37 TODO, 1 fail. The failing case ("an invitation is one inbox event...") lost a race: `push_claim` claims every pending push and test files run in parallel. It passes alone (1 / 1). Test isolation, not a product bug. |
+| `guild.test.ts` under a 384 MB heap cap | 29 / 29 |
+| typecheck, lint | clean |
+| `check_docs`, `specifications`, `check_baseline --base-ref origin/dev`, `test_baseline`, `check_runtime_compat` | pass |
 
-Screenshots and side-by-sides with the 2x exports: `docs/m7-screenshots/` (web renders, not device evidence).
+Build 5 and the latest `dev`: `origin/dev` has no commits beyond the base (it includes the activity-sharing hotfix, #52). No native module or dependency
+changed and the runtime check passes. The old-app compatibility is described in `docs/m7-guilds.md`.
 
-## Not tested
+Not tested: any iPhone behavior (layout, native sheets, haptics, VoiceOver, push delivery), SQLite on a device with guild ground, and the hosted backend
+(the migration has only run locally).
 
-Any iPhone behavior: layout on device, native action sheets, haptics, Reduce Motion, VoiceOver, push delivery of guild alerts, the OTA update
-path. The hosted backend: the migration has only run on the local database. Load: `guild_discover` "near" ranks by the viewer's revealed
-cells joined to territory; fine at beta size, to be measured before large guild counts.
+## Screenshots (`docs/m7-screenshots/`, web renders, not device evidence)
 
-## Decisions needed / risks
+All twelve proposed screens (01 to 05b, 08 to 09, 12 to 16, 22), the Guild screens, profile integration (17 friend, 18 own), the Map & display switch (19),
+and the Map with the guild layer on (20, and 20b zoomed to owner names) and off (21). The Map shots come from the real pipeline above. Side-by-sides with
+the 2x exports: `compare-GLD-*`.
 
-1. **Design**: 12 proposals in `docs/m7-design-proposals.md` (requests, invitations, menus, confirmations, edit, territory, states). Approve or replace.
-2. **Weekly standings / "#2 this week"** omitted (M8). Confirm the third stat "Your share" is acceptable.
-3. **Guild on the Map**: "Show on map" frames the ground; the Map still shows owner names only (no guild tint or badge). Proposal for M8 or a follow-up.
-4. **Player profile guild chip** (SOC-14) not built; needs a visibility rule (friends only?).
-5. A member who blocks another member of the same guild still shares the roster with them; only invitations/requests/discovery honour blocks. Reporting exists.
-6. Name moderation is report-then-operator (`guild_admin_disband`); no profanity filter.
-7. D26 contribution semantics need Hanan's review before M8 scoring (D08 competition snapshots use `guild_snapshot_take`).
-8. Installed (M6) apps do not show guild events in their inbox and their badge count includes them until they update; they otherwise keep working.
+## Risks and decisions
+
+1. Installed M6 apps do not show guild events and count them in their badge until updated; they keep working. Apply the migration before the OTA update.
+2. Name moderation is report-then-operator; D26 contribution semantics need Hanan's review before M8.
+3. Optional: pixel-terrain preview in the Territory tab.
 
 ## Deployment plan (not executed)
 
-1. Apply `202612160001_guilds.sql` to the hosted project (additive, apply first).
-2. Redeploy nothing else: the push worker is unchanged and reads the new category through `push_claim`.
-3. Publish the OTA update on the current build channel (no native change; fingerprint unchanged; verify with `expo-updates` fingerprint before publishing).
-4. Smoke test with two accounts: create, request, accept, leave wait, invite, push, restart.
+Apply the migration to the hosted project, publish the OTA on the current channel (no native change), smoke test with two accounts.

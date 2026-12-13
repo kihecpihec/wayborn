@@ -260,7 +260,7 @@ begin
                 from public.guild_requests r join public.guilds g2 on g2.id = r.guild_id
                 where r.user_id = v_user and r.status = 'pending' and g2.disbanded_at is null),
     'invites', (select coalesce(jsonb_agg(jsonb_build_object('inviteId', i.id, 'guild', public.guild_summary(g3),
-                  'by', public.social_name(i.inviter)) order by i.created_at desc), '[]'::jsonb)
+                  'by', case when public.social_blocked(v_user, i.inviter) then null else public.social_name(i.inviter) end) order by i.created_at desc), '[]'::jsonb)
                 from public.guild_invites i join public.guilds g3 on g3.id = i.guild_id
                 where i.invitee = v_user and i.status = 'pending' and g3.disbanded_at is null
                   and v_g.id is null and not public.guild_hidden_from(g3.id, v_user)));
@@ -305,17 +305,26 @@ $$;
 -- A guild: the public summary for anyone, and the roster with contributions for its members only.
 create function public.guild_view(p_guild uuid) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare v_user uuid := public.social_user(); v_g public.guilds%rowtype; v_member boolean; v_role text;
+declare v_user uuid := public.social_user(); v_g public.guilds%rowtype; v_member boolean; v_role text; v_summary jsonb;
 begin
   select * into v_g from public.guilds where id = p_guild and disbanded_at is null;
-  if not found or public.guild_hidden_from(p_guild, v_user) then return jsonb_build_object('status', 'not_found'); end if;
-  v_role := public.guild_role_of(v_user);
+  if not found then return jsonb_build_object('status', 'not_found'); end if;
   v_member := coalesce(public.guild_of(v_user) = p_guild, false);
-  return jsonb_build_object('status', 'ok', 'guild', public.guild_summary(v_g), 'member', v_member,
+  -- A block hides a guild from someone outside it, but never changes who is in it (D26 amendment).
+  if not v_member and public.guild_hidden_from(p_guild, v_user) then return jsonb_build_object('status', 'not_found'); end if;
+  v_role := public.guild_role_of(v_user);
+  v_summary := public.guild_summary(v_g);
+  -- The leader's appearance is not shown across a block; their name stays, because it is the guild's.
+  if v_member and public.social_blocked(v_user, public.guild_leader_of(p_guild)) then
+    v_summary := jsonb_set(v_summary, '{leader,look}', 'null'::jsonb);
+  end if;
+  return jsonb_build_object('status', 'ok', 'guild', v_summary, 'member', v_member,
     'role', case when v_member then v_role end,
     'requested', exists (select 1 from public.guild_requests r where r.guild_id = p_guild and r.user_id = v_user and r.status = 'pending'),
     'roster', case when v_member then (
-      select coalesce(jsonb_agg(jsonb_build_object('name', public.social_name(m.user_id), 'look', public.social_look(m.user_id),
+      select coalesce(jsonb_agg(jsonb_build_object('name', public.social_name(m.user_id),
+          'look', case when public.social_blocked(v_user, m.user_id) then null else public.social_look(m.user_id) end,
+          'blocked', public.social_blocked(v_user, m.user_id),
           'role', m.role, 'specialization', m.specialization, 'you', m.user_id = v_user,
           'areaM2', (select count(*) from public.territory t where t.owner_id = m.user_id)::bigint * public.guild_cell_m2())
         order by (m.role = 'leader') desc, (m.role = 'officer') desc,
@@ -643,6 +652,38 @@ end;
 $$;
 revoke all on function public.guild_admin_disband(uuid), public.guild_snapshot_take(uuid, text) from public, anon, authenticated;
 grant execute on function public.guild_admin_disband(uuid), public.guild_snapshot_take(uuid, text) to service_role;
+
+-- Profiles ------------------------------------------------------------------------------------------------------------
+-- A player's guild (name and emblem) is shown to their friends and fellow members only. Strangers get what M6 gave them.
+create or replace function public.player_profile(p_name text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare v_user uuid := public.social_user(); v_target uuid; v_row public.friendships%rowtype; v_friend boolean; v_out jsonb; v_guild public.guilds%rowtype;
+begin
+  select id into v_target from public.profiles where lower(display_name) = lower(coalesce(p_name, ''));
+  if v_target is null or public.social_blocked(v_user, v_target) then return jsonb_build_object('status', 'not_found'); end if;
+  if v_target = v_user then return jsonb_build_object('status', 'self'); end if;
+  select * into v_row from public.friendships where user_low = least(v_user, v_target) and user_high = greatest(v_user, v_target);
+  v_friend := found and v_row.status = 'accepted';
+  v_out := jsonb_build_object('status', 'ok', 'name', public.social_name(v_target), 'look', public.social_look(v_target),
+    'friendshipId', case when found and v_row.status in ('accepted', 'pending') then v_row.id end,
+    'relation', case when v_friend then 'friend' when found and v_row.status = 'pending' and v_row.requester = v_user then 'requested'
+                     when found and v_row.status = 'pending' then 'incoming' else 'none' end);
+  if v_friend then
+    v_out := v_out || jsonb_build_object(
+      'level', public.level_for_xp(coalesce((select xp from public.progress where user_id = v_target), 0)),
+      'since', (select extract(year from created_at)::integer from auth.users where id = v_target),
+      'cards', coalesce((select jsonb_agg(public.social_card(s.user_id, s.expedition_id) order by s.shared_at desc, s.expedition_id desc)
+                from (select * from public.capture_shares where user_id = v_target and audience = 'friends'
+                      order by shared_at desc, expedition_id desc limit 12) s), '[]'::jsonb),
+      'sharedCount', (select count(*) from public.capture_shares where user_id = v_target and audience = 'friends'));
+  end if;
+  if v_friend or (public.guild_of(v_user) is not null and public.guild_of(v_user) = public.guild_of(v_target)) then
+    select g.* into v_guild from public.guilds g where g.id = public.guild_of(v_target) and g.disbanded_at is null;
+    if found then v_out := v_out || jsonb_build_object('guild', jsonb_build_object('id', v_guild.id, 'name', v_guild.name, 'emblem', v_guild.emblem)); end if;
+  end if;
+  return v_out;
+end;
+$$;
 
 -- Notifications -------------------------------------------------------------------------------------------------------
 create function public.notification_guild_set(p_guild boolean) returns jsonb

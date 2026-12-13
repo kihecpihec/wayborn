@@ -56,3 +56,20 @@ test("inbox copy names the guild, never a place, and follows the state of the in
   assert.equal(guildEventText("guild_removed", "Heron", null).title, "You are no longer in Heron");
   assert.equal(guildEventText("guild_accepted", "Heron", "Maja").title, "You joined Heron");
 });
+
+test("the guild map layer colours guild ground only, keeping owners, names and portraits (M7)", async () => {
+  const { territoryOverlay } = await import("./territory/overlay.ts");
+  const a = latLngToCell(46.05, 14.5, 11);
+  const b = gridRingUnsafe(a, 3)[0];
+  const c = gridRingUnsafe(a, 6)[0];
+  const cells: [string, string, boolean, number | null][] = [[a, "Me", true, 5], [b, "Mate", false, null], [c, "Rival", false, null]];
+  const layer = { names: new Set(["Mate"]), viewerIn: true };
+  const on = territoryOverlay(cells, {}, undefined, layer);
+  assert.deepEqual(on.map((o) => [o.name, o.mine, o.guild]), [["Me", true, true], ["Mate", false, true], ["Rival", false, false]]);
+  // Ownership is untouched by the layer: the same owners, shapes and portraits with it off.
+  const off = territoryOverlay(cells, {});
+  assert.deepEqual(off.map((o) => [o.name, o.mine, o.guild]), [["Me", true, false], ["Mate", false, false], ["Rival", false, false]]);
+  assert.deepEqual(on.map((o) => [o.name, o.polygons, o.portrait]), off.map((o) => [o.name, o.polygons, o.portrait]));
+  // A player outside a guild never has their own ground marked.
+  assert.equal(territoryOverlay(cells, {}, undefined, { names: new Set(), viewerIn: false })[0].guild, false);
+});

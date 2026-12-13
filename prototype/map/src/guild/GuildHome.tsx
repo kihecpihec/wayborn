@@ -184,7 +184,6 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
           <Icon name="chevronRight" size={18} color={color.textSecondary} />
         </Pressable>
       </Card>
-      <AppText variant="caption" tone="textSecondary">Competitions and standings come in a later update.</AppText>
     </TabScreen>
   );
 }

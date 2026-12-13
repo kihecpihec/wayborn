@@ -692,5 +692,17 @@ reviews the contribution and competition-snapshot semantics before M8 scoring bu
 9. **Notifications.** Invitation, request, acceptance and removal create inbox events; push is generic ("Guild news")
    and follows a new Guild preference, quiet hours and blocks. The inbox stays complete whatever push does.
 
+10. **Blocking (amendment 13 December 2026, owner).** A block never changes who is in a guild. Members who block each
+   other stay, still see each other's names, roles and contributions, but not each other's appearance or profile, and
+   have no direct interaction (no block or report shortcuts either). Leader and Officer management (roles, removal,
+   transfer) is unaffected. Outside the guild a block still hides it and refuses requests. A request from a player the
+   Leader blocked is not shown to that Leader; other staff still decide it.
+11. **Identity (amendment).** A player's guild (name and emblem) appears on their profile for friends and fellow members
+   only. Strangers see nothing new.
+12. **Map layer (amendment).** An optional layer (Settings > Map & display > Guild territory, on by default, per device)
+   draws the viewer's guild ground in one guild colour (blue). Owners keep their own names, portraits and shapes; the
+   viewer's own ground keeps its green fill with a guild-coloured edge. Only ground inside the viewer's revealed map is
+   ever drawn, and individual ownership remains the source of truth. Until M8, "Your share" replaces weekly standings.
+
 Not decided and not built: competitions, standings and rewards (M8), custom emblems, guild chat, rename, inactivity
 rules and automatic succession.

@@ -7,11 +7,16 @@ import { AppState } from "react-native";
 import { useAccountId } from "../AccountContext";
 import { useSpecialization } from "../specialization/SpecializationProvider";
 import { useLoad } from "../social/SocialProvider";
+import { useWalkSession } from "../WalkSession";
+import type { GuildMapLayer } from "../territory/overlay";
+import { loadGuildGround } from "./territory";
 import { guildApi, type GuildApi } from "./api";
 import type { GuildState } from "./types";
 
 type Value = {
   api: GuildApi;
+  /** Who holds revealed guild ground on this phone's map (M7 map layer); null outside a guild. */
+  mapLayer: GuildMapLayer | null;
   state: GuildState | null;
   /** loading: nothing yet; offline: the server could not be asked (state may be the last answer). */
   status: "loading" | "ready" | "offline";
@@ -31,6 +36,17 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     return () => sub.remove();
   }, [refresh]);
 
+  // The guild's ground inside this player's revealed map, for the optional map layer. It reloads when the guild's area
+  // changes and after a capture arrives; an unreachable server keeps the last answer. Display only.
+  const { walks } = useWalkSession();
+  const capturedGround = walks.territory.cells.length;
+  const guildId = state?.guild?.id ?? "";
+  const ground = useLoad(() => (guildId ? loadGuildGround(api) : Promise.resolve(null)), `${guildId}:${state?.guild?.areaM2 ?? 0}:${capturedGround}`);
+  const mapLayer = useMemo<GuildMapLayer | null>(() => {
+    if (!guildId || !ground.data) return null;
+    return { names: new Set(ground.data.cells.map((c) => c[1])), viewerIn: true };
+  }, [guildId, ground.data]);
+
   const { specialization, loaded } = useSpecialization();
   const sent = useRef<string | null>(null);
   useEffect(() => {
@@ -44,7 +60,7 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     });
   }, [api, loaded, refresh, specialization, state]);
 
-  const value = useMemo(() => ({ api, state, status, refresh }), [api, state, status, refresh]);
+  const value = useMemo(() => ({ api, state, status, refresh, mapLayer }), [api, state, status, refresh, mapLayer]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

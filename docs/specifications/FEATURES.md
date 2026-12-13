@@ -677,6 +677,8 @@ Rules:
 - A guild's area is the union of its current members' currently owned cells and a member's contribution is the area of the cells that member currently owns. Individual ownership stays the source of truth: no cell is counted twice, and leaving a guild moves no ground to anyone.
 - Roster, contributions, requests and guild ground are visible to current members only (guild ground only inside the viewer's own revealed map). Others see the name, emblem, description, leader, member count and area. Raw tracks, cells and live positions are never returned.
 - Membership changes are logged and roster snapshots are immutable, so archived results are never rewritten by later joins, leaves or removals.
+- A block never changes who is in a guild: members who block each other stay, see each other's names and contributions, but not each other's appearance or profile, and have no direct interaction; Leader and Officer management (roles, removal, transfer) is unaffected. A block still hides a guild from, and refuses requests by, someone outside it.
+- A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground in one guild colour as an optional layer; owners keep their own names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth.
 
 End result: Consistent team views limited to authorized members and chosen visibility.
 
@@ -698,6 +700,9 @@ Acceptance scenarios:
 - **TEAM-12** (integration): Given A roster snapshot taken for a guild and members who then leave or switch guilds; when read the snapshot and the membership log; then the snapshot and log entries are unchanged and cannot be edited by players, and the switching member's contribution appears in the new guild only from the switch.
 - **TEAM-13** (integration): Given Guild invitations, join requests, acceptances and removals; when the events are created and the push worker claims them; then each creates one inbox event for the right audience, push uses a generic guild message and honours the guild preference, quiet hours and blocks, and older apps' inbox lists are unchanged.
 - **TEAM-14** (integration): Given A guild with an abusive name or member; when a member reports the guild or a player, and an operator disbands the guild; then a reviewable report is stored, the operator action ends membership without a wait, and nothing is deleted from players' own discovery or ownership.
+- **TEAM-15** (integration): Given Two members of a guild, one of whom blocks the other, and a Leader; when each views the guild and the Leader manages the blocked member; then both stay members with the roster and contributions intact, appearance and profile are withheld across the block, and role changes, removal and transfer still work.
+- **TEAM-16** (integration): Given A guild member, their friend, a fellow member who is not a friend and a stranger; when each views the member's profile, and the member leaves or the guild is disbanded; then friends and fellow members see the guild's name and emblem, a stranger does not, and nothing remains after leaving or a disband.
+- **TEAM-17** (ui): Given Territory owned by the viewer, a guild mate and a rival inside the revealed map; when the guild layer is on and off; then guild ground is marked for the viewer and the mate only, owners, names, shapes and portraits are identical in both modes, and a player outside a guild has nothing marked.
 
 ## MODE: Walk, Run and Cycle activity selection
 

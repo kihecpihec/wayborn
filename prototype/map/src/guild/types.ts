@@ -15,7 +15,7 @@ export type GuildSummary = {
   members: number;
   areaM2: number;
   mix: Record<Specialization, number>;
-  leader: { name: string; look: Look } | null;
+  leader: { name: string; look: Look | null } | null;
 };
 export type DiscoverHit = GuildSummary & { nearYou: boolean; requested: boolean };
 
@@ -31,7 +31,8 @@ export type GuildState = {
   invites: { inviteId: string; guild: GuildSummary; by: string | null }[];
 };
 
-export type RosterEntry = { name: string; look: Look; role: GuildRole; specialization: Specialization; you: boolean; areaM2: number };
+/** `blocked`: a block exists between the viewer and this member; their look is withheld (D26 amendment). */
+export type RosterEntry = { name: string; look: Look | null; blocked?: boolean; role: GuildRole; specialization: Specialization; you: boolean; areaM2: number };
 export type GuildView =
   | { status: "not_found" }
   | { status: "ok"; guild: GuildSummary; member: boolean; role: GuildRole | null; requested: boolean; roster?: RosterEntry[] | null };

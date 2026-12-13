@@ -235,7 +235,9 @@ function Members({ view, onChanged, setNote, run, safety }: {
       );
     }
     if (role === "leader" || (role === "officer" && entry.role === "member")) items.push({ label: "Remove from guild", icon: "personRemove", destructive: true, onPress: () => void remove(entry.name) });
-    items.push({ label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(entry.name) }, { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(entry.name) });
+    // Across a block there is no direct interaction left to offer: management above stays.
+    if (!entry.blocked) items.push({ label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(entry.name) }, { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(entry.name) });
+    if (items.length === 0) return null;
     return <ActionMenu label={`More for ${entry.name}`} items={items} />;
   };
   return (

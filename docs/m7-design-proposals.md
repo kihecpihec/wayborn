@@ -1,4 +1,4 @@
-# M7 design proposals (for review)
+# M7 design notes and proposals
 
 Canonical M7 frames used: GLD-01 Discover (`hivtG`), GLD-03 Create guild (`kc4B9`), GLD-04 Guild overview (`R7dPv`), GLD-07
 Guild details and members (`Yq6ev`). GLD-12 is M8. Pencil MCP was not available in this session, so exact values came from the
@@ -6,7 +6,7 @@ manifest, `design/GUILDS-COMPETITION.md` and the 2x exports; `wayborn.pen` is un
 `docs/m7-screenshots/` (web render at 390 x 844 against the real local backend; not device evidence).
 
 These needs have **no canonical native design** (only archived drafts, which must not be built from). Each was built from existing
-components and patterns. Please approve, change or replace each in a design task; none is final.
+components and patterns. The owner approved the visual direction of the Guild screens, the roster and the profile integration (13 December 2026); the frames below still need canonical designs in a design task.
 
 | # | Need | What is built now | Proposal for a canonical frame |
 | --- | --- | --- | --- |
@@ -22,13 +22,19 @@ components and patterns. Please approve, change or replace each in a design task
 | 10 | **Offline, loading, empty, access changed** (draft GLD-18) | `Notice` surfaces (title, text, Try again); "Guild not available" when a guild is gone or hidden. | One frame per state. |
 | 11 | **Guild alerts** | A "Guild news" switch under Notifications. | Add the row to SET-05. |
 | 12 | **Report guild** | The four report reasons in the M6 picker. | A sheet with optional note. |
+| 13 | **Guild territory on the Map** | Optional layer (Settings > Map & display > Guild territory, on by default): the viewer's guild ground in one guild blue; the viewer's own ground keeps its green fill with a blue edge. Owner tags (name, portrait), shapes and taps are unchanged. | A frame for the layer and its setting. |
+| 14 | **Guild on profiles** | A guild chip (emblem, name) under the avatar on the player profile (friends and fellow members) and on the own Profile; it opens the guild. | A frame for the chip. |
+| 15 | **Blocked member in the roster** | "Blocked" instead of the portrait, no profile, block or report shortcuts; management unchanged. | A frame for the row. |
 
 ## Visual deviations from the canonical frames
 
 - **GLD-04**: the "Weekly Frontier" card and "#2 this week" are not drawn (M8, competitions). The third stat is "Your share"
   (the member's held area) instead. The guild territory card shows the revealed ground as green pixel blocks on navy (the same
   shape renderer as M6 cards), not the pixel map with blue polygons: a map would draw ground the player has not revealed.
-  Footer text "Competitions and standings come in a later update." replaces the "proposal" disclaimer.
+  No upcoming-feature footer is shown; "Your share" stays until M8.
+- **Territory preview**: the Territory tab still draws the zone shape (green blocks). The real pixel terrain is on the Map ("Show on map",
+  guild layer on); an embedded second renderer in the tab was considered and not built (a second Leaflet instance with live tile traffic
+  inside a scrolling screen, and its own fog handling) and is left to a design decision.
 - **GLD-04 header**: the design has a banner scene behind the header; the app shows the emblem, name and chips on the tab's navy
   background (no new art).
 - **GLD-01**: no featured large card; every guild is a row with its banner thumbnail, and "Near you" is a chip. Inline Request

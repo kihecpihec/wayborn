@@ -549,6 +549,94 @@ describe("history and snapshots", () => {
   });
 });
 
+describe("blocking inside a guild and guild identity", () => {
+  const block = (a: Player, b: Player) => rpc(a.client, "player_block", { p_name: b.name });
+  test("two members who block each other stay in the guild; direct exposure ends, management stays", async () => {
+    const lead = await player();
+    const b = await player();
+    const c = await player();
+    const g = await makeGuild(lead);
+    await join(g.id, lead, b);
+    await join(g.id, lead, c, "officer");
+    assert.equal((await block(b, lead)).status, "ok");
+    // Membership, roster and contributions are unchanged for both sides.
+    for (const p of [b, lead]) assert.equal((await state(p)).guild.id, g.id);
+    const seenByB = await rpc(b.client, "guild_view", { p_guild: g.id });
+    assert.equal(seenByB.status, "ok");
+    assert.equal(seenByB.roster.length, 3);
+    const leadRow = seenByB.roster.find((r: Result) => r.name === lead.name);
+    assert.deepEqual([leadRow.blocked, leadRow.look, leadRow.role], [true, null, "leader"]);
+    assert.equal(seenByB.guild.leader.name, lead.name);
+    assert.equal(seenByB.guild.leader.look, null);
+    const seenByLead = await rpc(lead.client, "guild_view", { p_guild: g.id });
+    const bRow = seenByLead.roster.find((r: Result) => r.name === b.name);
+    assert.deepEqual([bRow.blocked, bRow.look], [true, null]);
+    const cRow = seenByLead.roster.find((r: Result) => r.name === c.name);
+    assert.equal(cRow.blocked, false);
+    // No profile across the block.
+    assert.equal((await rpc(lead.client, "player_profile", { p_name: b.name })).status, "not_found");
+    assert.equal((await rpc(b.client, "player_profile", { p_name: lead.name })).status, "not_found");
+    // Necessary management still works across the block.
+    assert.equal((await rpc(lead.client, "guild_role_set", { p_name: b.name, p_role: "officer" })).status, "ok");
+    assert.equal((await rpc(lead.client, "guild_role_set", { p_name: b.name, p_role: "member" })).status, "ok");
+    assert.equal((await rpc(lead.client, "guild_remove", { p_name: b.name })).status, "ok");
+    assert.equal((await state(b)).guild, null);
+    // The block still hides the guild from someone outside it.
+    assert.equal((await rpc(b.client, "guild_view", { p_guild: g.id })).status, "not_found");
+    assert.equal((await rpc(b.client, "guild_request", { p_guild: g.id })).status, "not_found");
+  });
+
+  test("a member who blocked the Leader can leave and the Leader can transfer leadership to them", async () => {
+    const lead = await player();
+    const b = await player();
+    const g = await makeGuild(lead);
+    await join(g.id, lead, b);
+    await block(lead, b);
+    assert.equal((await rpc(lead.client, "guild_transfer", { p_name: b.name })).status, "ok");
+    assert.equal((await state(b)).role, "leader");
+    assert.equal((await rpc(lead.client, "guild_leave")).status, "ok");
+  });
+
+  test("a request from a player the Leader blocked is not shown to the Leader; another Officer still decides it", async () => {
+    const lead = await player();
+    const officer = await player();
+    const asker = await player();
+    const g = await makeGuild(lead);
+    await join(g.id, lead, officer, "officer");
+    const req = await rpc(asker.client, "guild_request", { p_guild: g.id });
+    await block(lead, asker);
+    assert.equal((await rpc(lead.client, "guild_requests_view")).requests.length, 0);
+    const seen = await rpc(officer.client, "guild_requests_view");
+    assert.equal(seen.requests.length, 1);
+    assert.equal((await rpc(officer.client, "guild_request_respond", { p_request: req.requestId, p_accept: true })).status, "accepted");
+  });
+
+  test("profiles show the guild to friends and fellow members only", async () => {
+    const lead = await player();
+    const mate = await player();
+    const friend = await player();
+    const stranger = await player();
+    const g = await makeGuild(lead);
+    await join(g.id, lead, mate);
+    await befriend(lead, friend);
+    const asFriend = await rpc(friend.client, "player_profile", { p_name: lead.name });
+    assert.deepEqual([asFriend.guild.name, asFriend.guild.emblem, asFriend.guild.id], [g.name, "heron", g.id]);
+    const asMate = await rpc(mate.client, "player_profile", { p_name: lead.name });
+    assert.equal(asMate.guild.name, g.name);
+    assert.equal(asMate.cards, undefined, "a fellow member who is not a friend gets no cards");
+    const asStranger = await rpc(stranger.client, "player_profile", { p_name: lead.name });
+    assert.equal(asStranger.status, "ok");
+    assert.equal(asStranger.guild, undefined);
+    assert.equal((await rpc(stranger.client, "player_profile", { p_name: mate.name })).guild, undefined);
+    // A friend who is in no guild shows none, and leaving removes the chip.
+    assert.equal((await rpc(lead.client, "player_profile", { p_name: friend.name })).guild, undefined);
+    await rpc(mate.client, "guild_leave");
+    assert.equal((await rpc(friend.client, "player_profile", { p_name: mate.name })).guild, undefined);
+    await rpc(admin, "guild_admin_disband", { p_guild: g.id });
+    assert.equal((await rpc(friend.client, "player_profile", { p_name: lead.name })).guild, undefined);
+  });
+});
+
 describe("notifications and moderation", () => {
   const register = async (p: Player) => {
     const token = `ExponentPushToken[${randomUUID().replace(/-/g, "")}]`;

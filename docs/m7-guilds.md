@@ -37,6 +37,26 @@ Statuses are strings (`ok`, `forbidden`, `full`, `wait` ...); a blocked pair get
 Concurrency: every admission goes through `guild_admit`, which locks the guild row, so 30 is never exceeded and an invitation is
 accepted once. Account deletion passes leadership to the longest-serving Officer or Member and disbands an emptied guild.
 
+## Amendments (13 December 2026, before merge)
+
+- **Blocking**: a block never changes membership. `guild_view` always works for members; across a block the roster entry has
+  `blocked: true` and no `look`, `player_profile` is `not_found`, the Block/Report shortcuts are not offered, but role changes,
+  removal and transfer are unchanged. A leader-blocked request is not shown to that Leader (other staff decide). Outside the guild a
+  block still hides it.
+- **Profile**: `player_profile` returns `guild: {id, name, emblem}` for friends and fellow members only. The Profile tab and the player
+  profile show it in a `GuildChip`.
+- **Map layer**: `GuildProvider` loads the revealed guild ground (`guild_territory`) and exposes `mapLayer`; `territoryOverlay` marks
+  owners in the viewer's guild (`guild: true`), `mapDocument` draws the guild colour. Map & display has the switch (per device and account,
+  default on). No server change. Territory still arrives only through `territory_view`, i.e. inside the viewer's revealed map; `guild_territory`
+  is used to decide which owners are guild mates, never to draw ground.
+- **Map framing (bug fixed)**: "Show on map" could be undone by the recenter logic in the same update, and `fitBounds` could land at zoom 15, below
+  the zoom (16) from which the pixel world is drawn, leaving an empty map. It now keeps the framing and never goes below zoom 16.
+- **Web test seam**: the web build has no durable storage (`walkDatabase.ts` returns null), so sync never ran in browser tests and no server
+  territory or revealed cell ever reached the map there. That, not the renderer, was why the guild ground was missing in the earlier screenshots
+  (a fixture limitation, not a product bug: phones use SQLite). `walkDatabase.ts` now uses a database provided on `globalThis.__waybornWalkDatabase`
+  if there is one; `ui/sqliteBridge.ts` backs it with real SQLite in Node, so the unchanged sync worker, storage, fog and renderer run end to end.
+  Nothing is injected into the map. Shipped builds never set it.
+
 ## Compatibility with installed apps (OTA)
 
 The migration is additive. `inbox_view` returns the new kinds only for the new filters `every` and `guild`; the filters an
@@ -54,9 +74,8 @@ their discovery or territory changes. A player is handled as in M6.
 
 ## Not built, by decision or by design gap
 
-Competitions and standings (M8; GLD-04's Weekly Frontier card and "#2 this week" are omitted), custom emblems, chat, rename,
-inactivity rules, automatic succession, guild territory painted on the Map (Show on map frames the ground; the Map still shows owner
-names as in M5/M6), a guild chip on player profiles (follow-up).
+Competitions and standings (M8; GLD-04's Weekly Frontier card and "#2 this week" are omitted; "Your share" stays until then), custom emblems, chat, rename,
+inactivity rules, automatic succession.
 
 ## Handoff
 

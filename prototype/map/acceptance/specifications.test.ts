@@ -263,6 +263,8 @@ executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 for (const id of economyScenarios) executable[id] = exerciseEconomy;
 for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
+// TEAM-17 also runs on the real Map: backend, sync, storage, fog and renderer (ui/guild-map.spec.ts).
+executable["TEAM-17"] = async (scenario) => { await exerciseGuild(scenario); await runBrowser("TEAM-17"); };
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
