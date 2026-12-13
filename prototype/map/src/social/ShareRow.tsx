@@ -11,7 +11,7 @@ import type { Audience } from "./types";
 
 export function ShareRow({ expeditionId, cells }: { expeditionId: string; cells: readonly string[] }) {
   const { api } = useSocial();
-  const current = useLoad(() => api.audience(expeditionId), [api, expeditionId]);
+  const current = useLoad(() => api.audience(expeditionId), expeditionId);
   const [audience, setAudience] = useState<Audience | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

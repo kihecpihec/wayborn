@@ -24,7 +24,7 @@ const requestMessage: Record<RequestStatus, string> = {
 export function FriendsScreen() {
   const router = useRouter();
   const { api } = useSocial();
-  const view = useLoad(() => api.friends(), [api]);
+  const view = useLoad(() => api.friends(), "friends");
   const safety = useSafety(() => void view.reload());
   const [note, setNote] = useState("");
   const data = view.data;
@@ -103,16 +103,13 @@ export function FindPlayersScreen() {
   const [offline, setOffline] = useState(false);
   const [note, setNote] = useState("");
   const [tab, setTab] = useState<"incoming" | "sent">("incoming");
-  const view = useLoad(() => api.friends(), [api]);
+  const view = useLoad(() => api.friends(), "friends");
   const safety = useSafety(() => void view.reload());
 
+  const searchable = /^[A-Za-z0-9_]{2,20}$/.test(query);
   useEffect(() => {
     // Search waits for a pause in typing, and only for names the server accepts (2 to 20 letters, digits, _).
-    if (!/^[A-Za-z0-9_]{2,20}$/.test(query)) {
-      setHits(null);
-      setOffline(false);
-      return;
-    }
+    if (!searchable) return;
     const timer = setTimeout(() => {
       void api.search(query).then((result) => {
         setOffline(result === null);
@@ -120,7 +117,7 @@ export function FindPlayersScreen() {
       });
     }, 350);
     return () => clearTimeout(timer);
-  }, [api, query]);
+  }, [api, query, searchable]);
 
   const ask = async (name: string) => {
     haptics.selection();
@@ -152,8 +149,8 @@ export function FindPlayersScreen() {
         returnKeyType="search"
       />
       <AppText variant="caption" tone="textSecondary">Search by public display name only.</AppText>
-      {offline ? <OfflineNotice what="search results" retry={() => setQuery((q) => q + "")} /> : null}
-      {hits && !offline ? (
+      {searchable && offline ? <OfflineNotice what="search results" retry={() => setQuery((q) => q + "")} /> : null}
+      {searchable && hits && !offline ? (
         hits.length === 0 ? (
           <AppText tone="textSecondary">No players found.</AppText>
         ) : (
@@ -222,7 +219,7 @@ export function FindPlayersScreen() {
           )}
         </RaisedSurface>
       ))}
-      <AppText variant="caption" tone="textSecondary">Pending requests can't see your friend-only activity. Block or report from the more menu.</AppText>
+      <AppText variant="caption" tone="textSecondary">Pending requests can&apos;t see your friend-only activity. Block or report from the more menu.</AppText>
       {safety.picker}
     </PushedScreen>
   );
@@ -231,7 +228,7 @@ export function FindPlayersScreen() {
 export function PlayerProfileScreen({ name }: { name: string }) {
   const router = useRouter();
   const { api } = useSocial();
-  const view = useLoad(() => api.profile(name), [api, name]);
+  const view = useLoad(() => api.profile(name), name);
   const safety = useSafety(() => router.back());
   const profile = view.data;
   const ok = profile && profile.status === "ok" ? profile : null;

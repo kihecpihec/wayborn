@@ -35,7 +35,7 @@
       ]
     },
     "NAV": {
-      "digest": "68868aa8fda17c873a02a0709482a688efc491efe91c541e652a3235581c4eaa",
+      "digest": "551ecdd63b18d034e0b05f7c1df28812f2201f44cf15608637a320f840a6a67f",
       "status": "planned",
       "scenarios": [
         "NAV-01",
@@ -382,29 +382,38 @@
       ]
     },
     "FRIENDS": {
-      "digest": "082bb501c79e26578c6ef142d3b38754910dba0ef011bf9e4ca01f1d77e9787e",
+      "digest": "304bf61b5b575f84045b989c4d0e0532c88d08934532752c35a2b0ef259185f2",
       "status": "planned",
       "scenarios": [
         "FRIENDS-01",
-        "FRIENDS-02"
+        "FRIENDS-02",
+        "FRIENDS-03",
+        "FRIENDS-04",
+        "FRIENDS-05"
       ]
     },
     "FEED": {
-      "digest": "9e52c032e9a7c661ed332aa94919b7692d109c10ee220d6ccff5b29c913567a9",
+      "digest": "cb7276d35655240d04aebb4fbd4a1e3de237202995d7e99138ba4cbaa3f8a017",
       "status": "planned",
       "scenarios": [
         "FEED-01",
         "FEED-02",
-        "FEED-03"
+        "FEED-03",
+        "FEED-04",
+        "FEED-05"
       ]
     },
     "NOTIFY": {
-      "digest": "094c8288a237c958a13b95e35b6ffd2e4666408bf3275c6d6dd3340b8aa8d5dc",
+      "digest": "e4ab4bcd50df13d29275e62d928ddbe75928866ddc50ca932238d2371e644726",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
         "NOTIFY-02",
-        "NOTIFY-03"
+        "NOTIFY-03",
+        "NOTIFY-04",
+        "NOTIFY-05",
+        "NOTIFY-06",
+        "NOTIFY-07"
       ]
     },
     "COMPETITION": {

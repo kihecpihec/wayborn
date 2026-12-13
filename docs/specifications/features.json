@@ -268,7 +268,7 @@
           "id": "NAV-08",
           "given": "A signed-in player with no adventure under way",
           "when": "open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time",
-          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; no coins, cosmetics, notifications, guild or territory settings appear, and going back returns to Profile",
+          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
           "level": "ui"
         }
       ]

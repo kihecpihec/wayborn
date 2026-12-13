@@ -2,7 +2,7 @@
 // Only the categories that exist in M6 are listed: territory changes and friend requests. Competitions,
 // Goals and Guild activity have no source yet and are not shown. The inbox always keeps every event; these
 // switches only control alerts. Alerts also need a native build (D25, point 10), and the screen says so.
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
@@ -29,18 +29,16 @@ function SwitchRow({ label, icon, value, onChange, testID }: { label: string; ic
 export function NotificationsScreen() {
   const router = useRouter();
   const { api } = useSocial();
-  const view = useLoad(() => api.prefs(), [api]);
-  const [prefs, setPrefs] = useState<NotificationPrefs | null>(null);
+  const view = useLoad(() => api.prefs(), "prefs");
+  const [edited, setPrefs] = useState<NotificationPrefs | null>(null);
+  const prefs = edited ?? view.data;
   const [error, setError] = useState("");
-  useEffect(() => {
-    if (view.data) setPrefs(view.data);
-  }, [view.data]);
   const save = async (next: NotificationPrefs) => {
     const before = prefs;
     setPrefs(next);
     const result = await api.setPrefs({ ...next, utcOffset: deviceUtcOffset() });
     if (result?.status !== "ok") {
-      setPrefs(before);
+      setPrefs(before === view.data ? null : before);
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
@@ -66,7 +64,7 @@ export function NotificationsScreen() {
             <ListRow label="From" value={minutesToClock(prefs.quietStart)} onPress={() => shift("quietStart")} accessibilityHint="Moves the start by 30 minutes" />
             <ListRow label="Until" value={minutesToClock(prefs.quietEnd)} onPress={() => shift("quietEnd")} accessibilityHint="Moves the end by 30 minutes" />
           </ListGroup>
-          <AppText variant="caption" tone="textSecondary">During quiet hours alerts wait; your inbox still shows everything. Times follow this phone's clock.</AppText>
+          <AppText variant="caption" tone="textSecondary">During quiet hours alerts wait; your inbox still shows everything. Times follow this phone&apos;s clock.</AppText>
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
@@ -78,7 +76,7 @@ export function NotificationsScreen() {
 export function BlockedScreen() {
   const router = useRouter();
   const { api } = useSocial();
-  const view = useLoad(() => api.blocked(), [api]);
+  const view = useLoad(() => api.blocked(), "blocked");
   const [error, setError] = useState("");
   const unblock = async (name: string) => {
     setError((await api.unblock(name)) ? "" : "Can't reach Wayborn. Nothing changed.");

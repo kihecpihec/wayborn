@@ -44,7 +44,7 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await expect(settings(page).getByTestId('app-version')).toHaveText(/^Version \d+\.\d+/);
   // M3: the saved specialization is shown; Walker is the default for a player who never chose.
   await expect(settings(page).getByTestId('settings-specialization')).toContainText('Walker');
-  for (const absent of [/Notifications/, /Blocked/, /Guild/, /territory/i, /coin/i, /Delete account/])
+  for (const absent of [/Guild/, /territory/i, /coin/i, /Delete account/])
     await expect(settings(page).getByText(absent)).toHaveCount(0);
 
   await settings(page).getByTestId('settings-account').click();

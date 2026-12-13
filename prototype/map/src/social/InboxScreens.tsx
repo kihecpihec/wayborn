@@ -25,7 +25,7 @@ export function InboxScreen() {
   const router = useRouter();
   const { api, setUnread, refreshUnread } = useSocial();
   const [filter, setFilter] = useState<InboxFilter>("all");
-  const view = useLoad(() => api.inbox(filter), [api, filter]);
+  const view = useLoad(() => api.inbox(filter), filter);
   const [more, setMore] = useState<InboxEvent[]>([]);
   const [hasMore, setHasMore] = useState<boolean | null>(null);
   const [note, setNote] = useState("");
@@ -66,7 +66,7 @@ export function InboxScreen() {
       <Segmented label="Inbox filter" value={filter} onChange={changeFilter} options={filters} />
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
-      {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can't reach Wayborn right now.</AppText> : null}
+      {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can&apos;t reach Wayborn right now.</AppText> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{note}</AppText> : null}
       {view.data && events.length === 0 ? <Notice title="All quiet" body="Territory changes and friend news appear here." /> : null}
       {sections.map((section) => (
@@ -112,7 +112,7 @@ export function LossDetailScreen({ id }: { id: string }) {
   const router = useRouter();
   const { api, refreshUnread } = useSocial();
   const { walks } = useWalkSession();
-  const view = useLoad(() => api.lossDetail(id), [api, id]);
+  const view = useLoad(() => api.lossDetail(id), id);
   const detail = view.data && view.data.status === "ok" ? view.data : null;
   const shape = useMemo(() => {
     if (!detail) return null;

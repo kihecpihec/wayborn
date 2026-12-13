@@ -31,14 +31,25 @@ export function FriendsFeed() {
     setStatus("ready");
   }, [api]);
   useEffect(() => {
-    void refresh();
+    let live = true;
+    void api.feed().then((page) => {
+      if (!live) return;
+      if (!page) return setStatus("offline");
+      const merged = mergeFeed(itemsRef.current, page.cards, !page.hasMore);
+      itemsRef.current = merged;
+      fresh.current = Date.now();
+      setItems(merged);
+      setHasMore(page.hasMore);
+      setStatus("ready");
+    });
     const sub = AppState.addEventListener("change", (state) => state === "active" && Date.now() - fresh.current > FEED_MAX_AGE_MS && void refresh());
     const timer = setInterval(() => Date.now() - fresh.current > FEED_MAX_AGE_MS && void refresh(), 60_000);
     return () => {
+      live = false;
       sub.remove();
       clearInterval(timer);
     };
-  }, [refresh]);
+  }, [api, refresh]);
 
   const loadMore = async () => {
     const cards = items.filter((i): i is FeedItem & { kind: "card" } => i.kind === "card");
@@ -55,7 +66,7 @@ export function FriendsFeed() {
   return (
     <>
       <AppText variant="caption" tone="textSecondary">Zone snapshots only. No routes or live location.</AppText>
-      {status === "loading" ? <AppText tone="textSecondary" accessibilityLiveRegion="polite">Loading friends' activity…</AppText> : null}
+      {status === "loading" ? <AppText tone="textSecondary" accessibilityLiveRegion="polite">Loading friends&apos; activity…</AppText> : null}
       {status === "offline" ? <OfflineNotice what="your friends' activity" retry={() => void refresh()} /> : null}
       {status === "ready" && items.length === 0 ? (
         <Notice title="No shared stories yet" body="When friends share a capture it appears here. Find players to add friends." action={undefined} />

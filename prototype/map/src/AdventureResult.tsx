@@ -15,6 +15,7 @@ import { newPlaces } from "./adventureSummary";
 import { resultModel, type ResultModel } from "./adventureResult";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
 import { ZoneImage } from "./territory/ZoneImage";
+import { ShareRow } from "./social/ShareRow";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
 import {
@@ -114,6 +115,7 @@ export function AdventureResult({ id }: { id: string }) {
         : summary ? durationLabel(seconds, summary.endedAt - summary.startedAt) : null}
       held={captureCells?.length ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
+      expeditionId={id}
       meters={meters}
       seconds={seconds}
       startedAt={startedAt}
@@ -157,6 +159,8 @@ export type AdventureResultViewProps = {
   discardDisabled: boolean;
   /** Showcase: draw the sheet inline instead of filling a form sheet route. */
   inline?: boolean;
+  /** The confirmed adventure's id, to choose who can see its zone. Absent in the showcase. */
+  expeditionId?: string;
 };
 
 /** Presentational sheet content; the showcase renders it with illustrative values. */
@@ -176,6 +180,7 @@ export function AdventureResultView({
   onDiscard,
   discardDisabled,
   inline = false,
+  expeditionId,
 }: AdventureResultViewProps) {
   const rate = modeStat(mode, meters, seconds);
   const summaryChip = `${modeLabel(mode)} · ${formatActiveTime(seconds)} active · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
@@ -258,6 +263,7 @@ export function AdventureResultView({
             </View>
           </View>
           {model.note && <InfoLine icon={pending ? "shieldCheck" : "info"} text={model.note} />}
+          {!pending && expeditionId && zone?.length ? <ShareRow expeditionId={expeditionId} cells={zone} /> : null}
           <Button label="Done" icon="check" onPress={close} />
         </>
       );

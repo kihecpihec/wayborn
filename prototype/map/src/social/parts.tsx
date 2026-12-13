@@ -28,8 +28,9 @@ export function PlayerRow({
   onPress?: () => void;
   testID?: string;
 }) {
-  const body = (
-    <View style={styles.row}>
+  // The tappable part and the trailing control are siblings: a button never sits inside another button.
+  const main = (
+    <>
       <Portrait look={look} />
       <View style={styles.rowText}>
         <AppText variant="cardTitle" numberOfLines={1}>
@@ -41,15 +42,19 @@ export function PlayerRow({
           </AppText>
         ) : null}
       </View>
+    </>
+  );
+  return (
+    <View style={styles.row} testID={testID}>
+      {onPress ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={`${name}${detail ? `, ${detail}` : ""}`} onPress={onPress} style={styles.rowMain}>
+          {main}
+        </Pressable>
+      ) : (
+        <View style={styles.rowMain}>{main}</View>
+      )}
       {trailing}
     </View>
-  );
-  return onPress ? (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${name}${detail ? `, ${detail}` : ""}`} onPress={onPress}>
-      {body}
-    </Pressable>
-  ) : (
-    <View testID={testID}>{body}</View>
   );
 }
 
@@ -159,7 +164,8 @@ export function GoneCard() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12 },
+  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   rowText: { flex: 1, gap: 2 },
   more: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   scrim: { flex: 1, backgroundColor: "#0a122466", justifyContent: "center", paddingHorizontal: 40 },
