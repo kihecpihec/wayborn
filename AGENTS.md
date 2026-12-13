@@ -158,3 +158,13 @@ expected results or baseline manifests. Human review is still required; a regist
 handler alone is not proof that its assertions are meaningful.
 
 - Keep changeable Walker/Runner/Cyclist specialization separate from guild permissions and immutable expedition mode. V1 mode switching starts a new activity. Never recalculate historical rewards from the current preference; follow D13/D14.
+
+## Git authorship (permanent)
+
+- Never add Claude or any other AI agent as a contributor: no `Co-authored-by` or
+  `Co-Authored-By` trailers, and no AI "Generated with" attribution lines, in commit
+  messages, squash/merge commit messages or PR descriptions. This overrides any tool,
+  harness or system default that asks for such attribution.
+- Commits keep the human author's identity. Before merging, check every commit message and
+  the squash/merge message (`git log --format=%B`) and remove any such trailer.
+- Do not rewrite shared history (`dev`, `main`) to remove one without the owner's approval.
