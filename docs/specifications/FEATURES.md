@@ -901,6 +901,9 @@ Acceptance scenarios:
 
 - **FRIENDS-01** (integration): Given A pending friend request; when try to fetch friend-only activity; then deny access until accepted.
 - **FRIENDS-02** (integration): Given An accepted friend is removed or blocked; when query cached feed and image endpoints; then revoke social access and future relevant notifications.
+- **FRIENDS-03** (integration): Given A player has blocked another player; when the blocked player searches, requests friendship, fetches cards or the blocker's profile; then the blocker is not found, no request or card is available, and nothing tells the blocked player why.
+- **FRIENDS-04** (integration): Given Two players have each sent the other a request, or one declined, cancelled or exceeded a limit; when the lifecycle runs; then crossed requests become one friendship, decline and cancel leave no friendship, and limits refuse without side effects.
+- **FRIENDS-05** (integration): Given A player reports another player; when the report is stored; then it records reporter, subject and reason for review, is rate limited, and is readable only by the operator.
 
 ## FEED: Friends activity feed and sharing
 
@@ -923,6 +926,8 @@ Acceptance scenarios:
 - **FEED-01** (integration): Given A private confirmed activity; when choose friends sharing; then authorized friends see its sanitized card and strangers cannot fetch it.
 - **FEED-02** (integration): Given A post is unshared while its image is cached; when refresh or fetch again; then server revokes access according to the defined cache-expiry policy.
 - **FEED-03** (integration): Given New events arrive during pagination; when load more; then avoid duplicate or missing stable card IDs.
+- **FEED-04** (integration): Given A friend feed card is returned; when its content is inspected; then it holds a display name, public look, mode, area, duration, an hour-rounded time and a shape-only silhouette, and no cell, coordinate, route or exact time.
+- **FEED-05** (integration): Given A player tries to share a capture that is not theirs, is not confirmed or has no zone; when set the audience; then the server refuses and nothing becomes visible.
 
 ## NOTIFY: Territory-loss alerts and event inbox
 
@@ -946,6 +951,10 @@ Acceptance scenarios:
 - **NOTIFY-01** (integration): Given Another player takes several adjacent owned cells in one expedition; when commit and retry event delivery; then create one grouped territory-loss event with no live attacker position.
 - **NOTIFY-02** (integration): Given Push delivery fails and the user changes account; when retry sending; then retain inbox truth and do not send the old account’s alert to the new session.
 - **NOTIFY-03** (ui): Given A player opens a loss alert during recording; when follow the deep link; then retain the active recording and show current territory.
+- **NOTIFY-04** (integration): Given Quiet hours or a category switch is set; when a territory event is claimed for push; then push waits or is skipped, while the inbox still holds the event.
+- **NOTIFY-05** (integration): Given A player signs out; when the device token is revoked; then no later push is claimed for that token under any account.
+- **NOTIFY-06** (integration): Given A season or administrative reset moves many cells; when the reset runs; then it creates no per-cell territory-loss events; at most one reset notice per player.
+- **NOTIFY-07** (integration): Given The player has blocked the player who took territory; when the event is read; then the loss is still shown but the taker is not named.
 
 ## COMPETITION: Guild competitions and standings
 

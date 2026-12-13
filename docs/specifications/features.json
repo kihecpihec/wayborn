@@ -1380,7 +1380,7 @@
           "id": "CAPTURE-13",
           "given": "A player with a username whose route encloses more than 4 km\u00b2",
           "when": "record and finish",
-          "then": "warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
+          "then": "warn during recording that it is over 4 km\u00b2 and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
           "level": "ui"
         },
         {
@@ -2497,6 +2497,27 @@
           "when": "query cached feed and image endpoints",
           "then": "revoke social access and future relevant notifications",
           "level": "integration"
+        },
+        {
+          "id": "FRIENDS-03",
+          "given": "A player has blocked another player",
+          "when": "the blocked player searches, requests friendship, fetches cards or the blocker's profile",
+          "then": "the blocker is not found, no request or card is available, and nothing tells the blocked player why",
+          "level": "integration"
+        },
+        {
+          "id": "FRIENDS-04",
+          "given": "Two players have each sent the other a request, or one declined, cancelled or exceeded a limit",
+          "when": "the lifecycle runs",
+          "then": "crossed requests become one friendship, decline and cancel leave no friendship, and limits refuse without side effects",
+          "level": "integration"
+        },
+        {
+          "id": "FRIENDS-05",
+          "given": "A player reports another player",
+          "when": "the report is stored",
+          "then": "it records reporter, subject and reason for review, is rate limited, and is readable only by the operator",
+          "level": "integration"
         }
       ]
     },
@@ -2537,6 +2558,20 @@
           "given": "New events arrive during pagination",
           "when": "load more",
           "then": "avoid duplicate or missing stable card IDs",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-04",
+          "given": "A friend feed card is returned",
+          "when": "its content is inspected",
+          "then": "it holds a display name, public look, mode, area, duration, an hour-rounded time and a shape-only silhouette, and no cell, coordinate, route or exact time",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-05",
+          "given": "A player tries to share a capture that is not theirs, is not confirmed or has no zone",
+          "when": "set the audience",
+          "then": "the server refuses and nothing becomes visible",
           "level": "integration"
         }
       ]
@@ -2580,6 +2615,34 @@
           "when": "follow the deep link",
           "then": "retain the active recording and show current territory",
           "level": "ui"
+        },
+        {
+          "id": "NOTIFY-04",
+          "given": "Quiet hours or a category switch is set",
+          "when": "a territory event is claimed for push",
+          "then": "push waits or is skipped, while the inbox still holds the event",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-05",
+          "given": "A player signs out",
+          "when": "the device token is revoked",
+          "then": "no later push is claimed for that token under any account",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-06",
+          "given": "A season or administrative reset moves many cells",
+          "when": "the reset runs",
+          "then": "it creates no per-cell territory-loss events; at most one reset notice per player",
+          "level": "integration"
+        },
+        {
+          "id": "NOTIFY-07",
+          "given": "The player has blocked the player who took territory",
+          "when": "the event is read",
+          "then": "the loss is still shown but the taker is not named",
+          "level": "integration"
         }
       ]
     },

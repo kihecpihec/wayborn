@@ -1,0 +1,55 @@
+// "Who can see this adventure" for a confirmed capture (D25 points 3 and 4). Private is the default; Friends
+// shares a shape-only zone snapshot. The shape is made here from the player's own cells and checked by the
+// server. Nothing changes unless the server confirms it.
+import React, { useMemo, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { AppText, Button, Icon, color } from "../ui";
+import { zoneBlocks } from "../territory/overlay";
+import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS } from "./model";
+import { useLoad, useSocial } from "./SocialProvider";
+import type { Audience } from "./types";
+
+export function ShareRow({ expeditionId, cells }: { expeditionId: string; cells: readonly string[] }) {
+  const { api } = useSocial();
+  const current = useLoad(() => api.audience(expeditionId), [api, expeditionId]);
+  const [audience, setAudience] = useState<Audience | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const shape = useMemo(() => encodeSilhouette(zoneBlocks(cells, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS)), [cells]);
+  const shown: Audience = audience ?? current.data?.audience ?? "private";
+  if (cells.length === 0 || !silhouetteUsable(shape)) return null;
+  const change = async (next: Audience) => {
+    setBusy(true);
+    const result = await api.setAudience(expeditionId, next, next === "friends" ? shape : undefined);
+    setBusy(false);
+    if (result?.status === "ok") {
+      setAudience(next);
+      setError("");
+    } else {
+      setError(
+        result?.status === "no_display_name" ? "Choose a display name in Profile before sharing." : result ? "This adventure can't be shared." : "Can't reach Wayborn. Who can see it did not change.",
+      );
+    }
+  };
+  return (
+    <View style={styles.box} testID="share-row">
+      <View style={styles.head}>
+        <Icon name={shown === "friends" ? "friends" : "lock"} size={20} color={color.textSecondary} />
+        <AppText variant="rowLabel" style={styles.grow}>{shown === "friends" ? "Friends can see this zone" : "Only you can see this"}</AppText>
+      </View>
+      <AppText variant="caption" tone="textSecondary">
+        {shown === "friends" ? "Friends see a shape, the area and your name. Never the route or where it is." : "Share a shape-only snapshot of the zone with your friends. You can stop any time."}
+      </AppText>
+      <Button
+        variant="secondary"
+        label={shown === "friends" ? "Stop sharing" : "Share with friends"}
+        icon={shown === "friends" ? "hide" : "friends"}
+        loading={busy}
+        disabled={busy || current.status === "loading"}
+        onPress={() => void change(shown === "friends" ? "private" : "friends")}
+      />
+      {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
+    </View>
+  );
+}
+const styles = StyleSheet.create({ box: { gap: 8 }, head: { flexDirection: "row", alignItems: "center", gap: 8 }, grow: { flex: 1 } });

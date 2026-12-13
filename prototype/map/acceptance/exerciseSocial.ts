@@ -1,0 +1,40 @@
+// M6 scenarios are the database cases in social.test.ts; this runs the ones that cover a scenario.
+import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const cases: Record<string, string> = {
+  "FRIENDS-01": "a pending request cannot read friend-only cards",
+  "FRIENDS-02": "removing a friend or blocking revokes",
+  "FRIENDS-03": "a blocked player cannot find, request or see the blocker",
+  "FRIENDS-04": "request lifecycle|outgoing requests are limited to 20",
+  "FRIENDS-05": "reports are stored for review",
+  "FEED-01": "friends sharing reaches friends and not strangers",
+  "FEED-02": "unsharing revokes access at once",
+  "FEED-03": "feed pagination is stable",
+  "FEED-04": "a card holds no cells, coordinates or exact time",
+  "FEED-05": "only an own capture with a zone can be shared",
+  "NOTIFY-01": "a takeover of several cells makes one grouped event",
+  "NOTIFY-02": "a token moved to another account|a failed delivery is retried",
+  "NOTIFY-04": "quiet hours hold push",
+  "NOTIFY-05": "signing out revokes the token",
+  "NOTIFY-06": "a reset makes no per-cell events",
+  "NOTIFY-07": "a blocked taker is not named",
+};
+export const socialScenarios = Object.keys(cases);
+
+export async function exerciseSocial({ id }: { id: string }) {
+  // Without this the child reports to the parent test runner instead of to its own output.
+  const env = { ...process.env };
+  delete env.NODE_TEST_CONTEXT;
+  const args = ["--import", "tsx", "--test", "--test-reporter=tap", `--test-name-pattern=${cases[id]}`, "acceptance/social.test.ts"];
+  let output: string;
+  try {
+    ({ stdout: output } = await promisify(execFile)(process.execPath, args, { cwd: new URL("..", import.meta.url), env, timeout: 120000 }));
+  } catch (error) {
+    const { stdout = "" } = error as { stdout?: string };
+    throw new Error(`${id} database case failed:\n${stdout.slice(-4000)}`, { cause: error });
+  }
+  // A renamed case would otherwise match nothing and pass.
+  assert.match(output, /^# pass [1-9]/m, `${id}: no database case matched`);
+}

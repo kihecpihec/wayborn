@@ -1,0 +1,451 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { after, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gridDisk, latLngToCell } from "h3-js";
+
+// Database-layer tests for M6 (friends, sharing, inbox, push outbox) against the real local Supabase.
+// Expected values come from docs/m6-social.md and D25, never from the functions under test.
+
+const root = fileURLToPath(new URL("../../..", import.meta.url));
+function backendStatus() {
+  try {
+    return JSON.parse(
+      execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }),
+    );
+  } catch {
+    throw new Error("The local Supabase backend is not running. Start it with: npx supabase start (see README).");
+  }
+}
+const status = backendStatus();
+const url: string = status.API_URL;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
+
+// Synthetic cells in the Southern Ocean, away from the other suites (territory is shared between players).
+const pool = gridDisk(latLngToCell(-45, 100, 11), 60).sort();
+let next = 0;
+const take = (count: number) => {
+  assert.ok(next + count <= pool.length, "cell pool exhausted");
+  return pool.slice(next, (next += count));
+};
+
+type Result = Record<string, any>;
+type Player = { id: string; name: string; email: string; password: string; client: SupabaseClient };
+const created: string[] = [];
+async function player(named = true): Promise<Player> {
+  const email = `${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.ifError(error);
+  created.push(data.user!.id);
+  const client = createClient(url, status.PUBLISHABLE_KEY, options);
+  assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
+  const name = `S${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+  if (named) assert.equal((await client.rpc("set_display_name", { p_name: name })).data.status, "ok");
+  return { id: data.user!.id, name, email, password, client };
+}
+after(async () => {
+  for (const id of created) await admin.auth.admin.deleteUser(id);
+});
+async function rpc(client: SupabaseClient, name: string, args?: Record<string, unknown>): Promise<Result> {
+  const { data, error } = await client.rpc(name, args);
+  assert.ifError(error);
+  return data as Result;
+}
+const befriend = async (a: Player, b: Player) => {
+  const sent = await rpc(a.client, "friend_request", { p_name: b.name });
+  assert.equal((await rpc(b.client, "friend_respond", { p_friendship: sent.friendshipId, p_accept: true })).status, "friends");
+  return sent.friendshipId as string;
+};
+// A finished adventure that captured `cells` (the server's own capture path), optionally later than another's.
+async function capture(p: Player, cells: string[], ago = 5000): Promise<string> {
+  const id = randomUUID();
+  const at = Date.now() - ago;
+  await rpc(admin, "finalize_expedition", {
+    p_user: p.id, p_id: id, p_content_hash: "b".repeat(64), p_mode: "walk", p_rules_version: "h3-walk-segments-v1",
+    p_started_at: at - 1_800_000, p_finished_at: at, p_distance_m: 900, p_accepted_samples: 12, p_rejected_samples: {},
+    p_cells: [], p_received_at: null,
+    p_capture: { rules: "capture-rules-v1", claimedAt: at, cells, loops: 1, rejected: {} },
+  });
+  return id;
+}
+const silhouette = ("1".repeat(40) + "0".repeat(24)).repeat(6);
+const share = (p: Player, id: string, audience = "friends") =>
+  rpc(p.client, "capture_audience_set", { p_expedition: id, p_audience: audience, p_silhouette: silhouette });
+const feed = (p: Player, args: Record<string, unknown> = {}) => rpc(p.client, "friends_feed", args);
+const inbox = (p: Player, kind?: string) => rpc(p.client, "inbox_view", kind ? { p_kind: kind } : {});
+
+describe("friendship lifecycle", () => {
+  test("a pending request cannot read friend-only cards until it is accepted", async () => {
+    const author = await player();
+    const asker = await player();
+    const id = await capture(author, take(3));
+    assert.equal((await share(author, id)).status, "ok");
+    const sent = await rpc(asker.client, "friend_request", { p_name: author.name });
+    assert.equal(sent.status, "requested");
+    assert.equal((await feed(asker)).cards.length, 0);
+    const profile = await rpc(asker.client, "player_profile", { p_name: author.name });
+    assert.equal(profile.relation, "requested");
+    assert.equal(profile.cards, undefined);
+    assert.equal((await rpc(author.client, "friend_respond", { p_friendship: sent.friendshipId, p_accept: true })).status, "friends");
+    assert.equal((await feed(asker)).cards.length, 1);
+  });
+
+  test("removing a friend or blocking revokes the feed and profile at once", async () => {
+    const author = await player();
+    const reader = await player();
+    const reader2 = await player();
+    const id = await capture(author, take(3));
+    const f1 = await befriend(reader, author);
+    await befriend(reader2, author);
+    await share(author, id);
+    assert.equal((await feed(reader)).cards.length, 1);
+    assert.equal((await rpc(reader.client, "friend_remove", { p_friendship: f1 })).status, "ok");
+    assert.equal((await feed(reader)).cards.length, 0);
+    assert.equal((await rpc(reader.client, "player_profile", { p_name: author.name })).cards, undefined);
+    assert.equal((await feed(reader2)).cards.length, 1);
+    await rpc(author.client, "player_block", { p_name: reader2.name });
+    assert.equal((await feed(reader2)).cards.length, 0);
+    assert.equal((await rpc(reader2.client, "player_profile", { p_name: author.name })).status, "not_found");
+    // Removal also cleans what the share left in the removed friend's inbox.
+    assert.equal((await inbox(reader, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 0);
+  });
+
+  test("a blocked player cannot find, request or see the blocker", async () => {
+    const blocker = await player();
+    const blocked = await player();
+    await rpc(blocker.client, "player_block", { p_name: blocked.name });
+    assert.deepEqual(await rpc(blocked.client, "social_search", { p_query: blocker.name.slice(0, 8) }), []);
+    // Nothing tells the blocked player; no request exists on the blocker's side.
+    assert.equal((await rpc(blocked.client, "friend_request", { p_name: blocker.name })).status, "requested");
+    assert.equal((await rpc(blocker.client, "friends_view")).incoming.length, 0);
+    assert.equal((await inbox(blocker)).events.length, 0);
+    assert.equal((await rpc(blocked.client, "player_profile", { p_name: blocker.name })).status, "not_found");
+    assert.deepEqual((await rpc(blocker.client, "blocks_view")).map((b: Result) => b.name), [blocked.name]);
+    // The blocker cannot request the blocked player either, and unblocking restores normal behaviour.
+    assert.equal((await rpc(blocker.client, "friend_request", { p_name: blocked.name })).status, "blocked");
+    await rpc(blocker.client, "player_unblock", { p_name: blocked.name });
+    assert.ok((await rpc(blocked.client, "social_search", { p_query: blocker.name.slice(0, 8) })).length === 1);
+  });
+
+  test("request lifecycle: crossed requests, decline, cancel and limits", async () => {
+    const a = await player();
+    const b = await player();
+    const first = await rpc(a.client, "friend_request", { p_name: b.name });
+    const crossed = await rpc(b.client, "friend_request", { p_name: a.name });
+    assert.equal(crossed.status, "friends");
+    assert.equal(crossed.friendshipId, first.friendshipId);
+    assert.equal((await rpc(a.client, "friends_view")).friends.length, 1);
+    assert.equal((await rpc(a.client, "friend_request", { p_name: a.name })).status, "not_found");
+
+    const c = await player();
+    const sent = await rpc(a.client, "friend_request", { p_name: c.name });
+    assert.equal((await rpc(a.client, "friend_cancel", { p_friendship: sent.friendshipId })).status, "ok");
+    assert.equal((await rpc(c.client, "friends_view")).incoming.length, 0);
+    const again = await rpc(a.client, "friend_request", { p_name: c.name });
+    assert.equal((await rpc(c.client, "friend_respond", { p_friendship: again.friendshipId, p_accept: false })).status, "declined");
+    // The declined player may ask again but nothing reaches the decliner for 7 days.
+    assert.equal((await rpc(a.client, "friend_request", { p_name: c.name })).status, "requested");
+    assert.equal((await rpc(c.client, "friends_view")).incoming.length, 0);
+    // Only the invited player answers.
+    const d = await player();
+    const toD = await rpc(a.client, "friend_request", { p_name: d.name });
+    assert.equal((await rpc(a.client, "friend_respond", { p_friendship: toD.friendshipId, p_accept: true })).status, "not_found");
+    assert.equal((await rpc(d.client, "friend_request", { p_name: "nobody_such_name" })).status, "not_found");
+  });
+
+  test("outgoing requests are limited to 20", async () => {
+    const a = await player();
+    for (let i = 0; i < 20; i++) assert.equal((await rpc(a.client, "friend_request", { p_name: (await player()).name })).status, "requested");
+    assert.equal((await rpc(a.client, "friend_request", { p_name: (await player()).name })).status, "request_limit");
+  });
+
+  test("reports are stored for review, rate limited and unreadable by players", async () => {
+    const a = await player();
+    const b = await player();
+    assert.equal((await rpc(a.client, "player_report", { p_name: b.name, p_reason: "harassment", p_note: "rude" })).status, "ok");
+    assert.equal((await rpc(a.client, "player_report", { p_name: b.name, p_reason: "nonsense" })).status, "invalid");
+    assert.equal((await rpc(a.client, "player_report", { p_name: b.name, p_reason: "other", p_note: "x".repeat(501) })).status, "invalid");
+    const { data } = await admin.from("reports").select("*").eq("reporter", a.id);
+    assert.equal(data!.length, 1);
+    assert.deepEqual([data![0].subject, data![0].reason, data![0].status], [b.id, "harassment", "open"]);
+    assert.equal((await a.client.from("reports").select("*")).data, null);
+    for (let i = 0; i < 9; i++) await rpc(a.client, "player_report", { p_name: b.name, p_reason: "other" });
+    const { error } = await a.client.rpc("player_report", { p_name: b.name, p_reason: "other" });
+    assert.match(error?.message ?? "", /rate_limited/);
+  });
+
+  test("social tables cannot be read or written directly by clients", async () => {
+    const a = await player();
+    for (const table of ["friendships", "blocks", "capture_shares", "inbox_events", "push_tokens", "push_outbox", "notification_prefs"]) {
+      const read = await a.client.from(table).select("*");
+      assert.ok(read.error || (read.data ?? []).length === 0, table);
+    }
+    assert.ok((await a.client.from("inbox_events").insert({ user_id: a.id, kind: "friend_request", dedupe_key: "x" })).error);
+  });
+});
+
+describe("sharing and the feed", () => {
+  test("friends sharing reaches friends and not strangers; private is the default", async () => {
+    const author = await player();
+    const friend = await player();
+    const stranger = await player();
+    await befriend(friend, author);
+    const id = await capture(author, take(4));
+    assert.equal((await rpc(author.client, "capture_audience_get", { p_expedition: id })).audience, "private");
+    assert.equal((await feed(friend)).cards.length, 0);
+    await share(author, id);
+    assert.equal((await feed(friend)).cards[0].id, id);
+    assert.equal((await feed(stranger)).cards.length, 0);
+    assert.equal((await rpc(stranger.client, "player_profile", { p_name: author.name })).cards, undefined);
+    // The friend is told once, in the inbox only.
+    assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 1);
+  });
+
+  test("unsharing revokes access at once and removes the inbox notice", async () => {
+    const author = await player();
+    const friend = await player();
+    await befriend(friend, author);
+    const id = await capture(author, take(3));
+    await share(author, id);
+    assert.equal((await feed(friend)).cards.length, 1);
+    assert.equal((await share(author, id, "private")).audience, "private");
+    assert.equal((await feed(friend)).cards.length, 0);
+    assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 0);
+    // Sharing again keeps the stored shape and does not need to send it again.
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends" })).status, "ok");
+    assert.equal((await feed(friend)).cards.length, 1);
+  });
+
+  test("feed pagination is stable while new cards arrive", async () => {
+    const author = await player();
+    const friend = await player();
+    await befriend(friend, author);
+    const ids: string[] = [];
+    for (let i = 0; i < 5; i++) {
+      const id = await capture(author, take(2), 10_000 - i);
+      await share(author, id);
+      ids.push(id);
+    }
+    const page1 = await feed(friend, { p_limit: 2 });
+    assert.equal(page1.cards.length, 2);
+    assert.equal(page1.hasMore, true);
+    // A new card arrives between pages: nothing is repeated or skipped.
+    const late = await capture(author, take(2), 1000);
+    await share(author, late);
+    const last = page1.cards.at(-1);
+    const page2 = await feed(friend, { p_limit: 10, p_before_at: last.sharedAt, p_before_id: last.id });
+    const seen = [...page1.cards, ...page2.cards].map((c: Result) => c.id);
+    assert.equal(new Set(seen).size, seen.length);
+    for (const id of ids) assert.ok(seen.includes(id) || id === late, `missing ${id}`);
+  });
+
+  test("a card holds no cells, coordinates or exact time", async () => {
+    const author = await player();
+    const friend = await player();
+    await befriend(friend, author);
+    const cells = take(5);
+    const id = await capture(author, cells);
+    await share(author, id);
+    const card = (await feed(friend)).cards[0];
+    assert.deepEqual(Object.keys(card).sort(), ["areaM2", "author", "id", "look", "minutes", "mode", "sharedAt", "silhouette"]);
+    const text = JSON.stringify(await rpc(friend.client, "player_profile", { p_name: author.name })) + JSON.stringify(card);
+    for (const cell of cells) assert.ok(!text.includes(cell));
+    assert.equal(card.areaM2, 5 * 2150);
+    assert.equal(card.sharedAt % 3_600_000, 0);
+    assert.equal(card.author, author.name);
+  });
+
+  test("only an own capture with a zone can be shared", async () => {
+    const author = await player();
+    const other = await player();
+    const unnamed = await player(false);
+    const id = await capture(author, take(2));
+    assert.equal((await share(other, id)).status, "not_found");
+    assert.equal((await share(author, randomUUID())).status, "not_found");
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "public", p_silhouette: silhouette })).status, "invalid");
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends", p_silhouette: "0".repeat(384) })).status, "invalid");
+    assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: id, p_audience: "friends", p_silhouette: "12" })).status, "invalid");
+    const empty = await finalizeEmpty(author);
+    assert.equal((await share(author, empty)).status, "not_found");
+    assert.equal((await share(unnamed, randomUUID())).status, "not_found");
+  });
+});
+async function finalizeEmpty(p: Player) {
+  const id = randomUUID();
+  const at = Date.now() - 1000;
+  await rpc(admin, "finalize_expedition", {
+    p_user: p.id, p_id: id, p_content_hash: "c".repeat(64), p_mode: "walk", p_rules_version: "h3-walk-segments-v1",
+    p_started_at: at - 60_000, p_finished_at: at, p_distance_m: 100, p_accepted_samples: 5, p_rejected_samples: {},
+    p_cells: [], p_received_at: null, p_capture: { rules: "capture-rules-v1", claimedAt: at, cells: [], loops: 0, rejected: {} },
+  });
+  return id;
+}
+
+describe("territory takeover events and push", () => {
+  async function takeover(count = 4) {
+    const loser = await player();
+    const taker = await player();
+    const cells = take(count);
+    await capture(loser, cells, 60_000);
+    const id = await capture(taker, cells, 1000);
+    return { loser, taker, cells, id };
+  }
+
+  test("a takeover of several cells makes one grouped event, once even when retried", async () => {
+    const { loser, taker, id } = await takeover(5);
+    const events = (await inbox(loser, "territory")).events;
+    assert.equal(events.length, 1);
+    assert.equal(events[0].kind, "territory_loss");
+    assert.equal(events[0].count, 5);
+    assert.equal(events[0].actor, taker.name);
+    assert.equal(events[0].at % 60_000, 0);
+    // A retried commit finds the stored result and writes nothing more.
+    const { data } = await admin.from("expeditions").select("*").eq("id", id).single();
+    await rpc(admin, "finalize_expedition", {
+      p_user: taker.id, p_id: id, p_content_hash: data.content_hash, p_mode: "walk", p_rules_version: data.rules_version,
+      p_started_at: data.started_at, p_finished_at: data.finished_at, p_distance_m: 0, p_accepted_samples: 0, p_rejected_samples: {}, p_cells: [],
+    });
+    assert.equal((await inbox(loser, "territory")).events.length, 1);
+    assert.equal((await inbox(taker)).events.filter((e: Result) => e.kind === "territory_loss").length, 0);
+    // No position, time of walking or route anywhere in the payload.
+    assert.deepEqual(Object.keys(events[0]).sort(), ["actor", "areaM2", "at", "count", "id", "kind", "look", "read"]);
+    const detail = await rpc(loser.client, "territory_loss_detail", { p_event: events[0].id });
+    assert.equal(detail.cells.length, 5);
+    assert.ok(detail.cells.every((c: unknown[]) => c[1] === taker.name && c[2] === false));
+    assert.equal((await rpc(taker.client, "territory_loss_detail", { p_event: events[0].id })).status, "not_found");
+  });
+
+  test("a blocked taker is not named", async () => {
+    const { loser, taker } = await takeover(2);
+    await rpc(loser.client, "player_block", { p_name: taker.name });
+    const event = (await inbox(loser, "territory")).events[0];
+    assert.equal(event.actor, null);
+    assert.equal(event.count, 2);
+  });
+
+  test("reading marks events read and counts unread", async () => {
+    const { loser } = await takeover(2);
+    assert.equal(await rpc(loser.client, "inbox_unread") as unknown, 1);
+    const id = (await inbox(loser)).events[0].id;
+    assert.equal(await rpc(loser.client, "inbox_read", { p_ids: [id] }) as unknown, 0);
+    assert.equal((await inbox(loser)).events[0].read, true);
+  });
+
+  const token = () => `ExponentPushToken[${randomUUID()}]`;
+  const claimFor = async (p: Player) => {
+    const batch = (await rpc(admin, "push_claim", { p_limit: 200 })) as unknown as Result[];
+    return batch.filter((m) => (m.tokens as string[]).some((t) => tokens.get(p.id)?.includes(t)));
+  };
+  const tokens = new Map<string, string[]>();
+  async function register(p: Player) {
+    const t = token();
+    tokens.set(p.id, [...(tokens.get(p.id) ?? []), t]);
+    assert.equal((await rpc(p.client, "push_token_register", { p_token: t, p_platform: "ios" })).status, "ok");
+    return t;
+  }
+  const prefs = (p: Player, o: Partial<Record<string, unknown>> = {}) =>
+    rpc(p.client, "notification_prefs_set", { p_push: true, p_territory: true, p_friends: true, p_quiet: false, p_quiet_start: 1320, p_quiet_end: 450, p_utc_offset: 0, ...o });
+
+  test("push says only that something changed, with a deep link and no names or places", async () => {
+    const { loser } = await takeover(3);
+    await register(loser);
+    const mine = await claimFor(loser);
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].body, "Part of your territory changed hands.");
+    assert.match(mine[0].link, /^wayborn:\/\/inbox\/[0-9a-f-]{36}$/);
+    // Claimed rows are leased: a second claim does not hand the same message out again.
+    assert.equal((await claimFor(loser)).length, 0);
+    await rpc(admin, "push_complete", { p_outbox: mine[0].outbox, p_ok: true });
+    assert.equal((await inbox(loser)).events.length, 1);
+  });
+
+  test("a failed delivery is retried later and never duplicates the inbox event", async () => {
+    const { loser } = await takeover(3);
+    await register(loser);
+    const first = await claimFor(loser);
+    await rpc(admin, "push_complete", { p_outbox: first[0].outbox, p_ok: false, p_error: "timeout" });
+    const { data } = await admin.from("push_outbox").select("*").eq("user_id", loser.id);
+    assert.equal(data!.length, 1);
+    assert.equal(data![0].status, "pending");
+    assert.equal(data![0].attempts, 1);
+    assert.equal((await inbox(loser)).events.length, 1);
+  });
+
+  test("a token moved to another account is never used for the old account", async () => {
+    const { loser } = await takeover(2);
+    const other = await player();
+    const t = await register(loser);
+    tokens.set(other.id, [t]);
+    assert.equal((await rpc(other.client, "push_token_register", { p_token: t, p_platform: "ios" })).status, "ok");
+    assert.equal((await claimFor(loser)).length, 0);
+    assert.equal((await inbox(loser)).events.length, 1); // the inbox stays the truth
+    const { data } = await admin.from("push_outbox").select("status").eq("user_id", loser.id);
+    assert.equal(data![0].status, "skipped");
+  });
+
+  test("signing out revokes the token for later pushes", async () => {
+    const { loser } = await takeover(2);
+    const t = await register(loser);
+    assert.equal((await rpc(loser.client, "push_token_revoke", { p_token: t })).status, "ok");
+    assert.equal((await claimFor(loser)).length, 0);
+    const other = await player();
+    assert.equal((await rpc(other.client, "push_token_revoke", { p_token: t })).status, "ok"); // someone else's token: no effect
+    const { data } = await admin.from("push_tokens").select("revoked_at, user_id").eq("token", t).single();
+    assert.equal(data!.user_id, loser.id);
+    assert.ok(data!.revoked_at);
+  });
+
+  test("quiet hours hold push and category switches skip it, while the inbox keeps the event", async () => {
+    const quiet = await takeover(2);
+    await register(quiet.loser);
+    // A quiet window that contains the present moment, whatever the clock: the whole day except the next minute.
+    const minute = Math.floor(Date.now() / 60000) % 1440;
+    await prefs(quiet.loser, { p_quiet: true, p_quiet_start: (minute + 2) % 1440, p_quiet_end: (minute + 1) % 1440 });
+    assert.equal((await claimFor(quiet.loser)).length, 0);
+    const { data } = await admin.from("push_outbox").select("status, next_attempt_at").eq("user_id", quiet.loser.id).single();
+    assert.equal(data!.status, "pending");
+    assert.ok(new Date(data!.next_attempt_at).getTime() > Date.now());
+    assert.equal((await inbox(quiet.loser)).events.length, 1);
+
+    const off = await takeover(2);
+    await register(off.loser);
+    await prefs(off.loser, { p_territory: false });
+    assert.equal((await claimFor(off.loser)).length, 0);
+    assert.equal((await admin.from("push_outbox").select("status").eq("user_id", off.loser.id).single()).data!.status, "skipped");
+    assert.equal((await inbox(off.loser)).events.length, 1);
+    assert.equal((await rpc(off.loser.client, "notification_prefs_set", { p_push: true, p_territory: true, p_friends: true, p_quiet: true, p_quiet_start: 2000, p_quiet_end: 1, p_utc_offset: 0 })).status, "invalid");
+  });
+
+  test("a reset makes no per-cell events", async () => {
+    const a = await player();
+    const b = await player();
+    const cellsA = take(6);
+    const cellsB = take(6);
+    await capture(a, cellsA, 5000);
+    await capture(b, cellsB, 5000);
+    const season = `s${randomUUID().slice(0, 8)}`;
+    const notified = await rpc(admin, "territory_reset", { p_season: season, p_cells: [...cellsA, ...cellsB] });
+    assert.equal(notified as unknown, 2);
+    for (const p of [a, b]) {
+      const events = (await inbox(p, "territory")).events;
+      assert.deepEqual(events.map((e: Result) => e.kind), ["territory_reset"]);
+      assert.equal(events[0].season, season);
+    }
+    assert.equal((await admin.from("territory").select("cell").in("cell", cellsA)).data!.length, 0);
+  });
+
+  test("friend requests reach the inbox with their state and accept from it", async () => {
+    const a = await player();
+    const b = await player();
+    const sent = await rpc(a.client, "friend_request", { p_name: b.name });
+    const event = (await inbox(b, "friends")).events[0];
+    assert.deepEqual([event.kind, event.actor, event.state], ["friend_request", a.name, "pending"]);
+    await rpc(b.client, "friend_respond", { p_friendship: sent.friendshipId, p_accept: true });
+    assert.equal((await inbox(b, "friends")).events[0].state, "accepted");
+    assert.equal((await inbox(a, "friends")).events[0].kind, "friend_accepted");
+  });
+});

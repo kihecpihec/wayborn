@@ -84,6 +84,14 @@ export const icons = {
   stopped: symbol("clock.arrow.circlepath", "history"), // history (M2-14 "Stopped")
   archive: symbol("archivebox", "archive"), // archive (M2-08 "Keep on this device")
   retry: symbol("arrow.clockwise", "refresh"), // refresh-cw (M2-10 "Try again now")
+  personAdd: symbol("person.badge.plus", "person_add"), // user-plus (SOC-01 header, SOC-03 Find)
+  personRemove: symbol("person.badge.minus", "person_remove"), // user-minus (SOC-03 menu)
+  block: symbol("nosign", "block"), // ban (SOC-03 menu)
+  more: symbol("ellipsis", "more_horiz"), // ellipsis (row and profile menus)
+  search: symbol("magnifyingglass", "search"), // search (SOC-04)
+  moon: symbol("moon", "bedtime"), // moon (SET-05 quiet hours)
+  friends: symbol("person.2", "group"), // users (feed card badge, SET-05)
+  sliders: symbol("slider.horizontal.3", "tune"), // sliders-horizontal (SOC-13 preferences)
 } as const satisfies Record<string, PlatformSymbol>;
 
 export type IconName = keyof typeof icons;
