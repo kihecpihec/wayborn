@@ -30,7 +30,7 @@ visually. Please approve, change or replace each proposal in a design task; none
   never uncovered). Recentering on the player ends it. Place names ("River Bend") do not exist in the data, so the title
   is "Territory changed". Needs a design and product decision.
 - **Areas** use the app's formatter (m2 below one hectare), so 0.9 ha reads "9,000 m2".
-- **Inbox** (SOC-13): Territory, Friends and All filters only. Guild (M7), Competitions and Goal events have no source in M6,
+- **Inbox** (SOC-13): the header has the sliders button of the design (it opens Notification settings); "Mark all read" is a text link under the filters because the design has no place for it. Territory, Friends and All filters only. Guild (M7), Competitions and Goal events have no source in M6,
   so their filter, rows and settings switches are not shown. The inbox has no map thumbnail on a takeover card.
 - **Profile** (SOC-14): the guild and specialization chips are omitted (guilds are M7; specialization is account-local).
   "Shared with friends" shows full cards, not thumbnails. "Which public stats appear" follows D25: non-friends see name and
@@ -38,6 +38,14 @@ visually. Please approve, change or replace each proposal in a design task; none
 - **Notifications** (SET-05): only Territory changes and Friend requests exist. The permission notice is proposal 8.
 - **Friends** (SOC-03): no guild badges (M7) and no Runner/Walker label; the menu is a centred pop-up, not anchored to the row.
 - **Players are drawn with the shared portrait renderer** at 44 pt in a gold ring, as the other portraits in the app.
+
+## Screenshots
+
+`docs/m6-screenshots/` holds one capture of each new screen (390 x 844, web build, seeded data from
+`ui/m6-screenshots.spec.ts`) and `compare-*.png` side-by-sides with the 2x canonical exports for SOC-01, SOC-02,
+SOC-03, SOC-04, SOC-13, SOC-14 and SET-05. They are web renders, not device evidence. The share row on the confirmed
+result sheet, the iOS permission prompt, the native time picker and push banners cannot be shown in a browser (the web
+build never syncs adventures, so the confirmed sheet is unreachable there); they need the new build on a phone.
 
 ## Handoff
 

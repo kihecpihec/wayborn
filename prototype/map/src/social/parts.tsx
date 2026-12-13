@@ -110,7 +110,7 @@ export const OfflineNotice = ({ retry, what }: { retry: () => void; what: string
   <Notice title="Can't reach Wayborn" body={`Connect to the internet to load ${what}. Your adventures stay saved.`} action={{ label: "Try again", onPress: retry }} />
 );
 
-/** A friend's shared capture (SOC-01): shape only, no route, no place. */
+/** A friend's shared adventure (SOC-01): shape only, no route, no place. */
 export function FriendCard({ card, now, onOpen }: { card: FeedCard; now?: number; onOpen?: () => void }) {
   const stats = cardStats(card);
   const headline = card.silhouette ? "Captured a zone" : `Finished a ${modeLabel(card.mode).toLowerCase()}`;

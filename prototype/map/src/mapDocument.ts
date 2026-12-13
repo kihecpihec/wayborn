@@ -289,6 +289,7 @@ function initializeMap(){
 const preview=[46.0514,14.506];
 // No zoom buttons: pinch and double-tap zoom; the native layers and recenter buttons sit above.
 const map=L.map('map',{zoomControl:false}).setView(preview,17);
+window.wbView={center:()=>map.getCenter(),zoom:()=>map.getZoom()};/* read by the UI tests, like wbFog */
 map.attributionControl.setPrefix(false);
 map.attributionControl.setPosition('bottomleft');
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});

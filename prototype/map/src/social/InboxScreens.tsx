@@ -6,12 +6,12 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { gridDisk } from "h3-js";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Card, Icon, IconTile, RaisedSurface, Segmented, SectionHeader, color, palette, radius } from "../ui";
+import { AppText, Button, Card, GlassRoundButton, Icon, IconTile, RaisedSurface, Segmented, SectionHeader, TextLink, color, palette, radius } from "../ui";
 import { formatArea } from "../progressDisplay";
 import { useWalkSession } from "../WalkSession";
-import { cellsArea, zoneBlocks } from "../territory/overlay";
+import { zoneBlocks } from "../territory/overlay";
 import { focusBounds, requestMapFocus } from "../mapFocus";
-import { ago, inboxSections, inboxText } from "./model";
+import { ago, areaOfCells, inboxSections, inboxText } from "./model";
 import { Notice, OfflineNotice, Portrait } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
 import type { InboxEvent, InboxFilter, InboxPage } from "./types";
@@ -61,10 +61,11 @@ export function InboxScreen() {
   };
   return (
     <PushedScreen title="Inbox" testID="inbox-screen" onBack={() => router.back()}
-      accessory={view.data && view.data.unread > 0 ? (
-        <Button variant="secondary" label="Mark all read" onPress={async () => { const n = await api.markRead(); if (typeof n === "number") { setUnread(n); void view.reload(); } }} />
-      ) : undefined}>
+      accessory={<GlassRoundButton testID="inbox-settings" icon="sliders" accessibilityLabel="Notification settings" onPress={() => router.push("/profile/notifications")} />}>
       <Segmented label="Inbox filter" value={filter} onChange={changeFilter} options={filters} />
+      {view.data && view.data.unread > 0 ? (
+        <TextLink label="Mark all read" onPress={async () => { const n = await api.markRead(); if (typeof n === "number") { setUnread(n); void view.reload(); } }} />
+      ) : null}
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
       {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can&apos;t reach Wayborn right now.</AppText> : null}
@@ -90,7 +91,7 @@ function EventCard({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: ()
   return (
     <Card testID={`inbox-${event.kind}`} style={event.kind === "territory_loss" ? styles.loss : undefined}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${text.title}. ${text.detail}. ${ago(event.at)}${event.read ? "" : ". Unread"}`} onPress={onOpen} style={styles.event}>
-        {loss ? <IconTile icon="flag" tone="neutral" /> : event.look ? <Portrait look={event.look} size={48} /> : <IconTile icon="person" tone="neutral" />}
+        {loss ? <IconTile icon="flag" tone="neutral" /> : <Portrait look={event.look} size={48} />}
         <View style={styles.text}>
           <AppText variant="cardTitle">{text.title}</AppText>
           <AppText variant="caption" tone="textSecondary">{text.detail}</AppText>
@@ -137,19 +138,17 @@ export function LossDetailScreen({ id }: { id: string }) {
     if (!detail) return;
     void api.markRead([id]).then(() => refreshUnread());
   }, [api, id, detail, refreshUnread]);
-  // Frame only cells inside the player's own revealed map; fog around them is never uncovered by this.
-  const framing = useMemo(
-    () => (detail ? focusBounds(detail.cells.map(([cell]) => cell), new Set([...walks.confirmed, ...walks.revealed])) : null),
-    [detail, walks.confirmed, walks.revealed],
-  );
+  // The server returns only cells the player has revealed (territory_loss_detail checks capture_reveals), so framing
+  // them never uncovers fog; a loss over ground that was never revealed has no cells and nothing to frame.
+  const framing = useMemo(() => (detail ? focusBounds(detail.cells.map(([cell]) => cell)) : null), [detail]);
   const showOnMap = () => {
     if (!framing) return;
     requestMapFocus(framing);
     router.navigate("/");
   };
   const owner = detail?.cells.find(([, name]) => name)?.[1] ?? null;
-  const takenArea = shape ? cellsArea(shape.taken) : 0;
-  const stillArea = shape ? cellsArea([...shape.near, ...shape.regained]) : 0;
+  const takenArea = shape ? areaOfCells(shape.taken.length) : 0;
+  const stillArea = shape ? areaOfCells(shape.near.length + shape.regained.length) : 0;
   return (
     <PushedScreen title="Territory changed" testID="loss-screen" onBack={() => router.back()}>
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
@@ -183,7 +182,7 @@ export function LossDetailScreen({ id }: { id: string }) {
             <AppText variant="caption" tone="textSecondary" style={styles.grow}>Only the changed zone is shown. No routes, no live position, nothing beyond what you have discovered.</AppText>
           </View>
           <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} />
-          {!framing ? <AppText variant="caption" tone="textSecondary">This ground isn&apos;t on your revealed map on this phone yet. Open the map once it has loaded.</AppText> : null}
+          {!framing ? <AppText variant="caption" tone="textSecondary">None of this ground is on your revealed map.</AppText> : null}
           {detail.event.actor ? <Button variant="secondary" label={`View ${detail.event.actor}'s profile`} onPress={() => router.push({ pathname: "/players/[name]", params: { name: detail.event.actor! } })} /> : null}
         </>
       ) : null}

@@ -19,7 +19,7 @@
     {
       "feature": "NOTIFY",
       "before": "094c8288a237c958a13b95e35b6ffd2e4666408bf3275c6d6dd3340b8aa8d5dc",
-      "after": "15234e75cab812129ba5b05a929e402b9048196eabf69b824df199e267299506",
+      "after": "d93f70811b3ace243b39b1dc363ed145ef63b27bdc737707db5c8178684c8e20",
       "rationale": "M6 specifies preferences, quiet hours, token revocation, resets, blocked takers, real push delivery and safe deep links (D25 as approved).",
       "impact": "NOTIFY-04..07 added (quiet hours, sign-out revocation, resets, blocked takers) and NOTIFY-08..11 (delivery worker once and generic, push outage retry, Show on map frames only revealed ground, tap opens only inbox paths); two rules added. NOTIFY-01..03 unchanged. Status stays planned until the hosted deployment and an iPhone test.",
       "review": "Review that the inbox stays complete whatever the push state, and that push text names no player or place."

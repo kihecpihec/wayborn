@@ -26,10 +26,10 @@ const cases: Record<string, string> = {
 };
 // Pure client rules (framing and tap routing) are unit cases in src/socialModel.test.ts.
 const unitCases: Record<string, string> = {
-  "NOTIFY-10": "Show on map frames only revealed ground",
   "NOTIFY-11": "a tapped notification opens only inbox paths",
 };
 export const socialScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
+// NOTIFY-10 is a browser scenario (ui/social.spec.ts); a unit case in socialModel.test.ts covers the framing maths.
 
 export async function exerciseSocial({ id }: { id: string }) {
   // Without this the child reports to the parent test runner instead of to its own output.

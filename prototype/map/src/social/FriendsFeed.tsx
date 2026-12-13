@@ -65,11 +65,11 @@ export function FriendsFeed() {
 
   return (
     <>
-      <AppText variant="caption" tone="textSecondary">Zone snapshots only. No routes or live location.</AppText>
+      <AppText variant="caption" tone="textSecondary">Zone shapes and summaries only. No routes or live location.</AppText>
       {status === "loading" ? <AppText tone="textSecondary" accessibilityLiveRegion="polite">Loading friends&apos; activity…</AppText> : null}
       {status === "offline" ? <OfflineNotice what="your friends' activity" retry={() => void refresh()} /> : null}
       {status === "ready" && items.length === 0 ? (
-        <Notice title="No shared stories yet" body="When friends share a capture it appears here. Find players to add friends." action={undefined} />
+        <Notice title="No shared stories yet" body="When friends share an adventure it appears here. Find players to add friends." action={undefined} />
       ) : null}
       {items.map((item) =>
         item.kind === "card" ? (

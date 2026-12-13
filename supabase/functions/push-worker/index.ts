@@ -16,7 +16,9 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     body: JSON.stringify(args),
   });
   if (!response.ok) throw new Error(`rpc ${name} failed (${response.status})`);
-  return (await response.json()) as T;
+  // A function that returns nothing answers with an empty body.
+  const text = await response.text();
+  return (text ? JSON.parse(text) : null) as T;
 }
 
 const store: Store = {

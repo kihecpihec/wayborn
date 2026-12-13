@@ -2669,10 +2669,10 @@
         },
         {
           "id": "NOTIFY-10",
-          "given": "A territory-loss event whose cells are partly outside the player's revealed map",
-          "when": "the player taps Show on map",
-          "then": "the map frames only the revealed cells and nothing is framed when none are revealed",
-          "level": "domain"
+          "given": "A territory-loss event covers ground that is revealed to the player and ground that never was",
+          "when": "the player opens the event and taps Show on map",
+          "then": "only revealed ground is returned and framed; an event with no revealed ground offers no Show on map",
+          "level": "ui"
         },
         {
           "id": "NOTIFY-11",

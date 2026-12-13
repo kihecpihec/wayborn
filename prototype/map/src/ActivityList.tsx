@@ -163,7 +163,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
       title="Activity"
       subtitle={
         tab === "friends"
-          ? "Friends' shared captures"
+          ? "Friends' shared adventures"
           : walks.status === "unavailable"
             ? "Private to you · kept in this browser session"
             : "Private to you · synced across your devices"

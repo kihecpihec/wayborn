@@ -56,4 +56,7 @@ the platform is dropped the next time the service reports it in a ticket. Androi
    `expo-notifications` and `@react-native-community/datetimepicker`, then OTA updates continue on that build.
    The fingerprint changes, so builds without the modules do not receive this update and keep running their current
    version; testers must install the new build to get M6 at all.
-4. Operator cleanup: delete read inbox events older than 90 days (statement in the operations file).
+4. Since this build is native anyway, decide whether it also carries the corrected iOS location purpose string that
+   `app.config.ts` holds back (`WAYBORN_NATIVE_NEXT=1`, see `docs/beta-distribution.md`). The build and every later
+   update must use the same setting, or the fingerprints differ and updates stop matching the build.
+5. Operator cleanup: delete read inbox events older than 90 days (statement in the operations file).

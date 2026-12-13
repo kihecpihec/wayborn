@@ -101,3 +101,7 @@ export const minutesToClock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 /** Offset of this device from UTC in minutes, east positive; what quiet hours are judged against. */
 export const deviceUtcOffset = (now = new Date()) => -now.getTimezoneOffset();
+
+/** Area shown for a number of cells: the same average-cell rule the server uses for cards and inbox rows (D25). */
+export const AVERAGE_CELL_M2 = 2150;
+export const areaOfCells = (count: number) => count * AVERAGE_CELL_M2;

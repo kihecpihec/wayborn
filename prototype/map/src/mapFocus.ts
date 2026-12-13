@@ -6,10 +6,10 @@ import { cellToBoundary } from "h3-js";
 export type MapFocus = { north: number; south: number; east: number; west: number; nonce: number };
 
 /** The box around the part of `cells` that is revealed on this device, or null when none of it is. */
-export function focusBounds(cells: readonly string[], revealed: ReadonlySet<string>): Omit<MapFocus, "nonce"> | null {
+export function focusBounds(cells: readonly string[], revealed?: ReadonlySet<string>): Omit<MapFocus, "nonce"> | null {
   let north = -90, south = 90, east = -180, west = 180, used = 0;
   for (const cell of cells) {
-    if (!revealed.has(cell)) continue;
+    if (revealed && !revealed.has(cell)) continue;
     for (const [lat, lng] of cellToBoundary(cell)) {
       north = Math.max(north, lat); south = Math.min(south, lat);
       east = Math.max(east, lng); west = Math.min(west, lng);

@@ -960,7 +960,7 @@ Acceptance scenarios:
 - **NOTIFY-07** (integration): Given The player has blocked the player who took territory; when the event is read; then the loss is still shown but the taker is not named.
 - **NOTIFY-08** (integration): Given A takeover event is queued and the player has a live and a dead device; when the delivery worker runs twice; then one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event.
 - **NOTIFY-09** (integration): Given The push service is unavailable; when the delivery worker runs; then the notification stays pending with its attempt counted and the inbox event is unchanged.
-- **NOTIFY-10** (domain): Given A territory-loss event whose cells are partly outside the player's revealed map; when the player taps Show on map; then the map frames only the revealed cells and nothing is framed when none are revealed.
+- **NOTIFY-10** (ui): Given A territory-loss event covers ground that is revealed to the player and ground that never was; when the player opens the event and taps Show on map; then only revealed ground is returned and framed; an event with no revealed ground offers no Show on map.
 - **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
 
 ## COMPETITION: Guild competitions and standings

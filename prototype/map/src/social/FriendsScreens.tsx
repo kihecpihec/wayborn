@@ -70,7 +70,7 @@ export function FriendsScreen() {
                   testID={`friend-${friend.name}`}
                   name={friend.name}
                   look={friend.look}
-                  detail={friend.lastShared ? `Shared a capture · ${ago(friend.lastShared)}` : "No shared activity"}
+                  detail={friend.lastShared ? `Shared an adventure · ${ago(friend.lastShared)}` : "No shared activity"}
                   onPress={() => router.push({ pathname: "/players/[name]", params: { name: friend.name } })}
                   trailing={
                     <ActionMenu
@@ -263,10 +263,10 @@ export function PlayerProfileScreen({ name }: { name: string }) {
             <RaisedSurface style={styles.stats}>
               <Stat value={`LV ${ok.level ?? 1}`} label="Level" />
               <Stat value={String(ok.since ?? "")} label="Explorer since" />
-              <Stat value={String(ok.sharedCount ?? 0)} label="Shared captures" />
+              <Stat value={String(ok.sharedCount ?? 0)} label="Shared adventures" />
             </RaisedSurface>
           ) : (
-            <Notice title="Friends see more" body="Level, shared captures and more appear once you are friends." />
+            <Notice title="Friends see more" body="Level, shared adventures and more appear once you are friends." />
           )}
           {ok.relation === "none" ? <Button label="Add friend" icon="personAdd" onPress={async () => { await api.request(ok.name); void view.reload(); }} /> : null}
           {ok.relation === "incoming" && ok.friendshipId ? <Button label="Accept request" onPress={async () => { await api.respond(ok.friendshipId!, true); void view.reload(); }} /> : null}

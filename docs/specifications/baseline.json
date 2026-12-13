@@ -405,7 +405,7 @@
       ]
     },
     "NOTIFY": {
-      "digest": "15234e75cab812129ba5b05a929e402b9048196eabf69b824df199e267299506",
+      "digest": "d93f70811b3ace243b39b1dc363ed145ef63b27bdc737707db5c8178684c8e20",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
