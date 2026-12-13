@@ -1,6 +1,7 @@
 // Pure rules for the social screens: card and inbox copy, grouping, the silhouette codec, quiet-hour
 // times and the feed's no-longer-shared notice. No React, so Node tests run it.
 import { formatArea, formatDistance, formatPlaces } from "../progressDisplay";
+import { guildEventText } from "../guild/model";
 import type { Card, InboxEvent, InboxKind } from "./types";
 
 export const SILHOUETTE_COLUMNS = 32;
@@ -73,6 +74,11 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
       };
     case "friend_accepted":
       return { title: `${who} accepted your request`, detail: "You are friends" };
+    case "guild_invite":
+    case "guild_request":
+    case "guild_accepted":
+    case "guild_removed":
+      return guildEventText(event.kind, event.guild, event.actor, event.state);
     default:
       return { title: `${who} shared an adventure`, detail: event.areaM2 ? `${formatArea(event.areaM2)} · zone snapshot` : "Summary only" };
   }

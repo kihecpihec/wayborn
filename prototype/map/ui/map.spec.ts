@@ -101,7 +101,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await expect(activity.getByText('No adventures yet', { exact: true })).toBeVisible();
   await expect(activity.getByTestId('adventure-card')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Guild', exact: true }).click();
-  await expect(page.getByTestId('guild-screen').getByText('Guilds are on the way')).toBeVisible();
+  await expect(page.getByTestId('guild-screen').getByText('Create guild').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
   expect(errors).toEqual([]);

@@ -20,6 +20,7 @@ const filters = [
   { value: "all", label: "All" },
   { value: "territory", label: "Territory" },
   { value: "friends", label: "Friends" },
+  { value: "guild", label: "Guild" },
 ] as const;
 
 export function InboxScreen() {
@@ -45,6 +46,7 @@ export function InboxScreen() {
   const open = async (event: InboxEvent) => {
     void api.markRead([event.id]).then((n) => typeof n === "number" && setUnread(n));
     if (event.kind === "territory_loss") router.push({ pathname: "/inbox/[id]", params: { id: event.id } });
+    else if (event.kind.startsWith("guild_")) router.navigate("/guild");
     else if (event.actor && event.kind !== "territory_reset") router.push({ pathname: "/players/[name]", params: { name: event.actor } });
   };
   const respond = async (event: InboxEvent, accept: boolean) => {
@@ -70,7 +72,7 @@ export function InboxScreen() {
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
       {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can&apos;t reach Wayborn right now.</AppText> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{note}</AppText> : null}
-      {view.data && events.length === 0 ? <Notice title="All quiet" body="Territory changes and friend news appear here." /> : null}
+      {view.data && events.length === 0 ? <Notice title="All quiet" body="Territory changes, friend news and guild news appear here." /> : null}
       {sections.map((section) => (
         <View key={section.title} style={styles.section}>
           <SectionHeader title={section.title} />
@@ -88,10 +90,11 @@ export function InboxScreen() {
 function EventCard({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: () => void; onRespond: (accept: boolean) => void }) {
   const text = inboxText(event);
   const loss = event.kind === "territory_loss" || event.kind === "territory_reset";
+  const guild = event.kind.startsWith("guild_");
   return (
     <Card testID={`inbox-${event.kind}`} style={event.kind === "territory_loss" ? styles.loss : undefined}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${text.title}. ${text.detail}. ${ago(event.at)}${event.read ? "" : ". Unread"}`} onPress={onOpen} style={styles.event}>
-        {loss ? <IconTile icon="flag" tone="neutral" /> : <Portrait look={event.look} size={48} />}
+        {guild ? <IconTile icon="shield" tone="neutral" /> : loss ? <IconTile icon="flag" tone="neutral" /> : <Portrait look={event.look} size={48} />}
         <View style={styles.text}>
           <AppText variant="cardTitle">{text.title}</AppText>
           <AppText variant="caption" tone="textSecondary">{text.detail}</AppText>

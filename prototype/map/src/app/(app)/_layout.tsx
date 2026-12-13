@@ -12,6 +12,7 @@ import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
 import { SpecializationProvider } from "../../specialization/SpecializationProvider";
+import { GuildProvider } from "../../guild/GuildProvider";
 import { TerritoryProfileProvider } from "../../territory/TerritoryProfileProvider";
 import { ConfirmHost, color } from "../../ui";
 
@@ -57,6 +58,7 @@ export default function SignedInLayout() {
           <WalkSessionProvider>
             <MapStyleProvider>
               <SpecializationProvider>
+              <GuildProvider>
               {/* Default for the Map; navy tabs set "light" while focused. */}
               <StatusBar style="dark" />
               <ShareShapeSync />
@@ -78,8 +80,14 @@ export default function SignedInLayout() {
                 <Stack.Screen name="inbox/index" />
                 <Stack.Screen name="inbox/[id]" />
                 <Stack.Screen name="players/[name]" />
+                {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
+                <Stack.Screen name="guild/[id]" />
+                <Stack.Screen name="guild/create" />
+                <Stack.Screen name="guild/edit" />
+                <Stack.Screen name="guild/invite" />
               </Stack>
               <ConfirmHost />
+              </GuildProvider>
               </SpecializationProvider>
             </MapStyleProvider>
           </WalkSessionProvider>

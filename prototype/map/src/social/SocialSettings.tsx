@@ -1,6 +1,6 @@
 // Notifications (SET-05) and Blocked players (non-canonical: SET-12 is a draft; see docs/m6-social.md).
 // Only the categories that exist in M6 are listed: territory changes and friend requests. Competitions,
-// Goals and Guild activity have no source yet and are not shown. The inbox always keeps every event; these
+// Goals have no source yet and are not shown. The inbox always keeps every event; these
 // switches only control alerts. Alerts also need a native build (D25, point 10), and the screen says so.
 import React, { useState } from "react";
 import { Switch, View } from "react-native";
@@ -13,11 +13,12 @@ import { usePush } from "./PushProvider";
 import { openSystemSettings, pushSupported } from "./push";
 import { TimeField } from "./TimeField";
 import { useLoad, useSocial } from "./SocialProvider";
+import { useGuild } from "../guild/GuildProvider";
 import type { Audience, NotificationPrefs } from "./types";
 
 const track = { false: color.surfaceRaised, true: color.success } as const;
 
-function SwitchRow({ label, icon, value, onChange, testID }: { label: string; icon: "bell" | "flag" | "friends" | "moon"; value: boolean; onChange: (v: boolean) => void; testID: string }) {
+function SwitchRow({ label, icon, value, onChange, testID }: { label: string; icon: "bell" | "flag" | "friends" | "moon" | "shield"; value: boolean; onChange: (v: boolean) => void; testID: string }) {
   return (
     <View>
       <ListRow label={label} icon={icon} iconFill={color.tileBlue} chevron={false} accessibilityLabel={`${label}, ${value ? "on" : "off"}`} />
@@ -44,6 +45,18 @@ export function NotificationsScreen() {
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
+  const guildApi = useGuild().api;
+  // Guild news is its own server call so a phone without it can still save everything else.
+  const saveGuild = async (guild: boolean) => {
+    const before = prefs;
+    if (!before) return;
+    setPrefs({ ...before, guild });
+    const result = await guildApi.setGuildAlerts(guild);
+    if (result?.status !== "ok") {
+      setPrefs(before === view.data ? null : before);
+      setError("Can't reach Wayborn. Your choice was not saved.");
+    } else setError("");
+  };
   const push = usePush();
   const [asking, setAsking] = useState(false);
   const turnOn = async () => {
@@ -59,7 +72,7 @@ export function NotificationsScreen() {
           {!pushSupported ? (
             <Notice title="Alerts need the iPhone app" body="Your inbox is always complete. Alerts arrive on iPhone; these choices are saved for it." />
           ) : push.permission === "undetermined" ? (
-            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands or a friend asks to connect. Messages never show names or places. Your inbox is always complete." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
+            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands, a friend asks to connect or your guild has news. Messages never show names or places. Your inbox is always complete." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
           ) : push.permission === "denied" ? (
             <Notice title="Alerts are off in iPhone Settings" body="Your inbox is still complete. To get alerts, allow notifications for Wayborn in Settings." action={{ label: "Open Settings", onPress: openSystemSettings, icon: "settings" }} />
           ) : (
@@ -72,6 +85,7 @@ export function NotificationsScreen() {
           <ListGroup>
             <SwitchRow testID="pref-territory" label="Territory changes" icon="flag" value={prefs.territory} onChange={(territory) => void save({ ...prefs, territory })} />
             <SwitchRow testID="pref-friends" label="Friend requests" icon="friends" value={prefs.friends} onChange={(friends) => void save({ ...prefs, friends })} />
+            <SwitchRow testID="pref-guild" label="Guild news" icon="shield" value={prefs.guild ?? true} onChange={(guild) => void saveGuild(guild)} />
           </ListGroup>
           <AppText variant="caption" tone="textSecondary">Several captures in one adventure arrive as one alert. Season resets never send one alert per place.</AppText>
           <AppText variant="overline" tone="textSecondary">QUIET HOURS</AppText>

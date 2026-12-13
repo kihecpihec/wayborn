@@ -32,6 +32,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D23 | Accepted 12 Dec 2026 by Ismar, with adjustments (first proposed 10 Dec 2026): M5 economy `economy-v1` as built, plus one shared daily distance goal (Walk 3 km, Run 4 km, Cycle 10 km, proportional), a revisit route for the discovery goal and a 24 h late claim window. See the D23 record. | Ismar / Hanan | Before M5 release (done); Hanan to review | WALLET-01..03, GOALS-01..08, COSMETIC-01..08, CHALLENGE-01, MODE_REWARDS-01..05; playtest pacing |
 | D24 | Accepted 12 Dec 2026 by Ismar: extended character personalization (base characters, skin tones, hairstyles, hair colours, eyes, facial hair, details; all free), the Founder's Crown for two named accounts, and owners' current appearance shown with their display names (amends D15). Design page 07b. See the D24 record. | Ismar / Hanan | Before M5 release; Hanan to review | COSMETIC-04..08, TERRITORY-03, PRIVACY-03; two-player check on devices |
 | D25 | Accepted 13 Dec 2026 with amendments: M6 social contract. Friends by display name; sharing is Private or Friends only (no public audience) for any confirmed adventure; shape-only zone snapshots or summaries; grouped takeover events; inbox always complete; real iOS push (new native build) as optional transport. See the D25 record and `docs/m6-social.md`. | Ismar / Hanan | Before M6 release | FRIENDS-01..05, FEED-01..06, NOTIFY-01..11 |
+| D26 | Accepted 13 Dec 2026 by Ismar (answers to the M7 consultation; Hanan to review): guild rules `guild-rules-v1`, trial values. One guild per player; join by request or open guild, or by a friend's invitation; Leader/Officer/Member permissions; 30 members; 24 h wait after leaving or removal; contribution is the member's currently held area. Closes the open parts of D08 for M7. See the D26 record and `docs/m7-guilds.md`. | Ismar / Hanan | Before M7 release | TEAM-01..14 |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -655,3 +656,41 @@ Status: accepted by Ismar on 13 December 2026 with the amendments marked **(amen
     and the World Map character draws glasses, freckles, blush, stubble, moustache and beard in whole pixels inside the
     existing 13 x 15 sprite (colours that would vanish against skin or hair use a legible shade of the same palette).
     Scenarios COSMETIC-09, COSMETIC-10.
+
+## D26 record: M7 guilds (accepted 13 December 2026, `guild-rules-v1`)
+
+Status: accepted by Ismar after the M7 consultation (every recommended option was chosen); trial values, adjustable on
+playtest evidence. Resolves the "exceptions and eligibility cooldown" of D08 and the guild display of D13. Hanan
+reviews the contribution and competition-snapshot semantics before M8 scoring builds on them.
+
+1. **Membership.** A player is in at most one guild. A guild is *by request* (a Leader or Officer approves) or *open*
+   (instant join), chosen by the Leader, who may change it later. A Leader or Officer can invite a friend by display
+   name (non-friends cannot be invited). A pending request or invitation is withdrawn when the player joins any guild.
+2. **Roles.** Leader (exactly one): edits description, emblem and joining policy, promotes and demotes Officers,
+   removes anyone, transfers leadership, disbands. Officer (at most 5): approves or declines requests, invites friends,
+   removes Members. Member: leaves. A Leader cannot leave while others remain; they transfer leadership first (the old
+   Leader becomes an Officer). A Leader who is alone may leave, which disbands the guild. There is no automatic
+   succession. Walker, Runner and Cyclist is a separate badge the member sets (D13); it never grants permissions.
+3. **Limits.** 30 members; 10 outgoing requests per player; 50 pending requests and 20 pending invitations per guild; name
+   3 to 24 letters, digits, spaces, apostrophes and hyphens, unique ignoring case among active guilds, fixed after
+   creation; description up to 140 characters; six original emblems (custom painting is not built).
+4. **Switching.** After leaving or being removed a player waits 24 hours before joining or creating a guild. A guild
+   disbanded by its Leader or an operator does not impose the wait. The wait is stored server-side by account.
+5. **Territory.** Individual cell ownership stays the source of truth (D15). A guild's area is the union of its current
+   members' currently owned cells; each cell has one owner, so nothing is counted twice. A member's contribution is the
+   area of the cells they currently own. When a member leaves, their cells leave the guild area at once and move to no
+   one; when a cell is recaptured by another member the contribution moves with it. Area uses the average-cell rule of
+   D25 (about 2,150 m2 per cell).
+6. **Visibility.** Roster, roles, contributions, requests and guild ground are members-only. Others see name, emblem,
+   description, joining policy, leader, member count, held area and the mix of badges. Guild ground is returned only
+   where the viewer has already revealed the map (D15), and never as coordinates, routes or live positions. A removed or
+   departed member loses all of it at once.
+7. **History.** Joins, leaves, removals and role changes are logged. A roster snapshot (for M8 event start) is
+   immutable and holds roster and areas at that moment; later membership changes never rewrite it.
+8. **Safety.** Blocking applies as in M6 (no requests, invitations or visibility across a block). Players report a guild
+   or a player; an operator can disband a guild or remove a member (procedure in `docs/m7-guilds.md`).
+9. **Notifications.** Invitation, request, acceptance and removal create inbox events; push is generic ("Guild news")
+   and follows a new Guild preference, quiet hours and blocks. The inbox stays complete whatever push does.
+
+Not decided and not built: competitions, standings and rewards (M8), custom emblems, guild chat, rename, inactivity
+rules and automatic succession.

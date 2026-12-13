@@ -9,6 +9,8 @@ const screen = (page: Page, title: string) => page.getByTestId(title === 'Map' ?
 const banner = (page: Page, title: string) => screen(page, title).getByTestId('active-adventure-banner');
 const bannerDetail = async (page: Page, title: string) => (await banner(page, title).innerText()).match(/\d+:\d\d · \d+\.\d\d km/)?.[0] ?? '';
 const nonMapTabs = ['Activity', 'Guild', 'Goals', 'Profile'];
+// M7: without a guild the Guild tab's heading is "Discover".
+const heading = (title: string) => (title === 'Guild' ? 'Discover' : title);
 /** Distance and active time as the HUD shows them, e.g. "0.01 km|0:12". */
 const hudTotals = async (page: Page) => {
   const hud = home(page).getByTestId('map-hud');
@@ -23,9 +25,10 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
-  for (const [title, text] of [['Activity', 'No adventures yet'], ['Guild', 'Guilds are on the way'], ['Goals', 'Daily'], ['Profile', "Progress isn't available here"]]) {
+  // M7: a player without a guild lands on Discover, so the Guild tab's heading is "Discover".
+  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Discover'], ['Goals', 'Daily', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await expect(page.getByText(text).first()).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -129,7 +132,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   let previous = 0;
   for (const title of nonMapTabs) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
     await expect(banner(page, title)).toBeVisible();
     await expect(banner(page, title).getByText('Recording · Walk', { exact: true })).toBeVisible();
     // While this tab is open the clock keeps running and new samples keep being
@@ -166,7 +169,7 @@ test('NAV-07: a paused adventure stays paused with unchanged totals across tabs 
   let paused = '';
   for (const title of nonMapTabs) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
     await expect(banner(page, title).getByText('Paused · Walk', { exact: true })).toBeVisible();
     const detail = await bannerDetail(page, title);
     expect(detail).toMatch(/^\d+:\d\d · 0\.01 km$/);

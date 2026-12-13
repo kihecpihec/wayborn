@@ -34,7 +34,16 @@ export type Profile =
   | { status: "ok"; name: string; look: Look; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number }
   | { status: "not_found" | "self" };
 
-export type InboxKind = "territory_loss" | "territory_reset" | "friend_request" | "friend_accepted" | "friend_share";
+export type InboxKind =
+  | "territory_loss"
+  | "territory_reset"
+  | "friend_request"
+  | "friend_accepted"
+  | "friend_share"
+  | "guild_invite"
+  | "guild_request"
+  | "guild_accepted"
+  | "guild_removed";
 export type InboxEvent = {
   id: string;
   kind: InboxKind;
@@ -46,11 +55,14 @@ export type InboxEvent = {
   areaM2?: number;
   season?: string;
   friendshipId?: string;
-  state?: "pending" | "accepted" | "declined" | "gone";
+  state?: "pending" | "accepted" | "declined" | "cancelled" | "gone";
   expeditionId?: string;
+  /** Guild events (M7): the guild's name and emblem id. */
+  guild?: string;
+  emblem?: string;
 };
 export type InboxPage = { events: InboxEvent[]; hasMore: boolean; unread: number };
-export type InboxFilter = "all" | "territory" | "friends";
+export type InboxFilter = "all" | "territory" | "friends" | "guild";
 
 /** [cell, current owner's display name (null when it is the player's again), mine]. */
 export type LossCell = [string, string | null, boolean];
@@ -60,6 +72,8 @@ export type NotificationPrefs = {
   push: boolean;
   territory: boolean;
   friends: boolean;
+  /** M7. Absent from a server without guilds: treated as on. */
+  guild?: boolean;
   quiet: boolean;
   quietStart: number;
   quietEnd: number;
