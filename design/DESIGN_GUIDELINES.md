@@ -169,3 +169,25 @@ recorded rule; designs must not invent them.
 | 14 | Pending discovery uses a thin dashed outline (7 Dec 2026). | Revealed terrain unchanged; pending ground has a 2 px ink outline, dash 4 on 4 off; confirmed ground has none; rejected pending ground returns to fog. |
 | 15 | Area display (7 Dec 2026). | Round to the nearest 100 m². Below 10,000 m² show square metres ("8,600 m²"), otherwise hectares with one decimal ("1.3 ha"). |
 
+
+## 10. Content and information hierarchy
+
+Lead each screen with the player’s question. On the Map show where to go, during recording show
+time and distance, and after finishing show total XP with a discovery and capture breakdown.
+Goals lead with remaining progress and rewards. Profile shows lifetime exploration. Guild shows
+current territory. Weekly Frontier shows rank and the gap when the adjacent scores are visible.
+Contributions explain how the player helped. Settings explain the consequence of a choice.
+
+- Give each section one dominant metric. Use Pixelify Sans for display numbers and names, Nunito
+  for instructions and estimates. Let fog, zone shapes, characters and Summit podiums tell the story.
+- Keep primary actions, privacy boundaries, deadlines, destructive consequences and recovery steps
+  visible. Put detailed calculations in Rules or expandable sections. Avoid repeating a selected
+  option in a separate notice. Use labelled rows for comparisons.
+- Say adventure, Walk / Run / Cycle, Walker / Runner / Cyclist and place. Use “places claimed”
+  for competition, “points” or “pts” for rank, and “XP” for progression. Keep technical terms in
+  diagnostics. Discovery stays visible, territory can change hands, and points belong to a round.
+- Distinguish saved, syncing and confirmed progress. Never imply that an estimate has been awarded.
+  Under review means rankings may change. Reveal rewards only after release. Explain the difference
+  between a score counting toward the guild total and eligibility for rewards.
+- Use the selected audience and actual platform capabilities in privacy copy. Separate the private
+  journal and route from shared summaries, zone shapes and opt-in individual standings.

@@ -28,7 +28,7 @@ import {
   useReduceMotion,
 } from "../ui";
 import { competitionApi } from "./api";
-import { countdownText } from "./model";
+import { countdownText, raceGap } from "./model";
 import type { Board, Round, HistoryRound, BoardView, MyRound } from "./types";
 import {
   Scene,
@@ -53,6 +53,7 @@ const date = (ms: number) =>
     minute: "2-digit",
     timeZoneName: "short",
   });
+const modeName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 const title = (r: Round) =>
   r.season + " · Round " + r.round + (r.rounds ? " of " + r.rounds : "");
 const names = {
@@ -310,7 +311,7 @@ export function FrontierScreen() {
           body={
             upcoming.length
               ? "Join a guild before the roster locks or compete individually."
-              : "The next round will appear here when published."
+              : "The next round hasn’t been scheduled yet."
           }
         />
       )}
@@ -438,6 +439,12 @@ function RoundPanel({
 }) {
   const router = useRouter();
   const board = mode;
+  const { value: visibility } = useRead(
+    useCallback(
+      () => (mode === "guild" ? Promise.resolve(null) : api.visibility()),
+      [api, mode],
+    ),
+  );
   const set = (next: Board) => router.setParams({ mode: next });
   const { value, reload } = useRead(
     useCallback(async () => {
@@ -463,21 +470,21 @@ function RoundPanel({
   const individual = board !== "guild";
   const released =
     round.status === "released" && mine.competition.status === "released";
+  const member = guild?.contributions?.find((m) => m.mine);
+  const gap = raceGap(entries);
   const contribution = (
     <RaisedSurface>
       <LinkRow
         title="Your contribution"
         icon="shield"
         detail={
-          guild
-            ? points(mine.mine.points) +
-              " of " +
-              points(guild.points ?? 0) +
-              ((guild.contributions ?? []).find((m) => m.mine)?.counted ===
-              false
-                ? " · Not counted"
-                : "")
-            : "Individual · " + mine.mine.cells + " cells"
+          member?.counted
+            ? points(member.points) + " counted for " + guild?.name
+            : member?.points
+              ? points(member.points) + " · Outside the top 15"
+              : member
+                ? "No qualifying claims yet"
+                : "Individual · " + mine.mine.cells + " places claimed"
         }
         onPress={() => go("members", id)}
       />
@@ -499,11 +506,15 @@ function RoundPanel({
           </Pressable>
         </View>
         <Standings compact entries={entries.slice(0, 3)} />
-        {guild && (
-          <T align="center" tone="textSecondary">
-            {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
-            {points(guild.points ?? 0)}
-          </T>
+        {gap ? (
+          <T align="center">{gap}</T>
+        ) : (
+          guild && (
+            <T align="center" tone="textSecondary">
+              {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
+              {points(guild.points ?? 0)}
+            </T>
+          )
         )}
         {contribution}
         <RaisedSurface>
@@ -524,7 +535,7 @@ function RoundPanel({
           <>
             <Note
               heading={guild.name + " · " + points(guild.points ?? 0)}
-              body="Scores stay with the starting roster. The top 15 count toward the guild total."
+              body="The top 15 scores count. Other members can still earn rewards."
             />
             <RankList
               entries={(guild.contributions ?? []).map((m) => ({
@@ -534,9 +545,9 @@ function RoundPanel({
                 mine: m.mine,
                 detail:
                   (Object.entries(m.modes)
-                    .map(([k, v]) => k + " " + v)
+                    .map(([k, v]) => modeName(k) + " · " + v)
                     .join(" · ") || "No claims yet") +
-                  (m.counted ? "" : " · Not counted"),
+                  (m.counted || !m.points ? "" : " · Outside top 15"),
               }))}
             />
           </>
@@ -545,20 +556,27 @@ function RoundPanel({
             heading={
               mine.rostered ? "Roster access ended" : "Playing individually"
             }
-            body="Guild contributions are limited to current members on the starting roster. Your individual claims still count."
+            body="Only current members who started the round with this guild can see contributions. Individual scores still count."
           />
         )}
-        <T variant="goalLevel">Your round</T>
+        <T variant="goalLevel">Your activity</T>
         <ListGroup>
           {Object.entries(mine.mine.boards).map(([k, v]) => (
             <ListRow
               key={k}
-              label={k + " · " + v.cells + " cells"}
+              label={
+                modeName(k) +
+                " · " +
+                v.cells +
+                (v.cells === 1 ? " place" : " places")
+              }
               value={points(v.points)}
             />
           ))}
         </ListGroup>
-        <T>{mine.mine.cells} eligible cells</T>
+        {Object.keys(mine.mine.boards).length !== 1 && (
+          <T>{mine.mine.cells} qualifying places</T>
+        )}
       </>
     );
   if (page === "reward")
@@ -592,21 +610,21 @@ function RoundPanel({
           change={(v) => set(v.toLowerCase() as Board)}
         />
       )}
+      {standings.inReview && (
+        <Note
+          heading="Rankings may change"
+          body={
+            "Scoring is closed. Rewards are on hold" +
+            (round.releaseAt ? " until " + date(round.releaseAt) : "") +
+            "."
+          }
+        />
+      )}
       <Standings entries={entries} night={round.status !== "active"} />
       {standings.myRank && (
         <T align="center" tone="textSuccess">
           {individual ? "Your rank" : "Your guild"} · #{standings.myRank}
         </T>
-      )}
-      {standings.inReview && (
-        <Note
-          heading="24-hour review"
-          body={
-            "Scores are frozen. Places may change before rewards are issued" +
-            (round.releaseAt ? " on " + date(round.releaseAt) : "") +
-            "."
-          }
-        />
       )}
       {released &&
         (mine.rewards.length ? (
@@ -618,8 +636,14 @@ function RoundPanel({
         <RaisedSurface>
           <LinkRow
             icon="show"
-            title="Visibility"
-            detail="Friends, guild and opt-in players"
+            title="Who can see your ranking"
+            detail={
+              visibility?.publicBoards === true
+                ? "Global"
+                : visibility
+                  ? "Friends & guild"
+                  : undefined
+            }
             onPress={() => router.push("/frontier-visibility")}
           />
         </RaisedSurface>
@@ -648,24 +672,27 @@ function History({ api, go }: { api: Api; go: Go }) {
           body="Your released rounds appear here after review."
         />
       )}
-      {value.rounds.map((r: HistoryRound) => (
+      {value.rounds.map((r: HistoryRound, index) => (
         <RaisedSurface key={r.id}>
+          {value.rounds[index - 1]?.seasonId !== r.seasonId && (
+            <ListRow
+              label="View season standings"
+              value={r.season}
+              onPress={() => go("season", undefined, r.seasonId)}
+            />
+          )}
           <LinkRow
-            title={title(r)}
+            title={`Round ${r.round}`}
             detail={[
               r.beta ? "Beta" : "Official",
               r.guild?.name,
               r.flagged ? "Under moderation" : null,
-              ...r.boards.map((b) => b.board + " #" + b.rank),
+              ...r.boards.map((b) => modeName(b.board) + " #" + b.rank),
             ]
               .filter(Boolean)
               .join(" · ")}
             extra={<CoinAmount amount={r.coins} />}
             onPress={() => go("results", r.id)}
-          />
-          <ListRow
-            label="Season results"
-            onPress={() => go("season", undefined, r.seasonId)}
           />
         </RaisedSurface>
       ))}
@@ -746,8 +773,7 @@ function RewardRows({ rewards }: { rewards: MyRound["rewards"] }) {
         <ListRow
           key={i}
           label={
-            (r.beta ? "Beta · " : "") +
-            (r.item
+            r.item
               ? items[
                   r.item.endsWith("cap")
                     ? 0
@@ -756,12 +782,12 @@ function RewardRows({ rewards }: { rewards: MyRound["rewards"] }) {
                       : 2
                 ]
               : r.kind === "guild"
-                ? "Guild placing"
+                ? "Guild reward"
                 : r.kind === "board"
-                  ? "Best individual board"
+                  ? "Individual reward"
                   : r.kind === "season_coins"
                     ? "Season champion"
-                    : "Participation")
+                    : "Participation"
           }
           value={r.item ? "Unlocked" : r.coins + " coins"}
         />
@@ -783,6 +809,9 @@ function Rewards({ mine, go }: { mine: MyRound; go: Go }) {
     if (item) worn[item.endsWith("pennant") ? "pack" : "head"] = item;
   return (
     <>
+      {mine.competition.seasonKind === "beta" && (
+        <T variant="overline">Beta preseason</T>
+      )}
       <Stage look={worn} still={still} />
       <Rise still={still} delay={320}>
         <View style={center}>
@@ -895,14 +924,30 @@ function Rules({ api }: { api: Api }) {
       {tab === "Scoring" ? (
         <>
           <Note
-            heading="Claimed ground"
-            body={
-              s.unit + ". Guildmates keep their ground. Discovery still counts."
-            }
+            heading="How to score"
+            body="Claim unowned or rival ground. Each place scores once per player and guild per round. Guildmates keep their ground."
+          />
+          <ListGroup>
+            <ListRow
+              label={`First ${s.fullPointCells} places`}
+              value="1 point each"
+            />
+            <ListRow
+              label="After that"
+              value={`1 point per ${s.cellsPerExtraPoint} places`}
+            />
+          </ListGroup>
+          <T>
+            Example · {s.fullPointCells + 12 * s.cellsPerExtraPoint} places earn{" "}
+            {s.fullPointCells + 12} points.
+          </T>
+          <Note
+            heading="Guild score"
+            body={`Your guild’s ${s.countedMembers} highest member scores count. Switching guilds never transfers points.`}
           />
           <Note
-            heading="Points"
-            body={`One point per cell for the first ${s.fullPointCells}, then one per ${s.cellsPerExtraPoint} more. The best ${s.countedMembers} member scores count. Each cell scores once per player and guild. The first claim sets its mode.`}
+            heading="Individual score"
+            body={`Your first claim sets the activity. Claim ${s.minimumCells} places in one activity to rank in Walk, Run or Cycle.`}
           />
           <Note heading="Ties" body={r.ties} />
           <T>{r.visibility}</T>
@@ -921,13 +966,34 @@ function Rules({ api }: { api: Api }) {
         </>
       ) : (
         <>
-          <Note
-            heading="Weekly coins"
-            body={`Guild places pay ${w.guildCoins.join(" / ")} coins instead of ${w.participationCoins} for participation. Your best individual placing adds ${w.boardCoins.join(" / ")}. Qualify with ${s.minimumCells} cells. Rewards arrive after ${r.reviewHours} hours of review.`}
-          />
+          <T variant="goalLevel">Weekly rewards</T>
+          <T>
+            Claim {s.minimumCells} qualifying places across activities for
+            participation, or {s.minimumCells} for your starting guild to earn
+            its placing reward. Members outside the top {s.countedMembers} still
+            qualify.
+          </T>
+          <ListGroup>
+            {w.guildCoins.map((coins, i) => (
+              <ListRow
+                key={i}
+                label={["1st", "2nd", "3rd"][i]}
+                value={`Guild ${coins} · Individual ${w.boardCoins[i]}`}
+              />
+            ))}
+            <ListRow
+              label="Participation"
+              value={w.participationCoins + " coins"}
+            />
+          </ListGroup>
+          <T>
+            Earn guild or participation coins, plus your best individual reward.
+            Rewards follow a {r.reviewHours}-hour review.
+          </T>
+          <Note heading="Beta preseason" body="Round coins only." />
           <Note
             heading="Official seasons"
-            body={`Two scoring guilds are required for an official podium. Qualify in ${w.seasonItemRounds} rounds for seasonal gear. Champions earn ${w.championCoins} coins.`}
+            body={`A guild podium needs two scoring guilds. Qualify in ${w.seasonItemRounds} released rounds for gear. Qualifying champion members earn ${w.championCoins} coins.`}
           />
         </>
       )}
@@ -942,11 +1008,8 @@ export function Visibility() {
     [error, fail] = useState(false);
   return (
     <SheetFrame testID="frontier-visibility">
-      <T variant="title">Visibility</T>
-      <T>
-        Friends and guildmates can see your individual standings. Routes and
-        locations stay private.
-      </T>
+      <T variant="title">Ranking visibility</T>
+      <T>Friends and guildmates can see your name and individual scores.</T>
       {value ? (
         <View style={[row, { justifyContent: "space-between" }]}>
           <T>Show on global boards</T>
@@ -966,6 +1029,10 @@ export function Visibility() {
       ) : (
         <Waiting failed={value === null} reload={reload} />
       )}
+      <T>
+        Turn this on to show your ranking to other Wayborn players. Blocked
+        players stay hidden. Your route and location stay private.
+      </T>
       {error && (
         <T tone="textDanger">Couldn’t confirm the change. Try again.</T>
       )}

@@ -197,52 +197,14 @@ export function AdventureResultView({
           {pending ? (
             <SyncStatusChip testID="result-sync" state={model.sync.state} label={model.sync.label} surface={model.sync.state === "waiting" ? "gold" : undefined} />
           ) : (
-            <SyncStatusChip testID="result-sync" state="confirmed" label={`Confirmed by Wayborn · ${model.confirmedAt}`} />
-          )}
-          <View style={styles.reward} accessible accessibilityLabel={`${model.headline}. ${model.detail}. ${pending ? model.xpLabel : `+${model.xp} XP`}`}>
-            <IconTile icon="compass" tone="neutral" />
-            <View style={styles.rewardText}>
-              <AppText variant="cardTitle" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-                {model.headline}
-              </AppText>
-              <AppText variant="subtitle" tone="textSecondary">
-                {model.detail}
-              </AppText>
-            </View>
-            {pending ? (
-              <AppText variant="rewardValue" tone="textAccent">
-                {model.xpLabel}
-              </AppText>
-            ) : (
-              <AppText variant="rewardValue" tone="textAccent">{`+${model.xp} XP`}</AppText>
-            )}
-          </View>
-          {model.capture && (
-            <View style={styles.reward} testID="result-capture" accessible accessibilityLabel={`${model.capture.headline}. ${model.capture.detail}. ${pending ? "about " : ""}${model.capture.xp} capture XP`}>
-              <IconTile icon="flag" tone="neutral" />
-              <View style={styles.rewardText}>
-                <AppText variant="cardTitle" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
-                  {model.capture.headline}
-                </AppText>
-                <AppText variant="subtitle" tone="textSecondary">
-                  {held ?? model.capture.detail}
-                </AppText>
-              </View>
-              {model.capture.xp > 0 && (
-                <AppText variant="rewardValue" tone="textAccent">{`${pending ? "≈ " : ""}+${model.capture.xp} XP`}</AppText>
-              )}
-            </View>
-          )}
-          {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
-          {!!zone?.length && duration && (
-            <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
+            <SyncStatusChip testID="result-sync" state="confirmed" label={`Confirmed · ${model.confirmedAt}`} />
           )}
           <View style={styles.total}>
             <AppText variant="overline" tone="textSecondary" style={styles.grow}>
-              {pending ? "Total · estimate (≈)" : "Total · confirmed"}
+              {pending ? "Estimated XP" : "Total earned"}
             </AppText>
             <AppText variant="totalReward" tone="textAccent" testID="result-total">
-              {`+${pending ? model.totalXp : model.xp} XP`}
+              {pending && model.xpLabel === "≈ … XP" ? "…" : `+${pending ? model.totalXp : model.xp} XP`}
             </AppText>
           </View>
           <View style={styles.levelBlock}>
@@ -262,6 +224,44 @@ export function AdventureResultView({
               </AppText>
             </View>
           </View>
+          <View style={styles.reward} accessible accessibilityLabel={`${model.headline}. ${model.detail}. ${pending ? model.xpLabel : `+${model.discoveryXp} XP`}`}>
+            <IconTile icon="compass" tone="neutral" />
+            <View style={styles.rewardText}>
+              <AppText variant="cardTitle" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+                {model.headline}
+              </AppText>
+              <AppText variant="subtitle" tone="textSecondary">
+                {model.detail}
+              </AppText>
+            </View>
+            {pending ? (
+              <AppText variant="rewardValue" tone="textAccent">
+                {model.xpLabel}
+              </AppText>
+            ) : (
+              <AppText variant="rewardValue" tone="textAccent">{`+${model.discoveryXp} XP`}</AppText>
+            )}
+          </View>
+          {model.capture && (
+            <View style={styles.reward} testID="result-capture" accessible accessibilityLabel={`${model.capture.headline}. ${model.capture.detail}. ${pending ? "about " : ""}${model.capture.xp} capture XP`}>
+              <IconTile icon="flag" tone="neutral" />
+              <View style={styles.rewardText}>
+                <AppText variant="cardTitle" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
+                  {model.capture.headline}
+                </AppText>
+                <AppText variant="subtitle" tone="textSecondary">
+                  {held ?? model.capture.detail}
+                </AppText>
+              </View>
+              {model.capture.xp > 0 && (
+                <AppText variant="rewardValue" tone="textAccent">{`${pending ? "≈ " : ""}+${model.capture.xp} XP`}</AppText>
+              )}
+            </View>
+          )}
+          {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
+          {!!zone?.length && duration && (
+            <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
+          )}
           {model.note && <InfoLine icon={pending ? "shieldCheck" : "info"} text={model.note} />}
           {!pending && expeditionId ? <ShareRow expeditionId={expeditionId} cells={zone ?? []} /> : null}
           <Button label="Done" icon="check" onPress={close} />
@@ -273,14 +273,13 @@ export function AdventureResultView({
       body = (
         <>
           <AppText variant="introBody" tone="textSecondary">
-            {`Your phone's date and time look ahead of Wayborn's, so your adventure from ${clock(startedAt)} can't be confirmed yet. It is saved on this device.`}
+            Your adventure is saved on this device.
           </AppText>
           <RaisedSurface style={styles.steps}>
             {(
               [
                 ["settings", "Set date and time to automatic in your phone's settings."],
-                ["retry", `We'll try again automatically at ${model.retryAt}, or when you tap Try again.`],
-                ["shieldCheck", "Nothing is lost. The adventure is confirmed as soon as the clocks agree."],
+                ["retry", `Next automatic retry · ${model.retryAt}`],
               ] as const
             ).map(([icon, text]) => (
               <View key={icon} style={styles.step}>
@@ -308,7 +307,7 @@ export function AdventureResultView({
               { value: "0", label: "Places added" },
             ]}
           />
-          <InfoLine icon="alert" tone="textDanger" text={`${model.reason} Nothing was added, so its pending ground is fogged again.`} />
+          <InfoLine icon="alert" tone="textDanger" text={`${model.reason} No progress was added.`} />
           <Button label="Keep on this device" icon="archive" onPress={close} />
           <Button variant="destructive" label="Discard adventure…" icon="trash" disabled={discardDisabled} onPress={onDiscard} />
         </>
@@ -318,7 +317,7 @@ export function AdventureResultView({
 
   const content = (
     <View style={styles.content} testID="adventure-result">
-      <AppText variant="title" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+      <AppText variant="title" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit>
         {model.title}
       </AppText>
       {body}

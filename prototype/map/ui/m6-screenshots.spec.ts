@@ -61,9 +61,10 @@ test('M6 screenshots', async ({ page }) => {
   await friends(viewer.id, luka.id, viewer.id);
   await friends(viewer.id, ana.id, ana.id);
   const pending = await friends(viewer.id, tilen.id, tilen.id, 'pending');
+  // Confirmed adventures can already have an automatic Friends share. Set the fixture shape and time on that row.
   const hour = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
-  expect((await admin.from('capture_shares').insert({ user_id: maja.id, expedition_id: majaAdventure, audience: 'friends', silhouette: shape, shared_at: hour })).error).toBeNull();
-  expect((await admin.from('capture_shares').insert({ user_id: luka.id, expedition_id: lukaAdventure, audience: 'friends', silhouette: null, shared_at: new Date(Date.parse(hour) - 3_600_000).toISOString() })).error).toBeNull();
+  expect((await admin.from('capture_shares').upsert({ user_id: maja.id, expedition_id: majaAdventure, audience: 'friends', silhouette: shape, shared_at: hour })).error).toBeNull();
+  expect((await admin.from('capture_shares').upsert({ user_id: luka.id, expedition_id: lukaAdventure, audience: 'friends', silhouette: null, shared_at: new Date(Date.parse(hour) - 3_600_000).toISOString() })).error).toBeNull();
   // Maja takes part of the viewer's ground: the takeover trigger writes the inbox event itself.
   await adventure(maja.id, mine.slice(0, 4), 600_000);
   await admin.from('inbox_events').insert([

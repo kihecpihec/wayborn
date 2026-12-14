@@ -28,7 +28,7 @@ test('PROGRESS-06: the browser build says progress is unavailable instead of sho
   // No confirmed level, XP or totals are drawn.
   await expect(profile(page).getByText(/^LV \d+$/)).toHaveCount(0);
   await expect(profile(page).getByText(/ XP$/)).toHaveCount(0);
-  await expect(profile(page).getByText('Discovered, lifetime')).toHaveCount(0);
+  await expect(profile(page).getByText('Explored')).toHaveCount(0);
   // The default character is shown; territory, from a later milestone, is not.
   await expect(profile(page).getByRole('img', { name: 'Your character' }).first()).toBeVisible();
   await expect(profile(page).getByRole('button', { name: 'Specialization: Walker. Change' })).toBeVisible();

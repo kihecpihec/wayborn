@@ -39,3 +39,13 @@ describe("seasons on the phone (M8, D27)", () => {
     assert.deepEqual([0, 199, 200, 203, 204, 250, 400].map(previewPoints), [0, 199, 200, 200, 201, 212, 250]);
   });
 });
+
+test("Race gaps require visible adjacent ranks and unique places", async () => {
+  const { raceGap } = await import("./competition/model.ts");
+  const leader = { rank: 1, name: "Hill", score: 126, mine: false };
+  const us = { rank: 2, name: "Vale", score: 86, mine: true };
+  assert.equal(raceGap([leader, us]), "40 points behind Hill");
+  assert.equal(raceGap([leader, { ...us, rank: 3 }]), null);
+  assert.equal(raceGap([leader, { ...us, rank: 1 }]), null);
+  assert.equal(raceGap([leader]), null);
+});

@@ -2,9 +2,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { useAccountId } from "../AccountContext";
+import { competitionApi } from "../competition/api";
+import { useSeason } from "../competition/useSeason";
 import { LinkRow } from "../competition/pieces";
 import { TabScreen } from "../navigation/TabScreen";
-import { AppText, Button, Card, Chip, Icon, RaisedSurface, Segmented, TextField, color, haptics } from "../ui";
+import { AppText, Button, Card, Icon, RaisedSurface, Segmented, TextField, color, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice, Portrait } from "../social/parts";
 import { ZoneImage } from "../territory/ZoneImage";
@@ -77,7 +80,7 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
     >
       <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail="Standings, seasons and rewards" onPress={()=>router.push("/frontier")}/></RaisedSurface>
       {offline ? <OfflineNotice what="guilds" retry={() => void refresh()} /> : null}
-      {waiting ? <Notice title="Waiting period" body={`After leaving or being removed from a guild you can join or start another in ${waitText(state.waitMs)}.`} /> : null}
+      {waiting ? <Notice title="Waiting period" body={`You can join or create a guild in ${waitText(state.waitMs)}.`} /> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note}</AppText> : null}
       {state.invites.map((invite) => (
         <RaisedSurface key={invite.inviteId} style={styles.invite} testID="guild-invite">
@@ -131,6 +134,13 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const router = useRouter();
   const { api, refresh } = useGuild();
   const guild = state.guild!;
+  const account = useAccountId();
+  const current = useSeason()?.current;
+  const round = useLoad(async () => current ? competitionApi(account).mine(current.id) : null, `${account}:${current?.id}`);
+  const score = round.data?.guild;
+  const frontier = !offline && current && round.status === "ready" && round.data?.status === "ok" && round.data.competition.id === current.id &&
+    score?.id === guild.id && score.rank && score.points !== null
+    ? `#${score.rank} · ${score.points} pts` : "Standings, seasons and rewards";
   const viewLoad = useLoad(() => api.view(guild.id), `${guild.id}:${guild.areaM2}`);
   const groundLoad = useLoad(() => loadGuildGround(api), `${guild.id}:${guild.areaM2}`);
   const view = viewLoad.data;
@@ -141,7 +151,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const open = (tab: "about" | "members" | "territory") => router.push({ pathname: "/guild/[id]", params: { id: guild.id, tab } });
   return (
     <TabScreen title={guild.name} testID="guild-screen" header={<OverviewHeader state={state} onMore={() => open("about")} />}>
-      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail="Standings, seasons and rewards" onPress={()=>router.push("/frontier")}/></RaisedSurface>
+      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail={frontier} onPress={()=>router.push("/frontier")}/></RaisedSurface>
       {offline ? <OfflineNotice what="your guild" retry={() => void refresh()} /> : null}
       {state.requests > 0 ? (
         <RaisedSurface style={styles.requestBanner}>
@@ -154,17 +164,17 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
       ) : null}
       <RaisedSurface style={styles.stats}>
         <StatCell value={String(guild.members)} label="Members" />
-        <StatCell value={heldText(guild.areaM2)} label="Held now" />
-        <StatCell value={mine ? heldText(mine.areaM2) : "–"} label="Your share" />
+        <StatCell value={heldText(guild.areaM2)} label="Guild territory" />
+        <StatCell value={mine ? heldText(mine.areaM2) : "–"} label="You hold" />
       </RaisedSurface>
       <Card style={styles.territory}>
         <Pressable accessibilityRole="button" accessibilityLabel="Guild territory" onPress={() => open("territory")} testID="guild-territory-card">
           {cells && cells.length > 0 ? <ZoneImage cells={cells} label={`Shape of your guild's ground that you have revealed, ${zonesText(zones)}`} /> : <View style={styles.emptyShape} />}
           <View style={styles.territoryText}>
-            <Chip label="Zones only · no routes" icon="shieldCheck" surface="glass" />
+
             <AppText variant="cardTitle">Guild territory</AppText>
             <AppText variant="caption" tone="textSecondary">
-              {cells === null ? "Loading…" : cells.length > 0 ? `${zonesText(zones)} · view on map` : "No guild ground in your revealed map yet"}
+              {cells === null ? "Loading…" : cells.length > 0 ? `${zones} ${zones === 1 ? "zone" : "zones"} on your map` : "No guild ground in your revealed map yet"}
             </AppText>
           </View>
         </Pressable>

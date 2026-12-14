@@ -127,11 +127,11 @@ export function ProfileScreen() {
         stats={
           model.kind === "ready"
             ? [
-                { value: model.area, label: "Discovered, lifetime" },
+                { value: model.area, label: "Explored" },
                 ...(economy.records
-                  ? [{ value: formatArea(placesArea(economy.records.territoryCells)), label: "Territory held now" }]
+                  ? [{ value: formatArea(placesArea(economy.records.territoryCells)), label: "Territory held" }]
                   : []),
-                { value: String(model.adventures), label: "Adventures completed" },
+                { value: String(model.adventures), label: "Adventures" },
               ]
             : []
         }
@@ -145,12 +145,7 @@ export function ProfileScreen() {
           </View>
         </View>
       </View>
-      <View style={styles.match}>
-        <Icon name="link" size={14} color={color.textSecondary} />
-        <AppText variant="caption" tone="textSecondary">
-          Your map avatar matches this look
-        </AppText>
-      </View>
+
       <Segmented
         label="Profile sections"
         value={segment}
@@ -201,11 +196,9 @@ export function ProgressBlock({
           accessibilityLabel={model.accessibilityLabel}
         />
         <View style={styles.captions}>
-          <AppText variant="cardStat" tone="textSecondary" style={styles.grow} testID="profile-xp">
-            {model.xpLabel}
-          </AppText>
+
           <AppText variant="cardStat" tone="textSecondary">
-            {model.remainingLabel}
+            {model.remainingLabel.replace(" to level", " XP to level")}
           </AppText>
         </View>
       </View>

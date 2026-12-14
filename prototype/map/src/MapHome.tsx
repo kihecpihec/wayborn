@@ -305,6 +305,7 @@ export default function MapHome() {
     setControlsHeight(e.nativeEvent.layout.height);
 
   const placesLabel = `${sessionPlaces} new ${sessionPlaces === 1 ? "place" : "places"} · ≈ +${sessionPlaces * ESTIMATED_XP_PER_PLACE} XP · pending`;
+  const showGuidance = !model.notice && (!model.gps || model.gps.state === "good");
   const showToast =
     (model.mode === "recording" ||
       model.mode === "paused" ||
@@ -490,13 +491,13 @@ export default function MapHome() {
             {rate && (
               <Chip testID="mode-rate" label={`${rate.label} ${rate.value}`} icon="timer" surface="glass" />
             )}
-            {capturedArea && (
-              <DiscoveryEstimateChip testID="capture-estimate" label={`Preview ≈ ${capturedArea} · pending`} />
+            {showGuidance && capturedArea && (
+              <DiscoveryEstimateChip testID="capture-estimate" label={loopStart ? `${Math.round(loopStart.distanceM)} m to close · Capture ≈ ${capturedArea}` : `Capture ≈ ${capturedArea}`} />
             )}
-            {loopStart && (
-              <Chip testID="close-loop" label={`Close the loop · ${Math.round(loopStart.distanceM)} m`} icon="route" surface="gold" />
+            {showGuidance && !capturedArea && loopStart && (
+              <Chip testID="close-loop" label={`${Math.round(loopStart.distanceM)} m to close the loop`} icon="route" surface="gold" />
             )}
-            {showToast && (
+            {showGuidance && !loopStart && !capturedArea && showToast && (
               <DiscoveryEstimateChip
                 testID="discovery-estimate"
                 label={placesLabel}
@@ -582,8 +583,8 @@ export default function MapHome() {
               testID="capture-too-large"
               // The page 03 "split" notice: the way out is to split the area.
               kind="sample-cap"
-              title="Loop too large to capture"
-              body="Over 4 km². Capture it as smaller loops, on safe paths."
+              title="Loop too large"
+              body="Try smaller loops under 4 km². Stay on safe paths."
             />
           )}
           {panel}

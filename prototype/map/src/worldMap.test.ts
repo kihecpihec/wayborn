@@ -105,7 +105,7 @@ test("M2-06: a pending adventure shows its estimate separately from confirmed XP
   assert.equal(m.kind, "pending");
   if (m.kind !== "pending") return;
   assert.equal(m.headline, "1.3 ha newly discovered");
-  assert.equal(m.detail, "6 places · pending · estimate");
+  assert.equal(m.detail, "6 places");
   assert.equal(m.xpLabel, "≈ +60 XP");
   assert.deepEqual(m.sync, { state: "waiting", label: "Saved on this device · waiting to sync" });
   // PROGRESS-04: level 12 runs 6,600 to 7,800; the bar uses confirmed XP only.
@@ -120,7 +120,7 @@ test("M2-07: the confirmed result replaces the estimate and explains a smaller c
   assert.equal(m.kind, "confirmed");
   if (m.kind !== "confirmed") return;
   assert.equal(m.headline, "1.1 ha newly discovered");
-  assert.equal(m.detail, "5 places · confirmed · permanent");
+  assert.equal(m.detail, "5 places");
   assert.equal(m.xp, 50);
   assert.equal(m.level.estimatedXp, 0);
   assert.match(m.note ?? "", /^Estimated 6 places\. Wayborn confirmed 5;/);
@@ -130,7 +130,7 @@ test("M2-08 and M2-10: rejection keeps its reason; clock_ahead shows the clock c
   const rejected = resultModel({ ...input, entry: { state: { state: "rejected", code: "unsupported_region" } }, estimatedPlaces: 6, progress: { xp: 0, level: 1 } });
   assert.deepEqual(rejected, { kind: "rejected", title: "Adventure not accepted", reason: "It is outside the supported area.", code: "unsupported_region" });
   const clock = resultModel({ ...input, entry: { state: { state: "held", code: "clock_ahead", nextAttemptAt: 9 } }, estimatedPlaces: 1, progress: { xp: 0, level: 1 } });
-  assert.deepEqual(clock, { kind: "clock", title: "Check your clock", retryAt: "T9" });
+  assert.deepEqual(clock, { kind: "clock", title: "Check your phone’s time", retryAt: "T9" });
   const none = resultModel({ ...input, entry: null, estimatedPlaces: 0, progress: { xp: 0, level: 1 } });
   assert.equal(none.kind === "pending" && none.headline, "No new ground this time");
   const unknown = resultModel({ ...input, entry: { state: { state: "pending" } }, estimatedPlaces: null, progress: { xp: 0, level: 1 } });
@@ -226,4 +226,17 @@ test("Reduce Motion reaches the map document, which then stops camera and tile a
   assert.match(mapDocument, /if\(still!==!!data\.reduceMotion\)\{still=!still;L\.DomUtil\[still\?'addClass':'removeClass'\]\(map\.getContainer\(\),'wb-still'\)\}/);
   assert.match(mapDocument, /panTo\(target,\{animate:animate&&!still\}\)/);
   assert.match(mapDocument, /\.wb-still [^{]*\{transition:none!important\}/);
+});
+
+test("Confirmed loop splits the server total without counting capture twice", () => {
+  const m = resultModel({
+    ...input, entry: { state: { state: "confirmed", cursor: 1 } },
+    result: { ...result(6, 80), capture: { xp: 20 } } as ExpeditionResult,
+    estimatedPlaces: null, progress: { xp: 80, level: 1 },
+  });
+  assert.equal(m.kind, "confirmed");
+  if (m.kind === "confirmed") {
+    assert.equal(m.discoveryXp, 60);
+    assert.equal(m.xp, 80);
+  }
 });
