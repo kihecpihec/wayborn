@@ -131,24 +131,16 @@ Device records: M1 is reported "everything works" by the owner without per-check
 
 ## P1: important before public launch
 
-### P1-1 AUTH-02 intermittent failure, and CI diagnosability — Confirmed flake, Suspected root cause
-- **Evidence.** `ui/session.spec.ts:50` ("reopening with a revoked saved session returns to sign-in and says so") failed in runs 49133438086
-  (13 Dec, `m7`) and 49268297517 (14 Dec, `259bb1f`), each time with `getByRole('alert')` not found for "Your session expired" after `page.reload()`. A sibling run
-  of the same code (49268290429) passed. The other four AUTH-02 cases passed in both runs. The product path is deterministic and unit-tested
-  (`sessionTracker.ts` is pure and processes events in order); the owner reported AUTH-02 passing on the phone. An earlier fix (commit `1517535`)
-  made `register()` wait for the onboarding upload, which removed one race but not this one.
-- **Suspected cause (test race).** The test rewrites the stored session with `expires_at` in the past, then revokes it server-side, then reloads. The live page's
-  supabase-js auto-refresh tick (every 30 s) sees the stale expiry and can refresh between the edit and the revoke. A successful refresh stores a
-  fresh `expires_at`, so after reload the saved session looks valid and the notice never appears; a late failed refresh signs the live page out and a
-  reload then has no saved session. Either way the alert is lost. It would fail roughly once in a few dozen runs, matching two failures in the logs I could see.
-- **Why it still matters.** CI is the future release gate, and the config has no `trace`, no retry policy and no artifact upload, so a failed run
-  leaves only a one-line timeout.
-- **Fix.** Make the test deterministic: revoke first, then plant the expired session before the app loads (`context.addInitScript` or a
-  storage-state fixture), or abort `**/auth/v1/token*` until the reload. Enable `trace: 'retain-on-failure'` and upload `test-results/` on failure. Do not
-  add blanket retries. Apply the same review to `TEAM-17` (`guild-map.spec.ts:99`, centre 0.09° off once on 13 Dec): that may be a real recenter vs
-  "Show on map" race in the map and deserves its own trace.
-- **Verification.** `npx playwright test ui/session.spec.ts:50 --repeat-each=200` against the local stack under CPU throttling, before and after;
-  expect failures before and none after. If failures persist with a trace, the root cause is not the race and the product path needs a closer look.
+### P1-1 AUTH-02 intermittent failure, and CI diagnosability — Confirmed product defect (fixed in M9A, 14 December)
+- **Evidence.** `ui/session.spec.ts:50` failed in CI runs 49133438086 (13 Dec) and 49268297517 (14 Dec) with the "Your session expired" alert missing after `page.reload()`.
+  Focused reproduction on 14 December: the case passed 6 of 6 untraced (2.6 s each) and failed 6 of 6 with Playwright tracing on (8 s each), so it depends on startup timing. Temporary logging in
+  the session tracker showed the cause: after the failed startup refresh the app receives **two** null-session events. The first is judged correctly (`expired = true`); the second finds the tracker already
+  signed out and publishes `expired = false`, wiping the notice. The audit's first hypothesis (a test race with the auto-refresh tick) was wrong: no refresh happened before the reload in the trace.
+- **Affects.** A real player whose session was revoked or expired while the app was closed, on a slow start, lands on Welcome with no explanation. It was never a test-only problem.
+- **Fix (done).** `sessionTracker.ts` keeps the verdict of the first signed-out event; only a session clears it. Unit case "a repeated signed-out event does not erase the expiry notice" fails before the
+  change and passes after. The browser case passes under the slow traced conditions that failed before. `playwright.config.ts` now retains a trace on failure and CI uploads `test-results/` and the function log
+  as the `failure-evidence` artifact for 7 days, so the next flake is diagnosable.
+- **Still open.** `TEAM-17` (`guild-map.spec.ts:99`, framing centre 0.09 degrees off once on 13 December) may be the same timing class. Reproduce it with traces on before changing the map.
 
 ### P1-2 `territory_view` does not scale, and silently truncates — Confirmed (by reading), Untested at scale
 - **Evidence.** `202612170001_competitions.sql:1143`: the page scans `public.territory` by cell from the cursor and applies two `EXISTS` probes per row against the viewer's
