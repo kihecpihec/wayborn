@@ -151,7 +151,6 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const open = (tab: "about" | "members" | "territory") => router.push({ pathname: "/guild/[id]", params: { id: guild.id, tab } });
   return (
     <TabScreen title={guild.name} testID="guild-screen" header={<OverviewHeader state={state} onMore={() => open("about")} />}>
-      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail={frontier} onPress={()=>router.push("/frontier")}/></RaisedSurface>
       {offline ? <OfflineNotice what="your guild" retry={() => void refresh()} /> : null}
       {state.requests > 0 ? (
         <RaisedSurface style={styles.requestBanner}>
@@ -167,14 +166,16 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
         <StatCell value={heldText(guild.areaM2)} label="Guild territory" />
         <StatCell value={mine ? heldText(mine.areaM2) : "–"} label="You hold" />
       </RaisedSurface>
+      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail={frontier} onPress={()=>router.push("/frontier")}/></RaisedSurface>
+      {groundLoad.status === "offline" && <OfflineNotice what="guild territory" retry={() => void groundLoad.reload()} />}
       <Card style={styles.territory}>
         <Pressable accessibilityRole="button" accessibilityLabel="Guild territory" onPress={() => open("territory")} testID="guild-territory-card">
           {cells && cells.length > 0 ? <ZoneImage cells={cells} label={`Shape of your guild's ground that you have revealed, ${zonesText(zones)}`} /> : <View style={styles.emptyShape} />}
           <View style={styles.territoryText}>
 
-            <AppText variant="cardTitle">Guild territory</AppText>
+            <AppText variant="cardTitle">{cells?.length ? `${zones} ${zones === 1 ? "zone" : "zones"} on your map` : "Guild territory"}</AppText>
             <AppText variant="caption" tone="textSecondary">
-              {cells === null ? "Loading…" : cells.length > 0 ? `${zones} ${zones === 1 ? "zone" : "zones"} on your map` : "No guild ground in your revealed map yet"}
+              {cells === null ? groundLoad.status === "offline" ? "Preview unavailable" : "Loading…" : cells.length > 0 ? "Only ground you’ve discovered is shown. Routes stay private." : "No guild ground in your revealed map yet"}
             </AppText>
           </View>
         </Pressable>

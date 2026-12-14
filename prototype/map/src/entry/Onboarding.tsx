@@ -175,7 +175,7 @@ export function SpecializationRoute() {
           <View style={styles.choiceText}>
             <AppText variant="featureTitle">Change it any time</AppText>
             <AppText variant="featureDetail" tone="textSecondary">
-              This sets your default activity in Profile.
+              Only your default activity changes. Edit it in Profile.
             </AppText>
           </View>
         </View>
@@ -238,13 +238,13 @@ export function LocationRoute() {
               ]}
             />
             <PlacedAvatar x={192} y={62} k={card.k} />
-            <Chip label="You are here" icon="location" iconTone="accent" style={styles.chipTop} />
+            <View style={styles.chipTop}><Chip label="You are here" icon="location" iconTone="accent" /></View>
           </StoryCard>
         </View>
         <View style={{ gap: 22, marginTop: 26 }}>
           <FeatureRow icon="walk" title={locationUse.title} detail={locationUse.detail} />
           <FeatureRow icon="shieldCheck" title="Your route stays private" detail="Friends may see summaries and zone shapes, never your route or exact location." />
-
+          <AppText variant="caption" tone="textSecondary" align="center">Change access any time in your phone’s settings.</AppText>
         </View>
         <View style={styles.fill} />
         <Button label="Allow location access" icon="location" onPress={allow} loading={busy} style={{ marginTop: 24 }} />
@@ -280,7 +280,7 @@ export function IntroRoute() {
       <View style={[styles.column, { marginTop: 6 }]}>
         <StoryCard width={card.width} height={card.height}>
           <PlacedAvatar x={227} y={92} k={card.k} />
-          <Chip label="Fog hides the unknown" icon="fogHidden" iconTone="textSecondary" style={styles.chipTop} />
+
           <Chip
             label="Revealed forever"
             icon="compass"
@@ -321,10 +321,11 @@ export function WorldRoute() {
             Make your mark.
           </AppText>
           <AppText variant="introBody" tone="textSecondary" align="center" style={{ paddingHorizontal: 10 }}>
-            Close a loop to claim territory. Other players can take it, but your discoveries stay.
+            Close a loop to claim territory.
           </AppText>
         </View>
         <View style={{ gap: 16, marginTop: 20 }}>
+          <FeatureRow icon="flag" title="Territory can change hands" detail="Your discoveries stay visible, even if a rival takes the land." />
           <FeatureRow icon="shield" title={safetyLine} />
 
         </View>

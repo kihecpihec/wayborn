@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Wayborn · Design review</title>
+  <style>
+    @font-face {
+      font-family: Pixel;
+      src: url(/art/pixel);
+    }
+    @font-face {
+      font-family: Nunito;
+      src: url(/art/nunito);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0a1224;
+      color: #eaf2fb;
+      font:
+        15px Nunito,
+        system-ui;
+    }
+    main {
+      max-width: 1450px;
+      margin: auto;
+      padding: 20px 24px;
+    }
+    header,
+    .bar,
+    nav,
+    aside {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font: 30px Pixel;
+      margin: 0 auto 0 0;
+    }
+    button,
+    select {
+      font: inherit;
+      color: inherit;
+      background: #16243e;
+      border: 1px solid #ffffff24;
+      border-radius: 12px;
+      padding: 9px 14px;
+      cursor: pointer;
+    }
+    button:hover,
+    select:hover {
+      border-color: #ffcc43;
+    }
+    button[aria-pressed="true"] {
+      color: #16243e;
+      background: #ffcc43;
+    }
+    .bar {
+      margin: 16px 0;
+      border-block: 1px solid #ffffff24;
+      padding: 12px 0;
+      color: #c3d4ea;
+    }
+    .bar span {
+      margin-left: auto;
+    }
+    section {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+    article {
+      width: 390px;
+      flex: none;
+    }
+    small {
+      color: #c3d4ea;
+      letter-spacing: 1px;
+      font-size: 12px;
+    }
+    aside {
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+    aside b {
+      font-size: 16px;
+    }
+    article:last-child b {
+      color: #69d7a0;
+    }
+    iframe,
+    #proposal {
+      width: 390px;
+      height: 844px;
+      border: 0;
+      outline: 1px solid #ffffff26;
+      border-radius: 22px;
+      background: #16243e;
+      display: block;
+    }
+    #proposal {
+      padding: 24px 20px;
+      overflow: auto;
+      background: linear-gradient(#223963, #16243e 55%);
+      scrollbar-width: thin;
+    }
+    h2 {
+      font: 30px Pixel;
+      margin: 0 0 20px;
+    }
+    .hero {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      border-radius: 18px;
+      margin-bottom: 12px;
+    }
+    .block,
+    details {
+      padding: 16px;
+      margin: 12px 0;
+      background: #ffffff0b;
+      border-radius: 16px;
+    }
+    .block b {
+      display: block;
+      font: 21px Pixel;
+      margin-bottom: 6px;
+    }
+    .block p,
+    details p {
+      color: #c3d4ea;
+      margin: 6px 0;
+      line-height: 1.55;
+    }
+    .metric {
+      font: 38px Pixel;
+      text-align: center;
+      color: #ffcc43;
+      padding: 12px 0;
+    }
+    .action {
+      background: #ffcc43;
+      border-radius: 28px;
+      padding: 15px;
+      text-align: center;
+      color: #16243e;
+      margin: 16px 0;
+      font-weight: bold;
+    }
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 50px;
+      border-bottom: 1px solid #ffffff1a;
+    }
+    .line strong {
+      color: #69d7a0;
+    }
+    summary {
+      cursor: pointer;
+    }
+    footer {
+      margin-top: 16px;
+      color: #c3d4ea;
+      font-size: 13px;
+    }
+    #rail {
+      overflow: auto;
+      padding-bottom: 8px;
+    }
+    .hero[src="/art/avatar"] {
+      object-fit: contain;
+    }
+    #design img {
+      width: 100%;
+      display: block;
+    }
+    #design {
+      max-height: 844px;
+      overflow: auto;
+      border-radius: 22px;
+    }
+    #proposal[hidden],
+    #design[hidden] {
+      display: none;
+    }
+    article[hidden] {
+      display: none;
+    }
+    @media (max-width: 850px) {
+      main {
+        padding: 12px;
+      }
+      section {
+        justify-content: start;
+      }
+      article {
+        scroll-snap-align: start;
+      }
+      #rail {
+        scroll-snap-type: x mandatory;
+      }
+      .bar span {
+        margin: 0;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1>Wayborn <span style="color: #ffcc43">/</span> Design review</h1>
+      <button id="prev" aria-label="Previous area">←</button
+      ><select id="area" aria-label="Review area"></select
+      ><button id="next" aria-label="Next area">→</button
+      ><button id="reset">Reset views</button
+      ><button id="size">Actual size</button>
+    </header>
+    <div class="bar">
+      <nav></nav>
+      <span id="hint"></span>
+    </div>
+    <div id="rail">
+      <section>
+        <article>
+          <aside><b>Original</b><small>78D84CB · LIVE</small></aside>
+          <iframe title="Original screen"></iframe>
+        </article>
+        <article>
+          <aside>
+            <b>Approved proposal</b
+            ><small
+              ><button id="source" style="padding: 3px 7px; font-size: 12px">
+                Audit layout
+              </button></small
+            >
+          </aside>
+          <div id="proposal"></div>
+          <div id="design"></div>
+        </article>
+        <article>
+          <aside><b>Implemented</b><small>WORKTREE · LIVE</small></aside>
+          <iframe title="Updated screen"></iframe>
+        </article>
+      </section>
+    </div>
+    <footer>
+      Both live views use the same local scenario. Scroll and interact
+      independently. The center shows the interactive Summit study with its own
+      examples, or a reconstruction of the written audit. Use its selector to
+      compare the audit with available design references. No account or real
+      location is used.
+    </footer>
+  </main>
+  <script>
+    const areas = [
+      [
+        "Location permission",
+        { location: "Location", specialization: "Specialization" },
+        "Try Not now to continue.",
+        "Explore with location|@fog|Find yourself on the map~See where you are and reveal new ground as you move.|Your route stays private~Record only during adventures, including with the screen locked. Friends may see summaries, never your route or exact location.|!Allow location access|>Not now",
+      ],
+      [
+        "Discovery and territory",
+        { intro: "Discovery", world: "Territory" },
+        "Next leads from discovery to ownership.",
+        "Lift the fog.|@fog|Explore by moving~Walk, run or cycle to reveal the world around you. Everything you discover stays visible.|!Next",
+      ],
+      [
+        "Recording HUD",
+        { map: "Recording" },
+        "Pause and resume, or finish the sample walk.",
+        "Recording · Walk|>3.20 km~38:00|>Average pace~11:53 /km|@map|42 m to close the loop~Prioritize GPS issues, then loop guidance, capture estimates and discovery feedback.|>Capture estimate~≈ 8,800 m²|!Pause|>Finish adventure",
+      ],
+      [
+        "Adventure results",
+        { confirmed: "Confirmed", pending: "Pending" },
+        "Expand sharing on the confirmed sheet.",
+        "Adventure complete|>Walk · 3.20 km~38 min|+100 XP|>Confirmed~240 XP to level 9|>Discovered · 6 places~+60 XP|>Captured · 4 places~+40 XP|Captured zone~Show the actual shape below the breakdown.|?Shared with friends~Review the audience or stop sharing without changing the saved route.|!Done",
+      ],
+      [
+        "Sync recovery",
+        { clock: "Clock error", rejected: "Rejected" },
+        "Compare recovery and discard actions.",
+        "Check your phone’s time|Saved on this device~Turn on automatic date and time in your phone’s settings, then try again.|>Next automatic retry~14:30|!Try again now|?Rejected adventure~State the specific reason, zero progress and local retention. Keep the destructive action separate.",
+      ],
+      [
+        "Activity sharing",
+        { sharing: "Default audience" },
+        "Switch between Friends and Private.",
+        "Activity sharing|>Friends~Selected|>Private|New adventures~Shared with friends once confirmed. Friends see time, distance, places found and any zone shape. Routes and locations stay private. Blocked players see nothing.|Previous adventures~Open an adventure to change its audience.",
+      ],
+      [
+        "Goal details",
+        { goal: "Daily goal" },
+        "Open What counts? and scroll to see the rules.",
+        "Discover 20 new places|@map|>Progress~12 / 20|>8 remaining~3 syncing|Goal reward~+60 XP       +18 coins|>Finish before~Local deadline|>Sync and claim by~Grace deadline|!Start adventure|?What counts?~A new place counts once. Five revisits count as one. Confirmed adventures only.",
+      ],
+      [
+        "Guild territory",
+        { guild: "Overview", territory: "Territory" },
+        "Open the map or switch to Members.",
+        "Heron|>Members~4|>Guild territory~7.7 ha|>You hold~1.3 ha|>Weekly Frontier~#2 · 302 pts|1 zone on your map~Only land you’ve discovered is shown. Routes stay private.|!Show on map",
+      ],
+      [
+        "Weekly Frontier",
+        {
+          overview: "Overview",
+          board: "Standings",
+          individual: "Individual",
+          empty: "Empty",
+          loading: "Loading",
+          error: "Retry",
+        },
+        "Open Full standings or follow your contribution.",
+        "Weekly Frontier|@dawn|>Season 1 · Round 4~2d left|>1 Northgate~342 pts|>2 Heron · You~302 pts|>3 Mossgate~284 pts|40 points behind Northgate~Use the gap only when both ranks are visible.|>Your contribution~86 pts counted|>Individual standings~Walk · Run · Cycle|>Rules and rewards|>Season history",
+      ],
+      [
+        "Contributions",
+        { members: "Member scores" },
+        "Check your score before scrolling to the roster.",
+        "Contributions|>Heron · #2~302 pts|+86 pts|Counted for Heron~Top 15 scores count. Qualifying members outside the top 15 still earn rewards.|>Maja~112 pts|>Vale · You~86 pts|>Nika~63 pts|>Luka~41 pts|Your activity~Walk · 56 places     Run · 30 places|?How scoring works~Only the first claim determines the activity.",
+      ],
+      [
+        "Rules and rewards",
+        { rules: "Rules", gear: "Gear" },
+        "Switch tabs and expand Ties and visibility.",
+        "How to score|>First 200 places~1 point each|>After 200~1 per 4 places|?Guild and individual scores~Top 15 guild scores count. Your first claim sets the mode.|Weekly coins~Guild and best individual reward|>1st~100 / 60|>2nd~60 / 40|>3rd~40 / 25|>Participation~15 coins|Eligibility~10 qualifying places. Earn one guild or participation reward plus your best individual award. Review lasts 24 hours.",
+      ],
+      [
+        "Review and release",
+        {
+          review: "Under review",
+          released: "Released",
+          reward: "Reveal",
+          unlocks: "Season unlocks",
+          history: "History",
+        },
+        "Switch to Released and reveal the award.",
+        "Round results|>Season 1 · Round 3~Under review|Rankings may change~Scoring is closed. Put the local review deadline above the podium.|@dusk|>Your guild~#2|?After review~Reveal confirmed rewards only. Show the total first and its sources underneath.",
+      ],
+      [
+        "Ranking visibility",
+        { visibility: "Audience" },
+        "Toggle global visibility, then choose Done.",
+        "Ranking visibility|Friends and guildmates~They can see your name and individual scores.|>Show on global boards~Off|Who can see your ranking?~Other players can see your ranking when enabled. Blocked players remain hidden. Routes and locations stay private.|!Done",
+      ],
+      [
+        "Profile",
+        { profile: "Profile" },
+        "Switch between Collection, Achievements and Records.",
+        "Vale|>Walker · Heron~LV 8|>Level progress~240 XP to level 9|@avatar|>Explored~39.9 ha|>Territory held~1.3 ha|>Adventures~12|!Customize avatar|>Achievements · Collection · Records|>Recently collected|>Season history",
+      ],
+      [
+        "Notifications",
+        { notifications: "Preferences" },
+        "Enable quiet hours and adjust the times.",
+        "Notifications|>Allow notifications~On|>Territory changes~On|>Friend requests~On|>Guild news~On|?Quiet hours~Show From and Until only while enabled. Times follow the local clock.|Inbox~Your inbox always receives updates.",
+      ],
+    ];
+    const q = (s) => document.querySelector(s),
+      area = q("#area"),
+      rail = q("#rail"),
+      section = q("section");
+    areas.forEach(([label], i) =>
+      area.add(new Option(String(i + 1).padStart(2, "0") + "   " + label, i)),
+    );
+    let actual = false;
+    function resize() {
+      const zoom = actual
+        ? 1
+        : Math.min(
+            1,
+            Math.max(0.7, rail.clientWidth / 1210),
+            (innerHeight - 180) / 890,
+          );
+      section.style.zoom = Math.max(0.56, zoom);
+      section.style.width = "max-content";
+      section.style.margin = "auto";
+    }
+    function show(i, s) {
+      i = (i + areas.length) % areas.length;
+      area.value = i;
+      const [name, states, hint, concept] = areas[i];
+      if (!Object.hasOwn(states, s)) s = Object.keys(states)[0];
+      history.replaceState(null, "", "#" + s);
+      q("#hint").textContent = hint;
+      q("nav").replaceChildren();
+      for (const [key, label] of Object.entries(states)) {
+        const b = document.createElement("button");
+        b.textContent = label;
+        b.setAttribute("aria-pressed", key === s);
+        b.onclick = () => show(i, key);
+        q("nav").append(b);
+      }
+      document
+        .querySelectorAll("article > iframe")
+        .forEach(
+          (el, k) =>
+            (el.src = "/screen?v=" + (k ? "updated" : "original") + "&s=" + s),
+        );
+      const summit = {
+        overview: "overview",
+        board: "guilds",
+        individual: "individual",
+        empty: "empty",
+        loading: "loading",
+        error: "error",
+        members: "members",
+        rules: "rules",
+        gear: "gear",
+        review: "review",
+        released: "results",
+        reward: "reward",
+        unlocks: "reward",
+        history: "history",
+        visibility: "visibility",
+      }[s];
+      const reference = !["sharing", "territory"].includes(s);
+      const source = q("#source"),
+        design = q("#design");
+      const proposal = q("#proposal");
+      function setReference(on) {
+        design.hidden = !on;
+        proposal.hidden = on;
+        source.textContent = on
+          ? summit
+            ? "Summit ▾"
+            : "Design export ▾"
+          : "Audit reconstruction" + (reference ? " ▾" : "");
+        source.disabled = !reference;
+        source.title = on
+          ? "Show audit layout"
+          : summit
+            ? "Open Summit study"
+            : "Show canonical export";
+        source.onclick = () => setReference(!on);
+        design.replaceChildren();
+        if (on) {
+          const study = document.createElement(summit ? "iframe" : "img");
+          study.title = "Design reference";
+          study.alt = "Canonical design export";
+          study.src = summit ? "/summit?screen=" + summit : "/art/ref-" + s;
+          design.append(study);
+          design.scrollTop = 0;
+        }
+      }
+      setReference(!!summit);
+      proposal.scrollTop = 0;
+      const alternative = {
+        individual:
+          "Individual standings|>Walk~Run · Cycle|@dawn|>1 Orin~124 pts|>2 Vale · You~56 pts|>3 Luka~41 pts|>Who can see your ranking~Friends and guildmates",
+        gear: "Seasonal gear|@avatar|>Participation cap~Headwear|>Podium pennant~Pack|>Champion laurel~Headwear|How to qualify~Show the selected item and its eligibility rule.",
+        history:
+          "Season history|>Season 1~Standings|>Round 2 · Heron~100 coins|>Walk~#2",
+        specialization:
+          "Choose your specialty|@avatar|>Walker~Selected|>Runner|>Cyclist|Your default activity~You can change your specialty later.|!Continue",
+        world:
+          "Make your mark.|@fog|Claim territory~Close a loop. Ownership can change, but discovered ground stays visible.|Stay aware~Respect private land. Routes aren’t checked for safety or access.|!Enter the world",
+        pending:
+          "Waiting to sync|>Walk · 3.20 km~38 min|Estimated total~≈ +100 XP|>Discovery~≈ +60 XP|>Capture~≈ +40 XP|Saved on this device~Progress updates after confirmation.|!Done",
+        rejected:
+          "Adventure rejected|>Progress added~0 XP|Outside the supported area~Keep the activity on this device or discard it.|!Done|>Discard adventure",
+        board:
+          "Guild standings|>Season 1 · Round 4~2d left|>Northgate~342 pts|>Heron · You~302 pts|>Mossgate~284 pts|>Starfall~174 pts|?How scoring works~Top 15 scores count.",
+        empty: "Standings|No scores yet~Claim new ground to score.",
+        loading: "Weekly Frontier|Loading standings…",
+        error:
+          "Weekly Frontier|Standings unavailable~Check your connection.|!Try again",
+        released:
+          "Round results|>Round 2~Released|@dusk|!See your rewards|>Northgate~342 pts|>Heron · You~302 pts|>Mossgate~284 pts",
+        unlocks:
+          "Season rewards|@dusk|+100 coins|>Heron · #2~60 coins|>Best individual~40 coins|Season unlocks~Participation cap and Podium pennant|!Season history",
+        reward:
+          "Round rewards|@dusk|+100 coins|>Guild · #2~60 coins|>Best individual · #2~40 coins|!Done",
+        territory:
+          "Heron|>Guild territory~7.7 ha|@map|>You hold~1.3 ha|Only discovered territory is visible~Routes stay private.|!Show on map",
+      };
+      proposal.innerHTML = (alternative[s] || concept)
+        .split("|")
+        .map((line, j) => {
+          const [a, b = ""] = line.slice(1).split("~");
+          if (!j) return "<h2>" + line + "</h2>";
+          switch (line[0]) {
+            case "@":
+              return '<img class="hero" alt="" src="/art/' + a + '">';
+            case "+":
+              return '<div class="metric">' + line + "</div>";
+            case ">":
+              return (
+                '<div class="line"><span>' +
+                a +
+                "</span><strong>" +
+                b +
+                "</strong></div>"
+              );
+            case "!":
+              return '<div class="action">' + a + "</div>";
+            case "?":
+              return (
+                "<details><summary>" +
+                a +
+                "</summary><p>" +
+                b +
+                "</p></details>"
+              );
+            default:
+              return (
+                '<div class="block"><b>' +
+                line.split("~")[0] +
+                "</b><p>" +
+                b +
+                "</p></div>"
+              );
+          }
+        })
+        .join("");
+      resize();
+    }
+    const hash = location.hash.slice(1);
+    show(
+      Math.max(
+        0,
+        areas.findIndex((a) => Object.hasOwn(a[1], hash)),
+      ),
+      hash,
+    );
+    area.onchange = () => show(+area.value);
+    q("#prev").onclick = () => show(+area.value - 1);
+    q("#next").onclick = () => show(+area.value + 1);
+    q("#reset").onclick = () => show(+area.value, location.hash.slice(1));
+    q("#size").onclick = (e) => {
+      actual = !actual;
+      e.target.textContent = actual ? "Fit views" : "Actual size";
+      resize();
+    };
+    window.onresize = resize;
+  </script>
+</html>

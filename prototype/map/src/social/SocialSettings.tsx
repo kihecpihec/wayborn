@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ListFootnote, ListGroup, ListRow, color, haptics } from "../ui";
+import { AppText, Button, ListGroup, ListRow, Card, color, haptics } from "../ui";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerRow } from "./parts";
 import { usePush } from "./PushProvider";
@@ -57,6 +57,7 @@ export function NotificationsScreen() {
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
+  const [help, setHelp] = useState(false);
   const push = usePush();
   const [asking, setAsking] = useState(false);
   const turnOn = async () => {
@@ -72,7 +73,7 @@ export function NotificationsScreen() {
           {!pushSupported ? (
             <Notice title="Alerts require the iPhone app" body="Your preferences are saved for your iPhone." />
           ) : push.permission === "undetermined" ? (
-            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands, a friend asks to connect or your guild has news. Messages never show names or places. Your inbox is always complete." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
+            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands, a friend asks to connect or your guild has news. Alerts hide names and places." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
           ) : push.permission === "denied" ? (
             <Notice title="Notifications are off" body="Allow notifications in iPhone Settings." action={{ label: "Open Settings", onPress: openSystemSettings, icon: "settings" }} />
           ) : null}
@@ -86,7 +87,7 @@ export function NotificationsScreen() {
             <SwitchRow testID="pref-guild" label="Guild news" icon="shield" value={prefs.guild ?? true} onChange={(guild) => void saveGuild(guild)} />
           </ListGroup>
 
-          <AppText variant="overline" tone="textSecondary">QUIET HOURS</AppText>
+          <AppText variant="overline" tone="textSecondary">DELIVERY</AppText>
           <ListGroup>
             <SwitchRow testID="pref-quiet" label="Quiet hours" icon="moon" value={prefs.quiet} onChange={(quiet) => void save({ ...prefs, quiet })} />
             {prefs.quiet && <>
@@ -95,6 +96,10 @@ export function NotificationsScreen() {
             </>}
           </ListGroup>
           <AppText variant="caption" tone="textSecondary">{prefs.quiet ? "Alerts wait until quiet hours end, using local time. Your inbox stays up to date." : "Your inbox always receives updates."}</AppText>
+          <ListGroup>
+            <ListRow label="How alerts work" value={help ? "Hide" : "Show"} icon="info" onPress={() => setHelp(!help)} />
+          </ListGroup>
+          {help && <AppText variant="caption" tone="textSecondary">Alerts hide names and places. Captures from one adventure arrive together. Season resets don’t send an alert for each place.</AppText>}
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
@@ -175,14 +180,10 @@ export function ActivitySharingScreen() {
               />
             ))}
           </ListGroup>
-          <ListFootnote
-            text={
-              current === "friends"
-                ? "New adventures are shared with friends once confirmed. Friends see time, distance, places found and any zone shape. Your route and location stay private. Blocked players see nothing."
-                : "New adventures are visible only to you. You can share them individually later."
-            }
-          />
-
+          <Card style={{gap:8}}>
+            <AppText variant="rowLabel">{current === "friends" ? "New adventures are shared with friends once confirmed." : "New adventures are visible only to you."}</AppText>
+            <AppText variant="body" tone="textSecondary">{current === "friends" ? "Friends see time, distance, places found and any zone shape. Your route and location stay private. Blocked players can’t see the summary." : "You can share individual adventures later. Your route and location stay private."}</AppText>
+          </Card>
           <AppText variant="caption" tone="textSecondary">
             Past adventures keep their settings. Open one to change who sees it.
           </AppText>

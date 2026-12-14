@@ -1,5 +1,35 @@
 # Wayborn UX and content review
 
+## Interactive fidelity review
+
+[Run the local gallery](../../prototype/map/ux-gallery/README.md) to compare the original production screen, the proposal and the updated production screen. The two app views share sample data. The middle column uses the original interactive Summit study where available. Other proposals are reconstructions of the written review, with a separate option to inspect available canonical exports.
+
+Each link below opens the full browser comparison. Screens are scrollable in the live gallery. The stills show the initial viewport, including the complete phone frame.
+
+| Area | What to check | Comparisons |
+| --- | --- | --- |
+| Location | The marker sits on the illustration. Recording scope, privacy, settings and the choice to continue without permission remain visible. | [Location](gallery/location.png) · [Specialization](gallery/specialization.png) |
+| Discovery and ownership | The first page explains permanent discovery. The second pairs the avatar with capture, changing ownership and safety. | [Fog](gallery/intro.png) · [World](gallery/world.png) |
+| Recording | Pace, loop distance and estimated capture coexist above the map. Pause and resume use the existing controls. The GPS investigation retains ownership of recording behavior. | [HUD](gallery/map.png) |
+| Results | Total XP leads into level progress and separate discovery and capture amounts. The zone and current audience remain visible. Tap the audience for details and actions. | [Confirmed](gallery/confirmed.png) · [Pending](gallery/pending.png) |
+| Recovery | Clock guidance separates saved status, next retry and immediate retry. Rejection separates the reason, zero progress, retention and discard. | [Time](gallery/clock.png) · [Rejected](gallery/rejected.png) |
+| Sharing | The selected default controls the explanation. Existing adventures keep their individual settings. | [Audience](gallery/sharing.png) |
+| Goals | Progress, remaining effort, pending places and reward appear before the action. Both deadlines stay visible. Additional criteria expand. | [Daily goal](gallery/goal.png) |
+| Guild | Compare guild total, own land and revealed zones. The map action frames the revealed territory. A failed preview has its own recovery action. | [Overview](gallery/guild.png) · [Territory](gallery/territory.png) |
+| Weekly Frontier | Summit artwork frames round and deadline. Compare the race bars, gap, avatar, score and gear links. | [Overview](gallery/overview.png) · [Guilds](gallery/board.png) · [Individual](gallery/individual.png) · [Loading](gallery/loading.png) · [Empty](gallery/empty.png) · [Retry](gallery/error.png) |
+| Contributions | Guild crest and rank, personal score and counted status precede the roster. Roster timing and the activity breakdown remain available. | [Members](gallery/members.png) |
+| Rules | Point bands and an example precede guild and individual rules. Open ties, schedule and the reward table. Gear previews explain separate unlock conditions. | [Rules](gallery/rules.png) · [Gear](gallery/gear.png) |
+| Review and release | Review deadline precedes the podium. Released grants show wallet totals, sources and linked seasonal artwork. The API returns the best board payout without its activity name. | [Review](gallery/review.png) · [Final](gallery/released.png) · [Coins](gallery/reward.png) · [Unlocks](gallery/unlocks.png) · [History](gallery/history.png) |
+| Ranking visibility | Friends and guildmates are distinct from the optional global audience. The sheet retains block and location assurances. | [Visibility](gallery/visibility.png) |
+| Profile | Identity, level, exact XP and remaining XP stay together. The character and personal stats precede collection tabs and history. | [Profile](gallery/profile.png) |
+| Notifications | Quiet times appear when enabled. Alert grouping, privacy and reset details remain under How alerts work. | [Preferences](gallery/notifications.png) |
+
+These are Chromium comparisons at 390 × 844 CSS pixels per app viewport. Native sheets, dynamic type, haptics, screen lock and GPS behavior require device checks. Illustrative rewards and times do not change production rules.
+
+## First-pass reference archive
+
+The comparisons below document the earlier revision and its canonical references. Use the gallery above for the current layouts.
+
 This branch covers the 15 approved areas and supporting copy. The left column shows the canonical export, Summit study or earlier web capture. The right column shows the updated Expo web screen at 390 × 844 points, captured at 2×. Open a file for full size. Some reference states have no exact native equivalent.
 
 ## Review notes

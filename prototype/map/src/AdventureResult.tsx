@@ -4,7 +4,7 @@
 // sync state, so reopening it later shows the same adventure (NAV-02).
 import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
 import React, { useEffect, useRef } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Image, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useWalkSession } from "./WalkSession";
@@ -200,6 +200,7 @@ export function AdventureResultView({
             <SyncStatusChip testID="result-sync" state="confirmed" label={`Confirmed · ${model.confirmedAt}`} />
           )}
           <View style={styles.total}>
+            <Image source={require("../assets/ui/goals/icon-xp.png")} style={{width:44,height:44}} accessibilityIgnoresInvertColors />
             <AppText variant="overline" tone="textSecondary" style={styles.grow}>
               {pending ? "Estimated XP" : "Total earned"}
             </AppText>
@@ -272,9 +273,7 @@ export function AdventureResultView({
     case "clock":
       body = (
         <>
-          <AppText variant="introBody" tone="textSecondary">
-            Your adventure is saved on this device.
-          </AppText>
+          <InfoLine icon="shieldCheck" text="Your adventure is saved on this device." />
           <RaisedSurface style={styles.steps}>
             {(
               [
@@ -337,9 +336,9 @@ export function AdventureResultView({
   // The browser has no native form sheet: draw the sheet surface at the bottom.
   return (
     <View style={styles.webScrim}>
-      <View style={styles.webSheet}>
+      <View style={[styles.webSheet,{maxHeight:"95%"}]}>
         <View style={styles.grabber} />
-        {content}
+        <ScrollView>{content}</ScrollView>
       </View>
     </View>
   );
@@ -359,7 +358,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
   },
   rewardText: { flex: 1, gap: 2 },
-  total: { flexDirection: "row", alignItems: "center", gap: 12, paddingTop: 4 },
+  total: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor:color.accentTint, borderRadius:radius.rewardCard },
   grow: { flex: 1 },
   levelBlock: { gap: 8 },
   levelCaption: { flexDirection: "row", gap: 8 },

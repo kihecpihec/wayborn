@@ -59,8 +59,7 @@ function criteria({
 }: GoalCard): { icon: IconName; text: string }[] {
   const what = {
     new_cells: "Places you discover for the first time",
-    effort_places:
-      "Each new place counts once. Five revisits count as one.",
+    effort_places: "Each new place counts once. Five revisits count as one.",
     distance_m: "Distance of your adventures",
     effort_distance:
       "Walk 3 km, run 4 km or cycle 10 km. You can mix activities.",
@@ -105,6 +104,7 @@ function Detail({ goal, window }: GoalCard) {
     countsPlaces(goal) && goal.status === "in_progress"
       ? Math.min(places, goal.target - done)
       : 0;
+  const rules = criteria({ goal, window });
   const blocks =
     goal.metric !== "distance_m" &&
     goal.metric !== "effort_distance" &&
@@ -146,6 +146,18 @@ function Detail({ goal, window }: GoalCard) {
       <AppText variant="title" accessibilityRole="header">
         {goal.title}
       </AppText>
+      <View style={[styles.row, { justifyContent: "space-between" }]}>
+        <AppText variant="goalLevel" tone="textAccent">
+          {progressLabel(goal)}
+        </AppText>
+        <AppText variant="status" tone="textSecondary">
+          {done >= goal.target
+            ? "Complete"
+            : blocks
+              ? `${goal.target - done} to go`
+              : "Confirmed"}
+        </AppText>
+      </View>
       {blocks ? (
         <View
           style={styles.blocks}
@@ -174,14 +186,11 @@ function Detail({ goal, window }: GoalCard) {
           label={progressLabel(goal)}
         />
       )}
-      <AppText variant="caption" tone="textSecondary">
-        {`${progressLabel(goal)} confirmed`}
-        {pending ? ` · ${pending} syncing, not counted yet` : ""}
-        {goal.metric === "distance_m" || goal.metric === "effort_distance"
-          ? ""
-          : ` · ${goal.target - done} to go`}
-      </AppText>
-      <AppText variant="body">{criteria({ goal, window })[0].text}</AppText>
+      {pending > 0 && (
+        <AppText variant="caption" tone="textSecondary">
+          {done} confirmed · {pending} syncing, not counted yet
+        </AppText>
+      )}
       <View style={[styles.panel, styles.reward]}>
         <AppText variant="overline" tone="textTertiary">
           Goal reward
@@ -199,8 +208,9 @@ function Detail({ goal, window }: GoalCard) {
           >{`+${goal.coins} coins`}</AppText>
         </View>
       </View>
-      <AppText variant="caption" tone="textTertiary">
-        {`Finish before ${closes} · Sync and claim by ${grace}`}
+      <AppText variant="body">{rules[0].text}</AppText>
+      <AppText variant="caption" tone="textSecondary">
+        {`Finish before ${closes}\nSync and claim by ${grace}`}
       </AppText>
       {goal.status === "complete" ? (
         <Button
@@ -228,16 +238,14 @@ function Detail({ goal, window }: GoalCard) {
           <AppText variant="overline" tone="textTertiary">
             What counts
           </AppText>
-          {criteria({ goal, window })
-            .slice(1)
-            .map((row) => (
-              <View key={row.text} style={styles.row}>
-                <Icon name={row.icon} size={20} color={color.accent} />
-                <AppText variant="rowValue" style={styles.grow}>
-                  {row.text}
-                </AppText>
-              </View>
-            ))}
+          {rules.slice(1).map((row) => (
+            <View key={row.text} style={styles.row}>
+              <Icon name={row.icon} size={20} color={color.accent} />
+              <AppText variant="rowValue" style={styles.grow}>
+                {row.text}
+              </AppText>
+            </View>
+          ))}
         </View>
       )}
     </>
@@ -252,7 +260,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  hero: { height: 168, borderRadius: radius.panel, overflow: "hidden" },
+  hero: { height: 134, borderRadius: radius.panel, overflow: "hidden" },
 
   resetChip: { position: "absolute", left: 12, bottom: 12 },
   iconTile: {
@@ -283,7 +291,11 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: color.surfaceRaised,
   },
-  reward: { borderWidth: 1, borderColor: color.accentEstimate },
+  reward: {
+    backgroundColor: color.accentTint,
+    borderWidth: 1,
+    borderColor: color.accentEstimate,
+  },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   grow: { flex: 1 },
 });
