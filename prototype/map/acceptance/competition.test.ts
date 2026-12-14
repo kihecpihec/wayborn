@@ -141,9 +141,9 @@ describe("claimed-ground scoring", () => {
 
   test("full points to 200 cells, then one point per four more; a guild counts its 15 best members", async () => {
     const [big] = await many(1);
-    const c = await round();
     const members = await many(15);
     const guild = await makeGuild([big, ...members]);
+    const c = await round();
     assert.equal((await tick(c.id)).started, 1);
     // big claims 250 cells: 200 + 50 / 4 = 212 points. Fifteen members claim 1..15 cells.
     assert.ifError((await admin.from("territory").upsert(claimRows(big, take(250)))).error);
@@ -744,4 +744,29 @@ rollback;`;
     for (const key of ["no_optin_round", "no_optin_clock"]) assert.match(got[key], /test_controls_disabled/, key);
     assert.equal(got.no_optin_real, "ok", "the scheduler's real-time tick never needs the opt-in");
   });
+});
+
+test("hosted weekly beta scheduling needs no rehearsal controls and rejects overlap and clock overrides", () => {
+  execFileSync("psql", ["-X","-q","-v","ON_ERROR_STOP=1",status.DB_URL], {input:`
+  begin;
+  delete from public.competition_settings;
+  do $$
+  declare t timestamptz := date_trunc('week', now() at time zone 'UTC') at time zone 'UTC' + interval '14 days'; c uuid;
+  begin
+    c := public.competition_schedule_beta(t);
+    if not exists(select from public.competitions where id=c and ends_at=t+interval '7 days') then raise exception 'missing week'; end if;
+    begin perform public.competition_schedule_beta(t); raise exception 'duplicate week';
+    exception when exclusion_violation then null; end;
+    begin perform public.competition_tick(now()+interval '1 minute'); raise exception 'clock accepted';
+    exception when others then if sqlerrm not like '%test_controls_disabled%' then raise; end if; end;
+  end $$;
+  rollback;`});
+});
+
+test("a delayed lock excludes guilds created after the published start", async () => {
+  const c = await round();
+  const players = await many(2);
+  await makeGuild(players);
+  await tick(c.id);
+  assert.equal((await mine(players[0], c)).rostered, false);
 });

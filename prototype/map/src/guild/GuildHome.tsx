@@ -1,8 +1,8 @@
-// The Guild tab. Without a guild it is Discover (GLD-01); with one it is the overview (GLD-04). Competitions and weekly
-// standings of GLD-04 arrive in M8 and are not drawn. Every state is explained: loading, offline, the wait after leaving.
+// The Guild tab includes Weekly Frontier for members and solo players. Every state is explained: loading, offline, the wait after leaving.
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { LinkRow } from "../competition/pieces";
 import { TabScreen } from "../navigation/TabScreen";
 import { AppText, Button, Card, Chip, Icon, RaisedSurface, Segmented, TextField, color, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
@@ -75,6 +75,7 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
       testID="guild-screen"
       headerAccessory={<Button variant="primary" label="Create guild" icon="flag" disabled={waiting} onPress={() => router.push("/guild/create")} testID="create-guild" />}
     >
+      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail="Standings, seasons and rewards" onPress={()=>router.push("/frontier")}/></RaisedSurface>
       {offline ? <OfflineNotice what="guilds" retry={() => void refresh()} /> : null}
       {waiting ? <Notice title="Waiting period" body={`After leaving or being removed from a guild you can join or start another in ${waitText(state.waitMs)}.`} /> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note}</AppText> : null}
@@ -140,6 +141,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const open = (tab: "about" | "members" | "territory") => router.push({ pathname: "/guild/[id]", params: { id: guild.id, tab } });
   return (
     <TabScreen title={guild.name} testID="guild-screen" header={<OverviewHeader state={state} onMore={() => open("about")} />}>
+      <RaisedSurface><LinkRow title="Weekly Frontier" icon="flag" detail="Standings, seasons and rewards" onPress={()=>router.push("/frontier")}/></RaisedSurface>
       {offline ? <OfflineNotice what="your guild" retry={() => void refresh()} /> : null}
       {state.requests > 0 ? (
         <RaisedSurface style={styles.requestBanner}>

@@ -65,6 +65,8 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
       const area = formatArea(event.areaM2 ?? 0);
       return { title: `${who} took part of your territory`, detail: `${area} changed owner · your discovery stays` };
     }
+    case "guild_result": return {title:"Weekly Frontier results",detail:"See your final standings and rewards."};
+    case "guild_disqualified": return {title:"Competition update",detail:"A moderation decision affected your round."};
     case "territory_reset":
       return { title: "A season ended", detail: "Territory was reset for everyone. Your discovery stays." };
     case "friend_request":

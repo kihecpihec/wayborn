@@ -113,6 +113,8 @@ export type CommitRequest = {
 
 /** What an adventure captured, as the server applied it. Present only when capture was requested. */
 export type CaptureResult = {
+  seasonEnded?: boolean;
+  guildProtected?: number;
   rules: typeof CAPTURE_RULES_ID;
   status: "captured" | "none" | "no_display_name";
   loops: number;

@@ -764,4 +764,5 @@ play starts in a beta preseason and official Season 1 starts only when it is exp
     lock when a season ends. Discovery, reveals, XP, coins and cosmetics are untouched. One inbox notice per player.
     An adventure claimed before the current season started takes no ground. Clients treat cached territory as stale
     when the season differs, or when the season's end plus 2 hours has passed. The scheduler should run every
-    5 minutes: ground captured in the minutes between a season's end and the next pass is reset with it.
+    5 minutes. If it runs late, advance the season under the territory lock before accepting new ground.
+    A later scheduler pass must preserve valid new-season captures.

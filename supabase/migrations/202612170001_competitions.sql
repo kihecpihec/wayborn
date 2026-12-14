@@ -70,7 +70,7 @@ create table public.capture_transfers (
   to_owner uuid not null references auth.users(id) on delete cascade,
   expedition_id uuid not null,
   mode text not null default 'walk' check (mode in ('walk', 'run', 'cycle')),
-  at timestamptz not null default clock_timestamp()
+  at timestamptz not null default coalesce(nullif(current_setting('wayborn.capture_instant',true),'')::timestamptz,clock_timestamp())
 );
 create index capture_transfers_at on public.capture_transfers (at);
 create index capture_transfers_to on public.capture_transfers (to_owner, at);
@@ -292,7 +292,8 @@ declare
   v_status text;
   v_capture_xp integer := 0;
   v_claimed bigint;
-  v_season integer := public.season_current();
+  v_season integer;
+  v_boundary timestamptz;
   v_claims_from timestamptz;
   v_stale boolean := false;
   v_friendly integer := 0;
@@ -310,6 +311,18 @@ begin
     raise exception 'invalid_payload';
   end if;
 
+  -- Scheduler and finalization take locks in territory -> player order. Advance
+  -- the clock before applying a claim, even when cron has missed a boundary.
+  if p_capture is not null then
+    perform pg_advisory_xact_lock(hashtextextended('wayborn-territory', 2));
+    v_boundary := clock_timestamp();
+    if exists(select from public.seasons where status='active' and ends_at <= v_boundary)
+       or exists(select from public.competitions where status='active' and ends_at <= v_boundary) then
+      perform public.competition_advance(v_boundary, null);
+    end if;
+    v_season := public.season_current();
+    perform set_config('wayborn.capture_instant',v_boundary::text,true);
+  end if;
   -- The same per-player lock stage_chunk takes: a chunk can never be staged while its expedition
   -- commits, so committed chunks never carry an expiry.
   perform pg_advisory_xact_lock(hashtextextended(p_user::text, 1));
@@ -635,6 +648,7 @@ create function public.season_launch_official(p_first_round timestamptz, p_confi
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare v_beta public.seasons%rowtype; v_id integer;
 begin
+  perform pg_advisory_xact_lock(hashtextextended('wayborn-territory', 2));
   if p_confirm is distinct from 'LAUNCH OFFICIAL SEASON' then raise exception 'confirmation_required'; end if;
   if p_first_round is null or p_first_round < now() + interval '24 hours' then raise exception 'invalid_schedule: announce at least 24 hours ahead'; end if;
   if exists (select 1 from public.seasons where kind = 'official') then raise exception 'official_season_exists'; end if;
@@ -693,15 +707,21 @@ create function public.competition_lock_rosters(p_competition uuid, p_now timest
 language plpgsql security definer set search_path = '' as $$
 declare g record; v_snapshot uuid; v_n integer := 0;
 begin
-  for g in select gd.id from public.guilds gd where gd.disbanded_at is null
-           and (select count(*) from public.guild_members m where m.guild_id = gd.id) >= 2 order by gd.id loop
-    if exists (select 1 from public.competition_rosters where competition_id = p_competition and guild_id = g.id) then continue; end if;
-    v_snapshot := public.guild_snapshot_take(g.id, 'competition:' || p_competition::text);
-    insert into public.competition_rosters(competition_id, guild_id, snapshot_id, members)
-      select p_competition, g.id, v_snapshot, count(*) from public.guild_members m where m.guild_id = g.id;
-    insert into public.competition_roster_members(competition_id, user_id, guild_id, specialization)
-      select p_competition, m.user_id, m.guild_id, m.specialization from public.guild_members m where m.guild_id = g.id
-      on conflict do nothing;
+  -- Reconstruct the start, not the membership when a delayed worker wakes up.
+  for g in
+    select h.guild_id id, count(*) n, jsonb_agg(jsonb_build_object('userId',h.user_id,
+      'role',h.role,'specialization',m.specialization) order by h.user_id) roster
+    from public.guild_membership_log h join public.competitions c on c.id=p_competition
+    left join public.guild_members m on m.user_id=h.user_id and m.guild_id=h.guild_id
+    where h.joined_at<=c.starts_at and (h.left_at is null or h.left_at>c.starts_at)
+    group by h.guild_id having count(*)>=2 order by h.guild_id
+  loop
+    if exists(select from public.competition_rosters where competition_id=p_competition and guild_id=g.id) then continue; end if;
+    insert into public.guild_snapshots(guild_id,label,area_cells,roster)
+      values(g.id,'competition:'||p_competition,0,g.roster) returning id into v_snapshot;
+    insert into public.competition_rosters values(p_competition,g.id,v_snapshot,g.n);
+    insert into public.competition_roster_members(competition_id,user_id,guild_id,specialization)
+      select p_competition,(e->>'userId')::uuid,g.id,e->>'specialization' from jsonb_array_elements(g.roster) e;
     v_n := v_n + 1;
   end loop;
   return v_n;
@@ -766,6 +786,7 @@ begin
              case gr.rank when 1 then 100 when 2 then 60 when 3 then 40 else 0 end as coins
       from pg_temp.m8_rank gr join pg_temp.m8_rank m on m.track = 'member' and m.guild_id = gr.guild_id
       where gr.track = 'guild' and gr.points > 0 and gr.rank <= 3 and m.cells >= 10
+        and (v_beta or (select count(*) from pg_temp.m8_rank where track='guild' and points>0)>=2)
     ),
     participants as (
       select i.user_id, sum(i.cells) as n from (
@@ -832,6 +853,12 @@ begin
   select id into v_last from public.competitions where season_id = p_season and status = 'released' order by round desc limit 1;
   if v_last is null then return jsonb_build_object('status', 'no_rounds'); end if;
 
+  -- Subsequent seasons use the same approved shapes, with distinct inventory keys.
+  insert into public.cosmetic_items(id,slot,name,description,price,source,unlock_hint,sort_order,available)
+    select 's'||s.number||substring(id from 3),slot,replace(name,'Season 1','Season '||s.number),
+      replace(description,'Season 1','Season '||s.number),null,'season',
+      replace(unlock_hint,'Season 1','Season '||s.number),sort_order+10*s.number,false
+      from public.cosmetic_items where id in ('s1_cap','s1_laurel','s1_pennant') on conflict do nothing;
   for r in
     with rounds as (select id from public.competitions where season_id = p_season and status = 'released'),
     guild_total as (
@@ -924,19 +951,35 @@ begin
 end;
 $$;
 
--- One idempotent pass, run by the scheduler at least hourly. Safe to run twice or from two workers (it serialises).
--- `p_competition` limits it to one round and skips seasons (rehearsals).
-create function public.competition_tick(p_now timestamptz default now(), p_competition uuid default null) returns jsonb
-language plpgsql security definer set search_path = '' as $$
-declare c record; s record; v_started integer := 0; v_final integer := 0; v_released integer := 0; v_reset integer := 0;
+-- Ordinary hosted beta rounds have fixed duration and no clock or reset controls.
+create function public.competition_schedule_beta(p_start timestamptz) returns uuid
+language plpgsql security definer set search_path='' as $$
+declare s integer; result uuid;
 begin
-  -- A clock that is not the database's own (or a single-round run) is a rehearsal: it needs the test opt-in and may
-  -- only run while a beta season is active, so no test control can start, finish or reset an official season.
-  if p_competition is not null or abs(extract(epoch from (p_now - clock_timestamp()))) > 300 then
-    perform public.competition_test_controls();
-    if (select z.kind from public.seasons z where z.status = 'active') is distinct from 'beta' then raise exception 'official_season_protected'; end if;
+  perform pg_advisory_xact_lock(hashtextextended('wayborn-territory',2));
+  select id into s from public.seasons where status='active' and kind='beta' and ends_at is null;
+  if s is null or p_start is null or not isfinite(p_start) or p_start<=clock_timestamp()
+     or date_trunc('week',p_start at time zone 'UTC') at time zone 'UTC' <> p_start then
+    raise exception 'invalid_schedule';
   end if;
-  perform pg_advisory_xact_lock(hashtextextended('wayborn-competition', 1));
+  if exists(select from public.competitions where season_id=s and status<>'cancelled'
+      and starts_at<p_start+interval '168 hours' and ends_at>p_start) then
+    raise exclusion_violation using message='overlapping_round';
+  end if;
+  insert into public.competitions(season_id,round,starts_at,ends_at)
+    select s,coalesce(max(round),0)+1,p_start,p_start+interval '168 hours' from public.competitions where season_id=s
+    returning id into result;
+  return result;
+end $$;
+revoke all on function public.competition_schedule_beta(timestamptz) from public,anon,authenticated;
+grant execute on function public.competition_schedule_beta(timestamptz) to service_role;
+
+create function public.competition_advance(p_now timestamptz,p_competition uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare c record; s record; v_started integer:=0; v_final integer:=0; v_reset integer:=0; previous integer;
+begin
+ loop
+  previous:=v_reset;
   if p_competition is null then perform public.season_ensure_next(p_now); end if;
   for c in select k.* from public.competitions k join public.seasons z on z.id = k.season_id and z.status = 'active'
            where k.status = 'scheduled' and k.starts_at <= p_now and (p_competition is null or k.id = p_competition)
@@ -957,11 +1000,32 @@ begin
       v_reset := v_reset + 1;
     end loop;
   end if;
+  exit when v_reset=previous;
+ end loop;
+ return jsonb_build_object('started',v_started,'finalized',v_final,'reset',v_reset);
+end $$;
+revoke all on function public.competition_advance(timestamptz,uuid) from public,anon,authenticated,service_role;
+
+-- One idempotent pass, run by the scheduler at least hourly. Safe to run twice or from two workers (it serialises).
+-- `p_competition` limits it to one round and skips seasons (rehearsals).
+create function public.competition_tick(p_now timestamptz default now(), p_competition uuid default null) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare result jsonb; c record; s record; v_started integer := 0; v_final integer := 0; v_released integer := 0; v_reset integer := 0;
+begin
+  perform pg_advisory_xact_lock(hashtextextended('wayborn-territory',2));
+  -- A clock that is not the database's own (or a single-round run) is a rehearsal: it needs the test opt-in and may
+  -- only run while a beta season is active, so no test control can start, finish or reset an official season.
+  if p_competition is not null or p_now is distinct from now() then
+    perform public.competition_test_controls();
+    if (select z.kind from public.seasons z where z.status = 'active') is distinct from 'beta' then raise exception 'official_season_protected'; end if;
+  end if;
+
+  result:=public.competition_advance(p_now,p_competition);
   for c in select * from public.competitions where status = 'final' and release_at <= p_now
            and (p_competition is null or id = p_competition) order by release_at, id loop
     if (public.competition_release(c.id, p_now) ->> 'status') = 'released' then v_released := v_released + 1; end if;
   end loop;
-  return jsonb_build_object('started', v_started, 'finalized', v_final, 'released', v_released, 'reset', v_reset);
+  return result||jsonb_build_object('released',v_released);
 end;
 $$;
 
@@ -1150,7 +1214,7 @@ declare
 begin
   select * into s from public.seasons where status = 'active';
   select * into cur from public.competitions where season_id = s.id and status = 'active' order by round limit 1;
-  select * into latest from public.competitions where season_id = s.id and status in ('final', 'released') order by round desc limit 1;
+  select * into latest from public.competitions where status in ('final', 'released','cancelled') and starts_at<=now() order by starts_at desc limit 1;
   select * into nxt from public.seasons where status = 'scheduled' order by id limit 1;
   select coalesce(jsonb_agg(public.competition_round_json(u) order by u.starts_at), '[]'::jsonb) into v_up
     from (select * from public.competitions where season_id = s.id and status = 'scheduled' order by round limit 2) u;
@@ -1253,8 +1317,8 @@ begin
         'look', case when public.social_blocked(v_user, m.user_id) then null else public.social_look(m.user_id) end,
         'cells', m.cells, 'points', m.points, 'modes', m.modes, 'mine', m.user_id = v_user,
         'counted', m.points > 0 and (select count(*) from pg_temp.m8_mine z where z.track = 'member' and z.guild_id = v_guild
-                                       and (z.points, z.user_id) > (m.points, m.user_id)) < 15) order by m.points desc, m.user_id), '[]'::jsonb)
-      into v_contrib from pg_temp.m8_mine m where m.track = 'member' and m.guild_id = v_guild;
+                                       and (z.points>m.points or (z.points=m.points and z.user_id<m.user_id))) < 15) order by m.points desc, m.user_id), '[]'::jsonb)
+      into v_contrib from pg_temp.m8_mine m where public.guild_of(v_user)=v_guild and m.track = 'member' and m.guild_id = v_guild;
   end if;
   select coalesce(jsonb_agg(jsonb_build_object('kind', w.kind, 'coins', w.coins, 'item', w.item_id, 'beta', w.beta)), '[]'::jsonb) into v_rewards
     from public.competition_rewards w where w.competition_id = p_competition and w.user_id = v_user;
@@ -1314,7 +1378,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object('rank', r.rank, 'guildId', r.guild_id, 'name', g.name, 'emblem', g.emblem,
            'points', r.points, 'rounds', r.rounds, 'mine', r.guild_id = v_guild) order by r.rank, g.name) filter (where r.rank <= 50), '[]'::jsonb),
          (select jsonb_build_object('rank', m.rank, 'points', m.points) from ranked m where m.guild_id = v_guild)
-    into v_rows, v_my from ranked r join public.guilds g on g.id = r.guild_id;
+    into v_rows, v_my from ranked r join public.guilds g on g.id = r.guild_id where not public.guild_hidden_from(g.id,v_user);
   select coalesce(jsonb_agg(jsonb_build_object('kind', w.kind, 'coins', w.coins, 'item', w.item_id, 'beta', w.beta, 'round', c.round) order by c.round, w.kind), '[]'::jsonb)
     into v_rewards from public.competition_rewards w join public.competitions c on c.id = w.competition_id
     where c.season_id = s.id and w.user_id = v_user;

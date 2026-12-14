@@ -3,14 +3,13 @@
 Rules: D27 (`competition-rules-v1`, `docs/decisions/README.md`). Backend: `supabase/migrations/202612170001_competitions.sql`.
 Tests: `prototype/map/acceptance/competition.test.ts` (real local Supabase), `src/competitionModel.test.ts`.
 Scenarios: COMPETITION-05..14, EVENT-03..07, CLAIM-07, CAPTURE-17 (status stays `planned` until hosted and device
-evidence exists). Client data layer: `src/competition/{types,api,model}.ts`. No production screens are included here; the
-Summit design package (`design/m8/summit/`) owns them.
+evidence exists). Client data layer: `src/competition/{types,api,model}.ts`. Production screens use `src/competition/Frontier.tsx` and shared Summit artwork.
 
 ## Seasons
 
 | Kind | When | Rewards |
 | --- | --- | --- |
-| `beta` preseason | Created by the migration. Open-ended (`open: true`, no end, no reset) and holds today's ownership. Operators may run test rounds in it. | Round coins, ledger reason `competition_beta_reward`, `beta: true`. No season items, no champion coins. |
+| `beta` preseason | Created by the migration. Open-ended (`open: true`, no end, no reset) and holds today's ownership. Service-only `competition_schedule_beta(p_start)` schedules a future Monday UTC week without test controls. | Round coins, ledger reason `competition_beta_reward`, `beta: true`. No season items, no champion coins. |
 | `beta` test season | `season_test_schedule` (accelerated rounds, any length of at least 60 s). Local or opted-in databases only. | As above. |
 | `official` Season 1 | Only `season_launch_official` (explicit, once). Eight weekly Monday rounds by default. | Round coins (`competition_reward`), champion coins, items `s<number>_cap/pennant/laurel`. |
 
@@ -63,8 +62,3 @@ Disqualifications appear in history as `flagged: true` and in the inbox as a gen
 - Place 1 with the guild and place 2 on the Walk board pay 100 + 40; never two guild-level rewards.
 - Disqualified before release: removed and re-ranked. After release: flagged, nothing clawed back.
 - Capture XP: 10 first time, 5 if paid in an earlier season (the preseason counts), then 5, 2, 0 within a season.
-
-## Not done
-
-Production screens, season cosmetic ids in the avatar renderer and shop (Astra's package), hosted deployment, device
-tests. The earlier Sonnet gallery lives on `t3/m8-sonnet-gallery` and is not part of this PR.

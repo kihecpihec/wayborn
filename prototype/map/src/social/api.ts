@@ -61,8 +61,8 @@ export function socialApi(accountId: string) {
       call<Status>(accountId, "capture_shape_attach", { p_expedition: expeditionId, p_silhouette: silhouette }),
     inbox: (filter: InboxFilter, before?: { at: number; id: string }) =>
       call<InboxPage>(accountId, "inbox_view", {
-        // "every" is the M7 filter that includes guild events; an older server treats it like "all".
-        p_kind: filter === "all" ? "every" : filter,
+        // "everything" is the M7 filter that includes guild events; an older server treats it like "all".
+        p_kind: filter === "all" ? "everything" : filter,
         ...(before ? { p_before_at: before.at, p_before_id: before.id } : {}),
       }),
     unread: () => call<number>(accountId, "inbox_unread"),

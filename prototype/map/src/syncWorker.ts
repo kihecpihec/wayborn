@@ -191,6 +191,7 @@ export function createSyncWorker(options: {
         for (let page = 0; page < 25; page++) {
           guard();
           const next = await transport.territory(after);
+          if (page > 0 && season !== next.season) throw new Error("Season changed during territory refresh");
           cells.push(...next.cells);
           Object.assign(owners, next.owners ?? {});
           asOf ||= next.asOf;
