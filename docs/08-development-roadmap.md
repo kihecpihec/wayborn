@@ -364,6 +364,13 @@ on the supported devices; marketing matches delivered capabilities.
   landing-page copy handoff. Verify account/image deletion and blocked-user behavior.
 - Together: full journey playtest; classify failures, review fairness/reward pacing,
   verify branch protections/required checks, archive evidence against exact builds.
+- Performance-testing items carried from M8 (load-test before launch, with realistic player counts):
+  - The global territory advisory lock (`wayborn-territory`) is taken first by every capture and by the scheduler, so
+    captures are serialised. Measure capture throughput and lock wait at launch-scale concurrency, and decide whether to
+    shard it (for example by region) or shorten the held section.
+  - Seasonal reset archives and deletes every owned cell in one transaction under that lock. Measure it at launch-scale
+    territory (time, lock hold, WAL, effect on concurrent captures) and compare with a season-keyed primary key (O(1) reset)
+    or batched archiving; `territory_archive` growth and retention also need a decision.
 - Exit: no open data-loss, authorization, duplicate-reward or broken-core-flow defects;
   restoration and reset drills pass; device matrix and decision register are closed for
   launch. Feature flags can disable broken subsystems without corrupting existing data.
