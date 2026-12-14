@@ -1,5 +1,6 @@
 // Bundled avatar and item art for native and web screens. Metro needs static requires,
 // which tools/buildAvatarSprites.py writes into spriteSources.generated.ts.
+import {seasonIcon} from "../competition/art";
 import type { ImageSourcePropType } from "react-native";
 import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from "./appearance";
 import type { Character } from "./character";
@@ -26,4 +27,4 @@ export const faceSprite = (look: Wearing): ImageSourcePropType => ({ uri: faceUr
 
 /** Square wardrobe/shop icon; an unknown id shows the default hat. */
 export const itemIcon = (itemId: string): ImageSourcePropType =>
-  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : itemSources[DEFAULT_LOOK.head];
+  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : seasonIcon(itemId) ? {uri:seasonIcon(itemId)!} : itemSources[DEFAULT_LOOK.head];

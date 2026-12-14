@@ -3,6 +3,9 @@
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
 import React, { useEffect, useMemo, useState } from "react";
+import {useSeason} from "./competition/useSeason";
+import {countdownText,territoryForSeason} from "./competition/model";
+import {Pressable} from "react-native";
 import { useMapStyle } from "./settings/MapStyle";
 import { useGuild } from "./guild/GuildProvider";
 import {
@@ -139,11 +142,16 @@ export default function MapHome() {
   const { look } = useEconomy();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
   const { mapLayer } = useGuild();
+  const frontier = useSeason();
+  const season = frontier?.season;
+  // Without a server clock (offline) the app's own clock at mount decides whether the cached season is stale.
+  const [mountedAt] = useState(() => Date.now());
+  const ground = useMemo(() => territoryForSeason(walks.territory, frontier?.now ?? mountedAt, season?.id), [walks.territory, frontier, season, mountedAt]);
   const territory = useMemo(
-    () => territoryOverlay(walks.territory.cells, walks.territory.owners, look, guildLayer ? mapLayer : null),
-    [walks.territory, look, guildLayer, mapLayer],
+    () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null),
+    [ground, look, guildLayer, mapLayer],
   );
-  const detail = selected && territoryDetail(walks.territory.cells, selected);
+  const detail = selected && territoryDetail(ground.cells, selected);
   // D21: the player is shown without an adventure too. Display only.
   const idle = useIdlePosition(model.mode);
   // The mode shown for the adventure on screen: the live one, or the interrupted draft being recovered.
@@ -457,6 +465,7 @@ export default function MapHome() {
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {model.top === "player" ? (
+          <>
           <PlayerChip
           portrait={faceSprite(look)}
             level={progressKnown ? level : null}
@@ -464,6 +473,10 @@ export default function MapHome() {
             levelStartXp={bounds.start}
             levelEndXp={bounds.end}
           />
+          {season?.endsAt && frontier ? <Pressable hitSlop={8} accessibilityRole="button" onPress={()=>router.push({pathname:"/frontier",params:{page:"season"}})}>
+            <Chip surface="glass" icon="timer" label={ground.stale?"Refreshing territory":"Reset in "+countdownText(season.endsAt-frontier.now)}/>
+          </Pressable> : null}
+          </>
         ) : (
           <>
             <MapHud

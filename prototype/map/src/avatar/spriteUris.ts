@@ -1,9 +1,10 @@
 // Sprite images as data URIs, for the map page and for composed (non-default) characters.
 // The 100 shipped looks with the default character keep their shipped PNGs, so existing players see no change.
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
-import { HEADS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
+import {equippedGrid} from "../competition/art.ts";
+import { PACKS, HEADS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
-import { characterPalette, composeGrid, facePortraitGrid, isDefaultCharacter, mapGrid, portraitGrid, type Avatar } from "./character.ts";
+import { characterPalette, isDefaultCharacter, type Avatar } from "./character.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
 import { pngDataUri } from "./png.ts";
 
@@ -19,31 +20,31 @@ function remember(key: string, make: () => string): string {
 }
 
 /** Looks that are exactly one of the shipped sprites. */
-export const isShipped = (avatar: Avatar) => isDefaultCharacter(avatar) && HEADS.includes(avatar.head);
+export const isShipped = (avatar: Avatar) => isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && PACKS.includes(avatar.pack);
 
 /** Full character, 336 x 416 px. */
 export const composedLargeUri = (value: unknown) => {
   const avatar = normalizeAvatar(value);
-  return remember(`l:${avatarKey(avatar)}`, () => pngDataUri(composeGrid(avatar), characterPalette(avatar), 16));
+  return remember(`l:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar), characterPalette(avatar), 16));
 };
 
 /** Map-scale character, 130 x 150 px. */
 export function miniUri(value: unknown): string {
   const avatar = normalizeAvatar(value);
   if (isShipped(avatar)) return miniDataUris[lookKey(avatar)];
-  return remember(`m:${avatarKey(avatar)}`, () => pngDataUri(mapGrid(avatar), characterPalette(avatar), 10));
+  return remember(`m:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar,true), characterPalette(avatar), 10));
 }
 
 /** Head and shoulders, 17 x 17 cells, for option tiles and territory owner labels. */
 export const portraitUri = (value: unknown, scale = 4) => {
   const avatar = normalizeAvatar(value);
-  return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(portraitGrid(avatar), characterPalette(avatar), scale));
+  return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar).slice(0,17).map(row=>row.slice(2,19)), characterPalette(avatar), scale));
 };
 
 /** The face of the circular chips (Friends, Find, Inbox, feed, territory tags, Profile): 13 x 13 cells centred on the eyes. */
 export const faceUri = (value: unknown, scale = 12) => {
   const avatar = normalizeAvatar(value);
-  return remember(`f${scale}:${avatarKey(avatar)}`, () => pngDataUri(facePortraitGrid(avatar), characterPalette(avatar), scale));
+  return remember(`f${scale}:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar).slice(5,18).map(row=>row.slice(4,17)), characterPalette(avatar), scale));
 };
 
 /** The Founder's Crown alone, for the small mark beside a founder's name on the map. */

@@ -231,7 +231,7 @@ export function CustomizeScreen() {
                 <AppText variant="sheetTitle" style={styles.grow}>
                   {selected?.name ?? ""}
                 </AppText>
-                <Capsule label={selected?.source === "founder" ? "Founder reward" : "Owned"} icon="owned" />
+                <Capsule label={selected?.source === "founder" ? "Founder reward" : selected?.source === "season" ? "Season reward" : "Owned"} icon="owned" />
               </View>
             </>
           )}

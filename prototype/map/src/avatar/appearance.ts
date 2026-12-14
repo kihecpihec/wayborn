@@ -35,7 +35,7 @@ export function normalizeLook(value: unknown): Look {
   return {
     head: known(HEADS, head) ? head : DEFAULT_LOOK.head,
     outfit: known(OUTFITS, outfit) ? outfit : DEFAULT_LOOK.outfit,
-    pack: known(PACKS, pack) ? pack : DEFAULT_LOOK.pack,
+    pack: known(PACKS, pack) || (typeof pack==="string" && /^s[1-9]\d*_pennant$/.test(pack)) ? pack : DEFAULT_LOOK.pack,
   };
 }
 
@@ -52,7 +52,7 @@ export function normalizeAvatar(value: unknown): Avatar {
   return {
     ...normalizeCharacter(given),
     ...look,
-    head: known(DRAWABLE_HEADS, given.head) ? (given.head as string) : look.head,
+    head: known(DRAWABLE_HEADS, given.head) || (typeof given.head==="string" && /^s[1-9]\d*_(cap|laurel)$/.test(given.head)) ? (given.head as string) : look.head,
   };
 }
 

@@ -43,7 +43,7 @@ export type InboxKind =
   | "guild_invite"
   | "guild_request"
   | "guild_accepted"
-  | "guild_removed";
+  | "guild_removed" | "guild_result" | "guild_disqualified";
 export type InboxEvent = {
   id: string;
   kind: InboxKind;
@@ -53,6 +53,7 @@ export type InboxEvent = {
   look: Look | null;
   count?: number;
   areaM2?: number;
+  competitionId?: string;
   season?: string;
   friendshipId?: string;
   state?: "pending" | "accepted" | "declined" | "cancelled" | "gone";

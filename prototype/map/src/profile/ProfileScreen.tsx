@@ -119,6 +119,7 @@ export function ProfileScreen() {
           <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`LV ${model.level}`}</AppText>
         ) : null}
       </View>
+      <ListGroup><ListRow label="Season history" icon="history" onPress={()=>router.push({pathname:"/frontier",params:{page:"history"}})}/></ListGroup>
       <ProgressBlock model={model} onPending={() => router.navigate("/activity")} onRetry={() => void walks.retry()} />
       <ProfileHeroCard
         testID="profile-hero"

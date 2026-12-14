@@ -345,6 +345,7 @@ Rules:
 - Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.
 - At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).
 - A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes.
+- D27 amends D22 item 6: capture XP is 10 per cell the first time a player is paid for it, 5 when the player was already paid for that cell in an earlier season, and for repeats in the same season 5, then 2, then nothing, on top of the 24 hour rule. There is no total cap, so genuine new captures pay in full all season.
 
 End result: Deterministic eligible cell sets and clear reasons, confirmed only by the server.
 
@@ -368,6 +369,7 @@ Acceptance scenarios:
 - **CAPTURE-14** (integration): Given A walked loop with a 16 s interruption in recording at the same place, as older app versions record a short wait, and another resuming 30 m away; when finalize; then the first is captured; the second captures nothing and reports the interrupted track.
 - **CAPTURE-15** (integration): Given A confirmed adventure whose split loop was missed, partly overlapped by a rival's newer capture, and one recorded without a username; when recover as a dry run, then apply twice; then the dry run writes nothing; applying grants the unclaimed ground, reveal and XP once and sends them to the phone; the rival keeps the overlap; the nameless adventure gains nothing; players cannot call it.
 - **CAPTURE-16** (integration): Given A walked block paused and resumed on the spot after 5 s, 60 s or 10 min, and one resumed 20 m or 60 m further on; when record and evaluate; then capture the same ground as without the pause when resumed on the spot, nothing when resumed further on, and count no distance across the pause.
+- **CAPTURE-17** (integration): Given A player repeatedly retaking the same cells with the 24 hour rule aged, returning ground, and 400 new cells; when finalize each capture; then repeats pay 5, 2 and then nothing, returning ground pays 5, and 400 new cells pay 4,000 XP.
 
 ## CLAIM: Partial and concurrent takeover
 
@@ -379,6 +381,7 @@ Rules:
 
 - Finalize discovery, ownership, reward and result atomically.
 - Capture commits are applied one at a time. A cell goes to the claim with the later activity time: the time of the adventure's last recorded fix, read by the server from the uploaded samples and never later than its finish or its arrival. A late upload of an old adventure does not take ground claimed since, though it still reveals it. Equal times are settled by adventure ID, so ownership never depends on commit order.
+- D27: ground held by a fellow guild member is protected. A loop leaves it with its holder and takes the rest; nothing is paid or scored for protected ground, and the loop still reveals through it. Ending the membership ends the protection.
 
 End result: Consistent cell-level ownership with no partial transactions.
 
@@ -392,6 +395,7 @@ Acceptance scenarios:
 - **CLAIM-04** (integration): Given Ground captured today and an older adventure around it uploaded afterwards; when finalize the late adventure; then the owner keeps the ground; the late uploader still sees it revealed and earns no capture XP for it.
 - **CLAIM-05** (integration): Given Two players' adventures with the same activity time; when commit them in either order; then the same adventure owns the ground both times.
 - **CLAIM-06** (integration): Given Two players taking the same ground back and forth; when finalize within 24 hours and again after 24 hours; then ownership moves every time; each player is rewarded for a cell at most once in 24 hours.
+- **CLAIM-07** (integration): Given A guild member's ground, a rival's ground and unowned ground inside one loop; when finalize the loop; then only the rival's and unowned cells change hands, the result reports the protected count, and XP is paid for taken cells only.
 
 ## XP: Authoritative unique rewards
 
@@ -751,6 +755,9 @@ Rules:
 - Define event boundaries for pending work and retries.
 - Preserve lifetime XP, wallet, cosmetics and historical activity snapshots.
 - Seasonal recapture rewards use a separate capped identity including season; never re-award first-discovery XP after ownership reset.
+- D27: the reset archives and clears current ownership in one idempotent transaction when a season ends (the start of the next official season for the beta preseason). Discovery, capture reveals, XP, wallet, cosmetics and activity cards are never touched, and a reset creates one notice per player, not per-cell alerts.
+- An adventure recorded before the current season began takes no ground of it but still reveals and discovers. The territory projection names its season, so an app discards a cached territory of an older season.
+- D27: until Season 1 is explicitly scheduled, play happens in an open-ended beta preseason with configurable test rounds and seasons, flagged as beta. Test controls (simulated clocks, accelerated rounds, partial resets) need a database-level opt-in, only act on beta seasons and can never start, finish or reset an official season.
 
 End result: Deterministic reset outcomes and stable expedition results.
 
@@ -760,6 +767,11 @@ Acceptance scenarios:
 
 - **EVENT-01** (integration): Given A player with owned and discovered cells; when run the reset event twice; then clear affected ownership once and preserve discovery.
 - **EVENT-02** (integration): Given A pending expedition spanning an event boundary; when submit and replay after the event; then apply documented event policy and return the same result on replay.
+- **EVENT-03** (integration): Given Two players owning ground and permanent progress; when reset the season twice; then ownership is archived and cleared once, one notice each, and discovery, reveals, XP and wallet are unchanged.
+- **EVENT-04** (integration): Given An adventure recorded before the new season began, uploaded after the reset; when finalize; then it takes no ground and pays no capture XP, still reveals its interior, and later adventures take ground normally.
+- **EVENT-05** (integration): Given A beta preseason with an accelerated round, then official Season 1 scheduled for a Monday; when run the scheduler through the round, the launch and the first official round, and try every test control on the official season and on a database without the opt-in; then the round freezes and releases once, nothing resets before the first official round, ground resets once then, eight official rounds exist, and every test control refuses.
+- **EVENT-06** (domain): Given A cached territory from season 1 on a phone that has not synced since the reset; when read the cached territory; then it is treated as stale and hidden until the new season's projection arrives; discovery stays visible.
+- **EVENT-07** (integration): Given Official Season 1 is not scheduled; when schedule it with and without confirmation, with too little notice, on a Tuesday, and twice; then only a confirmed, announced Monday launch succeeds, once, and the beta preseason ends at its first round.
 
 ## STARTUP: Branded loading and map-first entry
 
@@ -1007,6 +1019,13 @@ Rules:
 - Use confirmed events; standings finalize once and rewards are idempotent.
 - Publish mode-specific objectives or scoring normalization so walking remains a useful contribution alongside running/cycling.
 - Record contribution mode when earned and snapshot competition eligibility under published rules. Free specialization changes never relabel scores, move categories retroactively or duplicate rewards.
+- D27 `competition-rules-v1`. Weekly rounds start Monday 00:00 UTC and last seven days; an official season is eight rounds by default and starts only when explicitly scheduled for public launch. Rosters lock when a round starts: guilds of at least two members, one guild per player.
+- Claimed-ground scoring: a cell scores once per guild and round, the first time one of its members takes it from unowned or rival ground (server time, half-open window). A player's points are 1 per cell for the first 200 and 1 per four more; a guild's points are its 15 best member scores.
+- Individual boards exist per recorded mode (Walk, Run, Cycle), need ten cells, and show only the player, friends, guild mates and players who chose global visibility. Guild standings show guild name, emblem and points. Blocks hide both ways.
+- Ties: points, then ground held at the end, then the earlier last claim; identical on all three share the rank. Standings are in review for 24 hours after the freeze; a disqualification in that time re-ranks and pays nobody for it, afterwards it only flags and nothing is clawed back.
+- Rewards (coins only plus seasonal cosmetics): guild places 100/60/40, 15 for taking part, board places 60/40/25, 300 for the season's champion guild. One guild-or-participation reward and the best board reward per player and round; season cosmetics (cap, pennant, laurel) for players with ten cells in two rounds. All keyed, so a rerun pays once.
+- Deduplication: a cell scores once per player and once per guild in a round whatever the mode; its mode is the mode of the first claim, which decides the individual board it belongs to. Guild points use the 15 best members, but every rostered member with ten cells earns the guild's place reward, and a season's cap, pennant and laurel need ten cells for the guild in two rounds.
+- Season champion: the guild with the most round points in the season's released rounds, with at least two scoring guilds; equal totals share the title. Its qualifying members receive the laurel and 300 coins once, the top three guilds' qualifying members the pennant. Beta seasons pay round coins flagged as beta and never grant season items or champion coins.
 
 End result: Upcoming/active/completed competitions, guild standings and archived results.
 
@@ -1018,6 +1037,16 @@ Acceptance scenarios:
 - **COMPETITION-02** (integration): Given A member switches guild before finalization; when compute results; then apply the eligibility snapshot and prevent score transfer.
 - **COMPETITION-03** (integration): Given The event closes with a tie and late offline submission; when finalize twice; then apply published tie/cutoff rules and pay rewards once.
 - **COMPETITION-04** (integration): Given A scored walking contribution and a later specialization change; when change to Cyclist before finalization and replay the contribution; then retain the original mode/category and award once.
+- **COMPETITION-05** (integration): Given Two guilds and a roster locked at the start of a round, then a member leaves and a new member joins; when claim ground after the lock; then the roster is fixed: the leaver's cells still count for the locked guild, the late joiner scores only individually and sees no guild block.
+- **COMPETITION-06** (integration): Given Members of two guilds and a solo player take unowned and rival ground, then retake it; when score the round; then each cell scores once per guild, retaking scores nothing more, and a claim stamped at the end of the window does not count while one second earlier does.
+- **COMPETITION-07** (integration): Given A player claiming 250 cells, a guild of sixteen members and a player claiming 400 cells; when score the round; then 250 cells give 212 points and 400 give 250; the guild counts its fifteen best members and not the weakest.
+- **COMPETITION-08** (integration): Given Players of several modes with friends, a guild mate, a stranger, an opted-in player and a blocked player; when read the Walk and Cycle boards; then only the player, friends, guild mates and opted-in players appear, ranked by points; a board needs ten cells.
+- **COMPETITION-09** (integration): Given A frozen round and two scheduler workers; when freeze and release twice, concurrently; then the round freezes and pays once, nothing is paid inside the 24 hour review, rewards stack as one guild reward plus the best board reward, and the archive does not change when a member later leaves.
+- **COMPETITION-10** (integration): Given Two guilds identical on points, ground and last claim; when finalize; then they share the rank and are paid the same place.
+- **COMPETITION-11** (integration): Given A disqualification before and after release, and a cancelled round; when finalize and release; then before release the subject is removed and others move up; after release it only flags and nothing is clawed back; a cancelled round pays nothing.
+- **COMPETITION-12** (integration): Given The last round of a season is released; when pay season rewards twice; then the champion guild's qualifying members get 300 coins and the season items, the podium gets the pennant, participants the cap, and the second run grants nothing.
+- **COMPETITION-13** (integration): Given A player claims the same cells walking, a rival takes them cycling, the player retakes them running; a guild of seventeen competes; when read the boards and release the round; then the cells count once on the walk board and once for the guild, the run board stays empty, the guild counts its 15 best members and all seventeen with ten cells receive the guild's place reward.
+- **COMPETITION-14** (integration): Given Official and beta seasons whose rounds are released; when the season's rewards are paid; then only members with ten cells in two rounds receive the champion's laurel, a season with a single scoring guild has no champion or podium, and a beta season pays flagged round coins and no items.
 
 ## CYCLING: Validated cycling gameplay
 

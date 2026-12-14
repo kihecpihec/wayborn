@@ -10,6 +10,8 @@ import { grouped } from "./model";
 import type { WalletEntry, WalletPage } from "./types";
 
 export function walletLabel(entry: WalletEntry, itemName: (id: string) => string): string {
+  if (entry.reason === "competition_beta_reward") return "Beta Frontier reward";
+  if (entry.reason === "competition_reward") return "Frontier reward";
   if (entry.reason === "purchase") return `Bought ${itemName(entry.ref ?? entry.key)}`;
   return entry.reason === "goal_reward" ? "Goal reward" : "Achievement reward";
 }

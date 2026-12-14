@@ -33,6 +33,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D24 | Accepted 12 Dec 2026 by Ismar: extended character personalization (base characters, skin tones, hairstyles, hair colours, eyes, facial hair, details; all free), the Founder's Crown for two named accounts, and owners' current appearance shown with their display names (amends D15). Design page 07b. See the D24 record. | Ismar / Hanan | Before M5 release; Hanan to review | COSMETIC-04..08, TERRITORY-03, PRIVACY-03; two-player check on devices |
 | D25 | Accepted 13 Dec 2026 with amendments: M6 social contract. Friends by display name; sharing is Private or Friends only (no public audience) for any confirmed adventure; shape-only zone snapshots or summaries; grouped takeover events; inbox always complete; real iOS push (new native build) as optional transport. See the D25 record and `docs/m6-social.md`. | Ismar / Hanan | Before M6 release | FRIENDS-01..05, FEED-01..06, NOTIFY-01..11 |
 | D26 | Accepted 13 Dec 2026 by Ismar (answers to the M7 consultation; Hanan to review): guild rules `guild-rules-v1`, trial values. One guild per player; join by request or open guild, or by a friend's invitation; Leader/Officer/Member permissions; 30 members; 24 h wait after leaving or removal; contribution is the member's currently held area. Closes the open parts of D08 for M7. See the D26 record and `docs/m7-guilds.md`. | Ismar / Hanan | Before M7 release | TEAM-01..14 |
+| D27 | Accepted 14 Dec 2026 by Ismar (approval of the M8 proposal with amendments): competition rules `competition-rules-v1`, trial values. Weekly rounds, claimed-ground scoring with diminishing returns, 15-member size balance, individual boards per mode, 24 h review, coin rewards, protected guild ground, transactional seasonal reset, a beta preseason before an explicitly scheduled official Season 1 (8 weeks). Amends D22 item 6 (no hard XP cap). Revised 14 Dec 2026 (no fixed founding season). See the D27 record and `docs/m8-competitions.md`. | Ismar | Before M8 release | COMPETITION-05..12, EVENT-03..06, CLAIM-07, CAPTURE-17 |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
 ## Decision record format
@@ -706,3 +707,66 @@ reviews the contribution and competition-snapshot semantics before M8 scoring bu
 
 Not decided and not built: competitions, standings and rewards (M8), custom emblems, guild chat, rename, inactivity
 rules and automatic succession.
+
+## D27 record: M8 competitions and seasons (accepted 14 December 2026, `competition-rules-v1`)
+
+Revised the same day after the owner's beta decision: there is no fixed founding season. Wayborn is in TestFlight, so
+play starts in a beta preseason and official Season 1 starts only when it is explicitly scheduled.
+
+1. **Rounds.** A round is 7 days, Monday 00:00 UTC to Monday 00:00 UTC. Rosters lock at round start; only guilds with at
+   least 2 members compete, one guild per player. A player who joins later counts for themselves and the boards, and
+   for the guild from the next round.
+2. **Seasons.**
+   - *Beta preseason:* created by the migration, open-ended (no end date, no reset) and carrying today's ownership.
+     Operators may run test competitions in it. Beta rounds pay the normal round coins, recorded as
+     `competition_beta_reward` and flagged `beta` in the history; beta seasons never grant season items or the
+     champion's 300 coins.
+   - *Official Season 1:* eight weekly rounds by default, scheduled only by `season_launch_official` with the
+     confirmation `LAUNCH OFFICIAL SEASON`, a Monday 00:00 UTC start at least 24 hours ahead, and only once. The beta
+     preseason ends (and ownership resets) when its first round starts; official seasons after it are created
+     automatically, eight weeks each, a week before the previous one ends.
+   - *Items:* named by the official season's number (`s1_cap`, `s1_pennant`, `s1_laurel`), not its database id.
+3. **Test controls.** Simulated clocks, single-round runs, accelerated beta seasons and partial resets need a row in
+   `competition_settings` that only the database owner can write (a development database sets it; a hosted one never
+   does), only act on beta seasons, and are refused while an official season is active. No argument enables them and
+   the scheduler's real-time tick never needs them. Starting, finishing or resetting an official season is possible only
+   through the real-time tick and the explicit launch.
+4. **Scoring (claimed ground).** A cell scores once per guild per round: its first claim from unowned or rival ground,
+   by server receipt time (`clock_timestamp()` at commit, half-open window). A player's points are
+   `min(n, 200) + floor(max(n - 200, 0) / 4)` for n eligible cells; there is no hard cap. A guild's score is the sum of
+   its 15 best member scores. Example: 250 cells score 200 + 12 = 212; 188 cells score 188.
+5. **Deduplication across modes.** A cell scores once per player and once per guild in a round whatever the mode. Its
+   mode is the mode of the first claim, which decides the individual board it belongs to; walking, cycling or running
+   it back adds nothing. A player's guild points use all their cells; each board counts only that mode's cells.
+6. **Boards and visibility.** Individual boards per recorded mode (walk, run, cycle), at least 10 cells to place.
+   Visible to you, friends, guild mates and players who opted in to global boards (off by default). Blocks hide both
+   ways. Guild standings are public (name, emblem, points). One guild division.
+7. **Ties.** Points, then ground held at freeze, then the earlier last claim; identical on all three share a rank.
+8. **Review and disqualification.** Results freeze at round end and are held 24 hours. A disqualification before release
+   removes the subject and re-ranks. After release it only flags the result: no re-rank, no clawback.
+9. **Rewards and eligibility.** Guild places 100/60/40 coins; participation 15 (at least 10 cells); board places
+   60/40/25. A player gets one guild-or-participation reward plus their best single board reward per round. Only the
+   guild's *score* counts 15 members: every rostered member with at least 10 cells earns the guild's place reward, and
+   members outside the top 15 count toward season items. The champion guild's qualifying members receive 300 coins
+   once per official season.
+10. **Season champion and items.** Season totals are the sum of a guild's round points over released rounds (cancelled
+    rounds and disqualified subjects excluded). The champion is the guild with the most points, and there must be at
+    least two scoring guilds; equal totals share the title, the top three guilds share the podium. A member
+    qualifies for their guild when they scored at least 10 cells for it in two released rounds. Qualifying champion
+    members receive the laurel and 300 coins, qualifying top-three members the pennant, and any player with 10 cells in
+    two rounds the cap. Items are earned only and stay after the season.
+11. **Protected guild ground.** Capture never transfers a cell between members of the same guild. A loop still takes
+    unowned and rival ground; discovery through friendly ground is unchanged.
+12. **Capture XP (amends D22 item 6).** No total seasonal cap. A first-ever payment for a player and cell is 10 XP; if it
+    was paid in an earlier season (the beta preseason counts), 5. Repeats within a season pay 5, then 2, then 0. The 24
+    hour rule remains. Permanent progress is never removed.
+13. **Reset.** Ownership is archived (`territory_archive`) and cleared in one idempotent transaction under the territory
+    lock when a season ends. Discovery, reveals, XP, coins and cosmetics are untouched. One inbox notice per player.
+    An adventure claimed before the current season started takes no ground. Clients treat cached territory as stale
+    when the season differs, or when the season's end plus 2 hours has passed. The scheduler should run every
+    5 minutes. If it runs late, advance the season under the territory lock before accepting new ground.
+    A later scheduler pass must preserve valid new-season captures.
+14. **Rosters and settlement.** A round's roster is the membership at its published start, reconstructed from the
+    membership log, so a late scheduler never adds later joiners or drops later leavers. A season whose last round was
+    cancelled is settled by the next scheduler pass (`seasons.rewards_paid_at`). Guild place rewards in official seasons
+    need at least two scoring guilds in the round.

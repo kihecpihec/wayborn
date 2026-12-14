@@ -1,0 +1,36 @@
+{
+  "changes": [
+    {
+      "feature": "COMPETITION",
+      "before": "d2fb58ae238ab72da5d89b6ee1160dfddec584bb5db41e8821ad12058dfe5550",
+      "after": "4477abe6c5ff1eadc9ffb2cef8953a48e1017f16d259574c2ad4620f052b74c3",
+      "rationale": "M8 competitions (D27, competition-rules-v1): rounds, rosters, claimed-ground scoring with diminishing returns, boards and visibility, ties, review hold, rewards, disqualification, season rewards.",
+      "impact": "Five rules and COMPETITION-05..14 added; COMPETITION-01..04 keep their meaning (overlap, snapshot, tie/late and mode scenarios) and COMPETITION-05..12 are the executable cases. Status stays planned until the migration is on the hosted backend and the screens are reviewed on a device. Revised after the owner's beta decision: official seasons start only when scheduled, eight weeks by default; deduplication, eligibility outside the top 15 and champion qualification are explicit.",
+      "review": "Review the scoring unit (once per guild and round, first claim), the 200-cell curve and 15-member count, the 24 hour review and no-clawback rule, reward amounts and stacking, and that individual boards never show strangers by default."
+    },
+    {
+      "feature": "EVENT",
+      "before": "b9673f569d87b516a4c020094a1cbf47f8781d1df66c49655aab17c4be7b2852",
+      "after": "ad0bd774e51f7030bae1926f999f55cea55adda4140b99dd1bce85d55c68a1e2",
+      "rationale": "M8 seasons and ownership resets (D27).",
+      "impact": "Three rules and EVENT-03..07 added: the reset archives and clears ownership once while permanent progress survives; an adventure recorded before a season takes no ground of it; the projection names its season so cached territory is discarded; a beta preseason replaces any fixed founding season and test controls cannot touch official seasons.",
+      "review": "Review that discovery, reveals, XP, wallet and cosmetics are untouched, the single notice per player, that no dates are fixed in the migration, that Season 1 needs an explicit confirmed launch and that every test control is refused on official seasons and without the database opt-in."
+    },
+    {
+      "feature": "CLAIM",
+      "before": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
+      "after": "69ba0b2af42eae661fb32e108d94fbab4d9303afe0d410ff9e168dc3dbcb3203",
+      "rationale": "D27: ground held by a fellow guild member is protected from capture.",
+      "impact": "One rule and CLAIM-07 added. Existing CLAIM-01..06 keep their scenarios (no guild means no protection); CLAIM-06's executable expectation changed deliberately: after the 24 hour rule a repeat payment in the same season is 5 XP per cell, not 10 (D27 amending D22).",
+      "review": "Review the protection ends with the membership, nothing is paid or scored for protected cells and the loop still reveals through them."
+    },
+    {
+      "feature": "CAPTURE",
+      "before": "45655347bb24776ecb9d056b9fc6b8fc060d0b8fe8844b56b993e379986675c4",
+      "after": "051552cb7cc3eb6798e325e780af5946a9caea7fd396cd1e6baa5a383fb4c744",
+      "rationale": "D27 amends D22 item 6: capture XP for repeated ground.",
+      "impact": "One rule and CAPTURE-17 added. The first payment per player and cell is still 10 XP; repeats in a season pay less and returning ground 5. CAPTURE-05 and CLAIM cases are unchanged.",
+      "review": "Review that there is no total cap (the owner rejected a 3,000 XP seasonal cap), the 5/2/0 decay and the 5 XP for ground paid in an earlier season."
+    }
+  ]
+}

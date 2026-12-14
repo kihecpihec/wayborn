@@ -399,7 +399,8 @@ export async function exerciseRewardCooldown() {
     assert.ifError(aged.error);
     await walk(b, loop(10_800_000));
     const later = await walk(a, loop(14_400_000));
-    assert.equal(later.capture!.xp, 10 * cells);
+    // D27: the second payment for a cell within one season is 5 XP (the first is 10); the 24 hour rule itself is unchanged.
+    assert.equal(later.capture!.xp, 5 * cells);
     assert.equal((await ledger(a, "capture_area")).length, 2 * cells);
   } finally { await close([a, b]); }
 }

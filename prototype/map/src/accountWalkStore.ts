@@ -7,6 +7,7 @@ import {
 } from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
 import { replayCapture, replayDiscovery } from "./discovery.ts";
+import { territoryForSeason } from "./competition/model.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {
@@ -141,7 +142,7 @@ export function createAccountWalkStore(
       revealed: new Set(revealed),
       captures,
       provisionalCaptures,
-      territory,
+      territory: territoryForSeason(territory, Date.now()),
     };
   }
   async function refresh() {

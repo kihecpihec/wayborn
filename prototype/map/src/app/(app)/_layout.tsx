@@ -82,6 +82,8 @@ export default function SignedInLayout() {
                 <Stack.Screen name="players/[name]" />
                 {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
                 <Stack.Screen name="guild/[id]" />
+                <Stack.Screen name="frontier" />
+                <Stack.Screen name="frontier-visibility" options={sheetOptions} />
                 <Stack.Screen name="guild/create" />
                 <Stack.Screen name="guild/edit" />
                 <Stack.Screen name="guild/invite" />

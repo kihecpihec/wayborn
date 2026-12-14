@@ -61,6 +61,8 @@ export function confirmedCaptureLine(capture: CaptureResult, cells: readonly str
         : "No loop closed. Pass within 25 m of your route.";
     return { headline: "No ground captured", detail: reason ?? small, xp: 0 };
   }
+  if(capture.seasonEnded)return {headline:"Season ended",detail:"Discovery stays. This adventure predates the new season.",xp:capture.xp};
+  if(!capture.takenCells && capture.guildProtected)return {headline:"Guild ground protected",detail:"Your guildmates keep their ground. Discovery stays.",xp:capture.xp};
   if (!capture.takenCells)
     return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: capture.xp };
   // The area of the cells actually listed, scaled to the part that changed hands.

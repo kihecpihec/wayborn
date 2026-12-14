@@ -46,8 +46,10 @@ export function InboxScreen() {
   const open = async (event: InboxEvent) => {
     void api.markRead([event.id]).then((n) => typeof n === "number" && setUnread(n));
     if (event.kind === "territory_loss") router.push({ pathname: "/inbox/[id]", params: { id: event.id } });
+    else if (event.kind === "territory_reset") router.push({pathname:"/frontier",params:{page:"reset"}});
+    else if (event.competitionId) router.push({pathname:"/frontier",params:{page:"results",id:event.competitionId}});
     else if (event.kind.startsWith("guild_")) router.navigate("/guild");
-    else if (event.actor && event.kind !== "territory_reset") router.push({ pathname: "/players/[name]", params: { name: event.actor } });
+    else if (event.actor) router.push({ pathname: "/players/[name]", params: { name: event.actor } });
   };
   const respond = async (event: InboxEvent, accept: boolean) => {
     if (!event.friendshipId) return;

@@ -42,7 +42,7 @@ export function CollectionScreen() {
           state === "equipped"
             ? "Equipped"
             : state === "owned"
-              ? acquired === "purchase"
+              ? acquired === "season" ? "Season reward" : acquired === "purchase"
                 ? "Purchased"
                 : acquired === "achievement"
                   ? "Unlocked"
