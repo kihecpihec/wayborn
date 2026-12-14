@@ -125,7 +125,7 @@ export function FriendCard({ card, now, onOpen }: { card: FeedCard; now?: number
           </AppText>
           <AppText variant="caption" tone="textSecondary">{`${headline} · ${ago(card.sharedAt, now)}`}</AppText>
         </View>
-        <Chip label="Friends" icon="friends" surface="glass" />
+
       </Pressable>
       {card.silhouette ? (
         <View>

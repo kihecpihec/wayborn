@@ -44,7 +44,7 @@ export function pendingCaptureLine(
   if (!taken.length) return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: 0 };
   return {
     headline: `${formatArea(cellsArea(taken))} captured`,
-    detail: reason ?? "Interior revealed · pending · estimate",
+    detail: reason ?? "Capture pending",
     xp: taken.length * ESTIMATED_XP_PER_CAPTURED_CELL,
   };
 }
@@ -71,7 +71,7 @@ export function confirmedCaptureLine(capture: CaptureResult, cells: readonly str
   const from = rival && rival.cells === capture.takenCells ? ` taken from ${rival.name}` : " captured";
   const shared = capture.fromRivals.length && !from.includes("taken")
     ? `Includes ground from ${capture.fromRivals.map((r) => r.name).join(", ")}`
-    : "Interior revealed · confirmed";
+    : "Interior revealed";
   return { headline: `${formatArea(areaM2)}${from}`, detail: reason ?? shared, xp: capture.xp };
 }
 

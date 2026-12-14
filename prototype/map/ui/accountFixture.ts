@@ -60,9 +60,9 @@ export async function skipUsername(page: Page) {
   await page.getByRole("button", { name: "Choose a name later", exact: true }).click();
 }
 
-/** ENT-05 "Skip for now": the player starts as Walker. */
+/** ENT-05 "Use Walker for now": the player starts as Walker. */
 export async function skipSpecialization(page: Page) {
-  await page.getByRole("button", { name: /^Skip for now/ }).click();
+  await page.getByRole("button", { name: /^Use Walker for now/ }).click();
 }
 
 /** Signs in with email and password from wherever account entry opened. */

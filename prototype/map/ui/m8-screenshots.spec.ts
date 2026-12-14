@@ -209,29 +209,29 @@ test("Weekly Frontier production navigation and real local round", async ({
   await expect(
     page
       .getByText("Member contributions")
-      .or(page.getByText("Your round"))
+      .or(page.getByText("Your activity"))
       .last(),
   ).toBeVisible();
   await shot(page, "contributions");
   await page.getByLabel("Back", { exact: true }).last().click();
   await press("Individual");
-  await press("Visibility");
+  await press("Who can see your ranking");
   await expect(page.getByRole("switch").last()).not.toBeChecked();
   await shot(page, "visibility");
   await press("Done");
   await tick(3700000);
   await page.getByLabel("Back", { exact: true }).last().click();
   await press("Under review");
-  await expect(page.getByText("24-hour review")).toBeVisible();
+  await expect(page.getByText("Rankings may change")).toBeVisible();
   await shot(page, "review");
   await tick(26 * 3600000);
   await page.getByLabel("Back", { exact: true }).last().click();
   await press("Round results");
   await press("Reveal rewards");
-  await expect(page.getByText("Guild placing")).toBeVisible();
+  await expect(page.getByText("Guild reward")).toBeVisible();
   await shot(page, "reward");
   await press("Season history");
-  await expect(page.getByText("Season results").last()).toBeVisible();
+  await expect(page.getByText("View season standings").last()).toBeVisible();
   await shot(page, "history");
   // Owned preview through the ordinary catalog, without launching an official season.
   expect(

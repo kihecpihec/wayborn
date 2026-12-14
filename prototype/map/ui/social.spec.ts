@@ -29,7 +29,7 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
 
   await inbox.getByText('took part of your territory').click();
   const loss = page.getByTestId('loss-screen');
-  await expect(loss.getByText('One grouped event'.toLowerCase(), { exact: false })).toBeVisible();
+  await expect(loss.getByRole('heading', { name: 'Territory changed' })).toBeVisible();
   await expect(loss.getByTestId('loss-shape')).toBeVisible();
   // The adventure was neither paused, finished nor discarded by following the alert.
   const banner = loss.getByTestId('active-adventure-banner');
@@ -58,9 +58,10 @@ test('M6 screens: friends, find, feed, notifications and blocked players render'
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: /Settings/ }).first().click();
   await page.getByTestId('settings-notifications').click();
-  await expect(page.getByText('Alerts need the iPhone app')).toBeVisible();
+  await expect(page.getByText('Alerts require the iPhone app')).toBeVisible();
   await expect(page.getByTestId('pref-territory')).toBeVisible();
   // Quiet hours use a real time field (no 30-minute stepping) and the choice is saved.
+  await expect(page.getByTestId('quiet-from')).toHaveCount(0);
   await page.getByTestId('pref-quiet').click();
   const from = page.getByTestId('quiet-from').locator('input');
   await from.fill('23:17');
@@ -149,11 +150,11 @@ test('FEED-11: Activity sharing defaults to Friends for a new player and a chang
   await page.getByTestId('settings-sharing').click();
   const screen = page.getByTestId('sharing-screen');
   await expect(screen.getByTestId('sharing-friends')).toContainText('Selected');
-  await expect(screen.getByText('Never the route or where it is.', { exact: false })).toBeVisible();
-  await expect(screen.getByText('Adventures you finished earlier stay private.', { exact: false })).toBeVisible();
+  await expect(screen.getByText('Your route and location stay private.', { exact: false })).toBeVisible();
+  await expect(screen.getByText('Past adventures keep their settings.', { exact: false })).toBeVisible();
   await screen.getByTestId('sharing-private').click();
   await expect(screen.getByTestId('sharing-private')).toContainText('Selected');
-  await expect(screen.getByText('Nothing is shared unless you choose to.', { exact: false })).toBeVisible();
+  await expect(screen.getByText('New adventures are visible only to you.', { exact: false })).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId('settings-sharing')).toContainText('Private');
   await page.getByTestId('settings-sharing').click();

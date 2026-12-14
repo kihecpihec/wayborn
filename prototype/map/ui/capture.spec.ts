@@ -12,7 +12,7 @@ async function registerNamed(page: Page) {
   await page.getByRole('button', { name: "That's me", exact: true }).click();
   // The username step is done; the rest of onboarding is skipped as usual.
   await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
-  await page.getByRole('button', { name: /^Skip for now/ }).click();
+  await page.getByRole('button', { name: /^Use Walker for now/ }).click();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await page.getByRole('button', { name: 'Skip intro', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
@@ -28,12 +28,12 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await expect(sheet).toContainText(`under your username ${name}`, { timeout: 30000 });
   await sheet.getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(home(page).getByTestId('capture-estimate')).toContainText(/Preview ≈ .* · pending/);
+  await expect(home(page).getByTestId('capture-estimate')).toContainText(/Capture ≈ [0-9.,]+ (ha|m²)/);
   await expect.poll(() => map(page).locator('body').evaluate(() => (window as unknown as { wbTerritory: { loops(): number } }).wbTerritory.loops())).toBe(1);
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
   await expect(result.getByTestId('result-capture')).toContainText('captured');
-  await expect(result.getByTestId('result-capture')).toContainText('pending · estimate');
+  await expect(result.getByTestId('result-capture')).toContainText('Capture pending');
   await expect(result.getByTestId('zone-image')).toBeVisible();
   await result.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
@@ -74,7 +74,7 @@ test('CAPTURE-13: a loop over the limit is warned about while recording and expl
   await registerNamed(page);
   await pressStart(page);
   const warning = home(page).getByTestId('capture-too-large');
-  await expect(warning).toContainText('Loop too large to capture', { timeout: 30000 });
+  await expect(warning).toContainText('Loop too large', { timeout: 30000 });
   await expect(warning).toContainText('smaller loops');
   await expect(home(page).getByTestId('map-hud').getByText(/^[89]\.\d\d km$/)).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('first-capture')).toHaveCount(0);
