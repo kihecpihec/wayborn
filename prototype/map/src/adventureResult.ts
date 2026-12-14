@@ -38,12 +38,12 @@ export type ResultModel =
       xpLabel: string;
       totalXp: number;
       level: Level;
-      note: string;
+      note: string | null;
       capture?: CaptureLine;
     }
   | {
       kind: "clock";
-      title: "Check your clock";
+      title: "Check your phone’s time";
       retryAt: string;
     }
   | {
@@ -53,6 +53,7 @@ export type ResultModel =
       headline: string;
       detail: string;
       xp: number;
+      discoveryXp: number;
       level: Level;
       note: string | null;
       capture?: CaptureLine;
@@ -70,7 +71,7 @@ export function resultModel(input: ResultInput): ResultModel {
   if (state.state === "rejected")
     return { kind: "rejected", title: "Adventure not accepted", reason: rejectionReason(state.code), code: state.code };
   if (state.state === "held" && state.code === "clock_ahead")
-    return { kind: "clock", title: "Check your clock", retryAt: input.formatTime(state.nextAttemptAt) };
+    return { kind: "clock", title: "Check your phone’s time", retryAt: input.formatTime(state.nextAttemptAt) };
   if (state.state === "confirmed" && input.result) {
     const { result } = input;
     const places = result.newCellCount;
@@ -80,8 +81,9 @@ export function resultModel(input: ResultInput): ResultModel {
       title: "Adventure accepted",
       confirmedAt: input.formatTime(result.finalizedAt),
       headline: discoveryHeadline(places),
-      detail: `${formatPlaces(places)} · confirmed · permanent`,
+      detail: `${formatPlaces(places)}`,
       xp: result.xpAwarded,
+      discoveryXp: result.xpAwarded - (result.capture?.xp ?? 0),
       ...(input.capture && { capture: input.capture }),
       level: level(input.progress, 0),
       note:
@@ -103,13 +105,13 @@ export function resultModel(input: ResultInput): ResultModel {
       : { state: "waiting", label: "Kept in this browser session · not synced" },
     // Unknown while the stored samples load, or for an older adventure of a browser session.
     headline: known ? discoveryHeadline(places) : "New ground pending",
-    detail: known ? `${formatPlaces(places)} · pending · estimate` : "Wayborn confirms the places",
+    detail: known ? `${formatPlaces(places)}` : "Wayborn confirms the places",
     xpLabel: known ? `≈ +${xp} XP` : "≈ … XP",
     totalXp: xp + (input.capture?.xp ?? 0),
     ...(input.capture && { capture: input.capture }),
     level: level(input.progress, xp + (input.capture?.xp ?? 0)),
     note: input.entry
-      ? "Wayborn's server confirms the final places and XP. Your adventure is stored on this phone until then."
+      ? null
       : "This browser keeps the adventure for this session only. Use the app on your phone to save and sync it.",
   };
 }

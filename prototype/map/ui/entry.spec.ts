@@ -148,11 +148,11 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   await skipSpecialization(page);
-  await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
   expect(await probes(page)).toBeUndefined();
 
   // Allow asks for permission only: one probe, no walk.
@@ -166,7 +166,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Your world awaits.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Make your mark.' })).toBeVisible();
   // There is no display name yet, so the design's "Trailkeeper · Walker" chip is absent.
   await expect(page.getByText(/Walker/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Enter the world' }).click();
@@ -179,7 +179,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await signOutFromProfile(page);
   await signIn(page, email, password);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Explore with location' })).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
 
   // Completion is stored with the account, without any location permission result.
@@ -195,7 +195,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
     await phone.goto('/');
     await signIn(phone, email, password);
     await expect(phone.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-    await expect(phone.getByRole('heading', { name: 'Walk the world, privately.' })).toHaveCount(0);
+    await expect(phone.getByRole('heading', { name: 'Explore with location' })).toHaveCount(0);
     await expect(phone.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
     expect(await probes(phone)).toBeUndefined();
   } finally {
@@ -279,13 +279,13 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
     await expectFixed(page);
     await skipSpecialization(page);
-    await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Your world awaits.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Make your mark.' })).toBeVisible();
     await expectFixed(page);
 
     // A small display: the same screen scrolls instead of cutting off its action.
@@ -320,7 +320,7 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(screen.getByRole('radio', { name: /^Runner/ })).toBeChecked();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).not.toBeChecked();
   await screen.getByRole('button', { name: 'Continue as Runner' }).click();
-  await expect(page.getByRole('heading', { name: 'Walk the world, privately.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
   await expect(page.getByText('Step 3 of 3')).toBeVisible();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
