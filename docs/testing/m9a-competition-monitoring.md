@@ -67,3 +67,12 @@ Expected for round 1 with today's data: one guild (2 members). Points only come 
 - Optional: ask the two guild members to capture ground before the 21st so that finalization and payout exercise real scores.
 
 **Scheduling option (not enabled).** With approval, a scheduled task can run `preflight` daily until 21 December and the other phases at 00:10 UTC on the 21st and 22nd, reporting only PASS/FAIL counts. It uses read-only queries through the already logged-in CLI and needs the computer to be awake at those times. A hosted alternative is a small scheduled workflow with a read-only database role, which needs a secret you would create; it is described in the environment plan.
+
+## Deployment ordering with the open pull requests
+
+Round 1 ends on 21 December 00:00 UTC and its release comes 24 hours after finalization. #59 changes `competition_ranked` and `competition_release` (migration `202612200001`), so it must either be fully deployed before 21 December 00:00 UTC or wait until after the release on 22 December. A deployment during the window between finalization and release is the risky choice: do not make one then.
+
+1. Run `scripts/staging_backup.sh` with the two migrations as arguments (restore rehearsal), then deploy: migrations first, then the `expeditions` Edge Function with the shared evaluator.
+2. Run `python3 scripts/competition_watch.py preflight` straight afterwards. It reads only tables and functions that #59 keeps, and must still pass.
+3. Do not deploy anything between 21 December 00:00 and 22 December 01:00 UTC except to fix the settlement itself.
+

@@ -142,3 +142,25 @@ What I can do without any of this: the logical dump of staging (with your go-ahe
 - **Overlap with Hanan's cleanup:** nothing in S2a, S2c or S2d touches `prototype/map/src`. S2b edits `app.config.ts` and `eas.json` only. Review his PR before any change under `prototype/map/src/rules`, `contracts` or the function imports.
 - **Beta testers on staging:** they remain on the `beta` build and the staging project after launch. State this in the TestFlight notes so nobody expects beta progress in the App Store build.
 - **Data-subject requests during the preserve period:** deletion (P0-1) must also work on staging while beta data is kept.
+
+## 10. First backup and restore rehearsal (14 December 2026)
+
+Done before the two #59 migrations (`202612200001_competition_integrity`, `202612200002_activity_duration`) reach the hosted project.
+
+| Step | Result |
+| --- | --- |
+| Logical dump of the hosted `public`, `auth` and `storage` schemas and data (read-only, `scripts/staging_backup.sh`) | Succeeded; 91 tables |
+| Restore into an isolated throwaway local PostgreSQL 17 container (never the hosted project, never the local development stack) | Schema and data restored with zero errors |
+| Row counts of all 91 tables, hosted against restored | Identical for every data table. Only the two managed migration-tracking tables differ (`auth.schema_migrations`, `storage.migrations`), because the container image creates those itself |
+| #59's two migrations applied to the restored copy in one transaction each | Both applied cleanly; counts unchanged |
+| Encryption | AES-256 symmetric GPG; decryption verified; SHA-256 recorded next to the archive |
+
+Where the copy lives: `~/wayborn-backups/` on the owner's computer, outside the repository, mode 700. The passphrase is in `passphrase.txt` in the same directory; **move a copy into a password manager and keep it away from the archive**, because losing it makes the archive useless. The archive holds player data (e-mail addresses, tracks), so never upload it to the repository, an issue or a chat.
+
+Findings:
+
+- The hosted dump writes `ALTER COLUMN ... SET (pg_attver=...)` for 706 columns, which PostgreSQL rejects on restore. The script strips them; they are Supabase bookkeeping and carry no data.
+- The dump needs no database password: the CLI creates a temporary login role.
+- This is a logical dump from a Free project, not a provider backup. It is point-in-time as of the dump and loses everything after it. Repeat it before every hosted migration or function deployment (`scripts/staging_backup.sh [migration.sql ...]`, the extra files being rehearsed on the restored copy first).
+- It does not cover Vault secrets, Edge Function secrets, cron job definitions and the `extensions` and `vault` schemas. The cron SQL is in the competition runbook; secrets are re-entered from their sources.
+
