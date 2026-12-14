@@ -10,6 +10,7 @@ evidence exists). Client data layer: `src/competition/{types,api,model}.ts`. Pro
 | Kind | When | Rewards |
 | --- | --- | --- |
 | `beta` preseason | Created by the migration. Open-ended (`open: true`, no end, no reset) and holds today's ownership. Service-only `competition_schedule_beta(p_start)` schedules a future Monday UTC week without test controls. | Round coins, ledger reason `competition_beta_reward`, `beta: true`. No season items, no champion coins. |
+| `beta` immediate start | Service-only `competition_start_beta_now()`: starts a round at the server time, ends it at the next Monday 00:00 UTC, locks rosters at once, renumbers a following scheduled round (it keeps its dates), refuses while a round runs or on overlap. Nothing is backdated and ownership is untouched. | As above. |
 | `beta` test season | `season_test_schedule` (accelerated rounds, any length of at least 60 s). Local or opted-in databases only. | As above. |
 | `official` Season 1 | Only `season_launch_official` (explicit, once). Eight weekly Monday rounds by default. | Round coins (`competition_reward`), champion coins, items `s<number>_cap/pennant/laurel`. |
 
