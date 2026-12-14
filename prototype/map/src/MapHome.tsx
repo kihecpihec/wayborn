@@ -144,7 +144,9 @@ export default function MapHome() {
   const { mapLayer } = useGuild();
   const frontier = useSeason();
   const season = frontier?.season;
-  const ground = useMemo(()=>territoryForSeason(walks.territory,frontier?.now ?? Date.now(),season?.id),[walks.territory,frontier,season]);
+  // Without a server clock (offline) the app's own clock at mount decides whether the cached season is stale.
+  const [mountedAt] = useState(() => Date.now());
+  const ground = useMemo(() => territoryForSeason(walks.territory, frontier?.now ?? mountedAt, season?.id), [walks.territory, frontier, season, mountedAt]);
   const territory = useMemo(
     () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null),
     [ground, look, guildLayer, mapLayer],

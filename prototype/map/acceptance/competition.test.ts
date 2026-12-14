@@ -544,7 +544,7 @@ describe("deduplication and eligibility", () => {
   });
 });
 
-async function scratchSeason(kind: "official" | "beta", rows: { who: Player; guild: string; cells: [number, number] }[]) {
+async function scratchSeason(kind: "official" | "beta", rows: { who: Player; guild: string; cells: [number, number] }[], opts: { cancelLast?: boolean } = {}) {
   const number = kind === "official" ? 1000 + Math.floor(Math.random() * 8000) : null;
   const season = (await admin.from("seasons").insert({ kind, number, name: `Scratch${randomUUID().slice(0, 6)}`, starts_at: "2020-01-01", claims_from: "2020-01-01",
     first_round_at: "2020-01-06", ends_at: "2020-01-20", rounds: 2, round_seconds: 604800, status: "ended", reset_at: "2020-01-20" }).select("id").single()).data!.id as number;
@@ -570,7 +570,12 @@ async function scratchSeason(kind: "official" | "beta", rows: { who: Player; gui
     }
     await admin.from("competitions").update({ status: "final", finalized_at: new Date(Date.now() - 90_000_000).toISOString(), release_at: new Date(Date.now() - 3_600_000).toISOString() }).eq("id", id);
   }
-  for (const id of roundIds) assert.equal((await tick(id)).released, 1);
+  if (opts.cancelLast) {
+    assert.equal((await tick(roundIds[0])).released, 1);
+    assert.equal((await rpc(admin, "competition_cancel", { p_competition: roundIds[1] })).status, "cancelled");
+    await rpc(admin, "competition_tick", {}); // the scheduler's real-time pass settles the season
+  } else for (const id of roundIds) assert.equal((await tick(id)).released, 1);
+  const paidAt = async () => (await admin.from("seasons").select("rewards_paid_at").eq("id", season).single()).data!.rewards_paid_at as string | null;
   const items = async (p: Player) => ((await admin.from("inventory").select("item_id").eq("user_id", p.id).eq("source", "season")).data ?? []).map((r) => (r.item_id as string).replace(/^s\d+_/, "")).sort();
   const seasonCoins = async (p: Player) => (await admin.from("coin_ledger").select("delta").eq("user_id", p.id).like("key", "season:%")).data!.reduce((s, l) => s + Number(l.delta), 0);
   const cleanup = async () => {
@@ -583,7 +588,7 @@ async function scratchSeason(kind: "official" | "beta", rows: { who: Player; gui
     }
     await admin.from("seasons").delete().eq("id", season);
   };
-  return { id: season, items, seasonCoins, cleanup };
+  return { id: season, items, seasonCoins, paidAt, cleanup };
 }
 const guildOfPlayer = async (p: Player) => (await admin.from("guild_members").select("guild_id").eq("user_id", p.id).single()).data!.guild_id as string;
 
@@ -623,6 +628,8 @@ describe("season champion qualification and beta seasons", () => {
     try {
       assert.deepEqual(await season.items(a1), ["cap"]);
       assert.equal(await season.seasonCoins(a1), 0);
+      const kinds = ((await admin.from("competition_rewards").select("kind").eq("user_id", a1.id)).data ?? []).map((r) => r.kind);
+      assert.ok(!kinds.includes("guild") && kinds.includes("participation"), "an official round with one scoring guild pays no guild place, only participation");
     } finally { await season.cleanup(); }
   });
 
@@ -647,6 +654,96 @@ describe("season champion qualification and beta seasons", () => {
       assert.deepEqual((view.standings as Result[]).map((r) => r.points), [120, 80]);
       assert.ok((view.rewards as Result[]).every((r) => r.beta === true && r.item === null));
     } finally { await season.cleanup(); }
+  });
+});
+
+describe("boundaries and rosters", () => {
+  test("a cancelled last round does not leave the season unsettled", async () => {
+    const [a1, a2, b1, b2] = await many(4);
+    await makeGuild([a1, a2]);
+    await makeGuild([b1, b2]);
+    const season = await scratchSeason("official", [
+      { who: a1, guild: await guildOfPlayer(a1), cells: [30, 30] }, { who: a2, guild: await guildOfPlayer(a2), cells: [30, 30] },
+      { who: b1, guild: await guildOfPlayer(b1), cells: [20, 20] }, { who: b2, guild: await guildOfPlayer(b2), cells: [20, 20] }], { cancelLast: true });
+    try {
+      assert.ok(await season.paidAt(), "the next scheduler pass settled the season");
+      assert.deepEqual(await season.items(a1), [], "one released round is not two qualifying rounds");
+    } finally { await season.cleanup(); }
+  });
+
+  test("the roster is the membership at the published start, whenever a late worker locks it", async () => {
+    const [a, b, leaver, joiner] = await many(4);
+    const guild = await makeGuild([a, b, leaver]);
+    const c = await round();                                        // starts now
+    await rpc(joiner.client, "guild_request", { p_guild: guild });  // joins after the start ...
+    await rpc(leaver.client, "guild_leave");                        // ... and one leaves after it, both before the late lock
+    assert.equal((await tick(c.id)).started, 1);
+    const names = ((await mine(a, c)).guild.contributions as Result[]).map((x) => x.name).sort();
+    assert.deepEqual(names, [a.name, b.name, leaver.name].sort(), "the leaver still belongs to this round's roster, the joiner does not");
+    assert.equal((await mine(joiner, c)).rostered, false);
+  });
+
+  test("a late scheduler cannot take a new season's first capture (rolled back)", () => {
+    const [oldCell, newCell] = take(2);
+    const claimedAt = "(extract(epoch from now()) * 1000)::bigint";
+    const sql = `
+begin;
+set local client_min_messages = warning;
+create temp table r(k text, v jsonb);
+create function pg_temp.fin(u uuid, id uuid, cell text) returns jsonb language sql as $f$
+  select public.finalize_expedition(u, id, repeat('d', 64), 'walk', 'h3-walk-segments-v1', ${claimedAt} - 1800000, ${claimedAt}, 900, 12, '{}'::jsonb, '{}'::text[], null,
+    jsonb_build_object('rules', 'capture-rules-v1', 'claimedAt', ${claimedAt}, 'cells', jsonb_build_array(cell), 'loops', 1, 'rejected', '{}'::jsonb)) $f$;
+do $$
+declare u1 uuid := gen_random_uuid(); u2 uuid := gen_random_uuid(); nxt integer; e uuid := gen_random_uuid(); xp0 bigint; first jsonb; again jsonb;
+begin
+  insert into auth.users(id, email) values (u1, u1 || '@example.test'), (u2, u2 || '@example.test');
+  insert into public.profiles(id, display_name) values (u1, 'Late' || substr(u1::text, 1, 4)), (u2, 'Late' || substr(u2::text, 1, 4))
+    on conflict (id) do update set display_name = excluded.display_name;
+  update public.competitions set status = 'cancelled' where season_id = 1 and status in ('scheduled', 'active');
+  -- u1 holds ground and has discovered it in the old season; a discovery row is permanent progress.
+  insert into public.territory(cell, owner_id, captured_at, expedition_id) values ('${oldCell}', u1, 1, gen_random_uuid());
+  insert into public.discoveries(user_id, cell, first_expedition_id, cursor) values (u1, '${oldCell}', gen_random_uuid(), 1);
+  insert into public.progress(user_id, xp, discovered_cells, cursor) values (u1, 500, 1, 1) on conflict (user_id) do update set xp = 500;
+  -- The beta preseason's boundary was five minutes ago and the next season already started; cron has not run.
+  nxt := public.season_test_schedule('Late next', now() - interval '10 minutes', 3600, 2);
+  update public.seasons set starts_at = now() - interval '2 days', ends_at = now() - interval '5 minutes' where id = 1;
+  insert into r values ('before', to_jsonb(public.season_current()));
+  first := pg_temp.fin(u2, e, '${newCell}');
+  insert into r values ('first_status', first -> 'status');
+  insert into r values ('first_taken', first -> 'capture' -> 'takenCells');
+  insert into r values ('season_after', to_jsonb(public.season_current() = nxt));
+  insert into r values ('old_gone', to_jsonb(not exists (select 1 from public.territory where cell = '${oldCell}')));
+  insert into r values ('old_archived', to_jsonb(exists (select 1 from public.territory_archive where season_id = 1 and cell = '${oldCell}' and owner_id = u1)));
+  insert into r values ('new_owned', to_jsonb(exists (select 1 from public.territory where cell = '${newCell}' and owner_id = u2)));
+  insert into r values ('tick', public.competition_tick(now()));
+  insert into r values ('new_survives_tick', to_jsonb(exists (select 1 from public.territory where cell = '${newCell}' and owner_id = u2)));
+  insert into r values ('discovery_kept', to_jsonb((select count(*) from public.discoveries where user_id = u1)));
+  insert into r values ('xp_kept', to_jsonb((select xp from public.progress where user_id = u1)));
+  select xp into xp0 from public.progress where user_id = u2;
+  again := pg_temp.fin(u2, e, '${newCell}');
+  insert into r values ('retry_same', to_jsonb(again = first));
+  insert into r values ('retry_pays_once', to_jsonb((select xp from public.progress where user_id = u2) = xp0));
+  insert into r values ('season_rows', to_jsonb((select count(*) from public.capture_season_rewards where user_id = u2 and season_id = nxt)));
+  -- An adventure recorded before the new season began still reveals but takes nothing from it.
+  insert into r values ('stale_taken', pg_temp.fin(u1, gen_random_uuid(), '${take(1)[0]}') -> 'capture' -> 'takenCells');
+end $$;
+select k || '=' || v::text from r order by k;
+rollback;`;
+    const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL], { input: sql, encoding: "utf8", env: { ...process.env, PGOPTIONS: "-c statement_timeout=60000" } });
+    const got = Object.fromEntries(out.trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))]));
+    assert.equal(got.before, 1);
+    assert.equal(got.season_after, true, "the capture advanced the late season boundary first");
+    assert.equal(got.old_gone, true, "old ground is gone");
+    assert.equal(got.old_archived, true, "and archived for the old season");
+    assert.equal(got.new_owned, true, "the first capture of the new season is kept");
+    assert.equal(got.first_taken, 1);
+    assert.equal(got.tick.reset, 0);
+    assert.equal(got.new_survives_tick, true, "and survives the scheduler's next pass");
+    assert.equal(got.discovery_kept, 1, "discovery is permanent");
+    assert.equal(got.xp_kept, 500, "XP is permanent");
+    assert.equal(got.retry_same, true, "a retry returns the same result");
+    assert.equal(got.retry_pays_once, true, "and pays nothing again");
+    assert.equal(got.season_rows, 1);
   });
 });
 

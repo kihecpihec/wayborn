@@ -766,3 +766,7 @@ play starts in a beta preseason and official Season 1 starts only when it is exp
     when the season differs, or when the season's end plus 2 hours has passed. The scheduler should run every
     5 minutes. If it runs late, advance the season under the territory lock before accepting new ground.
     A later scheduler pass must preserve valid new-season captures.
+14. **Rosters and settlement.** A round's roster is the membership at its published start, reconstructed from the
+    membership log, so a late scheduler never adds later joiners or drops later leavers. A season whose last round was
+    cancelled is settled by the next scheduler pass (`seasons.rewards_paid_at`). Guild place rewards in official seasons
+    need at least two scoring guilds in the round.

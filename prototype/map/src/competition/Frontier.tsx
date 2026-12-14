@@ -470,7 +470,13 @@ function RoundPanel({
         icon="shield"
         detail={
           guild
-            ? guild.name + " · " + points(mine.mine.points)
+            ? points(mine.mine.points) +
+              " of " +
+              points(guild.points ?? 0) +
+              ((guild.contributions ?? []).find((m) => m.mine)?.counted ===
+              false
+                ? " · Not counted"
+                : "")
             : "Individual · " + mine.mine.cells + " cells"
         }
         onPress={() => go("members", id)}

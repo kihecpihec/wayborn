@@ -21,6 +21,7 @@ create table public.seasons (
   round_seconds integer not null default 604800 check (round_seconds >= 60),
   status text not null default 'scheduled' check (status in ('scheduled', 'active', 'ended')),
   reset_at timestamptz,
+  rewards_paid_at timestamptz,
   check (ends_at is null or ends_at > starts_at),
   check ((kind = 'official') = (number is not null)),
   check (kind = 'beta' or (first_round_at is not null and first_round_at >= starts_at and rounds between 1 and 26
@@ -908,6 +909,7 @@ begin
       end if;
     end if;
   end loop;
+  update public.seasons set rewards_paid_at = coalesce(rewards_paid_at, now()) where id = p_season;
   return jsonb_build_object('status', 'paid', 'grants', v_n);
 end;
 $$;
@@ -1025,6 +1027,12 @@ begin
            and (p_competition is null or id = p_competition) order by release_at, id loop
     if (public.competition_release(c.id, p_now) ->> 'status') = 'released' then v_released := v_released + 1; end if;
   end loop;
+  -- A season whose last round was cancelled (or released before the season ended) is settled by the next pass.
+  if p_competition is null then
+    for s in select z.id from public.seasons z where z.kind = 'official' and z.status = 'ended' and z.rewards_paid_at is null order by z.id loop
+      perform public.competition_season_rewards(s.id);
+    end loop;
+  end if;
   return result||jsonb_build_object('released',v_released);
 end;
 $$;
