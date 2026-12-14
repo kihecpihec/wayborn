@@ -937,3 +937,45 @@ rollback;`;
   assert.equal(got.territory_untouched, 2, "ownership is untouched");
   assert.equal(got.anon_cannot, false);
 });
+
+test("beta rounds are published weekly by the scheduler pass and stop when Season 1 is scheduled (rolled back)", () => {
+  const sql = `
+begin;
+set local client_min_messages = warning;
+delete from public.competition_settings;
+create temp table r(k text, v jsonb);
+do $$
+declare
+  mon timestamptz := date_trunc('week', now() at time zone 'UTC') at time zone 'UTC';
+  n integer;
+begin
+  delete from public.competitions where season_id = 1;
+  -- A gap: the last round ended a week ago and nothing is scheduled.
+  insert into public.competitions(season_id, round, starts_at, ends_at, status) values (1, 7, mon - interval '14 days', mon - interval '7 days', 'released');
+  insert into r values ('tick1', public.competition_tick(now()));
+  insert into r values ('gap_round', to_jsonb((select round || ':' || (starts_at = mon + interval '7 days')::text || ':' || (ends_at = mon + interval '14 days')::text from public.competitions where status = 'scheduled')));
+  select count(*) into n from public.competitions where status = 'scheduled';
+  perform public.competition_tick(now());
+  insert into r values ('no_duplicate', to_jsonb((select count(*) from public.competitions where status = 'scheduled') = n));
+  -- Contiguous: a running round ends next Monday; the next one starts exactly there.
+  delete from public.competitions where season_id = 1;
+  insert into public.competitions(season_id, round, starts_at, ends_at, status, locked_at) values (1, 1, mon - interval '1 day', mon + interval '7 days', 'active', now());
+  perform public.competition_tick(now());
+  insert into r values ('contiguous', to_jsonb((select round || ':' || (starts_at = mon + interval '7 days')::text from public.competitions where status = 'scheduled')));
+  -- Season 1 scheduled: the preseason has an end, so nothing more is published for it.
+  delete from public.competitions where season_id = 1 and status = 'scheduled';
+  update public.seasons set ends_at = mon + interval '30 days' where id = 1;
+  perform public.competition_tick(now());
+  insert into r values ('after_launch', to_jsonb((select count(*) from public.competitions where season_id = 1 and status = 'scheduled')));
+  insert into r values ('internal', to_jsonb(has_function_privilege('service_role', 'public.competition_beta_ensure_next(timestamptz)', 'execute')));
+end $$;
+select k || '=' || v::text from r order by k;
+rollback;`;
+  const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL], { input: sql, encoding: "utf8", env: { ...process.env, PGOPTIONS: "-c statement_timeout=60000" } });
+  const got = Object.fromEntries(out.trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))]));
+  assert.equal(got.gap_round, "8:true:true", "after a gap the next Monday starts the next numbered round");
+  assert.equal(got.no_duplicate, true);
+  assert.equal(got.contiguous, "2:true", "rounds follow each other without a gap");
+  assert.equal(got.after_launch, 0);
+  assert.equal(got.internal, false);
+});
