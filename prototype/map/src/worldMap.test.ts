@@ -6,7 +6,7 @@ import type { ExpeditionResult } from "./contracts/expedition.ts";
 import { resultModel } from "./adventureResult.ts";
 import { summarizeSamples } from "./adventureSummary.ts";
 import { fogLayerSource } from "./fogLayer.ts";
-import { mapScreen, type MapScreenInput } from "./mapScreen.ts";
+import { mapScreen, PAUSE_NOTE, type MapScreenInput } from "./mapScreen.ts";
 import { fixFromLocation } from "./locationFix.ts";
 import { worldPresenceSprite } from "./mapSprites.ts";
 import { adventureBanner } from "./navigation/adventureBanner.ts";
@@ -239,4 +239,10 @@ test("Confirmed loop splits the server total without counting capture twice", ()
     assert.equal(m.discoveryXp, 60);
     assert.equal(m.xp, 80);
   }
+});
+
+test("the pause note says what a pause costs and how to keep a loop joined (D22 amendment 2)", () => {
+  // Astra's UX audit: state the consequence in one short sentence; the numbers match the capture rules.
+  assert.equal(PAUSE_NOTE, "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts.");
+  assert.ok(PAUSE_NOTE.length <= 100, "stays a short note");
 });

@@ -293,6 +293,7 @@ executable["CAPTURE-12"] = capture.exerciseLargestCapture;
 executable["CAPTURE-14"] = capture.exerciseResumedTrack;
 executable["CAPTURE-15"] = capture.exerciseCaptureRecovery;
 executable["CAPTURE-16"] = continuity.exerciseManualPause;
+executable["CAPTURE-18"] = continuity.exerciseWarmupResume;
 executable["GPS-18"] = continuity.exerciseLongStops;
 executable["GPS-19"] = continuity.exerciseNoisyReadings;
 executable["GPS-20"] = continuity.exerciseSignalLoss;

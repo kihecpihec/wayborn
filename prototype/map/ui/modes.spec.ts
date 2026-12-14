@@ -69,6 +69,7 @@ test('MODE-05: a paused Run resumes as Run, and only a new adventure can change 
   // No chooser while paused: the only ways forward are Resume and Finish.
   await expect(home(page).getByTestId('mode-chooser')).toHaveCount(0);
   await expect(home(page).getByTestId('adventure-paused').getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
+  await expect(home(page).getByTestId('adventure-paused').getByText('Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts.')).toBeVisible();
   await home(page).getByTestId('adventure-paused').getByRole('button', { name: 'Resume', exact: true }).click();
   await expect(home(page).getByTestId('map-hud').getByText('Run', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();

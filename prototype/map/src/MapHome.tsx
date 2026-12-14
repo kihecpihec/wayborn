@@ -35,7 +35,7 @@ import { modeLabel, modeStat, specializationLabel, type ActivityMode } from "./a
 import { confirmedProgressKnown } from "./profile/profileModel";
 import { useSync } from "./SyncProvider";
 import { discoveryOverlay } from "./discovery.ts";
-import { mapScreen, hudStatusLabel } from "./mapScreen";
+import { mapScreen, hudStatusLabel, PAUSE_NOTE } from "./mapScreen";
 import { shownPosition } from "./idlePosition";
 import { useIdlePosition } from "./useIdlePosition";
 import { useOnline } from "./useOnline";
@@ -335,7 +335,7 @@ export default function MapHome() {
             ]}
             info={{
               icon: "shieldCheck",
-              text: "The paused gap never counts.",
+              text: PAUSE_NOTE,
             }}
           >
             <Button

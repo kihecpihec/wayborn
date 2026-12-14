@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "CAPTURE",
+      "before": "051552cb7cc3eb6798e325e780af5946a9caea7fd396cd1e6baa5a383fb4c744",
+      "after": "70434f57012db03a1bb666d99f7cae44e2244265fc9a212b6844903ff2d8cb5e",
+      "rationale": "Field walk of 14 December 2026: a 17 s dropout whose first readings were 32, 27 and 25 m accurate was refused by the 'both fixes accurate to 25 m' condition, so the loop never became one continuous track (the walk was in any case also split by a pause resumed about 50 m from where it stopped, which stays refused). Requested and approved by Ismar on 14 December 2026.",
+      "impact": "Capture's join of a real interruption or a pause no longer requires the readings on both sides to be accurate. A reading worse than 25 m never joins alone: the first accurate reading within 10 s and 8 readings must confirm it, and until then poor readings are held back. CAPTURE-18 added; CAPTURE-01..17 unchanged. Distance, discovery and XP rules are untouched. Re-evaluating every stored adventure that asked for capture (8 on the hosted project) changes no capture verdict.",
+      "review": "Hanan: review the settle window (10 s, 8 readings), the drift allowance (half the mode's top speed while settling) and that a join still draws at most the 25 m tolerance (15 m after a pause) from the last recorded fix, thin when either end is poor. Provisional values; approved by Ismar, not deployed."
+    }
+  ]
+}

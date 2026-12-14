@@ -534,6 +534,31 @@ single noisy fixes ended segments.
 7. Missed captures are recovered by an operator (`tools/recoverCaptures.ts`) under the normal ordering,
    cooldown and username rules; applied recoveries are listed in `public.capture_recoveries`.
 
+#### D05, D18, D22 amendment 2: poor readings after a break (14 December 2026)
+
+Status: **accepted on 14 December 2026 by Ismar**, with the thresholds below; Hanan's review is still welcome. Not deployed
+until the Edge Function and the app update are released together. Provisional values. Contract change record:
+`docs/specifications/changes/0038-capture-warmup-join.json`. Record: [M4 incident of 14 December](../testing/m4-incident-2026-12-14.md).
+Ismar also confirmed the one-hour pause was intentional and declined any manual recovery of that adventure or extra XP.
+
+Evidence: a 1 h 20 min walk around one block of about 660 x 280 m stored as nine segments and captured nothing.
+Three of its five rejected joins were refused by item 5 above ("both fixes accurate to 25 m"): the first readings after a
+17 s dropout or a pause were 26 to 42 m accurate while the receiver settled. The decisive break was different and stays
+refused: a manual pause of 58 minutes resumed about 50 m from where it began (item 4).
+
+1. **A reading worse than 25 m never joins a break alone**, because it cannot say where the player is. It is held back
+   until the first reading accurate to 25 m or better arrives (within 10 s and 8 readings). That reading decides under
+   items 4 and 5, either by itself, or when the track continues from the held readings, by the first reading's distance
+   plus half the mode's top speed for the time spent settling. Held readings are drawn only when the break is joined
+   or the track goes on.
+2. **Reception that never settles joins nothing**, and a gap over 120 s (not a pause) is still never joined.
+3. Items 4 and 5 otherwise stand: at most 25 m (15 m after a pause) from the last recorded fix, drawn thin when either end
+   is poor. Distance, discovery and XP do not join breaks, and are not affected by this amendment.
+4. The paused panel says so in one line: "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts."
+5. No rules id changes; installed apps and the wire contract are unaffected. The server change alone applies it to
+   evaluations from deployment on; apps need the update for the live preview. Stored adventures were re-evaluated: no
+   capture verdict changes, so no recovery run is needed.
+
 ### D23 accepted: M5 economy `economy-v1`
 
 Status: **accepted on 12 December 2026 by Ismar**, with the adjustments below. First proposed on 10 December 2026. The
