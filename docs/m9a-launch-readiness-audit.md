@@ -24,6 +24,13 @@ the sync, auth, tracker and map code, `eas.json`, `app.config.ts` and the CI wor
 test suites (dependencies are not installed here and the brief asked to avoid full regressions), did not touch the hosted
 project, and had no phone. Every device, hosted and scale statement below is therefore from documents and code, not from running them.
 
+## Review outcome (14 December 2026)
+
+Approved by Ismar with decisions D1 to D6 answered; recorded as D28 in the decision register. Follow-up work: [environment and recovery plan](m9a-environment-and-recovery-plan.md),
+[competition monitoring](testing/m9a-competition-monitoring.md), and the AUTH-02 fix (P1-1). New facts found while preparing them, all from read-only checks:
+the hosted project has **no restorable backup** (P0-5 is more urgent than the audit assumed); the staged-chunk cleanup cron does exist; the `expeditions` function was deployed by hand but matches the repository;
+the repository's function imports app source, so Hanan's refactor must be checked against the function build.
+
 ## Overall position
 
 M0 to M8 are built and covered by executable tests against a real local Supabase (the M7 review counts 355 acceptance passes,

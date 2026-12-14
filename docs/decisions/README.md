@@ -35,6 +35,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D26 | Accepted 13 Dec 2026 by Ismar (answers to the M7 consultation; Hanan to review): guild rules `guild-rules-v1`, trial values. One guild per player; join by request or open guild, or by a friend's invitation; Leader/Officer/Member permissions; 30 members; 24 h wait after leaving or removal; contribution is the member's currently held area. Closes the open parts of D08 for M7. See the D26 record and `docs/m7-guilds.md`. | Ismar / Hanan | Before M7 release | TEAM-01..14 |
 | D27 | Accepted 14 Dec 2026 by Ismar (approval of the M8 proposal with amendments): competition rules `competition-rules-v1`, trial values. Weekly rounds, claimed-ground scoring with diminishing returns, 15-member size balance, individual boards per mode, 24 h review, coin rewards, protected guild ground, transactional seasonal reset, a beta preseason before an explicitly scheduled official Season 1 (8 weeks). Amends D22 item 6 (no hard XP cap). Revised 14 Dec 2026 (no fixed founding season). See the D27 record and `docs/m8-competitions.md`. | Ismar | Before M8 release | COMPETITION-05..12, EVENT-03..06, CLAIM-07, CAPTURE-17 |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
+| D28 | Accepted 14 Dec 2026 by Ismar (M9A audit review): the target is public App Store readiness, and TestFlight continues until the release blockers are resolved. Raw GPS samples are kept at most 90 days (proposed maximum, to be documented with necessity, deletion and backup policies); Sign in with Apple is added alongside Google and email; production gets its own Supabase project and the current project becomes staging; iOS first, Android deferred; beta data is preserved in staging and production starts as a fresh world (no player data is deleted or migrated yet). See the D28 record and `docs/m9a-environment-and-recovery-plan.md`. | Ismar / Hanan | Before the public launch | Policy text, deletion and retention tests (DELETE-01/02), Apple sign-in device test, staging rehearsal, restore drill |
 
 ## Decision record format
 
@@ -770,3 +771,15 @@ play starts in a beta preseason and official Season 1 starts only when it is exp
     membership log, so a late scheduler never adds later joiners or drops later leavers. A season whose last round was
     cancelled is settled by the next scheduler pass (`seasons.rewards_paid_at`). Guild place rewards in official seasons
     need at least two scoring guilds in the round.
+
+## D28 record: M9A launch-readiness decisions (accepted 14 December 2026)
+
+Source: the [M9A audit](../m9a-launch-readiness-audit.md), approved by Ismar with these answers to its decisions D1 to D6.
+
+1. **Target and sequencing.** Public App Store readiness. TestFlight stays the distribution channel until every release blocker (audit P0) is resolved.
+2. **Retention (D12, partly closes it).** Raw GPS samples: at most 90 days. The maximum is a proposal that must be documented with the necessity for the data, how deletion works, and how backups expire before any public collection. Derived cells, totals and the ledger are not raw tracks and follow their own rule in the privacy policy. Still open: card and image retention, the backup-expiry period, and the exact wording.
+3. **Authentication.** Sign in with Apple is added next to Google and email. Both providers follow the same account-linking rule (one verified email, one profile). Requires a design frame and a new native build.
+4. **Environments.** Production is a new Supabase project. The current project becomes staging and keeps its data. Test controls are allowed only on staging and never on production.
+5. **Platform.** iOS first. Android is deferred to its own milestone (device matrix, push, Play review).
+6. **Beta data.** Preserved in staging. Production starts fresh. No beta player data is deleted or migrated until a later decision; any carry-over, coin burn or founder grant is decided separately.
+7. **Process.** No paid service is provisioned without explicit approval; no hosted destructive operation, official season launch or change to `main` is part of this decision.
