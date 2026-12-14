@@ -1,6 +1,6 @@
 // Guild details (GLD-07): About for everyone; Members and Territory for members only. The roster and its contributions
 // never reach a non-member (D26 point 6). Leader and Officer actions live in the member menus; the server enforces them.
-import React, { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
@@ -10,7 +10,6 @@ import { focusBounds, requestMapFocus } from "../mapFocus";
 import { ActionMenu, Notice, OfflineNotice, PlayerRow } from "../social/parts";
 import { useSafety } from "../social/useSafety";
 import { useLoad } from "../social/SocialProvider";
-import { loadGuildGround } from "./territory";
 import { ZoneImage } from "../territory/ZoneImage";
 import { Emblem, RoleChip, RosterRow, useGuildReport } from "./parts";
 import { useGuild } from "./GuildProvider";
@@ -273,8 +272,7 @@ function Members({ view, onChanged, setNote, run, safety }: {
 
 function Territory({ name }: { name: string }) {
   const router = useRouter();
-  const { api } = useGuild();
-  const ground = useLoad(() => loadGuildGround(api), "ground");
+  const { ground } = useGuild();
   const cells = ground.data?.cells ?? null;
   const total = ground.data?.totalM2 ?? 0;
   const failed = ground.status === "offline";

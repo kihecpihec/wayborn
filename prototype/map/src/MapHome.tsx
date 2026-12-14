@@ -2,9 +2,8 @@
 // The map fills the screen; native glass chrome floats above it. Recording state lives in
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
-import React, { useEffect, useMemo, useState } from "react";
-import {useSeason} from "./competition/useSeason";
-import {countdownText,territoryForSeason} from "./competition/model";
+import { useEffect, useMemo, useState } from "react";
+import { countdownText } from "./competition/model";
 import {Pressable} from "react-native";
 import { useMapStyle } from "./settings/MapStyle";
 import { useGuild } from "./guild/GuildProvider";
@@ -34,7 +33,7 @@ import { useSpecialization } from "./specialization/SpecializationProvider";
 import { modeLabel, modeStat, specializationLabel, type ActivityMode } from "./activityMode";
 import { confirmedProgressKnown } from "./profile/profileModel";
 import { useSync } from "./SyncProvider";
-import { discoveryOverlay } from "./discovery.ts";
+import { discoveryBoundaries } from "./discovery.ts";
 import { mapScreen, hudStatusLabel } from "./mapScreen";
 import { shownPosition } from "./idlePosition";
 import { useIdlePosition } from "./useIdlePosition";
@@ -142,11 +141,8 @@ export default function MapHome() {
   const { look } = useEconomy();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
   const { mapLayer } = useGuild();
-  const frontier = useSeason();
-  const season = frontier?.season;
-  // Without a server clock (offline) the app's own clock at mount decides whether the cached season is stale.
-  const [mountedAt] = useState(() => Date.now());
-  const ground = useMemo(() => territoryForSeason(walks.territory, frontier?.now ?? mountedAt, season?.id), [walks.territory, frontier, season, mountedAt]);
+  const { frontier, territory: ground } = walks;
+  const { season } = frontier;
   const territory = useMemo(
     () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null),
     [ground, look, guildLayer, mapLayer],
@@ -175,21 +171,20 @@ export default function MapHome() {
     start(mode);
   }
 
+  const confirmed = useMemo(() => new Set([...walks.confirmed, ...walks.revealed]), [walks.confirmed, walks.revealed]);
+  const confirmedRings = useMemo(() => discoveryBoundaries(confirmed), [confirmed]);
   const overlay = useMemo(() => {
     // Once finished, a stored adventure comes back through walks.provisional; without
     // durable storage (browser) the session's own cells are its only record.
     const sessionOnly = !(phase === "finished" && walks.status === "ready");
-    return discoveryOverlay({
-      // Ground revealed by captures looks like walked ground (D15); rewards stay separate.
-      confirmed: new Set([...walks.confirmed, ...walks.revealed]),
-      provisional: new Set([
+    const pending = new Set([
         ...walks.provisional,
         ...walks.provisionalCaptures,
         ...(sessionOnly ? discovery.cells : []),
         ...(sessionOnly ? capturePreview.cells : []),
-      ]),
-    });
-  }, [walks.confirmed, walks.revealed, walks.provisional, walks.provisionalCaptures, walks.status, discovery.cells,
+    ]);
+    return {confirmed:confirmedRings, provisional:discoveryBoundaries(pending, confirmed)};
+  }, [confirmed, confirmedRings, walks.provisional, walks.provisionalCaptures, walks.status, discovery.cells,
     capturePreview.cells, phase]);
 
   // What the map shows: the live adventure, or the restored draft while recovery is offered.
@@ -244,7 +239,7 @@ export default function MapHome() {
     if (!saveError) {
       const confirmed = await confirmAction({
         title: "Finish this adventure?",
-        message: `${modeLabel(shownMode)} · ${distance} · ${activeTime} active. It is saved on this device first and syncs when you are online. A finished adventure can't be resumed.`,
+        message: `${modeLabel(shownMode)} · ${distance} · ${activeTime} active. ${walks.status === "unavailable" ? "It stays in this browser session only." : "It is saved on this device first and syncs when you are online."} A finished adventure can't be resumed.`,
         confirmLabel: "Finish adventure",
         cancelLabel: "Keep going",
       });
@@ -473,8 +468,8 @@ export default function MapHome() {
             levelStartXp={bounds.start}
             levelEndXp={bounds.end}
           />
-          {season?.endsAt && frontier ? <Pressable hitSlop={8} accessibilityRole="button" onPress={()=>router.push({pathname:"/frontier",params:{page:"season"}})}>
-            <Chip surface="glass" icon="timer" label={ground.stale?"Refreshing territory":"Reset in "+countdownText(season.endsAt-frontier.now)}/>
+          {season?.endsAt ? <Pressable hitSlop={8} accessibilityRole="button" onPress={()=>router.push({pathname:"/frontier",params:{page:"season"}})}>
+            <Chip surface="glass" icon="timer" label={ground.stale || season.endsAt <= frontier.now ? "Refreshing territory":"Reset in "+countdownText(season.endsAt-frontier.now)}/>
           </Pressable> : null}
           </>
         ) : (

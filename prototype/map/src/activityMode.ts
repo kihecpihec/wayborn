@@ -21,8 +21,6 @@ export const modeLabel = (mode: ActivityMode) => MODE_LABEL[mode];
 export const specializationLabel = (specialization: Specialization) => SPECIALIZATION_LABEL[specialization];
 /** The mode preselected before an adventure starts; any supported mode can still be chosen. */
 export const defaultModeFor = (specialization: Specialization) => DEFAULT_MODE[specialization];
-/** "Recording · Run" style label for the activity a banner or card names. */
-export const modeNoun = modeLabel;
 
 /** Minimum distance before a pace or speed means anything; GPS noise dominates below it. */
 const MIN_STATS_METERS = 50;

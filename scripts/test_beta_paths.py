@@ -6,7 +6,7 @@ class BetaPaths(unittest.TestCase):
     def test_skips_changes_that_cannot_alter_the_app(self):
         for paths in (['docs/x.md'], ['README.md', 'design/a.png'], ['supabase/migrations/1.sql'],
                       ['.github/workflows/checks.yml'], ['scripts/a.py'],
-                      ['prototype/map/README.md'], ['prototype/map/src/a.test.ts'],
+                      ['prototype/map/ui/entry.spec.ts'], ['prototype/map/m8/Frontier.tsx'], ['prototype/map/README.md'], ['prototype/map/src/a.test.ts'],
                       ['prototype/map/acceptance/a.test.ts'], ['docs/y.md', 'prototype/map/src/b.test.ts']):
             self.assertFalse(distribute(paths), paths)
 

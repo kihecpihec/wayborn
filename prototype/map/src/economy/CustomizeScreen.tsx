@@ -1,6 +1,6 @@
 // COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free) and Equipment (items you own). A tile only
 // previews; Profile and the Map change after the server saves. One Save and one Reset cover both sections.
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon, largeSprite, miniSprite } from "../avatar/sprites";

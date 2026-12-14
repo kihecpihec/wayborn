@@ -18,7 +18,7 @@ const tabs = (page: Page) => page.getByRole('tab');
 const probes = (page: Page) => page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes);
 
 async function messagesTo(email: string, subject: string) {
-  const inbox = await (await fetch('http://127.0.0.1:54324/api/v1/messages')).json();
+  const inbox = await (await fetch(process.env.MAILPIT_URL + '/api/v1/messages')).json();
   return inbox.messages.filter((m: { Subject: string; To: { Address: string }[] }) =>
     m.Subject === subject && m.To.some((r) => r.Address === email)).length as number;
 }
@@ -128,10 +128,10 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   await page.unroute('**/auth/v1/resend**');
 
   // The newest code verifies the account.
-  const inbox = await (await fetch('http://127.0.0.1:54324/api/v1/messages')).json();
+  const inbox = await (await fetch(process.env.MAILPIT_URL + '/api/v1/messages')).json();
   const newest = inbox.messages.find((m: { Subject: string; To: { Address: string }[] }) =>
     m.Subject === 'Verify your Wayborn account' && m.To.some((r) => r.Address === email));
-  const content = await (await fetch('http://127.0.0.1:54324/api/v1/message/' + newest.ID)).json();
+  const content = await (await fetch(process.env.MAILPIT_URL + '/api/v1/message/' + newest.ID)).json();
   await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(content.Text.match(/\b\d{6}\b/)[0]);
   await page.getByRole('button', { name: 'Verify email' }).click();
   await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();

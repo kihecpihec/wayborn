@@ -1,7 +1,7 @@
 // Profile tab (PRF-01): name, coins, specialization, confirmed level and XP, the equipped character,
 // and Achievements / Collection / Records. Confirmed values come only from the server; adventures
 // waiting to sync are a separate estimate (PROGRESS-04..06) and are never added to them.
-import React, { useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";

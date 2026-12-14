@@ -1,4 +1,4 @@
-import React, { Children, Fragment, type ReactNode } from "react";
+import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";

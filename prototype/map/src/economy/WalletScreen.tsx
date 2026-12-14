@@ -1,5 +1,5 @@
 // Coin history. Not designed yet: the grouped-list pattern of Settings is reused (docs/m5-economy.md).
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";

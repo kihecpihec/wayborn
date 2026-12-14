@@ -2,6 +2,7 @@
 // refreshes when the account opens, when the app returns to the foreground and after the inbox is read; it
 // never blocks anything, and an unreachable server just leaves the last count.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useIsFocused } from "expo-router";
 import { AppState } from "react-native";
 import { useAccountId } from "../AccountContext";
 import { socialApi, type SocialApi } from "./api";
@@ -12,21 +13,23 @@ const Context = createContext<Value | null>(null);
 export function SocialProvider({ children }: { children: ReactNode }) {
   const accountId = useAccountId();
   const api = useMemo(() => socialApi(accountId), [accountId]);
-  const [unread, setUnread] = useState(0);
+  const [unread, setCount] = useState(0);
+  const generation = useRef(0);
+  const setUnread = useCallback((n: number) => {
+    generation.current++;
+    setCount(n);
+  }, []);
   const refreshUnread = useCallback(async () => {
+    const request = ++generation.current;
     const count = await api.unread();
-    if (typeof count === "number") setUnread(count);
+    if (request === generation.current && typeof count === "number") setCount(count);
   }, [api]);
   useEffect(() => {
-    let live = true;
-    void api.unread().then((count) => live && typeof count === "number" && setUnread(count));
+    void refreshUnread();
     const sub = AppState.addEventListener("change", (state) => state === "active" && void refreshUnread());
-    return () => {
-      live = false;
-      sub.remove();
-    };
-  }, [api, refreshUnread]);
-  const value = useMemo(() => ({ api, unread, refreshUnread, setUnread }), [api, unread, refreshUnread]);
+    return () => sub.remove();
+  }, [refreshUnread]);
+  const value = useMemo(() => ({ api, unread, refreshUnread, setUnread }), [api, unread, refreshUnread, setUnread]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -41,17 +44,52 @@ export function useSocial(): Value {
  * never changes under a mounted screen). Null data after loading means the server could not be reached.
  */
 export function useLoad<T>(load: () => Promise<T | null>, key: string) {
-  const [state, setState] = useState<{ status: "loading" | "ready" | "offline"; data: T | null }>({ status: "loading", data: null });
+  type State = { key: string; status: "loading" | "ready" | "offline"; data: T | null };
+  const empty: State = { key, status: "loading", data: null };
+  const [state, setState] = useState(empty);
   const latest = useRef(load);
+  const generation = useRef(0);
   useEffect(() => {
     latest.current = load;
   });
-  const run = useCallback(async () => {
+  const invalidate = useCallback(() => {
+    generation.current++;
+  }, []);
+  const reload = useCallback(async () => {
+    const request = ++generation.current;
     const data = await latest.current();
-    setState((s) => (data === null ? { status: "offline", data: s.data } : { status: "ready", data }));
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (generation.current !== request) return;
+    setState((previous) => ({
+      key,
+      status: data === null ? "offline" : "ready",
+      data: data ?? (previous.key === key ? previous.data : null),
+    }));
+  }, [key]);
   useEffect(() => {
-    void run();
-  }, [run]);
-  return { ...state, reload: run };
+    void reload();
+    return invalidate;
+  }, [reload, invalidate]);
+  function reset() {
+    setState(empty);
+    return reload();
+  }
+  return { ...(state.key === key ? state : empty), reload, reset };
+}
+
+// D25: hide cached content on blur/background and at the five-minute deadline,
+// before starting a new authorization request. A failed refresh cannot extend it.
+export function useCardSession() {
+  const focused = useIsFocused();
+  const [active, setActive] = useState(AppState.currentState === "active");
+  const [revision, renew] = React.useReducer((n) => n + 1, 0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => setActive(state === "active"));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    if (!active || !focused) return;
+    const timer = setInterval(renew, 5 * 60_000);
+    return () => clearInterval(timer);
+  }, [focused, active]);
+  return focused && active ? revision : null;
 }

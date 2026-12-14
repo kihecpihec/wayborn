@@ -1,19 +1,21 @@
 import "../locationTracker"; // defines the adventure location task before any screen exists
-import LocationSpikeScreen from "../LocationSpikeScreen";
-import React from "react";
 import { Stack } from "expo-router";
-import App from "../../App";
 import { AuthSessionProvider, useAuthSession } from "../entry/AuthSession";
 import { StartupScreen } from "../entry/StartupScreen";
 import { TestSafeArea } from "../entry/TestSafeArea";
 import { AppFonts } from "../ui/AppFonts";
-import ComponentShowcase from "../ui/ComponentShowcase";
+// Conditional entry points keep the review tools out of ordinary builds.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const ComponentShowcase = __DEV__ && process.env.EXPO_PUBLIC_UI_SHOWCASE === "1" ? require("../ui/ComponentShowcase").default : null;
+
+const LocationSpikeScreen = process.env.EXPO_PUBLIC_LOCATION_SPIKE === "1"
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ? require("../LocationSpikeScreen").default
+  : null;
 
 export default function Layout() {
-  if (process.env.EXPO_PUBLIC_LOCATION_SPIKE === "1")
-    return <LocationSpikeScreen />;
-  if (__DEV__ && process.env.EXPO_PUBLIC_WALKING_DEMO === "1") return <App />;
-  if (__DEV__ && process.env.EXPO_PUBLIC_UI_SHOWCASE === "1")
+  if (LocationSpikeScreen) return <LocationSpikeScreen />;
+  if (ComponentShowcase)
     return (
       <AppFonts>
         <ComponentShowcase />

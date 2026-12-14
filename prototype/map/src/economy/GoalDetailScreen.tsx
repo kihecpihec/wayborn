@@ -1,5 +1,4 @@
 // GOL-02 Goal details.
-import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";

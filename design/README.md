@@ -78,17 +78,15 @@ contracts explicitly before implementing capture, owner visibility or reward log
 
 ## Scope and implementation mapping
 
-Only accepted GPS samples are currently marked implemented in the feature catalog.
-The current app is a single `prototype/map/App.tsx` screen; the proposed routes in
-this manifest do not exist. Navigation owners must agree final Expo Router paths.
+Check the [feature catalog](../docs/specifications/FEATURES.md) for current status
+and the [Expo Router tree](../prototype/map/src/app/) for implemented routes.
 Feature references are family-level traceability, not claims that every scenario
 is fully represented by one frame. Consult every applicable Given/When/Then case.
 
 Confirmed product scope includes all five tabs, all three movement modes for v1,
 cosmetics with earned coins, goals, friends, guilds, notifications and seasons.
-Email/password with verification/recovery is a design proposal because the repository
-has not selected authentication methods. Guild approval requests, emblem selection,
-precise rewards and retention copy remain proposals or unresolved decisions.
+The app supports email verification and password recovery. Check the decision
+register for guild permissions, rewards and retention before using mockup copy.
 Chests are optional M10 and intentionally excluded from launch navigation. Payments,
 chat, trading and live friend tracking are excluded. Do not invent these features.
 

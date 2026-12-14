@@ -14,6 +14,7 @@ export function createSessionTracker<T>(
 ) {
   let signedIn = false;
   let first = true;
+  let expired = false;
   let queue: Promise<unknown> = savedAccount.then(
     (id) => {
       // A saved session counts as signed in until Supabase says otherwise.
@@ -25,7 +26,8 @@ export function createSessionTracker<T>(
     onAuthChange(session: T | null) {
       queue = queue.then(() => {
         // Read at event time: a sign-out the player asked for is flagged just before it.
-        const expired = !session && signedIn && !takeRequestedSignOut();
+        if (session) expired = false;
+        else if (signedIn) expired = !takeRequestedSignOut();
         signedIn = session !== null;
         first = false;
         publish({ session, expired });

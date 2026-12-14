@@ -5,11 +5,13 @@ import { useAccountId } from "../AccountContext";
 import { competitionApi } from "./api";
 import type { CompetitionState } from "./types";
 
-// Only refresh on focus, foreground and the published boundary. No background timer.
+// A server sample advances with monotonic time even if the user changes the phone clock.
+const readClock = () => ({ elapsed: performance.now(), wall: Date.now() });
 export function useSeason() {
   const account = useAccountId();
   const api = useMemo(() => competitionApi(account), [account]);
-  const [state, set] = useState<CompetitionState | null>(null);
+  const [sample, set] = useState<{ state: CompetitionState; at: number } | null>(null);
+  const [clock, advance] = useState(readClock);
   useFocusEffect(
     useCallback(() => {
       let live = true,
@@ -18,22 +20,39 @@ export function useSeason() {
       async function read() {
         const seq = ++request;
         const value = await api.state();
-        if (!live || seq !== request || !value) return;
-        set(value);
+        if (!live || seq !== request) return;
         clearTimeout(timer);
+        if (!value) {
+          timer = setTimeout(read, 60_000);
+          return;
+        }
+        const next = readClock();
+        set({ state: value, at: next.elapsed });
+        advance(next);
         const end = value.season?.endsAt;
         if (end) timer = setTimeout(read, Math.min(86400000, Math.max(30000, end - value.now)));
       }
+      const tick = setInterval(() => advance(readClock()), 30_000);
       void read();
       const sub = AppState.addEventListener("change", (s) => {
-        if (s === "active") void read();
+        if (s === "active") {
+          advance(readClock());
+          void read();
+        }
       });
       return () => {
         live = false;
+        clearInterval(tick);
         clearTimeout(timer);
         sub.remove();
       };
     }, [api]),
   );
-  return state;
+  return useMemo(
+    () => ({
+      season: sample?.state.season,
+      now: sample ? sample.state.now + Math.max(0, clock.elapsed - sample.at) : clock.wall,
+    }),
+    [sample, clock],
+  );
 }

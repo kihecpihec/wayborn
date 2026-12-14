@@ -1,5 +1,5 @@
 // GOL-05 Completed goals: this week and last week, with what was actually collected.
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";

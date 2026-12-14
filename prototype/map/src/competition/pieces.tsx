@@ -1,4 +1,4 @@
-import React, { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
 import { AppText as T, AvatarPortrait, Icon, color as c, palette, radius, ListGroup, type IconName } from "../ui";
 import { Emblem } from "../guild/parts";
@@ -18,6 +18,19 @@ export type Entry = {
 export const row = { flexDirection: "row", alignItems: "center", gap: 12 } as const;
 export const center = { alignItems: "center", justifyContent: "center" } as const;
 export const points = (n: number) => n.toLocaleString("en") + " pts";
+export function WardrobeStage({height,children}: {height:number; children:ReactNode}) {
+  return (
+    <View style={[center, {height, overflow:"hidden", borderRadius:22}]}>
+      <Image
+        source={require("../../assets/ui/stage-wardrobe.png")}
+        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+        resizeMode="stretch"
+      />
+      {children}
+    </View>
+  );
+}
+
 export function Rise({
   children,
   delay = 0,

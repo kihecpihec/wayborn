@@ -44,7 +44,6 @@ export function createSyncController(options: {
   let rerunRequested = false;
   let resumeRequested = false;
   let failureAttempts = 0;
-  let cached: { db: WalkDatabase; transport: SyncTransport; worker: ReturnType<typeof createSyncWorker> } | null = null;
 
   function update(patch: Partial<SyncSnapshot>) {
     snapshot = { ...snapshot, ...patch };
@@ -82,16 +81,11 @@ export function createSyncController(options: {
         return null;
       }
       if (disposed || !options.isCurrent()) return null;
-      if (!cached || cached.db !== db || cached.transport !== transport) {
-        cached = {
-          db, transport,
-          worker: createSyncWorker({
-            accountId: options.accountId, db, transport, sha256Hex: options.sha256Hex, isCurrent: () => !disposed && options.isCurrent(), now,
-          }),
-        };
-      }
+      const worker = createSyncWorker({
+        accountId: options.accountId, db, transport, sha256Hex: options.sha256Hex, isCurrent: () => !disposed && options.isCurrent(), now,
+      });
       update({ availability: "available", running: true, error: "" });
-      const report = await cached.worker.run();
+      const report = await worker.run();
       update({ running: false, lastReport: report, lastRunAt: now() });
       if (report.paused !== "account_changed") await scheduleRetry(db, report);
       return report;

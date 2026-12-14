@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "FEED",
+      "before": "2b096196cf3941599c4473508ead3f9e10cab60c9bf2e63826e3f4a4bb2e825b",
+      "after": "36a9181da1c2cdc4fe0ef521995999e46c0562e6534d5ea5f769c27bbb3d6278",
+      "rationale": "Resolve contradictory defaults using D25 points 5 and 12.",
+      "impact": "Withhold unverified audience and expire cached cards. No status or scenario changes.",
+      "review": "Verify new versus existing accounts, expired reads and per-adventure overrides."
+    }
+  ]
+}

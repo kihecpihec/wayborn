@@ -1,7 +1,7 @@
 // Create guild (GLD-03) and, for the Leader, Edit guild (same form; the name is fixed after creation, D26 point 3).
 // Custom emblem painting is not built: six original pixel emblems. The description is one line plus a counter, because the
 // shared text field is single-line (reported as a deviation).
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";

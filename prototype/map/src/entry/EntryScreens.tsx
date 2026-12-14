@@ -6,7 +6,7 @@
 // layout's protected groups switch to onboarding or the app, so no screen navigates
 // to the Map itself.
 import { router, useFocusEffect } from "expo-router";
-import React, {
+import {
   createContext,
   useCallback,
   useContext,

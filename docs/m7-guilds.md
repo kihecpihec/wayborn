@@ -3,7 +3,7 @@
 Scope: roadmap milestone 7 (`TEAM`), decision D26 (`guild-rules-v1`, accepted 13 December 2026 after the owner's consultation).
 Designs: GLD-01 Discover (`hivtG`), GLD-03 Create guild (`kc4B9`), GLD-04 Guild overview (`R7dPv`), GLD-07 Guild details and
 members (`Yq6ev`). GLD-12 (Competition and leaderboard) is M8 and is not built. Backend:
-`supabase/migrations/202612160001_guilds.sql`. Tests: `prototype/map/acceptance/guild.test.ts` (real local Supabase, run in
+`supabase/migrations/202612160001_guilds.sql`. Tests: `prototype/map/acceptance/guild.suite.ts` (real local Supabase, run in
 a child process with a 384 MB heap cap by `exerciseGuild.ts`) and `src/guildModel.test.ts`.
 
 ## Rules (D26)

@@ -1,5 +1,5 @@
 // A native form sheet's content; the browser has no form sheet, so it draws one (as in SET-08).
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, layout, radius } from "../ui";

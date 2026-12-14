@@ -31,9 +31,9 @@ const sheetOptions =
         contentStyle: { backgroundColor: color.surfaceSheet },
       } as const);
 
-// COS-04 scrolls, which a fitToContents form sheet cannot host reliably on iOS (content collapsed to
+// COS-04 and adventure results scroll, which a fitToContents form sheet cannot host reliably on iOS (content collapsed to
 // nothing on device). Native uses a full-height "modal" page sheet, as the username route does.
-const itemSheetOptions =
+const scrollSheetOptions =
   Platform.OS === "web"
     ? sheetOptions
     : ({ presentation: "modal", contentStyle: { backgroundColor: color.surfaceSheet } } as const);
@@ -64,13 +64,13 @@ export default function SignedInLayout() {
               <ShareShapeSync />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
-                {/* Completion and sync results (M2-06..M2-08, M2-10): a native form sheet over
+                {/* Completion and sync results (M2-06..M2-08, M2-10): a scrolling modal over
                   the Map. The browser has no form sheet; the content draws its own there. */}
-                <Stack.Screen name="adventure/[id]" options={sheetOptions} />
-                {/* Sign out (SET-08): a native form sheet over Profile and Settings. */}
+                <Stack.Screen name="adventure/[id]" options={scrollSheetOptions} />
+                {/* Sign out (SET-08): a scrolling modal over Profile and Settings. */}
                 <Stack.Screen name="sign-out" options={sheetOptions} />
                 {/* M5: item preview and purchase (COS-04), goal claim (GOL-03) and result (GOL-04). */}
-                <Stack.Screen name="item/[id]" options={itemSheetOptions} />
+                <Stack.Screen name="item/[id]" options={scrollSheetOptions} />
                 <Stack.Screen name="claim" options={sheetOptions} />
                 <Stack.Screen name="collected" />
                 <Stack.Screen name="username" options={{ presentation: "modal" }} />

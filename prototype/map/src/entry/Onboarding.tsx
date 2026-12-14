@@ -10,7 +10,7 @@ import * as Location from "expo-location";
 import { locationUse, safetyLine } from "../locationExplanation";
 import { markLocationExplained } from "../locationExplained";
 import { router } from "expo-router";
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
 import { saveFirstSpecialization } from "../specialization/storage";
@@ -208,9 +208,8 @@ export function LocationRoute() {
     run(async () => {
       await markLocationExplained(); // this screen is the explanation (ACCESS-04)
       try {
-        // Permission only, on this device: no position is read and nothing about the
-        // answer is stored with the account. A fix is taken only when the player starts
-        // an adventure (LIFE-01, GPS rules); a refusal is handled there as before.
+        // This step asks for permission only. The Map can show an idle position
+        // later, but only an adventure records a track.
         await Location.requestForegroundPermissionsAsync();
       } catch {
         // The start flow asks again and explains a refusal.
@@ -243,8 +242,8 @@ export function LocationRoute() {
         </View>
         <View style={{ gap: 22, marginTop: 26 }}>
           <FeatureRow icon="walk" title={locationUse.title} detail={locationUse.detail} />
-          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="Friends see only zone snapshots you share." />
-          <FeatureRow icon="settings" title="You stay in control" detail="Change it any time in your phone's Settings." />
+          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="New players share summaries with friends." />
+          <FeatureRow icon="settings" title="Change sharing in Settings" detail="Manage GPS in your phone’s settings." />
         </View>
         <View style={styles.fill} />
         <Button label="Allow location access" icon="location" onPress={allow} loading={busy} style={{ marginTop: 24 }} />

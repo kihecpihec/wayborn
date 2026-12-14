@@ -35,6 +35,8 @@ browser GPS requires localhost or HTTPS.
 
 ## Baseline checks
 
+Before `npm test`, [start the local backend and submission function](prototype/map/README.md#local-m2-submission-and-sync).
+
 ```sh
 python3 scripts/check_docs.py
 python3 scripts/specifications.py
@@ -54,11 +56,12 @@ npm run build:web
 as TODO, never as working functionality. CI fails for missing coverage of a feature
 marked implemented. Existing renderer/unit tests remain useful secondary checks.
 
-After sign-in, the Expo app opens into a browsable Map Home preview. The walking prototype is available
-through a development flag. Foreground walks can be started from Map Home after
-email/password sign-in. Native SQLite keeps account-owned drafts and a local
-completion outbox; browser walks stay in memory. H3 gameplay persistence, capture,
-confirmed rewards and backend synchronization remain planned. See the
-[validation record](docs/07-validation.md) for hosted auth checks and outstanding
-device evidence. Mockups use sample data; a green baseline does not mean the
-finished MVP is available.
+After sign-in, start a walking, running or cycling adventure on the Map.
+Native SQLite keeps drafts and pending work per account. The submission service
+validates tracks and confirms H3 discoveries, captures and rewards. Browser
+recordings last for the current session only. Exact routes stay private.
+New accounts default to sharing summaries with friends after confirmation
+when a display name is set. Change this in Activity sharing.
+
+See the [validation record](docs/07-validation.md) and [testing guide](docs/testing/README.md)
+for backend and physical-device evidence.

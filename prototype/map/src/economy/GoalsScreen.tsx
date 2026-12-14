@@ -1,6 +1,6 @@
 // GOL-01 Goals overview. Windows, progress and claim state are the server's; the countdown runs on the
 // server's clock. Places waiting to sync are drawn dashed and never counted.
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { largeSprite } from "../avatar/sprites";

@@ -52,6 +52,7 @@ export type ResultModel =
       confirmedAt: string;
       headline: string;
       detail: string;
+      discoveryXp: number;
       xp: number;
       level: Level;
       note: string | null;
@@ -81,6 +82,7 @@ export function resultModel(input: ResultInput): ResultModel {
       confirmedAt: input.formatTime(result.finalizedAt),
       headline: discoveryHeadline(places),
       detail: `${formatPlaces(places)} · confirmed · permanent`,
+      discoveryXp: result.xpAwarded - (result.capture?.xp ?? 0),
       xp: result.xpAwarded,
       ...(input.capture && { capture: input.capture }),
       level: level(input.progress, 0),

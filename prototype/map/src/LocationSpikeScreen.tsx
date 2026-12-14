@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import Destination from "./Destination";
 import { readSpike, spikeRunning, startSpike, stopSpike } from "./locationSpike";

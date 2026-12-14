@@ -1,5 +1,5 @@
 // The Guild tab includes Weekly Frontier for members and solo players. Every state is explained: loading, offline, the wait after leaving.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { LinkRow } from "../competition/pieces";
@@ -9,7 +9,6 @@ import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice, Portrait } from "../social/parts";
 import { ZoneImage } from "../territory/ZoneImage";
 import { Emblem, GuildRow, RoleChip, SpecBadge } from "./parts";
-import { loadGuildGround } from "./territory";
 import { useLoad } from "../social/SocialProvider";
 import { useGuild } from "./GuildProvider";
 import { heldText, joinMessage, waitText, zoneCount, zonesText, OFFLINE_NOTE } from "./model";
@@ -132,7 +131,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const { api, refresh } = useGuild();
   const guild = state.guild!;
   const viewLoad = useLoad(() => api.view(guild.id), `${guild.id}:${guild.areaM2}`);
-  const groundLoad = useLoad(() => loadGuildGround(api), `${guild.id}:${guild.areaM2}`);
+  const { ground: groundLoad } = useGuild();
   const view = viewLoad.data;
   const cells = useMemo(() => (groundLoad.data ? groundLoad.data.cells.map((c) => c[0]) : null), [groundLoad.data]);
   const roster = useMemo(() => (view && view.status === "ok" ? (view.roster ?? []) : []), [view]);
@@ -164,7 +163,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
             <Chip label="Zones only · no routes" icon="shieldCheck" surface="glass" />
             <AppText variant="cardTitle">Guild territory</AppText>
             <AppText variant="caption" tone="textSecondary">
-              {cells === null ? "Loading…" : cells.length > 0 ? `${zonesText(zones)} · view on map` : "No guild ground in your revealed map yet"}
+              {cells === null ? (groundLoad.status === "offline" ? "Ground unavailable" : "Loading…") : cells.length > 0 ? `${zonesText(zones)} · view on map` : "No guild ground in your revealed map yet"}
             </AppText>
           </View>
         </Pressable>

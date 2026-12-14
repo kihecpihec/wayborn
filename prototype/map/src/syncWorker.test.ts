@@ -419,3 +419,91 @@ test("backoff grows, is bounded and never goes down", () => {
   assert.equal(Math.max(...delays), 15 * 60_000);
   assert.equal(backoffMs(0), 5_000);
 });
+
+test("territory continues past 25 pages and never swaps in a stalled cursor", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const server = new FakeServer("a");
+    const transport = server.transport();
+    const store = syncStorage(f.db, "account-a");
+    let page = 0;
+    transport.territory = async () => ({
+      cells: [],
+      asOf: ++page,
+      next: page < 26 ? String(page).padStart(3, "0") : null,
+    });
+    await worker(f, server, "account-a", { transport }).run();
+    assert.equal(page, 26);
+    assert.equal((await store.territory()).asOf, 1);
+    transport.territory = async () => ({ cells: [], asOf: 99, next: "stalled" });
+    await worker(f, server, "account-a", { transport }).run();
+    assert.equal((await store.territory()).asOf, 1);
+  } finally {
+    f.close();
+  }
+});
+
+test("only the chosen clock hold can retry early and upload Retry-After reaches the scheduler", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const server = new FakeServer("a");
+    const store = syncStorage(f.db, "account-a");
+    for (const id of ["one", "two", "limited"]) {
+      await finish(f.db, "account-a", id);
+      await store.begin(id, NOW);
+      await store.hold(id, id === "limited" ? "rate_limited" : "clock_ahead", NOW + 50000, NOW);
+    }
+    await store.retryClock("one", NOW);
+    await store.retryClock("limited", NOW);
+    assert.deepEqual(
+      (await store.queue(NOW)).map((e) => e.id),
+      ["one"],
+    );
+    server.failures.push(() => new TransportError("rate_limited", 90000));
+    assert.equal((await worker(f, server).run()).retryAfterMs, 90000);
+  } finally {
+    f.close();
+  }
+});
+
+test("an unsupported saved rules version cannot be relabelled and uploaded", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    await finish(f.db, "account-a", "old");
+    await f.db.run("UPDATE walk_meta SET rules_version = 'retired' WHERE walk_id = 'old'");
+    const server = new FakeServer("a");
+    const report = await worker(f, server).run();
+    assert.deepEqual(report.rejected, [{ id: "old", code: "unsupported_rules_version" }]);
+    assert.deepEqual(server.calls(":chunk:"), []);
+    assert.equal(server.commits, 0);
+  } finally {
+    f.close();
+  }
+});
+
+test("journal durations omit pauses, remote-only results and other accounts", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    await finish(
+      f.db,
+      "account-a",
+      "one",
+      FINISHED,
+      [0, 1000, 70000, 72500].map((t, i) => ({
+        ...fixtureSamples[i],
+        segment: i < 2 ? 0 : 1,
+        timestamp: fixtureSamples[0].timestamp + t,
+      })),
+    );
+    await finish(f.db, "account-b", "other");
+    const store = walkStorage(f.db, "account-a");
+    assert.deepEqual(await store.durations(["one", "other", "remote"]), { one: 3.5 });
+    assert.deepEqual(await store.durations([]), {});
+  } finally {
+    f.close();
+  }
+});

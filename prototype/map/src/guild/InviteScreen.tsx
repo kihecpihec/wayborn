@@ -1,6 +1,6 @@
 // Invite a friend (the "Invite a friend" button of GLD-07). Only friends can be invited (D26 point 1); the list comes from
 // the M6 friends API and each row shows what happened to the last invitation.
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
 import { AppText, Button, ListGroup, haptics } from "../ui";
