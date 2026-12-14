@@ -19,6 +19,16 @@ export default function Layout() {
         <ComponentShowcase />
       </AppFonts>
     );
+  if (__DEV__ && process.env.EXPO_PUBLIC_M8_GALLERY === "1") {
+    // Development-only M8 design gallery; the dead branch is dropped from production bundles.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const Gallery = require("../ui/m8gallery/Gallery").default;
+    return (
+      <AppFonts>
+        <Gallery />
+      </AppFonts>
+    );
+  }
   return (
     // Blocks on the bundled fonts (a failure falls back to system fonts). Safe since
     // auth events are ordered after the saved-account read (docs/ui-foundation.md, L12).

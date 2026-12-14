@@ -1,0 +1,252 @@
+{
+ "purpose": "Development-only M8 design gallery (Pencil allowance exhausted; wayborn.pen untouched). Built from shipped RN components, tokens, fonts and pixel assets. Synthetic data.",
+ "run": "cd prototype/map && EXPO_PUBLIC_M8_GALLERY=1 npx expo start --web --port 8093  # open http://127.0.0.1:8093 (?frame=<id> for one frame)",
+ "screenshots": "EXPO_PUBLIC_M8_GALLERY=1 SHOTS_DIR=<dir> npx playwright test ui/m8-gallery.spec.ts",
+ "canonical": "Only GLD-12 (CsaQs) and GLD-04 (R7dPv) exist in the Pencil file; every other frame is a proposal pending owner approval.",
+ "deviations": [
+  "Placeholder icons: shipped SF/Material mapping has no trophy; 'sparkles' stands in for coins/items.",
+  "Season cosmetics art is proposed, not yet wired into the avatar renderer or shop.",
+  "Map frames use the bundled basemap image, not the live fog renderer.",
+  "Web build screenshots are not device evidence."
+ ],
+ "frames": [
+  {
+   "id": "gld04-running",
+   "group": "Guild overview (GLD-04)",
+   "title": "Card: round running",
+   "note": "Existing card gains the live rank and the countdown.",
+   "screenshot": "screenshots/gld04-running.png"
+  },
+  {
+   "id": "gld04-upcoming",
+   "group": "Guild overview (GLD-04)",
+   "title": "Card: round upcoming",
+   "note": "Between rounds.",
+   "screenshot": "screenshots/gld04-upcoming.png"
+  },
+  {
+   "id": "gld04-review",
+   "group": "Guild overview (GLD-04)",
+   "title": "Card: in review",
+   "note": "24 hour review hold.",
+   "screenshot": "screenshots/gld04-review.png"
+  },
+  {
+   "id": "gld04-none",
+   "group": "Guild overview (GLD-04)",
+   "title": "Card: no round",
+   "note": "Nothing scheduled.",
+   "screenshot": "screenshots/gld04-none.png"
+  },
+  {
+   "id": "board-walk",
+   "group": "Individual boards",
+   "title": "Board: walk",
+   "note": "Friends, guild mates and opted-in players.",
+   "screenshot": "screenshots/board-walk.png"
+  },
+  {
+   "id": "board-run",
+   "group": "Individual boards",
+   "title": "Board: run",
+   "note": "Mode-specific board.",
+   "screenshot": "screenshots/board-run.png"
+  },
+  {
+   "id": "board-empty",
+   "group": "Individual boards",
+   "title": "Board: empty",
+   "note": "Under 10 cells.",
+   "screenshot": "screenshots/board-empty.png"
+  },
+  {
+   "id": "board-visibility",
+   "group": "Individual boards",
+   "title": "Visibility and opt-in",
+   "note": "Global boards are off by default.",
+   "screenshot": "screenshots/board-visibility.png"
+  },
+  {
+   "id": "map-countdown",
+   "group": "Map and reset",
+   "title": "Map: countdown",
+   "note": "Season reset countdown near the end.",
+   "screenshot": "screenshots/map-countdown.png"
+  },
+  {
+   "id": "map-resetday",
+   "group": "Map and reset",
+   "title": "Map: reset day",
+   "note": "Final day warning.",
+   "screenshot": "screenshots/map-resetday.png"
+  },
+  {
+   "id": "map-post",
+   "group": "Map and reset",
+   "title": "Map: after reset",
+   "note": "Fresh ownership, discoveries kept.",
+   "screenshot": "screenshots/map-post.png"
+  },
+  {
+   "id": "map-stale",
+   "group": "Map and reset",
+   "title": "Map: stale cache",
+   "note": "Cached territory from an ended season is hidden.",
+   "screenshot": "screenshots/map-stale.png"
+  },
+  {
+   "id": "result-review",
+   "group": "Results",
+   "title": "Round result: in review",
+   "note": "Reward held for 24 hours.",
+   "screenshot": "screenshots/result-review.png"
+  },
+  {
+   "id": "result-collected",
+   "group": "Results",
+   "title": "Round result: collected",
+   "note": "Reward paid.",
+   "screenshot": "screenshots/result-collected.png"
+  },
+  {
+   "id": "archive-list",
+   "group": "History",
+   "title": "Season history",
+   "note": "Every round, with removed results marked.",
+   "screenshot": "screenshots/archive-list.png"
+  },
+  {
+   "id": "season-end",
+   "group": "Season",
+   "title": "Season over",
+   "note": "What is kept and what resets.",
+   "screenshot": "screenshots/season-end.png"
+  },
+  {
+   "id": "season-new",
+   "group": "Season",
+   "title": "New season",
+   "note": "Fresh ground.",
+   "screenshot": "screenshots/season-new.png"
+  },
+  {
+   "id": "profile-seasons",
+   "group": "Profile and wardrobe",
+   "title": "Profile: Seasons",
+   "note": "Season placements and earned items.",
+   "screenshot": "screenshots/profile-seasons.png"
+  },
+  {
+   "id": "wardrobe-season",
+   "group": "Profile and wardrobe",
+   "title": "Wardrobe: Season exclusive",
+   "note": "Earned and locked states.",
+   "screenshot": "screenshots/wardrobe-season.png"
+  },
+  {
+   "id": "cosmetics",
+   "group": "Cosmetics art",
+   "title": "Season cosmetics on both bases",
+   "note": "Large, map mini sprite and on a map tile.",
+   "screenshot": "screenshots/cosmetics.png"
+  },
+  {
+   "id": "inbox",
+   "group": "Notifications",
+   "title": "Inbox and push",
+   "note": "Result, reward, removal and reset.",
+   "screenshot": "screenshots/inbox.png"
+  },
+  {
+   "id": "disqualified",
+   "group": "Fair play",
+   "title": "Result removed",
+   "note": "Before and after release.",
+   "screenshot": "screenshots/disqualified.png"
+  },
+  {
+   "id": "capture-protected",
+   "group": "Capture",
+   "title": "Guild ground kept",
+   "note": "Capture result note.",
+   "screenshot": "screenshots/capture-protected.png"
+  },
+  {
+   "id": "errors",
+   "group": "States",
+   "title": "Error and unavailable",
+   "note": "Failure and cancelled-round states.",
+   "screenshot": "screenshots/errors.png"
+  },
+  {
+   "id": "gld12-running",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: running",
+   "note": "Canonical GLD-12 plus a provisional banner-free layout.",
+   "screenshot": "screenshots/gld12-running.png"
+  },
+  {
+   "id": "gld12-upcoming",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: upcoming",
+   "note": "Before the first claim of the round.",
+   "screenshot": "screenshots/gld12-upcoming.png"
+  },
+  {
+   "id": "gld12-late",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: joined too late",
+   "note": "Not on the roster this round.",
+   "screenshot": "screenshots/gld12-late.png"
+  },
+  {
+   "id": "gld12-review",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: in review",
+   "note": "Frozen, 24 hour hold.",
+   "screenshot": "screenshots/gld12-review.png"
+  },
+  {
+   "id": "gld12-final",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: final",
+   "note": "Reward ready to collect.",
+   "screenshot": "screenshots/gld12-final.png"
+  },
+  {
+   "id": "gld12-cancelled",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: cancelled",
+   "note": "No rewards, no standings.",
+   "screenshot": "screenshots/gld12-cancelled.png"
+  },
+  {
+   "id": "gld12-offline",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: offline / stale",
+   "note": "Cached standings with a retry.",
+   "screenshot": "screenshots/gld12-offline.png"
+  },
+  {
+   "id": "gld12-noguild",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Standings: no guild",
+   "note": "Boards still available.",
+   "screenshot": "screenshots/gld12-noguild.png"
+  },
+  {
+   "id": "gld12-running-territory",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Territory tab",
+   "note": "Held ground summary.",
+   "screenshot": "screenshots/gld12-running-territory.png"
+  },
+  {
+   "id": "gld12-running-rules",
+   "group": "Weekly Frontier (GLD-12)",
+   "title": "Rules tab",
+   "note": "Trial rules at a glance.",
+   "screenshot": "screenshots/gld12-running-rules.png"
+  }
+ ]
+}
