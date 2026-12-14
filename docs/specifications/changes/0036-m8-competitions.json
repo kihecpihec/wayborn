@@ -21,7 +21,7 @@
       "before": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
       "after": "69ba0b2af42eae661fb32e108d94fbab4d9303afe0d410ff9e168dc3dbcb3203",
       "rationale": "D27: ground held by a fellow guild member is protected from capture.",
-      "impact": "One rule and CLAIM-07 added. Existing CLAIM-01..06 are unchanged (no guild means no protection).",
+      "impact": "One rule and CLAIM-07 added. Existing CLAIM-01..06 keep their scenarios (no guild means no protection); CLAIM-06's executable expectation changed deliberately: after the 24 hour rule a repeat payment in the same season is 5 XP per cell, not 10 (D27 amending D22).",
       "review": "Review the protection ends with the membership, nothing is paid or scored for protected cells and the loop still reveals through them."
     },
     {
