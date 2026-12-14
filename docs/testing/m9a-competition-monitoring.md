@@ -76,3 +76,13 @@ Round 1 ends on 21 December 00:00 UTC and its release comes 24 hours after final
 2. Run `python3 scripts/competition_watch.py preflight` straight afterwards. It reads only tables and functions that #59 keeps, and must still pass.
 3. Do not deploy anything between 21 December 00:00 and 22 December 01:00 UTC except to fix the settlement itself.
 
+### Shared evaluator: OTA alone is not enough (#60)
+
+The `expeditions` Edge Function imports `prototype/map/src/rules/evaluator.ts` and `rules/capture.ts` from the app source and recomputes every capture on the server (`evaluateCapture`). #60 changes `rules/capture.ts` (poor readings after a break wait for a settled fix), so it changes server behaviour, not only the client preview.
+
+- **OTA first, function later** leaves new apps previewing a joined track that the old server still treats as broken: the player sees a capture that the server then credits differently.
+- **Function first, OTA later** makes the server accept joins that old app builds do not preview. This is the safer half, because the server is authoritative and the preview is provisional.
+- Deploy the function and publish the OTA as one release, function first. #60 does not change `CAPTURE_RULES_VERSION`, so records written before and after the function deployment carry the same rules id although they were computed differently. Ask the author to bump it, or record the deployment time as the boundary.
+- #59 also needs a function deployment (shared evaluator). If both are going out, deploy the function **once**, from a `dev` that contains both, after #59's migrations. Two separate deployments in the window around 21 December would be avoidable risk.
+- Before the function deployment run `scripts/staging_backup.sh`; afterwards run `competition_watch.py preflight`.
+
