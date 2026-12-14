@@ -86,6 +86,9 @@ let roundNumber = 1000 + Math.floor(Math.random() * 8000);
 async function round(window: { from: number; to: number } = { from: 0, to: 3_600_000 }) {
   const startsAt = new Date(Date.now() + window.from).toISOString();
   const endsAt = new Date(Date.now() + window.to).toISOString();
+  // The scheduler publishes preseason rounds too (max + 1), so take the next free number from the database.
+  const last = (await admin.from("competitions").select("round").eq("season_id", 1).order("round", { ascending: false }).limit(1).maybeSingle()).data?.round ?? 0;
+  roundNumber = Math.max(roundNumber, last + 1);
   const { data, error } = await admin.from("competitions").insert({ season_id: 1, round: roundNumber++, starts_at: startsAt, ends_at: endsAt }).select("id").single();
   assert.ifError(error);
   rounds.push(data!.id);
@@ -574,6 +577,8 @@ async function scratchSeason(kind: "official" | "beta", rows: { who: Player; gui
     assert.equal((await tick(roundIds[0])).released, 1);
     assert.equal((await rpc(admin, "competition_cancel", { p_competition: roundIds[1] })).status, "cancelled");
     await rpc(admin, "competition_tick", {}); // the scheduler's real-time pass settles the season
+    // ... and publishes the next weekly beta round, which these tests must not keep.
+    await admin.from("competitions").delete().eq("season_id", 1).eq("status", "scheduled").gt("starts_at", new Date().toISOString());
   } else for (const id of roundIds) assert.equal((await tick(id)).released, 1);
   const paidAt = async () => (await admin.from("seasons").select("rewards_paid_at").eq("id", season).single()).data!.rewards_paid_at as string | null;
   const items = async (p: Player) => ((await admin.from("inventory").select("item_id").eq("user_id", p.id).eq("source", "season")).data ?? []).map((r) => (r.item_id as string).replace(/^s\d+_/, "")).sort();
@@ -901,9 +906,9 @@ begin
   insert into r values ('locked', to_jsonb((select locked_at is not null from public.competitions where id = new_id)));
   -- (one transaction has one start time, so stamp the earlier capture a minute before it, as a real earlier request would be)
   update public.capture_transfers set at = now() - interval '1 minute' where cell = '8b00000000003ff';
-  insert into r values ('claim_before_start', to_jsonb((select count(*) from public.competition_claims(new_id, 'individual'))));
+  insert into r values ('claim_before_start', to_jsonb((select count(*) from public.competition_claims(new_id, 'individual') c where c.user_id = u)));
   insert into public.territory(cell, owner_id, captured_at, expedition_id) values ('8b00000000004ff', u, 1, gen_random_uuid());
-  insert into r values ('claim_after_start', to_jsonb((select count(*) from public.competition_claims(new_id, 'individual'))));
+  insert into r values ('claim_after_start', to_jsonb((select count(*) from public.competition_claims(new_id, 'individual') c where c.user_id = u)));
   insert into r values ('second_start', to_jsonb(pg_temp.attempt('select public.competition_start_beta_now()')));
   insert into r values ('next_week', to_jsonb(pg_temp.attempt(format('select public.competition_schedule_beta(%L)', nextmon + interval '7 days'))));
   insert into r values ('numbers', to_jsonb((select jsonb_agg(round order by starts_at) from public.competitions where season_id = 1)));
