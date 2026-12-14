@@ -6,7 +6,8 @@ import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState
 import type { ExpeditionPlan } from "./expeditionPlan.ts";
 import { inWriteOrder, type WalkDatabase } from "./walkStorage";
 
-export type Territory = { asOf: number; cells: TerritoryCell[]; owners?: TerritoryOwners };
+/** `season` is the ownership season the projection belongs to (M8); absent for a projection from an older server. */
+export type Territory = { asOf: number; cells: TerritoryCell[]; owners?: TerritoryOwners; season?: number; seasonEndsAt?: number | null };
 export type SyncEntry = { id: string; finishedAt: number; attempts: number; state: LocalSyncState };
 export type SyncProgress = { cursor: number; xp: number; level: number; discoveredCells: number };
 
@@ -240,8 +241,11 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
         if (territory.asOf < (await store.territory()).asOf) return false;
         await db.run("INSERT OR REPLACE INTO territory_cache (account_id, as_of, cells_json) VALUES (?, ?, ?)",
           accountId, territory.asOf,
-          // The cells alone (as before) unless there are owner appearances to keep with them.
-          JSON.stringify(territory.owners && Object.keys(territory.owners).length ? { cells: territory.cells, owners: territory.owners } : territory.cells));
+          // The cells alone (as before) unless there are owner appearances or a season to keep with them.
+          JSON.stringify(territory.owners && Object.keys(territory.owners).length || territory.season !== undefined
+            ? { cells: territory.cells, ...(territory.owners && Object.keys(territory.owners).length ? { owners: territory.owners } : {}),
+                ...(territory.season !== undefined ? { season: territory.season, seasonEndsAt: territory.seasonEndsAt ?? null } : {}) }
+            : territory.cells));
         return true;
       }));
     },
@@ -250,8 +254,11 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
       const [row] = await db.all<{ asOf: number; json: string }>(
         "SELECT as_of AS asOf, cells_json AS json FROM territory_cache WHERE account_id = ?", accountId);
       if (!row) return { asOf: 0, cells: [] };
-      const value = JSON.parse(row.json) as TerritoryCell[] | { cells: TerritoryCell[]; owners?: TerritoryOwners };
-      return Array.isArray(value) ? { asOf: row.asOf, cells: value } : { asOf: row.asOf, cells: value.cells, ...(value.owners ? { owners: value.owners } : {}) };
+      const value = JSON.parse(row.json) as TerritoryCell[] | { cells: TerritoryCell[]; owners?: TerritoryOwners; season?: number; seasonEndsAt?: number | null };
+      return Array.isArray(value) ? { asOf: row.asOf, cells: value } : {
+        asOf: row.asOf, cells: value.cells, ...(value.owners ? { owners: value.owners } : {}),
+        ...(typeof value.season === "number" ? { season: value.season, seasonEndsAt: value.seasonEndsAt ?? null } : {}),
+      };
     },
 
     /** Confirmed results, oldest first. Includes walks recorded on another device. */

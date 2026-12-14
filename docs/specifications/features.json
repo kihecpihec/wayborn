@@ -105,7 +105,7 @@
       "goal": "Let a player securely return to their own progress.",
       "rules": [
         "Derive identity from authentication.",
-        "Support sign-in/out and the selected flow\u2019s verification and recovery.",
+        "Support sign-in/out and the selected flow’s verification and recovery.",
         "Never discard queued work on session expiration.",
         "Google sign-in uses the browser-based OAuth authorization-code flow with PKCE through Supabase Auth; the app never holds the Google client secret. A Google identity with the same verified email as an existing account signs into that account instead of creating a second one. Cancelling or failing Google sign-in leaves the player signed out with a clear message and keeps saved walks.",
         "A returning player with a valid session skips account entry and opens the Map (D17).",
@@ -1022,7 +1022,7 @@
           "id": "LIFE-10",
           "given": "An adventure recording in the browser",
           "when": "the GPS turns inaccurate, the player visits another tab, and valid readings return",
-          "then": "the Map shows weak GPS and the banner says Recording \u00b7 weak GPS, recording never stops, and tracking and distance resume with the valid readings",
+          "then": "the Map shows weak GPS and the banner says Recording · weak GPS, recording never stops, and tracking and distance resume with the valid readings",
           "level": "ui"
         },
         {
@@ -1101,14 +1101,14 @@
       "owner": "Ismar",
       "wave": 1,
       "status": "planned",
-      "goal": "Keep each player\u2019s private data and queue separate.",
+      "goal": "Keep each player’s private data and queue separate.",
       "rules": [
         "Partition local data by account.",
         "Never submit under the wrong session.",
         "Signing out never deletes or submits local work. Before signing out, the player sees, listed apart, how many finished adventures of this account are waiting to sync (waiting, uploading or retrying) and how many interrupted adventures need recovery (finish and save or discard on the Map), and can sync first or sign out anyway; both stay on the device for this account only. Sync now signs out only when nothing is left to sync (approved by Ismar in the iPhone review on 8 December 2026).",
         "Sign-out is not offered while an adventure is waiting for a fix, recording or paused; the player finishes it first (approved by Ismar in the iPhone review on 8 December 2026; sign-out with pending work has no design)."
       ],
-      "endResult": "Switching accounts does not leak or lose another account\u2019s data.",
+      "endResult": "Switching accounts does not leak or lose another account’s data.",
       "dependencies": [
         "STORE",
         "AUTH"
@@ -1118,7 +1118,7 @@
           "id": "ISOLATION-01",
           "given": "Account A has a pending walk",
           "when": "sign out and enter account B",
-          "then": "B cannot read or submit A\u2019s walk",
+          "then": "B cannot read or submit A’s walk",
           "level": "integration"
         },
         {
@@ -1276,15 +1276,16 @@
       "goal": "Convert eligible walking geometry into bounded territory.",
       "rules": [
         "capture-rules-v1 (trial, D22) is identical for Walk, Run and Cycle. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.",
-        "Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m\u00b2 with a mean width of at least 20 m, and at most 4 km\u00b2 (provisional beta limit). One adventure captures at most 10,000 cells.",
+        "Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.",
         "A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.",
         "Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes where it stopped: at most 25 m on and 120 s after the last confirmed reception, both fixes accurate to 25 m or better, and the movement over the preceding 10 s no faster than the mode allows. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is joined for capture only when the player resumes at most 15 m from where they paused, both fixes accurate to 25 m or better, after any length of time. Distance and discovery never join a break, and nothing done during a pause counts.",
         "An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.",
         "Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.",
         "Capture awards 10 XP per eligible cell newly transferred to the player (capture-xp-v1, trial), at most once per player and cell in any rolling 24 hours of server time. The cooldown never restricts ownership. Overlapping loops, repeated laps, retries and cells already owned add no reward. Capture never awards discovery XP (D15, D17).",
-        "Capture is fixed when an adventure starts and needs a username (3\u201320 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.",
+        "Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.",
         "At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).",
-        "A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes."
+        "A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes.",
+        "D27 amends D22 item 6: capture XP is 10 per cell the first time a player is paid for it, 5 when the player was already paid for that cell in an earlier season, and for repeats in the same season 5, then 2, then nothing, on top of the 24 hour rule. There is no total cap, so genuine new captures pay in full all season."
       ],
       "endResult": "Deterministic eligible cell sets and clear reasons, confirmed only by the server.",
       "dependencies": [
@@ -1301,7 +1302,7 @@
         },
         {
           "id": "CAPTURE-02",
-          "given": "An open route, and a loop enclosing more than 4 km\u00b2",
+          "given": "An open route, and a loop enclosing more than 4 km²",
           "when": "evaluate capture",
           "then": "capture nothing, including no path band; report the oversized area; discovery XP still counts",
           "level": "integration"
@@ -1371,16 +1372,16 @@
         },
         {
           "id": "CAPTURE-12",
-          "given": "A walked loop just under 4 km\u00b2",
+          "given": "A walked loop just under 4 km²",
           "when": "upload and commit through the real endpoint",
           "then": "all of it is captured within the server's limits",
           "level": "integration"
         },
         {
           "id": "CAPTURE-13",
-          "given": "A player with a username whose route encloses more than 4 km\u00b2",
+          "given": "A player with a username whose route encloses more than 4 km²",
           "when": "record and finish",
-          "then": "warn during recording that it is over 4 km\u00b2 and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
+          "then": "warn during recording that it is over 4 km² and should be finished as smaller loops on safe paths, never by shortcuts, and say on the result that it was too large; discovery still counts",
           "level": "ui"
         },
         {
@@ -1403,6 +1404,13 @@
           "when": "record and evaluate",
           "then": "capture the same ground as without the pause when resumed on the spot, nothing when resumed further on, and count no distance across the pause",
           "level": "integration"
+        },
+        {
+          "id": "CAPTURE-17",
+          "given": "A player repeatedly retaking the same cells with the 24 hour rule aged, returning ground, and 400 new cells",
+          "when": "finalize each capture",
+          "then": "repeats pay 5, 2 and then nothing, returning ground pays 5, and 400 new cells pay 4,000 XP",
+          "level": "integration"
         }
       ]
     },
@@ -1415,7 +1423,8 @@
       "goal": "Transfer only legitimately captured cells.",
       "rules": [
         "Finalize discovery, ownership, reward and result atomically.",
-        "Capture commits are applied one at a time. A cell goes to the claim with the later activity time: the time of the adventure's last recorded fix, read by the server from the uploaded samples and never later than its finish or its arrival. A late upload of an old adventure does not take ground claimed since, though it still reveals it. Equal times are settled by adventure ID, so ownership never depends on commit order."
+        "Capture commits are applied one at a time. A cell goes to the claim with the later activity time: the time of the adventure's last recorded fix, read by the server from the uploaded samples and never later than its finish or its arrival. A late upload of an old adventure does not take ground claimed since, though it still reveals it. Equal times are settled by adventure ID, so ownership never depends on commit order.",
+        "D27: ground held by a fellow guild member is protected. A loop leaves it with its holder and takes the rest; nothing is paid or scored for protected ground, and the loop still reveals through it. Ending the membership ends the protection."
       ],
       "endResult": "Consistent cell-level ownership with no partial transactions.",
       "dependencies": [
@@ -1463,6 +1472,13 @@
           "given": "Two players taking the same ground back and forth",
           "when": "finalize within 24 hours and again after 24 hours",
           "then": "ownership moves every time; each player is rewarded for a cell at most once in 24 hours",
+          "level": "integration"
+        },
+        {
+          "id": "CLAIM-07",
+          "given": "A guild member's ground, a rival's ground and unowned ground inside one loop",
+          "when": "finalize the loop",
+          "then": "only the rival's and unowned cells change hands, the result reports the protected count, and XP is paid for taken cells only",
           "level": "integration"
         }
       ]
@@ -2024,7 +2040,7 @@
         "Authorize membership, invitations and roles.",
         "Define capture aggregation semantics before team ownership changes.",
         "Provide privacy settings, blocking/reporting and moderation.",
-        "Display each member\u2019s saved Walker, Runner or Cyclist specialization separately from Leader, Officer or Member permissions.",
+        "Display each member’s saved Walker, Runner or Cyclist specialization separately from Leader, Officer or Member permissions.",
         "Specialization changes update the guild badge and future defaults only; they never grant permissions or rewrite historical contributions.",
         "A player belongs to at most one guild (D26). Joining is by approved request or an open guild, or by a friend's invitation; a guild holds at most 30 members; a player who leaves or is removed waits 24 hours before joining or creating another guild; a disbanded guild's members do not wait.",
         "Leader, Officer and Member permissions are enforced by the server: the Leader edits the guild, changes roles, transfers leadership and disbands; Officers approve requests, invite friends and remove Members; a Member can only leave. A Leader cannot leave until leadership is transferred.",
@@ -2271,7 +2287,10 @@
         "Reset ownership, never personal discovery.",
         "Define event boundaries for pending work and retries.",
         "Preserve lifetime XP, wallet, cosmetics and historical activity snapshots.",
-        "Seasonal recapture rewards use a separate capped identity including season; never re-award first-discovery XP after ownership reset."
+        "Seasonal recapture rewards use a separate capped identity including season; never re-award first-discovery XP after ownership reset.",
+        "D27: the reset archives and clears current ownership in one idempotent transaction when a season ends (the start of the next official season for the beta preseason). Discovery, capture reveals, XP, wallet, cosmetics and activity cards are never touched, and a reset creates one notice per player, not per-cell alerts.",
+        "An adventure recorded before the current season began takes no ground of it but still reveals and discovers. The territory projection names its season, so an app discards a cached territory of an older season.",
+        "D27: until Season 1 is explicitly scheduled, play happens in an open-ended beta preseason with configurable test rounds and seasons, flagged as beta. Test controls (simulated clocks, accelerated rounds, partial resets) need a database-level opt-in, only act on beta seasons and can never start, finish or reset an official season."
       ],
       "endResult": "Deterministic reset outcomes and stable expedition results.",
       "dependencies": [
@@ -2292,6 +2311,41 @@
           "given": "A pending expedition spanning an event boundary",
           "when": "submit and replay after the event",
           "then": "apply documented event policy and return the same result on replay",
+          "level": "integration"
+        },
+        {
+          "id": "EVENT-03",
+          "given": "Two players owning ground and permanent progress",
+          "when": "reset the season twice",
+          "then": "ownership is archived and cleared once, one notice each, and discovery, reveals, XP and wallet are unchanged",
+          "level": "integration"
+        },
+        {
+          "id": "EVENT-04",
+          "given": "An adventure recorded before the new season began, uploaded after the reset",
+          "when": "finalize",
+          "then": "it takes no ground and pays no capture XP, still reveals its interior, and later adventures take ground normally",
+          "level": "integration"
+        },
+        {
+          "id": "EVENT-05",
+          "given": "A beta preseason with an accelerated round, then official Season 1 scheduled for a Monday",
+          "when": "run the scheduler through the round, the launch and the first official round, and try every test control on the official season and on a database without the opt-in",
+          "then": "the round freezes and releases once, nothing resets before the first official round, ground resets once then, eight official rounds exist, and every test control refuses",
+          "level": "integration"
+        },
+        {
+          "id": "EVENT-06",
+          "given": "A cached territory from season 1 on a phone that has not synced since the reset",
+          "when": "read the cached territory",
+          "then": "it is treated as stale and hidden until the new season's projection arrives; discovery stays visible",
+          "level": "domain"
+        },
+        {
+          "id": "EVENT-07",
+          "given": "Official Season 1 is not scheduled",
+          "when": "schedule it with and without confirmation, with too little notice, on a Tuesday, and twice",
+          "then": "only a confirmed, announced Monday launch succeeds, once, and the beta preseason ends at its first round",
           "level": "integration"
         }
       ]
@@ -2509,7 +2563,7 @@
         "Define server-time windows, timezone presentation, late-offline policy and eligibility.",
         "Use confirmed activity events only; reward once per user/objective/window.",
         "Show progress, completion, claimed state and time remaining; do not double-credit replays.",
-        "Mode-specific distance/time targets use the confirmed expedition mode, not the player\u2019s current specialization. Shared and mode-specific goals have explicit eligibility and caps.",
+        "Mode-specific distance/time targets use the confirmed expedition mode, not the player’s current specialization. Shared and mode-specific goals have explicit eligibility and caps.",
         "The daily distance goal is one shared goal for every mode: 3 km walking, 4 km running or 10 km cycling count the same, mixed activities add up in proportion, and it pays one reward however it is reached (D23).",
         "The daily discovery goal can also be completed by revisiting known ground, five revisited places counting as one new place, for the same single reward (D23).",
         "A completed goal can be claimed, and a late-synced adventure still counts, until 24 hours after its window ends (D23)."
@@ -2640,7 +2694,7 @@
       "owner": "Ismar",
       "wave": 6,
       "status": "planned",
-      "goal": "See friends\u2019 captured areas without sharing raw movement by default.",
+      "goal": "See friends’ captured areas without sharing raw movement by default.",
       "rules": [
         "Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
@@ -2765,7 +2819,7 @@
           "id": "NOTIFY-02",
           "given": "Push delivery fails and the user changes account",
           "when": "retry sending",
-          "then": "retain inbox truth and do not send the old account\u2019s alert to the new session",
+          "then": "retain inbox truth and do not send the old account’s alert to the new session",
           "level": "integration"
         },
         {
@@ -2852,7 +2906,14 @@
         "Snapshot roster/eligibility so switching guilds cannot transfer earned competition score.",
         "Use confirmed events; standings finalize once and rewards are idempotent.",
         "Publish mode-specific objectives or scoring normalization so walking remains a useful contribution alongside running/cycling.",
-        "Record contribution mode when earned and snapshot competition eligibility under published rules. Free specialization changes never relabel scores, move categories retroactively or duplicate rewards."
+        "Record contribution mode when earned and snapshot competition eligibility under published rules. Free specialization changes never relabel scores, move categories retroactively or duplicate rewards.",
+        "D27 `competition-rules-v1`. Weekly rounds start Monday 00:00 UTC and last seven days; an official season is eight rounds by default and starts only when explicitly scheduled for public launch. Rosters lock when a round starts: guilds of at least two members, one guild per player.",
+        "Claimed-ground scoring: a cell scores once per guild and round, the first time one of its members takes it from unowned or rival ground (server time, half-open window). A player's points are 1 per cell for the first 200 and 1 per four more; a guild's points are its 15 best member scores.",
+        "Individual boards exist per recorded mode (Walk, Run, Cycle), need ten cells, and show only the player, friends, guild mates and players who chose global visibility. Guild standings show guild name, emblem and points. Blocks hide both ways.",
+        "Ties: points, then ground held at the end, then the earlier last claim; identical on all three share the rank. Standings are in review for 24 hours after the freeze; a disqualification in that time re-ranks and pays nobody for it, afterwards it only flags and nothing is clawed back.",
+        "Rewards (coins only plus seasonal cosmetics): guild places 100/60/40, 15 for taking part, board places 60/40/25, 300 for the season's champion guild. One guild-or-participation reward and the best board reward per player and round; season cosmetics (cap, pennant, laurel) for players with ten cells in two rounds. All keyed, so a rerun pays once.",
+        "Deduplication: a cell scores once per player and once per guild in a round whatever the mode; its mode is the mode of the first claim, which decides the individual board it belongs to. Guild points use the 15 best members, but every rostered member with ten cells earns the guild's place reward, and a season's cap, pennant and laurel need ten cells for the guild in two rounds.",
+        "Season champion: the guild with the most round points in the season's released rounds, with at least two scoring guilds; equal totals share the title. Its qualifying members receive the laurel and 300 coins once, the top three guilds' qualifying members the pennant. Beta seasons pay round coins flagged as beta and never grant season items or champion coins."
       ],
       "endResult": "Upcoming/active/completed competitions, guild standings and archived results.",
       "dependencies": [
@@ -2887,6 +2948,76 @@
           "given": "A scored walking contribution and a later specialization change",
           "when": "change to Cyclist before finalization and replay the contribution",
           "then": "retain the original mode/category and award once",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-05",
+          "given": "Two guilds and a roster locked at the start of a round, then a member leaves and a new member joins",
+          "when": "claim ground after the lock",
+          "then": "the roster is fixed: the leaver's cells still count for the locked guild, the late joiner scores only individually and sees no guild block",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-06",
+          "given": "Members of two guilds and a solo player take unowned and rival ground, then retake it",
+          "when": "score the round",
+          "then": "each cell scores once per guild, retaking scores nothing more, and a claim stamped at the end of the window does not count while one second earlier does",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-07",
+          "given": "A player claiming 250 cells, a guild of sixteen members and a player claiming 400 cells",
+          "when": "score the round",
+          "then": "250 cells give 212 points and 400 give 250; the guild counts its fifteen best members and not the weakest",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-08",
+          "given": "Players of several modes with friends, a guild mate, a stranger, an opted-in player and a blocked player",
+          "when": "read the Walk and Cycle boards",
+          "then": "only the player, friends, guild mates and opted-in players appear, ranked by points; a board needs ten cells",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-09",
+          "given": "A frozen round and two scheduler workers",
+          "when": "freeze and release twice, concurrently",
+          "then": "the round freezes and pays once, nothing is paid inside the 24 hour review, rewards stack as one guild reward plus the best board reward, and the archive does not change when a member later leaves",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-10",
+          "given": "Two guilds identical on points, ground and last claim",
+          "when": "finalize",
+          "then": "they share the rank and are paid the same place",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-11",
+          "given": "A disqualification before and after release, and a cancelled round",
+          "when": "finalize and release",
+          "then": "before release the subject is removed and others move up; after release it only flags and nothing is clawed back; a cancelled round pays nothing",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-12",
+          "given": "The last round of a season is released",
+          "when": "pay season rewards twice",
+          "then": "the champion guild's qualifying members get 300 coins and the season items, the podium gets the pennant, participants the cap, and the second run grants nothing",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-13",
+          "given": "A player claims the same cells walking, a rival takes them cycling, the player retakes them running; a guild of seventeen competes",
+          "when": "read the boards and release the round",
+          "then": "the cells count once on the walk board and once for the guild, the run board stays empty, the guild counts its 15 best members and all seventeen with ten cells receive the guild's place reward",
+          "level": "integration"
+        },
+        {
+          "id": "COMPETITION-14",
+          "given": "Official and beta seasons whose rounds are released",
+          "when": "the season's rewards are paid",
+          "then": "only members with ten cells in two rounds receive the champion's laurel, a season with a single scoring guild has no champion or podium, and a beta season pays flagged round coins and no items",
           "level": "integration"
         }
       ]
@@ -2939,7 +3070,7 @@
         "Basic private history can exist without capture cards, coins or cosmetics.",
         "Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.",
         "The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.",
-        "M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('\u2248', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05)."
+        "M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05)."
       ],
       "endResult": "A durable confirmed profile total and private expedition result history.",
       "dependencies": [
@@ -2965,7 +3096,7 @@
           "id": "PROGRESS-03",
           "given": "Discovered areas of 2,150, 8,600, 9,940, 9,960 and 12,900 square metres, and an adventure with zero new places",
           "when": "format them for display",
-          "then": "they read '2,200 m\u00b2', '8,600 m\u00b2', '9,900 m\u00b2', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'",
+          "then": "they read '2,200 m²', '8,600 m²', '9,900 m²', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'",
           "level": "domain"
         },
         {
@@ -2979,7 +3110,7 @@
           "id": "PROGRESS-05",
           "given": "Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed",
           "when": "open Profile",
-          "then": "show LV 12, '7,480 / 7,800 XP', '320 to level 13', '2.1 ha' discovered lifetime, '10 places', 3 adventures completed and '4.21 km' confirmed distance, and separately '1 adventure waiting to sync \u00b7 \u2248 +60 XP'; no confirmed value includes the estimate",
+          "then": "show LV 12, '7,480 / 7,800 XP', '320 to level 13', '2.1 ha' discovered lifetime, '10 places', 3 adventures completed and '4.21 km' confirmed distance, and separately '1 adventure waiting to sync · ≈ +60 XP'; no confirmed value includes the estimate",
           "level": "ui"
         },
         {

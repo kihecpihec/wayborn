@@ -154,7 +154,11 @@ export type ExpeditionResult = {
 export type TerritoryCell = [cell: string, owner: string, mine: boolean, since: number | null];
 /** Owners' current appearance by display name (D24), for the owners of the cells on this page only. */
 export type TerritoryOwners = Record<string, Record<string, unknown>>;
-export type TerritoryPage = { cells: TerritoryCell[]; owners?: TerritoryOwners; next: string | null; asOf: number };
+/** `season` and `seasonEndsAt` (M8, D27) name the ownership season of the projection; an older server omits them. */
+export type TerritoryPage = {
+  cells: TerritoryCell[]; owners?: TerritoryOwners; next: string | null; asOf: number;
+  season?: number | null; seasonEndsAt?: number | null;
+};
 
 /** GET /expeditions/{id} before commit, so a client can resume after a lost response. */
 export type OpenExpedition = {

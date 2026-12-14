@@ -150,7 +150,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "45655347bb24776ecb9d056b9fc6b8fc060d0b8fe8844b56b993e379986675c4",
+      "digest": "051552cb7cc3eb6798e325e780af5946a9caea7fd396cd1e6baa5a383fb4c744",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
@@ -168,11 +168,12 @@
         "CAPTURE-13",
         "CAPTURE-14",
         "CAPTURE-15",
-        "CAPTURE-16"
+        "CAPTURE-16",
+        "CAPTURE-17"
       ]
     },
     "CLAIM": {
-      "digest": "cf58767d2f4e0bcb73cf18887031625edf69bc8d6339c26b55cf014341956e9c",
+      "digest": "69ba0b2af42eae661fb32e108d94fbab4d9303afe0d410ff9e168dc3dbcb3203",
       "status": "planned",
       "scenarios": [
         "CLAIM-01",
@@ -180,7 +181,8 @@
         "CLAIM-03",
         "CLAIM-04",
         "CLAIM-05",
-        "CLAIM-06"
+        "CLAIM-06",
+        "CLAIM-07"
       ]
     },
     "XP": {
@@ -331,11 +333,16 @@
       ]
     },
     "EVENT": {
-      "digest": "b9673f569d87b516a4c020094a1cbf47f8781d1df66c49655aab17c4be7b2852",
+      "digest": "ad0bd774e51f7030bae1926f999f55cea55adda4140b99dd1bce85d55c68a1e2",
       "status": "planned",
       "scenarios": [
         "EVENT-01",
-        "EVENT-02"
+        "EVENT-02",
+        "EVENT-03",
+        "EVENT-04",
+        "EVENT-05",
+        "EVENT-06",
+        "EVENT-07"
       ]
     },
     "STARTUP": {
@@ -443,13 +450,23 @@
       ]
     },
     "COMPETITION": {
-      "digest": "d2fb58ae238ab72da5d89b6ee1160dfddec584bb5db41e8821ad12058dfe5550",
+      "digest": "4477abe6c5ff1eadc9ffb2cef8953a48e1017f16d259574c2ad4620f052b74c3",
       "status": "planned",
       "scenarios": [
         "COMPETITION-01",
         "COMPETITION-02",
         "COMPETITION-03",
-        "COMPETITION-04"
+        "COMPETITION-04",
+        "COMPETITION-05",
+        "COMPETITION-06",
+        "COMPETITION-07",
+        "COMPETITION-08",
+        "COMPETITION-09",
+        "COMPETITION-10",
+        "COMPETITION-11",
+        "COMPETITION-12",
+        "COMPETITION-13",
+        "COMPETITION-14"
       ]
     },
     "CYCLING": {

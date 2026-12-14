@@ -416,19 +416,26 @@ describe("territory and contribution", () => {
     const bOnly = take(3);
     await capture(lead, a, 60_000);
     await capture(b, bOnly, 50_000);
-    // b overlaps two of the lead's cells: the overlap changes owner and is counted once.
+    // b's loop overlaps two of the lead's cells. D27: ground held by a fellow member is protected, so the overlap stays with
+    // the lead and every cell is counted once, under its holder.
     await capture(b, a.slice(0, 2), 40_000);
     const view = await rpc(lead.client, "guild_view", { p_guild: g.id });
     const byName = Object.fromEntries(view.roster.map((r: Result) => [r.name, r.areaM2]));
-    assert.deepEqual([byName[lead.name], byName[b.name], byName[c.name]], [2 * 2150, 5 * 2150, 0]);
+    assert.deepEqual([byName[lead.name], byName[b.name], byName[c.name]], [4 * 2150, 3 * 2150, 0]);
     assert.equal(view.guild.areaM2, 7 * 2150);
     assert.equal(view.roster.reduce((s: number, r: Result) => s + r.areaM2, 0), view.guild.areaM2);
+    // Ground does move when someone outside the guild takes it: the contribution follows the owner.
+    const outsider = await player();
+    await capture(outsider, a.slice(0, 1), 30_000);
+    const moved = await rpc(lead.client, "guild_view", { p_guild: g.id });
+    assert.equal(moved.guild.areaM2, 6 * 2150);
+    assert.equal(moved.roster.find((r: Result) => r.name === lead.name).areaM2, 3 * 2150);
     // b leaves: their ground leaves the guild, stays b's, and nobody else gains it.
     await rpc(b.client, "guild_leave");
     const after = await rpc(lead.client, "guild_view", { p_guild: g.id });
-    assert.equal(after.guild.areaM2, 2 * 2150);
-    assert.equal(after.roster.find((r: Result) => r.name === lead.name).areaM2, 2 * 2150);
-    assert.equal((await admin.from("territory").select("cell").eq("owner_id", b.id)).data!.length, 5);
+    assert.equal(after.guild.areaM2, 3 * 2150);
+    assert.equal(after.roster.find((r: Result) => r.name === lead.name).areaM2, 3 * 2150);
+    assert.equal((await admin.from("territory").select("cell").eq("owner_id", b.id)).data!.length, 3);
   });
 
   test("two guilds each see only their own ground, and only inside their own revealed map", async () => {

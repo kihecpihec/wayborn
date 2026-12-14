@@ -3,6 +3,7 @@ import * as capture from "./exerciseCapture.ts";
 import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
 import { socialScenarios, exerciseSocial } from "./exerciseSocial.ts";
 import { guildScenarios, exerciseGuild } from "./exerciseGuild.ts";
+import { competitionScenarios, exerciseCompetition } from "./exerciseCompetition.ts";
 import * as continuity from "./exerciseContinuity.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
@@ -263,6 +264,8 @@ executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 for (const id of economyScenarios) executable[id] = exerciseEconomy;
 for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
+// M8: competitions, seasons, resets (database cases in competition.test.ts, EVENT-06 in competitionModel.test.ts).
+for (const id of competitionScenarios) executable[id] = exerciseCompetition;
 // TEAM-17 also runs on the real Map: backend, sync, storage, fog and renderer (ui/guild-map.spec.ts).
 executable["TEAM-17"] = async (scenario) => { await exerciseGuild(scenario); await runBrowser("TEAM-17"); };
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);

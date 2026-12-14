@@ -186,17 +186,23 @@ export function createSyncWorker(options: {
         const owners: TerritoryOwners = {};
         let after = "";
         let asOf = 0;
+        let season: number | null | undefined;
+        let seasonEndsAt: number | null | undefined;
         for (let page = 0; page < 25; page++) {
           guard();
           const next = await transport.territory(after);
           cells.push(...next.cells);
           Object.assign(owners, next.owners ?? {});
           asOf ||= next.asOf;
+          if (page === 0) ({ season, seasonEndsAt } = next);
           if (!next.next) break;
           after = next.next;
         }
         guard();
-        await storage.saveTerritory({ asOf, cells, ...(Object.keys(owners).length ? { owners } : {}) });
+        await storage.saveTerritory({
+          asOf, cells, ...(Object.keys(owners).length ? { owners } : {}),
+          ...(typeof season === "number" ? { season, seasonEndsAt: seasonEndsAt ?? null } : {}),
+        });
       } catch (error) {
         if (error instanceof Stop) throw error;
         // Territory is a refreshable view: it never holds or fails an adventure.
