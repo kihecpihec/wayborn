@@ -7,6 +7,9 @@ import type { SignalState } from "./foregroundWalk";
 import type { WalkNotice } from "./useForegroundWalk";
 import type { GpsStatusState, MapNoticeKind } from "./ui/statusAppearance";
 
+/** Shown on the paused panel. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
+export const PAUSE_NOTE = "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts.";
+
 export type MapMode =
   | "idle" // M2-01, M2-11b
   | "searching" // M2-11
