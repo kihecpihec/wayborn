@@ -4,7 +4,7 @@ import {
   adventureBanner,
   formatActiveTime,
   formatDistance,
-} from "./navigation/adventureBanner.ts";
+} from "./navigation/adventureBannerModel.ts";
 import {
   iosMajorVersion,
   primaryTabs,

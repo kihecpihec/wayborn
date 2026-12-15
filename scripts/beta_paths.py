@@ -9,7 +9,7 @@ import sys
 
 SHIPPED = re.compile(r'^prototype/map/')
 IGNORED = re.compile(
-    r'^prototype/map/(acceptance/|e2e/|tests?/|\.eas/workflows/.*\.md$)'
+    r'^prototype/map/(acceptance/|ui/|m8/|e2e/|tests?/|\.eas/workflows/.*\.md$)'
     r'|\.test\.tsx?$|\.md$|^prototype/map/playwright\.config\.')
 
 

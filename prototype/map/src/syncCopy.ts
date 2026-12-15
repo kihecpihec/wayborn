@@ -1,13 +1,10 @@
 // What the player reads about a finished adventure's sync state. Always says what happened and that
 // the adventure is still on the phone; never shows coordinates, error code names or raw server text.
 // Player-facing copy says "adventure" (D17 decision 13); contracts and storage keep walk/expedition.
-import type { ErrorCode, ExpeditionResult } from "./contracts/expedition.ts";
+import type { ErrorCode } from "./contracts/expedition.ts";
 import type { SyncEntry } from "./syncStorage.ts";
 import type { SyncStatusState } from "./ui/statusAppearance";
 
-export type SyncCopy = { headline: string; detail: string | null; canDiscard: boolean };
-
-const STILL_SAVED = "It is still saved on this device.";
 const APP_VERSION = "This version of the app can't submit it.";
 const REJECTION_REASON: Record<ErrorCode, string> = {
   invalid_time: "Its times don't look right.",
@@ -33,51 +30,6 @@ const REJECTION_REASON: Record<ErrorCode, string> = {
   server_error: "The server could not process it.",
 };
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-export function describeSyncEntry(
-  entry: SyncEntry,
-  options: { available: boolean; result?: ExpeditionResult; formatTime: (ms: number) => string },
-): SyncCopy {
-  const { state } = entry;
-  switch (state.state) {
-    case "pending":
-      return {
-        headline: options.available
-          ? "Saved on this device, waiting to sync"
-          : "Saved on this device. Syncing isn't available in this build yet.",
-        detail: null, canDiscard: false,
-      };
-    case "uploading":
-      return { headline: "Uploading to Wayborn…", detail: null, canDiscard: false };
-    case "held": {
-      const when = options.formatTime(state.nextAttemptAt);
-      const headline =
-        state.code === "session_expired" ? "Sign in again to continue syncing. Your adventure is saved on this device."
-        : state.code === "clock_ahead" ? `Check your phone's date and time. We'll try again at ${when}.`
-        : `Couldn't sync yet. We'll try again at ${when}. Your adventure is saved on this device.`;
-      return { headline, detail: null, canDiscard: false };
-    }
-    case "rejected":
-      return {
-        headline: "Wayborn didn't accept this adventure.",
-        detail: `${REJECTION_REASON[state.code]} ${STILL_SAVED}`,
-        canDiscard: true,
-      };
-    case "confirmed": {
-      const { result } = options;
-      if (!result) return { headline: "Confirmed", detail: null, canDiscard: false };
-      return { headline: confirmedLabel(result), detail: null, canDiscard: false };
-    }
-  }
-}
-
-function confirmedLabel(result: ExpeditionResult) {
-  const places = result.newCellCount === 0 ? "no new places" : plural(result.newCellCount, "new place", "new places");
-  const xp = result.xpAwarded === 0 ? "" : ` · +${result.xpAwarded} XP`;
-  return `Confirmed · ${places}${xp}`;
-}
-
 /** The rejection reason alone, for the M2-08 sheet ("It is outside the supported area."). */
 export function rejectionReason(code: ErrorCode): string {
   return REJECTION_REASON[code];
@@ -91,7 +43,7 @@ export type SyncChip = { state: SyncStatusState; label: string };
  */
 export function syncChip(
   entry: Pick<SyncEntry, "state">,
-  options: { available: boolean; online?: boolean; result?: ExpeditionResult; formatTime: (ms: number) => string },
+  options: { available: boolean; online?: boolean; formatTime: (ms: number) => string },
 ): SyncChip {
   const { state } = entry;
   switch (state.state) {
@@ -108,6 +60,6 @@ export function syncChip(
     case "rejected":
       return { state: "rejected", label: "Not accepted · still on this device" };
     case "confirmed":
-      return { state: "confirmed", label: options.result ? confirmedLabel(options.result) : "Confirmed" };
+      return { state: "confirmed", label: "Confirmed" };
   }
 }

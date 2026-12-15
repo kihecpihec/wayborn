@@ -1,6 +1,5 @@
 // Coin, cosmetic and goal components (page 07 PRF-01 and COS-01..04, page 09 GOL-01..05).
 // Presentational: they take display values and callbacks only.
-import React from "react";
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { AppText } from "./AppText";
 import { haptics } from "./haptics";

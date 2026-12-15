@@ -1,5 +1,5 @@
 // GOL-02 Goal details.
-import React from "react";
+import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
@@ -96,7 +96,7 @@ function criteria({
 function Detail({ goal, window }: GoalCard) {
   const router = useRouter();
   const economy = useEconomy();
-  const [expanded, setExpanded] = React.useState(false);
+  const [expanded, setExpanded] = useState(false);
   const now = useServerNow(economy.goals?.serverNow ?? 0, economy.goalsAt);
   const places = usePendingPlaces(window);
   const done = Math.min(goal.progress, goal.target);

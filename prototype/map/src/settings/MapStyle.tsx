@@ -1,7 +1,7 @@
 // The player's map style (SET-04 "Map & display", MAP-06). Display only: the style never changes
 // position, discovery or rewards, and both styles keep provider attribution (MAP-01, MAP-03).
 // Kept per account on this device; nothing about it is sent to Wayborn.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";

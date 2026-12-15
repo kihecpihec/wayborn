@@ -1,4 +1,4 @@
-import React, {
+import {
   createContext,
   useContext,
   useCallback,
@@ -35,7 +35,7 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   /** Time spent paused or interrupted in this adventure; not counted as active time. */
   held: { since: number | null; totalMs: number };
   /** The adventure finished last in this session: its stored id (null where nothing is stored). */
-  lastFinished: { id: string | null; number: number; at: number } | null;
+  lastFinished: { id: string | null; number: number; at: number; capture: boolean } | null;
   /** When each adventure of this session finished, by its number. */
   finishedAt: Record<number, number>;
 };
@@ -43,11 +43,11 @@ const WalkSession = createContext<Value | null>(null);
 
 /** Whether the next adventure may capture, read by the recorder when a walk starts. */
 function createGate() {
+  let named = false;
   let allowed = false;
   return {
-    set(value: boolean) {
-      allowed = value;
-    },
+    update(value: boolean) { named = value; },
+    start() { allowed = named; },
     get: () => allowed,
   };
 }
@@ -63,18 +63,16 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   // D22: capture is fixed at the start of an adventure and needs a username.
   const { displayName } = useTerritoryProfile();
   const [captureGate] = useState(createGate);
-  useEffect(() => {
-    captureGate.set(!!displayName);
-  }, [captureGate, displayName]);
+  useEffect(() => captureGate.update(!!displayName), [captureGate, displayName]);
   const [capturePreview, setCapturePreview] = useState<CapturePreview>(noCapture);
   const [scanner] = useState(createPreviewScanner);
   const seenLoops = useRef(0);
   const seenOversized = useRef(false);
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
-    recorderRef.current?.observe(previous, next);
     // Display state for the Map; the domain session above stays the only source of totals.
     const fresh = next.phase === "waiting" && (previous.phase === "idle" || previous.phase === "finished");
     if (fresh) {
+      captureGate.start();
       setTrail([]);
       setHeld({ since: null, totalMs: 0 });
       scanner.reset();
@@ -84,6 +82,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     } else if (next.track.path !== previous.track.path) {
       setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
     }
+    recorderRef.current?.observe(previous, next);
     const sample = next.lastSample;
     if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
       const preview = scanner.add(sample, next.mode);
@@ -153,7 +152,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "finish" });
       const number = walk.session.completed.length + 1;
       const at = Date.now();
-      setLastFinished({ id, number, at });
+      setLastFinished({ id, number, at, capture: captureGate.get() });
       setFinishedAt((all) => ({ ...all, [number]: at }));
       await refresh();
       sync.trigger("finished");

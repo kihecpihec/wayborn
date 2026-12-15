@@ -4,7 +4,7 @@
 // a saved session opens at once, an unrequested loss of a session is an expiry, and
 // saved walks stay on the device under their account.
 import type { Session } from "@supabase/supabase-js";
-import React, {
+import {
   createContext,
   useCallback,
   useContext,

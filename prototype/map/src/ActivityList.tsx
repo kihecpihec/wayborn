@@ -61,7 +61,21 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const sync = useSync();
   const online = useOnline();
   const available = sync.snapshot.availability !== "unavailable";
-  const stored = useStoredAdventures(walks.store, walks.entries.map((e) => e.id));
+  const [offset, setOffset] = React.useState(0);
+  const end = walks.entries.length - (offset < walks.entries.length ? offset : 0);
+  const recent = React.useMemo(() => walks.entries.slice(Math.max(0, end - 20), end).reverse(), [walks.entries, end]);
+  const confirmedIds = recent.filter(e => walks.results[e.id]).map(e => e.id).join("|");
+  const [durations, setDurations] = React.useState<Record<string, number>>({});
+  React.useEffect(() => {
+    if (!walks.store || !confirmedIds) return;
+    let live = true;
+    void walks.store.durations(confirmedIds.split("|")).then(
+      values => { if (live) setDurations(values); },
+      () => { if (live) setDurations({}); },
+    );
+    return () => { live = false; };
+  }, [walks.store, confirmedIds]);
+  const stored = useStoredAdventures(walks.store, recent.filter(e => !walks.results[e.id]).map(e => e.id));
   const syncing = sync.snapshot.running;
   const interrupted = walks.drafts.some((d) => d.id !== activeWalkId);
 
@@ -85,7 +99,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             zone: latest && capturePreview.cells.size ? { cells: [...capturePreview.cells], estimate: true } : null,
           };
         })
-      : walks.entries.map((entry) => {
+      : recent.map((entry) => {
           const summary = stored[entry.id]?.summary ?? null;
           const result = walks.results[entry.id];
           const confirmed = entry.state.state === "confirmed" && result;
@@ -96,9 +110,9 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             id: entry.id,
             // A confirmed result carries the mode the server recorded; otherwise the one stored on this device.
             mode: (confirmed ? result.mode : walks.modes[entry.id]) ?? "walk",
-            at: summary?.startedAt ?? entry.finishedAt,
+            at: result?.startedAt ?? summary?.startedAt ?? entry.finishedAt,
             meters: confirmed ? result.distanceM : (summary?.meters ?? null),
-            seconds: summary?.activeSeconds ?? null,
+            seconds: confirmed ? durations[entry.id] ?? null : summary?.activeSeconds ?? null,
             places: confirmed
               ? { count: result.newCellCount, estimate: false }
               : rejected || estimate === null
@@ -110,7 +124,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
               : rejected
                 ? { value: "0 XP", state: "none" }
                 : { value: `≈ +${(estimate ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
-            sync: syncChip(entry, { available, online, result, formatTime: time }),
+            sync: syncChip(entry, { available, online, formatTime: time }),
             zone: confirmed
               ? walks.captures[entry.id]?.length ? { cells: walks.captures[entry.id], estimate: false } : null
               : !rejected && stored[entry.id]?.capture?.cells.length
@@ -165,8 +179,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         tab === "friends"
           ? undefined
           : walks.status === "unavailable"
-            ? "Private journal · This browser session only"
-            : "Private journal"
+            ? "Journal · This browser session only"
+            : "Your journal · Routes stay private"
       }
       headerAccessory={
         <View style={styles.accessory}>
@@ -241,7 +255,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
           Opening saved adventures…
         </AppText>
       )}
-      {walks.status !== "loading" && cards.length === 0 && (
+      {walks.status !== "loading" && walks.status !== "failed" && !walks.refreshFailed && cards.length === 0 && (
         <View style={styles.empty}>
           <AppText variant="placeholderTitle" align="center">
             No adventures yet
@@ -255,6 +269,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
       {today.map(renderCard)}
       {earlier.length > 0 && <SectionHeader title="Earlier" />}
       {earlier.map(renderCard)}
+      {offset > 0 && <Button variant="secondary" label="Show newer" onPress={() => setOffset(n => Math.max(0, n - 20))} />}
+      {end > 20 && <Button variant="secondary" label="Show older" onPress={() => setOffset(walks.entries.length - end + 20)} />}
       {available && waiting && (
         <Button
           variant="secondary"
@@ -263,11 +279,6 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
           loading={syncing}
           onPress={() => sync.trigger("manual")}
         />
-      )}
-      {walks.progress.cursor > 0 && (
-        <AppText variant="subtitle" tone="textSecondary" align="center">
-          {`Confirmed so far: ${walks.progress.xp.toLocaleString("en")} XP · Level ${walks.progress.level}`}
-        </AppText>
       )}
         </>
       )}

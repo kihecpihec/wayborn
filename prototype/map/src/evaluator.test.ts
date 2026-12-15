@@ -42,3 +42,17 @@ test("terminal evaluation failures return only the contract reason", () => {
   const unsupported: Sample = [1, 1, 86, 0, 5, 2000];
   assert.deepEqual(evaluateChunk(version, null, [start, unsupported]), { reason: "unsupported_region" });
 });
+
+test("active time carries across chunks and jitter, excluding gaps and paused segments", () => {
+  const first = evaluateChunk(version, null, [start, [1, 0, 0, -0.00025, 5, 3000]]);
+  assert.ok("state" in first);
+  const resumed = evaluateChunk(version, first.state, [
+    [2, 0, 0, -0.00025, 5, 5000],
+    [3, 0, 0, -0.00025, 5, 95000],
+    [4, 1, 0, -0.00025, 5, 96000],
+    [5, 1, 0, -0.00025, 5, 99000],
+  ]);
+  assert.ok("state" in resumed);
+  assert.equal(first.state.activeMs, 2000);
+  assert.equal(resumed.state.activeMs, 7000);
+});

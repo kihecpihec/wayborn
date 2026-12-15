@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { createAccountWalkStore } from "./accountWalkStore";
+import { useSeason } from "./competition/useSeason";
+import { territoryForSeason } from "./competition/model";
 import { openWalkDatabase } from "./walkDatabase";
 import { migrateWalkStorage } from "./walkStorage";
 
@@ -33,14 +35,20 @@ export function useAccountWalks(accountId: string) {
     void controller.load();
     return () => controller.dispose();
   }, [controller]);
+  // Apply the same season boundary to the map, results and inbox. Keep the
+  // raw snapshot so a bad offline phone clock cannot erase ownership.
+  const frontier = useSeason();
   return useMemo(
     () => ({
       ...snapshot,
+      frontier,
+      territory: territoryForSeason(snapshot.territory, frontier.now, frontier.season?.id),
       refresh: controller.refresh,
       retry: controller.load,
+      retryClock: controller.retryClock,
       settle: controller.settle,
       discardRejected: controller.discardRejected,
     }),
-    [snapshot, controller],
+    [snapshot, controller, frontier],
   );
 }

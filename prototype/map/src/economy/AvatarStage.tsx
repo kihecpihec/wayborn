@@ -1,5 +1,5 @@
 // The pixel stage with the character and the "On map" tile (COS-01, COS-04).
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { BARE_HEAD } from "../avatar/appearance";
 import type { Wearing } from "../avatar/sprites";

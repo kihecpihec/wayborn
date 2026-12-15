@@ -2,7 +2,7 @@
 // the server. Reads refresh when the account opens, when the app returns to the foreground and after
 // a sync pass; changes (buy, equip, claim) wait for the server and then refresh. Only the saved look
 // and balance are cached on the device, so the Map keeps the equipped avatar offline.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";

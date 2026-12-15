@@ -1,7 +1,7 @@
 // What the World Map shows for each adventure state (M2-01, M2-03, M2-04, M2-11, M2-11b,
 // M2-12, M2-13, M2-14). Pure: no react-native imports, so Node unit tests load it.
 // It reads the session; it never changes it.
-import type { AdventurePhase } from "./navigation/adventureBanner";
+import type { AdventurePhase } from "./navigation/adventureBannerModel";
 import { modeLabel, type ActivityMode } from "./activityMode.ts";
 import type { SignalState } from "./foregroundWalk";
 import type { WalkNotice } from "./useForegroundWalk";

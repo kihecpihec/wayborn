@@ -13,9 +13,12 @@ export const setPushRevoker = (next: (() => Promise<unknown>) | null) => {
 };
 export async function revokePushOnSignOut(limitMs = 3000) {
   if (!revoker) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await Promise.race([revoker(), new Promise((resolve) => setTimeout(resolve, limitMs))]);
+    await Promise.race([revoker(), new Promise(resolve => { timer = setTimeout(resolve, limitMs); })]);
   } catch {
     // A failed revoke is repaired the next time any account registers this device (tokens move to their newest owner).
+  } finally {
+    clearTimeout(timer);
   }
 }

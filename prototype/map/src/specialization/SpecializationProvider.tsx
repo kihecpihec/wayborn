@@ -1,7 +1,7 @@
 // Provides the saved specialization to the signed-in app. It is read when the app opens (device cache
 // first, so it works offline, then the account's copy) and changed from Settings. Onboarding saves the first choice
 // before this is mounted (specialization/storage.ts).
-import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAccountId } from "../AccountContext";
 import { defaultModeFor, type ActivityMode, type Specialization } from "../activityMode";
 import {

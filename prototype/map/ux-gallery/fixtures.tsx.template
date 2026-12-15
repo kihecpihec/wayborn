@@ -1,4 +1,5 @@
 import React, { useEffect, useCallback, useState, useRef } from "react";
+import { AppState } from "react-native";
 import { gridDisk, latLngToCell } from "h3-js";
 export const query = new URLSearchParams(location.search);
 export const screen = query.get("s");
@@ -221,7 +222,7 @@ export const competitionApi = () => api,
 const social = {
   feed: async () => ({ cards: [], hasMore: false }),
   sharingPrefs: async () => ({ audience: "friends", chosen: false }),
-  setSharingPrefs: ok,
+  setSharingPrefs: async (audience) => ({ status: "ok", audience }),
   prefs: async () => ({
     push: true,
     territory: true,
@@ -233,7 +234,7 @@ const social = {
   }),
   setPrefs: ok,
   audience: async () => ({ audience: "friends" }),
-  setAudience: ok,
+  setAudience: async (_, audience) => ({ status: "ok", audience }),
 };
 export const useSocial = () => ({ api: social }),
   usePush = () => ({ ask: nothing }),
@@ -262,6 +263,7 @@ export const useGuild = () => ({
   state: { guild, role: "member", requests: 0, specialization: "walker" },
   refresh: nothing,
   api: guildApi,
+  ground: useLoad(guildApi.territory, "guild-ground"),
   status: "ready",
 });
 const inventory = [
@@ -380,6 +382,7 @@ export const progress = {
   discoveredCells: 184,
 };
 const walks = {
+  frontier: data,
   progress,
   confirmed: new Set(land.slice(7)),
   provisional: new Set(),

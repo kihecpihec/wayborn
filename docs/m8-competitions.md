@@ -1,9 +1,17 @@
 # M8 competitions and seasons: backend contract
 
 Rules: D27 (`competition-rules-v1`, `docs/decisions/README.md`). Backend: `supabase/migrations/202612170001_competitions.sql`.
-Tests: `prototype/map/acceptance/competition.test.ts` (real local Supabase), `src/competitionModel.test.ts`.
+Tests: `prototype/map/acceptance/competition.suite.ts` (real local Supabase), `src/competitionModel.test.ts`.
 Scenarios: COMPETITION-05..14, EVENT-03..07, CLAIM-07, CAPTURE-17 (status stays `planned` until hosted and device
 evidence exists). Client data layer: `src/competition/{types,api,model}.ts`. Production screens use `src/competition/Frontier.tsx` and shared Summit artwork.
+
+## Payout and deletion
+
+Migration `202612200001_competition_integrity.sql` orders all combined capture and payout
+locks by territory first, then player. Discovery-only uploads still take the player lock alone.
+Players deleted during review no longer occupy prize positions or contribute to a guild score.
+After release, each archived rank survives as a distinct anonymous row. Removing an account
+also anonymizes its moderation record. Releasing the round again never repays surviving players.
 
 ## Seasons
 

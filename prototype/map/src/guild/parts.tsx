@@ -1,6 +1,6 @@
 // Shared pieces of the guild screens: the pixel emblems (six originals, nearest-neighbour), guild rows (GLD-01), roster rows
 // (GLD-07) and the report picker. Players are drawn with the shared portrait of the social screens.
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Modal, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AppText, Chip, Icon, color, palette, radius } from "../ui";
 import { Portrait, REPORT_REASONS } from "../social/parts";

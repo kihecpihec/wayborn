@@ -1,9 +1,6 @@
 // Onboarding after sign-in (AUTH-11, SPECIALIZATION-04). Pure, so Node tests can load it.
 //
-// The canonical flow (design/AUTH-ONBOARDING.md) is Username > Specialization >
-// Location > Intro. Display names are not built yet (D15), so the flow is
-// Specialization (ENT-05, M3), Location (ENT-06) and the intro (ENT-07 and ENT-11;
-// ENT-10 explains territory capture, which is M4). Specialization is asked only of
+// The flow is Username, Specialization, Location and Intro. Specialization is asked only of
 // new players: anyone who already got further never goes back to it. The stored
 // version stays 1, so an M2 app keeps reading progress written here.
 //

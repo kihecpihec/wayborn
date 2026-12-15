@@ -1,10 +1,10 @@
 // The Guild tab includes Weekly Frontier for members and solo players. Every state is explained: loading, offline, the wait after leaving.
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { competitionApi } from "../competition/api";
-import { useSeason } from "../competition/useSeason";
+import { useWalkSession } from "../WalkSession";
 import { LinkRow } from "../competition/pieces";
 import { TabScreen } from "../navigation/TabScreen";
 import { AppText, Button, Card, Icon, RaisedSurface, Segmented, TextField, color, haptics } from "../ui";
@@ -12,7 +12,6 @@ import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice, Portrait } from "../social/parts";
 import { ZoneImage } from "../territory/ZoneImage";
 import { Emblem, GuildRow, RoleChip, SpecBadge } from "./parts";
-import { loadGuildGround } from "./territory";
 import { useLoad } from "../social/SocialProvider";
 import { useGuild } from "./GuildProvider";
 import { heldText, joinMessage, waitText, zoneCount, zonesText, OFFLINE_NOTE } from "./model";
@@ -132,17 +131,16 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
 
 function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const router = useRouter();
-  const { api, refresh } = useGuild();
+  const { api, refresh, ground: groundLoad } = useGuild();
   const guild = state.guild!;
   const account = useAccountId();
-  const current = useSeason()?.current;
+  const { current } = useWalkSession().walks.frontier;
   const round = useLoad(async () => current ? competitionApi(account).mine(current.id) : null, `${account}:${current?.id}`);
   const score = round.data?.guild;
   const frontier = !offline && current && round.status === "ready" && round.data?.status === "ok" && round.data.competition.id === current.id &&
     score?.id === guild.id && score.rank && score.points !== null
     ? `#${score.rank} · ${score.points} pts` : "Standings, seasons and rewards";
   const viewLoad = useLoad(() => api.view(guild.id), `${guild.id}:${guild.areaM2}`);
-  const groundLoad = useLoad(() => loadGuildGround(api), `${guild.id}:${guild.areaM2}`);
   const view = viewLoad.data;
   const cells = useMemo(() => (groundLoad.data ? groundLoad.data.cells.map((c) => c[0]) : null), [groundLoad.data]);
   const roster = useMemo(() => (view && view.status === "ok" ? (view.roster ?? []) : []), [view]);

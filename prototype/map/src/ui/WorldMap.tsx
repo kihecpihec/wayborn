@@ -2,7 +2,7 @@
 // the live HUD (M2-03), the dashed discovery estimate chip, and the non-modal adventure
 // panel used for paused (M2-04), interrupted and recovery (M2-14) states. Presentational:
 // strings and callbacks in, no session or rules state.
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { Chip } from "./Chip";

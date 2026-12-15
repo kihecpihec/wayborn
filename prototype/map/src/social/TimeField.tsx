@@ -1,6 +1,6 @@
 // A quiet-hours time row that opens the system time picker (replaces the 30-minute stepping of the first M6 pass).
 // iOS: the row expands to the native spinner and saves when it is closed; Android: the system dialog saves on OK.
-import React, { useState } from "react";
+import { useState } from "react";
 import { Platform, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
 import { ListRow } from "../ui";
