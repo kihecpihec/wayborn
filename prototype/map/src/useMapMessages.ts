@@ -1,0 +1,51 @@
+import { useEffect } from "react";
+import { locationMessage, type MapProps } from "./mapMessages";
+
+// Keep the large confirmed layer off the bridge when only the live track changes.
+export function useMapMessages(props: MapProps, send: ((message: object) => void) | null) {
+  const {
+    point,
+    path,
+    segments,
+    phase,
+    weak,
+    insets,
+    recenter,
+    focus,
+    pixel,
+    reduceMotion,
+    look,
+    discovery,
+    territory,
+    capture,
+  } = props;
+  const { top, bottom, attribution } = insets ?? {};
+  useEffect(() => {
+    send?.(
+      locationMessage({
+        point,
+        path,
+        segments,
+        phase,
+        weak,
+        recenter,
+        focus,
+        pixel,
+        reduceMotion,
+        look,
+        insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution },
+      }),
+    );
+  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, focus, pixel, reduceMotion, look, send]);
+
+  const { confirmed, provisional } = discovery ?? {};
+  useEffect(() => {
+    if (confirmed) send?.({ type: "wayborn-discovery", discovery: { confirmed } });
+  }, [confirmed, send]);
+  useEffect(() => {
+    if (provisional) send?.({ type: "wayborn-discovery", discovery: { provisional } });
+  }, [provisional, send]);
+  useEffect(() => {
+    send?.({ type: "wayborn-territory-layer", territory: territory ?? [], capture: capture ?? null });
+  }, [territory, capture, send]);
+}

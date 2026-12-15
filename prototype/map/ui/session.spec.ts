@@ -51,13 +51,17 @@ test('AUTH-02: reopening with a revoked saved session returns to sign-in and say
   const { email, password } = await register(page);
   const session = await page.evaluate(() => {
     const key = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'))!;
-    const saved = JSON.parse(localStorage.getItem(key)!);
-    // The access token ran out while the app was closed, so reopening must refresh it.
-    localStorage.setItem(key, JSON.stringify({ ...saved, expires_at: Math.floor(Date.now() / 1000) - 60 }));
-    return saved;
+    return { key, saved: JSON.parse(localStorage.getItem(key)!) };
   });
-  expect((await admin().auth.admin.signOut(session.access_token, 'global')).error).toBeNull();
-  await page.reload();
+  // Stop the live client before expiring its token. A background request in
+  // the still-open app could otherwise refresh it before revocation.
+  const app = page.url();
+  await page.goto('about:blank');
+  expect((await admin().auth.admin.signOut(session.saved.access_token, 'global')).error).toBeNull();
+  await page.addInitScript(({ key, saved }) => {
+    if (window === window.top) localStorage.setItem(key, JSON.stringify({ ...saved, expires_at: Math.floor(Date.now() / 1000) - 60 }));
+  }, session);
+  await page.goto(app);
   await expect(page.getByRole('alert')).toContainText('Your session expired');
   await expect(page.getByRole('tab')).toHaveCount(0);
   await page.getByLabel('Email', { exact: true }).filter({ visible: true }).last().fill(email);

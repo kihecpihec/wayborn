@@ -2,7 +2,7 @@
 // M2-14). iOS shows the system action sheet, Android the system alert. The web build used in
 // development and browser tests has neither, so ConfirmHost draws the same sheet there.
 // While a confirmation is open nothing behind it can be used, including the tabs (D17).
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActionSheetIOS, Alert, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { color, radius } from "./tokens";

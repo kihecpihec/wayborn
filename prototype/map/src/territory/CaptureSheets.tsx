@@ -1,7 +1,6 @@
 // MAP-04 / MAP-09 territory detail (a floating panel on the Map) and MAP-24, the one-time first-capture
 // explanation. A rival's detail shows only what lies inside the viewer's revealed map: never the zone's
 // full size, a hidden share or a capture time.
-import React from "react";
 import { Modal, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { formatArea } from "../progressDisplay";

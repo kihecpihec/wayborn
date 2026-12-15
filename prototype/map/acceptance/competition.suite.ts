@@ -143,6 +143,10 @@ describe("claimed-ground scoring", () => {
   });
 
   test("full points to 200 cells, then one point per four more; a guild counts its 15 best members", async () => {
+    const points = execFileSync("psql", ["-X", "-qAt", "-v", "ON_ERROR_STOP=1", status.DB_URL, "-c",
+      "select public.competition_points(n) from unnest(array[0,199,200,203,204,250,400]) as n"],
+      { encoding: "utf8" });
+    assert.deepEqual(points.trim().split("\n").map(Number), [0, 199, 200, 200, 201, 212, 250]);
     const [big] = await many(1);
     const members = await many(15);
     const guild = await makeGuild([big, ...members]);
@@ -983,4 +987,102 @@ rollback;`;
   assert.equal(got.contiguous, "2:true", "rounds follow each other without a gap");
   assert.equal(got.after_launch, 0);
   assert.equal(got.internal, false);
+});
+
+test("deleted qualifiers and disqualifications cannot stall payouts or collide in the archive", async () => {
+  const [gone, banned, a, b] = await many(4);
+  const c = await round();
+  await tick(c.id);
+  for (const [p, count] of [
+    [gone, 20],
+    [banned, 21],
+    [a, 16],
+    [b, 15],
+  ] as const)
+    await capture(p, take(count));
+  await tick(c.id, freezeAt(c));
+  await rpc(admin, "competition_disqualify", {
+    p_competition: c.id,
+    p_kind: "user",
+    p_user: banned.id,
+    p_guild: null,
+    p_reason: "other",
+    p_note: null,
+  });
+  const remove = async (p: Player) => assert.ifError((await admin.auth.admin.deleteUser(p.id)).error);
+  await remove(gone);
+  await remove(banned);
+  assert.equal((await tick(c.id, releaseAt(c))).released, 1);
+  assert.equal((await tick(c.id, releaseAt(c))).released, 0);
+  assert.equal(await balance(a), 75);
+  assert.equal(await balance(b), 55);
+  await remove(a);
+  await remove(b);
+  const rows = await admin
+    .from("competition_results")
+    .select("rank,user_id")
+    .eq("competition_id", c.id)
+    .eq("board", "walk");
+  assert.ifError(rows.error);
+  assert.deepEqual(
+    rows.data!.sort((a, b) => a.rank - b.rank),
+    [
+      { rank: 1, user_id: null },
+      { rank: 2, user_id: null },
+    ],
+  );
+});
+
+test("a waiting capture never holds the player lock needed by a due payout", async () => {
+  const p = await player();
+  const c = await round();
+  await tick(c.id);
+  await capture(p, take(15));
+  await tick(c.id, freezeAt(c));
+  const { spawn } = await import("node:child_process");
+  const { once } = await import("node:events");
+  const session = spawn("psql", ["-X", "-qAt", "-v", "ON_ERROR_STOP=1", status.DB_URL]);
+  const exit = once(session, "exit");
+  const at = Date.now();
+  const args = {
+    p_user: p.id,
+    p_id: randomUUID(),
+    p_hashes: [],
+    p_commit: {
+      contentHash: "e".repeat(64),
+      mode: "walk",
+      rulesVersion: "h3-walk-segments-v1",
+      startedAt: at - 10000,
+      finishedAt: at,
+    },
+    p_distance_m: 0,
+    p_accepted_samples: 1,
+    p_rejected_samples: {},
+    p_cells: [],
+    p_received_at: at,
+    p_capture: { rules: "capture-rules-v1", cells: [], loops: 0, rejected: {} },
+  };
+  try {
+    session.stdin.write(
+      "begin; set local statement_timeout='10s'; select pg_advisory_xact_lock(hashtextextended('wayborn-territory',2)); select 'locked';\n",
+    );
+    for await (const data of session.stdout.iterator({ destroyOnReturn: false }))
+      if (String(data).includes("locked")) break;
+    const commit = rpc(admin, "commit_submission", args);
+    session.stdin.end(`do $$ begin
+      while not exists(select from pg_locks l where l.locktype='advisory' and not l.granted and pg_backend_pid()=any(pg_blocking_pids(l.pid))) loop
+        perform pg_sleep(0.01);
+      end loop;
+      if not pg_try_advisory_xact_lock(hashtextextended('${p.id}',1)) then raise exception 'capture held player before territory'; end if;
+      perform public.competition_tick('${new Date(releaseAt(c)).toISOString()}','${c.id}');
+    end $$; commit;\n`);
+    const [code] = await exit;
+    const committed = await commit;
+    assert.equal(code, 0);
+    assert.deepEqual(await rpc(admin, "commit_submission", args), committed);
+    assert.equal(await balance(p), 75);
+    assert.equal((await tick(c.id, releaseAt(c))).released, 0);
+  } finally {
+    session.kill();
+  }
 });

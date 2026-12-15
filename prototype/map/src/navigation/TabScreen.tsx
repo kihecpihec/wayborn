@@ -1,18 +1,13 @@
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import {
-  AppText,
-  Icon,
   LargeTitleHeader,
   NavHeader,
   ScreenBackground,
-  color,
   layout,
-  radius,
-  type IconName,
 } from "../ui";
 import { bannerInTabBarAccessory, SessionAdventureBanner } from "./AdventureBanner";
 
@@ -102,31 +97,6 @@ export function PushedScreen({
   );
 }
 
-/** Content of a tab whose milestone has not arrived (M2-15 pattern, A-09). */
-export function TabPlaceholder({
-  icon,
-  title,
-  body,
-}: {
-  icon: IconName;
-  title: string;
-  body: string;
-}) {
-  return (
-    <View style={styles.placeholder}>
-      <View style={styles.placeholderTile}>
-        <Icon name={icon} size={34} color={color.textSecondary} weight="regular" />
-      </View>
-      <AppText variant="placeholderTitle" align="center">
-        {title}
-      </AppText>
-      <AppText variant="placeholderBody" tone="textSecondary" align="center">
-        {body}
-      </AppText>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { flex: 1 },
@@ -139,21 +109,4 @@ const styles = StyleSheet.create({
   pushedContent: { flexGrow: 1, paddingTop: 4, paddingBottom: 28, gap: 14 },
   pushedBody: { paddingHorizontal: layout.screenMargin, gap: 10 },
   bannerSlot: { paddingHorizontal: 16, paddingBottom: 10 },
-  placeholder: {
-    flexGrow: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingBottom: 48,
-  },
-  placeholderTile: {
-    width: 72,
-    height: 72,
-    borderRadius: radius.group,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceRaised,
-    marginBottom: 6,
-  },
 });

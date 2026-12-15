@@ -1,8 +1,4 @@
-// M8 scenarios are the database cases in competition.test.ts; this runs the ones that cover a scenario. Each case runs in a
-// child Node process with a capped heap, so a leak or an unbounded result fails here instead of growing the runner.
-import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { verifySuite } from "./verifySuite.ts";
 
 const cases: Record<string, string> = {
   "COMPETITION-05": "a member who leaves keeps nothing for another guild",
@@ -26,18 +22,7 @@ const cases: Record<string, string> = {
 const unitCases: Record<string, string> = { "EVENT-06": "a cached territory from an ended season is stale" };
 export const competitionScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 
-export async function exerciseCompetition({ id }: { id: string }) {
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const unit = id in unitCases;
-  const args = ["--max-old-space-size=384", "--import", "tsx", "--test", "--test-reporter=tap", `--test-name-pattern=${unit ? unitCases[id] : cases[id]}`, unit ? "src/competitionModel.test.ts" : "acceptance/competition.test.ts"];
-  let output: string;
-  try {
-    ({ stdout: output } = await promisify(execFile)(process.execPath, args, { cwd: new URL("..", import.meta.url), env, timeout: 180000 }));
-  } catch (error) {
-    const { stdout = "" } = error as { stdout?: string };
-    throw new Error(`${id} database case failed:\n${stdout.slice(-4000)}`, { cause: error });
-  }
-  assert.match(output, /^# pass [1-9]/m, `${id}: no database case matched`);
-  assert.match(output, /^# fail 0/m, `${id}: a matching case failed`);
+export function exerciseCompetition({ id }: { id: string }) {
+  if (id in unitCases) return verifySuite("src/competitionModel.test.ts", id, unitCases[id]);
+  return verifySuite("acceptance/competition.suite.ts", id, cases[id]);
 }

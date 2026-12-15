@@ -4,19 +4,18 @@
 // sync state, so reopening it later shows the same adventure (NAV-02).
 import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
 import React, { useEffect, useRef } from "react";
-import { Image, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SheetFrame } from "./economy/SheetFrame";
 import { useWalkSession } from "./WalkSession";
 import { useSync } from "./SyncProvider";
 import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
 import { newPlaces } from "./adventureSummary";
-import { resultModel, type ResultModel } from "./adventureResult";
+import { resultModel, type ResultModel } from "./adventureResultModel";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
 import { ZoneImage } from "./territory/ZoneImage";
 import { ShareRow } from "./social/ShareRow";
-import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
 import {
   AppText,
@@ -32,7 +31,6 @@ import {
   color,
   confirmAction,
   haptics,
-  layout,
   radius,
 } from "./ui";
 
@@ -41,7 +39,6 @@ const grouped = (n: number) => n.toLocaleString("en");
 
 export function AdventureResult({ id }: { id: string }) {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const sync = useSync();
   const online = useOnline();
   const { walks, session, lastFinished, finishedAt, capturePreview } = useWalkSession();
@@ -53,7 +50,7 @@ export function AdventureResult({ id }: { id: string }) {
   const stored = useStoredAdventures(sessionNumber === null ? walks.store : null, [id])[id];
   const summary = stored?.summary ?? null;
 
-  const isLatestSession = sessionNumber !== null && lastFinished?.number === sessionNumber;
+  const isLatestSession = sessionNumber !== null && session.phase === "finished" && lastFinished?.number === sessionNumber;
   const estimatedPlaces =
     sessionNumber !== null
       ? isLatestSession
@@ -65,10 +62,9 @@ export function AdventureResult({ id }: { id: string }) {
   const confirmedCapture = walks.results[id]?.capture;
   const captureCells = walks.captures[id];
   // A browser keeps nothing: only the latest adventure of this session still has its preview.
-  const { displayName } = useTerritoryProfile();
   const preview = sessionNumber === null
     ? (stored?.capture ?? null)
-    : isLatestSession && displayName
+    : isLatestSession && lastFinished.capture
       ? { cells: [...capturePreview.cells], rejected: (capturePreview.oversized ? { too_large: 1 } : {}) as Record<string, number> }
       : null;
   const previewCells = preview?.cells ?? null;
@@ -80,7 +76,7 @@ export function AdventureResult({ id }: { id: string }) {
   // Cells confirmed by this adventure are now in the confirmed set; the estimate is only
   // meaningful before confirmation, so a confirmed result never compares against it.
   const model = resultModel({
-    entry: sessionNumber === null ? (entry ?? { state: { state: "pending" } }) : null,
+    entry,
     result: walks.results[id],
     estimatedPlaces: entry?.state.state === "confirmed" ? null : estimatedPlaces,
     progress: walks.progress,
@@ -91,10 +87,10 @@ export function AdventureResult({ id }: { id: string }) {
   });
 
   const meters = sessionWalk?.meters ?? walks.results[id]?.distanceM ?? summary?.meters ?? 0;
-  const seconds = sessionWalk?.elapsed ?? summary?.activeSeconds ?? 0;
+  const seconds = sessionWalk?.elapsed ?? summary?.activeSeconds ?? null;
   // The mode the adventure was recorded in: the server result once confirmed, else this device's record.
   const mode: ActivityMode = sessionWalk?.mode ?? walks.results[id]?.mode ?? walks.modes[id] ?? "walk";
-  const startedAt = summary?.startedAt ?? entry?.finishedAt ?? (sessionNumber === null ? 0 : (finishedAt[sessionNumber] ?? 0));
+  const startedAt = walks.results[id]?.startedAt ?? summary?.startedAt ?? entry?.finishedAt ?? (sessionNumber === null ? 0 : (finishedAt[sessionNumber] ?? 0));
 
   // Success only when the server confirms while this sheet is open; error on a rejection.
   const previous = useRef(model.kind);
@@ -107,22 +103,36 @@ export function AdventureResult({ id }: { id: string }) {
   }, [model.kind]);
 
   const close = () => (router.canGoBack() ? router.back() : router.navigate("/"));
+  if (!entry && !sessionWalk) {
+    const loading = walks.status === "loading" || sync.snapshot.running;
+    return (
+      <SheetFrame testID="adventure-unavailable" scroll>
+        <AppText variant="title" accessibilityRole="header">{loading ? "Loading adventure…" : "Adventure unavailable"}</AppText>
+        {!loading && <Button variant="secondary" label="Try again" onPress={() => {
+          void walks.retry();
+          sync.trigger("manual");
+        }} />}
+        <Button label="Done" onPress={close} />
+      </SheetFrame>
+    );
+  }
   return (
     <AdventureResultView
       model={model}
       zone={captureCells ?? previewCells}
-      duration={walks.results[id] ? durationLabel(seconds, walks.results[id].finishedAt - walks.results[id].startedAt)
+      duration={seconds === null ? null : walks.results[id] ? durationLabel(seconds, walks.results[id].finishedAt - walks.results[id].startedAt)
         : summary ? durationLabel(seconds, summary.endedAt - summary.startedAt) : null}
-      held={captureCells?.length ? heldNow(captureCells, walks.territory.cells) : null}
+      held={captureCells?.length && !walks.territory.stale ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
       expeditionId={id}
       meters={meters}
       seconds={seconds}
       startedAt={startedAt}
-      bottomInset={insets.bottom}
       onClose={close}
       retrying={sync.snapshot.running}
-      onRetry={() => sync.trigger("manual")}
+      onRetry={async () => {
+        if (model.kind !== "clock" || await walks.retryClock(id)) sync.trigger("manual");
+      }}
       discardDisabled={walks.busy}
       onDiscard={async () => {
         const confirmed = await confirmAction({
@@ -149,9 +159,8 @@ export type AdventureResultViewProps = {
   /** Recorded activity; Walk when omitted. */
   mode?: ActivityMode;
   meters: number;
-  seconds: number;
+  seconds: number | null;
   startedAt: number;
-  bottomInset: number;
   onClose: () => void;
   onRetry: () => void;
   retrying: boolean;
@@ -173,7 +182,6 @@ export function AdventureResultView({
   meters,
   seconds,
   startedAt,
-  bottomInset,
   onClose: close,
   onRetry,
   retrying,
@@ -182,8 +190,8 @@ export function AdventureResultView({
   inline = false,
   expeditionId,
 }: AdventureResultViewProps) {
-  const rate = modeStat(mode, meters, seconds);
-  const summaryChip = `${modeLabel(mode)} · ${formatActiveTime(seconds)} active · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
+  const rate = seconds === null ? null : modeStat(mode, meters, seconds);
+  const summaryChip = `${modeLabel(mode)}${seconds === null ? "" : " · " + formatActiveTime(seconds) + " active"} · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
 
   let body: React.ReactNode;
   switch (model.kind) {
@@ -264,7 +272,7 @@ export function AdventureResultView({
             <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
           )}
           {model.note && <InfoLine icon={pending ? "shieldCheck" : "info"} text={model.note} />}
-          {!pending && expeditionId ? <ShareRow expeditionId={expeditionId} cells={zone ?? []} /> : null}
+          {!pending && expeditionId ? <ShareRow key={expeditionId} expeditionId={expeditionId} cells={zone ?? []} /> : null}
           <Button label="Done" icon="check" onPress={close} />
         </>
       );
@@ -302,7 +310,7 @@ export function AdventureResultView({
           <StatRow
             stats={[
               { value: formatDistance(meters), label: "Recorded" },
-              { value: formatActiveTime(seconds), label: "Active time" },
+              { value: seconds === null ? "—" : formatActiveTime(seconds), label: "Active time" },
               { value: "0", label: "Places added" },
             ]}
           />
@@ -315,38 +323,17 @@ export function AdventureResultView({
   }
 
   const content = (
-    <View style={styles.content} testID="adventure-result">
-      <AppText variant="title" accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit>
-        {model.title}
-      </AppText>
+    <>
+      <AppText variant="title" accessibilityRole="header">{model.title}</AppText>
       {body}
-    </View>
+    </>
   );
-
-  if (inline)
-    return (
-      <View style={styles.webSheet}>
-        <View style={styles.grabber} />
-        {content}
-      </View>
-    );
-  // A fitToContents form sheet sizes itself from this view (no flex or scroll container).
-  if (Platform.OS !== "web")
-    return <View style={[styles.native, { paddingBottom: Math.max(bottomInset, 16) }]}>{content}</View>;
-  // The browser has no native form sheet: draw the sheet surface at the bottom.
-  return (
-    <View style={styles.webScrim}>
-      <View style={[styles.webSheet,{maxHeight:"95%"}]}>
-        <View style={styles.grabber} />
-        <ScrollView>{content}</ScrollView>
-      </View>
-    </View>
-  );
+  if (inline) return <View style={styles.inline}>{content}</View>;
+  return <SheetFrame testID="adventure-result" scroll>{content}</SheetFrame>;
 }
 
 const styles = StyleSheet.create({
-  native: { backgroundColor: color.surfaceSheet },
-  content: { paddingHorizontal: layout.screenMargin, paddingTop: 26, gap: 14 },
+  inline: { padding: 16, gap: 14, backgroundColor: color.surfaceSheet, borderRadius: radius.sheet },
   reward: {
     flexDirection: "row",
     alignItems: "center",
@@ -364,15 +351,4 @@ const styles = StyleSheet.create({
   levelCaption: { flexDirection: "row", gap: 8 },
   steps: { padding: 16, gap: 14 },
   step: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
-  webScrim: { flex: 1, justifyContent: "flex-end" },
-  webSheet: {
-    backgroundColor: color.surfaceSheet,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
-    borderWidth: 1,
-    borderBottomWidth: 0,
-    borderColor: color.strokeSheet,
-    paddingBottom: 24,
-  },
-  grabber: { alignSelf: "center", marginTop: 9, width: 36, height: 5, borderRadius: 3, backgroundColor: color.grabber },
 });

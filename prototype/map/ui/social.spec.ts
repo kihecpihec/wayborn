@@ -161,3 +161,164 @@ test('FEED-11: Activity sharing defaults to Friends for a new player and a chang
   await expect(page.getByTestId('sharing-screen').getByTestId('sharing-private')).toContainText('Selected');
   expect(errors).toEqual([]);
 });
+
+test('FEED-11: a failed refresh hides expired cards and search retry sends a second request', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.clock.install();
+  let requests = 0;
+  await page.route('**/rpc/friends_feed', (route) =>
+    ++requests === 1
+      ? route.fulfill({
+          json: {
+            cards: [
+              {
+                id: crypto.randomUUID(),
+                author: 'Forest',
+                mode: 'walk',
+                minutes: 5,
+                distanceM: 300,
+                newCells: 4,
+                sharedAt: Date.now(),
+                areaM2: null,
+                silhouette: null,
+              },
+            ],
+            hasMore: false,
+          },
+        })
+      : route.fulfill({ status: 503, json: { message: 'unavailable' } }),
+  );
+  await page.getByRole('tab', { name: 'Activity', exact: true }).click();
+  await page.getByRole('tab', { name: 'Friends', exact: true }).click();
+  await expect(page.getByTestId('friend-card')).toBeVisible();
+  await page.clock.fastForward(300_001);
+  await expect(page.getByTestId('friend-card')).toHaveCount(0);
+  await expect.poll(() => requests).toBe(2);
+
+  let searches = 0;
+  await page.route('**/rpc/social_search', (route) =>
+    ++searches === 1 ? route.fulfill({ status: 400, json: { message: 'unavailable' } }) : route.fulfill({ json: [] }),
+  );
+  await page.goto('/find');
+  await page.getByLabel('Search by display name').fill('Fo');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText('No players found.')).toBeVisible();
+  expect(searches).toBe(2);
+  await page.route('**/rpc/social_search', (route) =>
+    route.fulfill({ status: 400, json: { message: 'rate_limited' } }),
+  );
+  await page.getByLabel('Search by display name').fill('Fox');
+  await expect(page.getByText('Search limit reached. Try again in an hour.')).toBeVisible();
+});
+
+test('FEED-11: cross-device results show only verified sharing, correct XP and reachable controls', async ({
+  page,
+}) => {
+  const { bridgeWalkDatabase } = await import('./sqliteBridge');
+  await bridgeWalkDatabase(page);
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  const admin = createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false },
+  });
+  const user = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!;
+  await admin
+    .from('profiles')
+    .update({ display_name: 'R' + crypto.randomUUID().slice(0, 8) })
+    .eq('id', user.id);
+  const cells = gridDisk(latLngToCell(45, 15, 11), 1);
+  const id = crypto.randomUUID(),
+    at = Date.now();
+  const { error } = await admin.rpc('finalize_expedition', {
+    p_user: user.id,
+    p_id: id,
+    p_content_hash: 'b'.repeat(64),
+    p_mode: 'walk',
+    p_rules_version: 'h3-walk-segments-v1',
+    p_started_at: at - 300000,
+    p_finished_at: at,
+    p_distance_m: 345,
+    p_accepted_samples: 32,
+    p_rejected_samples: {},
+    p_cells: cells.slice(0, 4),
+    p_received_at: null,
+    p_capture: { rules: 'capture-rules-v1', claimedAt: at, cells, loops: 1, rejected: {} },
+  });
+  expect(error).toBeNull();
+  await page.route(
+    '**/rpc/capture_audience_get',
+    (route) => route.fulfill({ status: 400, json: { message: 'offline' } }),
+    { times: 1 },
+  );
+  await page.goto('/activity');
+  await expect(page.getByTestId('adventure-card')).toHaveCount(1);
+  await page.getByTestId('adventure-card').click();
+  const sheet = page.getByTestId('adventure-result');
+  await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
+  await expect(sheet.getByText('+40 XP', { exact: true })).toBeVisible();
+  await expect(sheet.getByTestId('result-capture')).toContainText('+70 XP');
+  await expect(sheet.getByTestId('result-total')).toContainText('+110 XP');
+  await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
+  await sheet.getByText('Friends can see this adventure').click();
+  await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
+  for (const [width, height] of [
+    [390, 844],
+    [375, 667],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const control of [sheet.getByRole('heading'), sheet.getByRole('button', { name: 'Done', exact: true })]) {
+      await control.scrollIntoViewIfNeeded();
+      await expect(control).toBeInViewport({ ratio: 0.99 });
+    }
+  }
+  await page.route('**/rpc/capture_audience_set', (route) =>
+    route.fulfill({ status: 400, json: { message: 'offline' } }),
+  );
+  await page.route('**/rpc/capture_audience_get', (route) =>
+    route.fulfill({ status: 400, json: { message: 'offline' } }),
+  );
+  await sheet.getByRole('button', { name: 'Stop sharing' }).click();
+  await expect(sheet.getByRole('button', { name: 'Retry sharing check' })).toBeVisible();
+  await expect(sheet.getByText('Friends can see this adventure')).toHaveCount(0);
+  await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
+  await page.goto('/adventure/unknown');
+  await expect(page.getByText('Adventure unavailable')).toBeVisible();
+  await expect(page.getByText('Adventure complete')).toHaveCount(0);
+});
+
+test('FRIENDS-02: an unsuccessful block leaves the profile open and authorization expires offline', async ({
+  page,
+}) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.clock.install();
+  const card = {
+    id: crypto.randomUUID(),
+    author: 'Forest',
+    mode: 'cycle',
+    minutes: 95,
+    distanceM: 12300,
+    newCells: 145,
+    sharedAt: Date.now(),
+    areaM2: null,
+    silhouette: null,
+  };
+  let reads = 0;
+  await page.route('**/rpc/player_profile', (route) =>
+    ++reads === 1
+      ? route.fulfill({ json: { status: 'ok', name: 'Forest', relation: 'friend', cards: [card] } })
+      : route.fulfill({ status: 400, json: { message: 'offline' } }),
+  );
+  await page.route('**/rpc/player_block', (route) => route.fulfill({ json: { status: 'not_found' } }));
+  await page.goto('/players/Forest');
+  await expect(page.getByTestId('friend-card')).toBeVisible();
+  await page.getByRole('button', { name: 'More for Forest' }).click();
+  await page.getByRole('menuitem', { name: 'Block' }).click();
+  await page.getByRole('button', { name: 'Block', exact: true }).click();
+  await expect(page.getByText('Player unavailable. Nothing was blocked.')).toBeVisible();
+  await expect(page.getByTestId('friend-card')).toBeVisible();
+  await page.clock.fastForward(300_001);
+  await expect(page.getByTestId('friend-card')).toHaveCount(0);
+  await expect(page.getByText("Can't reach Wayborn")).toBeVisible();
+});

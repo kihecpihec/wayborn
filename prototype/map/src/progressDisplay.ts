@@ -46,4 +46,4 @@ export function levelBounds(level: number): { start: number; end: number } {
 }
 
 /** Distance in kilometres with two decimals ("2.31 km"), as on the HUD and cards. */
-export { formatDistance, formatActiveTime } from "./navigation/adventureBanner";
+export { formatDistance, formatActiveTime } from "./navigation/adventureBannerModel";

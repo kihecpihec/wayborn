@@ -91,11 +91,22 @@ test('MAP-10: an undecided permission is asked only from recenter, after an expl
 
 test('ACCESS-04: the explanation is not repeated when the permission is undecided again', async ({ page }) => {
   await stubGps(page, 'still');
+  // Position must not depend on the raster tiles finishing their downloads.
+  let release!: () => void;
+  const waiting = new Promise<void>(resolve => { release = resolve; });
+  await page.route('https://tile.openstreetmap.org/**', async route => {
+    await waiting;
+    await route.abort();
+  });
   await register(page);
   const sheet = page.getByTestId('confirm-sheet');
   await home(page).getByRole('button', { name: 'Recenter the map' }).click();
   await sheet.getByRole('button', { name: 'Continue', exact: true }).click();
-  await expect(avatar(page)).toBeVisible();
+  try {
+    await expect(avatar(page)).toBeVisible();
+  } finally {
+    release();
+  }
   // The browser still reports an undecided permission, as iOS does after "Allow Once" and a restart.
   await page.reload();
   await home(page).getByRole('button', { name: 'Recenter the map' }).click();

@@ -10,9 +10,9 @@ import { ago } from "./model";
 import { GuildChip } from "../guild/parts";
 import type { EmblemId } from "../guild/types";
 import { ActionMenu, FriendCard, Notice, OfflineNotice, PlayerRow } from "./parts";
-import { useLoad, useSocial } from "./SocialProvider";
+import { useCardSession, useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
-import type { Relation, RequestStatus } from "./types";
+import type { SearchHit, RequestStatus } from "./types";
 
 const requestMessage: Record<RequestStatus, string> = {
   requested: "Request sent.",
@@ -27,13 +27,13 @@ export function FriendsScreen() {
   const router = useRouter();
   const { api } = useSocial();
   const view = useLoad(() => api.friends(), "friends");
-  const safety = useSafety(() => void view.reload());
+  const safety = useSafety(() => void view.reset());
   const [note, setNote] = useState("");
   const data = view.data;
   const remove = async (id: string, name: string) => {
     const ok = await confirmAction({ title: `Remove ${name}?`, message: "You will stop seeing each other's shared activity.", confirmLabel: "Remove friend", cancelLabel: "Keep", destructive: true });
     if (!ok) return;
-    setNote((await api.remove(id)) ? "" : "Can't reach Wayborn. Nothing changed.");
+    setNote((await api.remove(id))?.status === "ok" ? "" : "Can't reach Wayborn. Nothing changed.");
     void view.reload();
   };
   return (
@@ -100,26 +100,30 @@ export function FriendsScreen() {
 export function FindPlayersScreen() {
   const router = useRouter();
   const { api } = useSocial();
+  const [attempt, retry] = React.useReducer(n => n + 1, 0);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<{ name: string; look: unknown; relation: Relation; friendshipId: string | null }[] | null>(null);
+  const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [offline, setOffline] = useState(false);
   const [note, setNote] = useState("");
   const [tab, setTab] = useState<"incoming" | "sent">("incoming");
   const view = useLoad(() => api.friends(), "friends");
-  const safety = useSafety(() => void view.reload());
+  const safety = useSafety(() => void view.reset());
 
   const searchable = /^[A-Za-z0-9_]{2,20}$/.test(query);
   useEffect(() => {
     // Search waits for a pause in typing, and only for names the server accepts (2 to 20 letters, digits, _).
     if (!searchable) return;
+    let live = true;
     const timer = setTimeout(() => {
       void api.search(query).then((result) => {
+        if (!live) return;
         setOffline(result === null);
-        if (result) setHits(result);
+        setNote(result === "rate_limited" ? "Search limit reached. Try again in an hour." : "");
+        setHits(Array.isArray(result) ? result : null);
       });
     }, 350);
-    return () => clearTimeout(timer);
-  }, [api, query, searchable]);
+    return () => { live = false; clearTimeout(timer); };
+  }, [api, query, searchable, attempt]);
 
   const ask = async (name: string) => {
     haptics.selection();
@@ -144,14 +148,14 @@ export function FindPlayersScreen() {
         testID="find-input"
         label="Search by display name"
         value={query}
-        onChangeText={setQuery}
+        onChangeText={(text) => { setHits(null); setNote(""); setOffline(false); setQuery(text); }}
         autoCapitalize="none"
         autoCorrect={false}
         maxLength={20}
         returnKeyType="search"
       />
 
-      {searchable && offline ? <OfflineNotice what="search results" retry={() => setQuery((q) => q + "")} /> : null}
+      {searchable && offline ? <OfflineNotice what="search results" retry={retry} /> : null}
       {searchable && hits && !offline ? (
         hits.length === 0 ? (
           <AppText tone="textSecondary">No players found.</AppText>
@@ -217,7 +221,7 @@ export function FindPlayersScreen() {
               <View style={styles.grow}><Button variant="secondary" label="Decline" onPress={() => void respond(request.friendshipId, false)} /></View>
             </View>
           ) : (
-            <Button variant="secondary" label="Cancel request" onPress={async () => { setNote((await api.cancel(request.friendshipId)) ? "Request cancelled." : "Can't reach Wayborn. Nothing changed."); void view.reload(); }} />
+            <Button variant="secondary" label="Cancel request" onPress={async () => { setNote((await api.cancel(request.friendshipId))?.status === "ok" ? "Request cancelled." : "Can't reach Wayborn. Nothing changed."); void view.reload(); }} />
           )}
         </RaisedSurface>
       ))}
@@ -228,10 +232,16 @@ export function FindPlayersScreen() {
 }
 
 export function PlayerProfileScreen({ name }: { name: string }) {
+  const session = useCardSession();
+  return session === null ? null : <PlayerProfile name={name} key={`${name}:${session}`} />;
+}
+
+function PlayerProfile({ name }: { name: string }) {
   const router = useRouter();
   const { api } = useSocial();
   const view = useLoad(() => api.profile(name), name);
   const safety = useSafety(() => router.back());
+  const [notice, setNotice] = useState("");
   const profile = view.data;
   const ok = profile && profile.status === "ok" ? profile : null;
   return (
@@ -244,7 +254,8 @@ export function PlayerProfileScreen({ name }: { name: string }) {
           label={`More for ${ok.name}`}
           items={[
             ...(ok.relation === "friend" && ok.friendshipId
-              ? [{ label: "Remove friend", icon: "personRemove" as const, onPress: async () => { if (await api.remove(ok.friendshipId!)) router.back(); } }]
+              ? [{ label: "Remove friend", icon: "personRemove" as const, onPress: async () => { if ((await api.remove(ok.friendshipId!))?.status === "ok") router.back();
+                else setNotice("Couldn’t remove this friend. Check your connection and try again."); } }]
               : []),
             { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(ok.name) },
             { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(ok.name) },
@@ -254,6 +265,7 @@ export function PlayerProfileScreen({ name }: { name: string }) {
     >
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !profile ? <OfflineNotice what="this profile" retry={() => void view.reload()} /> : null}
+      {notice && <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText>}
       {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
       {ok ? (
         <>

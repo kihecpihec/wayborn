@@ -1,5 +1,4 @@
 import { Stack } from "expo-router";
-import React from "react";
 import { color } from "../../ui";
 
 // Onboarding (AUTH-11, SPECIALIZATION-04). Available only to a signed-in player who has not finished

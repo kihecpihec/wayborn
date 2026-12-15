@@ -1,5 +1,4 @@
 // PRF-01 "Recently collected": the newest four items and the way to the whole collection.
-import React from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";

@@ -118,3 +118,18 @@ test("a commit whose progress pull was interrupted retains its preview until con
     assert.deepEqual([...store.getSnapshot().confirmed], ["8b7eb57221a2fff"]);
   } finally { f.close(); }
 });
+
+test("a server-only adventure appears once without manufacturing a local upload", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const sync = syncStorage(f.db, "account-a");
+    const remote = result("remote");
+    await sync.applyChanges({changes:[{cursor:2,type:"expedition",result:remote}],nextCursor:2,hasMore:false,totals:remote.totals});
+    const store = createAccountWalkStore("account-a", async () => f.db);
+    await store.load();
+    await store.refresh();
+    assert.deepEqual(store.getSnapshot().entries,[{id:"remote", finishedAt:2, attempts:0,state:{state:"confirmed",cursor:2}}]);
+    assert.deepEqual(await sync.entries(),[]);
+  } finally { f.close(); }
+});

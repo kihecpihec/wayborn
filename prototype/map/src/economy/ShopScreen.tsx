@@ -1,5 +1,5 @@
 // COS-03 Cosmetics shop. Prices and availability are the server catalog's.
-import React, { useState } from "react";
+import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";

@@ -136,7 +136,7 @@ test("reaching the adventure limit keeps every loop completed before it", () => 
   // Seven 1.9 km loops (about 3.6 km² each) walked from north to south: the last ones pass 20 km².
   const corners: (Leg | null)[] = [];
   const ys = [0, 1, 2, 3, 4, 5, 6].map((n) => 6000 - n * 2200);
-  ys.forEach((y, n) => corners.push(null, ...square(1900, 0, 0, y)));
+  ys.forEach((y) => corners.push(null, ...square(1900, 0, 0, y)));
   const result = capture(corners, "walk", 12);
   assert.ok((result.rejected.limit_reached ?? 0) >= 1, "the limit was reached");
   assert.ok(result.loops >= 4 && result.loops < 7);

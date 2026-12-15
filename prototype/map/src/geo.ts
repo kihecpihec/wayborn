@@ -12,21 +12,3 @@ export function distance(a: Coordinate, b: Coordinate): number {
       Math.sin(lon / 2) ** 2;
   return 6371000 * 2 * Math.asin(Math.sqrt(Math.min(1, h)));
 }
-export function parseCoordinate(
-  latitude: string,
-  longitude: string,
-): Coordinate | null {
-  if (!latitude.trim() || !longitude.trim()) return null;
-  const lat = Number(latitude),
-    lon = Number(longitude);
-  return Number.isFinite(lat) &&
-    Number.isFinite(lon) &&
-    Math.abs(lat) <= 90 &&
-    Math.abs(lon) <= 180
-    ? { latitude: lat, longitude: lon }
-    : null;
-}
-export function cellKey(point: Coordinate): string {
-  // Approximately 40 m cells; longitude corrected for latitude.
-  return `${Math.floor(point.latitude * 2783)}:${Math.floor(point.longitude * 2783 * Math.cos((point.latitude * Math.PI) / 180))}`;
-}

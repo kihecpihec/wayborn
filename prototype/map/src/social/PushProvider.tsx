@@ -2,56 +2,99 @@
 // and opening the inbox when a notification is tapped, including a cold start from one. The inbox stays the source
 // of truth; nothing here is needed for it to be complete.
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import * as SecureStore from "expo-secure-store";
+import { useAccountId } from "../AccountContext";
 import { AppState } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { askPushPermission, expoPushToken, installForegroundHandler, pushPermission, setBadge, useTappedNotification, type PushPermission } from "./push";
+import {
+  pushSupported,
+  askPushPermission,
+  expoPushToken,
+  installForegroundHandler,
+  pushPermission,
+  setBadge,
+  useTappedNotification,
+  type PushPermission,
+} from "./push";
 import { pushPath, setPushRevoker } from "./pushRoute";
 import { useSocial } from "./SocialProvider";
 
-type Value = { permission: PushPermission; ask: () => Promise<PushPermission>; refresh: () => Promise<void> };
+type Value = { ready: boolean; permission: PushPermission; ask: () => Promise<PushPermission>; refresh: () => Promise<void> };
 const Context = createContext<Value | null>(null);
 
 export function PushProvider({ children }: { children: ReactNode }) {
   const { api, unread } = useSocial();
   const router = useRouter();
   const [permission, setPermission] = useState<PushPermission>("undetermined");
-  const registered = useRef<string | null>(null);
+  const key = "wayborn.push." + useAccountId();
+  const [ready, setReady] = useState(false);
+  const [attempt, retry] = React.useReducer((n) => n + 1, 0);
+  const pending = useRef(Promise.resolve());
   const handled = useRef<string | null>(null);
   const tapped = useTappedNotification();
 
-  const refresh = useCallback(async () => setPermission(await pushPermission()), []);
+  const refresh = useCallback(async () => {
+    setPermission(await pushPermission());
+    retry();
+  }, []);
   useEffect(() => {
     installForegroundHandler();
-    let live = true;
-    void pushPermission().then((state) => live && setPermission(state));
-    const sub = AppState.addEventListener("change", (state) => state === "active" && void refresh());
-    return () => {
-      live = false;
-      sub.remove();
-    };
+    void pushPermission().then((state) => {
+      setPermission(state);
+      retry();
+    });
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") void refresh();
+    });
+    return () => sub.remove();
   }, [refresh]);
 
-  // Register this phone for this account whenever alerts are allowed. The server moves a token to its newest owner.
+  // Persist the token before registration so a lost response or restart cannot
+  // make the next sign-out forget a device. Serialize rotation and revocation.
+  const revoke = useCallback(async () => {
+    const saved = await SecureStore.getItemAsync(key);
+    if (!saved) return true;
+    if ((await api.revokeToken(saved))?.status !== "ok") return false;
+    await SecureStore.deleteItemAsync(key);
+    return true;
+  }, [api, key]);
   useEffect(() => {
-    if (permission !== "granted") return;
+    if (!pushSupported || attempt === 0) return;
     let live = true;
-    void expoPushToken().then(async (token) => {
-      if (!live || !token || registered.current === token) return;
-      const result = await api.registerToken(token);
-      if (live && result?.status === "ok") registered.current = token;
-    });
+    pending.current = pending.current
+      .then(async () => {
+        if (!live) return;
+        if (permission !== "granted") {
+          setReady(false);
+          await revoke();
+          return;
+        }
+        const token = await expoPushToken();
+        if (!live) return;
+        if (!token) return setReady(false);
+        const old = await SecureStore.getItemAsync(key);
+        if (old && old !== token && !(await revoke())) return setReady(false);
+        await SecureStore.setItemAsync(key, token);
+        if (!live) return;
+        const result = await api.registerToken(token);
+        if (live) setReady(result?.status === "ok");
+      })
+      .catch(() => {
+        if (live) setReady(false);
+      });
     return () => {
       live = false;
     };
-  }, [permission, api]);
+  }, [permission, attempt, api, key, revoke]);
   useEffect(() => {
+    if (!pushSupported) return;
     setPushRevoker(async () => {
-      if (registered.current) await api.revokeToken(registered.current);
-      registered.current = null;
       setBadge(0);
+      await pending.current;
+      await revoke();
     });
     return () => setPushRevoker(null);
-  }, [api]);
+  }, [revoke]);
 
   useEffect(() => {
     if (permission === "granted") setBadge(unread);
@@ -67,16 +110,23 @@ export function PushProvider({ children }: { children: ReactNode }) {
     try {
       open();
     } catch {
-      setTimeout(() => { try { open(); } catch { /* the inbox is one tap away */ } }, 600);
+      setTimeout(() => {
+        try {
+          open();
+        } catch {
+          /* the inbox is one tap away */
+        }
+      }, 600);
     }
   }, [tapped, router]);
 
   const ask = useCallback(async () => {
     const next = await askPushPermission();
     setPermission(next);
+    retry();
     return next;
   }, []);
-  const value = useMemo(() => ({ permission, ask, refresh }), [permission, ask, refresh]);
+  const value = useMemo(() => ({ permission, ready, ask, refresh }), [permission, ready, ask, refresh]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 

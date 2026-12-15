@@ -61,14 +61,13 @@ export function previewFix(discovery: LiveDiscovery, fix: RecordedFix, mode: Act
   };
 }
 
+export function discoveryBoundaries(cells: ReadonlySet<string>, exclude?: ReadonlySet<string>) {
+  return [...cells].flatMap(cell => !exclude?.has(cell) && isValidCell(cell) && getResolution(cell) === 11
+    ? [cellToBoundary(cell)] : []);
+}
+
 export function discoveryOverlay({ confirmed, provisional }: DiscoveryView) {
-  const boundary = (cell: string) => isValidCell(cell) && getResolution(cell) === 11
-    ? [cellToBoundary(cell)]
-    : [];
-  return {
-    confirmed: [...confirmed].flatMap(boundary),
-    provisional: [...provisional].filter((cell) => !confirmed.has(cell)).flatMap(boundary),
-  };
+  return {confirmed: discoveryBoundaries(confirmed), provisional: discoveryBoundaries(provisional, confirmed)};
 }
 
 export type DiscoveryOverlay = ReturnType<typeof discoveryOverlay>;

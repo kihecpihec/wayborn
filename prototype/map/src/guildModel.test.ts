@@ -1,3 +1,4 @@
+import { loadGuildGround } from "./guild/territory.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellToLatLng, gridDisk, gridRingUnsafe, latLngToCell } from "h3-js";
@@ -72,4 +73,22 @@ test("the guild map layer colours guild ground only, keeping owners, names and p
   assert.deepEqual(on.map((o) => [o.name, o.polygons, o.portrait]), off.map((o) => [o.name, o.polygons, o.portrait]));
   // A player outside a guild never has their own ground marked.
   assert.equal(territoryOverlay(cells, {}, undefined, { names: new Set(), viewerIn: false })[0].guild, false);
+});
+
+test("guild ground requires a complete response even beyond ten pages", async () => {
+  let page = 0;
+  const snapshot = await loadGuildGround({
+    territory: async () => ({
+      status: "ok",
+      cells: [],
+      totalM2: 12,
+      next: ++page < 12 ? String(page).padStart(2, "0") : null,
+    }),
+  });
+  assert.equal(page, 12);
+  assert.deepEqual(snapshot, { cells: [], totalM2: 12 });
+  assert.equal(
+    await loadGuildGround({ territory: async () => ({ status: "ok", cells: [], totalM2: 12, next: "same" }) }),
+    null,
+  );
 });
