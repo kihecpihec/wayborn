@@ -1,6 +1,6 @@
 # M9 retention and account erasure
 
-Implements D28 and D29 locally. **Nothing here runs on the hosted project yet**: the migration, the daily schedule and any deletion need the owner's approval.
+Implements D28 and D29. Deployed to the hosted beta project on 15 December 2026 with the owner's approval (record below).
 Evidence: `prototype/map/acceptance/retention.suite.ts` (14 cases against the real local database; DELETE-02 is registered, DELETE-01 stays planned).
 The data classes are in the data inventory (`docs/privacy-data-inventory.md`, PR #63).
 
@@ -45,7 +45,7 @@ Parties settle territory from independently evaluated, derived enclosure cells a
 - Device tokens: push tickets carry a token but no account reference, so they are deleted explicitly.
 - Reports by the player keep their case without the reporter; reports about the player disappear with them.
 - Competition rows: handled by the deletion policy of #59 (anonymous published ranks, scores removed before payout).
-- The tombstone (a SHA-256 of the account id) is written for 35 days. After restoring any backup run `select public.retention_reapply_erasures()`, which erases again every restored account that has a tombstone.
+- The tombstone (a SHA-256 of the account id) is written for 35 days. `retention_reapply_erasures()` erases again every restored account that has a tombstone. A backup older than an erasure does not contain its tombstone, so save the tombstones from the database being replaced and load them back after restoring (steps in `supabase/operations/retention.sql`). If that database cannot be read, later erasures cannot be replayed automatically.
 
 Settings flow (SET-09, `prototype/map/src/profile/DeleteAccountSheet.tsx`, reached from Account > Delete account): not offered during an adventure; lists what is removed and how many unsynced adventures
 go with it; asks for the username (or "delete" without one) to be typed; calls `account_erase`; only after an explicit `ok` does it clear this device (saved adventures, outbox, cached settings, push token key of that account
@@ -58,12 +58,42 @@ Deleting through the Supabase dashboard or admin API also works (the cascade is 
 
 1. Every backup lives at most 30 days: provider backups (the production plan's retention must be 30 days or less; confirm the exact period of the chosen Supabase plan) and our encrypted dumps.
 2. State in the privacy policy that erased data can remain in a backup for up to 30 days and is never used for anything else.
-3. A restore into a live project is followed by `retention_reapply_erasures()` before the project is reopened; restores happen on an isolated copy first (the rehearsal in the recovery plan).
+3. A restore into a live project follows the tombstone save, restore, load and `retention_reapply_erasures()` steps before the project is reopened; restores happen on an isolated copy first (the rehearsal in the recovery plan).
 4. Backups of production are not restored into staging, and staging backups (beta data) are not restored into production.
 
-## Operator steps (all need approval)
+## Operator steps for a new environment (all need approval)
 
 1. Fresh `scripts/staging_backup.sh` with the new migration as an argument (rehearsal on a restored copy).
 2. Apply migration `202612220001`, after #59's two migrations and #60's `202612210001`.
 3. Look at the counts of due rows (queries in `supabase/operations/retention.sql`), then schedule the two jobs from that file.
 4. Check `retention_log` the next day (counts only).
+
+## Hosted deployment record (15 December 2026)
+
+| Step | Result |
+| --- | --- |
+| Pre-flight | Compared by set: hosted had 18 migrations, only `202612220001` pending; `db push --dry-run` listed the same one. |
+| Backup | Encrypted dump `wayborn-staging-20261215T2129Z`. Rehearsal on the restored copy: migration applied; wrong confirmation refused; disposable account erased; a simulated restore of an older backup re-erased it only after its tombstone was loaded back; other data unchanged; no samples due. |
+| Migration | Applied. Afterwards: 6 users, 6 profiles, 24 adventures, 24 chunks, 1,752 territory cells, 374 discoveries, 2,126 XP events (equal to the record of the previous deployment). Retention functions not callable by players; `account_erase` callable by signed-in players only. |
+| Schedule | `wayborn-retention-samples` 03:23 UTC and `wayborn-retention-operational` 03:41 UTC, both active. Nothing was due; a manual run deleted nothing. |
+| Erasure on hosted | A disposable account created for the test: anonymous call, wrong confirmation, preparation step and naming another account refused; confirmed erase `ok`; auth user and profile gone, sign-in and refresh refused; one tombstone; other players' checksums unchanged. No existing account was touched. |
+| Client | The OTA is published by the merge of PR #64, after all of the above. |
+
+## Device and release verification checklist
+
+On the reference iPhone, with the OTA from #64 (Settings shows the version; restart the app twice to pick it up). Use a new test account for steps 1 to 4, never a player's account.
+
+1. Account > Delete account opens the sheet; Delete account stays disabled until the username (or "delete") is typed; Cancel changes nothing.
+2. During an adventure the sheet offers only "Go to the Map".
+3. In airplane mode, confirming shows an error and keeps the account and local adventures.
+4. With one unsynced adventure the sheet counts it; online, deletion ends on the entry screen without an "expired" message, and the same e-mail cannot sign in.
+5. Sign out with pending work keeps it; the same account sees it again.
+6. One capture walk on capture rules v2: warm-up join, pause note, confirmed result after sync.
+7. VoiceOver and largest text on the delete and sign-out sheets; the keyboard does not cover the confirm button.
+
+Operator, on the dates:
+
+8. 16 December: `retention_log` has one row for each job (counts only).
+9. 21 and 22 December: the local competition timers report round 1 settled and rewards released. No deployment from 21 December 00:00 to 22 December 01:00 UTC.
+10. Record the hosted Auth settings (password length, e-mail limits, redirect list, sign-up protection).
+11. Before a public release: privacy policy states the 30-day backup period and the provider plan keeps backups no longer.

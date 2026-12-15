@@ -1,4 +1,4 @@
--- Operator step for the hosted project. NOT a migration and NOT applied: it makes the daily retention jobs run, and they
+-- Operator step for the hosted project (not a migration; applied to the beta project on 15 December 2026). It makes the daily retention jobs run, and they
 -- delete data (raw GPS samples older than 90 days, old terminal push records, resolved reports older than 12 months).
 -- Apply only after the owner approves, after migration 202612220001, and after a fresh encrypted backup
 -- (scripts/staging_backup.sh). Look at what is due first with the read-only queries below.
@@ -17,7 +17,14 @@ $$);
 select cron.schedule('wayborn-retention-operational', '41 3 * * *', 'select public.retention_purge_operational()');
 -- Stop with: select cron.unschedule('wayborn-retention-samples'); select cron.unschedule('wayborn-retention-operational');
 --
--- After restoring any backup into a live project, always run once:
---   select public.retention_reapply_erasures();
+-- Restoring a backup into a live project. A backup taken before an erasure holds neither the erasure nor its record, so
+-- the records must be carried over from the database being replaced:
+--   1. BEFORE restoring, save them (hashes only):  select encode(user_hash, 'hex'), erased_at from public.erasure_tombstones;
+--   2. Restore.
+--   3. Load them back, one row each:
+--        insert into public.erasure_tombstones (user_hash, erased_at) values (decode('<hex>', 'hex'), '<erased_at>') on conflict do nothing;
+--   4. select public.retention_reapply_erasures();  then reopen the project.
+-- If the old database cannot be read, erasures made after the backup cannot be replayed automatically: tell the owner,
+-- who must repeat those requests before reopening.
 -- Check: select * from public.retention_log order by id desc limit 10;   (counts only, no identifiers)
 select jobid, jobname, schedule, active from cron.job where jobname like 'wayborn-retention-%';
