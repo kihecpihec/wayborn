@@ -53,21 +53,17 @@ Deletion unit: delete whole chunk rows (not only the `samples` column) older tha
 holds the final accumulators, so removing it with the row is fine because `expeditions.active_ms` and `result` already store the outcomes.
 Keep the age in a documented, tested constant so a decision change is a one-line migration.
 
-## Open decisions for the owner
+## Decisions (D29, 15 December 2026) and what is still open
 
-1. **Anti-abuse review window.** Is 90 days enough, or should a flagged adventure be exempted (a "hold" that keeps one track until review ends, with a maximum)? Recommendation: allow a hold, maximum 30 more days, logged.
-2. **Future route features.** Confirm that M10 and anything after it must not extend raw-sample retention (recommendation: yes; derive coarse artifacts instead).
-3. **Deletion cadence.** Daily job in batches (recommendation) against a weekly one.
+Decided: raw samples are deleted daily in batches after 90 days; one flagged anti-abuse adventure may be held at most 30 more days, logged; no gameplay feature extends raw retention
+(M10 included); resolved moderation reports 12 months after resolution; terminal push outbox rows and push tickets 30 days; our own backups at most 30 days; economy records are not kept
+per player. Implementation and numbers: `docs/m9-retention-and-erasure.md` (PR #64).
 
-- Retention of moderation `reports` and of the anonymous economy ledger (a legal question as much as a product one).
-- Retention of `push_outbox` and `push_tickets` rows (proposal: 30 days after delivery).
-- Backups: D28 requires the policy text to state the maximum time a deleted account can remain in a backup (the shorter of the backup
-  retention and 30 days).
+Still open (wording, not behavior):
 - Whether the e-mail address may be used for support replies (privacy policy wording).
+- The provider backup period of the production plan (must be 30 days or less) and the privacy policy sentence that erased data can remain in a backup for up to 30 days.
 
-## Next work (after #59 merges, owner approval for any hosted deletion)
+## Next work
 
-1. Retention job: delete committed chunks older than 90 days, daily, in small batches; local database test that old samples are gone and
-   totals are unchanged (DELETE-02). Do not enable on the hosted project without approval, because it deletes data.
-2. Account deletion (DELETE-01/02) against this table list: one function, tested for every table above, idempotent.
-3. Privacy policy and terms text from this inventory; App Store privacy answers (precise location, user content, identifiers, usage data).
+1. Privacy policy and terms text from this inventory; App Store privacy answers (precise location, user content, identifiers, usage data).
+2. Hosted retention schedule and account erasure deployment need the owner's approval (PR #64 prepares and tests both locally).
