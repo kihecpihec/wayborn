@@ -1,5 +1,5 @@
 // COS-04 Item preview and purchase. The server confirms price, funds and ownership; buying never equips.
-import React, { useState } from "react";
+import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";

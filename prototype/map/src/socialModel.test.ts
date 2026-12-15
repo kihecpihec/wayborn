@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { gridDisk, latLngToCell } from "h3-js";
 import { focusBounds } from "./mapFocus.ts";
 import { pushPath } from "./social/pushRoute.ts";
-import { ago, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable, type FeedItem } from "./social/model.ts";
+import { ago, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable } from "./social/model.ts";
 import type { Card, InboxEvent } from "./social/types.ts";
 
 const card = (id: string, sharedAt: number): Card => ({ id, author: "Maja", look: null, mode: "walk", areaM2: 28000, minutes: 38, distanceM: 3200, newCells: 0, sharedAt, silhouette: "" });
@@ -44,7 +44,7 @@ test("friend request copy follows the request's state", () => {
   assert.equal(inboxText(event({ kind: "friend_request", state: "accepted" })).detail, "You are friends");
 });
 test("a card that stops coming back becomes a notice, and older unloaded cards are left alone", () => {
-  const before: FeedItem[] = [card("a", 300), card("b", 200), card("c", 100)].map((c) => ({ kind: "card", card: c }));
+  const before = [card("a", 300), card("b", 200), card("c", 100)];
   const after = mergeFeed(before, [card("a", 300), card("c", 100)], true);
   assert.deepEqual(after.map((i) => (i.kind === "card" ? i.card.id : `gone:${i.id}`)), ["a", "c", "gone:b"]);
   // A refresh that returned only the newest page cannot tell that the older cards are gone.
@@ -75,4 +75,10 @@ test("a tapped notification opens only inbox paths", () => {
     assert.equal(pushPath({ path: bad }), null);
   assert.equal(pushPath(null), null);
   assert.equal(pushPath({}), null);
+});
+
+test("equal-time pagination does not revoke older IDs and an authorized card replaces a notice", () => {
+  const page = mergeFeed([card("a",100)], [card("b",100)], false);
+  assert.deepEqual(page, [{kind:"card",card:card("b",100)}]);
+  assert.deepEqual(mergeFeed([{id:"a",sharedAt:100}], [card("a",100)], true), [{kind:"card",card:card("a",100)}]);
 });

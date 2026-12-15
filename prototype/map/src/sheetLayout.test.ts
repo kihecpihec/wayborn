@@ -12,14 +12,15 @@ test("the scrolling native sheet fills a full-height modal and never a fitToCont
   assert.doesNotMatch(frame, /windowHeight|useWindowDimensions/);
   const layout = read("./app/(app)/_layout.tsx");
   assert.match(layout, /presentation: "modal", contentStyle/);
-  assert.ok(layout.includes('name="item/[id]" options={itemSheetOptions}'));
+  assert.ok(layout.includes('name="adventure/[id]" options={scrollSheetOptions}'));
+  assert.ok(layout.includes('name="item/[id]" options={scrollSheetOptions}'));
 });
 
 test("every short native form sheet fits to contents and none uses a fixed fractional detent", () => {
   const layout = read("./app/(app)/_layout.tsx");
   assert.match(layout, /sheetAllowedDetents: "fitToContents"/);
   assert.doesNotMatch(layout, /sheetAllowedDetents: \[/);
-  for (const name of ["adventure/[id]", "sign-out", "claim"])
+  for (const name of ["sign-out", "claim"])
     assert.ok(layout.includes(`name="${name}" options={sheetOptions}`), `${name} uses sheetOptions`);
 });
 

@@ -1,3 +1,4 @@
+import { RULES_VERSION_BY_MODE } from "./contracts/expedition";
 import { useEffect, useState } from "react";
 import { summarizeSamples, type AdventureSummary } from "./adventureSummary";
 import { segmentsFromSamples, type Trail } from "./trail";
@@ -22,11 +23,14 @@ export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdv
   let loading = byId.get(id);
   if (!loading) {
     // The adventure is replayed under the rules of the mode it was recorded in (D13).
-    loading = Promise.all([store.samples(id), store.meta?.(id), store.captures?.(id)]).then(([samples, meta, captures]) => ({
-      capture: captures ? replayCapture(samples, meta?.mode ?? "walk") : null,
-      summary: summarizeSamples(samples, meta?.mode ?? "walk"),
-      trail: segmentsFromSamples(samples),
-    }));
+    loading = Promise.all([store.samples(id), store.meta?.(id), store.captures?.(id)]).then(([samples, meta, captures]) => {
+      if (meta && RULES_VERSION_BY_MODE[meta.mode] !== meta.rulesVersion) throw new Error("Unsupported recording rules");
+      return {
+        capture: captures ? replayCapture(samples, meta?.mode ?? "walk") : null,
+        summary: summarizeSamples(samples, meta?.mode ?? "walk"),
+        trail: segmentsFromSamples(samples),
+      };
+    });
     byId.set(id, loading);
     // A failed read is retried next time instead of being remembered.
     loading.catch(() => byId!.delete(id));

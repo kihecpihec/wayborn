@@ -24,9 +24,9 @@ export function summarizeSamples(samples: readonly RecordedFix[], mode: Activity
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i];
     // A new segment never connects to the previous one (GPS-03, LIFE-05).
-    if (i > 0 && s.segment !== samples[i - 1].segment) walk = walkReducer(walk, { type: "interrupt" }, false, rules);
+    if (i > 0 && s.segment !== samples[i - 1].segment) walk = walkReducer(walk, { type: "interrupt" }, rules);
     else if (i > 0) active += Math.max(0, s.timestamp - samples[i - 1].timestamp) / 1000;
-    walk = walkReducer(walk, { type: "fix", fix: s }, false, rules);
+    walk = walkReducer(walk, { type: "fix", fix: s }, rules);
   }
   return {
     startedAt: samples[0].timestamp,

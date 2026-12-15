@@ -254,6 +254,18 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
         ORDER BY started_at, id
       `, accountId);
     },
+    // Confirmed cards need only the duration, never the coordinates or H3 replay.
+    async durations(ids: readonly string[]): Promise<Record<string, number>> {
+      if (!ids.length) return {};
+      const rows = await db.all<{id: string; seconds: number}>(`
+        SELECT walk_id AS id, SUM(span) / 1000.0 AS seconds FROM (
+          SELECT walk_id, MAX(recorded_at) - MIN(recorded_at) AS span
+          FROM walk_sample WHERE account_id = ? AND walk_id IN (${ids.map(() => "?").join(",")})
+          GROUP BY walk_id, segment
+        ) GROUP BY walk_id
+      `, accountId, ...ids);
+      return Object.fromEntries(rows.map(row => [row.id, row.seconds]));
+    },
     samples(id: string) {
       return db.all<WalkSample>(`
         SELECT sequence, segment, latitude, longitude, accuracy, recorded_at AS timestamp

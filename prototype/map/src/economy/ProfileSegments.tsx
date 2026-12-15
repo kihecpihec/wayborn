@@ -1,6 +1,5 @@
 // PRF-01 Achievements and Records. Neither segment is designed yet: both reuse the goal card and the
 // grouped list (docs/m5-economy.md). Only confirmed server data is shown.
-import React from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { itemIcon } from "../avatar/sprites";
 import { formatArea, formatDistance, placesArea } from "../progressDisplay";

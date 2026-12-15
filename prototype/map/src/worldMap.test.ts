@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import type { ExpeditionResult } from "./contracts/expedition.ts";
-import { resultModel } from "./adventureResult.ts";
+import { resultModel } from "./adventureResultModel.ts";
 import { summarizeSamples } from "./adventureSummary.ts";
 import { fogLayerSource } from "./fogLayer.ts";
 import { mapScreen, PAUSE_NOTE, type MapScreenInput } from "./mapScreen.ts";
 import { fixFromLocation } from "./locationFix.ts";
 import { worldPresenceSprite } from "./mapSprites.ts";
-import { adventureBanner } from "./navigation/adventureBanner.ts";
+import { adventureBanner } from "./navigation/adventureBannerModel.ts";
 import { discoveryHeadline, formatArea, levelBounds, placesArea } from "./progressDisplay.ts";
 import { nextTrail, segmentsFromSamples } from "./trail.ts";
 
@@ -226,6 +226,28 @@ test("Reduce Motion reaches the map document, which then stops camera and tile a
   assert.match(mapDocument, /if\(still!==!!data\.reduceMotion\)\{still=!still;L\.DomUtil\[still\?'addClass':'removeClass'\]\(map\.getContainer\(\),'wb-still'\)\}/);
   assert.match(mapDocument, /panTo\(target,\{animate:animate&&!still\}\)/);
   assert.match(mapDocument, /\.wb-still [^{]*\{transition:none!important\}/);
+});
+
+test("confirmed discovery and capture components sum to the authoritative total", () => {
+  for (const [discovery, capture] of [
+    [40, 70],
+    [0, 70],
+    [40, 0],
+    [0, 0],
+  ]) {
+    const confirmed = { ...result(discovery / 10, discovery + capture), capture: { xp: capture } } as ExpeditionResult;
+    const m = resultModel({
+      ...input,
+      entry: { state: { state: "confirmed", cursor: 1 } },
+      result: confirmed,
+      capture: { headline: "Capture", detail: "", xp: capture },
+      estimatedPlaces: null,
+      progress: { xp: 110, level: 2 },
+    });
+    assert.equal(m.kind, "confirmed");
+    assert.equal(m.discoveryXp, discovery);
+    assert.equal(m.discoveryXp + m.capture!.xp, m.xp);
+  }
 });
 
 test("Confirmed loop splits the server total without counting capture twice", () => {

@@ -1,5 +1,5 @@
 // The username field shared by onboarding (ENT-04), Settings (SET-02) and the Map prompt.
-import React, { useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { Button, TextField, haptics } from "../ui";
 import {

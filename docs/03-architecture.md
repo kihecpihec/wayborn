@@ -2,14 +2,13 @@
 
 ## Layers
 
-- Client: React Native, Expo, TypeScript; current demo uses Expo 58.
+- Client: React Native, Expo, TypeScript; Expo SDK 58.
 - Navigation: Expo Router with Map, Activity, Guild, Goals and Profile tabs; accounts gate entry.
-- Location: foreground Expo Location in the current demo; full v1 requires separately validated native screen-lock recording (M3).
+- Location: Expo Location and a native tracking task for user-started adventures. Screen-lock support needs physical-device validation.
 - Map: existing Leaflet/WebView or iframe and pixel renderer, OpenFreeMap/OSM data.
 - Local persistence: native SQLite with account-partitioned drafts and local completion outbox;
-  browser recordings are in-memory only. Persisted H3 gameplay is planned for M2.
-- Backend: Supabase Auth and private PostgreSQL profiles protected by RLS. Authoritative
-  expedition validation and reward transactions remain planned.
+  browser recordings are in-memory only. Confirmed H3 cells and expedition results sync by account.
+- Backend: Supabase Auth and private PostgreSQL profiles protected by RLS. The expedition Edge Function validates staged tracks and PostgreSQL commits progress and rewards atomically.
 - Geography: H3 resolution 11 (D02 accepted) for discovery, fog, XP and territory; IDs are
   strings. Segmented GPS samples remain the source of truth for routes and distance.
 
@@ -19,7 +18,7 @@ Map providers receive requests for viewed areas; preserve attribution and evalua
 provider conditions before wider use. Recording offline does not imply offline tiles.
 Choose a browser persistence strategy before promising web gameplay parity.
 
-## Planned entities (not implemented migrations)
+## Domain entities (see migrations for the current schema)
 
 - Profile: UUID referencing auth user, display name, avatar key, created time.
 - Expedition: device-generated UUID, user, mode, start/end time, status, validated

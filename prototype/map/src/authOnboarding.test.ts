@@ -173,6 +173,12 @@ test("L12: a revoked saved session is reported even if the refresh fails before 
   resolveSaved("account-a");
   await tracker.settled();
   assert.deepEqual(seen.at(-1), { expired: true, session: null });
+  tracker.onAuthChange(null);
+  await tracker.settled();
+  assert.deepEqual(seen.at(-1), { expired: true, session: null });
+  tracker.onAuthChange("account-b");
+  await tracker.settled();
+  assert.deepEqual(seen.at(-1), { expired: false, session: "account-b" });
 });
 
 test("L12: a deliberate sign-out and a first launch are not reported as expired", async () => {

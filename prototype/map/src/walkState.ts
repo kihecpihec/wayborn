@@ -1,15 +1,12 @@
-import { cellKey, Coordinate, distance, Fix } from "./geo";
+import { Coordinate, distance, Fix } from "./geo";
 import { follows, MODE_RULES, stationarySampleMs, validFix, type ModeRules } from "./rules/modeRules.ts";
 
 export { validWalkFix } from "./rules/walkFix.ts";
 
 type Walk = {
-  running: boolean;
-  ended: boolean;
   meters: number;
   elapsed: number;
   path: Coordinate[];
-  cells: string[];
   last: Fix | null;
   position: Fix | null;
   lastTimestamp: number | null;
@@ -26,17 +23,11 @@ type Walk = {
 export type WalkAction =
   | { type: "fix"; fix: Fix }
   | { type: "tick"; seconds: number }
-  | { type: "pause" }
-  | { type: "end" }
-  | { type: "interrupt" }
-  | { type: "reset" };
+  | { type: "interrupt" };
 export const initial: Walk = {
-  running: true,
-  ended: false,
   meters: 0,
   elapsed: 0,
   path: [],
-  cells: [],
   last: null,
   position: null,
   lastTimestamp: null,
@@ -52,24 +43,14 @@ const broken = { last: null, seen: null, suspect: null, weak: false, record: nul
 export function walkReducer(
   state: Walk,
   action: WalkAction,
-  demoCells = true,
   rules: ModeRules = MODE_RULES.walk,
 ): Walk {
-  if (action.type === "reset") return { ...initial };
-  if (state.ended) return state;
   if (action.type === "interrupt") return { ...state, ...broken, path: [] };
-  if (action.type === "pause")
-    return { ...state, ...broken, running: !state.running };
-  if (action.type === "end")
-    return { ...state, ...broken, running: false, ended: true };
   if (action.type === "tick")
-    return state.running &&
-      Number.isFinite(action.seconds) &&
-      action.seconds > 0
+    return Number.isFinite(action.seconds) && action.seconds > 0
       ? { ...state, elapsed: state.elapsed + action.seconds }
       : state;
   const fix = action.fix;
-  if (!state.running) return state;
   if (!Number.isFinite(fix.timestamp) || fix.timestamp < 0)
     return { ...state, record: null, weak: true };
   if (state.lastTimestamp !== null && fix.timestamp <= state.lastTimestamp)
@@ -97,7 +78,6 @@ export function walkReducer(
       ? reliable
       : { ...reliable, record: { fix, starts: false }, recordedAt: fix.timestamp };
   }
-  const key = demoCells ? cellKey(fix) : null;
   return {
     ...reliable,
     last: fix,
@@ -106,6 +86,5 @@ export function walkReducer(
     recordedAt: fix.timestamp,
     meters: state.meters + meters,
     path: !from ? [fix] : [...state.path.slice(-1999), fix],
-    cells: key === null || state.cells.includes(key) ? state.cells : [...state.cells, key],
   };
 }

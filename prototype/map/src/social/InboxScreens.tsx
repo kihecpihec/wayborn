@@ -24,27 +24,42 @@ const filters = [
 ] as const;
 
 export function InboxScreen() {
-  const router = useRouter();
-  const { api, setUnread, refreshUnread } = useSocial();
   const [filter, setFilter] = useState<InboxFilter>("all");
+  return <InboxList key={filter} filter={filter} changeFilter={setFilter} />;
+}
+
+function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (filter: InboxFilter) => void}) {
+  const router = useRouter();
+  const { api, unread, setUnread, refreshUnread } = useSocial();
   const view = useLoad(() => api.inbox(filter), filter);
+  const [read, setRead] = useState<Set<string>>(new Set());
+  const [paging, setPaging] = useState(false);
   const [more, setMore] = useState<InboxEvent[]>([]);
   const [hasMore, setHasMore] = useState<boolean | null>(null);
   const [note, setNote] = useState("");
   const events = useMemo(() => [...(view.data?.events ?? []), ...more], [view.data, more]);
-  const sections = inboxSections(events);
-  const more_ = hasMore ?? view.data?.hasMore ?? false;
+  const sections = inboxSections(events.map(e => read.has(e.id) ? {...e,read:true} : e));
+  const canLoadMore = hasMore ?? view.data?.hasMore ?? false;
 
   const loadMore = async () => {
+    if (paging) return;
+    setPaging(true);
     const last = events[events.length - 1];
     const next = await api.inbox(filter, last ? { at: last.at, id: last.id } : undefined);
+    setPaging(false);
+    setNote(next ? "" : "Couldn’t load older notifications. Try again.");
     if (next) {
       setMore((current) => [...current, ...next.events]);
       setHasMore(next.hasMore);
     }
   };
-  const open = async (event: InboxEvent) => {
-    void api.markRead([event.id]).then((n) => typeof n === "number" && setUnread(n));
+  const open = (event: InboxEvent) => {
+    void api.markRead([event.id]).then(n => {
+      if (typeof n === "number") {
+        setRead(ids => new Set(ids).add(event.id));
+        setUnread(n);
+      } else setNote("Couldn’t mark this notification as read.");
+    });
     if (event.kind === "territory_loss") router.push({ pathname: "/inbox/[id]", params: { id: event.id } });
     else if (event.kind === "territory_reset") router.push({pathname:"/frontier",params:{page:"reset"}});
     else if (event.competitionId) router.push({pathname:"/frontier",params:{page:"results",id:event.competitionId}});
@@ -54,21 +69,24 @@ export function InboxScreen() {
   const respond = async (event: InboxEvent, accept: boolean) => {
     if (!event.friendshipId) return;
     const result = await api.respond(event.friendshipId, accept);
-    setNote(result ? "" : "Can't reach Wayborn. Nothing changed.");
+    setNote(!result ? "Couldn’t confirm the change. Try again."
+      : result.status === "friend_limit" ? "You have reached the friend limit."
+      : result.status === "not_found" ? "That request is no longer open." : "");
     void view.reload();
     void refreshUnread();
-  };
-  const changeFilter = (value: InboxFilter) => {
-    setMore([]);
-    setHasMore(null);
-    setFilter(value);
   };
   return (
     <PushedScreen title="Inbox" testID="inbox-screen" onBack={() => router.back()}
       accessory={<GlassRoundButton testID="inbox-settings" icon="sliders" accessibilityLabel="Notification settings" onPress={() => router.push("/profile/notifications")} />}>
       <Segmented label="Inbox filter" value={filter} onChange={changeFilter} options={filters} />
-      {view.data && view.data.unread > 0 ? (
-        <TextLink label="Mark all read" onPress={async () => { const n = await api.markRead(); if (typeof n === "number") { setUnread(n); void view.reload(); } }} />
+      {view.data && unread > 0 ? (
+        <TextLink label="Mark all read" onPress={async () => {
+          const n = await api.markRead();
+          if (typeof n !== "number") return setNote("Couldn’t mark notifications as read. Try again.");
+          setRead(new Set(events.map(e => e.id)));
+          setUnread(n);
+          setNote("");
+        }} />
       ) : null}
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
@@ -83,8 +101,7 @@ export function InboxScreen() {
           ))}
         </View>
       ))}
-      {more_ ? <Button variant="secondary" label="Show older" onPress={() => void loadMore()} /> : null}
-
+      {canLoadMore ? <Button variant="secondary" label="Show older" loading={paging} onPress={() => void loadMore()} /> : null}
     </PushedScreen>
   );
 }
@@ -117,7 +134,7 @@ function EventCard({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: ()
 /** SOC-02: what changed, who holds it now and what stays yours. Shows the ground as it is now, not as it was. */
 export function LossDetailScreen({ id }: { id: string }) {
   const router = useRouter();
-  const { api, refreshUnread } = useSocial();
+  const { api, setUnread } = useSocial();
   const { walks } = useWalkSession();
   const view = useLoad(() => api.lossDetail(id), id);
   const detail = view.data && view.data.status === "ok" ? view.data : null;
@@ -140,9 +157,11 @@ export function LossDetailScreen({ id }: { id: string }) {
     };
   }, [detail, walks.territory.cells]);
   React.useEffect(() => {
-    if (!detail) return;
-    void api.markRead([id]).then(() => refreshUnread());
-  }, [api, id, detail, refreshUnread]);
+    if (!detail || detail.event.read) return;
+    void api.markRead([id]).then(count => {
+      if (typeof count === "number") setUnread(count);
+    });
+  }, [api, id, detail, setUnread]);
   // The server returns only cells the player has revealed (territory_loss_detail checks capture_reveals), so framing
   // them never uncovers fog; a loss over ground that was never revealed has no cells and nothing to frame.
   const framing = useMemo(() => (detail ? focusBounds(detail.cells.map(([cell]) => cell)) : null), [detail]);

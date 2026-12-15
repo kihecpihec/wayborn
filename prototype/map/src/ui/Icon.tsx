@@ -1,5 +1,4 @@
 import { SymbolView } from "expo-symbols";
-import React from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { icons, type IconName } from "./icons";
 import { color as colors } from "./tokens";

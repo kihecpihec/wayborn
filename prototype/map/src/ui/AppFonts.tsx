@@ -7,7 +7,7 @@ import {
 // One face only: the package root would bundle every Roboto weight.
 import { Roboto_500Medium } from "@expo-google-fonts/roboto/500Medium";
 import { useFonts } from "expo-font";
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { View } from "react-native";
 import { color } from "./tokens";
 import { fontFamily } from "./typography";

@@ -1,6 +1,6 @@
 // Shared pieces of the social screens: player rows (SOC-03/04), the pop-over menu, the offline/empty notices and
 // the feed card (SOC-01). Players are drawn with their current look through the shared character renderer.
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { AppText, AvatarPortrait, Button, Card, Chip, Icon, RaisedSurface, color, radius, type IconName } from "../ui";
 import { normalizeAvatar } from "../avatar/appearance";
@@ -108,7 +108,7 @@ export function Notice({ title, body, action }: { title: string; body: string; a
   );
 }
 export const OfflineNotice = ({ retry, what }: { retry: () => void; what: string }) => (
-  <Notice title="Can't reach Wayborn" body={`Connect to the internet to load ${what}. Your adventures stay saved.`} action={{ label: "Try again", onPress: retry }} />
+  <Notice title="Can't reach Wayborn" body={`Connect to the internet to load ${what}.`} action={{ label: "Try again", onPress: retry }} />
 );
 
 /** A friend's shared adventure (SOC-01): shape only, no route, no place. */
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   notice: { padding: 16, gap: 8 },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
   badge: { position: "absolute", left: 12, top: 12 },
-  cardStats: { flexDirection: "row", alignItems: "center", gap: 16, padding: 14 },
+  cardStats: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, padding: 14 },
   stat: { flexDirection: "row", alignItems: "center", gap: 6 },
   gone: {
     flexDirection: "row",

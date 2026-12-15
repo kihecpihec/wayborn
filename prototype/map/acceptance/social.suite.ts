@@ -674,3 +674,48 @@ describe("territory takeover events and push", () => {
     assert.equal((await inbox(a, "friends")).events[0].kind, "friend_accepted");
   });
 });
+
+test("shared duration excludes pauses and remains correct across chunks", async () => {
+  const author = await player(),
+    reader = await player();
+  await befriend(author, reader);
+  const id = randomUUID(),
+    start = Date.now() - 600000;
+  // Two minutes of activity separated by eight minutes without a track.
+  const samples = Array.from({ length: 26 }, (_, i) => [
+    i,
+    i < 13 ? 0 : 2,
+    46,
+    14,
+    4,
+    start + (i < 13 ? i * 5000 : 540000 + (i - 13) * 5000),
+  ]);
+  for (const [index, part] of [samples.slice(0, 6), samples.slice(6)].entries()) {
+    await rpc(admin, "stage_chunk", {
+      p_user: author.id,
+      p_expedition: id,
+      p_index: index,
+      p_first_sequence: part[0][0],
+      p_sha256: String(index + 1).repeat(64),
+      p_samples: part,
+      p_cells: [],
+      p_state: {},
+    });
+  }
+  await rpc(admin, "finalize_expedition", {
+    p_user: author.id,
+    p_id: id,
+    p_content_hash: "d".repeat(64),
+    p_mode: "walk",
+    p_rules_version: "h3-walk-segments-v1",
+    p_started_at: start,
+    p_finished_at: start + 600000,
+    p_distance_m: 0,
+    p_accepted_samples: 2,
+    p_rejected_samples: {},
+    p_cells: [],
+    p_received_at: null,
+  });
+  assert.equal((await share(author, id)).status, "ok");
+  assert.equal((await feed(reader)).cards[0].minutes, 2);
+});

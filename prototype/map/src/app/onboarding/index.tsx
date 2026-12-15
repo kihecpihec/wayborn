@@ -1,5 +1,4 @@
 import { Redirect } from "expo-router";
-import React from "react";
 import { useAuthSession } from "../../entry/AuthSession";
 
 // Resumes onboarding at the first step this account has not finished.

@@ -8,7 +8,7 @@
 // a walk that had an earlier attempt is looked up before anything is sent again, which recovers a lost
 // response without a second commit.
 import {
-  ERROR_CODES, type ChunkAck, type ChunkUpload, type CommitRequest, type ErrorCode, type ExpeditionResult,
+  ERROR_CODES, RULES_VERSION_BY_MODE, type ChunkAck, type ChunkUpload, type CommitRequest, type ErrorCode, type ExpeditionResult,
   type OpenExpedition, type ProgressPage, type TerritoryCell, type TerritoryOwners, type TerritoryPage,
 } from "./contracts/expedition.ts";
 import { validateChunk, type Sha256Hex } from "./contracts/validate.ts";
@@ -38,7 +38,7 @@ export type SyncReport = {
   rejected: { id: string; code: ErrorCode }[];
   paused: ErrorCode | "account_changed" | null;
   pulled: number;
-  /** Retry-After from a failed progress download, which has no per-walk hold. */
+  /** Server-imposed minimum delay before the next pass. */
   retryAfterMs?: number;
 };
 
@@ -115,7 +115,8 @@ export function createSyncWorker(options: {
       const id = entry.id;
       const stored = await walks.samples(id);
       // The mode was fixed when the walk started and is sent unchanged on every retry (MODE-04).
-      const { mode } = await walks.meta(id);
+      const { mode, rulesVersion } = await walks.meta(id);
+      if (rulesVersion !== RULES_VERSION_BY_MODE[mode]) return reject(id, "unsupported_rules_version");
       const capture = (await walks.captureRules(id)) ?? false;
       let plan = await storage.plan(id);
       if (!plan) {
@@ -162,6 +163,7 @@ export function createSyncWorker(options: {
         // After sign-in the held walk is due at once; otherwise it waits.
         await storage.hold(entry.id, code, code === "session_expired" ? now() : now() + wait, now());
         report.held.push({ id: entry.id, code });
+        if (error instanceof TransportError && error.retryAfterMs !== undefined) report.retryAfterMs = error.retryAfterMs;
         // These affect every walk the same way, so the pass stops instead of repeating them.
         if (code === "session_expired" || code === "rate_limited" || code === "server_error") throw new Stop(code);
       }
@@ -188,7 +190,7 @@ export function createSyncWorker(options: {
         let asOf = 0;
         let season: number | null | undefined;
         let seasonEndsAt: number | null | undefined;
-        for (let page = 0; page < 25; page++) {
+        for (let page = 0; ; page++) {
           guard();
           const next = await transport.territory(after);
           if (page > 0 && season !== next.season) throw new Error("Season changed during territory refresh");
@@ -197,6 +199,7 @@ export function createSyncWorker(options: {
           asOf ||= next.asOf;
           if (page === 0) ({ season, seasonEndsAt } = next);
           if (!next.next) break;
+          if (next.next <= after) return;
           after = next.next;
         }
         guard();

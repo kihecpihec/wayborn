@@ -1,5 +1,5 @@
 // COS-02 Collection: every catalog item with its owned state.
-import React, { useState } from "react";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";

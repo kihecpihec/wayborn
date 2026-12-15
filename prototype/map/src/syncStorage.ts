@@ -119,6 +119,12 @@ export function syncStorage(db: WalkDatabase, accountId: string) {
     async entries(): Promise<SyncEntry[]> {
       return (await db.all<EntryRow>(`${ENTRIES} ORDER BY o.finished_at, o.walk_id`, accountId)).map(toEntry);
     },
+    /** A corrected clock may move backwards. Release only this account's chosen clock hold. */
+    retryClock(walkId: string, now: number) {
+      return inWriteOrder(db, () => db.run(
+        "UPDATE walk_sync SET next_attempt_at = ? WHERE account_id = ? AND walk_id = ? AND state = 'held' AND code = 'clock_ahead'",
+        now, accountId, walkId));
+    },
     /** Starts or resumes an upload attempt. False when the walk is not due or not eligible. */
     begin(walkId: string, now: number): Promise<boolean> {
       return inWriteOrder(db, () => transaction(async () => {

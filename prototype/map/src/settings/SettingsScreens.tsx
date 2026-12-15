@@ -1,14 +1,11 @@
-// Settings (plan step 9): the working subset of page 11. SET-01 Settings, SET-02 Account,
-// SET-06 Privacy (location only), SET-04 Map & display (style only) and an undesigned Map data
-// and licences page, plus Specialization (M3). Items of later milestones (notifications, sharing, blocked
-// players, territory filters, devices, deletion) are not shown (NAV-08).
+// Profile settings, including sharing, blocked players and notifications.
 import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import React, { useCallback } from "react";
 import { Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useLoad, useSocial } from "../social/SocialProvider";
+import { useSocial } from "../social/SocialProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import {
   AppText,
@@ -62,12 +59,19 @@ export function SettingsScreen() {
   const location = describeLocationAccess(useLocationAccess());
   const { style } = useMapStyle();
   const { specialization } = useSpecialization();
-  const social = useSocial();
+  const { api } = useSocial();
   const portrait = faceSprite(useEconomy().look);
-  // The default audience for new adventures, refreshed whenever this screen is shown again.
-  const prefs = useLoad(() => social.api.sharingPrefs(), "settings-sharing");
-  const sharing = prefs.data ? (prefs.data.audience === "friends" ? "Friends" : "Private") : undefined;
-  useFocusEffect(useCallback(() => void prefs.reload(), [prefs.reload])); // eslint-disable-line react-hooks/exhaustive-deps
+  const [sharing, setSharing] = React.useState<string>();
+  useFocusEffect(useCallback(() => {
+    let live = true;
+    void api.sharingPrefs().then(prefs => {
+      if (live && prefs) setSharing(prefs.audience === "friends" ? "Friends" : "Private");
+    });
+    return () => {
+      live = false;
+      setSharing(undefined);
+    };
+  }, [api]));
   const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing") => () => {
     haptics.selection();
     router.push(path);
@@ -191,7 +195,7 @@ export function LocationScreen() {
         </View>
       </ListGroup>
       <ListFootnote text="Adventures keep recording with the screen locked. The idle map position is never recorded." />
-      <ListFootnote text="Your adventures, routes and discoveries are private to your account." />
+      <ListFootnote text="Routes stay private. Activity sharing controls who sees adventure summaries and zone shapes." />
     </PushedScreen>
   );
 }

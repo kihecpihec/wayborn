@@ -1,5 +1,4 @@
 // GOL-04 Reward collected: only the server's confirmed values, before and after.
-import React from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";

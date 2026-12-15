@@ -12,8 +12,8 @@ type Summary = { number: number; meters: number; elapsed: number; mode: Activity
  * samples count is still decided by the D05 rules in `validWalkFix` and `walkReducer`.
  *   searching: waiting for the first valid fix of this start or resume
  *   good: the last fix was valid
- *   weak: the last fix was rejected (the segment is broken; nothing counts)
- *   lost: no fix at all for SIGNAL_LOST_SECONDS (the segment is broken)
+ *   weak: the last fix was rejected (only a prolonged gap breaks the segment)
+ *   lost: no fix at all beyond the mode’s signal threshold (the segment is broken)
  */
 export type SignalState = "searching" | "good" | "weak" | "lost";
 export type Signal = {
@@ -25,14 +25,6 @@ export type Signal = {
   /** Seconds since the last valid fix (or since the search started). */
   sinceValid: number;
 };
-/**
- * D05: a gap of more than 15 s is a new segment; D18 shows it as signal lost. These are walking's
- * values; each mode has its own gap in its rules (D20: 15 s walking and running, 10 s cycling), which
- * is also the signal-lost threshold and the active-time grace period of that mode.
- */
-export const SIGNAL_LOST_SECONDS = 15;
-/** D18: active time counts only within this many seconds of the last valid fix (walking). */
-export const ACTIVE_TIME_GRACE_SECONDS = 15;
 /** D18: unreliable reception this long notifies the player. */
 export const SIGNAL_ALERT_SECONDS = 60;
 const searching: Signal = { state: "searching", alert: false, sinceFix: 0, sinceValid: 0 };
@@ -49,7 +41,7 @@ type Session = {
   /** The player paused since the last recorded sample. */
   pausedSince: boolean;
 };
-type Action = Extract<WalkAction, { type: "fix" | "tick" | "interrupt" }> |
+type Action = WalkAction |
   { type: "pause" | "finish" | "cancel" } |
   /** `mode` chooses the activity of a new adventure only; resuming never changes it. */
   { type: "start"; mode?: ActivityMode };
@@ -83,7 +75,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
       return {
         ...state,
         phase: action.type === "pause" ? "paused" : "interrupted",
-        track: walkReducer(track, { type: "interrupt" }, false, rules),
+        track: walkReducer(track, { type: "interrupt" }, rules),
         signal: searching,
         pausedSince: state.pausedSince || action.type === "pause",
       };
@@ -103,7 +95,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
         const signal: Signal = { ...state.signal, state: "weak", sinceFix: 0 };
         return phase === "waiting"
           ? { ...state, signal }
-          : { ...state, signal, track: walkReducer(track, action, false, rules) };
+          : { ...state, signal, track: walkReducer(track, action, rules) };
       }
       if (phase === "waiting" && track.lastTimestamp !== null && action.fix.timestamp <= track.lastTimestamp) {
         return state;
@@ -111,7 +103,7 @@ export function foregroundWalk(state: Session, action: Action): Session {
       // A valid fix: reception is good again and tracking resumes. After weak or lost
       // reception the baseline is gone, so this fix starts a new segment (no bridging).
       state = { ...state, signal: { state: "good", alert: false, sinceFix: 0, sinceValid: 0 } };
-      const next = walkReducer(track, action, false, rules);
+      const next = walkReducer(track, action, rules);
       // A movement point, or a stationary reading that keeps the track's continuity on record.
       const record = next === track ? null : next.record;
       if (!record || record.fix.accuracy === null) {
@@ -145,13 +137,13 @@ export function foregroundWalk(state: Session, action: Action): Session {
       if (signal.sinceFix >= gapSeconds && before.state !== "lost") {
         signal.state = "lost";
         // D05/D18: silence breaks the segment explicitly.
-        if (phase === "active") next = walkReducer(next, { type: "interrupt" }, false, rules);
+        if (phase === "active") next = walkReducer(next, { type: "interrupt" }, rules);
       }
       signal.alert = signal.state !== "good" && signal.sinceValid >= SIGNAL_ALERT_SECONDS;
       if (phase === "active") {
         // D18: active time counts only within the grace period after the last valid fix.
         const counted = Math.min(seconds, Math.max(0, gapSeconds - before.sinceValid));
-        if (counted > 0) next = walkReducer(next, { type: "tick", seconds: counted }, false, rules);
+        if (counted > 0) next = walkReducer(next, { type: "tick", seconds: counted }, rules);
       }
       return { ...state, track: next, signal };
     }

@@ -1,6 +1,6 @@
 // How the economy reads on screen. Display only: balances, ownership, progress and rewards are the
 // server's; nothing here computes an amount the server then trusts. Pure; no react-native.
-import { formatDistance } from "../navigation/adventureBanner";
+import { formatDistance } from "../navigation/adventureBannerModel";
 import { sameCharacter, type Avatar } from "../avatar/character";
 import type { Appearance, CatalogItem, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
 
@@ -58,7 +58,6 @@ export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">
 const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
 export { formatDistance };
 
-export const goalKey = (goalId: string, windowStart: number) => `${goalId}:${windowStart}`;
 
 export type GoalCard = { goal: Goal; window: GoalWindow };
 

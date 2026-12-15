@@ -31,7 +31,6 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
 import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
-import { initial, walkReducer } from "../src/walkState";
 
 type Step = {
   action: "sample" | "pause" | "resume" | "finish" | "elapsed" | "interrupt";
@@ -68,11 +67,13 @@ function exerciseWalk(scenario: Scenario) {
     scenario.expect && Object.keys(scenario.expect).length,
     `${scenario.id}: missing expected result`,
   );
-  let walk = { ...initial };
+  let session = foregroundWalk(idleWalk, { type: "start" });
+  // GPS-11 begins with an active walk. A timer alone never supplies a GPS fix.
+  if (scenario.id === "GPS-11") session = foregroundWalk(session, sample(0, 1000));
   for (const step of scenario.steps) {
     switch (step.action) {
       case "sample":
-        walk = walkReducer(walk, {
+        session = foregroundWalk(session, {
           type: "fix",
           fix: {
             latitude: step.latitude!,
@@ -83,30 +84,32 @@ function exerciseWalk(scenario: Scenario) {
         });
         break;
       case "pause":
-        if (walk.running) walk = walkReducer(walk, { type: "pause" });
-        break;
-      case "resume":
-        if (!walk.running) walk = walkReducer(walk, { type: "pause" });
+      case "finish":
+        session = foregroundWalk(session, { type: step.action });
         break;
       case "interrupt":
-        walk = walkReducer(walk, { type: "interrupt" });
+        session = foregroundWalk(session, { type: "interrupt" });
+        // The next sample in GPS-15 arrives after location service recovers.
+        session = foregroundWalk(session, { type: "start" });
         break;
-      case "finish":
-        walk = walkReducer(walk, { type: "end" });
+      case "resume":
+        if (session.phase === "paused" || session.phase === "interrupted")
+          session = foregroundWalk(session, { type: "start" });
         break;
       case "elapsed":
-        walk = walkReducer(walk, { type: "tick", seconds: step.seconds! });
+        session = foregroundWalk(session, { type: "tick", seconds: step.seconds! });
         break;
       default:
         assert.fail(`Unknown specification action: ${step.action}`);
     }
   }
+  const walk = session.track;
   const observed: Record<string, number | boolean> = {
     distanceM: walk.meters,
-    discoveryCount: walk.cells.length,
+    discoveryCount: session.discovery.cells.size,
     elapsedSeconds: walk.elapsed,
-    finished: walk.ended,
-    running: walk.running,
+    finished: session.phase === "finished",
+    running: session.phase === "active",
     latitude: walk.position?.latitude ?? NaN,
     longitude: walk.position?.longitude ?? NaN,
   };
@@ -209,7 +212,8 @@ executable["LIFE-05"] = () => {
   walk = foregroundWalk(walk, sample(0.01, 71000));
   assert.ok(walk.track.meters > 11 && walk.track.meters < 12);
   assert.equal(walk.track.path.length, 1);
-  assert.deepEqual(walk.track.cells, []);
+  // Only the two original H3 cells and the resumed fix, never the gap.
+  assert.deepEqual(walk.discovery.cells, new Set(["8b754e649929fff", "8b754e64992dfff", "8b754e64d09cfff"]));
 };
 
 // D18 automatic GPS recovery through the production lifecycle reducer.
@@ -257,18 +261,17 @@ executable["MODE-08"] = exerciseModePersistence;
 executable["MODE-09"] = exerciseModeStats;
 executable["MODE-10"] = exerciseM2Upgrade;
 executable["MAP-09"] = exerciseIdlePositionGating;
-for (const id of ["MAP-07", "MAP-08", "MAP-10", "SPECIALIZATION-05"]) executable[id] = () => runBrowser(id);
-executable["SPECIALIZATION-04"] = () => runBrowser("SPECIALIZATION-04");
+const browserIds = new Set<string>();
+for (const id of ["MAP-07", "MAP-08", "MAP-10", "SPECIALIZATION-05"]) executable[id] = browserCase(id);
+executable["SPECIALIZATION-04"] = browserCase("SPECIALIZATION-04");
 executable["SPECIALIZATION-01"] = exerciseSpecializationAccount;
 // M5: wallet, cosmetics, goals and achievements.
 for (const id of economyScenarios) executable[id] = exerciseEconomy;
 for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
-// M8: competitions, seasons, resets (database cases in competition.test.ts, EVENT-06 in competitionModel.test.ts).
+// M8: competitions, seasons, resets (database cases in competition.suite.ts, EVENT-06 in competitionModel.test.ts).
 for (const id of competitionScenarios) executable[id] = exerciseCompetition;
-// TEAM-17 also runs on the real Map: backend, sync, storage, fog and renderer (ui/guild-map.spec.ts).
-executable["TEAM-17"] = async (scenario) => { await exerciseGuild(scenario); await runBrowser("TEAM-17"); };
-for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = () => runBrowser(id);
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(
@@ -284,7 +287,7 @@ executable["CAPTURE-01"] = capture.exerciseLoopCapture;
 executable["CAPTURE-02"] = capture.exerciseOpenAndLargeRoutes;
 executable["CAPTURE-03"] = capture.exerciseCrossedAndInterrupted;
 executable["CAPTURE-05"] = capture.exerciseRecapture;
-for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07"]) executable[id] = () => runBrowser(id);
+for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07"]) executable[id] = browserCase(id);
 executable["CAPTURE-08"] = capture.exerciseOldClientsAndUnnamed;
 executable["CAPTURE-09"] = capture.exerciseDisplayNames;
 executable["CAPTURE-10"] = capture.exerciseManyLoops;
@@ -304,7 +307,7 @@ executable["CLAIM-03"] = capture.exerciseCaptureRollback;
 executable["CLAIM-04"] = capture.exerciseLateUpload;
 executable["CLAIM-05"] = capture.exerciseTiedClaims;
 executable["CLAIM-06"] = capture.exerciseRewardCooldown;
-executable["CAPTURE-13"] = () => runBrowser("CAPTURE-13");
+executable["CAPTURE-13"] = browserCase("CAPTURE-13");
 executable["TERRITORY-01"] = capture.exerciseRevealedTerritory;
 executable["TERRITORY-02"] = capture.exerciseStaleTerritory;
 executable["PRIVACY-01"] = capture.exerciseRevealedTerritory;
@@ -317,31 +320,62 @@ executable["PROGRESS-04"] = exerciseProfileProgress;
 executable["PROGRESS-05"] = exerciseProfileProgress;
 executable["ISOLATION-03"] = exerciseSignOutWithUnsynced;
 
-async function runBrowser(id: string) {
-  try {
-    await promisify(execFile)(process.execPath, ["node_modules/@playwright/test/cli.js", "test", "--grep", id], {
-      cwd: new URL("..", import.meta.url), timeout: 180000,
-    });
-  } catch (error) {
-    // Surface Playwright's own report so a CI failure says which assertion failed.
-    const { stdout = "" } = error as { stdout?: string };
-    throw new Error(`${id} browser test failed:\n${stdout.slice(-4000)}`, { cause: error });
+// Register before execution so all UI scenarios share one Metro start. The
+// runner validates each ID against executed test titles, not only the exit code.
+type BrowserCase = { title: string; failure?: string };
+let browserRun: Promise<BrowserCase[]> | undefined;
+function browserCase(id: string) {
+  browserIds.add(id);
+  return async () => {
+    const cases = await (browserRun ??= runBrowser());
+    const matching = cases.filter(({title}) => new RegExp(`\\b${id}\\b`).test(title));
+    assert.ok(matching.length, `${id}: no matching browser case`);
+    for (const {title, failure} of matching) {
+      if (failure) assert.fail(title + "\n" + failure);
+    }
+  };
+}
+async function runBrowser() {
+  const args = ["node_modules/@playwright/test/cli.js", "test", "--grep", [...browserIds].join("|"), "--reporter=json"];
+  let exitedWithError = false;
+  const { stdout } = await promisify(execFile)(process.execPath, args, {
+    cwd: new URL("..", import.meta.url), timeout: 900000, maxBuffer: 16 * 1024 * 1024,
+  }).catch((error: {stdout?:string;stderr?:string}) => {
+    if (!error.stdout?.trim().startsWith("{")) throw new Error(error.stderr?.slice(-2000) || "Playwright failed to start");
+    exitedWithError = true;
+    return {stdout: error.stdout};
+  });
+  type Suite = { suites?:Suite[]; specs?:{title:string;tests:{status:string;results:{status:string;error?:{message?:string}}[]}[]}[] };
+  const report: Suite & {errors:{message:string}[]} = JSON.parse(stdout);
+  const cases: BrowserCase[] = [];
+  function visit(s: Suite) {
+    for (const spec of s.specs ?? []) for (const t of spec.tests) {
+      const result = t.results.at(-1);
+      const passed = result?.status === "passed" && (t.status === "expected" || t.status === "flaky");
+      cases.push({title: spec.title, failure: passed ? undefined : result?.error?.message || t.status});
+    }
+    s.suites?.forEach(visit);
   }
+  assert.deepEqual(report.errors, []);
+  visit(report);
+  if (exitedWithError && !cases.some(c => c.failure)) assert.fail("Playwright exited unsuccessfully");
+  return cases;
 }
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
   "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01", "NOTIFY-03", "NOTIFY-10", "FEED-11",
 ]) {
-  executable[id] = () => runBrowser(id);
+  executable[id] = browserCase(id);
 }
 
-// M3 ui scenarios run their reducer model (exerciseModeSession, registered above) and then the browser case.
-for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03"]) {
+// These scenarios need both the model or backend and the rendered behavior.
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17"]) {
+  const browser = browserCase(id);
   const model = executable[id];
   executable[id] = async (scenario) => {
     await model(scenario);
-    await runBrowser(id);
+    await browser();
   };
 }
 
