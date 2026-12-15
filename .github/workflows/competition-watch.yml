@@ -1,0 +1,77 @@
+# Read-only checks of the hosted competition around a settlement (docs/testing/m9a-competition-monitoring.md).
+# GitHub only runs `schedule` triggers and lists manual runs for workflow files on the DEFAULT branch (main), so
+# this file does nothing until a release carries it there. Until then use scripts/competition_watch_timers.sh.
+name: Competition watch
+
+on:
+  schedule:
+    # Round 1 (21 Dec 2026): preflight daily until the round ends, then finalization and release checks.
+    - cron: '30 6 15-20 12 *'   # preflight, once a day
+    - cron: '10 0 21 12 *'      # finalized, ten minutes after the round froze
+    - cron: '40 0 21 12 *'      # finalized again, in case the first tick was late
+    - cron: '10 0 22 12 *'      # released, ten minutes after release_at (finalized_at + 24 h)
+    - cron: '40 0 22 12 *'      # released again
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: preflight, finalized or released
+        required: true
+        default: preflight
+        type: choice
+        options: [preflight, finalized, released]
+      round:
+        description: Round number (finalized and released)
+        required: true
+        default: '1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: competition-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Secrets live in this environment only (restrict it to the dev and main branches in the repository settings).
+    environment: competition-monitor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/competition_watch.py
+      - name: Choose the phase
+        id: phase
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_PHASE: ${{ inputs.phase }}
+          INPUT_ROUND: ${{ inputs.round }}
+        run: |
+          case "$SCHEDULE" in
+            "30 6 15-20 12 *") phase=preflight ;;
+            "10 0 21 12 *"|"40 0 21 12 *") phase=finalized ;;
+            "10 0 22 12 *"|"40 0 22 12 *") phase=released ;;
+            *) phase="$INPUT_PHASE" ;;
+          esac
+          round="${INPUT_ROUND:-1}"
+          case "$round" in ''|*[!0-9]*) echo "round must be a number" >&2; exit 1 ;; esac
+          echo "phase=$phase" >> "$GITHUB_OUTPUT"
+          echo "round=$round" >> "$GITHUB_OUTPUT"
+      - name: Restore the progress baseline of the last preflight
+        uses: actions/cache/restore@v4
+        with:
+          path: baseline.json
+          key: competition-baseline-none
+          restore-keys: competition-baseline-
+      - name: Check the competition (read-only)
+        env:
+          WAYBORN_MONITOR_DB_URL: ${{ secrets.WAYBORN_MONITOR_DB_URL }}
+        run: python3 scripts/competition_watch.py "${{ steps.phase.outputs.phase }}" --round "${{ steps.phase.outputs.round }}" --db-url-env WAYBORN_MONITOR_DB_URL --baseline baseline.json
+      - name: Keep the baseline for the next run
+        if: steps.phase.outputs.phase == 'preflight' && success()
+        uses: actions/cache/save@v4
+        with:
+          path: baseline.json
+          key: competition-baseline-${{ github.run_id }}

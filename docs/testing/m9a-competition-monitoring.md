@@ -87,3 +87,25 @@ The `expeditions` Edge Function imports `prototype/map/src/rules/evaluator.ts` a
 - #59 also needs a function deployment (shared evaluator). If both are going out, deploy the function **once**, from a `dev` that contains both, after #59's migrations. Two separate deployments in the window around 21 December would be avoidable risk.
 - Before the function deployment run `scripts/staging_backup.sh`; afterwards run `competition_watch.py preflight`.
 
+## Automated runs
+
+Two mechanisms run the same read-only checks on fixed dates. Neither writes to the hosted project.
+
+### 1. This computer (active now)
+
+`scripts/competition_watch_timers.sh install` registers systemd user timers (UTC): `preflight` daily 15 to 20 December 06:30, `finalized --round 1` on 21 December 00:10 and 00:40, `released --round 1` on 22 December 00:10 and 00:40. Timers are persistent and run from a copy of the script in `~/.local/share/wayborn-monitor/` (re-run `install` after changing the script), so a computer that was asleep runs a missed check on wake. Logs: `~/.local/state/wayborn-monitor/<name>.log`; a failed check also raises a desktop notification. `list` shows them, `remove` deletes them. The checks use the Supabase CLI login of this user, which is full account access: that is why the GitHub variant below uses a read-only role instead.
+
+### 2. GitHub Actions (prepared, cannot run yet)
+
+`.github/workflows/competition-watch.yml` has `permissions: contents read`, one job, and a protected environment `competition-monitor`. It restores the baseline of the last preflight from the cache and connects as a read-only database role. **GitHub runs `schedule` triggers and lists manual runs only for workflow files on the default branch, which is `main`.** The file therefore does nothing until a release carries it to `main`, which needs the owner's authorization. Do not rely on it for 21 and 22 December unless that release happens first.
+
+Secrets to configure privately (repository settings, Environments, `competition-monitor`; restrict deployment branches to `dev` and `main`):
+
+| Secret | Value | Where it comes from |
+| --- | --- | --- |
+| `WAYBORN_MONITOR_DB_URL` | `postgresql://wayborn_monitor.<project-ref>:<password>@<pooler host>:5432/postgres?sslmode=require` | Create the role with `scripts/competition_monitor_role.sql` in the Supabase SQL editor (a hosted write: approve first, replace the placeholder password with a generated one there), then copy the session-pooler connection string from the dashboard (Connect), substituting the role and password |
+
+No other secret is needed. Do **not** use a Supabase access token for this: it grants account-wide access, including deleting projects. The role can only `select` the tables the monitor counts and the `pg_cron` job tables; it cannot read `auth.users`, tokens or tracks, and sessions are read-only with a 60 second statement timeout. Set it with `gh secret set WAYBORN_MONITOR_DB_URL --env competition-monitor` (the value is prompted, never typed on a command line), or in the browser.
+
+A silent pass is not possible: a query that returns no rows is reported as a failed query (exit code 2), and any failed check turns the run red, which e-mails the person who last edited the schedule.
+

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -168,17 +169,42 @@ union all select 'coins_in_wallets', coalesce(sum(balance), 0) from public.walle
 MONOTONIC = ("profiles", "xp", "discovered_cells", "territory_cells", "expeditions", "inventory_items", "ledger_entries")
 
 
+def query_psql(sql: str, url: str) -> list[dict]:
+    """Read-only connection through psql: used where only a database role, not an account token, is wanted."""
+    wrapped = "select coalesce(json_agg(t), '[]'::json) from (" + sql.strip().rstrip(";") + ") t"
+    env = {**os.environ, "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=60000"}
+    done = subprocess.run(["psql", url, "-X", "-A", "-t", "-v", "ON_ERROR_STOP=1", "-c", wrapped],
+                          capture_output=True, text=True, timeout=180, env=env)
+    if done.returncode != 0:
+        # psql never echoes the connection string, only the server's complaint.
+        raise RuntimeError(done.stderr.strip()[-500:])
+    return json.loads(done.stdout.strip() or "[]")
+
+
 def query(sql: str, args: argparse.Namespace) -> list[dict]:
+    if args.db_url_env:
+        url = os.environ.get(args.db_url_env)
+        if not url:
+            raise RuntimeError(f"environment variable {args.db_url_env} is not set")
+        return query_psql(sql, url)
     with tempfile.NamedTemporaryFile("w", suffix=".sql", delete=False) as handle:
         handle.write(sql)
     where = ["--linked", "--project-ref", args.project_ref] if args.target == "linked" else ["--local"]
-    done = subprocess.run([*CLI, "db", "query", *where, "-f", handle.name], capture_output=True, text=True, timeout=180)
+    done = subprocess.run([*CLI, "db", "query", *where, "-o", "json", "-f", handle.name], capture_output=True, text=True, timeout=180)
     Path(handle.name).unlink(missing_ok=True)
     out = done.stdout
-    start = out.find("{")
+    # The CLI answers with a bare list, or with an object holding "rows" when it detects an agent session.
+    starts = [i for i in (out.find("["), out.find("{")) if i >= 0]
+    start = min(starts) if starts else -1
     if done.returncode != 0 or start < 0:
         raise RuntimeError((done.stderr or out).strip()[-500:])
-    return json.loads(out[start:]).get("rows", [])
+    # The CLI may append notices after the JSON document.
+    doc = json.JSONDecoder().raw_decode(out[start:])[0]
+    rows = doc.get("rows") if isinstance(doc, dict) else doc
+    if not isinstance(rows, list) or not rows:
+        # Every query of this monitor returns at least one row: an empty answer is a failure, never a pass.
+        raise RuntimeError("the query returned no rows")
+    return rows
 
 
 def show(title: str, rows: list[dict]) -> bool:
@@ -199,11 +225,14 @@ def main() -> int:
     parser.add_argument("--target", choices=["linked", "local"], default="linked")
     parser.add_argument("--project-ref", default=PROJECT_REF)
     parser.add_argument("--baseline", type=Path, default=BASELINE)
+    parser.add_argument("--db-url-env", metavar="NAME",
+                        help="read the connection string of a read-only database role from this environment variable "
+                             "and use psql instead of the Supabase CLI (the account token is then not needed)")
     parser.add_argument("--skip-cron", action="store_true", help="the local stack has no pg_cron")
     args = parser.parse_args()
     results: list[bool] = []
     try:
-        if not args.skip_cron and args.target == "linked":
+        if not args.skip_cron and (args.target == "linked" or args.db_url_env):
             results.append(show("scheduler and workers", query(CRON, args)))
         sql = {"preflight": PREFLIGHT, "finalized": FINALIZED, "released": RELEASED}[args.phase]
         results.append(show(f"{args.phase}" + ("" if args.phase == "preflight" else f" (round {args.round})"),
