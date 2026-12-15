@@ -531,6 +531,8 @@ Rules:
 - Define retention before production collection.
 - Deletion clears local data and handles server references deliberately.
 - Redact coordinates and credentials in routine logs.
+- Raw GPS samples are deleted 90 days after the server received the adventure (D28), by a daily batched job. One explicit anti-abuse hold may keep a flagged adventure's samples for at most 30 more days. Confirmed history, rewards, discoveries and totals do not depend on raw samples, and no gameplay feature may extend this retention.
+- Terminal push outbox rows and push tickets are removed after 30 days; resolved moderation reports 12 months after resolution without the reporter's identity after erasure.
 
 End result: Documented, exercised removal of user data and expiration of retained tracks.
 

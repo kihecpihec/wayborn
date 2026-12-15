@@ -148,6 +148,7 @@ export function AccountScreen() {
       <Label title="Your data" />
       <ListGroup>
         <ListRow label="Sign out" destructive chevron={false} onPress={() => router.push("/sign-out")} testID="account-sign-out" />
+        <ListRow label="Delete account" destructive chevron={false} onPress={() => router.push("/delete-account")} testID="account-delete" />
       </ListGroup>
     </PushedScreen>
   );
