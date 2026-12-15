@@ -2,7 +2,7 @@
 
 Scope: roadmap milestone 6 (`FRIENDS`, `FEED`, `NOTIFY`), decision D25. Designs: SOC-01 (Friends feed), SOC-02,
 SOC-03, SOC-04, SOC-13, SOC-14, SET-05. Backend: `supabase/migrations/202612140001_social.sql`. Tests:
-`prototype/map/acceptance/social.test.ts` (real local Supabase) and `src/social*.test.ts`.
+`prototype/map/acceptance/social.suite.ts` (real local Supabase) and `src/social*.test.ts`.
 
 ## Contract (server)
 
@@ -27,6 +27,18 @@ Tables have row-level security enabled and no client grants.
 | `notification_prefs_get()` / `notification_prefs_set(...)` | Preferences and quiet hours. |
 | `push_token_register(...)` / `push_token_revoke(p_token)` | Device tokens (iOS Expo push tokens; a token belongs to one account at a time). |
 | service role: `push_claim(p_limit)`, `push_complete(p_outbox, p_ok, p_error)`, `push_tokens_drop(p_tokens)`, `territory_reset(p_season, p_cells)` | Outbox, dead tokens and season reset. |
+
+## Card privacy and time
+
+The client withholds sharing controls until it verifies the audience. The feed and player
+profile discard cards on blur, backgrounding and after five minutes. A failed refresh
+cannot extend access. Pagination compares the rounded sharing time and expedition ID.
+
+Migration `202612200002_activity_duration.sql` stores active milliseconds on the expedition.
+The evaluator counts reliable spans within a segment, including stationary time. For older
+checkpoints the migration sums adjacent samples in each segment within the v1 gap limit.
+Historical records with no remaining samples or counter retain the elapsed-time fallback.
+The card still exposes only rounded minutes.
 
 ## Report review procedure
 

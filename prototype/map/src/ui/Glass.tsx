@@ -7,7 +7,7 @@
 //
 // Never put a GlassView under an ancestor with opacity below 1 (expo-glass-effect docs);
 // pressed states here change a child overlay instead.
-import React, { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   AccessibilityInfo,
   Platform,

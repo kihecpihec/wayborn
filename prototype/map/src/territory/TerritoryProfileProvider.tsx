@@ -1,6 +1,6 @@
 // Provides the player's display name (required to capture, D22) and the one-time capture explanation
 // state to the signed-in app. Mounted above the walk session, which reads them at the start of a walk.
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAccountId } from "../AccountContext";
 import type { DisplayNameStatus } from "./displayName";
 import {

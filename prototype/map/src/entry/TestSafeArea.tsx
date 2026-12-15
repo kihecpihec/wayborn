@@ -1,4 +1,4 @@
-import React, { type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Platform } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 

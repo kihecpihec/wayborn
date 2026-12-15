@@ -92,17 +92,17 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
  * no longer authorised keeps no content, only its id. `ids` is what was visible before the refresh.
  */
 export type FeedItem = { kind: "card"; card: Card } | { kind: "gone"; id: string };
-export function mergeFeed(previous: readonly FeedItem[], fresh: readonly Card[], complete: boolean): FeedItem[] {
-  const freshIds = new Set(fresh.map((c) => c.id));
-  const oldest = fresh.length ? fresh[fresh.length - 1] : null;
-  const notices: FeedItem[] = [];
-  for (const item of previous) {
-    if (item.kind === "gone") notices.push(item);
-    // Cards older than the fresh page are just not loaded yet; newer ones that vanished were revoked.
-    else if (!freshIds.has(item.card.id) && (complete || !oldest || item.card.sharedAt >= oldest.sharedAt))
-      notices.push({ kind: "gone", id: item.card.id });
+type CardKey = Pick<Card, "id" | "sharedAt">;
+export function mergeFeed(previous: readonly CardKey[], fresh: readonly Card[], complete: boolean): FeedItem[] {
+  const freshIds = new Set(fresh.map(c => c.id));
+  const oldest = fresh.at(-1);
+  const items: FeedItem[] = fresh.map(card => ({kind:"card",card}));
+  for (const {id,sharedAt} of previous) {
+    // Match the database's descending (shared_at, expedition_id) cursor exactly.
+    const covered = complete || !oldest || sharedAt > oldest.sharedAt || (sharedAt === oldest.sharedAt && id >= oldest.id);
+    if (covered && !freshIds.has(id)) items.push({kind:"gone",id});
   }
-  return [...fresh.map((card): FeedItem => ({ kind: "card", card })), ...notices];
+  return items;
 }
 
 export const minutesToClock = (minutes: number) =>

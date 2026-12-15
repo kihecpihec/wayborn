@@ -1,5 +1,4 @@
 // What the cosmetics and goal screens show before the server has answered. Nothing is invented.
-import React from "react";
 import { ActivityIndicator, StyleSheet } from "react-native";
 import { AppText, Button, RaisedSurface, color } from "../ui";
 import { useEconomy } from "./EconomyProvider";

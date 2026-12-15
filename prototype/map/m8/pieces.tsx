@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { AppText as T, color as c, palette, radius } from "../src/ui";
 import { Emblem } from "../src/guild/parts";

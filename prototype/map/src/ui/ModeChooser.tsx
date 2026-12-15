@@ -1,7 +1,6 @@
 // Adventure mode selection (M2-02 "How are you moving?", reserved for M3 by D17). A floating panel on
 // the Map before an adventure starts: Walk, Run or Cycle, preselected from the saved specialization.
 // The choice applies to this adventure only and is fixed once it starts (D13).
-import React from "react";
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AppText } from "./AppText";
 import { Button } from "./Button";

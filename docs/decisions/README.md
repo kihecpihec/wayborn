@@ -556,7 +556,7 @@ Hanan has not reviewed it yet; the ledger of what was approved is this record.
 6. **Established players get an achievable alternative to "Discover 20 new places" without a second reward**: one goal,
    one reward (60 XP and 18 coins), reached with new places (1 each) and revisited places (1 for every 5). 100
    revisited places, or 10 new and 50 revisited, complete it.
-7. **MODE_REWARDS and fairness are tested** (MODE_REWARDS-01..05, database cases in `economy.test.ts`). The approved
+7. **MODE_REWARDS and fairness are tested** (MODE_REWARDS-01..05, database cases in `economy.suite.ts`). The approved
    fairness tolerance is **zero**: for the equal-effort fixtures (3 km walking, 4 km running, 10 km cycling) goal coins,
    goal XP and first-discovery XP per place are identical in every mode; distance beyond a goal's target earns
    nothing more; goals pay at most 38 coins and 180 XP a day plus 40 coins and 180 XP a week; first-discovery XP

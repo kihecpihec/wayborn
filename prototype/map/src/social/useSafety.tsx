@@ -1,6 +1,6 @@
 // Block and report from any player menu. Both ask first, finish on the server and say so; nothing is assumed
 // when the server cannot be reached.
-import React, { useCallback, useState } from "react";
+import { useCallback, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { AppText, color, confirmAction, radius } from "../ui";
 import { useSocial } from "./SocialProvider";
@@ -22,8 +22,12 @@ export function useSafety(onChanged?: () => void) {
       });
       if (!ok) return;
       const result = await api.block(name);
-      setMessage(result ? `${name} is blocked. You can undo this in Settings.` : "Can't reach Wayborn. Nothing was blocked.");
-      if (result) onChanged?.();
+      if (result?.status !== "ok") {
+        setMessage(result ? "Player unavailable. Nothing was blocked." : "Can't reach Wayborn. Nothing was blocked.");
+        return;
+      }
+      setMessage(`${name} is blocked. You can undo this in Settings.`);
+      onChanged?.();
     },
     [api, onChanged],
   );
@@ -54,7 +58,7 @@ export function useSafety(onChanged?: () => void) {
       </Pressable>
     </Modal>
   );
-  return { block, report: setReporting, picker, message, clearMessage: () => setMessage("") };
+  return { block, report: setReporting, picker, message };
 }
 
 const styles = StyleSheet.create({

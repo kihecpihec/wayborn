@@ -7,7 +7,7 @@ import {
 } from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
 import { replayCapture, replayDiscovery } from "./discovery.ts";
-import { territoryForSeason } from "./competition/model.ts";
+import { RULES_VERSION_BY_MODE } from "./contracts/expedition.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {
@@ -91,6 +91,15 @@ export function createAccountWalkStore(
         syncStore.captures(),
         syncStore.territory(),
       ]);
+    // A second device has no local outbox row. Keep server history out of the upload queue.
+    const local = new Set(entries.map(e => e.id));
+    for (const result of results) {
+      if (!local.has(result.id)) entries.push({
+        id: result.id, finishedAt: result.finishedAt, attempts: 0,
+        state: { state: "confirmed", cursor: result.cursor },
+      });
+    }
+    entries.sort((a,b) => a.finishedAt - b.finishedAt);
     const provisional = new Set<string>();
     const waitingCells = new Set<string>();
     const provisionalCaptures = new Set<string>();
@@ -113,7 +122,11 @@ export function createAccountWalkStore(
     ]) {
       try {
         const samples = await store.samples(id);
-        const mode = modes[id] ?? "walk";
+        const { mode, rulesVersion } = await store.meta(id);
+        if (rulesVersion !== RULES_VERSION_BY_MODE[mode]) {
+          discoveryIncomplete = true;
+          continue;
+        }
         if (await store.captures(id)) {
           for (const cell of replayCapture(samples, mode).cells) provisionalCaptures.add(cell);
         }
@@ -142,7 +155,7 @@ export function createAccountWalkStore(
       revealed: new Set(revealed),
       captures,
       provisionalCaptures,
-      territory: territoryForSeason(territory, Date.now()),
+      territory,
     };
   }
   async function refresh() {
@@ -204,6 +217,16 @@ export function createAccountWalkStore(
       }
     },
     refresh,
+    async retryClock(id: string) {
+      if (!sync) return false;
+      try {
+        await sync.retryClock(id, Date.now());
+        return true;
+      } catch {
+        update({ error: "Could not retry this adventure. Try again." });
+        return false;
+      }
+    },
     /** The player's own action: removes one rejected walk. False when that walk is not rejected. */
     async discardRejected(id: string) {
       if (!sync || snapshot.busy) return false;

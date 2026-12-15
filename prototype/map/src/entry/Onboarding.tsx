@@ -10,7 +10,7 @@ import * as Location from "expo-location";
 import { locationUse, safetyLine } from "../locationExplanation";
 import { markLocationExplained } from "../locationExplained";
 import { router } from "expo-router";
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { SPECIALIZATIONS, defaultModeFor, modeLabel, specializationLabel, type Specialization } from "../activityMode";
 import { saveFirstSpecialization } from "../specialization/storage";
@@ -208,9 +208,8 @@ export function LocationRoute() {
     run(async () => {
       await markLocationExplained(); // this screen is the explanation (ACCESS-04)
       try {
-        // Permission only, on this device: no position is read and nothing about the
-        // answer is stored with the account. A fix is taken only when the player starts
-        // an adventure (LIFE-01, GPS rules); a refusal is handled there as before.
+        // This step asks for permission only. The Map can show an idle position
+        // later, but only an adventure records a track.
         await Location.requestForegroundPermissionsAsync();
       } catch {
         // The start flow asks again and explains a refusal.
@@ -243,7 +242,7 @@ export function LocationRoute() {
         </View>
         <View style={{ gap: 22, marginTop: 26 }}>
           <FeatureRow icon="walk" title={locationUse.title} detail={locationUse.detail} />
-          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="Friends may see summaries and zone shapes, never your route or exact location." />
+          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="New players share summaries and zone shapes with friends. Change sharing in Settings." />
           <AppText variant="caption" tone="textSecondary" align="center">Change access any time in your phone’s settings.</AppText>
         </View>
         <View style={styles.fill} />

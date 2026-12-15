@@ -256,7 +256,7 @@ let latestTerritory;
 let applyTerritory;
 window.updateWayborn=data=>{
   if(data?.type==='wayborn-discovery'){
-    latestDiscovery=data.discovery;
+    latestDiscovery={confirmed:[],provisional:[],...latestDiscovery,...data.discovery};
     if(applyDiscovery)applyDiscovery();
     return;
   }
@@ -324,7 +324,9 @@ function drawFog(){
   if(!force&&fogState&&fogState.zoom===z&&fogState.source===source&&fogState.cols===cols&&fogState.rows===rows&&
     Math.abs(gx0-fogState.gx0)<=SLACK&&Math.abs(gy0-fogState.gy0)<=SLACK)return;
   fogRedraws++;
-  if(fogRings.zoom!==z||fogRings.source!==source)fogRings={zoom:z,source,confirmed:project(source.confirmed,z),pending:project(source.provisional,z)};
+  if(fogRings.zoom!==z||fogRings.source?.confirmed!==source.confirmed)fogRings.confirmed=project(source.confirmed,z);
+  if(fogRings.zoom!==z||fogRings.source?.provisional!==source.provisional)fogRings.pending=project(source.provisional,z);
+  fogRings.zoom=z;fogRings.source=source;
   const confirmed=Fog.rasterize(fogRings.confirmed,gx0,gy0,cols,rows,STEP);
   const pending=Fog.rasterize(fogRings.pending,gx0,gy0,cols,rows,STEP);
   const grid=Fog.classify(confirmed,pending,cols,rows);
@@ -484,4 +486,7 @@ applyUpdate=update;if(latest)update(latest);
 window.addEventListener('resize',()=>map.invalidateSize());
 }
 loadMap();
+// Tiles can still be offline or loading when the map is ready to show a fix.
+if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage('wayborn-ready');
+else if(window.parent!==window)window.parent.postMessage('wayborn-ready','*');
 </script></body></html>`;

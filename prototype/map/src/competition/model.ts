@@ -1,4 +1,5 @@
 // M8 (D27): pure rules for seasons and competitions on the phone. No network, no storage.
+import type { RoundStatus } from "./types";
 import type { Territory } from "../syncStorage.ts";
 
 /** The scheduler resets ownership within about an hour of a season's end; a phone allows two before it distrusts its cache. */
@@ -22,7 +23,6 @@ export function territoryForSeason(territory: Territory, now: number, currentSea
     : territory;
 }
 
-export type RoundStatus = "scheduled" | "active" | "final" | "released" | "cancelled";
 /** What a round's countdown says, from the server's clock difference so a wrong phone clock does not move a deadline. */
 export function roundPhase(round: { status: RoundStatus; startsAt: number; endsAt: number; releaseAt?: number | null }, serverNow: number):
   { phase: "upcoming" | "running" | "in_review" | "final" | "cancelled"; msLeft: number } {
@@ -44,12 +44,6 @@ export function countdownText(ms: number): string {
   if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h`;
   if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
   return `${m}m`;
-}
-
-/** The published scoring unit (D27) as a preview helper: points for a number of eligible cells. */
-export function previewPoints(cells: number): number {
-  const n = Math.max(0, Math.floor(cells));
-  return Math.min(n, 200) + Math.floor(Math.max(n - 200, 0) / 4);
 }
 
 /** Do not infer the gap to a hidden opponent or break ties locally. */

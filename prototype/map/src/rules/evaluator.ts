@@ -20,6 +20,8 @@ type Summary = {
 };
 
 type SegmentState<Segment> = Summary & {
+  /** Only present on checkpoints whose entire track has been timed. */
+  activeMs?: number;
   lastFix: Readonly<Fix> | null;
   lastSegment: Segment | null;
   lastTimestamp: number | null;
@@ -91,6 +93,7 @@ function evaluateSegments<Segment extends string | number>(
     lastFix: null,
     lastSegment: null,
     lastTimestamp: null,
+    activeMs: 0,
     distanceM: 0,
     acceptedSamples: 0,
     rejected: {},
@@ -129,6 +132,7 @@ function evaluateSegments<Segment extends string | number>(
         reject("jump");
         continue;
       }
+      if (state.activeMs !== undefined) state.activeMs += timestamp - seen.timestamp;
       if (metres < rules.jitterM) {
         state.seen = reliable;
         reject("jitter");

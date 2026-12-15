@@ -1,4 +1,3 @@
-import React from "react";
 import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { color, radius } from "./tokens";

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { countdownText, previewPoints, roundPhase, territoryForSeason, territoryStale } from "./competition/model.ts";
+import { countdownText, roundPhase, territoryForSeason, territoryStale } from "./competition/model.ts";
 
 const HOUR = 3_600_000;
 const territory = { asOf: 1, cells: [["8b0000000000001", "Ana", false, null]] as never, season: 1, seasonEndsAt: 1_000 * HOUR };
@@ -33,10 +33,6 @@ describe("seasons on the phone (M8, D27)", () => {
     assert.equal(countdownText(76 * HOUR), "3d 04h");
     assert.equal(countdownText(4 * HOUR + 12 * 60_000), "4h 12m");
     assert.equal(countdownText(-5), "0m");
-  });
-
-  test("the points preview follows the published curve", () => {
-    assert.deepEqual([0, 199, 200, 203, 204, 250, 400].map(previewPoints), [0, 199, 200, 200, 201, 212, 250]);
   });
 });
 

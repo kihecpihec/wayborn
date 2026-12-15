@@ -2,7 +2,7 @@
 // is canonical art copied unchanged from design/assets; positions come from the
 // 390 pt frames and scale with the screen width so the composition stays intact.
 import React from "react";
-import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AvatarWorldPresence, color } from "../ui";
 
 export const entryArt = {
@@ -106,22 +106,6 @@ export const toNavyStops: [string, number][] = [
   [`${navy}00`, 0],
   [navy, 1],
 ];
-
-/**
- * Image drawn like Pencil's "cover" fill: scaled to cover the box and centred.
- * React Native's `cover` resize mode does the same.
- */
-export function CoverImage({
-  source,
-  width,
-  height,
-}: {
-  source: ImageSourcePropType;
-  width: number;
-  height: number;
-}) {
-  return <Image source={source} resizeMode="cover" style={{ width, height }} />;
-}
 
 const styles = StyleSheet.create({
   spark: { position: "absolute", backgroundColor: color.accent },

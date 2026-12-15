@@ -22,7 +22,7 @@ Decision D25 was accepted by Ismar on 13 December 2026 with amendments; see `doc
 | --- | --- |
 | `tools/test-capped.sh acceptance` | 340 tests: 299 pass, 0 fail, 41 todo (planned scenarios) |
 | `tools/test-capped.sh unit` | 274 pass, 0 fail |
-| `acceptance/social.test.ts` (database) | 26 pass (adds delivery receipts) |
+| `acceptance/social.suite.ts` (database) | 26 pass (adds delivery receipts) |
 | `npx playwright test` (whole browser suite) | 62 pass, 1 skipped (the screenshot task) |
 | `tsc --noEmit`, `eslint .`, `npm run build:web` | pass |
 | `check_docs.py`, `specifications.py`, `check_baseline.py --base-ref origin/dev`, `test_baseline.py` | pass |

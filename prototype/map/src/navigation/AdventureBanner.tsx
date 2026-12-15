@@ -1,9 +1,8 @@
-import React from "react";
 import { Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { ActiveAdventureBanner, haptics } from "../ui";
 import { useWalkSession } from "../WalkSession";
-import { adventureBanner } from "./adventureBanner";
+import { adventureBanner } from "./adventureBannerModel";
 import { iosMajorVersion, supportsTabBarAccessory } from "./tabs";
 
 /** True where the banner lives in the native tab bar accessory (iOS 26+). */

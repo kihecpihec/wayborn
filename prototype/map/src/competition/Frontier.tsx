@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -29,9 +29,10 @@ import {
   useReduceMotion,
 } from "../ui";
 import { competitionApi } from "./api";
-import { countdownText, raceGap } from "./model";
+import { countdownText, raceGap, roundPhase } from "./model";
 import type { Board, Round, HistoryRound, BoardView, MyRound } from "./types";
 import {
+  WardrobeStage,
   Scene,
   Countdown,
   Podium,
@@ -228,6 +229,8 @@ export function FrontierScreen() {
   const latest = data?.latest;
   const upcoming = data?.upcoming ?? [];
   const active = data?.season;
+  const round = current ?? upcoming[0];
+  const countdown = round && data ? roundPhase(round, data.now) : null;
   const deadline = current?.endsAt ?? upcoming[0]?.startsAt ?? active?.endsAt;
   const reload = read.reload;
   const boundary = Math.min(
@@ -269,11 +272,11 @@ export function FrontierScreen() {
               {deadline && data && (
                 <Deadline
                   key={data.now}
-                  duration={deadline - data.now}
+                  duration={countdown?.msLeft ?? deadline - data.now}
                   label={
-                    current
+                    countdown?.phase === "running"
                       ? "Ends in "
-                      : upcoming.length
+                      : countdown?.phase === "upcoming"
                         ? "Starts in "
                         : "Reset in "
                   }
@@ -335,7 +338,7 @@ export function FrontierScreen() {
           <T variant="cardTitle">{title(r)}</T>
           <T>Starts {date(r.startsAt)}</T>
           <Countdown
-            seconds={Math.max(0, Math.floor((r.startsAt - data!.now) / 1000))}
+            seconds={Math.floor(roundPhase(r, data!.now).msLeft / 1000)}
           />
         </Card>
       ))}
@@ -523,7 +526,7 @@ function RoundPanel({
             {gap}
           </T>
         ) : (
-          guild && (
+          guild && !entries.slice(0, 3).some(entry => entry.mine) && (
             <T align="center" tone="textSecondary">
               {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
               {points(guild.points ?? 0)}
@@ -952,14 +955,7 @@ function Stage({
   still: boolean;
 }) {
   return (
-    <View
-      style={[center, { height: 260, overflow: "hidden", borderRadius: 22 }]}
-    >
-      <Image
-        source={require("../../assets/ui/stage-wardrobe.png")}
-        style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
-        resizeMode="stretch"
-      />
+    <WardrobeStage height={260}>
       <Glints still={still} />
       <Rise still={still}>
         <Image
@@ -968,7 +964,7 @@ function Stage({
           style={{ width: 182, height: 190 }}
         />
       </Rise>
-    </View>
+    </WardrobeStage>
   );
 }
 function Gear({ number }: { number: number }) {

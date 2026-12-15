@@ -1,7 +1,4 @@
-// M6 scenarios are the database cases in social.test.ts; this runs the ones that cover a scenario.
-import assert from "node:assert/strict";
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { verifySuite } from "./verifySuite.ts";
 
 const cases: Record<string, string> = {
   "FRIENDS-01": "a pending request cannot read friend-only cards",
@@ -32,26 +29,16 @@ const cases: Record<string, string> = {
 // Pure client rules (framing and tap routing) are unit cases in src/socialModel.test.ts.
 const unitCases: Record<string, string> = {
   "NOTIFY-11": "a tapped notification opens only inbox paths",
-  "COSMETIC-09": "the face chip shows the face|face details of the saved character are inside the face chip|nearest-neighbour image",
-  "COSMETIC-10": "the map sprite keeps the shipped size|every face detail changes the map sprite|stand out from every skin tone|hair colour and style reach|match the reviewed images",
+  "COSMETIC-09":
+    "the face chip shows the face|glasses, beard, stubble and freckles of the saved character are inside the face chip|nearest-neighbour image",
+  "COSMETIC-10":
+    "the map sprite keeps the shipped size|every face detail changes the map sprite|stand out from every skin tone|hair colour and style reach|match the reviewed images",
 };
 const unitFiles: Record<string, string> = { "NOTIFY-11": "src/socialModel.test.ts" };
 export const socialScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 // NOTIFY-10 is a browser scenario (ui/social.spec.ts); a unit case in socialModel.test.ts covers the framing maths.
 
-export async function exerciseSocial({ id }: { id: string }) {
-  // Without this the child reports to the parent test runner instead of to its own output.
-  const env = { ...process.env };
-  delete env.NODE_TEST_CONTEXT;
-  const unit = id in unitCases;
-  const args = ["--import", "tsx", "--test", "--test-reporter=tap", `--test-name-pattern=${unit ? unitCases[id] : cases[id]}`, unit ? (unitFiles[id] ?? "src/appearanceVisual.test.ts") : "acceptance/social.test.ts"];
-  let output: string;
-  try {
-    ({ stdout: output } = await promisify(execFile)(process.execPath, args, { cwd: new URL("..", import.meta.url), env, timeout: 120000 }));
-  } catch (error) {
-    const { stdout = "" } = error as { stdout?: string };
-    throw new Error(`${id} database case failed:\n${stdout.slice(-4000)}`, { cause: error });
-  }
-  // A renamed case would otherwise match nothing and pass.
-  assert.match(output, /^# pass [1-9]/m, `${id}: no database case matched`);
+export function exerciseSocial({ id }: { id: string }) {
+  if (id in unitCases) return verifySuite(unitFiles[id] ?? "src/appearanceVisual.test.ts", id, unitCases[id]);
+  return verifySuite("acceptance/social.suite.ts", id, cases[id]);
 }

@@ -7,7 +7,7 @@ export async function mailboxCode(email: string, subject: string) {
     .poll(
       async () => {
         const inbox = await (
-          await fetch("http://127.0.0.1:54324/api/v1/messages")
+          await fetch(process.env.MAILPIT_URL + "/api/v1/messages")
         ).json();
         const message = inbox.messages.find(
           (m: { Subject: string; To: { Address: string }[] }) =>
@@ -16,7 +16,7 @@ export async function mailboxCode(email: string, subject: string) {
         );
         if (message) {
           const content = await (
-            await fetch("http://127.0.0.1:54324/api/v1/message/" + message.ID)
+            await fetch(process.env.MAILPIT_URL + "/api/v1/message/" + message.ID)
           ).json();
           code = content.Text.match(/\b\d{6}\b/)?.[0] ?? "";
         }

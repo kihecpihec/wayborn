@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { View, Pressable, Image, Switch, ScrollView, StyleSheet, ActivityIndicator } from "react-native";
 import {
   AppText as T,
@@ -36,6 +36,7 @@ import {
   type Jump,
 } from "./fixtures";
 import {
+  WardrobeStage,
   ResetMap,
   Glints,
   Scene,
@@ -412,12 +413,7 @@ function Gear({ item, selectItem, still }: Props) {
       <T variant="overline" tone="textAccent">
         Founding season · Exclusive
       </T>
-      <View style={{ height: 246, borderRadius: 22, overflow: "hidden" }}>
-        <Image
-          source={require("../assets/ui/stage-wardrobe.png")}
-          style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
-          resizeMode="stretch"
-        />
+      <WardrobeStage height={246}>
         <View style={{ ...StyleSheet.absoluteFill, ...row, justifyContent: "space-evenly", paddingTop: 12 }}>
           {[false, true].map((f) => (
             <Rise key={String(f) + item} still={still}>
@@ -430,7 +426,7 @@ function Gear({ item, selectItem, still }: Props) {
             </Rise>
           ))}
         </View>
-      </View>
+      </WardrobeStage>
       <RaisedSurface style={[row, { justifyContent: "space-between", paddingHorizontal: 16, minHeight: 72 }]}>
         <T variant="cardTitle">On the map</T>
         {[false, true].map((f) => (
@@ -919,12 +915,7 @@ function Content(p: Props) {
     case "reward":
       return (
         <>
-          <View style={{ height: 266, borderRadius: 22, overflow: "hidden" }}>
-            <Image
-              source={require("../assets/ui/stage-wardrobe.png")}
-              style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
-              resizeMode="stretch"
-            />
+          <WardrobeStage height={266}>
             <Glints still={still} />
             <View style={[StyleSheet.absoluteFill, center]}>
               <Rise still={still}>
@@ -935,7 +926,7 @@ function Content(p: Props) {
                 />
               </Rise>
             </View>
-          </View>
+          </WardrobeStage>
           <Rise still={still} delay={320}>
             <View style={[center, gap]}>
               <T variant="overline" tone="textSuccess">

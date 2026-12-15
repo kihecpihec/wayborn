@@ -1,6 +1,4 @@
-# M8 integration handoff for Sonnet
-
-Continue from **t3/m8-integration**. Merge 0f07b83 combines backend e42580f and approved design 94242be. The following integration commit includes the production changes, handoff and screenshot evidence.
+# M8 integration and screen evidence
 
 Guild opens Weekly Frontier. Profile opens season history. Map and inbox link to relevant rounds or seasons. The pushed Frontier route takes page, round id, season id and board mode as applicable. Visibility uses a separate sheet. Keep the authenticated RPCs in src/competition/api.ts and the contract in [m8-competitions.md](m8-competitions.md) aligned. Production shares Summit art and components with the gallery. Keep the gallery entry and fixtures out of the shipped app.
 

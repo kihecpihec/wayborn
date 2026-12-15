@@ -2696,7 +2696,7 @@
       "status": "planned",
       "goal": "See friends’ captured areas without sharing raw movement by default.",
       "rules": [
-        "Audience is explicit: private (default) or friends. A public audience is not offered in M6 (D25).",
+        "Audience is Private or Friends. Until the audience is verified, show neither as confirmed. Expire cached cards after at most five minutes even if a refresh fails. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
         "Show historical zone snapshots; no live tracking or raw route endpoints.",
         "Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition."

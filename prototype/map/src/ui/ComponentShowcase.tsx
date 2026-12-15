@@ -3,7 +3,7 @@
 // walk or sync access. All names, numbers and copy are illustrative design samples,
 // never seed data or production rules.
 import { StatusBar } from "expo-status-bar";
-import React, { useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Modal, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AppText } from "./AppText";
@@ -25,7 +25,7 @@ import { ActiveAdventureBanner, AdventureCard, MapNotice } from "./Discovery";
 import { haptics } from "./haptics";
 import { AdventurePanel, DiscoveryEstimateChip, MapHud } from "./WorldMap";
 import { AdventureResultView } from "../AdventureResult";
-import { resultModel } from "../adventureResult";
+import { resultModel } from "../adventureResultModel";
 import { ProgressBlock } from "../profile/ProfileScreen";
 import { profileModel } from "../profile/profileModel";
 import { SignOutSheetView } from "../profile/SignOutSheet";
@@ -678,7 +678,6 @@ function Showcase() {
               meters={2310}
               seconds={1122}
               startedAt={new Date(2026, 11, 8, 18, 20).getTime()}
-              bottomInset={0}
               onClose={() => undefined}
               onRetry={() => undefined}
               retrying={false}
