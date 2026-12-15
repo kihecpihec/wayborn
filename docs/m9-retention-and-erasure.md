@@ -47,8 +47,11 @@ Parties settle territory from independently evaluated, derived enclosure cells a
 - Competition rows: handled by the deletion policy of #59 (anonymous published ranks, scores removed before payout).
 - The tombstone (a SHA-256 of the account id) is written for 35 days. After restoring any backup run `select public.retention_reapply_erasures()`, which erases again every restored account that has a tombstone.
 
-Still needed for DELETE-01: the Settings flow (SET-09 is canonical but not approved, SET-10 has no native design), local queue and database clearing on the device,
-Sign in with Apple token revocation once that sign-in exists (Apple requires it), and the confirmation/re-authentication rule of the final flow.
+Settings flow (SET-09, `prototype/map/src/profile/DeleteAccountSheet.tsx`, reached from Account > Delete account): not offered during an adventure; lists what is removed and how many unsynced adventures
+go with it; asks for the username (or "delete" without one) to be typed; calls `account_erase`; only after an explicit `ok` does it clear this device (saved adventures, outbox, cached settings, push token key of that account
+only; a test fails when a new account-keyed key is not covered) and end the session without the expiry message. A failed or offline call changes nothing locally.
+Deviations from the design: the footnote about the undecided retention policy is replaced by the D29 text; the "sign in again first" line is dropped because no re-authentication step exists; the typed word is a design proposal.
+Still needed before DELETE-01 can be marked implemented: iPhone evidence of the sheet and of a real deletion on the beta project, and Sign in with Apple token revocation once that sign-in exists (Apple requires it).
 Deleting through the Supabase dashboard or admin API also works (the cascade is the same), except that it does not hand over a guild or clear push tickets: use `account_erase` or `erase_account_prepare` first.
 
 ## Backup expiry policy (recommended, adopted in D29)
