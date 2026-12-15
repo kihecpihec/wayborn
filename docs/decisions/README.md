@@ -36,6 +36,17 @@ A blocked dependent feature must not silently invent its own constants.
 | D27 | Accepted 14 Dec 2026 by Ismar (approval of the M8 proposal with amendments): competition rules `competition-rules-v1`, trial values. Weekly rounds, claimed-ground scoring with diminishing returns, 15-member size balance, individual boards per mode, 24 h review, coin rewards, protected guild ground, transactional seasonal reset, a beta preseason before an explicitly scheduled official Season 1 (8 weeks). Amends D22 item 6 (no hard XP cap). Revised 14 Dec 2026 (no fixed founding season). See the D27 record and `docs/m8-competitions.md`. | Ismar | Before M8 release | COMPETITION-05..12, EVENT-03..06, CLAIM-07, CAPTURE-17 |
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 
+## M10 direction · Accepted for planning on 15 December 2026
+
+Ismar approved Marks of Mastery as the next gameplay expansion, separate from M9.
+Prioritize level rewards, mastery and recognition of equipped cosmetics through
+authorized territory inspection. [The M10 roadmap](../m10-marks-of-mastery.md)
+records the phases, dependencies and [pending product votes](../m10-marks-of-mastery.md#owner-decisions).
+This approval leaves D23–D27, existing progress, Founder exclusivity, beta rules,
+privacy and competitive eligibility intact. No implementation, commerce, launch,
+migration or deployment is approved. Record later decisions against their vote IDs
+before changing the corresponding specifications.
+
 ## Decision record format
 
 ID; status (open/trial/accepted/superseded); concrete rule; alternatives and reason;

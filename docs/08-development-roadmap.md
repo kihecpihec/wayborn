@@ -377,6 +377,24 @@ on the supported devices; marketing matches delivered capabilities.
 - Full v1 includes the requested splash/map/start, capture, XP/coins/shop/achievements,
   guild progress/map/competitions, resets, goals, own/friend cards and takeover alerts.
 
+## Milestone 10 — Marks of Mastery
+
+**Approved gameplay direction for the next expansion. Planning only.** M9 retains its
+own launch gates and can close independently. No M10 reward, artwork, service or
+purchase capability is required for v1. See the [phased M10 plan](m10-marks-of-mastery.md)
+and [owner decisions](m10-marks-of-mastery.md#owner-decisions).
+
+- First establish grant, migration and access evidence. Prioritize level rewards,
+  three long-term mastery paths, revealed territory owner inspection and recognition
+  of equipped cosmetics. Validate the entire earn → equip → recognize loop.
+- Ismar owns the backend, data, art integration and native presentation. Hanan owns
+  movement, capture and scoring fixtures and field review. Both verify fairness.
+- Later slices cover private territory comparisons, friendly series, guild legacy,
+  official editions and the earned shop. Gems and payments stay outside M10.
+- Exit requires verified upgrade and replay without duplicate awards, authorized
+  projections under fog and blocks, production art, device and rollback evidence.
+  No implementation, release, season start or frozen contract change is implied.
+
 ## Optional expansion after v1
 
 Exploration chests after eligibility/reward decisions. Cycling is part of full v1
