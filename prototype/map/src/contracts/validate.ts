@@ -2,7 +2,7 @@
 // No react-native, expo or Node imports, explicit .ts extensions: the Deno edge runtime imports
 // this file directly. Hashing is injected because the phone and the server hash differently.
 import {
-  CAPTURE_RULES_ID, ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION, isActivityMode,
+  ERROR_CODES, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION, isActivityMode, isCaptureRulesId,
   type ChunkUpload, type CommitRequest, type ErrorBody, type ErrorCode, type Sample,
 } from "./expedition.ts";
 
@@ -79,7 +79,7 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   const keys = ["schema", "mode", "rulesVersion", "startedAt", "finishedAt", "sampleCount", "chunkCount", "contentHash"];
   // `captureRules` is optional so a commit from a client without capture stays valid.
   if (!hasExactly(body, "captureRules" in body ? [...keys, "captureRules"] : keys)) return fail("invalid_payload");
-  if ("captureRules" in body && body.captureRules !== CAPTURE_RULES_ID) {
+  if ("captureRules" in body && !isCaptureRulesId(body.captureRules)) {
     return fail(typeof body.captureRules === "string" ? "unsupported_rules_version" : "invalid_payload");
   }
   const { mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash } = body;
@@ -91,7 +91,7 @@ export function validateCommitShape(body: unknown): Verdict<CommitRequest> {
   // The rules version must be the one this mode was recorded under: a mismatch is never reinterpreted.
   if (rulesVersion !== RULES_VERSION_BY_MODE[mode]) return fail("unsupported_rules_version");
   const value: CommitRequest = { schema: EXPEDITION_SCHEMA, mode, rulesVersion, startedAt, finishedAt, sampleCount, chunkCount, contentHash };
-  if ("captureRules" in body) value.captureRules = CAPTURE_RULES_ID;
+  if (isCaptureRulesId(body.captureRules)) value.captureRules = body.captureRules;
   return { ok: true, value };
 }
 

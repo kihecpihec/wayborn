@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { cellArea, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "./contracts/expedition.ts";
-import { createLoopScanner, evaluateCapture } from "./rules/capture.ts";
+import { createCaptureFeed, createLoopScanner, evaluateCapture } from "./rules/capture.ts";
 
 // Synthetic metre grid at an invented origin. Expected outcomes follow D22, not the implementation.
 const LAT = 46.05, LNG = 14.5, METRE = 1 / 111_320;
@@ -201,4 +201,79 @@ test("adventures recorded by the released app are still recovered", () => {
   for (const [x, y] of [[125, 100], [-150, -120]]) assert.ok(result.cells.includes(cellAt(x, y)));
   const area = result.cells.reduce((sum, cell) => sum + cellArea(cell, "m2"), 0);
   assert.ok(area > 0.8 * 122_000 && area < 1.15 * 122_000, String(area));
+});
+
+/**
+ * Field walk of 14 December 2026, as structure only (invented place): a loop recorded with accurate
+ * fixes, broken by a gap whose first readings are poor while the receiver settles. `gapS` seconds pass
+ * after `at`, `skipped` fixes of walking go unrecorded, and the first readings after the gap have the
+ * given accuracies. `step` 2 is how the app marks a manual pause.
+ */
+function gapped(opts: { at: number; gapS: number; accuracies: number[]; skipped?: number; step?: 1 | 2; stray?: [number, number, number] }) {
+  const all = track(square(160, 0), 6);
+  const before = all.slice(0, opts.at);
+  const after = all.slice(opts.at + (opts.skipped ?? 0));
+  const last = before[before.length - 1];
+  const out: Sample[] = [...before];
+  const first = last[5] + opts.gapS * 1000;
+  // A poor reading that claims to be somewhere else (metres from the last recorded fix).
+  if (opts.stray) {
+    const [dx, dy, accuracy] = opts.stray;
+    out.push([0, 0, last[2] + dy * METRE, last[3] + (dx * METRE) / Math.cos((LAT * Math.PI) / 180), accuracy, first]);
+  }
+  // The walk goes on at its own pace: only the start of the rest moves in time.
+  const start = first + (opts.stray ? 4000 : 0);
+  after.forEach((sample, i) => out.push([0, 0, sample[2], sample[3], opts.accuracies[i] ?? 5, start + sample[5] - after[0][5]]));
+  // Segments as the app records them: one break at the gap (a step of 2 marks a pause).
+  let segment = 0;
+  return out.map((sample, i): Sample => {
+    if (i === before.length) segment += opts.step ?? 1;
+    return [i, segment, sample[2], sample[3], sample[4], sample[5]];
+  });
+}
+
+test("a 17 s dropout whose first readings are poor (32, 27, 25 m) is still joined in place", () => {
+  const result = evaluateCapture("walk", gapped({ at: 40, gapS: 17, accuracies: [32, 26.6, 25] }));
+  assert.equal(result.loops, 1);
+  assert.deepEqual(result.rejected, {});
+});
+
+test("a pause resumed on the spot is joined even when the first reading is poor and stray", () => {
+  // 3,485 s later the first reading (27 m) is 29 m from the pause spot; the next one, accurate, is on it.
+  const result = evaluateCapture("walk", gapped({ at: 40, gapS: 3485, step: 2, accuracies: [], stray: [29, 0, 27.1] }));
+  assert.equal(result.loops, 1);
+});
+
+test("a poor reading never proves the player was in place: the settled reading decides", () => {
+  // The player walked on 48 m while the app was paused (8 fixes unrecorded). A poor reading claims
+  // the old place; the settled one is 48 m away.
+  const moved = gapped({ at: 40, gapS: 3485, step: 2, skipped: 8, accuracies: [], stray: [5, 0, 40] });
+  const result = evaluateCapture("walk", moved);
+  assert.deepEqual([result.loops, result.cells.length], [0, 0]);
+  assert.ok(result.rejected.interrupted);
+  // The same without any poor reading is refused as before.
+  assert.equal(evaluateCapture("walk", gapped({ at: 40, gapS: 3485, step: 2, skipped: 8, accuracies: [] })).loops, 0);
+});
+
+test("readings that never settle join nothing", () => {
+  const result = evaluateCapture("walk", gapped({ at: 40, gapS: 17, accuracies: Array(25).fill(40) }));
+  assert.equal(result.loops, 0);
+  assert.ok(result.rejected.interrupted);
+});
+
+test("accurate fixes still decide at once, and a gap of over two minutes is still never joined", () => {
+  assert.equal(evaluateCapture("walk", gapped({ at: 40, gapS: 17, accuracies: [] })).loops, 1);
+  const long = evaluateCapture("walk", gapped({ at: 40, gapS: 300, accuracies: [32, 20] }));
+  assert.equal(long.loops, 0);
+});
+
+test("the live preview reaches the same verdict as the server while readings settle", () => {
+  const samples = gapped({ at: 40, gapS: 17, accuracies: [32, 26.6, 25] });
+  const feed = createCaptureFeed("walk");
+  for (const sample of samples) {
+    feed.push(sample);
+    feed.snapshot(); // a verdict asked for while a poor reading is waiting changes nothing later
+  }
+  assert.deepEqual(feed.snapshot(), evaluateCapture("walk", samples));
+  assert.equal(feed.snapshot().loops, 1);
 });

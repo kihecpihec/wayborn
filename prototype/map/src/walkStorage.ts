@@ -1,4 +1,4 @@
-import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE, isActivityMode, type ActivityMode } from "./contracts/expedition.ts";
+import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE, isActivityMode, isCaptureRulesId, type ActivityMode, type CaptureRulesId } from "./contracts/expedition.ts";
 
 type Value = string | number;
 export interface WalkDatabase {
@@ -215,11 +215,18 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
         ? { mode: row.mode, rulesVersion: row.rulesVersion }
         : { mode: "walk", rulesVersion: RULES_VERSION_BY_MODE.walk };
     },
-    /** True when the walk was started with territory capture (fixed at the start, like its mode). */
-    async captures(id: string): Promise<boolean> {
+    /**
+     * The capture rules id the walk was started with (fixed at the start, like its mode), or null when
+     * it does not capture. A walk queued before a rules bump keeps its old id and commits unchanged.
+     */
+    async captureRules(id: string): Promise<CaptureRulesId | null> {
       const [row] = await db.all<{ rules: string | null }>(
         "SELECT capture_rules AS rules FROM walk_meta WHERE account_id = ? AND walk_id = ?", accountId, id);
-      return row?.rules === CAPTURE_RULES_ID;
+      return isCaptureRulesId(row?.rules) ? row.rules : null;
+    },
+    /** True when the walk was started with territory capture. */
+    async captures(id: string): Promise<boolean> {
+      return (await store.captureRules(id)) !== null;
     },
     /** Every walk's mode for this account, for lists that show many adventures at once. */
     async modes(): Promise<Record<string, ActivityMode>> {
