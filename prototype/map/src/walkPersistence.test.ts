@@ -273,3 +273,24 @@ test("a list read failure after a durable save can be retried without blocking t
     f.close();
   }
 });
+
+test("a walk started before the capture rules bump keeps its id and still counts as capturing (offline queue)", async () => {
+  const f = fixture();
+  try {
+    await migrateWalkStorage(f.db);
+    const store = walkStorage(f.db, "account-a");
+    await store.start("old", 1_000, "walk", true);
+    await store.start("none", 2_000, "walk", false);
+    // A row written by the build before the bump named capture-rules-v1.
+    await f.db.run("UPDATE walk_meta SET capture_rules = 'capture-rules-v1' WHERE walk_id = 'old'");
+    assert.equal(await store.captureRules("old"), "capture-rules-v1");
+    assert.equal(await store.captures("old"), true);
+    await store.start("new", 3_000, "walk", true);
+    assert.equal(await store.captureRules("new"), "capture-rules-v2");
+    assert.equal(await store.captureRules("none"), null);
+    await f.db.run("UPDATE walk_meta SET capture_rules = 'capture-rules-v9' WHERE walk_id = 'none'");
+    assert.equal(await store.captures("none"), false, "an id this build does not know is never treated as capture");
+  } finally {
+    f.close();
+  }
+});

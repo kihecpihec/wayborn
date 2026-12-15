@@ -3,7 +3,7 @@
 // uses expo-crypto (src/sha256.ts) and tests use Node. Nothing here changes or deletes samples.
 import {
   CAPTURE_RULES_ID, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION,
-  type ActivityMode, type ChunkUpload, type CommitRequest, type ErrorCode, type Sample,
+  type ActivityMode, type CaptureRulesId, type ChunkUpload, type CommitRequest, type ErrorCode, type Sample,
 } from "./contracts/expedition.ts";
 import { canonicalText, validateChunk, type Sha256Hex } from "./contracts/validate.ts";
 
@@ -96,9 +96,11 @@ export function chunkBody(
 }
 
 /** The POST body of the commit: the mode the walk was recorded in and that mode's rules version (D13). */
-export function commitBody(plan: ExpeditionPlan, mode: ActivityMode = "walk", capture = false): CommitRequest {
+export function commitBody(
+  plan: ExpeditionPlan, mode: ActivityMode = "walk", capture: boolean | CaptureRulesId = false,
+): CommitRequest {
   return {
-    ...(capture && { captureRules: CAPTURE_RULES_ID }),
+    ...(capture && { captureRules: capture === true ? CAPTURE_RULES_ID : capture }),
     schema: EXPEDITION_SCHEMA, mode, rulesVersion: RULES_VERSION_BY_MODE[mode], startedAt: plan.startedAt,
     finishedAt: plan.finishedAt, sampleCount: plan.sampleCount, chunkCount: plan.chunks.length, contentHash: plan.contentHash,
   };

@@ -15,8 +15,17 @@ export const RULES_VERSION_BY_MODE = {
 export const RULES_VERSION = RULES_VERSION_BY_MODE.walk;
 export const isActivityMode = (value: unknown): value is ActivityMode =>
   typeof value === "string" && (ACTIVITY_MODES as readonly string[]).includes(value);
-/** Territory capture rules (D22). Named by the commit of an adventure that was started with capture. */
-export const CAPTURE_RULES_ID = "capture-rules-v1";
+/**
+ * Territory capture rules (D22). Named by the commit of an adventure that was started with capture.
+ * v2 (D22 amendment 2) lets a poor first reading after a GPS break wait for a settled fix. The
+ * server evaluates every capture with the current rules; v1 is still accepted so that walks recorded
+ * (and queued offline) before the change keep the id they were started with and commit unchanged.
+ */
+export const CAPTURE_RULES_ID = "capture-rules-v2";
+export const CAPTURE_RULES_IDS = ["capture-rules-v1", CAPTURE_RULES_ID] as const;
+export type CaptureRulesId = (typeof CAPTURE_RULES_IDS)[number];
+export const isCaptureRulesId = (value: unknown): value is CaptureRulesId =>
+  typeof value === "string" && (CAPTURE_RULES_IDS as readonly string[]).includes(value);
 export const XP_RULES_VERSION = "xp-rules-v1"; // trial, D07
 
 /** All limits are trial values (D06, D16) until CPU and finalization are measured. */
@@ -108,14 +117,14 @@ export type CommitRequest = {
   chunkCount: number;
   contentHash: string;
   /** D22: present when this adventure may capture territory. Absent keeps discovery only. */
-  captureRules?: typeof CAPTURE_RULES_ID;
+  captureRules?: CaptureRulesId;
 };
 
 /** What an adventure captured, as the server applied it. Present only when capture was requested. */
 export type CaptureResult = {
   seasonEnded?: boolean;
   guildProtected?: number;
-  rules: typeof CAPTURE_RULES_ID;
+  rules: CaptureRulesId;
   status: "captured" | "none" | "no_display_name";
   loops: number;
   /** Cells inside this adventure's loops; all are revealed to the player for good. */

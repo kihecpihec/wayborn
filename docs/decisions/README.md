@@ -555,9 +555,15 @@ refused: a manual pause of 58 minutes resumed about 50 m from where it began (it
 3. Items 4 and 5 otherwise stand: at most 25 m (15 m after a pause) from the last recorded fix, drawn thin when either end
    is poor. Distance, discovery and XP do not join breaks, and are not affected by this amendment.
 4. The paused panel says so in one line: "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts."
-5. No rules id changes; installed apps and the wire contract are unaffected. The server change alone applies it to
-   evaluations from deployment on; apps need the update for the live preview. Stored adventures were re-evaluated: no
-   capture verdict changes, so no recovery run is needed.
+5. **The rules id becomes `capture-rules-v2`** (approved by Ismar on 15 December 2026, on condition that confirmed
+   adventures and pending offline submissions stay compatible). The server and the database accept `capture-rules-v1` and
+   `capture-rules-v2`; any other id is refused. A walk is started with the id of the build that started it, keeps it in
+   its queue and sends it unchanged on every retry, so a walk queued before the update commits and a retry after a lost
+   response returns the identical stored answer. The server evaluates every capture with the current rules and records
+   `capture-rules-v2` for it. Confirmed captures keep their `capture-rules-v1` label and are never re-evaluated. An
+   installed app that still sends v1 keeps working. The wire shape is unchanged. Migration
+   `202612210001_capture_rules_v2.sql` widens the database check and must be applied before the function is deployed.
+6. Stored adventures were re-evaluated: no capture verdict changes, so no recovery run is needed.
 
 ### D23 accepted: M5 economy `economy-v1`
 

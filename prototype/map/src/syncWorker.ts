@@ -116,7 +116,7 @@ export function createSyncWorker(options: {
       const stored = await walks.samples(id);
       // The mode was fixed when the walk started and is sent unchanged on every retry (MODE-04).
       const { mode } = await walks.meta(id);
-      const capture = await walks.captures(id);
+      const capture = (await walks.captureRules(id)) ?? false;
       let plan = await storage.plan(id);
       if (!plan) {
         const planned = await planExpedition(
