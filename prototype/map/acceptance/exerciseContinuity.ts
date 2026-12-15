@@ -66,6 +66,14 @@ function adventure(mode: ActivityMode = "walk") {
     /** One bad reading, far off or with poor accuracy. */
     spike(metres: number) { second({ x: x + metres, y }); return api; },
     weak(seconds: number) { for (let i = 0; i < seconds; i++) second({ accuracy: 120 }); return api; },
+    /**
+     * Readings with the given accuracies, one per second, as a receiver reports them while it settles after
+     * a gap. `off` shifts every reading by that many metres, as a poor fix is wrong by about its accuracy.
+     */
+    warm(accuracies: number[], off: [number, number] = [0, 0]) {
+      for (const accuracy of accuracies) second({ x: x + off[0], y: y + off[1], accuracy });
+      return api;
+    },
     pause(seconds: number, toX = x, toY = y) {
       dispatch({ type: "pause" });
       [x, y] = [toX, toY];
@@ -195,4 +203,37 @@ export function exerciseManualPause() {
     assert.deepEqual([shortcut.capture.loops, shortcut.capture.cells.length], [0, 0], `${metres} m`);
     assert.ok(shortcut.distanceM < clean.distanceM - metres + 5, "movement while paused is not counted");
   }
+}
+
+/**
+ * CAPTURE-18: the first readings after a gap are often poor while the receiver settles (field walk,
+ * 14 December 2026: 26 to 42 m for a few seconds). One poor reading neither joins nor breaks a track
+ * by itself; the first settled reading decides, so a poor reading never proves the player was in place.
+ */
+export function exerciseWarmupResume() {
+  const clean = block();
+  // A 18 s outage, the player walking on 20 m meanwhile, then 32, 27 and 25 m readings before settling.
+  const settled = block((walk) => walk.outage(18, SIDE, SIDE / 2 + 20).warm([32, 27, 25]));
+  assert.deepEqual([settled.segments, settled.capture.loops], [2, 1]);
+  assert.ok(settled.capture.cells.length >= clean.capture.cells.length - 3, "the same ground is captured");
+  assert.ok(settled.distanceM < clean.distanceM - 10, "the unrecorded 20 m are not counted");
+  assert.ok(settled.cells.length <= clean.cells.length, "nor discovered");
+  // A pause resumed on the spot, 20 m off at first with a poor reading, still joins.
+  const paused = block((walk) => walk.pause(600).warm([30], [0, -20]).warm([5]));
+  assert.equal(paused.capture.loops, 1);
+  assert.ok(paused.distanceM < clean.distanceM + 5, "nothing is counted across the pause");
+
+  // Poor readings never prove anything. Resumed 50 m further on, the first reading (accuracy 40 m)
+  // claims the old place; the settled reading says where the player really is: nothing is joined.
+  const shortcut = block((walk) => walk.pause(60, SIDE, SIDE / 2 + 50).warm([40], [0, -50]));
+  assert.deepEqual([shortcut.capture.loops, shortcut.capture.cells.length], [0, 0]);
+  assert.ok(shortcut.capture.rejected.interrupted);
+  assert.ok(shortcut.distanceM < clean.distanceM - 45, "the 50 m during the pause are not counted");
+  // The same for an interruption: the player is 40 m away when reception settles.
+  const gone = block((walk) => walk.outage(18, SIDE, SIDE / 2 + 40).warm([35], [0, -40]));
+  assert.deepEqual([gone.capture.loops, gone.capture.cells.length], [0, 0]);
+  // Reception that never settles joins nothing, however close the readings claim to be.
+  const never = block((walk) => walk.outage(18).warm(Array(30).fill(40)));
+  assert.equal(never.capture.loops, 0);
+  assert.ok(never.capture.rejected.interrupted);
 }
