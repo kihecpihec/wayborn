@@ -14,6 +14,8 @@ Record build or update id, device, iOS version, date and result.
 | Locked screen | Close a loop with the screen locked: capture is confirmed after finishing. | Not run |
 | No false capture | Walk out and back on one street, and a route that stays open: nothing captured. | Not run |
 | Weak GPS | Walk a loop with a stretch under cover: record whether the gap cancels the capture. | Not run |
+| Settling after a gap | Walk a loop, go under cover for 20 s so fixes stop, come out and keep walking: captured. Record the accuracy of the first readings (14 December 2026 field walk: 26 to 42 m). | Not run |
+| Pause, walk on | Pause, walk 40 m, resume: the loop is not captured and the result says the track was interrupted. Pause and resume on the same spot: captured. | Not run |
 | Takeover | Two accounts, overlapping loops: only the overlap changes; both maps agree. | Not run |
 | Fog privacy | Third account sees only territory on ground it has revealed. | Not run |
 | Run and cycle | One loop each: closes at speed. | Not run |

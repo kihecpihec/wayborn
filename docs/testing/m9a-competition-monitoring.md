@@ -80,9 +80,10 @@ Round 1 ends on 21 December 00:00 UTC and its release comes 24 hours after final
 
 The `expeditions` Edge Function imports `prototype/map/src/rules/evaluator.ts` and `rules/capture.ts` from the app source and recomputes every capture on the server (`evaluateCapture`). #60 changes `rules/capture.ts` (poor readings after a break wait for a settled fix), so it changes server behaviour, not only the client preview.
 
-- **OTA first, function later** leaves new apps previewing a joined track that the old server still treats as broken: the player sees a capture that the server then credits differently.
-- **Function first, OTA later** makes the server accept joins that old app builds do not preview. This is the safer half, because the server is authoritative and the preview is provisional.
-- Deploy the function and publish the OTA as one release, function first. #60 does not change `CAPTURE_RULES_VERSION`, so records written before and after the function deployment carry the same rules id although they were computed differently. Ask the author to bump it, or record the deployment time as the boundary.
+- **OTA first, function later** is now a hard failure, not only a preview mismatch: #60 moves the capture rules id to `capture-rules-v2`, and a function or database that predates it refuses that id (`unsupported_rules_version`), so every capture adventure committed from the updated app would be rejected. Never publish the OTA containing #60 (merging #60 to `dev` does it automatically) before the migration `202612210001_capture_rules_v2.sql` and the function are live.
+- **Function first, OTA later** is safe: the function and the database accept both `capture-rules-v1` (installed apps, and walks queued offline before the update) and `-v2`. The server is authoritative and the preview provisional.
+- Order: **migrations (including 202612210001) → function (once) → merge #60 (OTA)**. Records computed before and after the function carry different ids from then on: `capture-rules-v1` for confirmed captures stored before, `-v2` after.
+- **Rollback caution:** once the OTA is out, phones queue v2. Rolling the function back to the pre-#60 source would reject those commits. Roll back by redeploying a build that still accepts both ids (the pre-change evaluator with the new id handling), or ship a corrective OTA first.
 - #59 also needs a function deployment (shared evaluator). If both are going out, deploy the function **once**, from a `dev` that contains both, after #59's migrations. Two separate deployments in the window around 21 December would be avoidable risk.
 - Before the function deployment run `scripts/staging_backup.sh`; afterwards run `competition_watch.py preflight`.
 

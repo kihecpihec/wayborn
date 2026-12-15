@@ -47,6 +47,16 @@ export const CAPTURE_RULES = {
    * this short step is ever drawn, whatever happened during the pause.
    */
   pausedResumeM: 15,
+  /**
+   * A reading less accurate than `closureAccuracyM` cannot say where the player is, so it never joins a
+   * break by itself: the first accurate ("settled") reading after it must arrive within this time and
+   * number of readings and agree. Until then poor readings are held back, and drawn only if the break
+   * is joined or the track goes on (field walk, 14 December 2026: warm-up readings of 26 to 42 m).
+   */
+  settleMs: 10_000,
+  settleReadings: 8,
+  /** While settling the player may have walked on: half the mode's top speed, on top of the tolerance. */
+  settleDriftShare: 0.5,
 } as const;
 
 /** `interrupted`: nothing was captured and the track had breaks too large to join. */
@@ -317,17 +327,18 @@ function createSegment(origin: Coordinate) {
 /**
  * Whether a break is only a hiccup: `next` is essentially where the track stopped. The speed check
  * looks back over several seconds, so a vehicle reported as a chain of short "jumps" is never joined.
+ * Accuracy is not judged here: the scanner never lets a poor reading decide alone (see `settleMs`), and a
+ * step to or from a poor fix is drawn thin, so it cannot enclose ground by width.
  */
 function resumesInPlace(
-  recent: readonly Fix[], next: Fix, seenAt: number, paused: boolean, mode: ActivityMode,
+  recent: readonly Fix[], next: Fix, seenAt: number, paused: boolean, mode: ActivityMode, extraM = 0,
 ): boolean {
   const last = recent.at(-1);
   if (!last) return false;
   // The interruption is timed from the last confirmed reception, not from the last step walked.
   const waited = next.timestamp - seenAt;
   if (waited <= 0 || (!paused && waited > CAPTURE_RULES.resumeMaxMs)) return false;
-  if (Math.max(last.accuracy, next.accuracy) > CAPTURE_RULES.closureAccuracyM) return false;
-  if (distance(last, next) > (paused ? CAPTURE_RULES.pausedResumeM : CAPTURE_RULES.resumeM)) return false;
+  if (distance(last, next) > (paused ? CAPTURE_RULES.pausedResumeM : CAPTURE_RULES.resumeM) + extraM) return false;
   const since = recent[0];
   return distance(since, next) <= (rulesForMode(mode).maxSpeedMps * (next.timestamp - since.timestamp)) / 1000;
 }
@@ -342,6 +353,23 @@ export function createLoopScanner(mode: ActivityMode) {
   let breaks = 0;
   // Cells of the open segment's areas, so an unchanged area is not recomputed on every fix.
   const cache = new Map<string, { cells: string[]; closedAt: number }>();
+  // Poor readings that follow a break, until a settled one decides whether it is joined.
+  let held: { fixes: Fix[]; gap: { seenAt: number; paused: boolean } } | null = null;
+
+  /** Draws a fix on the open segment. */
+  function take(fix: Fix) {
+    segment!.add(fix);
+    recent.push(fix);
+    while (recent.length > 2 && recent[1].timestamp <= fix.timestamp - CAPTURE_RULES.resumeSpeedWindowMs) recent.shift();
+  }
+  /** Ends the open segment, if any, and starts a new one with these fixes. */
+  function begin(fixes: Fix[]) {
+    if (segment) breaks++;
+    evaluate(done);
+    cache.clear();
+    segment = createSegment({ latitude: fixes[0].latitude, longitude: fixes[0].longitude });
+    for (const fix of fixes) take(fix);
+  }
 
   function evaluate(into: Total) {
     if (!segment) return into;
@@ -384,15 +412,39 @@ export function createLoopScanner(mode: ActivityMode) {
      * `seenAt` and `paused` then say what kind of gap it was.
      */
     add(fix: Fix, continues: boolean, seenAt = recent.at(-1)?.timestamp ?? fix.timestamp, paused = false) {
-      if (!segment || (!continues && !resumesInPlace(recent, fix, seenAt, paused, mode))) {
-        if (segment) breaks++;
-        evaluate(done);
-        cache.clear();
-        segment = createSegment({ latitude: fix.latitude, longitude: fix.longitude });
+      const settled = fix.accuracy <= CAPTURE_RULES.closureAccuracyM;
+      if (held) {
+        // A break is waiting for a settled reading, and it is judged by that one alone.
+        const { fixes, gap } = held;
+        const inTime = fix.timestamp - fixes[0].timestamp <= CAPTURE_RULES.settleMs;
+        if (inTime && !settled && fixes.length < CAPTURE_RULES.settleReadings) {
+          fixes.push(fix);
+          return;
+        }
+        held = null;
+        if (inTime && settled) {
+          const { seenAt: since, paused: wasPaused } = gap;
+          const drift = (rulesForMode(mode).maxSpeedMps * CAPTURE_RULES.settleDriftShare * (fix.timestamp - fixes[0].timestamp)) / 1000;
+          if (resumesInPlace(recent, fix, since, wasPaused, mode)) take(fix);
+          // The first reading was in place and the settled one confirms the track went on from it.
+          else if (continues && resumesInPlace(recent, fixes[0], since, wasPaused, mode) &&
+            resumesInPlace(recent, fix, since, wasPaused, mode, drift)) {
+            for (const reading of fixes) take(reading);
+            take(fix);
+          }
+          // Poor readings that agree with the settled one are part of the new track; ones it
+          // contradicts, or that it does not follow, were stray.
+          else begin(continues ? [...fixes, fix] : [fix]);
+          return;
+        }
+        begin(fixes); // never settled in time: not joined
       }
-      segment.add(fix);
-      recent.push(fix);
-      while (recent.length > 2 && recent[1].timestamp <= fix.timestamp - CAPTURE_RULES.resumeSpeedWindowMs) recent.shift();
+      if (!segment) begin([fix]);
+      else if (!continues) {
+        if (!settled) held = { fixes: [fix], gap: { seenAt, paused } };
+        else if (resumesInPlace(recent, fix, seenAt, paused, mode)) take(fix);
+        else begin([fix]);
+      } else take(fix);
     },
     snapshot(): CaptureSnapshot {
       const total = evaluate({ loops: done.loops, cells: new Set(done.cells), rejected: { ...done.rejected } });
