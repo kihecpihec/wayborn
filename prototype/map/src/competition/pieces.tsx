@@ -148,6 +148,11 @@ export function RankList({ entries, offset = 0 }: { entries: Entry[]; offset?: n
               {entry.name}
               {entry.mine ? " · You" : ""}
             </T>
+            {offset === 0 && entry.emblem && entry.score > 0 && entries[0].score > 0 && (
+              <View style={{height:4, marginTop:5, backgroundColor:c.strokeGlass, borderRadius:2, overflow:"hidden"}}>
+                <View style={{height:4,width:`${Math.min(100,entry.score / entries[0].score * 100)}%`,backgroundColor:entry.mine?c.success:c.textSecondary}}/>
+              </View>
+            )}
             {entry.detail && (
               <T tone="textSecondary" variant="captionStrong">
                 {entry.detail}

@@ -27,7 +27,7 @@ export function CollectionPreview() {
         <AppText variant="sectionHeader" style={styles.grow}>
           Recently collected
         </AppText>
-        <AppText variant="status" tone="textSecondary">{`${state.inventory.length} of ${state.catalog.length}`}</AppText>
+
         <Icon name="chevronRight" size={18} color={color.textSecondary} />
       </Pressable>
       <View style={styles.row}>

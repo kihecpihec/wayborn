@@ -79,7 +79,7 @@ export function CreateGuildScreen({ editing = false }: { editing?: boolean }) {
       </RaisedSurface>
       <View style={styles.rowHead}>
         <AppText variant="sectionHeader">Emblem</AppText>
-        <AppText variant="caption" tone="textSecondary">6 original pixel emblems</AppText>
+
       </View>
       <View style={styles.emblems} accessibilityRole="radiogroup">
         {EMBLEMS.map((e) => (

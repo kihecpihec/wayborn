@@ -1,6 +1,6 @@
 // D25: the server decides the audience of each confirmed adventure.
 import { useMemo, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { AppText, Button, Icon, color } from "../ui";
 import { zoneBlocks } from "../territory/overlay";
 import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS } from "./model";
@@ -11,6 +11,7 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
   const { api } = useSocial();
   const current = useLoad(() => api.audience(expeditionId), expeditionId);
   const [audience, setAudience] = useState<Audience | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const shape = useMemo(() => encodeSilhouette(zoneBlocks(cells, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS)), [cells]);
@@ -49,25 +50,35 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
   };
   return (
     <View style={styles.box} testID="share-row">
-      <View style={styles.head}>
+      <Pressable
+        style={styles.head}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        onPress={() => setExpanded(!expanded)}
+      >
         <Icon name={shown === "friends" ? "friends" : "lock"} size={20} color={color.textSecondary} />
         <AppText variant="rowLabel" style={styles.grow}>
           {shown === "friends" ? "Friends can see this adventure" : "Only you can see this"}
         </AppText>
-      </View>
-      <AppText variant="caption" tone="textSecondary">
-        {shown === "friends"
-          ? `Friends see ${zone ? "a zone shape, " : ""}the time, distance and your name. Never the route or where it is.`
-          : `Share ${zone ? "a shape-only zone snapshot and " : ""}a summary with your friends. You can stop any time.`}
-      </AppText>
-      <Button
-        variant="secondary"
-        label={shown === "friends" ? "Stop sharing" : "Share with friends"}
-        icon={shown === "friends" ? "hide" : "friends"}
-        loading={busy}
-        disabled={busy || current.status === "loading"}
-        onPress={() => void change(shown === "friends" ? "private" : "friends")}
-      />
+        <Icon name="chevronRight" size={18} color={color.textSecondary} />
+      </Pressable>
+      {expanded && (
+        <>
+          <AppText variant="caption" tone="textSecondary">
+            {shown === "friends"
+              ? `Friends see ${zone ? "a zone shape, " : ""}time, distance, places found and your name. Your route and location stay private.`
+              : `Share ${zone ? "a shape-only zone snapshot and " : ""}a summary with your friends. You can stop any time.`}
+          </AppText>
+          <Button
+            variant="secondary"
+            label={shown === "friends" ? "Stop sharing" : "Share with friends"}
+            icon={shown === "friends" ? "hide" : "friends"}
+            loading={busy}
+            disabled={busy || current.status === "loading"}
+            onPress={() => void change(shown === "friends" ? "private" : "friends")}
+          />
+        </>
+      )}
       {error ? (
         <AppText accessibilityLiveRegion="polite" tone="textDanger">
           {error}
@@ -78,6 +89,6 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
 }
 const styles = StyleSheet.create({
   box: { gap: 8 },
-  head: { flexDirection: "row", alignItems: "center", gap: 8 },
+  head: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
   grow: { flex: 1 },
 });

@@ -1,0 +1,466 @@
+import React, { useEffect, useCallback, useState, useRef } from "react";
+import { AppState } from "react-native";
+import { gridDisk, latLngToCell } from "h3-js";
+export const query = new URLSearchParams(location.search);
+export const screen = query.get("s");
+export const now = Date.now();
+const ok = async () => ({ status: "ok" }),
+  nothing = async () => {};
+export const look = {
+  head: "gold_cap",
+  pack: "daypack",
+  outfit: "trail_jacket",
+};
+export const point = { latitude: 46.0514, longitude: 14.506 };
+const land = gridDisk(latLngToCell(point.latitude, point.longitude, 11), 5);
+export const zone = land.slice(0, 4);
+const path = [
+  [0.0007, -0.0005],
+  [0.0007, 0.0004],
+  [-0.0004, 0.0004],
+  [-0.0004, -0.0005],
+  [0, 0],
+].map(([dy, dx]) => ({
+  latitude: point.latitude + dy,
+  longitude: point.longitude + dx,
+}));
+const guild = {
+  id: "heron",
+  emblem: "heron",
+  name: "Heron",
+  areaM2: 77100,
+  members: 4,
+  leader: { name: "Maja", look },
+  policy: "request",
+  description: "Exploring the river valley",
+  mix: { walker: 2, runner: 1, cyclist: 1 },
+};
+const roster = ["Maja", "Vale", "Nika", "Luka"].map((name, i) => ({
+  name,
+  look: {
+    ...look,
+    head: ["straw_hat", "gold_cap", "star_beanie", "ranger_hat"][i],
+  },
+  role: i ? "member" : "leader",
+  specialization: ["runner", "walker", "cyclist", "walker"][i],
+  you: i === 1,
+  areaM2: [29100, 12900, 24100, 11000][i],
+  blocked: false,
+}));
+const members = roster.map((p, i) => ({
+  ...p,
+  mine: p.you,
+  counted: true,
+  cells: [112, 86, 63, 41][i],
+  points: [112, 86, 63, 41][i],
+  modes: [{ run: 112 }, { walk: 56, run: 30 }, { cycle: 63 }, { walk: 41 }][i],
+}));
+const rows = ["Northgate", "Heron", "Mossgate", "Starfall"].map((name, i) => ({
+  rank: i + 1,
+  name,
+  emblem: name.toLowerCase(),
+  points: [342, 302, 284, 174][i],
+  mine: i === 1,
+}));
+const round = {
+  id: "week4",
+  round: 4,
+  seasonId: 1,
+  season: "Season 1",
+  seasonKind: "official",
+  seasonNumber: 1,
+  rounds: 8,
+  startsAt: now - 5 * 86400000,
+  endsAt: now + 172800000,
+  status: "active",
+  releaseAt: now + 259200000,
+};
+const season = {
+  name: "Season 1",
+  kind: "official",
+  number: 1,
+  id: 1,
+  rounds: 8,
+  startsAt: now - 26 * 86400000,
+  endsAt: now + 30 * 86400000,
+};
+const data = {
+  now,
+  season,
+  current: screen === "unlocks" ? null : round,
+  latest: null,
+  upcoming: [],
+};
+const result = (id) =>
+  id === "week4"
+    ? round
+    : id === "unlocks"
+      ? {
+          ...round,
+          id,
+          round: 8,
+          status: "released",
+          startsAt: now - 8 * 86400000,
+          endsAt: now - 86400000,
+          releaseAt: now,
+        }
+      : {
+          ...round,
+          id,
+          startsAt: now - (id === "review" ? 608400000 : 1296000000),
+          round: id === "review" ? 3 : 2,
+          status: id === "review" ? "final" : "released",
+          endsAt: now - (id === "review" ? 3600000 : 691200000),
+          releaseAt: now + (id === "review" ? 82800000 : -604800000),
+        };
+const rewards = [
+  { kind: "guild", coins: 60 },
+  { kind: "board", coins: 40 },
+];
+let visible = false,
+  failed = screen === "error";
+const api = {
+  state: async () => {
+    if (screen === "loading") await new Promise((r) => setTimeout(r, 4500));
+    if (failed) {
+      failed = false;
+      return null;
+    }
+    return data;
+  },
+  board: async (id, board) => ({
+    status: "ok",
+    competition: result(id),
+    inReview: id === "review",
+    myRank:
+      screen === "empty" || board === "cycle" ? null : board === "run" ? 3 : 2,
+    rows:
+      screen === "empty"
+        ? []
+        : board === "guild"
+          ? rows
+          : [
+              { name: "Orin", look, rank: 1, points: 124, mine: false },
+              ...members
+                .filter((m) => m.modes[board])
+                .sort((a, b) => b.modes[board] - a.modes[board])
+                .map((r, i) => ({ ...r, rank: i + 2, points: r.modes[board] })),
+            ],
+  }),
+  mine: async (id) =>
+    screen === "empty"
+      ? {
+          status: "ok",
+          competition: round,
+          guild: null,
+          mine: { points: 0, cells: 0, boards: {} },
+          rewards: [],
+        }
+      : {
+          status: "ok",
+          competition: result(id),
+          guild: { ...guild, rank: 2, points: 302, contributions: members },
+          mine: {
+            points: 86,
+            cells: 86,
+            boards: {
+              walk: { points: 56, cells: 56 },
+              run: { points: 30, cells: 30 },
+            },
+          },
+          rewards:
+            id === "unlocks"
+              ? [
+                  ...rewards,
+                  { kind: "season_item", item: "s1_cap", coins: 0 },
+                  { kind: "season_item", item: "s1_pennant", coins: 0 },
+                ]
+              : id === "released"
+                ? rewards
+                : [],
+        },
+  visibility: async () => ({ publicBoards: visible }),
+  setVisibility: async (v) => ({ publicBoards: (visible = v) }),
+  rules: async () => ({
+    scoring: {
+      unit: "Claim unowned or rival ground",
+      minimumCells: 10,
+      fullPointCells: 200,
+      cellsPerExtraPoint: 4,
+      countedMembers: 15,
+      minimumRoster: 2,
+    },
+    rounds: { startsAt: "Monday 00:00 UTC", officialSeasonRounds: 8 },
+    rewards: {
+      guildCoins: [100, 60, 40],
+      boardCoins: [60, 40, 25],
+      participationCoins: 15,
+      championCoins: 300,
+      seasonItemRounds: 2,
+    },
+    reviewHours: 24,
+    beta: "Beta rounds award coins only.",
+    ties: "More ground held wins, then the earlier last claim. Exact ties share a rank.",
+    visibility:
+      "Guild standings are public. Friends and guildmates see your individual scores.",
+  }),
+  history: async () => ({
+    rounds: [
+      {
+        ...result("released"),
+        guild: { ...guild, rank: 2, points: 302 },
+        boards: [{ board: "walk", rank: 2, points: 56 }],
+        coins: 100,
+        items: [],
+      },
+    ],
+  }),
+  season: async () => ({ status: "ok", season, standings: rows, rewards: [] }),
+};
+export const competitionApi = () => api,
+  useSeason = () => data;
+const social = {
+  feed: async () => ({ cards: [], hasMore: false }),
+  sharingPrefs: async () => ({ audience: "friends", chosen: false }),
+  setSharingPrefs: async (audience) => ({ status: "ok", audience }),
+  prefs: async () => ({
+    push: true,
+    territory: true,
+    guild: true,
+    friends: true,
+    quiet: false,
+    quietStart: 1320,
+    quietEnd: 450,
+  }),
+  setPrefs: ok,
+  audience: async () => ({ audience: "friends" }),
+  setAudience: async (_, audience) => ({ status: "ok", audience }),
+};
+export const useSocial = () => ({ api: social }),
+  usePush = () => ({ ask: nothing }),
+  useAccountId = () => "review";
+const guildApi = {
+  view: async () => ({
+    status: "ok",
+    member: true,
+    guild,
+    roster,
+    role: "member",
+  }),
+  territory: async () => ({
+    status: "ok",
+    totalM2: guild.areaM2,
+    cells: land
+      .slice(7, 35)
+      .map((c, i) => [
+        c,
+        i < 5 ? "Vale" : i < 16 ? "Maja" : i < 24 ? "Nika" : "Luka",
+      ]),
+  }),
+  setGuildAlerts: ok,
+};
+export const useGuild = () => ({
+  state: { guild, role: "member", requests: 0, specialization: "walker" },
+  refresh: nothing,
+  api: guildApi,
+  ground: useLoad(guildApi.territory, "guild-ground"),
+  status: "ready",
+});
+const inventory = [
+  ...(screen === "unlocks" ? ["s1_cap", "s1_pennant"] : []),
+  "gold_cap",
+  "trail_jacket",
+  "daypack",
+  "star_beanie",
+].map((itemId, i) => ({ itemId, acquiredAt: now - i * 60000 }));
+const economy = {
+  look,
+  equip: async (next) => {
+    economy.look = next;
+    return { status: "ok" };
+  },
+  balance: 380,
+  refresh: nothing,
+  owned: new Set(inventory.map((x) => x.itemId)),
+  state: {
+    catalog: inventory.map(({ itemId: id }, sortOrder) => ({
+      id,
+      name:
+        { s1_cap: "Participation cap", s1_pennant: "Podium pennant" }[id] ||
+        id.replaceAll("_", " "),
+      slot:
+        id.endsWith("pennant") || id === "daypack"
+          ? "pack"
+          : id === "trail_jacket"
+            ? "outfit"
+            : "head",
+      source: id.startsWith("s1_") ? "competition" : "starter",
+      description: "Cosmetic only. Preview it on your character.",
+      sortOrder,
+    })),
+    inventory,
+  },
+  goalsAt: now,
+  goals: {
+    serverNow: now,
+    windows: [
+      {
+        current: true,
+        start: 1,
+        end: now + 22320000,
+        claimUntil: now + 108720000,
+        cadence: "daily",
+        goals: [
+          {
+            id: "places",
+            title: "Discover 20 new places",
+            target: 20,
+            progress: 12,
+            icon: "compass",
+            metric: "effort_places",
+            xp: 60,
+            coins: 18,
+            status: "in_progress",
+          },
+        ],
+      },
+    ],
+  },
+  records: {
+    territoryCells: 6,
+    discoveredCells: 184,
+    distanceM: 41600,
+    longestM: 6200,
+    byMode: {
+      walk: { adventures: 10, distanceM: 32000 },
+      run: { adventures: 2, distanceM: 9600 },
+      cycle: { adventures: 0, distanceM: 0 },
+    },
+  },
+  achievements: {
+    achievements: [
+      {
+        id: "first",
+        title: "First steps",
+        description: "Finish an adventure",
+        target: 1,
+        progress: 1,
+        unlockedAt: now - 86400000,
+        icon: "boot",
+        coins: 10,
+      },
+    ],
+  },
+};
+export const useEconomy = () => economy,
+  useSpecialization = () => ({ specialization: "walker", defaultMode: "walk" }),
+  useTerritoryProfile = () => ({ displayName: "Vale" }),
+  useOnline = () => true,
+  useStoredAdventures = () => ({
+    pending: {
+      summary: {
+        startedAt: now - 2280000,
+        meters: 3200,
+        activeSeconds: 2280,
+        cells: land.slice(0, 3),
+      },
+    },
+  }),
+  useIdlePosition = () => ({ position: point, openings: 0 });
+export const useSync = () => ({
+  snapshot: { availability: "available", lastReport: { paused: null } },
+  trigger: nothing,
+});
+export function useMapStyle() {
+  const [style, setStyle] = useState("pixel");
+  return { style, setStyle };
+}
+export const progress = {
+  level: 8,
+  xp: 3360,
+  cursor: 12,
+  discoveredCells: 184,
+};
+const walks = {
+  frontier: data,
+  progress,
+  confirmed: new Set(land.slice(7)),
+  provisional: new Set(),
+  provisionalCaptures: new Set(),
+  revealed: new Set(),
+  waitingCells: new Set(zone.slice(0, 3)),
+  entries: [
+    { id: "pending", state: { state: "pending" }, finishedAt: now - 10000 },
+  ],
+  modes: { pending: "walk" },
+  captures: {},
+  error: "",
+  drafts: [],
+  status: "ready",
+  results: Array.from({ length: 12 }, () => ({ distanceM: 3200 })),
+  territory: {
+    cells: ["guild", "territory"].includes(screen)
+      ? land
+          .slice(7, 35)
+          .map((cell, i) => [
+            cell,
+            i < 5 ? "Vale" : i < 16 ? "Maja" : i < 24 ? "Nika" : "Luka",
+            i < 5,
+            now - 86400000,
+          ])
+      : [],
+    owners: Object.fromEntries(roster.map((m) => [m.name, m.look])),
+    asOf: now,
+  },
+};
+export const Nav = React.createContext(null),
+  useRouter = () => React.useContext(Nav),
+  usePathname = () => useRouter().path,
+  useLocalSearchParams = () => useRouter().params,
+  useFocusEffect = (fn) => useEffect(fn, [fn]),
+  useIsFocused = () => true;
+export const router = {};
+export function useWalkSession() {
+  const nav = useRouter();
+  return {
+    walks,
+    session: {
+      phase: nav.phase,
+      mode: "walk",
+      track: { position: point, path, meters: 3200, elapsed: 2280 },
+      signal: { state: "good" },
+      discovery: { cells: new Set(land.slice(0, 6)) },
+      completed: [],
+    },
+    held: { since: null, totalMs: 0 },
+    capturePreview: {
+      loops: [path],
+      open: { start: path[0], distanceM: 42 },
+      cells: new Set(zone),
+    },
+    trail: [],
+    notice: null,
+    saveError: "",
+    canStart: true,
+    start: () => nav.setPhase("active"),
+    dispatch: (a) =>
+      nav.setPhase(
+        a.type === "pause" ? "paused" : a.type === "resume" ? "active" : "idle",
+      ),
+    finish: async () => {
+      nav.setPhase("idle");
+      return true;
+    },
+  };
+}
+export const useAuthSession = () => ({
+    choseSpecialization: true,
+    completeStep: async (step) => {
+      if (step === "intro") router.push("/");
+    },
+  }),
+  markLocationExplained = nothing,
+  saveFirstSpecialization = nothing,
+  requestForegroundPermissionsAsync = nothing,
+  getForegroundPermissionsAsync = async () => ({ status: "granted" }),
+  PermissionStatus = { UNDETERMINED: "undetermined" };

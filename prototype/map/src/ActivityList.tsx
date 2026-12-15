@@ -177,10 +177,10 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
       title="Activity"
       subtitle={
         tab === "friends"
-          ? "Friends' shared adventures"
+          ? undefined
           : walks.status === "unavailable"
-            ? "Private to you · kept in this browser session"
-            : "Routes stay private · sharing by adventure"
+            ? "Journal · This browser session only"
+            : "Your journal · Routes stay private"
       }
       headerAccessory={
         <View style={styles.accessory}>

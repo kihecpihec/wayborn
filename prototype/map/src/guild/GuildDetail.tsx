@@ -13,7 +13,7 @@ import { useLoad } from "../social/SocialProvider";
 import { ZoneImage } from "../territory/ZoneImage";
 import { Emblem, RoleChip, RosterRow, useGuildReport } from "./parts";
 import { useGuild } from "./GuildProvider";
-import { contributionShares, heldText, joinMessage, MAX_MEMBERS, OFFLINE_NOTE, zoneCount, zonesText } from "./model";
+import { contributionShares, joinMessage, MAX_MEMBERS, OFFLINE_NOTE, zoneCount, zonesText } from "./model";
 import type { GuildView, RosterEntry, StaffView } from "./types";
 
 type Tab = "about" | "members" | "territory";
@@ -107,7 +107,7 @@ export function GuildDetailScreen() {
             <Emblem id={ok.guild.emblem} width={72} label={`${ok.guild.name} emblem`} />
             <View style={styles.chips}>
               <Chip label={`${ok.guild.members} ${ok.guild.members === 1 ? "member" : "members"}`} icon="friends" surface="glass" />
-              <Chip label={formatArea(ok.guild.areaM2)} icon="place" surface="glass" />
+              <Chip label={`Guild total · ${formatArea(ok.guild.areaM2)}`} icon="place" surface="glass" />
               {role ? <RoleChip role={role} /> : null}
             </View>
           </View>
@@ -264,7 +264,7 @@ function Members({ view, onChanged, setNote, run, safety }: {
           <RosterRow key={entry.name} entry={entry} share={shares[i]} trailing={actions(entry)} />
         ))}
       </RaisedSurface>
-      <AppText variant="caption" tone="textSecondary">Role sets permissions. The Walker, Runner or Cyclist badge is only a preference; it grants nothing and never rewrites past contributions. Contribution is the ground each member holds now.</AppText>
+      <AppText variant="caption" tone="textSecondary">Roles control permissions. Territory shows land held now.</AppText>
       {staff ? <Button variant="secondary" label="Invite a friend" icon="personAdd" onPress={() => router.push("/guild/invite")} testID="guild-invite-button" /> : null}
     </>
   );
@@ -274,7 +274,7 @@ function Territory({ name }: { name: string }) {
   const router = useRouter();
   const { ground } = useGuild();
   const cells = ground.data?.cells ?? null;
-  const total = ground.data?.totalM2 ?? 0;
+
   const failed = ground.status === "offline";
   const load = ground.reload;
   const ids = useMemo(() => (cells ?? []).map((c) => c[0]), [cells]);
@@ -290,16 +290,12 @@ function Territory({ name }: { name: string }) {
   return (
     <>
       {ids.length > 0 ? <ZoneImage cells={ids} label={`Shape of ${name}'s ground inside your revealed map, ${zonesText(zones)}`} /> : (
-        <Notice title="Nothing on your map yet" body="Guild ground appears here once it lies inside the part of the map you have revealed. Your guild still holds it." />
+        <Notice title="No guild territory visible yet" body="Explore more of the map to reveal guild territory." />
       )}
-      <RaisedSurface style={styles.panel}>
-        <View style={styles.rowHead}>
-          <AppText variant="cardTitle">{ids.length > 0 ? zonesText(zones) : "No revealed zones"}</AppText>
-          <AppText variant="rowLabel" tone="textAccent">{heldText(total)}</AppText>
-        </View>
-        <AppText variant="caption" tone="textSecondary">{`Guild total ${heldText(total)}. Zones count only ground inside your revealed map.`}</AppText>
-        <Chip label="Zones only · no routes" icon="shieldCheck" surface="glass" />
-      </RaisedSurface>
+      {ids.length > 0 && <RaisedSurface style={styles.panel}>
+        <AppText variant="cardTitle">{zones} {zones === 1 ? "zone" : "zones"} on your map</AppText>
+        <AppText variant="caption" tone="textSecondary">Only land you’ve discovered is shown. Routes stay private.</AppText>
+      </RaisedSurface>}
       <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} testID="guild-show-on-map" />
     </>
   );

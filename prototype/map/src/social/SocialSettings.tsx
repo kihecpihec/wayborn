@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ListFootnote, ListGroup, ListRow, color, haptics } from "../ui";
+import { AppText, Button, ListGroup, ListRow, Card, color, haptics } from "../ui";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerRow } from "./parts";
 import { usePush } from "./PushProvider";
@@ -54,6 +54,7 @@ export function NotificationsScreen() {
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
+  const [help, setHelp] = useState(false);
   const push = usePush();
   const [asking, setAsking] = useState(false);
   const turnOn = async () => {
@@ -67,9 +68,9 @@ export function NotificationsScreen() {
       {prefs ? (
         <>
           {!pushSupported ? (
-            <Notice title="Alerts need the iPhone app" body="Your inbox is always complete. Alerts arrive on iPhone; these choices are saved for it." />
+            <Notice title="Alerts require the iPhone app" body="Your preferences are saved for your iPhone." />
           ) : push.permission === "undetermined" ? (
-            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands, a friend asks to connect or your guild has news. Messages never show names or places. Your inbox is always complete." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
+            <Notice title="Get alerts on this iPhone" body="Wayborn tells you when ground changes hands, a friend asks to connect or your guild has news. Alerts hide names and places." action={{ label: asking ? "Asking…" : "Turn on alerts", onPress: () => void turnOn(), icon: "bell" }} />
           ) : push.permission === "denied" ? (
             <Notice title="Alerts are off in iPhone Settings" body="Your inbox is still complete. To get alerts, allow notifications for Wayborn in Settings." action={{ label: "Open Settings", onPress: openSystemSettings, icon: "settings" }} />
           ) : !push.ready ? (
@@ -86,14 +87,20 @@ export function NotificationsScreen() {
             <SwitchRow testID="pref-friends" label="Friend requests" icon="friends" value={prefs.friends} onChange={(friends) => void save({ ...prefs, friends })} />
             <SwitchRow testID="pref-guild" label="Guild news" icon="shield" value={prefs.guild ?? true} onChange={(guild) => void saveGuild(guild)} />
           </ListGroup>
-          <AppText variant="caption" tone="textSecondary">Several captures in one adventure arrive as one alert. Season resets never send one alert per place.</AppText>
-          <AppText variant="overline" tone="textSecondary">QUIET HOURS</AppText>
+
+          <AppText variant="overline" tone="textSecondary">DELIVERY</AppText>
           <ListGroup>
             <SwitchRow testID="pref-quiet" label="Quiet hours" icon="moon" value={prefs.quiet} onChange={(quiet) => void save({ ...prefs, quiet })} />
+            {prefs.quiet && <>
             <TimeField testID="quiet-from" label="From" minutes={prefs.quietStart} onChange={(quietStart) => void save({ ...prefs, quietStart })} />
             <TimeField testID="quiet-until" label="Until" minutes={prefs.quietEnd} onChange={(quietEnd) => void save({ ...prefs, quietEnd })} />
+            </>}
           </ListGroup>
-          <AppText variant="caption" tone="textSecondary">During quiet hours alerts wait; your inbox still shows everything. Times follow this phone&apos;s clock.</AppText>
+          <AppText variant="caption" tone="textSecondary">{prefs.quiet ? "Alerts wait until quiet hours end, using local time. Your inbox stays up to date." : "Your inbox always receives updates."}</AppText>
+          <ListGroup>
+            <ListRow label="How alerts work" value={help ? "Hide" : "Show"} icon="info" onPress={() => setHelp(!help)} />
+          </ListGroup>
+          {help && <AppText variant="caption" tone="textSecondary">Alerts hide names and places. Captures from one adventure arrive together. Season resets don’t send an alert for each place.</AppText>}
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
@@ -180,23 +187,19 @@ export function ActivitySharingScreen() {
               />
             ))}
           </ListGroup>
-          <ListFootnote
-            text={
-              current === "friends"
-                ? "With a display name, friends see the time, distance and places found on confirmed adventures, plus a zone shape if you captured one. Never the route or where it is."
-                : "Nothing is shared unless you choose to."
-            }
-          />
+          <Card style={{gap:8}}>
+            <AppText variant="rowLabel">{current === "friends" ? "New adventures are shared with friends once confirmed." : "New adventures are visible only to you."}</AppText>
+            <AppText variant="body" tone="textSecondary">{current === "friends" ? "With a display name, friends see time, distance, places found and any zone shape. Your route and location stay private. Blocked players can’t see the summary." : "You can share individual adventures later. Your route and location stay private."}</AppText>
+          </Card>
           {view.data?.audience === "private" && !view.data.chosen && !edited && (
             <Notice title="Kept private until you choose" body="You joined before automatic sharing. Your default stays private unless you change it." />
           )}
           <AppText variant="caption" tone="textSecondary">
-            Earlier adventures keep their own settings. Open an adventure to share it or stop sharing.
+            Past adventures keep their settings. Open one to change who sees it.
           </AppText>
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
     </PushedScreen>
   );
 }

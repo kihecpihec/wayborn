@@ -102,7 +102,6 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
         </View>
       ))}
       {canLoadMore ? <Button variant="secondary" label="Show older" loading={paging} onPress={() => void loadMore()} /> : null}
-      <AppText variant="caption" tone="textSecondary">Your inbox keeps every event. Notification settings only control alerts on this device.</AppText>
     </PushedScreen>
   );
 }
@@ -194,12 +193,12 @@ export function LossDetailScreen({ id }: { id: string }) {
             <Legend tone={palette.rival} text={`Taken · ${formatArea(takenArea)}`} />
             <Legend tone={color.success} text={`Still yours · ${formatArea(stillArea)}`} />
           </View>
-          <AppText variant="subtitle" tone="textSecondary">{`${ago(detail.event.at)} · one grouped event`}</AppText>
+          <AppText variant="subtitle" tone="textSecondary">{`${ago(detail.event.at)}`}</AppText>
           <RaisedSurface style={styles.owner}>
             {detail.event.look ? <Portrait look={detail.event.look} size={48} /> : <IconTile icon="person" tone="neutral" />}
             <View style={styles.text}>
               <AppText variant="cardTitle">{detail.event.actor ?? owner ?? "Another player"}</AppText>
-              <AppText variant="caption" tone="textSecondary">{shape.taken.length ? "Current owner of the taken part" : "You hold this ground again"}</AppText>
+              <AppText variant="caption" tone="textSecondary">{shape.taken.length ? "Now holds this ground" : "You hold this ground again"}</AppText>
             </View>
           </RaisedSurface>
           <View style={styles.note}>

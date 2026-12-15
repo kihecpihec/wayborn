@@ -154,7 +154,7 @@ export function FindPlayersScreen() {
         maxLength={20}
         returnKeyType="search"
       />
-      <AppText variant="caption" tone="textSecondary">Search by public display name only.</AppText>
+
       {searchable && offline ? <OfflineNotice what="search results" retry={retry} /> : null}
       {searchable && hits && !offline ? (
         hits.length === 0 ? (

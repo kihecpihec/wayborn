@@ -45,3 +45,15 @@ export function countdownText(ms: number): string {
   if (h > 0) return `${h}h ${String(m).padStart(2, "0")}m`;
   return `${m}m`;
 }
+
+/** Do not infer the gap to a hidden opponent or break ties locally. */
+export function raceGap(rows: { rank?: number; name: string; score: number; mine?: boolean }[]) {
+  const i = rows.findIndex(r => r.mine);
+  if (i < 0 || i > 2 || rows.some((r, index) => index < 3 && r.rank !== index + 1)) return null;
+  const opponent = rows[i === 0 ? 1 : i - 1];
+  if (!opponent || !opponent.score || !rows[i].score) return null;
+  const gap = i === 0 ? rows[i].score - opponent.score : opponent.score - rows[i].score;
+  if (gap <= 0) return null;
+  const amount = gap + (gap === 1 ? " point" : " points");
+  return i === 0 ? "Leading by " + amount : amount + " behind " + opponent.name;
+}

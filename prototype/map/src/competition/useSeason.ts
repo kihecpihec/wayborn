@@ -29,7 +29,7 @@ export function useSeason() {
         const next = readClock();
         set({ state: value, at: next.elapsed });
         advance(next);
-        const end = value.season?.endsAt;
+        const end = value.current?.endsAt ?? value.upcoming[0]?.startsAt ?? value.season?.endsAt;
         if (end) timer = setTimeout(read, Math.min(86400000, Math.max(30000, end - value.now)));
       }
       const tick = setInterval(() => advance(readClock()), 30_000);
@@ -51,6 +51,7 @@ export function useSeason() {
   return useMemo(
     () => ({
       season: sample?.state.season,
+      current: sample?.state.current,
       now: sample ? sample.state.now + Math.max(0, clock.elapsed - sample.at) : clock.wall,
     }),
     [sample, clock],

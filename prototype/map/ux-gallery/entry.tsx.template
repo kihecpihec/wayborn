@@ -1,0 +1,296 @@
+import { pendingCaptureLine } from "./src/territory/captureSummary";
+import React, { useState } from "react";
+import {
+  AppRegistry,
+  View,
+  Pressable,
+  StyleSheet,
+  ScrollView,
+} from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AppFonts, AppText as T, ConfirmHost, Icon, color } from "./src/ui";
+import { primaryTabs } from "./src/navigation/tabs";
+import { Nav, router, screen, zone, progress, now } from "./fixtures";
+import {
+  LocationRoute,
+  IntroRoute,
+  WorldRoute,
+  SpecializationRoute,
+} from "./src/entry/Onboarding";
+import { FrontierScreen, Visibility } from "./src/competition/Frontier";
+import { ProfileScreen } from "./src/profile/ProfileScreen";
+import { GuildHome } from "./src/guild/GuildHome";
+import { GuildDetailScreen } from "./src/guild/GuildDetail";
+import { GoalDetailScreen } from "./src/economy/GoalDetailScreen";
+import {
+  NotificationsScreen,
+  ActivitySharingScreen,
+} from "./src/social/SocialSettings";
+import { AdventureResultView } from "./src/AdventureResult";
+import { resultModel } from "./src/adventureResult";
+import { ItemSheet } from "./src/economy/ItemSheet";
+import { CollectionScreen } from "./src/economy/CollectionScreen";
+import { CustomizeScreen } from "./src/economy/CustomizeScreen";
+import { ActivityList } from "./src/ActivityList";
+import MapHome from "./src/MapHome";
+const routes = {
+  location: "/onboarding/location",
+  intro: "/onboarding/intro",
+  world: "/onboarding/world",
+  specialization: "/onboarding/specialization",
+  map: "/",
+  sharing: "/profile/sharing",
+  notifications: "/profile/notifications",
+  guild: "/guild",
+  territory: "/guild/[id]",
+  goal: "/goals",
+  profile: "/profile",
+  visibility: "/frontier-visibility",
+};
+const results = ["confirmed", "pending", "rejected", "clock"];
+const pages = {
+  unlocks: "reward",
+  individual: "board",
+  review: "results",
+  released: "results",
+  empty: "board",
+};
+const initial = {
+  pathname:
+    routes[screen] ||
+    (results.includes(screen) ? "/adventure/[id]" : "/frontier"),
+  params: {
+    mode: screen === "individual" ? "walk" : undefined,
+    page: pages[screen] || screen,
+    id:
+      screen === "unlocks"
+        ? "unlocks"
+        : screen === "goal"
+          ? "places"
+          : screen === "review"
+            ? "review"
+            : ["released", "reward"].includes(screen)
+              ? "released"
+              : "week4",
+    tab: "territory",
+    window: "1",
+  },
+};
+function Result({ nav }) {
+  const [kind, setKind] = useState(
+    nav.params.kind || (results.includes(screen) ? screen : "confirmed"),
+  );
+  const state =
+    kind === "clock"
+      ? { state: "held", code: "clock_ahead", nextAttemptAt: now + 600000 }
+      : kind === "rejected"
+        ? { state: kind, code: "unsupported_region" }
+        : { state: kind };
+  const model = resultModel({
+    entry: { state },
+    result:
+      kind === "confirmed"
+        ? {
+            newCellCount: 6,
+            xpAwarded: 100,
+            capture: { xp: 40 },
+            finalizedAt: now,
+          }
+        : undefined,
+    progress,
+    estimatedPlaces: 6,
+    capture: {
+      ...pendingCaptureLine({ cells: zone, rejected: {} }, []),
+      detail: kind === "pending" ? "Capture pending" : "Interior revealed",
+    },
+    available: true,
+    online: true,
+    formatTime: (ms) =>
+      new Date(ms).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+  });
+  const original = location.search.includes("v=original");
+  const sheet = (
+    <AdventureResultView
+      inline={original}
+      model={model}
+      zone={zone}
+      expeditionId="sample"
+      seconds={2280}
+      meters={3200}
+      startedAt={now - 2280000}
+      bottomInset={0}
+      onClose={nav.back}
+      retrying={false}
+      discardDisabled={false}
+      onRetry={() => setKind("pending")}
+      onDiscard={nav.back}
+    />
+  );
+  return (
+    <View style={StyleSheet.absoluteFill}>
+      {original ? (
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end" }}
+        >
+          {sheet}
+        </ScrollView>
+      ) : (
+        sheet
+      )}
+    </View>
+  );
+}
+const screens = {
+  "/item/[id]": ItemSheet,
+  "/profile/collection": CollectionScreen,
+  "/profile/customize": CustomizeScreen,
+  "/onboarding/location": LocationRoute,
+  "/onboarding/intro": IntroRoute,
+  "/onboarding/world": WorldRoute,
+  "/onboarding/specialization": SpecializationRoute,
+  "/": MapHome,
+  "/activity": () => (
+    <ActivityList
+      onOpen={(id) =>
+        router.push({
+          pathname: "/adventure/[id]",
+          params: { id, kind: id === "pending" ? "pending" : "confirmed" },
+        })
+      }
+    />
+  ),
+  "/profile": ProfileScreen,
+  "/guild": GuildHome,
+  "/guild/[id]": GuildDetailScreen,
+  "/goals": GoalDetailScreen,
+  "/profile/sharing": ActivitySharingScreen,
+  "/profile/notifications": NotificationsScreen,
+  "/frontier": FrontierScreen,
+};
+function App() {
+  const [stack, set] = useState([initial]),
+    [phase, setPhase] = useState(screen === "map" ? "active" : "idle");
+  const { pathname: path, params = {} } = stack.at(-1);
+  const resolve = (to) =>
+    typeof to === "string" && to.startsWith("/item/")
+      ? { pathname: "/item/[id]", params: { id: to.split("/").pop() } }
+      : typeof to === "string"
+        ? {
+            pathname: to,
+            params: to === "/goals" ? { window: "1", id: "places" } : {},
+          }
+        : to;
+  const push = (to) => set((prev) => [...prev, resolve(to)]);
+  const nav = {
+    path,
+    params,
+    phase,
+    setPhase,
+    push,
+    navigate: push,
+    replace: (to) => set((prev) => [...prev.slice(0, -1), resolve(to)]),
+    canGoBack: () => stack.length > 1,
+    back: () =>
+      set((prev) =>
+        prev.length > 1
+          ? prev.slice(0, -1)
+          : [
+              {
+                pathname: path === "/frontier-visibility" ? "/frontier" : "/",
+                params: { page: "board", id: "week4", mode: "walk" },
+              },
+            ],
+      ),
+    setParams: (p) =>
+      set((prev) => [
+        ...prev.slice(0, -1),
+        { pathname: path, params: { ...params, ...p } },
+      ]),
+  };
+  Object.assign(router, nav);
+  const result = path.startsWith("/adventure/"),
+    visibility = path === "/frontier-visibility";
+  const Screen = result ? MapHome : screens[path];
+  const tabs = [
+    "/",
+    "/activity",
+    "/guild",
+    "/goals",
+    "/profile",
+    "/profile/sharing",
+    "/profile/notifications",
+  ].includes(path);
+  return (
+    <SafeAreaProvider>
+      <AppFonts>
+        <Nav.Provider value={nav}>
+          <View style={{ flex: 1, backgroundColor: color.background }}>
+            {visibility ? (
+              <>
+                <Nav.Provider
+                  value={{
+                    ...nav,
+                    params: { page: "board", id: "week4", mode: "walk" },
+                  }}
+                >
+                  <FrontierScreen />
+                </Nav.Provider>
+                <View style={StyleSheet.absoluteFill}>
+                  <Visibility />
+                </View>
+              </>
+            ) : Screen ? (
+              <Screen key={path + params.page} />
+            ) : (
+              <Pressable onPress={nav.back} style={{ padding: 30 }}>
+                <T>This destination is outside the review. Go back</T>
+              </Pressable>
+            )}
+            {tabs && (
+              <View
+                style={{
+                  height: 60,
+                  flexDirection: "row",
+                  alignItems: "center",
+                }}
+              >
+                {primaryTabs.map((t) => {
+                  const dest = t.name === "index" ? "/" : "/" + t.name,
+                    active = dest === path || path.startsWith(dest + "/");
+                  return (
+                    <Pressable
+                      key={dest}
+                      onPress={() => push(dest)}
+                      style={{ flex: 1, alignItems: "center", gap: 3 }}
+                    >
+                      <Icon
+                        name={t.icon}
+                        size={22}
+                        color={active ? color.accent : color.textSecondary}
+                      />
+                      <T
+                        variant="status"
+                        tone={active ? "textAccent" : "textSecondary"}
+                      >
+                        {t.title}
+                      </T>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
+            {result && <Result nav={nav} />}
+            <ConfirmHost />
+          </View>
+        </Nav.Provider>
+      </AppFonts>
+    </SafeAreaProvider>
+  );
+}
+AppRegistry.registerComponent("Review", () => App);
+AppRegistry.runApplication("Review", {
+  rootTag: document.getElementById("root"),
+});

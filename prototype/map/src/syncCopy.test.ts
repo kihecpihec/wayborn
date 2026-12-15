@@ -59,7 +59,8 @@ test("the result shows server XP and singular, plural and zero places separately
     });
     assert.equal(model.kind, "confirmed");
     assert.equal(model.xp, xpAwarded);
-    assert.equal(model.detail, `${places} · confirmed · permanent`);
+    assert.equal(model.detail, places);
+    assert.equal(model.confirmedAt, "T1");
   }
 });
 

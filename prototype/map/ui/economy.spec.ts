@@ -145,8 +145,12 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
 
   await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Discover 20 new places/ }).first().click();
   const detail = page.getByTestId('goal-screen');
-  await expect(detail).toContainText('New places count 1 each');
+  await expect(detail).toContainText('Each new place counts once. Five revisits count as one.');
   await shot(page, 'goal-detail');
+  await expect(detail.getByText('Confirmed adventures only')).toHaveCount(0);
+  await detail.getByRole('button', { name: 'What counts?' }).click();
+  await expect(detail.getByText('Confirmed adventures only')).toBeVisible();
+  await shot(page, 'goal-expanded');
   await detail.getByRole('button', { name: 'Back', exact: true }).click();
 
   await goals.getByTestId('goal-history').click();

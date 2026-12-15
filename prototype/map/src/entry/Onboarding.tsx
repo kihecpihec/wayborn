@@ -175,14 +175,14 @@ export function SpecializationRoute() {
           <View style={styles.choiceText}>
             <AppText variant="featureTitle">Change it any time</AppText>
             <AppText variant="featureDetail" tone="textSecondary">
-              In Profile settings. It sets your default activity only. Rewards, limits and progress stay the same.
+              Only your default activity changes. Edit it in Profile.
             </AppText>
           </View>
         </View>
         <View style={styles.fill} />
         <Button label={`Continue as ${specializationLabel(chosen)}`} icon="arrowRight" onPress={keep} loading={busy} style={{ marginTop: 20 }} />
         <InlineLink
-          label="Skip for now · you will start as Walker"
+          label="Use Walker for now"
           variant="quietLink"
           tone="textSecondary"
           align="center"
@@ -226,7 +226,7 @@ export function LocationRoute() {
     >
       <View style={[styles.column, { marginTop: 22 }]}>
         <AppText variant="onboardingTitle" accessibilityRole="header">
-          Walk the world, privately.
+          Explore with location
         </AppText>
         <View style={{ marginTop: 8 }}>
           <StoryCard width={card.width} height={card.height}>
@@ -237,13 +237,13 @@ export function LocationRoute() {
               ]}
             />
             <PlacedAvatar x={192} y={62} k={card.k} />
-            <Chip label="You are here" icon="location" iconTone="accent" style={styles.chipTop} />
+            <View style={styles.chipTop}><Chip label="You are here" icon="location" iconTone="accent" /></View>
           </StoryCard>
         </View>
         <View style={{ gap: 22, marginTop: 26 }}>
           <FeatureRow icon="walk" title={locationUse.title} detail={locationUse.detail} />
-          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="New players share summaries with friends." />
-          <FeatureRow icon="settings" title="Change sharing in Settings" detail="Manage GPS in your phone’s settings." />
+          <FeatureRow icon="shieldCheck" title="Your route stays private" detail="New players share summaries and zone shapes with friends. Change sharing in Settings." />
+          <AppText variant="caption" tone="textSecondary" align="center">Change access any time in your phone’s settings.</AppText>
         </View>
         <View style={styles.fill} />
         <Button label="Allow location access" icon="location" onPress={allow} loading={busy} style={{ marginTop: 24 }} />
@@ -279,9 +279,9 @@ export function IntroRoute() {
       <View style={[styles.column, { marginTop: 6 }]}>
         <StoryCard width={card.width} height={card.height}>
           <PlacedAvatar x={227} y={92} k={card.k} />
-          <Chip label="Fog hides the unknown" icon="fogHidden" iconTone="textSecondary" style={styles.chipTop} />
+
           <Chip
-            label="Discovered · yours forever"
+            label="Revealed forever"
             icon="compass"
             surface="gold"
             style={{ position: "absolute", left: 24 * card.k, top: 284 * card.k }}
@@ -292,7 +292,7 @@ export function IntroRoute() {
             Lift the fog.
           </AppText>
           <AppText variant="introBody" tone="textSecondary">
-            Walk and the map reveals itself. Everything you discover stays yours, forever.
+            Walk, run or cycle to reveal the world around you. Everything you discover stays visible.
           </AppText>
         </View>
         <View style={styles.fill} />
@@ -317,15 +317,16 @@ export function WorldRoute() {
       <View style={[styles.column, { marginTop: Math.max(0, 452 * k - headerBottom) }]}>
         <View style={{ gap: 8 }}>
           <AppText variant="entryTitle" align="center" accessibilityRole="header">
-            Your world awaits.
+            Make your mark.
           </AppText>
           <AppText variant="introBody" tone="textSecondary" align="center" style={{ paddingHorizontal: 10 }}>
-            Fog covers the map. Every step reveals a little more.
+            Close a loop to claim territory.
           </AppText>
         </View>
         <View style={{ gap: 16, marginTop: 20 }}>
+          <FeatureRow icon="flag" title="Territory can change hands" detail="Your discoveries stay visible, even if a rival takes the land." />
           <FeatureRow icon="shield" title={safetyLine} />
-          <FeatureRow icon="verified" title="Panning the map earns nothing. Only real, valid movement counts." />
+
         </View>
         <View style={styles.fill} />
         {/* ENT-11 draws the dots 26 pt above the button (ENT-07: 34 pt). */}

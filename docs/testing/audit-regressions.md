@@ -46,12 +46,12 @@ The design is on the left and the browser capture on the right in each compariso
 
 - The location step replaces the older sharing promise with the D25 new-player default.
   The first row wraps to explain map access outside recording. The web view omits the native
-  status bar, back control and the illustrative location label. All three reference sizes
+  status bar and back control. The illustration includes the location label. All three reference sizes
   fit without scrolling.
 - The journal uses dates and shape-only previews. A server-only entry omits unavailable
   local timing. It shows the reward once and a separate confirmation status.
 - The accepted result opens over its source screen and includes capture and audience controls.
-  Discovery and capture labels wrap. On compact displays the body scrolls under the handle.
+  Total XP appears above the breakdown. Tap the verified audience to expand its controls. On compact displays the body scrolls under the handle.
 - D25 replaces the older illustrated friends map with a silhouette or a summary. Friend
   statistics wrap as needed. Failed searches offer a retry. The sharing preference uses the
   Specialization list pattern because it has no dedicated canonical screen.
@@ -60,11 +60,11 @@ The design is on the left and the browser capture on the right in each compariso
 
 ## Local verification
 
-The local Supabase rebuild applied all 17 migrations. The app suite passed 299 unit and
-268 acceptance tests. The 37 TODO cases remain planned. Of the 67 browser checks, 64
-passed on the first run. The three onboarding layouts passed after shortening the copy,
-along with the separate Weekly Frontier navigation test. TypeScript, lint, the expedition
-function check and the web, iOS and Android JavaScript exports passed.
+After integrating the UX updates from dev, the local Supabase rebuild applied all 17
+migrations. The merged app passed 301 unit tests and 268 acceptance tests. The 37 TODO
+cases remain planned. All 30 gallery scenarios, three onboarding layouts and three FEED-11
+browser checks passed. TypeScript, lint, the expedition function check and the web, iOS
+and Android JavaScript exports passed.
 
 Keep the Summit comparison gallery, component showcase and location feasibility build separate
 from production. They support design review and device checks. Before release, verify the hosted
