@@ -5,6 +5,17 @@ fog, avatars, cosmetics and branding are preserved. Read `DESIGN_GUIDELINES.md` 
 `NATIVE_EXPERIENCE.md` has the technical approach. `FINAL_DESIGN_AUDIT.md` lists open findings and
 `REVIEW-CORRECTIONS.md` the corrections still to apply (including mandatory authentication, §3).
 
+## M10 · Marks of Mastery
+
+[Unified gameplay design](marks-of-mastery/README.md) · [Offline interactive gallery](marks-of-mastery/gallery.html) · [Phases and pending approvals](../docs/m10-marks-of-mastery.md)
+
+[Proposed Group Adventures study](marks-of-mastery/parties.html) · [Design rationale and rules](../docs/m10-group-adventures.md)
+
+The direction is approved for planning. These studies do not change canonical frames,
+production art or current contracts. Earlier explorations are retained for research
+and comparison only. See [Progression v2](progression-v2/README.md),
+[Living Atlas](living-atlas/README.md) and [the first mastery study](frontier-rpg/README.md).
+
 ## Documents (consolidated 2026-12-07)
 
 **`wayborn.pen` contains only canonical material.** Every canonical screen has exactly one frame here.

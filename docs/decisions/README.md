@@ -38,6 +38,21 @@ A blocked dependent feature must not silently invent its own constants.
 | D28 | Accepted 14 Dec 2026 by Ismar (M9A audit review): the target is public App Store readiness, and TestFlight continues until the release blockers are resolved. Raw GPS samples are kept at most 90 days (proposed maximum, to be documented with necessity, deletion and backup policies); Sign in with Apple is added alongside Google and email; production gets its own Supabase project and the current project becomes staging; iOS first, Android deferred; beta data is preserved in staging and production starts as a fresh world (no player data is deleted or migrated yet). See the D28 record and `docs/m9a-environment-and-recovery-plan.md`. | Ismar / Hanan | Before the public launch | Policy text, deletion and retention tests (DELETE-01/02), Apple sign-in device test, staging rehearsal, restore drill |
 | D29 | Accepted 15 Dec 2026 by Ismar (M9 retention review): daily batched deletion of committed raw GPS samples 90 days after server receipt, with at most one documented 30-day anti-abuse hold per explicitly flagged adventure; future gameplay (including M10 parties) must settle from derived records and may not extend raw retention without a new decision; moderation reports 12 months after resolution; terminal push outbox rows and tickets 30 days; economy records are not kept per player after erasure (only genuinely anonymized aggregates where a need is shown); backups, including our own dumps, expire within 30 days. See `docs/m9-retention-and-erasure.md`. | Ismar / Hanan | Before the public launch | DELETE-01/02, retention suite, hosted schedule only after approval |
 
+## M10 direction · Accepted for planning on 15 December 2026
+
+Ismar approved Marks of Mastery as the next gameplay expansion, separate from M9.
+Prioritize level rewards, mastery and recognition of equipped cosmetics through
+authorized territory inspection. [The M10 roadmap](../m10-marks-of-mastery.md)
+records the phases, dependencies and [pending product votes](../m10-marks-of-mastery.md#owner-decisions).
+Ismar approved equal party splitting in principle and froze the scope. After M9
+stabilization, prioritize progression, social inspection and duo Parties before
+advanced rivalries and optional economy work. Decision 20 includes the proposed
+rival takeovers, partition, delayed settlement and scoring rules, still pending.
+This approval leaves D23–D27, existing progress, Founder exclusivity, beta rules,
+privacy and competitive eligibility intact. No implementation, commerce, launch,
+migration or deployment is approved. Record later decisions against their vote IDs
+before changing the corresponding specifications.
+
 ## Decision record format
 
 ID; status (open/trial/accepted/superseded); concrete rule; alternatives and reason;
