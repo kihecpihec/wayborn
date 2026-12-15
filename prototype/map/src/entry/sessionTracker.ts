@@ -13,6 +13,7 @@ export function createSessionTracker<T>(
   publish: (state: TrackedSession<T>) => void,
 ) {
   let signedIn = false;
+  let expired = false;
   let first = true;
   let queue: Promise<unknown> = savedAccount.then(
     (id) => {
@@ -25,7 +26,10 @@ export function createSessionTracker<T>(
     onAuthChange(session: T | null) {
       queue = queue.then(() => {
         // Read at event time: a sign-out the player asked for is flagged just before it.
-        const expired = !session && signedIn && !takeRequestedSignOut();
+        // A repeated signed-out event (the failed refresh, then the initial null session) keeps the
+        // verdict of the first: only a session ends an expiry notice, and a later sign-in replaces it.
+        if (session) expired = false;
+        else if (signedIn) expired = !takeRequestedSignOut();
         signedIn = session !== null;
         first = false;
         publish({ session, expired });

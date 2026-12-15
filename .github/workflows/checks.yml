@@ -62,6 +62,16 @@ jobs:
         working-directory: .
         run: npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
       - run: npm test
+      - name: Keep browser traces and function logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failure-evidence
+          path: |
+            prototype/map/test-results/
+            /tmp/wayborn-functions.log
+          retention-days: 7
+          if-no-files-found: ignore
       - run: npm run build:web
   # Starts only after every check above passed on a push to dev. Expo decides whether the tested
   # commit needs new native builds (fingerprint changed) or only an over-the-air update.
