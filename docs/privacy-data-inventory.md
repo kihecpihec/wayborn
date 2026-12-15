@@ -16,8 +16,7 @@ applied, and no player data has been deleted or migrated (D28).
    image files to retain or delete.
 3. **Where the derived data lives is separate from the raw track.** `discoveries`, `territory`, `xp_events`, `captures` and
    `expeditions.result` are derived, not the track. Deleting raw samples after 90 days does not change totals, which is what D28 intends.
-4. The 90-day job must not delete a chunk that a retry or `capture_recoveries` still needs. Verify against `commit_submission` and
-   `recover_capture` before enabling it (both are changed by #59, so write the job after #59 merges).
+4. See "Compatibility of a 90-day limit" below: with the code on `dev` after #59, nothing reads a committed chunk, so the limit is safe.
 
 ## Data classes
 
@@ -34,7 +33,31 @@ applied, and no player data has been deleted or migrated (D28).
 | Sharing | `sharing_prefs`, `capture_shares`, `competition_prefs` | Audience choices | Life of the account | Delete |
 | Rate counters | `social_rate`, `submission_rate`, `territory_rate` | Per-player counters | Rolling window; clean old windows | Delete |
 
+## Compatibility of a 90-day limit
+
+Checked against the migrations on `dev` after #59 (`202612200001`, `202612200002`) and the roadmap.
+
+| Consumer of raw samples | Reads committed chunks? | Effect of deleting chunks older than 90 days |
+| --- | --- | --- |
+| Confirmed adventure history (journal, result sheet, activity card, Summit totals) | No. It reads `expeditions.result`, `active_ms`, `discoveries`, `territory`, `xp_events` and the 384-bit `capture_shares.silhouette`. The route line on the map is drawn live from the device and never from the server | None. History, rewards and totals are unchanged |
+| Idempotent retry of a commit (lost response) | Only while the expedition is not yet committed (`commit_submission` and its chunk check run when no `expeditions` row exists). Once committed, a replay matches the stored row | None. Retries are minutes to hours, not months |
+| Capture recovery (`recover_capture`) | No chunk read in the current function | None. Re-check if #60 changes it |
+| Active duration (`expedition_active_ms`, `record_active_duration`) | At commit time, and once as a backfill inside migration `202612200002`; the value is stored in `expeditions.active_ms` | None after commit |
+| Rules changes | Re-evaluating an old track would need the samples | None by design: D13/D14 forbid recalculating historical rewards, and this is what #60's evaluator change assumes |
+| Anti-abuse review (audit P1-7) and disputes | Yes, to inspect a suspicious track | A 90-day window is the review window. Decide it explicitly (below) |
+| **M10 (exploration chests, optional after v1)** | No. CHEST-01/02 need the player's discovered cells (`discoveries`), which are permanent | None. Chest eligibility must be derived from `discoveries`, never from raw samples |
+| Possible future route features (route replay on an old adventure, personal heat map, route sharing) | Yes | They cannot rely on raw samples beyond 90 days. If wanted, they need a separate decision: a coarse derived artifact (for example the visited H3 cells per adventure, which is already in `discoveries`, or a simplified route with its own retention and consent), never an extension of raw retention |
+
+Deletion unit: delete whole chunk rows (not only the `samples` column) older than 90 days where `expires_at is null`. The columns `sha256`,
+`evaluator_state` and `cells` are derived or integrity data of the same adventure and have no consumer after commit; `evaluator_state`
+holds the final accumulators, so removing it with the row is fine because `expeditions.active_ms` and `result` already store the outcomes.
+Keep the age in a documented, tested constant so a decision change is a one-line migration.
+
 ## Open decisions for the owner
+
+1. **Anti-abuse review window.** Is 90 days enough, or should a flagged adventure be exempted (a "hold" that keeps one track until review ends, with a maximum)? Recommendation: allow a hold, maximum 30 more days, logged.
+2. **Future route features.** Confirm that M10 and anything after it must not extend raw-sample retention (recommendation: yes; derive coarse artifacts instead).
+3. **Deletion cadence.** Daily job in batches (recommendation) against a weekly one.
 
 - Retention of moderation `reports` and of the anonymous economy ledger (a legal question as much as a product one).
 - Retention of `push_outbox` and `push_tickets` rows (proposal: 30 days after delivery).
