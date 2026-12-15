@@ -4,6 +4,7 @@ import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
 import { socialScenarios, exerciseSocial } from "./exerciseSocial.ts";
 import { guildScenarios, exerciseGuild } from "./exerciseGuild.ts";
 import { competitionScenarios, exerciseCompetition } from "./exerciseCompetition.ts";
+import { exerciseRetention, retentionScenarios } from "./exerciseRetention.ts";
 import * as continuity from "./exerciseContinuity.ts";
 import { exerciseIdlePositionGating } from "./exercisePosition.ts";
 import {
@@ -271,6 +272,8 @@ for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
 // M8: competitions, seasons, resets (database cases in competition.suite.ts, EVENT-06 in competitionModel.test.ts).
 for (const id of competitionScenarios) executable[id] = exerciseCompetition;
+// M9: raw GPS retention (account erasure stays planned until the client side exists).
+for (const id of retentionScenarios) executable[id] = exerciseRetention;
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {

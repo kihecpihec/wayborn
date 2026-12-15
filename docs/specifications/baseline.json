@@ -235,7 +235,7 @@
       ]
     },
     "DELETE": {
-      "digest": "affa1fdeb14b507e0ca91b88c0ac66aedbe163efcc0116de93cb61c60da0f7f4",
+      "digest": "d9a208d7e7d318be9717dabda1fef1f8c8073e7c8c481c6dd91a3d8673a2a3cc",
       "status": "planned",
       "scenarios": [
         "DELETE-01",

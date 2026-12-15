@@ -20,7 +20,12 @@ $CLI db dump --linked --project-ref "$REF" --use-copy --data-only -s public,auth
 grep -v 'SET (pg_attver' "$W/schema.sql" > "$W/schema_clean.sql"
 if [ "$REHEARSE" = 1 ]; then
   docker run -d --name wb-restore -e POSTGRES_PASSWORD=rehearsal "$IMAGE" >/dev/null
-  for _ in $(seq 40); do docker exec wb-restore pg_isready -U postgres -q && break; sleep 2; done
+  # The image restarts PostgreSQL once after its first start: wait until it answers three times in a row.
+  ok=0; for _ in $(seq 60); do
+    if docker exec wb-restore psql -U supabase_admin -d postgres -Atqc 'select 1' >/dev/null 2>&1; then ok=$((ok + 1)); else ok=0; fi
+    [ "$ok" -ge 3 ] && break; sleep 3
+  done
+  [ "$ok" -ge 3 ] || { echo "the rehearsal database did not become ready" >&2; exit 2; }
   P() { local d="$1"; shift; docker exec -i wb-restore psql -U supabase_admin -d "$d" -v ON_ERROR_STOP=1 -q "$@"; }
   docker exec wb-restore psql -U supabase_admin -d postgres -qc "create database rehearsal"
   P rehearsal < "$W/schema_clean.sql"; P rehearsal < "$W/data.sql"
@@ -31,4 +36,8 @@ tar -C "$W" -cf "$W/pack.tar" schema.sql schema_clean.sql data.sql
 gpg --batch --yes --pinentry-mode loopback --passphrase-file "$DIR/passphrase.txt" --symmetric --cipher-algo AES256 -o "$DIR/wayborn-staging-$T.tar.gpg" "$W/pack.tar"
 gpg --batch --pinentry-mode loopback --passphrase-file "$DIR/passphrase.txt" -d "$DIR/wayborn-staging-$T.tar.gpg" 2>/dev/null | tar tf - >/dev/null
 sha256sum "$DIR/wayborn-staging-$T.tar.gpg" | tee "$DIR/wayborn-staging-$T.sha256"
+# D28 backup expiry: our own dumps live at most 30 days (the newest three are always kept so a quiet month is not left bare).
+find "$DIR" -maxdepth 1 -name 'wayborn-staging-*.tar.gpg' -printf '%T@ %p\n' | sort -rn | tail -n +4 | while read -r t f; do
+  [ "$(find "$f" -mtime +30 -print)" ] && rm -f "$f" "${f%.tar.gpg}.sha256" && echo "expired backup removed: $(basename "$f")"
+done
 echo "encrypted backup: $DIR/wayborn-staging-$T.tar.gpg (passphrase file: $DIR/passphrase.txt; keep a copy in a password manager, never in the repository)"

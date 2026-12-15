@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "DELETE",
+      "before": "affa1fdeb14b507e0ca91b88c0ac66aedbe163efcc0116de93cb61c60da0f7f4",
+      "after": "d9a208d7e7d318be9717dabda1fef1f8c8073e7c8c481c6dd91a3d8673a2a3cc",
+      "rationale": "Record the approved retention numbers of D28 (raw samples 90 days, one 30-day anti-abuse hold, 30 days for terminal push records, 12 months for resolved reports) in the feature rules.",
+      "impact": "Rules text only. Status stays planned and both scenarios are unchanged. DELETE-02 gains an executable database adapter; DELETE-01 stays a TODO until the client queue deletion and the Settings flow exist.",
+      "review": "Check the numbers against the D28 record and the data inventory, and that no scenario was removed or weakened."
+    }
+  ]
+}
