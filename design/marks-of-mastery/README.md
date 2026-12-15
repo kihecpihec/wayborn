@@ -161,9 +161,9 @@ The [territory projection](../../supabase/migrations/202612170001_competitions.s
 
 ### Parties and Group Adventures · Proposed after the core
 
-[Party design and research](../../docs/m10-group-adventures.md) · [Interactive study](parties.html) · [Decisions 18–25](../../docs/m10-marks-of-mastery.md#owner-decisions)
+[Party design and research](../../docs/m10-group-adventures.md) · [Interactive study](parties.html) · [Decisions 18–26](../../docs/m10-marks-of-mastery.md#owner-decisions)
 
-Start with one friend. Each person verifies their own movement. A shared goal, a mutually approved portrait and an exclusive pack can give the pair a reason to return. The proposed Open ground only policy for these outings preserves every occupied cell while retaining individual ownership of newly claimed ground. It needs a separate rules decision and comparison against a no-claims option. Existing solo rules stay unchanged by default. Social days are separate from mastery and never trigger gifts or Gem credits.
+Start with one friend. Each person verifies their own movement. A shared goal, a mutually approved portrait and an exclusive pack can give the pair a reason to return. Split newly claimed empty cells evenly among the participants who independently enclosed each one. Keep sole claims individual and existing owners untouched. Upload order gives no priority. Settlement timing and competitive scoring still require approval. Existing solo rules stay unchanged by default. Social days are separate from mastery and never trigger gifts or Gem credits.
 
 ### Friendly series
 
