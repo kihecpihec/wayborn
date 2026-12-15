@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayborn · Backdrops</title>
+<style>
+@font-face{font-family:Pixelify;src:url(../../prototype/map/assets/fonts/PixelifySans-SemiBold.ttf)}
+*{box-sizing:border-box}body{margin:0 auto;padding:16px 8px;max-width:826px;background:#0a1224;color:#eaf2fb;font:15px/1.45 system-ui}
+main{display:grid;grid-template-columns:1.04fr 1fr;gap:18px;align-items:start}
+h1,h2,h3,p{margin:0}h1,h2{font:600 27px/1.3 Pixelify,monospace}
+header,section,.line,.tags{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:16px}button,select{cursor:pointer;background:#ffffff16;border:0;border-radius:22px;padding:10px 14px;min-height:44px;font:inherit;color:inherit;font-weight:650}
+option{background:#16243e}button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#phone{background:#16243e;border-radius:30px;padding:5.1%;container-type:inline-size}
+.tags{margin:4cqw 0;padding:3px;background:#ffffff12;border-radius:26px;gap:0}
+.tags span{width:33.33%;font-size:4cqw;text-align:center;padding:2.6cqw 0;font-weight:600;color:#c3d4ea}
+.tags span:last-child{border-radius:24px;color:#fff;background:#ffffff24}
+#hero{aspect-ratio:1.6;position:relative;overflow:hidden;border-radius:6cqw;background:#12203a}
+#hero img,#hero canvas{image-rendering:pixelated;position:absolute}
+canvas{width:100%;height:100%;inset:0}
+#person{width:36%;left:32%;bottom:13%}
+#shadow{position:absolute;background:#0a122480;border-radius:50%;width:30%;height:6%;bottom:10%;left:35%}
+#hero span,#map{font-size:3.6cqw;font-weight:700;position:absolute;top:6%;background:#0a1224dd;border-radius:20px;left:4%;padding:1.8cqw 3.8cqw}
+#map{left:auto;right:4%;border-radius:4cqw;text-align:center;padding:2cqw;font-size:3.3cqw;width:18%}
+#map img{display:block;width:74%;margin:auto auto 1cqw;position:static}
+.line{margin:4.7cqw 0}#title{font:600 6.7cqw/1.2 Pixelify,monospace}
+#ownership{font-size:4cqw;font-weight:650}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:4cqw 2.4cqw}
+#choices button{padding:0;background:none;border-radius:4cqw;font-size:3.65cqw;position:relative}
+#choices img{border-radius:4cqw;width:100%;display:block;image-rendering:pixelated;margin-bottom:1.5cqw;outline:1px solid #ffffff25;outline-offset:-1px}
+#choices [aria-pressed=true] img{outline:2px solid #ffcc43;outline-offset:-2px}
+#choices .saved img{outline:2px solid #69d7a0;outline-offset:-2px}
+#choices b{position:absolute;top:1.5cqw;right:1.5cqw;background:#0a1224ee;border-radius:50%;display:grid;place-items:center;width:6.7cqw;height:6.7cqw}
+#choices b:empty{display:none}b svg{width:60%}.saved b{color:#69d7a0}
+#hint{font-size:4cqw;color:#c3d4ea;text-align:center;min-height:11cqw;margin:5cqw 0 1cqw}
+#save{width:100%;background:#ffcc43;border-radius:40px;color:#16243e;min-height:14cqw;font-size:5cqw;font-weight:750}
+#save:disabled{background:#ffffff14;color:#c3d4ea;cursor:default}
+#proof{border-radius:26px;display:block;width:100%;margin-top:12px}
+#views{width:100%;font-size:14px}
+small,p,label{color:#c3d4ea}label{cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;font-size:14px}
+input{accent-color:#ffcc43;width:17px;height:17px}p{font-size:14px;line-height:1.6}
+#details{margin-top:14px}#tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px}
+#tools button{background:none;color:#ffcc43;padding:0 6px;font-size:14px}
+a{color:#ffcc43}summary{cursor:pointer;margin:16px 0}
+#boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:16px}#boards img{width:100%;border-radius:16px}
+@media(max-width:590px){main{grid-template-columns:1fr}body{max-width:408px}header h1{font-size:21px}}
+</style>
+<header><h1>Wayborn · Backdrops</h1><label><input id="motion" type="checkbox">Motion</label></header>
+<main><div>
+<div id="phone">
+<h2>Customize</h2>
+<div class="tags"><span>Appearance</span><span>Equipment</span><span>Backdrops</span></div>
+<div id="hero">
+<canvas width="160" height="100" aria-hidden="true"></canvas>
+<div id="shadow"></div><img id="person" src="../assets/cosmetics/char-default.png" alt="Player wearing the Gold cap and Trail jacket">
+<span id="badge">Equipped</span>
+<div id="map"><img src="../assets/cosmetics/mini-default.png" alt="">On map</div>
+</div>
+<div class="line" aria-live="polite"><div id="title"></div><span id="ownership"></span></div>
+<div id="choices" aria-label="Backdrop selection"></div>
+<div id="hint" role="status"></div>
+<button id="save">Save appearance</button>
+</div>
+<div id="tools"><label><input type="checkbox" id="all" checked>Try all as owned</label><button id="reset">Reset preview</button></div>
+<p id="details">Select a scene, then save to see it across the app. This review uses sample ownership and keeps changes only until reload.</p>
+</div>
+<div><select id="views" aria-label="View equipped backdrop on another screen">
+<option>Profile</option><option>Shop · Equipment preview</option><option>Mastery · Loopkeeper</option><option>Level up</option><option>Seasonal gear</option>
+</select>
+<img id="proof" width="390" height="844" style="height:auto" alt="Saved backdrop on Profile">
+</div>
+</main>
+<details><summary>OpenPencil frames · 2× exports</summary><div id="boards"></div></details>
+<script>
+const $=id=>document.getElementById(id)
+const catalog=[
+  {
+    "slug": "sunward",
+    "name": "Sunward Vale",
+    "frames": 12,
+    "frameMs": 440,
+    "layers": [
+      "Apricot sky",
+      "Alpenglow",
+      "Observatory and lake",
+      "Evergreens",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/sunward.png",
+    "ambient": "art/sunward-ambient.png"
+  },
+  {
+    "slug": "beacon",
+    "name": "Beacon Bay",
+    "frames": 12,
+    "frameMs": 520,
+    "layers": [
+      "Blue hour",
+      "Sea stacks",
+      "Lighthouse",
+      "Rock pools",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/beacon.png",
+    "ambient": "art/beacon-ambient.png"
+  },
+  {
+    "slug": "frost",
+    "name": "Frostveil",
+    "frames": 12,
+    "frameMs": 520,
+    "layers": [
+      "Polar night",
+      "Ice peaks",
+      "Snowbound lodge",
+      "Frosted firs",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/frost.png",
+    "ambient": "art/frost-ambient.png"
+  },
+  {
+    "slug": "bloom",
+    "name": "Petal Crossing",
+    "frames": 12,
+    "frameMs": 470,
+    "layers": [
+      "Spring haze",
+      "Garden roofs",
+      "Lacquered bridge",
+      "Flowering cherry",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/bloom.png",
+    "ambient": "art/bloom-ambient.png"
+  },
+  {
+    "slug": "harvest",
+    "name": "Honeywind Hill",
+    "frames": 12,
+    "frameMs": 500,
+    "layers": [
+      "Harvest light",
+      "Rolling hills",
+      "Windmill",
+      "Orchard",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/harvest.png",
+    "ambient": "art/harvest-ambient.png"
+  },
+  {
+    "slug": "hollow",
+    "name": "Prism Hollow",
+    "frames": 12,
+    "frameMs": 450,
+    "layers": [
+      "Cavern light",
+      "Twin falls",
+      "Stone arch",
+      "Amethyst clusters",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ],
+    "still": "art/hollow.png",
+    "ambient": "art/hollow-ambient.png"
+  }
+]
+const screens={
+  "B01": {
+    "page": "01 · Backdrops",
+    "title": "Equipped backdrop",
+    "export": "review/B01.png"
+  },
+  "B02": {
+    "page": "01 · Backdrops",
+    "title": "Owned preview",
+    "export": "review/B02.png"
+  },
+  "B03": {
+    "page": "01 · Backdrops",
+    "title": "Saving",
+    "export": "review/B03.png"
+  },
+  "B04": {
+    "page": "01 · Backdrops",
+    "title": "Confirmed appearance",
+    "export": "review/B04.png"
+  },
+  "B05": {
+    "page": "01 · Backdrops",
+    "title": "Level source",
+    "export": "review/B05.png"
+  },
+  "B06": {
+    "page": "01 · Backdrops",
+    "title": "Mastery source",
+    "export": "review/B06.png"
+  },
+  "B07": {
+    "page": "01 · Backdrops",
+    "title": "Wayfarer source",
+    "export": "review/B07.png"
+  },
+  "B08": {
+    "page": "01 · Backdrops",
+    "title": "Save failed",
+    "export": "review/B08.png"
+  },
+  "V01": {
+    "page": "02 · Shared showcase",
+    "title": "Sunward Vale",
+    "export": "review/V01.png"
+  },
+  "V02": {
+    "page": "02 · Shared showcase",
+    "title": "Beacon Bay",
+    "export": "review/V02.png"
+  },
+  "V03": {
+    "page": "02 · Shared showcase",
+    "title": "Frostveil",
+    "export": "review/V03.png"
+  },
+  "V04": {
+    "page": "02 · Shared showcase",
+    "title": "Petal Crossing",
+    "export": "review/V04.png"
+  },
+  "V05": {
+    "page": "02 · Shared showcase",
+    "title": "Honeywind Hill",
+    "export": "review/V05.png"
+  },
+  "V06": {
+    "page": "02 · Shared showcase",
+    "title": "Prism Hollow",
+    "export": "review/V06.png"
+  },
+  "V07": {
+    "page": "02 · Shared showcase",
+    "title": "Authorized appearance",
+    "export": "review/V07.png"
+  },
+  "V08": {
+    "page": "02 · Shared showcase",
+    "title": "Individual competition reward",
+    "export": "review/V08.png"
+  },
+  "PRF-01": {
+    "page": "03 · Wardrobe and shop",
+    "title": "PRF-01 / Main Profile",
+    "export": "review/PRF-01.png"
+  },
+  "COS-01": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-01 / Customize avatar",
+    "export": "review/COS-01.png"
+  },
+  "COS-04": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-04 / Item preview and purchase",
+    "export": "review/COS-04.png"
+  },
+  "COS-05": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-05 / Appearance · Body",
+    "export": "review/COS-05.png"
+  },
+  "COS-06": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-06 / Appearance · Hair",
+    "export": "review/COS-06.png"
+  },
+  "COS-07": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-07 / Appearance · Face",
+    "export": "review/COS-07.png"
+  },
+  "COS-01b": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-01b / Equipment · Founder's Crown",
+    "export": "review/COS-01b.png"
+  },
+  "COS-08": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-08 / Founder's Crown",
+    "export": "review/COS-08.png"
+  },
+  "GOL-01": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-01 / Goals overview",
+    "export": "review/GOL-01.png"
+  },
+  "GOL-03": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-03 / Claim reward",
+    "export": "review/GOL-03.png"
+  },
+  "GOL-04": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-04 / Reward collected",
+    "export": "review/GOL-04.png"
+  },
+  "SOC-14": {
+    "page": "04 · Goals and identity",
+    "title": "SOC-14 / Public player profile",
+    "export": "review/SOC-14.png"
+  },
+  "ENT-04": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-04 / Choose username",
+    "export": "review/ENT-04.png"
+  },
+  "ENT-11": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-11 / Intro 3 · Enter the world",
+    "export": "review/ENT-11.png"
+  },
+  "ENT-16": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-16 / Verify email",
+    "export": "review/ENT-16.png"
+  }
+}
+const proofs=[
+  [
+    "review/sunward-0.webp",
+    "review/sunward-1.webp",
+    "review/sunward-2.webp",
+    "review/sunward-3.webp",
+    "review/sunward-4.webp"
+  ],
+  [
+    "review/beacon-0.webp",
+    "review/beacon-1.webp",
+    "review/beacon-2.webp",
+    "review/beacon-3.webp",
+    "review/beacon-4.webp"
+  ],
+  [
+    "review/frost-0.webp",
+    "review/frost-1.webp",
+    "review/frost-2.webp",
+    "review/frost-3.webp",
+    "review/frost-4.webp"
+  ],
+  [
+    "review/bloom-0.webp",
+    "review/bloom-1.webp",
+    "review/bloom-2.webp",
+    "review/bloom-3.webp",
+    "review/bloom-4.webp"
+  ],
+  [
+    "review/harvest-0.webp",
+    "review/harvest-1.webp",
+    "review/harvest-2.webp",
+    "review/harvest-3.webp",
+    "review/harvest-4.webp"
+  ],
+  [
+    "review/hollow-0.webp",
+    "review/hollow-1.webp",
+    "review/hollow-2.webp",
+    "review/hollow-3.webp",
+    "review/hollow-4.webp"
+  ]
+]
+const sources=['Starter','Owned','Level reward','Mastery reward','Mastery reward','Mastery reward']
+const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let saved=0,selected=0,timer,seq=0
+const owns=i=>i<2||$('all').checked
+const lock='<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="white" stroke-width="2"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 018 0v3"/></svg>'
+function sync(){
+ const page=$('views').selectedIndex
+ $('proof').src=proofs[saved][page]
+ $('proof').alt=catalog[saved].name+' on '+$('views').value
+}
+async function animate(){
+ const request=++seq
+ clearInterval(timer)
+ const scene=catalog[selected]
+ const [bg,fx]=await Promise.all([scene.still,scene.ambient].map(async src=>{const im=new Image();im.src=src;await im.decode();return im}))
+ if(request!==seq)return
+ const c=document.querySelector('canvas').getContext('2d')
+ c.imageSmoothingEnabled=false
+ let t=0
+ const moving=$('motion').checked&&!reduce.matches&&!document.hidden
+ function draw(){
+  c.drawImage(bg,0,0)
+  if(moving)c.drawImage(fx,t*160,0,160,100,0,0,160,100)
+  t=(t+1)%12
+ }
+ draw()
+ if(moving)timer=setInterval(draw,scene.frameMs)
+}
+function update(){
+ const same=saved===selected,owned=owns(selected)
+ $('title').textContent=catalog[selected].name
+ $('badge').textContent=same?'Equipped':'Preview'
+ $('ownership').textContent=same?'Equipped':owned?'Owned':'Locked'
+ $('ownership').style.color=$('badge').style.color=same?'#69d7a0':'#ffcc43'
+ $('hint').textContent=same?'Shown wherever your character is featured.':owned?'Saved look · '+catalog[saved].name:sources[selected]+' · Preview only'
+ $('save').disabled=same||!owned
+ $('save').textContent=same?'Appearance saved':owned?'Save appearance':'Preview only'
+ ;[...$('choices').children].forEach((el,i)=>{
+  el.setAttribute('aria-pressed',selected===i)
+  el.className=i===saved?'saved':''
+  el.querySelector('b').innerHTML=i===saved?'✓':owns(i)?'':lock
+  el.setAttribute('aria-label',catalog[i].name+(saved===i?', equipped':owns(i)?', owned':', locked'))
+ })
+ sync();animate()
+}
+for(const [i,s] of catalog.entries()){
+ const b=document.createElement('button')
+ b.innerHTML='<img alt="" src="'+s.still+'"><b></b>'+s.name
+ b.onclick=()=>{selected=i;update()}
+ $('choices').append(b)
+}
+$('save').onclick=()=>{if(owns(selected)){saved=selected;update()}}
+$('views').onchange=sync
+$('all').onchange=()=>{if(!owns(saved))saved=0;update()}
+$('reset').onclick=()=>{selected=saved;update()}
+$('motion').onchange=animate
+function policy(){$('motion').checked=!reduce.matches;$('motion').disabled=reduce.matches;animate()}
+reduce.onchange=policy
+document.onvisibilitychange=animate
+for(const [id,s] of Object.entries(screens)){
+ const a=document.createElement('a');a.href=s.export
+ a.innerHTML='<img loading="lazy" src="'+s.export+'" alt="'+s.title+'">'+id+' · '+s.title
+ $('boards').append(a)
+}
+policy();update()
+</script></html>

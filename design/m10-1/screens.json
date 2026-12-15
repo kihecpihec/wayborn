@@ -1,0 +1,322 @@
+{
+  "L01": {
+    "page": "01 · Lifetime",
+    "title": "Level progress",
+    "export": "review/L01.png"
+  },
+  "L02": {
+    "page": "01 · Lifetime",
+    "title": "Level up",
+    "export": "review/L02.png"
+  },
+  "L03": {
+    "page": "01 · Lifetime",
+    "title": "Roadmap · first milestones",
+    "export": "review/L03.png"
+  },
+  "L04": {
+    "page": "01 · Lifetime",
+    "title": "Roadmap · high levels",
+    "export": "review/L04.png"
+  },
+  "L05": {
+    "page": "01 · Lifetime",
+    "title": "First adventure",
+    "export": "review/L05.png"
+  },
+  "L06": {
+    "page": "01 · Lifetime",
+    "title": "Beyond level 100",
+    "export": "review/L06.png"
+  },
+  "L07": {
+    "page": "01 · Lifetime",
+    "title": "Seven levels",
+    "export": "review/L07.png"
+  },
+  "L08": {
+    "page": "01 · Lifetime",
+    "title": "Coin history",
+    "export": "review/L08.png"
+  },
+  "M01": {
+    "page": "02 · Paths",
+    "title": "Mastery overview",
+    "export": "review/M01.png"
+  },
+  "M02": {
+    "page": "02 · Paths",
+    "title": "Loopkeeper",
+    "export": "review/M02.png"
+  },
+  "M03": {
+    "page": "02 · Paths",
+    "title": "Pathfinder",
+    "export": "review/M03.png"
+  },
+  "M04": {
+    "page": "02 · Paths",
+    "title": "Wayfarer",
+    "export": "review/M04.png"
+  },
+  "M05": {
+    "page": "02 · Paths",
+    "title": "First visit",
+    "export": "review/M05.png"
+  },
+  "M06": {
+    "page": "02 · Paths",
+    "title": "Loopkeeper ladder",
+    "export": "review/M06.png"
+  },
+  "M07": {
+    "page": "02 · Paths",
+    "title": "How mastery works",
+    "export": "review/M07.png"
+  },
+  "M08": {
+    "page": "02 · Paths",
+    "title": "Recording",
+    "export": "review/M08.png"
+  },
+  "T01": {
+    "page": "03 · Objectives",
+    "title": "Compass Trials",
+    "export": "review/T01.png"
+  },
+  "T02": {
+    "page": "03 · Objectives",
+    "title": "Trial requirements",
+    "export": "review/T02.png"
+  },
+  "T03": {
+    "page": "03 · Objectives",
+    "title": "Crest earned",
+    "export": "review/T03.png"
+  },
+  "T04": {
+    "page": "03 · Objectives",
+    "title": "Trial result",
+    "export": "review/T04.png"
+  },
+  "T05": {
+    "page": "03 · Objectives",
+    "title": "Replace pin",
+    "export": "review/T05.png"
+  },
+  "T06": {
+    "page": "03 · Objectives",
+    "title": "Remove pin",
+    "export": "review/T06.png"
+  },
+  "T07": {
+    "page": "03 · Objectives",
+    "title": "Pinned objective",
+    "export": "review/T07.png"
+  },
+  "T08": {
+    "page": "03 · Objectives",
+    "title": "Late confirmation",
+    "export": "review/T08.png"
+  },
+  "R01": {
+    "page": "04 · Receipts",
+    "title": "Confirmed milestone",
+    "export": "review/R01.png"
+  },
+  "R02": {
+    "page": "04 · Receipts",
+    "title": "Familiar route",
+    "export": "review/R02.png"
+  },
+  "R03": {
+    "page": "04 · Receipts",
+    "title": "Mastery rewards",
+    "export": "review/R03.png"
+  },
+  "R04": {
+    "page": "04 · Receipts",
+    "title": "Saved offline",
+    "export": "review/R04.png"
+  },
+  "R05": {
+    "page": "04 · Receipts",
+    "title": "Past rewards",
+    "export": "review/R05.png"
+  },
+  "R06": {
+    "page": "04 · Receipts",
+    "title": "Incomplete history",
+    "export": "review/R06.png"
+  },
+  "R07": {
+    "page": "04 · Receipts",
+    "title": "Ordinary level",
+    "export": "review/R07.png"
+  },
+  "R08": {
+    "page": "04 · Receipts",
+    "title": "Goal XP crosses a level",
+    "export": "review/R08.png"
+  },
+  "C01": {
+    "page": "05 · Collection",
+    "title": "Collection",
+    "export": "review/C01.png"
+  },
+  "C02": {
+    "page": "05 · Collection",
+    "title": "Ridgeline jacket · Owned",
+    "export": "review/C02.png"
+  },
+  "C03": {
+    "page": "05 · Collection",
+    "title": "Ridgeline jacket · Saved look",
+    "export": "review/C03.png"
+  },
+  "C04": {
+    "page": "05 · Collection",
+    "title": "Windrunner hood · Locked",
+    "export": "review/C04.png"
+  },
+  "C05": {
+    "page": "05 · Collection",
+    "title": "Meridian mantle",
+    "export": "review/C05.png"
+  },
+  "C06": {
+    "page": "05 · Collection",
+    "title": "Titles and frames",
+    "export": "review/C06.png"
+  },
+  "C07": {
+    "page": "05 · Collection",
+    "title": "Profile frame",
+    "export": "review/C07.png"
+  },
+  "C08": {
+    "page": "05 · Collection",
+    "title": "Profile title",
+    "export": "review/C08.png"
+  },
+  "S01": {
+    "page": "06 · Recovery",
+    "title": "Checking your progress",
+    "export": "review/S01.png"
+  },
+  "S02": {
+    "page": "06 · Recovery",
+    "title": "No saved progress yet",
+    "export": "review/S02.png"
+  },
+  "S03": {
+    "page": "06 · Recovery",
+    "title": "Adventure not accepted",
+    "export": "review/S03.png"
+  },
+  "S04": {
+    "page": "06 · Recovery",
+    "title": "Collection out of date",
+    "export": "review/S04.png"
+  },
+  "S05": {
+    "page": "06 · Recovery",
+    "title": "You’re up to date",
+    "export": "review/S05.png"
+  },
+  "S06": {
+    "page": "06 · Recovery",
+    "title": "Large text",
+    "export": "review/S06.png"
+  },
+  "S07": {
+    "page": "06 · Recovery",
+    "title": "Reduce Motion",
+    "export": "review/S07.png"
+  },
+  "S08": {
+    "page": "06 · Recovery",
+    "title": "Saved appearance",
+    "export": "review/S08.png"
+  },
+  "A01": {
+    "page": "07 · Art proofs",
+    "title": "Field & Ridgeline",
+    "export": "review/A01.png"
+  },
+  "A02": {
+    "page": "07 · Art proofs",
+    "title": "Surveyor",
+    "export": "review/A02.png"
+  },
+  "A03": {
+    "page": "07 · Art proofs",
+    "title": "Nightfall",
+    "export": "review/A03.png"
+  },
+  "A04": {
+    "page": "07 · Art proofs",
+    "title": "Atlas & patches",
+    "export": "review/A04.png"
+  },
+  "A05": {
+    "page": "07 · Art proofs",
+    "title": "Loopkeeper styles",
+    "export": "review/A05.png"
+  },
+  "A06": {
+    "page": "07 · Art proofs",
+    "title": "Pathfinder styles",
+    "export": "review/A06.png"
+  },
+  "A07": {
+    "page": "07 · Art proofs",
+    "title": "Wayfarer styles",
+    "export": "review/A07.png"
+  },
+  "A08": {
+    "page": "07 · Art proofs",
+    "title": "Signature combinations",
+    "export": "review/A08.png"
+  },
+  "D01": {
+    "page": "08 · Details",
+    "title": "Profile entry",
+    "export": "review/D01.png"
+  },
+  "D02": {
+    "page": "08 · Details",
+    "title": "Pathfinder ladder",
+    "export": "review/D02.png"
+  },
+  "D03": {
+    "page": "08 · Details",
+    "title": "Wayfarer ladder",
+    "export": "review/D03.png"
+  },
+  "D04": {
+    "page": "08 · Details",
+    "title": "Reconciled level details",
+    "export": "review/D04.png"
+  },
+  "D05": {
+    "page": "08 · Details",
+    "title": "Crests & emblems",
+    "export": "review/D05.png"
+  },
+  "D06": {
+    "page": "08 · Details",
+    "title": "Replay a reward",
+    "export": "review/D06.png"
+  },
+  "D07": {
+    "page": "08 · Details",
+    "title": "Saving appearance",
+    "export": "review/D07.png"
+  },
+  "D08": {
+    "page": "08 · Details",
+    "title": "Pin failed",
+    "export": "review/D08.png"
+  }
+}

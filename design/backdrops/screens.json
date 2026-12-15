@@ -1,0 +1,157 @@
+{
+  "B01": {
+    "page": "01 · Backdrops",
+    "title": "Equipped backdrop",
+    "export": "review/B01.png"
+  },
+  "B02": {
+    "page": "01 · Backdrops",
+    "title": "Owned preview",
+    "export": "review/B02.png"
+  },
+  "B03": {
+    "page": "01 · Backdrops",
+    "title": "Saving",
+    "export": "review/B03.png"
+  },
+  "B04": {
+    "page": "01 · Backdrops",
+    "title": "Confirmed appearance",
+    "export": "review/B04.png"
+  },
+  "B05": {
+    "page": "01 · Backdrops",
+    "title": "Level source",
+    "export": "review/B05.png"
+  },
+  "B06": {
+    "page": "01 · Backdrops",
+    "title": "Mastery source",
+    "export": "review/B06.png"
+  },
+  "B07": {
+    "page": "01 · Backdrops",
+    "title": "Wayfarer source",
+    "export": "review/B07.png"
+  },
+  "B08": {
+    "page": "01 · Backdrops",
+    "title": "Save failed",
+    "export": "review/B08.png"
+  },
+  "V01": {
+    "page": "02 · Shared showcase",
+    "title": "Sunward Vale",
+    "export": "review/V01.png"
+  },
+  "V02": {
+    "page": "02 · Shared showcase",
+    "title": "Beacon Bay",
+    "export": "review/V02.png"
+  },
+  "V03": {
+    "page": "02 · Shared showcase",
+    "title": "Frostveil",
+    "export": "review/V03.png"
+  },
+  "V04": {
+    "page": "02 · Shared showcase",
+    "title": "Petal Crossing",
+    "export": "review/V04.png"
+  },
+  "V05": {
+    "page": "02 · Shared showcase",
+    "title": "Honeywind Hill",
+    "export": "review/V05.png"
+  },
+  "V06": {
+    "page": "02 · Shared showcase",
+    "title": "Prism Hollow",
+    "export": "review/V06.png"
+  },
+  "V07": {
+    "page": "02 · Shared showcase",
+    "title": "Authorized appearance",
+    "export": "review/V07.png"
+  },
+  "V08": {
+    "page": "02 · Shared showcase",
+    "title": "Individual competition reward",
+    "export": "review/V08.png"
+  },
+  "PRF-01": {
+    "page": "03 · Wardrobe and shop",
+    "title": "PRF-01 / Main Profile",
+    "export": "review/PRF-01.png"
+  },
+  "COS-01": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-01 / Customize avatar",
+    "export": "review/COS-01.png"
+  },
+  "COS-04": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-04 / Item preview and purchase",
+    "export": "review/COS-04.png"
+  },
+  "COS-05": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-05 / Appearance · Body",
+    "export": "review/COS-05.png"
+  },
+  "COS-06": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-06 / Appearance · Hair",
+    "export": "review/COS-06.png"
+  },
+  "COS-07": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-07 / Appearance · Face",
+    "export": "review/COS-07.png"
+  },
+  "COS-01b": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-01b / Equipment · Founder's Crown",
+    "export": "review/COS-01b.png"
+  },
+  "COS-08": {
+    "page": "03 · Wardrobe and shop",
+    "title": "COS-08 / Founder's Crown",
+    "export": "review/COS-08.png"
+  },
+  "GOL-01": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-01 / Goals overview",
+    "export": "review/GOL-01.png"
+  },
+  "GOL-03": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-03 / Claim reward",
+    "export": "review/GOL-03.png"
+  },
+  "GOL-04": {
+    "page": "04 · Goals and identity",
+    "title": "GOL-04 / Reward collected",
+    "export": "review/GOL-04.png"
+  },
+  "SOC-14": {
+    "page": "04 · Goals and identity",
+    "title": "SOC-14 / Public player profile",
+    "export": "review/SOC-14.png"
+  },
+  "ENT-04": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-04 / Choose username",
+    "export": "review/ENT-04.png"
+  },
+  "ENT-11": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-11 / Intro 3 · Enter the world",
+    "export": "review/ENT-11.png"
+  },
+  "ENT-16": {
+    "page": "04 · Goals and identity",
+    "title": "ENT-16 / Verify email",
+    "export": "review/ENT-16.png"
+  }
+}
