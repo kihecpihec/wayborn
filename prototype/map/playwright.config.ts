@@ -17,6 +17,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:8093",
     viewport: { width: 390, height: 844 },
+    // A failed browser case keeps a trace (network, console, DOM per step); CI uploads it.
+    trace: 'retain-on-failure',
   },
   webServer: {
     command: "npx expo start --web --port 8093",

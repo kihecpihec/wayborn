@@ -207,6 +207,30 @@ test("L12: losing a live session the player did not end is reported as expired",
   ]);
 });
 
+test("AUTH-02: a repeated signed-out event does not erase the expiry notice", async () => {
+  // Supabase can report the failed startup refresh (SIGNED_OUT) and then the initial null session
+  // to a late subscriber. The second event must not turn "expired" back into "not expired".
+  const seen: { expired: boolean; session: string | null }[] = [];
+  const tracker = createSessionTracker<string>(Promise.resolve("account-a"), () => false, (s) => seen.push(s));
+  tracker.onAuthChange(null);
+  tracker.onAuthChange(null);
+  await tracker.settled();
+  assert.deepEqual(seen, [
+    { expired: true, session: null },
+    { expired: true, session: null },
+  ]);
+  // A deliberate sign-out stays unreported through a repeat, and a new session clears any notice.
+  const later: { expired: boolean; session: string | null }[] = [];
+  const requests = [true]; // only the first sign-out is the player's own
+  const asked = createSessionTracker<string>(Promise.resolve("account-a"), () => requests.shift() ?? false, (s) => later.push(s));
+  asked.onAuthChange(null);
+  asked.onAuthChange(null);
+  asked.onAuthChange("account-b");
+  asked.onAuthChange(null);
+  await asked.settled();
+  assert.deepEqual(later.map((s) => s.expired), [false, false, false, true]);
+});
+
 test("AUTH-11: onboarding uploads run one at a time, never send an older state last and never mix accounts", async () => {
   const sent: { account: string; state: object }[] = [];
   const pending: ((ok: boolean) => void)[] = [];
