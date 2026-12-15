@@ -389,6 +389,9 @@ and [owner decisions](m10-marks-of-mastery.md#owner-decisions).
   of equipped cosmetics. Validate the entire earn → equip → recognize loop.
 - Ismar owns the backend, data, art integration and native presentation. Hanan owns
   movement, capture and scoring fixtures and field review. Both verify fairness.
+- Proposed first extension after the core is [Parties and Group Adventures](m10-group-adventures.md).
+  Verify each person's movement separately. Require explicit land-policy and privacy
+  decisions before a duo pilot. Guild expeditions follow only after validation.
 - Later slices cover private territory comparisons, friendly series, guild legacy,
   official editions and the earned shop. Gems and payments stay outside M10.
 - Exit requires verified upgrade and replay without duplicate awards, authorized

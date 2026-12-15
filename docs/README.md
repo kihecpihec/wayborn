@@ -15,6 +15,8 @@
 13. [UI implementation plan](10-ui-implementation-plan.md); latest steps: [M2 World Map and adventure](m2-world-map-adventure.md), [M2 Profile and Settings](m2-profile-settings.md)
 14. [M10 · Marks of Mastery](m10-marks-of-mastery.md) · [Pending owner decisions](m10-marks-of-mastery.md#owner-decisions) · [Gameplay specification](../design/marks-of-mastery/README.md) · [Interactive gallery](../design/marks-of-mastery/gallery.html)
 
+[M10 proposal · Parties and Group Adventures](m10-group-adventures.md) · [Interactive concepts](../design/marks-of-mastery/parties.html)
+
 The canonical design system ("Native experience. Pixelated world.") is in
 [`design/`](../design/README.md); see the root `AGENTS.md` before any UI work.
 

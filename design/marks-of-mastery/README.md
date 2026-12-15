@@ -159,6 +159,12 @@ The [territory projection](../../supabase/migrations/202612170001_competitions.s
 
 **Founder’s Crown.** Preserve only the immutable Ismar and Hanan account entitlements. Visible when worn. Other viewers get no Crown detail, unlock prompt, missing slot, price, preview or catalog record. No role, beta, grant, replica or purchasable equivalent. Existing body, skin, hair, eyes, facial hair and details remain free on both bases.
 
+### Parties and Group Adventures · Proposed after the core
+
+[Party design and research](../../docs/m10-group-adventures.md) · [Interactive study](parties.html) · [Decisions 18–25](../../docs/m10-marks-of-mastery.md#owner-decisions)
+
+Start with one friend. Each person verifies their own movement. A shared goal, a mutually approved portrait and an exclusive pack can give the pair a reason to return. The proposed Open ground only policy for these outings preserves every occupied cell while retaining individual ownership of newly claimed ground. It needs a separate rules decision and comparison against a no-claims option. Existing solo rules stay unchanged by default. Social days are separate from mastery and never trigger gifts or Gem credits.
+
 ### Friendly series
 
 Two accepted friends explicitly agree to one recorded mode before the first eligible round starts. One open series per pair. Compare the next three common **released official** rounds in which both players qualify on that mode board with ten or more eligible cells each. No retroactive selection, extra scoring, local opponent matching or automatically renewed rematches.

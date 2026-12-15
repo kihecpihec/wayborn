@@ -9,6 +9,8 @@ fog, avatars, cosmetics and branding are preserved. Read `DESIGN_GUIDELINES.md` 
 
 [Unified gameplay design](marks-of-mastery/README.md) · [Offline interactive gallery](marks-of-mastery/gallery.html) · [Phases and pending approvals](../docs/m10-marks-of-mastery.md)
 
+[Proposed Group Adventures study](marks-of-mastery/parties.html) · [Design rationale and rules](../docs/m10-group-adventures.md)
+
 The direction is approved for planning. These studies do not change canonical frames,
 production art or current contracts. Earlier explorations are retained for research
 and comparison only. See [Progression v2](progression-v2/README.md),
