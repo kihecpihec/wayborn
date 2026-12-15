@@ -9,6 +9,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$HOME/.local/state/wayborn-monitor"
 BASE="$LOG/baseline.json"
+HOME_COPY="$HOME/.local/share/wayborn-monitor"  # a stable copy: worktrees and branches come and go
 UNITS="$HOME/.config/systemd/user"
 run() { # name, UTC calendar time, phase arguments. Real unit files, because transient timers do not survive a reboot.
   mkdir -p "$UNITS" "$LOG"
@@ -17,8 +18,8 @@ run() { # name, UTC calendar time, phase arguments. Real unit files, because tra
 Description=Wayborn read-only competition check ($1)
 [Service]
 Type=oneshot
-WorkingDirectory=$ROOT
-ExecStart=/usr/bin/env bash -c "python3 scripts/competition_watch.py $3 --baseline $BASE > $LOG/$1.log 2>&1 || { notify-send 'Wayborn competition check FAILED' '$1: see $LOG/$1.log' 2>/dev/null; exit 1; }"
+WorkingDirectory=$HOME_COPY
+ExecStart=/usr/bin/env bash -c "python3 competition_watch.py $3 --baseline $BASE > $LOG/$1.log 2>&1 || { notify-send 'Wayborn competition check FAILED' '$1: see $LOG/$1.log' 2>/dev/null; exit 1; }"
 UNIT
   cat > "$UNITS/wayborn-watch-$1.timer" <<UNIT
 [Unit]
@@ -34,6 +35,7 @@ UNIT
 }
 case "${1:-}" in
   install)
+    mkdir -p "$HOME_COPY"; install -m 0644 "$ROOT/scripts/competition_watch.py" "$HOME_COPY/competition_watch.py"
     for d in 15 16 17 18 19 20; do run "preflight-12-$d" "2026-12-$d 06:30:00 UTC" preflight; done
     run finalized-round1 "2026-12-21 00:10:00 UTC" "finalized --round 1"
     run finalized-round1-retry "2026-12-21 00:40:00 UTC" "finalized --round 1"

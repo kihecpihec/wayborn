@@ -92,7 +92,7 @@ Two mechanisms run the same read-only checks on fixed dates. Neither writes to t
 
 ### 1. This computer (active now)
 
-`scripts/competition_watch_timers.sh install` registers systemd user timers (UTC): `preflight` daily 15 to 20 December 06:30, `finalized --round 1` on 21 December 00:10 and 00:40, `released --round 1` on 22 December 00:10 and 00:40. Timers are persistent, so a computer that was asleep runs a missed check on wake. Logs: `~/.local/state/wayborn-monitor/<name>.log`; a failed check also raises a desktop notification. `list` shows them, `remove` deletes them. The checks use the Supabase CLI login of this user, which is full account access: that is why the GitHub variant below uses a read-only role instead.
+`scripts/competition_watch_timers.sh install` registers systemd user timers (UTC): `preflight` daily 15 to 20 December 06:30, `finalized --round 1` on 21 December 00:10 and 00:40, `released --round 1` on 22 December 00:10 and 00:40. Timers are persistent and run from a copy of the script in `~/.local/share/wayborn-monitor/` (re-run `install` after changing the script), so a computer that was asleep runs a missed check on wake. Logs: `~/.local/state/wayborn-monitor/<name>.log`; a failed check also raises a desktop notification. `list` shows them, `remove` deletes them. The checks use the Supabase CLI login of this user, which is full account access: that is why the GitHub variant below uses a read-only role instead.
 
 ### 2. GitHub Actions (prepared, cannot run yet)
 
