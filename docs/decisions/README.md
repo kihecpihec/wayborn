@@ -42,6 +42,10 @@ Ismar approved Marks of Mastery as the next gameplay expansion, separate from M9
 Prioritize level rewards, mastery and recognition of equipped cosmetics through
 authorized territory inspection. [The M10 roadmap](../m10-marks-of-mastery.md)
 records the phases, dependencies and [pending product votes](../m10-marks-of-mastery.md#owner-decisions).
+Ismar approved equal party splitting in principle and froze the scope. After M9
+stabilization, prioritize progression, social inspection and duo Parties before
+advanced rivalries and optional economy work. Decision 20 includes the proposed
+rival takeovers, partition, delayed settlement and scoring rules, still pending.
 This approval leaves D23–D27, existing progress, Founder exclusivity, beta rules,
 privacy and competitive eligibility intact. No implementation, commerce, launch,
 migration or deployment is approved. Record later decisions against their vote IDs

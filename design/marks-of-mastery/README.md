@@ -161,9 +161,9 @@ The [territory projection](../../supabase/migrations/202612170001_competitions.s
 
 ### Parties and Group Adventures · Proposed after the core
 
-[Party design and research](../../docs/m10-group-adventures.md) · [Interactive study](parties.html) · [Decisions 18–26](../../docs/m10-marks-of-mastery.md#owner-decisions)
+[Party design and research](../../docs/m10-group-adventures.md) · [Interactive study](parties.html) · [Decisions 18–25](../../docs/m10-marks-of-mastery.md#owner-decisions)
 
-Start with one friend. Each person verifies their own movement. A shared goal, a mutually approved portrait and an exclusive pack can give the pair a reason to return. Split newly claimed empty cells evenly among the participants who independently enclosed each one. Keep sole claims individual and existing owners untouched. Upload order gives no priority. Settlement timing and competitive scoring still require approval. Existing solo rules stay unchanged by default. Social days are separate from mastery and never trigger gifts or Gem credits.
+Start with one friend. Each person verifies their own movement. A shared goal, a mutually approved portrait and an exclusive pack can give the pair a reason to return. Equal splitting is approved in principle. Decision 20 recommends dividing independently eligible empty and rival cells after protecting the locked party and applying guild and claim-time checks per player. Sole claims remain individual. Capture XP follows actual eligible transfers. Party acquisitions would be unranked. The preserved gallery models the earlier empty-only variant. Existing solo rules stay unchanged by default. Social days are separate from mastery and never trigger gifts or Gem credits.
 
 ### Friendly series
 
@@ -319,7 +319,7 @@ Use per-account caches and queues. Offline saves cannot increase spendable balan
 
 ## 8 · Development order and remaining decisions
 
-The [M10 roadmap](../../docs/m10-marks-of-mastery.md#delivery-plan) sets the development order. The first release prioritizes level rewards, mastery, territory inspection and social recognition. Guild legacy, rivalries, official editions and the earned shop follow independently. The [owner decision list](../../docs/m10-marks-of-mastery.md#owner-decisions) is the sole pending register. Gems and commerce are future studies outside M10.
+The [M10 roadmap](../../docs/m10-marks-of-mastery.md#delivery-plan) sets the development order. The first release prioritizes level rewards, mastery, territory inspection and social recognition. Duo Parties complete the priority sequence before advanced rivalries or shop work. Further scope is frozen. The [owner decision list](../../docs/m10-marks-of-mastery.md#owner-decisions) is the sole pending register. Gems and commerce are future studies outside M10.
 
 **Superseded or excluded.** Direct cash item pricing as the default, Studio picks, selling standard Coins, welcome grant, extra achievement ladders, creative journals, illustrated panoramas, premium passes, automatic goal settlement, public rivalry rankings and forced attendance are outside this plan. No paid XP, boosts, defenses, territory protection, enlarged avatars, seasonal eligibility, authority, random purchases or competitive advantage.
 
