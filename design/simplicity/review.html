@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayborn · Simplicity review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eaf2fb;background:#0a1224;font:16px/1.5 system-ui,sans-serif}
+main{width:min(900px,96%);margin:18px auto 34px}header,.row,nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}strong{font-size:21px}b{color:#ffcc43}
+button,select{cursor:pointer;background:#16243e;color:inherit;padding:9px 14px;border:1px solid #ffffff24;border-radius:12px;font:inherit;min-height:44px}
+select{max-width:100%;flex:1;min-width:120px}button:hover,button[aria-pressed=true]{color:#ffcc43;background:#23395e}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #ffcc43;outline-offset:2px}
+nav{margin:14px 0 6px;}nav button{flex:1;padding:5px 9px;font-size:14px}
+section{display:flex;justify-content:center;gap:min(3vw,34px);padding-top:8px}
+figure{margin:0;width:min(390px,39vh,100%);min-width:0}img{display:block;width:100%;border-radius:8%/3.7%}
+figcaption{margin-bottom:10px;color:#c3d4ea;font-size:14px;min-height:24px}
+.phone{position:relative}.phone button{position:absolute;background:transparent;border:0;border-radius:10px;padding:0;min-height:0}
+.phone button:hover,.show .phone button,.phone button:focus-visible{background:#ffcc4325;outline:1.5px dashed #ffcc43}
+small,footer{color:#c3d4ea;font-size:14px}footer{margin:18px 0;text-align:center}a{color:#ffcc43}
+@media(max-width:640px){.row button{padding:7px 10px}figure{width:min(390px,100%)}.row select{flex-basis:100%}figcaption{min-height:48px}section{gap:8px}nav button{font-size:13px}}
+</style>
+<main><header><strong><b>Wayborn</b> / Simplicity</strong><small>Approved · 390 × 844 pt</small></header>
+<div class="row"><select id="views" aria-label="All approved screens"><optgroup label="Profile and Goals"><option value="1">01 · Profile</option><option value="2">02 · Goals · Now</option><option value="3">03 · Mastery</option><option value="4">04 · Compass Trials</option></optgroup>
+<optgroup label="Map, Activity and Guild"><option value="5">05 · Map</option><option value="6">06 · Activity · Journal</option><option value="7">07 · Guild · Member</option><option value="8">08 · Guild · Discover</option></optgroup>
+<optgroup label="Adventure controls"><option value="9">09 · Choose mode</option><option value="10">10 · Recording</option><option value="11">11 · Weak GPS</option><option value="12">12 · Interrupted adventure</option></optgroup>
+<optgroup label="Objectives"><option value="13">13 · Daily goal</option><option value="14">14 · Loopkeeper</option><option value="15">15 · Path rewards</option><option value="16">16 · Trial result</option></optgroup>
+<optgroup label="Progress and statistics"><option value="17">17 · Level progress</option><option value="18">18 · Reward roadmap</option><option value="19">19 · Statistics</option><option value="20">20 · Achievements</option></optgroup>
+<optgroup label="Appearance and collection"><option value="21">21 · Customize · Appearance</option><option value="22">22 · Customize · Backdrops</option><option value="23">23 · Collection</option><option value="24">24 · Honors</option></optgroup>
+<optgroup label="Equipment and coins"><option value="25">25 · Customize · Equipment</option><option value="26">26 · Item preview</option><option value="27">27 · Shop</option><option value="28">28 · Coins</option></optgroup>
+<optgroup label="Results and rewards"><option value="29">29 · Adventure result</option><option value="30">30 · Level up</option><option value="31">31 · Claim reward</option><option value="32">32 · Past rewards</option></optgroup>
+<optgroup label="People"><option value="33">33 · Friends feed</option><option value="34">34 · Friends</option><option value="35">35 · Inbox</option><option value="36">36 · Friend profile</option></optgroup>
+<optgroup label="Settings and privacy"><option value="37">37 · Settings</option><option value="38">38 · Account</option><option value="39">39 · Delete account</option><option value="40">40 · Location</option></optgroup>
+<optgroup label="First adventure"><option value="41">41 · Username</option><option value="42">42 · Specialization</option><option value="43">43 · Location permission</option><option value="44">44 · Enter the world</option></optgroup>
+<optgroup label="Recording and sync"><option value="45">45 · Waiting for GPS</option><option value="46">46 · Paused</option><option value="47">47 · Saved offline</option><option value="48">48 · Not accepted</option></optgroup>
+<optgroup label="Help and secondary views"><option value="49">49 · Mastery help</option><option value="50">50 · Completed goals</option><option value="51">51 · Colors & entrance</option><option value="52">52 · Weekly Frontier</option></optgroup>
+<optgroup label="First day and edge cases"><option value="53">53 · First profile</option><option value="54">54 · First goals</option><option value="55">55 · First mastery</option><option value="56">56 · Equipped aura</option><option value="57">57 · Empty journal</option><option value="58">58 · Recording in Goals</option><option value="59">59 · Large text</option><option value="60">60 · Reduce Motion</option></optgroup>
+<optgroup label="Context and recovery"><option value="61">61 · Lift the fog</option><option value="62">62 · Notifications</option><option value="63">63 · Activity sharing</option><option value="64">64 · Offline progress</option></optgroup>
+<optgroup label="Additional states"><option value="65">65 · Pathfinder</option><option value="66">66 · Wayfarer</option><option value="67">67 · Earned crest</option><option value="68">68 · Ready to claim</option><option value="69">69 · Collected</option><option value="70">70 · Confirm finish</option><option value="71">71 · Replace pin</option><option value="72">72 · Locked backdrop</option></optgroup>
+</select><button id="prev" aria-label="Previous design">‹</button><button id="next" aria-label="Next design">›</button><button id="compare">Compare</button><button id="targets" aria-pressed="false">Show taps</button></div>
+<nav aria-label="Shortcuts"><button data-go="5">Map</button><button data-go="6">Activity</button><button data-go="7">Guild</button><button data-go="2">Goals</button><button data-go="1">Profile</button><button data-go="3">Mastery</button><button data-go="4">Trials</button><button data-go="41">First day</button></nav>
+<section><figure id="prior"><figcaption id="source"></figcaption><img id="old" alt=""></figure>
+<figure><figcaption aria-live="polite" id="caption"></figcaption><div class="phone"><img id="now" alt=""><div id="links"></div></div></figure></section>
+<footer>Use Show taps for linked views. The screen menu includes all 72 approved screens. Simulated actions change only the image.<br>
+<a href="Simplicity.fig">OpenPencil file</a> · <a href="HANDOFF.md">Implementation handoff</a> · <a href="README.md">Audit and review notes</a> · <a href="../backdrops/review.html">Backdrop motion</a></footer>
+</main>
+<script>
+const labels=["Profile", "Goals · Now", "Mastery", "Compass Trials", "Map", "Activity · Journal", "Guild · Member", "Guild · Discover", "Choose mode", "Recording", "Weak GPS", "Interrupted adventure", "Daily goal", "Loopkeeper", "Path rewards", "Trial result", "Level progress", "Reward roadmap", "Statistics", "Achievements", "Customize · Appearance", "Customize · Backdrops", "Collection", "Honors", "Customize · Equipment", "Item preview", "Shop", "Coins", "Adventure result", "Level up", "Claim reward", "Past rewards", "Friends feed", "Friends", "Inbox", "Friend profile", "Settings", "Account", "Delete account", "Location", "Username", "Specialization", "Location permission", "Enter the world", "Waiting for GPS", "Paused", "Saved offline", "Not accepted", "Mastery help", "Completed goals", "Colors & entrance", "Weekly Frontier", "First profile", "First goals", "First mastery", "Equipped aura", "Empty journal", "Recording in Goals", "Large text", "Reduce Motion", "Lift the fog", "Notifications", "Activity sharing", "Offline progress", "Pathfinder", "Wayfarer", "Earned crest", "Ready to claim", "Collected", "Confirm finish", "Replace pin", "Locked backdrop"], kinds={"1": "App reconstruction", "2": "App reconstruction", "3": "Design reference · M01", "4": "Design reference · T01", "5": "App reconstruction", "6": "App reconstruction", "7": "App reconstruction", "8": "App reconstruction", "9": "App reconstruction", "10": "Design reference · MAP-03", "11": "Design reference · M2-12", "12": "Design reference · M2-14", "13": "Design reference · GOL-02", "14": "Design reference · M02", "15": "Design reference · M06", "16": "Design reference · T04", "17": "Design reference · L01", "18": "Design reference · L03", "19": "App reconstruction", "20": "App reconstruction", "21": "Design reference · COS-05", "22": "Design reference · B02", "23": "Design reference · C01", "24": "Design reference · C06", "25": "Design reference · COS-01", "26": "Design reference · C02", "27": "Design reference · COS-03", "28": "Design reference · L08", "29": "Design reference · R01", "30": "Design reference · L02", "31": "Design reference · GOL-03", "32": "Design reference · R06", "33": "Design reference · SOC-01", "34": "Design reference · SOC-03", "35": "Design reference · SOC-13", "36": "Design reference · SOC-14", "37": "App reconstruction", "38": "App reconstruction", "39": "App reconstruction", "40": "App reconstruction", "41": "Design reference · ENT-04", "42": "Design reference · ENT-05", "43": "Design reference · ENT-06", "44": "Design reference · ENT-11", "45": "Design reference · M2-11", "46": "Design reference · MAP-06", "47": "Design reference · R04", "48": "Design reference · S03", "49": "Design reference · M07", "50": "Design reference · GOL-05", "51": "Design reference · C05", "52": "Design reference · GLD-12", "61": "Design reference · ENT-07", "62": "Design reference · SET-05", "63": "App reconstruction", "64": "Design reference · S02"}, $=id=>document.getElementById(id)
+let paired=innerWidth>=650, cur=1
+const file=(n,b=false)=>'review/'+(b?'B':'')+String(n).padStart(2,'0')+'.png'
+function to(n){if(n!==cur) location.hash=String(n).padStart(2,'0')}
+function hit(n,x,y,w,h,t){
+ let b=document.createElement('button')
+ b.title=t||labels[n-1];b.setAttribute('aria-label',b.title);b.onclick=()=>to(n)
+ Object.assign(b.style,{left:x/3.9+'%',top:y/8.44+'%',width:w/3.9+'%',height:h/8.44+'%'})
+ $('links').append(b)
+}
+function render(){
+ let n=+location.hash.slice(1);cur=n=Number.isInteger(n)&&n>=1&&n<=72?n:1
+ $('views').value=n
+ $('prior').hidden=!paired||!kinds[n];$('compare').disabled=!kinds[n];$('compare').setAttribute('aria-pressed',String(!!kinds[n]&&paired))
+ if(!$('prior').hidden){$('source').textContent='Before · '+kinds[n];$('old').src=file(n,true);$('old').alt=labels[n-1]+' before'}
+ $('caption').textContent='Approved · '+labels[n-1];$('now').src=file(n);$('now').alt=labels[n-1]+' approved screen'
+ $('links').replaceChildren()
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.go===n)))
+ if(![26,29,30,31,34,35,36,39,41,42,43,44,47,48,52,61,69,70,71].includes(n)){
+  const day=[53,54,55,57].includes(n)
+  ;(day?[5,57,8,54,53]:[5,6,7,2,1]).forEach((a,i)=>hit(a,18+i*71,749,71,68))
+ }
+ const back={13:2,14:3,15:14,16:4,17:1,18:17,19:1,20:1,21:1,22:1,23:1,24:1,25:1,27:23,28:1,32:17,34:6,35:6,36:33,37:1,38:37,40:37,49:3,50:2,51:23,52:7,59:1,60:23,62:37,63:37,64:1,65:3,66:3,72:22}
+ if(back[n])hit(back[n],12,50,59,64,'Back')
+ if([1,53,56].includes(n)){hit(21,15,382,360,76);hit(17,14,462,360,78);hit(19,15,625,360,61);hit(23,15,686,360,56);hit(37,315,45,65,58);hit(28,227,48,88,52)}
+ if([2,3,4,54,55,58,67,68].includes(n)){([54,55].includes(n)?[54,55,4]:[2,3,4]).forEach((a,i)=>hit(a,20+i*117,110,117,53));hit(50,316,49,60,56)}
+ if([2,54].includes(n)){if(n===2)hit(14,15,184,360,94);hit(13,15,n===2?410:306,360,72)}
+ if(n===3){[14,65,66].forEach((a,i)=>hit(a,16,182+i*153,358,146));hit(49,16,661,358,72)}
+ if(n===4)hit(16,12,626,165,48)
+ if(n===5){hit(9,15,670,360,72);hit(52,224,53,153,51)}
+ if([6,33,57].includes(n)){hit(6,18,110,177,52);hit(33,195,110,177,52);hit(35,265,50,55,56);hit(34,321,50,55,56)}
+ if(n===6)hit(47,15,225,360,100)
+ if(n===33||n===34)hit(36,16,n===33?225:149,289,86)
+ if(n===7||n===8)hit(52,10,n===7?668:638,365,68)
+ if(n===9){hit(45,12,620,366,73);hit(5,15,696,360,48)}
+ if([10,11,46].includes(n)){hit(n===46?10:46,16,674,229,68);hit(70,251,674,125,68)}
+ if(n===45)hit(5,12,671,366,64)
+ if(n===70){hit(46,27,498,139,70);hit(29,168,498,190,70)}
+ if(n===13)hit(5,12,670,366,70)
+ if([14,65,66].includes(n)){hit(49,322,49,55,59);if(n===14)hit(15,18,577,350,68);if(n===66)hit(71,12,672,366,65)}
+ if(n===17){hit(18,12,590,366,65);hit(32,12,658,366,70)}
+
+ if([19,20].includes(n)){hit(19,18,115,177,53);hit(20,195,115,177,53)}
+ if([21,22,25,72].includes(n)){[21,25,22].forEach((a,i)=>hit(a,20+i*117,110,117,53))}
+ if(n===22)hit(72,257,553,118,99)
+ if(n===25)hit(27,15,594,360,64)
+ if(n===72)hit(14,15,671,360,69)
+ if(n===23||n===24){hit(23,18,110,177,53);hit(24,195,110,177,53)}
+ if(n===23){hit(18,10,502,370,54);hit(27,10,674,370,60)}
+ if(n===27)hit(28,281,55,93,57)
+ if(n===26)hit(23,316,48,62,62)
+ if(n===29){hit(26,15,382,360,75);hit(6,15,730,360,70)}
+ if(n===30)hit(26,15,730,360,70)
+ if(n===31)hit(69,15,656,360,74)
+ if(n===68)hit(31,268,255,109,60)
+ if(n===69)hit(2,15,730,360,70)
+ if(n===35)hit(62,318,50,58,56)
+ if(n===37){hit(38,15,126,360,63);hit(63,15,374,360,64);hit(62,15,440,360,64);hit(40,15,573,360,63)}
+ if(n===38)hit(39,15,654,360,72)
+ if(n===39){hit(38,315,50,65,55);hit(38,15,747,360,55)}
+ if([41,42,43,44,61].includes(n)){hit(({41:42,42:43,43:61,44:5,61:44})[n],15,n===44||n===61?714:656,360,78);if(n===61)hit(5,295,49,77,49)}
+ if(n===58)hit(10,12,661,366,78)
+}
+$('views').onchange=e=>to(+e.target.value)
+$('prev').onclick=()=>to(cur===1?72:cur-1)
+$('next').onclick=()=>to(cur===72?1:cur+1)
+$('compare').onclick=()=>{paired=!paired;render()}
+$('targets').onclick=()=>{$('targets').setAttribute('aria-pressed',String(document.body.classList.toggle('show')))}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>to(+b.dataset.go))
+window.onhashchange=render;render()
+</script></html>

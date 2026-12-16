@@ -1,0 +1,1068 @@
+{
+  "relativeTo": "design/",
+  "algorithm": "SHA-256",
+  "editable": {
+    "path": "simplicity/Simplicity.fig",
+    "sha256": "d14d01a2c5f78fccbd47291f9157dcb55dcbc1f666dbbe937af16f5d5ee64fa8"
+  },
+  "files": {
+    "assets/activity-icons/cycle.png": {
+      "sha256": "7fb39393ca0734715252f4bd06bb85d9c3a5c1d4e648c693de34ecc2f59d471a",
+      "pixels": [
+        384,
+        384
+      ]
+    },
+    "assets/activity-icons/run.png": {
+      "sha256": "5ac6b1647a1c8938693c8c04996700e84a1b9e99a2aa86116720098df2042a3a",
+      "pixels": [
+        384,
+        384
+      ]
+    },
+    "assets/activity-icons/walk.png": {
+      "sha256": "979eea38afa3f65c3421f498b8c7284c19d1cdc4f25084b4b2a9e58ce213abd6",
+      "pixels": [
+        384,
+        384
+      ]
+    },
+    "assets/activity/j-old.png": {
+      "sha256": "86c3b36805e6f7a9f6d91f2b3597703f1700da526dcdd9c09181981ad558d91b",
+      "pixels": [
+        699,
+        339
+      ]
+    },
+    "assets/activity/portrait-luka.png": {
+      "sha256": "4c6d143b96603c4a55ee54ec8b35cf8811363214e773bc4d35318160e2344105",
+      "pixels": [
+        272,
+        272
+      ]
+    },
+    "assets/activity/portrait-maja.png": {
+      "sha256": "d8ff72b576f20be9e0f0b787f4f6fdec882dfcd6116603976f70f3f5c4f1f11a",
+      "pixels": [
+        272,
+        272
+      ]
+    },
+    "assets/activity/portrait-tine.png": {
+      "sha256": "20dea7275ab2a16fb53ab8ad340f9a48fcb17532beeb2c4d34686a446114a213",
+      "pixels": [
+        272,
+        272
+      ]
+    },
+    "assets/cosmetics/char-default.png": {
+      "sha256": "68b8776e7b29cfa709d93dd91acb1515a05f33504679a8e8bbb1f950bc5c1a02",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "assets/cosmetics/character/base-feminine-bare.png": {
+      "sha256": "5e5f86e61df5040f89aa1366ad836ceadd43b10dd5f8977c6b6f7a30ba0f0b1d",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "assets/cosmetics/character/base-feminine.png": {
+      "sha256": "c009ab71473ecc7c65b2f77ebf1a2cb107cfdb0e225159fb7cc4fceeecf27319",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "assets/cosmetics/character/mini-feminine.png": {
+      "sha256": "ffe864f2702248cad584a2d72708f129745d4ed01db31f297470a60738e85d0e",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "assets/cosmetics/character/mini-masculine.png": {
+      "sha256": "dc9f796fc55aa370d16e8bd3a0251a31c9a15aaabf167b4971194cb7b1282604",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "assets/cosmetics/character/portrait-feminine.png": {
+      "sha256": "1c6a098a80761475dd5aa1d5937d99928c82a7de1f83b1be2d5b4475b284d6be",
+      "pixels": [
+        136,
+        136
+      ]
+    },
+    "assets/cosmetics/character/portrait-masculine.png": {
+      "sha256": "70aa40e9db78075ac7b2f54ee34e7cee75cddca6381901414d5a82adf394623a",
+      "pixels": [
+        136,
+        136
+      ]
+    },
+    "assets/cosmetics/coin.png": {
+      "sha256": "7765c2298fb14449da9c9a489ee777513265682b9136245ce1c54a2925a53f32",
+      "pixels": [
+        256,
+        256
+      ]
+    },
+    "assets/cosmetics/hat-goggle-cap.png": {
+      "sha256": "6307f6dd5e6039b1d224d86f58f79f29287d85346435b457b084217e53ff9f1d",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "assets/cosmetics/hat-ranger-hat.png": {
+      "sha256": "2c748bd59a3d10cc06dfcc03f77c48a69183841e443a5734edca174ca360dbdc",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "assets/cosmetics/hat-star-beanie.png": {
+      "sha256": "2a6a6fe2c7f48b7d1a73ed19faf5adbca820470a2253e059d738f25bbd970f1c",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "assets/cosmetics/hat-straw-hat.png": {
+      "sha256": "8366a10bb64dbb9e46b40920044b5f0325af06f3b6f7145df9d9814db9a3a6b6",
+      "pixels": [
+        276,
+        276
+      ]
+    },
+    "assets/cosmetics/outfit-rain-slicker.png": {
+      "sha256": "df2c505fe8cb47f22a016cb7cddcfc1864ae9803bae25f7b5b73385ab72f84e2",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/cosmetics/outfit-ranger-coat.png": {
+      "sha256": "949a976a13a3624ea307b61a2e86d42ba859e8d134ebef6f4f9e5623e747ba51",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/cosmetics/outfit-rust-poncho.png": {
+      "sha256": "79fc67386f45682d5d1d79cc13cfe3b0d9bef9ca2a5510cf699ba36b3bea1359",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "assets/cosmetics/outfit-star-coat.png": {
+      "sha256": "10064c2d0f2ad9cebdaa1cbf1f874b12fc97d914a9405f1fd8ab193c9499f70e",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/cosmetics/outfit-trail-jacket.png": {
+      "sha256": "fc1c9ad07654af06dedc83d299bc25c0fe13dafdb6f2e30b89f34499ae5bb34e",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/cosmetics/pack-bedroll.png": {
+      "sha256": "63121294062205971214fad0b11d1af3a96d96f2538c4de10ad031e3fc16aaaa",
+      "pixels": [
+        240,
+        240
+      ]
+    },
+    "assets/cosmetics/shop-awning.png": {
+      "sha256": "78dd739b96503effefb4165f68c997d2d97d21b8b0f5dcba2ce0b0f13403ba09",
+      "pixels": [
+        684,
+        144
+      ]
+    },
+    "assets/goals/burst.png": {
+      "sha256": "e93e9e878d95149a33590305bc46fc952f6186b70bdb7643e8b8ebd3a5b8088b",
+      "pixels": [
+        360,
+        360
+      ]
+    },
+    "assets/goals/icon-boot.png": {
+      "sha256": "af1f8e97e7e210d602ae961e5a2c7e681a3f74751c05f9ad5316faeeb285a89d",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/goals/icon-calendar.png": {
+      "sha256": "47058b8a37e8c5043e4f5bf9ded6907ee3a00c5e032667a88fdbefb13c1f94b7",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/goals/icon-compass.png": {
+      "sha256": "71d43d7bd5d81d529d4788754250304cd482f0ce28af7f3090594650d32b38e7",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/goals/icon-loop.png": {
+      "sha256": "e4970158ddd3a58405e8cfc766d6dc5b6ecac1d735ad0b9b12575db00ab8a1d2",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/goals/icon-xp.png": {
+      "sha256": "3cab26e812cc7e2951fc4d29c52009afd5e66b8310bb8d3fe1e54e46ef135d5a",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "assets/guilds/emblem-ember.png": {
+      "sha256": "d3f8398d43699944cf267308b32d6a0742cf420fc0cde2c762487886e286b196",
+      "pixels": [
+        192,
+        228
+      ]
+    },
+    "assets/guilds/emblem-heron.png": {
+      "sha256": "ab3a4d52553d99f49b3a175685e01146cbde9ffdc74fa09a78f65d58cd287bab",
+      "pixels": [
+        192,
+        228
+      ]
+    },
+    "assets/guilds/emblem-mossgate.png": {
+      "sha256": "e106e226d13de23388a97f78aab22ebf82adb650aa87ac5124391fec114c0995",
+      "pixels": [
+        192,
+        228
+      ]
+    },
+    "assets/guilds/emblem-northgate.png": {
+      "sha256": "d560a13a1b3bc49a127bec26ac140703a399a0742f39c0f3fe58fe3e17a534e9",
+      "pixels": [
+        192,
+        228
+      ]
+    },
+    "assets/map-explorer.png": {
+      "sha256": "8ae7ad9f769964a04cd7bc5399eecd03a43fadd731ad04c2acd425a5af99dc61",
+      "pixels": [
+        1040,
+        2000
+      ]
+    },
+    "assets/onboarding/band-mountains.png": {
+      "sha256": "37ab74660ecc7f824d58c35a336ca867d33fb8e576f7a75a5de7557325f6eb0f",
+      "pixels": [
+        700,
+        305
+      ]
+    },
+    "assets/onboarding/intro-fog.png": {
+      "sha256": "9b4921a3ac569408ceeaf6771f13b3994fa40a38dc8a490fd507ca7cc07f9f55",
+      "pixels": [
+        700,
+        520
+      ]
+    },
+    "assets/social/loss-thumb.png": {
+      "sha256": "54432c8e15adfbb9f0de33d6147b969e7ceb99ed102bd11de4edbbf536a69b2c",
+      "pixels": [
+        700,
+        420
+      ]
+    },
+    "backdrops/Landscapes.fig": {
+      "sha256": "6551d2c8bd625ebc02b3171154cf6606927895ab873297072dad3804d2958cca"
+    },
+    "backdrops/art/beacon-ambient.png": {
+      "sha256": "e3cee88fa29b24bb83e8a176f4420d5dca28c83f98bd6025461fd68665bd79f0",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/beacon-shadow.png": {
+      "sha256": "99d1d465b30d2f093cc74c36adb83a96cfcbbe3aa39da6e98dbea02f6af7f0c6",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/beacon.png": {
+      "sha256": "b30d4cc63de763e74a11648a0ddc063b30afcfcf24fe5007a83bd2fe04c62734",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/bloom-ambient.png": {
+      "sha256": "c0eb500c24153943c66a08b63af396bf20eb43d27de452073a3b4141c58f35d8",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/bloom-shadow.png": {
+      "sha256": "0fce86b83d61c86c8cae946ade3434dacaa6810c1b3b1fb2282e964e8b6a80f8",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/bloom.png": {
+      "sha256": "d5a33a4e3cb1bf35a854f83dad4c37db9a48a2e3999143f3139b35f731647a21",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/catalog.json": {
+      "sha256": "9e20595d20ef12d10085f85ecaae068d6162d6a9faa510f21708278f2b4c064e"
+    },
+    "backdrops/art/frost-ambient.png": {
+      "sha256": "8504dad5c037225ba4e57a9487ef42b29bc91c178a25184fcec370213498ab9a",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/frost-shadow.png": {
+      "sha256": "60d1a0a4c52fbda6161ffea898251a4b60e8c8001efa63e111d7c47cfe228f80",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/frost.png": {
+      "sha256": "f22e268d3fa5f5636c3b00c336fc771382c0efc4dd6c959ebb1597bf144b8a12",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/harvest-ambient.png": {
+      "sha256": "1ca19db8f6e5a19d77e8109c70accb9ad3df8471c65c82f2186beb981a9265e5",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/harvest-shadow.png": {
+      "sha256": "a7f06a0a63399e11a895b07f2b904e4561f7fee286958f785971ea9cc6eaca1d",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/harvest.png": {
+      "sha256": "c8cd107536706bdc98a3b399b7052ce34123fddf189c6b1100973aa84a11acae",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/hollow-ambient.png": {
+      "sha256": "86d1137e5d919471dc2a96723130e6a86bde57bdc2ee45d172e8aee06111b408",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/hollow-shadow.png": {
+      "sha256": "5ea4f40fcee813989b24ead322e2f3c0ead05d33ead07acc6fb536490f622875",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/hollow.png": {
+      "sha256": "23dfccfba287b85dcb29a48f5869b10587cb1ede3567973fc6b3fc8441e5f252",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/sunward-ambient.png": {
+      "sha256": "0768aa1eb4b81e822f97fa36e15ff740c6de7745d869a26f393b801daee856c7",
+      "pixels": [
+        1920,
+        100
+      ]
+    },
+    "backdrops/art/sunward-shadow.png": {
+      "sha256": "aa19e64e8802a58c9640641ff8bcb3460a3d3395bfb53042cd43dd8b304c3134",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "backdrops/art/sunward.png": {
+      "sha256": "260716ab851a1b7b556642bd06cdc53b58e9b4d229decdefd8fd879b716ae559",
+      "pixels": [
+        160,
+        100
+      ]
+    },
+    "m10-1/art/atlas-mantle-entrance.png": {
+      "sha256": "b23f70891935e3385e94a01f81793c607615ccff51c1d0a8715f7878f84d405e",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/atlas-mantle-map.png": {
+      "sha256": "c5428d641c12670666574dff3b2092b753bb6d3caf38723a5c827a2c75e83a12",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/atlas-mantle-still.png": {
+      "sha256": "59f112d09a46e7e23872de42ad65ef7c49d4909f0934d78128d2f0b1c54fe227",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/atlas-mantle-worn.png": {
+      "sha256": "39c4f0555dff89ca2ca5b199dc693b75bae5946ff904f37a9d8773712599bd05",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/atlas-mantle.png": {
+      "sha256": "8a22be4be9f30507d628d296e4cc6ae31f93c81b85692e55d9155d9afee0bd93",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/aurora-entrance.png": {
+      "sha256": "4f9698f9c0fcd73e776aa1e1f72d79e85619df4c18024edd9beb4200dc2ddaa2",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/aurora-idle.png": {
+      "sha256": "b79281f227dcf1b523ef7c983aa7e95d2f7fd55a97eb5cd23bc8a2503d9cb4c0",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/aurora-map.png": {
+      "sha256": "4521e8700595720c62ae24f74267c161867dd5765ee216418a661507848eabbf",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/aurora-still.png": {
+      "sha256": "996f1477c719406fb48897764842f8061f13a258e32d84ad465b4614230bd078",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/aurora-worn.png": {
+      "sha256": "cdf3867f0dea3e04b8464d013b28197cb79aa71206722125e475695b629fbc9d",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/aurora.png": {
+      "sha256": "6f71d7bf40300f7310d99bf16914e042b9e97cf367449c0f52af369a289cef20",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/expedition.png": {
+      "sha256": "a23591b7d844148a86c698effec227be632001a14f70da1267b361f728e2d245",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "m10-1/art/feminine-alternate-face.png": {
+      "sha256": "05c0e1a2a60cbd139ceba861a3e312fa51ce5adfc8d45016069eb6a0f56d6fca",
+      "pixels": [
+        208,
+        208
+      ]
+    },
+    "m10-1/art/feminine-alternate-map.png": {
+      "sha256": "2a39be27a2aa3fd018e471080fadcfb7b9e6e848ce1ce70fc998044d77ac7789",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/feminine-alternate.png": {
+      "sha256": "0dd13e261c29c08938b5eb67873b7fe7a8717b9602f0396834b929d5fe7c5a1c",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/feminine-classic-face.png": {
+      "sha256": "b75617ec90b320c449964bec3f2758a1e9f94877430f22f3be649ecfefe38e5e",
+      "pixels": [
+        208,
+        208
+      ]
+    },
+    "m10-1/art/feminine-classic-map.png": {
+      "sha256": "4a1e11162fa2e14bc90c3d15eb2cc27c842dedb653bca209202907d27fbdadc3",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/feminine-classic.png": {
+      "sha256": "6103a223ca2219311f88b0ff01fca16396f9deb73459c8a381a09987b941e21b",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/field-satchel-map.png": {
+      "sha256": "5115499fdd3ca57f3abe02e470ad2892e7bc007ea8effec7c7f1ff917249d0d2",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/field-satchel-worn.png": {
+      "sha256": "d5343f886555c836ecd1ebe9ca87a78ee2a6d73263dbc12eed9b34a174fe53c7",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/field-satchel.png": {
+      "sha256": "e1aa6ac6efd91c7defb169e33e5d20dcf1ec3b562ebd1ab1ab56d5c7ee8ddc2e",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/jetstream-entrance.png": {
+      "sha256": "7a68e8f7e9674fe49a1d89eeb52dd082a1b8b7e11ee0a326c70302e795d827df",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/jetstream-idle.png": {
+      "sha256": "b0e8963694da2cb864ed91066e52fe39262153cf0d021867881fbbc23c0a5323",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/jetstream-map.png": {
+      "sha256": "aaa0efefc2f8fe37a7d7eed2a36628826141fb561d95fb18dc4d68d389484adf",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/jetstream-still.png": {
+      "sha256": "3683a192be5d9bc050c5b59b94fa0e89021524674478e863dc1e086b1d395ccb",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/jetstream-worn.png": {
+      "sha256": "b05f5a1f0d1e5bb93ce64718aabe80fb02a8daf0594452b64d2d818fc32034ee",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/jetstream.png": {
+      "sha256": "faa19aca84ecbb185b04b50b9836d9877b4413d40b8c5f140169cbf5bb5aadd0",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/layers.json": {
+      "sha256": "68886d9bcc8ea78abf5f43c884b7805d7c80cebfa6223761076b4ab3ecbec732"
+    },
+    "m10-1/art/loopkeeper-frame.png": {
+      "sha256": "e5d179f10f662fce84d66343232211e289e810b63f7c5b6732923f5d0855eca6",
+      "pixels": [
+        396,
+        396
+      ]
+    },
+    "m10-1/art/loopkeeper.png": {
+      "sha256": "f2de739579b4ac8643904d27dd46a90d19105253b72e7bb89a664689d884e261",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "m10-1/art/masculine-alternate-face.png": {
+      "sha256": "46f817faba05aa4755c38aba21d03f38881433df2999be5a54480113ee0c0fb7",
+      "pixels": [
+        208,
+        208
+      ]
+    },
+    "m10-1/art/masculine-alternate-map.png": {
+      "sha256": "71d7bf42a65123d7d661e46da9a00ebb228a6e270a7d8c8440e101ceb4931086",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/masculine-alternate.png": {
+      "sha256": "dd3db42f82ef11b982684f616544007fb82bd061f5cfefaa18dd7fa12b0a17e2",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/masculine-classic-face.png": {
+      "sha256": "380c5d705da2da2c32a65448b6e185a24f5ff7b67a729c6aa0de9290e172f6bd",
+      "pixels": [
+        208,
+        208
+      ]
+    },
+    "m10-1/art/masculine-classic-map.png": {
+      "sha256": "82bbc555e8e04c1d34094a9b084f94fd02fc791d1f82e74d07832686bc8cf3cf",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/masculine-classic.png": {
+      "sha256": "d07f4b7984fd02e9cd16ccc1598db15c74ca411144d1ebf9ed5d8489835400d0",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/meridian-mantle-entrance.png": {
+      "sha256": "3222159c2bd68887e289ff64e7c6a6ca5437d268cafa70f10d605ecc721b9f00",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/meridian-mantle-idle.png": {
+      "sha256": "7e3d1e0ba21343bb7afa1f3748a4d33183f104c96035b7284360cb0b3ebabdbc",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/meridian-mantle-map.png": {
+      "sha256": "7dcbd4d8f553397f036e77875a7f02b921fb37ba94d936440523e18843e7549c",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/meridian-mantle-still.png": {
+      "sha256": "33623e680b914e82642ef1cb1fcb3ded184072033f88b7737c418c65438f0e35",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/meridian-mantle-worn.png": {
+      "sha256": "1661ac0b0f7c3232660224869679cdea9d0b231d0c801316fc8d2abe8c925a97",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/meridian-mantle.png": {
+      "sha256": "2db52ed580fa929b0e026bd0787f81a4218096a4ca1b7b1b68c02bfddfb9eb85",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/nightfall-cloak-map.png": {
+      "sha256": "804ed63a1a99e75b444211d4a0d64b5e1cfeafbf1924fd03f48f985c51f256e0",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/nightfall-cloak-worn.png": {
+      "sha256": "5e03f9af4467d318f75cb39b417dde2488b981e42f58688ecb3e0b648d0bf287",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/nightfall-cloak.png": {
+      "sha256": "e84e0ab6f4f0c7aaaa481288a37d6ebccf43417d4335bc1de6e6fcdc9bae857b",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/nightfall-hood-map.png": {
+      "sha256": "1aa6f65f3d578b3d95460e043b7a90851f6787bbce1140c0ad7e21c7e326d73f",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/nightfall-hood-worn.png": {
+      "sha256": "f41b8b5a96f836105a88031c81f7212c122b2df1a33adbc666d918b8e03f4002",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/nightfall-hood.png": {
+      "sha256": "a652885f9962164b48026227aee0f3e88820862ae3de33ec3bb4f01698130f45",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/nightfall-pack-map.png": {
+      "sha256": "4521e8700595720c62ae24f74267c161867dd5765ee216418a661507848eabbf",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/nightfall-pack-worn.png": {
+      "sha256": "8b2dfe4a3329c2f689e262246c8b9fe2abf863aec82792c05212af18422f884e",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/nightfall-pack.png": {
+      "sha256": "63eecda17a434a63f49061ad35c1263ba8a2d471bd3f55612479d36dd30cb916",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/northlight-pack-entrance.png": {
+      "sha256": "70aa06a5bbffc986003d0340cadb2b36b20e206bd0e28b6617632db471a9e20a",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/northlight-pack-idle.png": {
+      "sha256": "0f90c4a32e22dbbc7d453b16590f2864c2d44b280e2e7f8430e01a5a1dc79fe3",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/northlight-pack-map.png": {
+      "sha256": "4a8748298971ae56c5d8665706b8951beba97f579147e026900104be69144503",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/northlight-pack-still.png": {
+      "sha256": "453fcb25ba2562ad6cccbb4ee830df945f93c20e67272efddb3ba75d9f0435dc",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/northlight-pack-worn.png": {
+      "sha256": "6f846ef4685d9c356c6d0de1015236f2514afe1f0076cc4e87fb9c6fffd99c13",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/northlight-pack.png": {
+      "sha256": "e4f51568fba2d880271ac6a6686ad0f3d2cac991f3190ac9295d11da27e81f08",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/pathfinder-frame.png": {
+      "sha256": "4d4a3d42f2b4e5c03e42444041171960a0957a1b9b0b20a52f8a28c16308a427",
+      "pixels": [
+        396,
+        396
+      ]
+    },
+    "m10-1/art/pathfinder.png": {
+      "sha256": "61d02bab756cd18e82f002f02b98fa3ca8e47851bbf6f0b54010b400fc18322d",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "m10-1/art/ridgeline-hat-map.png": {
+      "sha256": "ce1828b65497d2e9eeb1c8d639e175887deacaa37164073a435f2e85c50d5498",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/ridgeline-hat-worn.png": {
+      "sha256": "4eefc52c948c5bc2f960dfa7cf7d90b5331b8dba1cf01c4a48d3af56a7035e80",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/ridgeline-hat.png": {
+      "sha256": "ac30f9bd7612fbfc733aad5abca77356f60078fc32f7bdfe00fecc1fed236ba9",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/ridgeline-jacket-map.png": {
+      "sha256": "78454e37bd9c6a1007a3a45b2c11555a4d7c8d4808568147fbb8fb53dc9a5efc",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/ridgeline-jacket-worn.png": {
+      "sha256": "2ef91f0a4feb6d5bba311811e7ccdec73529b929e637c6365914136d6a20fe45",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/ridgeline-jacket.png": {
+      "sha256": "cbeaea7db009a582928039956de6606e48bd787d3f06c53c3d38f10dca75421e",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/ridgeline-pack-map.png": {
+      "sha256": "f4fb156ce4049136750c6ca05b801d981258d541dd2345c146a540fd230affec",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/ridgeline-pack-worn.png": {
+      "sha256": "9f4aeb4e01c2cf3b7a8f802807fb7dd8a8a248c18055464d18931195b854ebf3",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/ridgeline-pack.png": {
+      "sha256": "a726a3c03ce2a7e9ba2fb809017e206cf3ba4308305007e231fc40c2ce21bc8e",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/solstice-entrance.png": {
+      "sha256": "a42524f8082223f1f668c23d26fe18546c58bdcafc3e660f6113399a5d916b5b",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/solstice-idle.png": {
+      "sha256": "0d675a3730cd88a36502443420603981af3bbae3bbf9cb267dcbc38f81de33b2",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/solstice-map.png": {
+      "sha256": "997885a019b76b7a4294116fa034b9f414e1b7b31a9af64c91fc0f9f6fc1dce5",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/solstice-still.png": {
+      "sha256": "353f5a2d602ce12626c7888122769a34b5dbe1a6bb8df298ef7580bf8213fc78",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/solstice-worn.png": {
+      "sha256": "d5805f6e6ad549fe10c26fab932c3caa9950836d6427c9778201675b50c3b3d5",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/solstice.png": {
+      "sha256": "8fdbd366c7357db848351f5357ee5a3fe8b8dd09afd07b5f5f664155911c9670",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/surveyor-frame-pack-map.png": {
+      "sha256": "b5df2a5437c89f8ca9751e0b2cede45ae2344eae265d33114363f527a2bce4b5",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/surveyor-frame-pack-worn.png": {
+      "sha256": "792260b523dfc5fca7b54f9ca3ce291d5fa19e50b8205898bc04de268b1c976e",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/surveyor-frame-pack.png": {
+      "sha256": "32f20b970bf8d274b0bf786e366c304d0876cbdddd2f2afc143dda00bcb77fbc",
+      "pixels": [
+        204,
+        204
+      ]
+    },
+    "m10-1/art/surveyor-vest-map.png": {
+      "sha256": "b2c15205663d10188ab3ea8dc3cfdce5725976c123579e73ccd3c74e6c9878c3",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/surveyor-vest-worn.png": {
+      "sha256": "91ad0597039d92871fe53587d87304a8f10c8c48d2d5375ab431fa931ccf77f7",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/surveyor-vest.png": {
+      "sha256": "b16f958d86e90653ff50d206edf0d4e893aacc598a9bd87e255f57bb2fc028e8",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/surveyor-visor-map.png": {
+      "sha256": "7d639eff38afb2b7585bd8e1b03c4d05f0c55f011690ddd812a82774cfa59039",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/surveyor-visor-worn.png": {
+      "sha256": "e58e49529d8e87d03bb707f53d9307dfbfbcbe99c67c8a873995be4939eb97f2",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/surveyor-visor.png": {
+      "sha256": "ff86e62ace919861ca8a2ff3c71a9638f30dbf57c574f9a23fccc4a00158d429",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/art/triple-compass.png": {
+      "sha256": "db650803830cfd9ad8214bac302d16947128810634a56e0a460b4b5b2d984859",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "m10-1/art/wayfarer-frame.png": {
+      "sha256": "39e9a4423334b26687d34a95a170bb356572424fbec316d504fb3071dbbac8ae",
+      "pixels": [
+        396,
+        396
+      ]
+    },
+    "m10-1/art/wayfarer.png": {
+      "sha256": "b1acdc0c9c210b2752e5f947aea586c803139da028b277106762573fa2d7770a",
+      "pixels": [
+        180,
+        180
+      ]
+    },
+    "m10-1/art/windrunner-hood-entrance.png": {
+      "sha256": "565d11704940a7fdf3f1b5f1c63c7632b01d543f1bf17d95d8ebef75d43a707b",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/windrunner-hood-idle.png": {
+      "sha256": "221577c6dde6734717694af657a40061eeedded9e0bfa986b7e932a57592b8c1",
+      "pixels": [
+        328,
+        34
+      ]
+    },
+    "m10-1/art/windrunner-hood-map.png": {
+      "sha256": "593c9c364f8868327ca6b5a81c72be3e80714181c3ee3a8e31663923c8f4ea45",
+      "pixels": [
+        130,
+        150
+      ]
+    },
+    "m10-1/art/windrunner-hood-still.png": {
+      "sha256": "d29c5b4ae2e1985d389f3d4c2879fed69331fc5347eca1865adfc58974d5c3c7",
+      "pixels": [
+        328,
+        272
+      ]
+    },
+    "m10-1/art/windrunner-hood-worn.png": {
+      "sha256": "0c7ec6b644511ff0c7ccfeebde77950e77dcae8a440c3b1b74bfbc716c306db4",
+      "pixels": [
+        336,
+        416
+      ]
+    },
+    "m10-1/art/windrunner-hood.png": {
+      "sha256": "bbd1b2144aea3dd509f9f4b2286426450f2cdc968e9342c395b3b698deca721d",
+      "pixels": [
+        252,
+        252
+      ]
+    },
+    "m10-1/motion.json": {
+      "sha256": "eaba07d8ef2d3dd801a9806acb0cdc2e2e0d43cedfcca3c3ae68412ce3a0c1c4"
+    },
+    "tokens.json": {
+      "sha256": "891a1ceda59448520fc29814ff8abeddc869816b87fdc49434851008624faf71"
+    }
+  }
+}
