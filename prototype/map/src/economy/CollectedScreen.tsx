@@ -1,17 +1,22 @@
-// GOL-04 Reward collected: only the server's confirmed values, before and after.
+// GOL-04 Reward collected: only the server's confirmed values, before and after. A claim that crosses a level
+// shows the goal and level rewards apart (M10.1 R08).
+import { useEffect } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { largeSprite } from "../avatar/sprites";
-import { levelCoins, levelXp } from "../progression/rules";
+import { itemIcon } from "../avatar/sprites";
+import { PushedScreen } from "../navigation/TabScreen";
+import { buildReceipt } from "../progression/model";
+import { Actions, Group, ItemStage, RewardRow } from "../progression/parts";
+import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { levelBounds } from "../progressDisplay";
 import { AppText, Button, Capsule, Coin, ScreenBackground, XpBar, color, layout, radius } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { goalSections, grouped, progressLabel } from "./model";
 
-const stage = require("../../assets/ui/stage-detail.png");
 const burst = require("../../assets/ui/goals/burst.png");
 
 export function CollectedScreen() {
@@ -25,10 +30,19 @@ export function CollectedScreen() {
   const level = Number(params.level ?? 1);
   const bounds = levelBounds(level);
   /** M10.1: levels this claim crossed paid their own Coins into the same balance (R08). */
-  let levelReward = 0;
+  const crossed: number[] = [];
   if (economy.progression) {
-    for (let crossed = level; crossed > 1 && levelXp(crossed) > total - xp; crossed--) levelReward += levelCoins(crossed);
+    for (let n = level; n > 1 && levelXp(n) > total - xp; n--) crossed.unshift(n);
   }
+  const levelReward = crossed.reduce((sum, n) => sum + levelCoins(n), 0);
+  const unlocked = LEVEL_ITEMS.filter((item) => crossed.includes(item.level) && economy.owned.has(item.id));
+  // This screen is the claim's receipt: when nothing else is waiting, it is not repeated by a second one.
+  const pending = buildReceipt(economy.progression?.receipts ?? []);
+  const seen = levelReward && economy.progression?.receipts.every((grant) => grant.origin.startsWith("goal:")) ? pending?.through : undefined;
+  const acknowledge = economy.acknowledge;
+  useEffect(() => {
+    if (seen) void acknowledge(seen);
+  }, [seen, acknowledge]);
   const sections = economy.goals ? goalSections(economy.goals) : null;
   const next = sections
     ? [...sections.daily, ...sections.weekly]
@@ -37,14 +51,38 @@ export function CollectedScreen() {
     : undefined;
   const done = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
 
+  if (crossed.length) {
+    return (
+      <PushedScreen title="Goal collected" testID="collected-screen" onBack={done}>
+        <ItemStage images={[goalIcon(params.icon ?? "xp")]} backdrop={economy.backdrop} height={195} label={params.title ?? "Goal"} />
+        <AppText variant="sheetTitle" accessibilityRole="header" align="center">{params.title ?? "Goal"}</AppText>
+        <AppText variant="windowHeading" tone="textAccent" align="center">{`+${xp} XP  ·  +${coins} Coins`}</AppText>
+        <Group testID="collected-level-reward">
+          {crossed.map((n, i) => (
+            <RewardRow key={n} divided={i > 0} image={goalIcon("xp")} title={`Level ${n}`}
+              detail={n === level ? `${grouped(total - xp)} → ${grouped(total)} XP` : "Level reward"}
+              trailing={levelCoins(n) ? { text: `+${levelCoins(n)} Coins`, tone: "textAccent" } : undefined} />
+          ))}
+          {unlocked.map((item) => (
+            <RewardRow key={item.id} divided image={itemIcon(item.id)} title={item.name} detail={`${item.slot} unlocked`}
+              onPress={() => router.push(`/item/${item.id}`)} />
+          ))}
+        </Group>
+        <AppText variant="body" tone="textSecondary">Your goal and level rewards are separate.</AppText>
+        <Actions>
+          <Button label="Back to goals" icon="check" onPress={done} />
+        </Actions>
+      </PushedScreen>
+    );
+  }
+
   return (
     <ScreenBackground>
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.hero}>
-          <Image source={stage} resizeMode="cover" style={styles.backdrop} accessibilityIgnoresInvertColors />
-          <Image source={burst} resizeMode="contain" style={styles.burst} />
-          <Image source={largeSprite(economy.look)} resizeMode="contain" accessibilityRole="image" accessibilityLabel="Your character" style={styles.character} />
+          <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={320} footInset={70} cell={6} style={styles.scene}
+            behind={<Image source={burst} resizeMode="contain" style={styles.burst} />} />
           <SafeAreaView edges={["top"]} style={styles.badge}>
             <Capsule tone="gold" icon="check" label="Collected" style={styles.centred} />
           </SafeAreaView>
@@ -78,17 +116,8 @@ export function CollectedScreen() {
                 Ready to spend in the Shop
               </AppText>
             </View>
-            <AppText variant="coinValue" tone="textAccent">{`${grouped(balance - coins - levelReward)} → ${grouped(balance)}`}</AppText>
+            <AppText variant="coinValue" tone="textAccent">{`${grouped(balance - coins)} → ${grouped(balance)}`}</AppText>
           </View>
-          {levelReward ? (
-            <View style={[styles.panel, styles.row]} testID="collected-level-reward">
-              <View style={styles.grow}>
-                <AppText variant="cardTitle">{`Level ${level}`}</AppText>
-                <AppText variant="caption" tone="textSecondary">Level reward, added once</AppText>
-              </View>
-              <AppText variant="coinValue" tone="textAccent">{`+${levelReward}`}</AppText>
-            </View>
-          ) : null}
           {next ? (
             <View style={[styles.panel, styles.row]}>
               <Image source={goalIcon(next.goal.icon)} style={styles.icon} />
@@ -108,11 +137,10 @@ export function CollectedScreen() {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" },
   content: { flexGrow: 1 },
-  hero: { height: 320, alignItems: "center", justifyContent: "center", overflow: "hidden", backgroundColor: color.backgroundDeep },
-  burst: { position: "absolute", width: 190, height: 190, top: 84 },
-  character: { width: 126, height: 156 },
+  hero: { height: 320 },
+  scene: { borderRadius: 0, borderWidth: 0 },
+  burst: { position: "absolute", width: 190, height: 190, top: 84, alignSelf: "center" },
   badge: { position: "absolute", top: 12, left: 0, right: 0, alignItems: "center" },
   centred: { alignSelf: "center" },
   body: { paddingHorizontal: layout.screenMargin, paddingVertical: 16, gap: 12 },

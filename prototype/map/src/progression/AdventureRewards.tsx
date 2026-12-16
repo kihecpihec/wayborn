@@ -8,7 +8,7 @@ import { useEconomy } from "../economy/EconomyProvider";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
 import { AppText } from "../ui";
 import { progressionApi } from "./api";
-import { buildReceipt, honorName } from "./model";
+import { buildReceipt, comparison, honorName } from "./model";
 import { grantIcon } from "./LevelScreens";
 import { Group, RewardRow } from "./parts";
 import { PATHS, PATH_NAMES } from "./rules";
@@ -34,6 +34,7 @@ export function AdventureRewards({ expeditionId }: { expeditionId: string }) {
   if (!added) return null;
   const receipt = buildReceipt(added.grants);
   if (!receipt && !added.paths.length) return null;
+  const compare = economy.progression && added.day === economy.progression.today.day ? comparison(economy.progression) : null;
   const name = (id: string) => economy.state?.catalog.find((item) => item.id === id)?.name ?? id;
   const paths = PATHS.filter((path) => added.paths.includes(path));
   return (
@@ -59,6 +60,13 @@ export function AdventureRewards({ expeditionId }: { expeditionId: string }) {
           <RewardRow divided testID="adventure-paths" image={SYMBOL_ICONS[paths[0]]}
             title={paths.length === 3 ? "All three paths" : paths.map((path) => PATH_NAMES[path]).join(" and ")}
             detail={paths.length === 1 ? "One day added" : "One day added to each"} />
+        ) : null}
+        {compare ? (
+          <RewardRow divided testID="adventure-trial" image={SYMBOL_ICONS.triple_compass} title="Triple compass" detail="Compare today’s adventures"
+            onPress={() => {
+              router.back();
+              router.push("/goals/trial-result");
+            }} />
         ) : null}
       </Group>
     </View>

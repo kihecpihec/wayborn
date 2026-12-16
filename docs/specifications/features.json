@@ -3341,6 +3341,13 @@
           "when": "they read tables, call operator functions or delete their account",
           "then": "refuse direct access and remove every progression record with the account",
           "level": "integration"
+        },
+        {
+          "id": "PROGRESSION-10",
+          "given": "a level earned by a walk confirmed on a later date",
+          "when": "the player reads progression and that adventure",
+          "then": "report each equipment unlock with its source, and the adventure mode and finish time only where an adventure paid it",
+          "level": "integration"
         }
       ]
     },
@@ -3414,6 +3421,20 @@
           "when": "they pin, replace, send unknown objectives, complete the pinned one and remove it",
           "then": "keep exactly one valid private pin that stays after completion",
           "level": "integration"
+        },
+        {
+          "id": "MASTERY-08",
+          "given": "two split walks, and a crest earned before a longer repeat",
+          "when": "the player reads progression",
+          "then": "report the day paths and both walks without a crest, and the figures of the adventure that earned the crest",
+          "level": "integration"
+        },
+        {
+          "id": "MASTERY-09",
+          "given": "today adventures that advanced a path",
+          "when": "the trial result is shown",
+          "then": "compare them only when there are at least two, none met the trial and the crest is not yet earned",
+          "level": "domain"
         }
       ]
     },
@@ -3430,6 +3451,7 @@
         "Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.",
         "An authorized full character profile shows only the worn look, its palettes and the equipped backdrop. Inventory, unlock history, days, titles, frames and entrance settings stay private.",
         "Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.",
+        "Level replay, trial and late-confirmation screens state only what confirmed grants and adventures record. A replay pays nothing and gives no haptic.",
         "Low-power pausing needs a native module that is not in the current build and is not delivered until it is decided."
       ],
       "endResult": "The approved animated presentation on every character showcase, with verified behavior on a physical iPhone.",
@@ -3515,6 +3537,20 @@
           "when": "the showcases are opened, backgrounded, recorded and used with Reduce Motion",
           "then": "match the approved animation and pause rules without affecting recording",
           "level": "device"
+        },
+        {
+          "id": "SHOWCASE-12",
+          "given": "rewards from one earlier UTC date confirmed later",
+          "when": "the receipt is worded",
+          "then": "call it late by that date only, name the weekday within six days, and say goals closed only after their grace",
+          "level": "domain"
+        },
+        {
+          "id": "SHOWCASE-13",
+          "given": "a reached level",
+          "when": "its replay is worded",
+          "then": "name a walk, goal or earlier play only when the grant records it, and pay nothing",
+          "level": "domain"
         }
       ]
     }

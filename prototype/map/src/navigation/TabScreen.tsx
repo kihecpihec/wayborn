@@ -107,6 +107,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   pushedContent: { flexGrow: 1, paddingTop: 4, paddingBottom: 28, gap: 14 },
-  pushedBody: { paddingHorizontal: layout.screenMargin, gap: 10 },
+  pushedBody: { flexGrow: 1, paddingHorizontal: layout.screenMargin, gap: 10 },
   bannerSlot: { paddingHorizontal: 16, paddingBottom: 10 },
 });

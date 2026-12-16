@@ -89,12 +89,14 @@ export type ShowcaseProps = {
   label?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Drawn on the scene and behind the wearer, such as a reward burst. */
+  behind?: ReactNode;
   children?: ReactNode;
 };
 
 export function CharacterShowcase({
   look, backdrop, height, footX, footInset = 30, fade = [30, 90], cell = 6, entrance = null, replay = 0, still = false,
-  bareHead = false, wearer = true, shadow = true, label = "Your character", style, testID, children,
+  bareHead = false, wearer = true, shadow = true, label = "Your character", style, testID, behind, children,
 }: ShowcaseProps) {
   const [width, setWidth] = useState(0);
   const focused = useIsFocused();
@@ -140,6 +142,7 @@ export function CharacterShowcase({
           }) : null}
         </View>
       ) : null}
+      {behind}
       {width && wearer ? (
         <Image
           source={largeSprite(bareHead ? { ...avatar, head: BARE_HEAD } : avatar)}

@@ -514,7 +514,7 @@
       ]
     },
     "PROGRESSION": {
-      "digest": "a5de7683783600835cf773817aa7134cd6edf095bbaa5a2cf94597b6efb6fd83",
+      "digest": "987bbc89ee0e0be84117f63a9acbbdb0edea7fe861e6978a7693babf167f8ccc",
       "status": "implemented",
       "scenarios": [
         "PROGRESSION-01",
@@ -525,11 +525,12 @@
         "PROGRESSION-06",
         "PROGRESSION-07",
         "PROGRESSION-08",
-        "PROGRESSION-09"
+        "PROGRESSION-09",
+        "PROGRESSION-10"
       ]
     },
     "MASTERY": {
-      "digest": "6d8f471cf0f3cdbd5c50313c23918955a1febb931c547d0629484d24a5e46521",
+      "digest": "776cbb989524e1f9a643be16c5b5eb2629a107c4662cdefe2169649f79b18936",
       "status": "implemented",
       "scenarios": [
         "MASTERY-01",
@@ -538,11 +539,13 @@
         "MASTERY-04",
         "MASTERY-05",
         "MASTERY-06",
-        "MASTERY-07"
+        "MASTERY-07",
+        "MASTERY-08",
+        "MASTERY-09"
       ]
     },
     "SHOWCASE": {
-      "digest": "e4763a642426ea68315747df28911d3be911dd5aecccaa6886a21c1c696a27c0",
+      "digest": "bd5cc92a1c3c11699576d21f626d3bed47d43c689516b3be15ee25d734a0e396",
       "status": "planned",
       "scenarios": [
         "SHOWCASE-01",
@@ -555,7 +558,9 @@
         "SHOWCASE-08",
         "SHOWCASE-09",
         "SHOWCASE-10",
-        "SHOWCASE-11"
+        "SHOWCASE-11",
+        "SHOWCASE-12",
+        "SHOWCASE-13"
       ]
     }
   }

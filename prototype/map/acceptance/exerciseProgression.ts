@@ -11,6 +11,7 @@ const cases: Record<string, string> = {
   "PROGRESSION-07": "an achievements read at level 10",
   "PROGRESSION-08": "acknowledging is monotonic",
   "PROGRESSION-09": "clients cannot read or write|deleting the account removes",
+  "PROGRESSION-10": "each unlock says how it arrived",
   "MASTERY-01": "a familiar 3.2 km loop",
   "MASTERY-02": "two walks that split the evidence",
   "MASTERY-03": "revisits are summed before dividing",
@@ -18,6 +19,7 @@ const cases: Record<string, string> = {
   "MASTERY-05": "an open route closes no loop",
   "MASTERY-06": "each ladder step grants",
   "MASTERY-07": "one private pin",
+  "MASTERY-08": "the view reports the crest's own adventure",
   "SHOWCASE-01": "an older app reads a newer worn item",
   "SHOWCASE-02": "a save with anything unowned",
   "SHOWCASE-03": "owned styles, titles and frames",
@@ -26,11 +28,14 @@ const cases: Record<string, string> = {
 };
 // Pure client rules run in their unit files. SHOWCASE-11 needs a physical iPhone and stays a TODO.
 const unitCases: Record<string, [string, string]> = {
+  "MASTERY-09": ["src/progressionModel.test.ts", "two walks are compared only when"],
   "SHOWCASE-06": ["src/showcaseMotion.test.ts", "strips and ambient loops show whole frames"],
   "SHOWCASE-07": ["src/progressionModel.test.ts", "the most recently equipped eligible entrance leads"],
   "SHOWCASE-08": ["src/earnedArt.test.ts", "the app composes every new item and palette exactly"],
   "SHOWCASE-09": ["src/progressionModel.test.ts", "one receipt combines a batch"],
   "SHOWCASE-10": ["src/progressionModel.test.ts", "a server without progression or before activation"],
+  "SHOWCASE-12": ["src/progressionModel.test.ts", "a confirmation is late only when"],
+  "SHOWCASE-13": ["src/progressionModel.test.ts", "a level replay says only what its grant records"],
 };
 export const progressionScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 

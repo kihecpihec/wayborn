@@ -11,7 +11,11 @@ export type Grant = {
   /** history, sync, adventure:<id> or goal:<goal>:<window>. */
   origin: string;
   grantedAt: number;
+  /** When and how the paying adventure was recorded; only for adventure origins. */
+  finishedAt?: number;
+  mode?: Mode;
 };
+export type Mode = "walk" | "run" | "cycle";
 export type StyleChoice = { palette?: string; entrance?: boolean; entranceAt?: number };
 export type ProgressionAppearance = SavedAppearance & {
   backdrop: BackdropId;
@@ -22,7 +26,11 @@ export type ProgressionAppearance = SavedAppearance & {
   outfitAt: number | null;
   packAt: number | null;
 };
-export type TodayAdventure = { mode: "walk" | "run" | "cycle"; finishedAt: number; distanceM: number; places: number; loop: boolean };
+export type TodayAdventure = { mode: Mode; finishedAt: number; distanceM: number; places: number; loop: boolean; trialMet: boolean };
+/** The confirmed adventure behind the earned Triple compass crest. */
+export type Crest = {
+  mode: Mode; finishedAt: number; distanceM: number; newPlaces: number; revisits: number; takenCells: number; guildProtected: number;
+};
 export type ProgressionView = {
   status: "ok";
   version: string;
@@ -33,11 +41,14 @@ export type ProgressionView = {
   inventory: { itemId: string; source: string; acquiredAt: number }[];
   appearance: ProgressionAppearance;
   days: Record<Path, number>;
-  today: { day: number; places: number; effortM: number; loop: boolean; adventures: TodayAdventure[] };
+  today: { day: number; places: number; effortM: number; loop: boolean; paths: Path[]; adventures: TodayAdventure[] };
   honors: string[];
   pin: { objective: string; pinnedAt: number } | null;
   receipts: Grant[];
   history: Grant[];
+  /** Every equipment and patch grant, with how it arrived. */
+  unlocks: Grant[];
+  crest: Crest | null;
   unknownLoops: boolean;
 };
 export type AdventureRewards = { status: "ok"; day: number; grants: Grant[]; paths: Path[]; trialMet: boolean };

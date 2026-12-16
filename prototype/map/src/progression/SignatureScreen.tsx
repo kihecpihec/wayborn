@@ -3,12 +3,12 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
-import { OfflineNotice } from "../economy/OfflineNotice";
 import { PushedScreen } from "../navigation/TabScreen";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import { AppText, Button, Capsule, Segmented, color, haptics, radius, useReduceMotion } from "../ui";
+import { AppText, Button, Capsule, Icon, Segmented, color, haptics, radius, useReduceMotion } from "../ui";
 import { SIGNATURES, signaturePath } from "./rules";
-import { SectionHead } from "./parts";
+import { Actions, SectionHead } from "./parts";
+import { CollectionStale, ProgressUnavailable } from "./states";
 
 const ENTRANCE_NAMES = { loopkeeper: "Compass orbit", pathfinder: "Constellation", wayfarer: "Ribbons" };
 
@@ -25,12 +25,13 @@ export function SignatureScreen() {
   const [replay, setReplay] = useState(0);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [stale, setStale] = useState(false);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
 
   if (!view || !path) {
     return (
       <PushedScreen title="Signature item" testID="signature-screen" onBack={back}>
-        <OfflineNotice what="this item" />
+        <ProgressUnavailable what="your signature items" />
       </PushedScreen>
     );
   }
@@ -58,7 +59,8 @@ export function SignatureScreen() {
       styles: {
         [signature.item]: {
           ...(hasPalette ? { palette: shownPalette === "alternate" ? signature.palette : null } : {}),
-          ...(hasEntrance ? { entrance: shownEntrance === "on" } : {}),
+          // With Reduce Motion the entrance is not offered, so the saved choice is left as it is.
+          ...(hasEntrance && !reduce ? { entrance: shownEntrance === "on" } : {}),
         },
       },
     });
@@ -69,10 +71,22 @@ export function SignatureScreen() {
       setEntrance(null);
       setMessage("Saved");
     } else {
+      if (result && ["not_owned", "wrong_slot", "unknown_item"].includes(result.status)) setStale(true);
       haptics.failure();
       setMessage("Couldn’t save. Your saved look hasn’t changed.");
     }
   };
+
+  if (stale) {
+    return (
+      <PushedScreen title="Collection" testID="signature-screen" onBack={back}>
+        <CollectionStale onRefreshed={() => {
+          setStale(false);
+          setMessage(null);
+        }} />
+      </PushedScreen>
+    );
+  }
 
   return (
     <PushedScreen title={signature.name} testID="signature-screen" onBack={back}>
@@ -80,28 +94,39 @@ export function SignatureScreen() {
         entrance={replay || shownEntrance === "on" ? variant : null} replay={replay}>
         <Capsule tone="accent" label="Preview" style={styles.chip} />
       </CharacterShowcase>
-      <SectionHead title="Colors" action="Play motion" onPress={() => setReplay((n) => n + 1)} />
+      <SectionHead title="Colors" {...(reduce ? {} : { action: "Play motion", onPress: () => setReplay((n) => n + 1) })} />
       <Segmented label="Colors" value={shownPalette} onChange={setPalette}
         options={[{ value: "original", label: "Original" }, { value: "alternate", label: signature.paletteName }]} />
       <AppText variant="caption" tone="textSecondary">{hasPalette ? "Unlocked at 50 days" : "Preview only · Unlocks at 50 days"}</AppText>
-      <SectionHead title="Entrance" />
-      <Segmented label="Entrance" value={shownEntrance} onChange={setEntrance}
-        options={[{ value: "off", label: "Off" }, { value: "on", label: ENTRANCE_NAMES[path] }]} />
-      <AppText variant="caption" tone="textSecondary">{hasEntrance ? "Stage only · Unlocked at 100 days" : "Preview only · Unlocks at 100 days"}</AppText>
       {reduce ? (
         <View style={styles.panel} testID="reduce-motion-note">
-          <AppText variant="cardTitle">Reduce Motion is on</AppText>
-          <AppText variant="caption" tone="textSecondary">Your showcases stay still. Your choices are still saved.</AppText>
+          <View style={styles.panelHead}>
+            <Icon name="moon" size={20} color={color.textSecondary} />
+            <AppText variant="cardTitle">Motion is off</AppText>
+          </View>
+          <AppText variant="body" tone="textSecondary">
+            {`Your ${hasEntrance ? "colors and entrance are" : "colors are"} saved. This preview stays still while Reduce Motion is on.`}
+          </AppText>
         </View>
-      ) : null}
-      <Button label="Save appearance" icon="check" loading={saving} disabled={!owned || lockedChoice} onPress={() => void save()} />
-      {!owned ? <AppText variant="caption" tone="textSecondary" align="center">Unlocks at 20 days.</AppText> : null}
-      {message ? <AppText accessibilityRole="alert" tone={message === "Saved" ? "textSuccess" : "textDanger"} align="center">{message}</AppText> : null}
+      ) : (
+        <>
+          <SectionHead title="Entrance" />
+          <Segmented label="Entrance" value={shownEntrance} onChange={setEntrance}
+            options={[{ value: "off", label: "Off" }, { value: "on", label: ENTRANCE_NAMES[path] }]} />
+          <AppText variant="caption" tone="textSecondary">{hasEntrance ? "Stage only · Unlocked at 100 days" : "Preview only · Unlocks at 100 days"}</AppText>
+        </>
+      )}
+      <Actions>
+        <Button label="Save appearance" icon="check" loading={saving} disabled={!owned || lockedChoice} onPress={() => void save()} />
+        {!owned ? <AppText variant="caption" tone="textSecondary" align="center">Unlocks at 20 days.</AppText> : null}
+        {message ? <AppText accessibilityRole="alert" tone={message === "Saved" ? "textSuccess" : "textDanger"} align="center">{message}</AppText> : null}
+      </Actions>
     </PushedScreen>
   );
 }
 
 const styles = StyleSheet.create({
   chip: { position: "absolute", left: 12, top: 12 },
-  panel: { padding: 14, gap: 4, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
+  panel: { padding: 16, gap: 8, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
+  panelHead: { flexDirection: "row", alignItems: "center", gap: 12 },
 });

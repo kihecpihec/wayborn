@@ -5,7 +5,7 @@ import {
   BACKDROP_NAMES, LADDER, LEVEL_ITEMS, PATHS, PATH_NAMES, PATH_RULES, SIGNATURES, levelXp, stepName,
   type BackdropId, type Path, type StepKind,
 } from "./rules.ts";
-import type { Grant, ProgressionAppearance, ProgressionView } from "./types.ts";
+import type { Crest, Grant, Mode, ProgressionAppearance, ProgressionView, TodayAdventure } from "./types.ts";
 
 type Inactive = { status: "inactive" };
 
@@ -79,10 +79,105 @@ export type Receipt = {
   backdrops: BackdropId[];
   honors: Grant[];
   patches: number[];
+  /** Paths that reached a ladder step here, including the 20-day step, which is an equipment grant. */
+  paths: Path[];
+  /** The highest of those steps in days, or 0. */
+  days: number;
   past: boolean;
+  /** The earlier UTC day whose adventure was only now confirmed, when the whole receipt comes from that one day. */
+  late: number | null;
+  /** "walk", "run" or "ride" when every paying adventure was recorded that way, else "adventure". */
+  word: string;
   /** Level coins only: shown as a line, never as a full receipt. */
   compact: boolean;
 };
+
+const DAY_MS = 86_400_000;
+export const utcDay = (time: number) => Math.floor(time / DAY_MS);
+
+/** The day a delayed confirmation belongs to, or null for anything else. */
+export function lateDay(grants: readonly Grant[]): number | null {
+  const days = new Set(grants.map((g) =>
+    g.finishedAt !== undefined && utcDay(g.grantedAt) > utcDay(g.finishedAt) ? utcDay(g.finishedAt) : null));
+  const [day] = days;
+  return days.size === 1 ? (day ?? null) : null;
+}
+
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+/** "Monday" within the last six days, else "12 December". A weekday alone would be ambiguous further back. */
+export function dayName(day: number, today: number): string {
+  const date = new Date(day * DAY_MS);
+  return today - day < 7 ? WEEKDAYS[date.getUTCDay()] : `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+}
+/** Goals of a day can be collected until a day after it ends (the server's grace). */
+export const dailyGoalsClosed = (day: number, serverNow: number) => serverNow >= (day + 2) * DAY_MS;
+
+export const MODE_WORDS: Record<Mode, string> = { walk: "walk", run: "run", cycle: "ride" };
+
+function oneWord(grants: readonly Grant[]): string {
+  const modes = new Set(grants.flatMap((g) => (g.mode ? [g.mode] : [])));
+  const [mode] = modes;
+  return modes.size === 1 && mode ? MODE_WORDS[mode] : "adventure";
+}
+
+/** How one level's reward arrived, told only as far as the grant records it. */
+export function levelStory(level: number, grant: Grant | undefined): string {
+  if (grant?.mode) return `You reached level ${level} on this ${MODE_WORDS[grant.mode]}.`;
+  if (grant?.origin.startsWith("goal:")) return `You reached level ${level} by collecting a goal.`;
+  if (grant?.origin === "history") return `You reached level ${level} on earlier adventures.`;
+  return `You reached level ${level}.`;
+}
+/** The equipment or patch grant of a level. */
+export const levelUnlock = (level: number, unlocks: readonly Grant[]) => {
+  const item = LEVEL_ITEMS.find((entry) => entry.level === level)?.id;
+  return unlocks.find((g) => (g.kind === "item" && g.ref === item) || (g.kind === "patch" && g.ref === String(level)));
+};
+
+const kilometres = (metres: number) => `${(Math.floor(metres / 100) / 10).toFixed(1)} km`;
+
+/** The three requirements as the earned adventure met them (T03). */
+export function crestRows(crest: Crest) {
+  const places = crest.newPlaces + Math.floor(crest.revisits / 5);
+  const made = [
+    ...(crest.newPlaces ? [countLabel(crest.newPlaces, "new place")] : []),
+    ...(crest.revisits ? [countLabel(crest.revisits, "revisit")] : []),
+  ];
+  return {
+    distance: `${kilometres(crest.distanceM)} ${MODE_WORDS[crest.mode]}`,
+    places: countLabel(places, "place"),
+    placesDetail: made.join(" · "),
+    loop: crest.takenCells > 0 ? "Closed and claimed new ground"
+      : crest.guildProtected > 0 ? "Closed on protected ground" : "Closed on ground you already held",
+  };
+}
+
+const dayPart = (time: number) => {
+  const hour = new Date(time).getHours();
+  return hour < 12 ? "Morning" : hour < 18 ? "Afternoon" : "Evening";
+};
+/**
+ * T04: today's adventures together moved at least one path, but no single one met all of Triple compass. Null when
+ * there is nothing to compare.
+ */
+export function comparison(view: Pick<ProgressionView, "today" | "honors">) {
+  const { adventures, paths } = view.today;
+  if (adventures.length < 2 || !paths.length || view.honors.includes("trial:triple_compass") || adventures.some((a) => a.trialMet)) return null;
+  const walks = adventures.every((a) => a.mode === "walk");
+  const many = walks ? "walks" : "adventures";
+  const all = adventures.length === 2 ? `Both ${many}` : `All ${adventures.length} ${many}`;
+  return {
+    title: `${["One path", "Two paths", "Three paths"][paths.length - 1]} advanced`,
+    body: `${all} counted toward today’s mastery. Triple compass needs all three feats in a single adventure.`,
+    heading: `Today’s ${many}`,
+    rows: adventures.map((a: TodayAdventure) => ({
+      key: String(a.finishedAt),
+      mode: a.mode,
+      title: `${dayPart(a.finishedAt)} · ${kilometres(a.distanceM)}`,
+      detail: `${countLabel(a.places, "place")} · ${a.loop ? "One valid loop" : "No loop"}`,
+    })),
+  };
+}
 
 const levelOf = (grant: Grant) => Number(/^(?:level:(\d+):coins|achievement:level_(\d+))$/.exec(grant.key)?.slice(1).find(Boolean) ?? 0);
 
@@ -96,6 +191,10 @@ export function buildReceipt(grants: readonly Grant[]): Receipt | null {
   const backdrops = [...new Set(of("backdrop").map((g) => g.ref))] as BackdropId[];
   const patches = of("patch").map((g) => Number(g.ref)).sort((a, b) => a - b);
   const honors = grants.filter((g) => !["coins", "achievement", "item", "backdrop", "patch"].includes(g.kind));
+  const steps = grants.flatMap((g) => {
+    const step = /^(loopkeeper|pathfinder|wayfarer):(\d+)$/.exec(g.key);
+    return step ? [{ path: step[1] as Path, days: Number(step[2]) }] : [];
+  });
   return {
     through: Math.max(...grants.map((g) => g.seq)),
     keys: grants.map((g) => g.key),
@@ -106,7 +205,11 @@ export function buildReceipt(grants: readonly Grant[]): Receipt | null {
     backdrops,
     honors,
     patches,
+    paths: PATHS.filter((path) => steps.some((step) => step.path === path)),
+    days: Math.max(0, ...steps.map((step) => step.days)),
     past: grants.every((g) => g.origin === "history"),
+    late: lateDay(grants),
+    word: oneWord(grants),
     compact: !items.length && !backdrops.length && !honors.length && !patches.length,
   };
 }
@@ -141,8 +244,7 @@ export function receiptTitle(receipt: Receipt): string {
   if (receipt.past) return "Your past adventures";
   if (levels.length > 1) return `Level ${levels[0] - 1} to ${levels[levels.length - 1]}`;
   if (levels.length === 1) return "Level up!";
-  const day = receipt.honors.map((g) => Number(g.key.split(":")[1])).filter(Boolean);
-  if (day.length) return `Day ${Math.max(...day)}`;
+  if (receipt.days) return `Day ${receipt.days}`;
   if (receipt.honors.some((g) => g.kind === "crest")) return "Triple compass";
   return "New rewards";
 }

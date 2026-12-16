@@ -2,7 +2,7 @@
 // server's clock. Places waiting to sync are drawn dashed and never counted.
 import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { TabScreen } from "../navigation/TabScreen";
 import { useProfileModel } from "../profile/ProfileScreen";
@@ -46,6 +46,12 @@ export function GoalsScreen() {
   const end = (cards: GoalCard[]) => cards[0]?.window.end;
   const progression = economy.progression;
   const [segment, setSegment] = useState<"goals" | "mastery" | "trials">("goals");
+  // Another screen can ask for a segment once ("View mastery"); the request is cleared when honoured.
+  const { section } = useLocalSearchParams<{ section?: string }>();
+  if (section === "mastery" && segment !== "mastery") setSegment("mastery");
+  useEffect(() => {
+    if (section) router.setParams({ section: undefined });
+  }, [section, router]);
   const pinned = progression?.pin ? objective(progression.pin.objective, progression) : null;
 
   // A window that rolled over while the screen was open: ask the server for the new one.

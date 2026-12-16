@@ -4,7 +4,6 @@ import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
-import { OfflineNotice } from "../economy/OfflineNotice";
 import { PushedScreen } from "../navigation/TabScreen";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
@@ -12,6 +11,7 @@ import { AppText, Capsule, haptics } from "../ui";
 import { honorName } from "./model";
 import { Group, RewardRow } from "./parts";
 import { PATHS, ROMAN, type Path } from "./rules";
+import { ProgressUnavailable } from "./states";
 
 const split = (key: string) => key.split(":") as [Path, string];
 const isPathHonor = (key: string) => PATHS.includes(split(key)[0]);
@@ -31,7 +31,7 @@ export function HonorsSection() {
   const router = useRouter();
   const economy = useEconomy();
   const view = economy.progression;
-  if (!view) return <OfflineNotice what="your honors" />;
+  if (!view) return <ProgressUnavailable what="your honors" />;
   const { title, frame } = view.appearance;
   const emblems = emblemsOf(view.honors);
   return (
@@ -78,7 +78,7 @@ export function HonorsScreen() {
   };
   return (
     <PushedScreen title={heading} testID="honors-screen" onBack={() => router.back()}>
-      {!view ? <OfflineNotice what="your honors" /> : (
+      {!view ? <ProgressUnavailable what="your honors" /> : (
         <>
           {keys.length ? null : (
             <AppText variant="body" tone="textSecondary">

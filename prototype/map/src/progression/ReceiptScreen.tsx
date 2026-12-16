@@ -1,6 +1,6 @@
 // One receipt for everything newly granted (R03, R05, L02, L07). Skippable; closing it only marks it seen.
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { itemIcon } from "../avatar/sprites";
@@ -8,31 +8,17 @@ import { useEconomy } from "../economy/EconomyProvider";
 import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { REVEAL_STEPS, REVEAL_STEP_MS } from "../showcase/motion";
-import { AppText, Button, Capsule, GlassRoundButton, ProgressTrack, color, haptics, layout, radius, useReduceMotion } from "../ui";
+import { AppText, Button, Capsule, GlassRoundButton, NavHeader, ProgressTrack, color, haptics, layout, radius } from "../ui";
 import { grantIcon } from "./LevelScreens";
-import { buildReceipt, countLabel, honorName, levelProgress, numberRanges, receiptCounts, receiptTitle, type Receipt } from "./model";
-import { Group, ItemStage, RewardRow } from "./parts";
-import { BACKDROP_NAMES, PATHS, PATH_NAMES, signaturePath } from "./rules";
 
-const burst = require("../../assets/progression/burst.png");
+import {
+  buildReceipt, countLabel, dailyGoalsClosed, dayName, honorName, levelProgress, numberRanges, receiptCounts, receiptTitle, utcDay,
+  type Receipt,
+} from "./model";
+import { Group, ItemStage, Reveal, RewardRow } from "./parts";
+import { BACKDROP_NAMES, PATHS, PATH_NAMES, SIGNATURES, signaturePath } from "./rules";
 
-/** The approved 160 ms reveal: four 40 ms steps, none with Reduce Motion. */
-function Reveal() {
-  const reduce = useReduceMotion();
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => setStep((n) => (n >= REVEAL_STEPS ? n : n + 1)), REVEAL_STEP_MS);
-    return () => clearInterval(timer);
-  }, []);
-  if (reduce || step >= REVEAL_STEPS) return null;
-  const size = 90 + step * 50;
-  return (
-    <View style={styles.burstFrame} pointerEvents="none">
-      <Image source={burst} style={{ width: size, height: size, opacity: 1 - step / REVEAL_STEPS }} accessibilityIgnoresInvertColors />
-    </View>
-  );
-}
+const COIN = require("../../assets/ui/coin.png");
 
 export function ReceiptScreen() {
   const router = useRouter();
@@ -68,7 +54,61 @@ export function ReceiptScreen() {
     router.back();
     router.push(params ? { pathname: path as "/profile/customize", params } : (path as "/profile"));
   };
+  const { paths } = receipt;
   const honorPaths = [...new Set(receipt.honors.flatMap((g) => PATHS.filter((path) => path === g.ref).map((path) => PATH_NAMES[path])))];
+
+  // T08: an adventure from an earlier day was only now confirmed and moved a mastery path.
+  if (receipt.late !== null && paths.length && economy.progression) {
+    const { serverNow } = economy.progression;
+    const day = dayName(receipt.late, utcDay(serverNow));
+    const signature = receipt.items.find((id) => signaturePath(id));
+    const piece = signature ? SIGNATURES[signaturePath(signature)!].name.split(" ").at(-1)!.toLowerCase() : null;
+    const worn = receipt.items.reduce((look, id) => ({ ...look, [slot(id)]: id }), economy.look);
+    return (
+      <SafeAreaView style={styles.safe} testID="receipt-screen">
+        <ScrollView contentContainerStyle={styles.content}>
+          <NavHeader title={paths.length === 1 ? PATH_NAMES[paths[0]] : "Mastery"} onBack={close} />
+          <View>
+            <CharacterShowcase look={worn} backdrop={economy.backdrop} height={215} footInset={32} cell={5.5}
+              entrance={signature ? signature : null}>
+              <Capsule tone="success" label="Confirmed" style={styles.chip} />
+            </CharacterShowcase>
+            <Reveal />
+          </View>
+          <AppText variant="goalsTitle" tone="textAccent" accessibilityRole="header">{`Day ${receipt.days}`}</AppText>
+          <AppText variant="body" tone="textSecondary" testID="receipt-late">
+            {`Your ${receipt.word} from ${day} just synced. It counts toward ${day}’s mastery.`}
+          </AppText>
+          <Group testID="receipt-rewards">
+            {receipt.items.map((id, i) => (
+              <RewardRow key={id} divided={i > 0} image={itemIcon(id)} title={name(id)}
+                detail={signaturePath(id) ? "Signature · Unlocked" : "Equipment · Unlocked"} onPress={() => go(`/item/${id}`)} />
+            ))}
+            {receipt.honors.map((grant, i) => (
+              <RewardRow key={grant.key} divided={i > 0 || receipt.items.length > 0} image={grantIcon(grant)} title={honorName(grant.key)}
+                detail={grant.kind === "crest" ? "Crest earned" : "Honor · Unlocked"} />
+            ))}
+            {receipt.backdrops.map((id) => (
+              <RewardRow key={id} divided image={BACKDROP_THUMBS[id]} title={BACKDROP_NAMES[id]} detail="Backdrop · Unlocked"
+                onPress={() => go("/profile/customize", { section: "backdrops" })} />
+            ))}
+            {receipt.coins ? <RewardRow divided image={COIN} title={`${grouped(receipt.coins)} Coins`} detail="Already in your wallet" /> : null}
+          </Group>
+          <AppText variant="body" tone="textSecondary">
+            {`${dailyGoalsClosed(receipt.late, serverNow) ? `${day}’s daily goal has closed. ` : ""}${
+              piece ? `Your new ${piece} is already in your collection.` : "Your new rewards are already saved."}`}
+          </AppText>
+        </ScrollView>
+        <View style={styles.action}>
+          {signature ? (
+            <Button label={`Preview ${piece}`} icon="owned" onPress={() => go(`/item/${signature}`)} />
+          ) : (
+            <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
+          )}
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   const rows: (Omit<ComponentProps<typeof RewardRow>, "divided"> & { id: string })[] = receipt.past
     ? [
@@ -181,7 +221,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   closeRow: { alignItems: "flex-end" },
   chip: { position: "absolute", left: 12, top: 12 },
-  burstFrame: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   action: { paddingHorizontal: layout.screenMargin, paddingBottom: 8 },
   panel: { padding: 16, gap: 10, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
   line: { flexDirection: "row", alignItems: "center", gap: 8 },

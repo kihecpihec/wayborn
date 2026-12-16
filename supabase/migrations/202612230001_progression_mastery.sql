@@ -717,10 +717,14 @@ $$;
 
 -- Client contract -----------------------------------------------------------------------------------
 
+-- A grant paid by an adventure also says when that adventure finished, so a late confirmation can be worded honestly.
 create function public.progression_grant_json(g public.reward_grants) returns jsonb
-language sql immutable set search_path = '' as $$
+language sql stable set search_path = '' as $$
   select jsonb_build_object('seq', g.seq, 'key', g.key, 'kind', g.kind, 'ref', g.ref, 'coins', g.coins,
-    'origin', g.origin, 'grantedAt', g.granted_at);
+    'origin', g.origin, 'grantedAt', g.granted_at)
+    || coalesce((select jsonb_build_object('finishedAt', x.finished_at, 'mode', x.mode) from public.expeditions x
+      where x.user_id = g.user_id
+        and x.id = case when g.origin like 'adventure:%' then substr(g.origin, 11)::uuid end), '{}'::jsonb);
 $$;
 
 -- The signed-in player's own progression. A read never grants anything.
@@ -760,10 +764,13 @@ begin
         'wayfarer', count(*) filter (where path = 'wayfarer'))
       from public.mastery_days where user_id = v_user),
     'today', jsonb_build_object('day', v_day, 'places', v_today.places, 'effortM', v_today.effort, 'loop', v_today.loop_closed,
+      'paths', (select coalesce(jsonb_agg(path order by path), '[]'::jsonb) from public.mastery_days
+        where user_id = v_user and day = v_day),
       'adventures', (select coalesce(jsonb_agg(jsonb_build_object('mode', x.mode, 'finishedAt', x.finished_at,
             'distanceM', (x.result ->> 'distanceM')::numeric,
             'places', (x.result ->> 'newCellCount')::bigint + floor((x.result ->> 'revisitedCellCount')::bigint / 5),
-            'loop', coalesce(x.result -> 'capture' ->> 'status' = 'captured', false)) order by x.finished_at), '[]'::jsonb)
+            'loop', coalesce(x.result -> 'capture' ->> 'status' = 'captured', false),
+            'trialMet', public.progression_trial_met(x.mode, x.result)) order by x.finished_at), '[]'::jsonb)
         from public.expeditions x where x.user_id = v_user and x.finished_at >= v_day * 86400000::bigint
           and x.finished_at < (v_day + 1) * 86400000::bigint)),
     'honors', (select coalesce(jsonb_agg(key order by key), '[]'::jsonb) from public.reward_grants
@@ -773,6 +780,19 @@ begin
       from public.reward_grants g where g.user_id = v_user and g.seq > v_through),
     'history', (select coalesce(jsonb_agg(public.progression_grant_json(g) order by g.seq), '[]'::jsonb)
       from public.reward_grants g where g.user_id = v_user and g.origin = 'history'),
+    -- How each piece of equipment and patch arrived, for the level replay.
+    'unlocks', (select coalesce(jsonb_agg(public.progression_grant_json(g) order by g.seq), '[]'::jsonb)
+      from public.reward_grants g where g.user_id = v_user and g.kind in ('item', 'patch')),
+    -- The adventure that shows the earned crest: the one that paid it, else the earliest that meets the trial.
+    'crest', (select jsonb_build_object('mode', x.mode, 'finishedAt', x.finished_at,
+          'distanceM', (x.result ->> 'distanceM')::numeric,
+          'newPlaces', (x.result ->> 'newCellCount')::bigint,
+          'revisits', (x.result ->> 'revisitedCellCount')::bigint,
+          'takenCells', coalesce((x.result -> 'capture' ->> 'takenCells')::integer, 0),
+          'guildProtected', coalesce((x.result -> 'capture' ->> 'guildProtected')::integer, 0))
+      from public.reward_grants g join public.expeditions x on x.user_id = g.user_id
+      where g.user_id = v_user and g.key = 'trial:triple_compass' and public.progression_trial_met(x.mode, x.result)
+      order by (g.origin = 'adventure:' || x.id) desc, x.finished_at, x.id limit 1),
     -- Adventures recorded before loops were captured: whether they closed one cannot be known.
     'unknownLoops', exists (select 1 from public.expeditions x where x.user_id = v_user and not x.result ? 'capture'));
 end;

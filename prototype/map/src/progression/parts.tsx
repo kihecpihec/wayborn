@@ -1,8 +1,33 @@
 // Shared pieces of the M10.1 screens (Mastery design package): grouped reward rows and the item-only stage.
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import { AppText, Icon, color, haptics, radius } from "../ui";
+import { REVEAL_STEPS, REVEAL_STEP_MS } from "../showcase/motion";
+import { AppText, Icon, color, haptics, radius, useReduceMotion } from "../ui";
+
+const burst = require("../../assets/progression/burst.png");
+
+/** The approved 160 ms reveal: four 40 ms steps, none with Reduce Motion. */
+export function Reveal() {
+  const reduce = useReduceMotion();
+  const [step, setStep] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setStep((n) => (n >= REVEAL_STEPS ? n : n + 1)), REVEAL_STEP_MS);
+    return () => clearInterval(timer);
+  }, []);
+  if (reduce || step >= REVEAL_STEPS) return null;
+  const size = 90 + step * 50;
+  return (
+    <View style={styles.burstFrame} pointerEvents="none">
+      <Image source={burst} style={{ width: size, height: size, opacity: 1 - step / REVEAL_STEPS }} accessibilityIgnoresInvertColors />
+    </View>
+  );
+}
+
+/** The screen's actions, kept at the bottom of a short screen as drawn and after the content of a long one. */
+export function Actions({ children }: { children: ReactNode }) {
+  return <View style={styles.actions}>{children}</View>;
+}
 
 export function Group({ children, testID }: { children: ReactNode; testID?: string }) {
   return <View style={styles.group} testID={testID}>{children}</View>;
@@ -78,6 +103,8 @@ export function SectionHead({ title, action, onPress }: { title: string; action?
 }
 
 const styles = StyleSheet.create({
+  burstFrame: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  actions: { marginTop: "auto", gap: 10 },
   group: { borderRadius: radius.card, backgroundColor: color.surfaceRaised, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 60 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.progressTrack },

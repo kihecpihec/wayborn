@@ -40,6 +40,7 @@ export const icons = {
   clock: symbol("calendar.badge.clock", "event"), // calendar-clock
   signIn: symbol("person.crop.circle.badge.exclamationmark", "login"), // log-in
   offline: symbol("wifi.slash", "wifi_off"), // wifi-off
+  cloudOff: symbol("icloud.slash", "cloud_off"), // cloud-off (M10.1 S02)
   gpsGood: symbol("cellularbars", "signal_cellular_alt"), // signal
   gpsAcquiring: symbol("hourglass", "hourglass_empty"), // loader
   gpsWeak: symbol("exclamationmark.triangle", "signal_cellular_alt_2_bar"), // signal-low

@@ -1185,6 +1185,7 @@ Acceptance scenarios:
 - **PROGRESSION-07** (integration): Given an account reaching level 10; when the XP settlement races achievement reads; then pay each achievement and level exactly once.
 - **PROGRESSION-08** (integration): Given unacknowledged receipts; when the client acknowledges, repeats an older value and sends a value past the end; then hide only reached receipts, never remove a reward and never hide later ones.
 - **PROGRESSION-09** (integration): Given players and anonymous clients; when they read tables, call operator functions or delete their account; then refuse direct access and remove every progression record with the account.
+- **PROGRESSION-10** (integration): Given a level earned by a walk confirmed on a later date; when the player reads progression and that adventure; then report each equipment unlock with its source, and the adventure mode and finish time only where an adventure paid it.
 
 ## MASTERY: Mastery paths, Compass Trials and the pinned objective
 
@@ -1214,6 +1215,8 @@ Acceptance scenarios:
 - **MASTERY-05** (integration): Given a late confirmation of an open route and one with no capture evidence; when they are confirmed; then count their own past date for distance only and nothing for Loopkeeper.
 - **MASTERY-06** (integration): Given day counts at every threshold boundary; when the paths are reconciled; then grant exactly the reached ladder steps, with one numbered frame per 365 days.
 - **MASTERY-07** (integration): Given a signed-in player; when they pin, replace, send unknown objectives, complete the pinned one and remove it; then keep exactly one valid private pin that stays after completion.
+- **MASTERY-08** (integration): Given two split walks, and a crest earned before a longer repeat; when the player reads progression; then report the day paths and both walks without a crest, and the figures of the adventure that earned the crest.
+- **MASTERY-09** (domain): Given today adventures that advanced a path; when the trial result is shown; then compare them only when there are at least two, none met the trial and the crest is not yet earned.
 
 ## SHOWCASE: Equipment, palettes, backdrops and reward presentation
 
@@ -1228,6 +1231,7 @@ Rules:
 - Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.
 - An authorized full character profile shows only the worn look, its palettes and the equipped backdrop. Inventory, unlock history, days, titles, frames and entrance settings stay private.
 - Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.
+- Level replay, trial and late-confirmation screens state only what confirmed grants and adventures record. A replay pays nothing and gives no haptic.
 - Low-power pausing needs a native module that is not in the current build and is not delivered until it is decided.
 
 End result: The approved animated presentation on every character showcase, with verified behavior on a physical iPhone.
@@ -1247,3 +1251,5 @@ Acceptance scenarios:
 - **SHOWCASE-09** (domain): Given a batch of level, path, trial and backdrop grants; when the receipt is built; then report one receipt with exact Coins and separate equipment and backdrop counts, with no receipt for replays.
 - **SHOWCASE-10** (domain): Given a server without progression or one that is not activated; when the app loads the economy state; then keep the released shop, collection and appearance behavior.
 - **SHOWCASE-11** (device): Given a physical iPhone with unlocked signature items; when the showcases are opened, backgrounded, recorded and used with Reduce Motion; then match the approved animation and pause rules without affecting recording.
+- **SHOWCASE-12** (domain): Given rewards from one earlier UTC date confirmed later; when the receipt is worded; then call it late by that date only, name the weekday within six days, and say goals closed only after their grace.
+- **SHOWCASE-13** (domain): Given a reached level; when its replay is worded; then name a walk, goal or earlier play only when the grant records it, and pay nothing.

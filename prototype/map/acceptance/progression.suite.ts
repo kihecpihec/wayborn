@@ -187,6 +187,22 @@ describe("level rewards", () => {
     assert.equal(owned(p).split(",").length, 11);
   });
 
+  test("each unlock says how it arrived, with the finish time of a walk confirmed on a later date", async () => {
+    const p = await player();
+    await setXp(p, 18_900);
+    const finished = at(3);
+    const walk = await adventure(p, { mode: "cycle", meters: 500, cells: take(10), finished });
+    const v = await view(p);
+    const jacket = v.unlocks.find((g: Result) => g.ref === "ridgeline_jacket");
+    assert.deepEqual([jacket.origin, jacket.mode, jacket.finishedAt], [`adventure:${walk.id}`, "cycle", finished]);
+    assert.ok(Math.floor(jacket.grantedAt / DAY) > Math.floor(jacket.finishedAt / DAY), "granted on a later date");
+    const satchel = v.unlocks.find((g: Result) => g.ref === "field_satchel");
+    assert.deepEqual([satchel.origin, satchel.mode, satchel.finishedAt], ["sync", undefined, undefined]);
+    assert.ok(v.unlocks.every((g: Result) => g.kind === "item" || g.kind === "patch"));
+    const added = await rpc(p.client, "progression_adventure", { p_expedition: walk.id });
+    assert.ok(added.grants.every((g: Result) => g.finishedAt === finished && g.mode === "cycle"));
+  });
+
   test("a goal claim that crosses level 20 pays the goal and the level separately, once", async () => {
     const p = await player();
     await setXp(p, 18_940);
@@ -266,6 +282,27 @@ describe("mastery paths and Triple compass", () => {
     assert.deepEqual(v.days, { loopkeeper: 1, pathfinder: 1, wayfarer: 1 });
     assert.ok(!v.honors.includes("trial:triple_compass"));
     assert.deepEqual([v.today.places, v.today.effortM, v.today.loop, v.today.adventures.length], [20, 3_200, true, 2]);
+  });
+
+  test("the view reports the crest's own adventure and today's walks side by side", async () => {
+    const split = await player();
+    const near = take(20);
+    await adventure(split, { meters: 1_800, cells: near.slice(0, 12), capture: near.slice(0, 12), finished: Date.now() - 120_000 });
+    await adventure(split, { meters: 1_400, cells: near.slice(12) });
+    const day = await view(split);
+    assert.deepEqual(day.today.paths, ["loopkeeper", "pathfinder", "wayfarer"]);
+    assert.deepEqual(day.today.adventures.map((a: Result) => [a.distanceM, a.places, a.loop, a.trialMet]),
+      [[1_800, 12, true, false], [1_400, 8, false, false]]);
+    assert.equal(day.crest, null);
+
+    const p = await player();
+    const ground = take(100);
+    await adventure(p, { cells: ground, capture: ground, back: 9 });
+    const walk = await adventure(p, { meters: 3_200, cells: ground, capture: ground, finished: Date.now() - 120_000 });
+    await adventure(p, { meters: 3_500, cells: ground, capture: ground });
+    assert.deepEqual((await view(p)).crest, {
+      mode: "walk", finishedAt: walk.finishedAt, distanceM: 3_200, newPlaces: 0, revisits: 100, takenCells: 0, guildProtected: 0,
+    }, "the adventure that earned it, not a later repeat");
   });
 
   test("revisits are summed before dividing by five, and distance is weighted before flooring", async () => {

@@ -4,15 +4,15 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
-import { OfflineNotice } from "../economy/OfflineNotice";
 import { PushedScreen } from "../navigation/TabScreen";
 import { goalIcon } from "../economy/goalIcons";
 import { useRecording } from "../WalkSession";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { ENTRANCE_ICONS, FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
 import { AppText, Button, Capsule, Icon, ProgressTrack, color, confirmAction, haptics, radius } from "../ui";
-import { entranceLead, ladder, nextStep, objective, pathProgress, todayLabel, type Objective } from "./model";
-import { Group, ItemStage, RewardRow, SectionHead } from "./parts";
+import { comparison, crestRows, entranceLead, ladder, nextStep, objective, pathProgress, todayLabel, type Objective } from "./model";
+import { Actions, Group, ItemStage, RewardRow, SectionHead } from "./parts";
+import { ProgressUnavailable } from "./states";
 import { PATHS, PATH_NAMES, PATH_RULES, SIGNATURES, TRIAL_DISTANCE, type Path } from "./rules";
 import type { ProgressionView } from "./types";
 
@@ -97,7 +97,7 @@ export function MasterySection() {
   const economy = useEconomy();
   const recording = useRecording();
   const view = economy.progression;
-  if (!view) return <OfflineNotice what="your mastery paths" />;
+  if (!view) return <ProgressUnavailable what="your mastery paths" />;
   const first = PATHS.every((path) => view.days[path] === 0);
   return (
     <>
@@ -147,7 +147,7 @@ export function TrialsSection() {
   const router = useRouter();
   const economy = useEconomy();
   const view = economy.progression;
-  if (!view) return <OfflineNotice what="Compass Trials" />;
+  if (!view) return <ProgressUnavailable what="Compass Trials" />;
   const earned = view.honors.includes(TRIAL);
   return (
     <>
@@ -158,6 +158,10 @@ export function TrialsSection() {
       <Group>
         <RewardRow testID="open-trial" image={SYMBOL_ICONS.triple_compass} title="View requirements"
           detail={earned ? "Crest earned" : "One crest · No time limit"} onPress={() => router.push("/goals/trial")} />
+        {comparison(view) ? (
+          <RewardRow divided testID="open-trial-result" image={goalIcon("boot")} title="Today’s result"
+            detail={comparison(view)!.title} onPress={() => router.push("/goals/trial-result")} />
+        ) : null}
       </Group>
     </>
   );
@@ -183,7 +187,7 @@ export function PathScreen() {
   return (
     <PushedScreen title={PATH_NAMES[path]} testID="path-screen" onBack={back}>
       {!view || !today ? (
-        <OfflineNotice what="this path" />
+        <ProgressUnavailable what="this path" />
       ) : (
         <>
           <Pressable accessibilityRole="button" accessibilityLabel="Play the preview motion" onPress={() => setReplay((n) => n + 1)}>
@@ -242,7 +246,7 @@ export function PathRewardsScreen() {
   return (
     <PushedScreen title="Path rewards" testID="path-rewards-screen" onBack={() => router.back()}>
       {!view ? (
-        <OfflineNotice what="these rewards" />
+        <ProgressUnavailable what="these rewards" />
       ) : (
         <>
           <View style={styles.line}>
@@ -296,31 +300,87 @@ export function HowMasteryScreen() {
   );
 }
 
-/** T02 and T03. */
+/** T02 and T03. Once earned, the rows show what that one confirmed adventure actually did. */
 export function TrialScreen() {
   const router = useRouter();
   const economy = useEconomy();
+  const pin = usePin();
   const view = economy.progression;
   const earned = !!view?.honors.includes(TRIAL);
+  const met = earned && view?.crest ? crestRows(view.crest) : null;
   const requirements = [
-    { icon: goalIcon("boot"), title: "Distance", detail: `Walk ${TRIAL_DISTANCE.walk / 1000} km, run ${TRIAL_DISTANCE.run / 1000} km or cycle ${TRIAL_DISTANCE.cycle / 1000} km` },
-    { icon: goalIcon("compass"), title: "20 places", detail: "1 new place or 5 revisits per credit" },
-    { icon: goalIcon("loop"), title: "One valid loop", detail: "Ground you already hold counts" },
+    { icon: goalIcon("boot"), title: "Distance", detail: met?.distance ?? `Walk ${TRIAL_DISTANCE.walk / 1000} km, run ${TRIAL_DISTANCE.run / 1000} km or cycle ${TRIAL_DISTANCE.cycle / 1000} km` },
+    { icon: goalIcon("compass"), title: met?.places ?? "20 places", detail: met?.placesDetail ?? "1 new place or 5 revisits per credit" },
+    { icon: goalIcon("loop"), title: "One valid loop", detail: met?.loop ?? "Ground you already hold counts" },
   ];
   return (
     <PushedScreen title="Triple compass" testID="trial-screen" onBack={() => (router.canGoBack() ? router.back() : router.replace("/goals"))}>
       {!view ? (
-        <OfflineNotice what="this trial" />
+        <ProgressUnavailable what="this trial" />
       ) : (
         <>
-          <ItemStage images={[SYMBOL_ICONS.triple_compass]} backdrop={economy.backdrop} height={170} label="Triple compass crest" />
-          {earned ? <Capsule tone="gold" label="Crest earned" icon="check" testID="trial-earned" /> : null}
+          <View>
+            <ItemStage images={[SYMBOL_ICONS.triple_compass]} backdrop={economy.backdrop} height={170} label="Triple compass crest" />
+            <Capsule tone={earned ? "success" : "accent"} label={earned ? "Earned" : "Crest"} testID={earned ? "trial-earned" : "trial-crest"} style={styles.chip} />
+          </View>
           <AppText variant="cardTitle">One confirmed adventure</AppText>
-          <Group>
+          <Group testID="trial-requirements">
             {requirements.map((item, i) => <RewardRow key={item.title} divided={i > 0} image={item.icon} title={item.title} detail={item.detail} />)}
           </Group>
-          <AppText variant="body" tone="textSecondary">All three must come from the same adventure. Pinning is optional and private.</AppText>
-          <PinButton id={TRIAL} />
+          {earned ? (
+            <>
+              <AppText variant="body" tone="textSecondary">The crest is yours to keep. Repeating the trial won’t award another one.</AppText>
+              <Actions>
+                <Button label="View collection" icon="owned" onPress={() => router.push("/profile/collection")} />
+                {pin.current === TRIAL ? <Button variant="secondary" label="Remove pin" icon="unpin" loading={pin.busy} onPress={() => void pin.change(null)} /> : null}
+                {pin.error ? <AppText accessibilityRole="alert" tone="textDanger" align="center">{pin.error}</AppText> : null}
+              </Actions>
+            </>
+          ) : (
+            <>
+              <AppText variant="body" tone="textSecondary">All three must come from the same adventure. Pinning is optional and private.</AppText>
+              <Actions>
+                {comparison(view) ? <Button variant="secondary" label="Today’s result" icon="compass" onPress={() => router.push("/goals/trial-result")} /> : null}
+                <PinButton id={TRIAL} />
+              </Actions>
+            </>
+          )}
+        </>
+      )}
+    </PushedScreen>
+  );
+}
+
+/** T04: today's adventures side by side, when together they moved paths but none met the trial alone. */
+export function TrialResultScreen() {
+  const router = useRouter();
+  const economy = useEconomy();
+  const view = economy.progression;
+  const result = view ? comparison(view) : null;
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
+  return (
+    <PushedScreen title="Trial result" testID="trial-result-screen" onBack={back}>
+      {!view ? (
+        <ProgressUnavailable what="this trial" />
+      ) : !result ? (
+        <>
+          <AppText variant="body" tone="textSecondary">There’s nothing to compare today.</AppText>
+          <Button label="Done" icon="check" onPress={back} />
+        </>
+      ) : (
+        <>
+          <ItemStage images={view.today.paths.map((path) => SYMBOL_ICONS[path])} backdrop={economy.backdrop} height={170} label="The paths advanced today" />
+          <AppText variant="sheetTitle" tone="textAccent" accessibilityRole="header">{result.title}</AppText>
+          <AppText variant="body" tone="textSecondary">{result.body}</AppText>
+          <SectionHead title={result.heading} />
+          <Group testID="trial-walks">
+            {result.rows.map((row, i) => (
+              <RewardRow key={row.key} divided={i > 0} image={goalIcon("boot")} title={row.title} detail={row.detail} />
+            ))}
+          </Group>
+          <Actions>
+            <Button label="View mastery" icon="compass" onPress={() => router.push({ pathname: "/goals", params: { section: "mastery" } })} />
+          </Actions>
         </>
       )}
     </PushedScreen>
