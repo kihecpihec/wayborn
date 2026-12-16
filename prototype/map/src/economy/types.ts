@@ -13,7 +13,7 @@ export type CatalogItem = {
   name: string;
   description: string;
   price: number | null;
-  source: "starter" | "shop" | "achievement" | "founder" | "season";
+  source: "starter" | "shop" | "achievement" | "founder" | "season" | "level" | "mastery";
   unlockHint: string | null;
   sortOrder: number;
 };
@@ -117,7 +117,7 @@ export type Records = {
 export type WalletEntry = {
   id: number;
   delta: number;
-  reason: "goal_reward" | "achievement_reward" | "purchase" | "competition_reward" | "competition_beta_reward";
+  reason: "goal_reward" | "achievement_reward" | "purchase" | "competition_reward" | "competition_beta_reward" | "level_reward";
   key: string;
   ref: string | null;
   balanceAfter: number;

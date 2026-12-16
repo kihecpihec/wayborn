@@ -6,6 +6,7 @@ import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from
 import type { Character } from "./character";
 import { composedLargeUri, faceUri, isShipped, miniUri } from "./spriteUris";
 import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
+import { EARNED_ICONS } from "../showcase/sources.generated";
 
 /** A look, with the personal character when it is not the shipped one. */
 export type Wearing = Look & Partial<Character>;
@@ -27,4 +28,4 @@ export const faceSprite = (look: Wearing): ImageSourcePropType => ({ uri: faceUr
 
 /** Square wardrobe/shop icon; an unknown id shows the default hat. */
 export const itemIcon = (itemId: string): ImageSourcePropType =>
-  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : seasonIcon(itemId) ? {uri:seasonIcon(itemId)!} : itemSources[DEFAULT_LOOK.head];
+  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : Object.hasOwn(EARNED_ICONS, itemId) ? EARNED_ICONS[itemId] : seasonIcon(itemId) ? {uri:seasonIcon(itemId)!} : itemSources[DEFAULT_LOOK.head];

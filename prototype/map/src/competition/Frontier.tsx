@@ -12,7 +12,7 @@ import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
 import { useEconomy } from "../economy/EconomyProvider";
-import { largeSprite, miniSprite, itemIcon } from "../avatar/sprites";
+import { miniSprite, itemIcon } from "../avatar/sprites";
 import {
   AppText as T,
   Button,
@@ -32,7 +32,6 @@ import { competitionApi } from "./api";
 import { countdownText, raceGap, roundPhase } from "./model";
 import type { Board, Round, HistoryRound, BoardView, MyRound } from "./types";
 import {
-  WardrobeStage,
   Scene,
   Countdown,
   Podium,
@@ -48,6 +47,7 @@ import {
 } from "./pieces";
 import { Emblem } from "../guild/parts";
 import { items } from "./art";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
 
 const date = (ms: number) =>
   new Date(ms).toLocaleString(undefined, {
@@ -954,17 +954,13 @@ function Stage({
   look: ReturnType<typeof useEconomy>["look"];
   still: boolean;
 }) {
+  const { backdrop } = useEconomy();
   return (
-    <WardrobeStage height={260}>
-      <Glints still={still} />
-      <Rise still={still}>
-        <Image
-          source={largeSprite(look)}
-          resizeMode="contain"
-          style={{ width: 182, height: 190 }}
-        />
-      </Rise>
-    </WardrobeStage>
+    <Rise still={still}>
+      <CharacterShowcase look={look} backdrop={backdrop} height={260} footInset={34} cell={190 / 26} still={still}>
+        <Glints still={still} />
+      </CharacterShowcase>
+    </Rise>
   );
 }
 function Gear({ number }: { number: number }) {

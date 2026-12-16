@@ -1,0 +1,2692 @@
+{
+  "version": 1,
+  "source": "atelier.py + ../assets/cosmetics/source/character.py",
+  "palette": {
+    ".": null,
+    "O": [
+      33,
+      20,
+      22
+    ],
+    "g": [
+      241,
+      181,
+      51
+    ],
+    "G": [
+      152,
+      105,
+      29
+    ],
+    "c": [
+      236,
+      223,
+      205
+    ],
+    "q": [
+      255,
+      229,
+      140
+    ],
+    "h": [
+      46,
+      41,
+      54
+    ],
+    "H": [
+      84,
+      76,
+      104
+    ],
+    "s": [
+      255,
+      183,
+      138
+    ],
+    "k": [
+      190,
+      129,
+      96
+    ],
+    "e": [
+      50,
+      30,
+      26
+    ],
+    "w": [
+      253,
+      253,
+      253
+    ],
+    "r": [
+      145,
+      82,
+      57
+    ],
+    "n": [
+      50,
+      50,
+      94
+    ],
+    "N": [
+      25,
+      25,
+      51
+    ],
+    "m": [
+      88,
+      96,
+      160
+    ],
+    "v": [
+      82,
+      142,
+      79
+    ],
+    "V": [
+      48,
+      96,
+      60
+    ],
+    "F": [
+      30,
+      62,
+      42
+    ],
+    "L": [
+      112,
+      200,
+      140
+    ],
+    "t": [
+      193,
+      159,
+      104
+    ],
+    "T": [
+      150,
+      116,
+      63
+    ],
+    "y": [
+      236,
+      206,
+      130
+    ],
+    "Y": [
+      192,
+      150,
+      78
+    ],
+    "b": [
+      89,
+      55,
+      49
+    ],
+    "B": [
+      140,
+      86,
+      56
+    ],
+    "D": [
+      70,
+      44,
+      40
+    ],
+    "x": [
+      204,
+      92,
+      54
+    ],
+    "X": [
+      138,
+      56,
+      40
+    ],
+    "z": [
+      244,
+      237,
+      225
+    ],
+    "a": [
+      127,
+      162,
+      214
+    ],
+    "A": [
+      78,
+      112,
+      170
+    ],
+    "i": [
+      205,
+      220,
+      238
+    ],
+    "d": [
+      60,
+      48,
+      40
+    ],
+    "u": [
+      47,
+      185,
+      173
+    ],
+    "U": [
+      18,
+      88,
+      102
+    ],
+    "l": [
+      148,
+      250,
+      224
+    ],
+    "p": [
+      157,
+      111,
+      225
+    ],
+    "J": [
+      73,
+      51,
+      133
+    ],
+    "j": [
+      239,
+      191,
+      255
+    ],
+    "f": [
+      248,
+      142,
+      69
+    ]
+  },
+  "items": {
+    "ridgeline-hat": {
+      "name": "Ridgeline hat",
+      "slot": "head",
+      "level": 15,
+      "alt": "Moss alpine hat with a red feather and brass buckle",
+      "rows": [
+        ".....................",
+        ".......OOO...........",
+        "....OxO..OOOOOO......",
+        "....OXxOOvLvvvvOO....",
+        "....OxxOvLvvvvvVO....",
+        "...OOvvvLvvvvvvVOO...",
+        "...OBBBBgqgBBBBBBO...",
+        ".OOvvvvvvvvvvvvvvvOO.",
+        ".OVVVVVVVVVVVVVVVVVO."
+      ],
+      "mini": [
+        ".x..vvvv...",
+        ".xxvvLvvv..",
+        "..BBBgBBB..",
+        "VVvvvvvvvVV"
+      ]
+    },
+    "surveyor-visor": {
+      "name": "Surveyor visor",
+      "slot": "head",
+      "level": 30,
+      "alt": "Ochre sun visor with a wide blue glass lens",
+      "rows": [
+        ".....................",
+        ".....................",
+        ".......OOOOOOO.......",
+        "......OtqqyyyyO......",
+        ".....OtygggggggO.....",
+        "....OGggGGGGGggGO....",
+        "...OOddOOOOOOOddOO...",
+        "..OgGOiwiaaaaaOGgOO..",
+        "..OOOiaaAAAAAAOOOOO.."
+      ],
+      "mini": [
+        "...yyyyy...",
+        "..tgggggg..",
+        ".GGddddddG.",
+        ".GwiaaaaaGG"
+      ]
+    },
+    "nightfall-hood": {
+      "name": "Nightfall hood",
+      "slot": "head",
+      "level": 60,
+      "alt": "Pointed indigo hood with a crescent clasp",
+      "rows": [
+        "......OOOOO..........",
+        "......OJppJO.........",
+        "....OJpppJJOO........",
+        "....OJpJJJJJJJOO.....",
+        "....OJpJJJnJJJJJO....",
+        "...OnpJJnnnJJJJJnO...",
+        "...OnJnnNNNnnnJJnO...",
+        "...OnnNNOOOOOONnnO...",
+        "..ONNOnnnnnnnnONNNO.."
+      ],
+      "mini": [
+        "..pJJ......",
+        "..JpJJJJ...",
+        ".nJJnnnJJn.",
+        ".NnhhhhhnN."
+      ]
+    },
+    "windrunner-hood": {
+      "name": "Windrunner hood",
+      "slot": "head",
+      "level": null,
+      "alt": "Turquoise flight hood with wind-swept fins",
+      "rows": [
+        "......OOO............",
+        "......OluOO..........",
+        "....OOuuuOOOOOO......",
+        "....OluuUuluuuuOO....",
+        "...OOuuUuuuuuuuUOO...",
+        "...OluuuUullluuuuO...",
+        "..OOUuullUUUlluuUOO..",
+        ".OUUllUOONNNOOUllUUO.",
+        "..OUUOnnnnnnnnnOUUO.."
+      ],
+      "mini": [
+        ".lU..uu....",
+        ".luuuluuu..",
+        "..Uulluulu.",
+        ".UuhhhhhhuU"
+      ],
+      "path": "wayfarer",
+      "style": "jetstream",
+      "dye": {
+        "u": "g",
+        "U": "X",
+        "l": "q"
+      }
+    },
+    "ridgeline-jacket": {
+      "name": "Ridgeline jacket",
+      "slot": "outfit",
+      "level": 20,
+      "alt": "Pine green shell with a bright orange neckerchief",
+      "rows": {
+        "15": ".....OLvxxxxxvvO.....",
+        "16": ".....OvVfxxxXVVO.....",
+        "17": "....OLvvvXgXvvvVO....",
+        "18": "....OvvVVvgvVVvvO....",
+        "19": "....OskVVvgvVVksO....",
+        "20": "....OskVvvVvvVksO...."
+      },
+      "extra": [],
+      "mini": "vVf"
+    },
+    "surveyor-vest": {
+      "name": "Surveyor vest",
+      "slot": "outfit",
+      "level": 40,
+      "alt": "Sand canvas vest with twin pockets and a steel zip",
+      "rows": {
+        "15": ".....OtyysssyytO.....",
+        "16": ".....OyyytatyyyO.....",
+        "17": "....OAAtytitytAAO....",
+        "18": "....OaatBTiTBtaaO....",
+        "19": "....OsktytitytksO....",
+        "20": "....OskTTTgTTTksO...."
+      },
+      "extra": [],
+      "mini": "yTa"
+    },
+    "nightfall-cloak": {
+      "name": "Nightfall cloak",
+      "slot": "outfit",
+      "level": 75,
+      "alt": "Indigo split cape with violet lining and a silver moon",
+      "rows": {
+        "15": "....OJJpppppppJJO....",
+        "16": "....OnJJJpipJJJnO....",
+        "17": "....OpnJJJiJJJnpO....",
+        "18": "....OJnJJninnJnJO....",
+        "19": "....OsknJninJnksO....",
+        "20": "....OskJniNinJksO...."
+      },
+      "extra": [
+        [
+          21,
+          3,
+          "O"
+        ],
+        [
+          21,
+          4,
+          "J"
+        ],
+        [
+          21,
+          5,
+          "p"
+        ],
+        [
+          21,
+          6,
+          "N"
+        ],
+        [
+          21,
+          14,
+          "N"
+        ],
+        [
+          21,
+          15,
+          "p"
+        ],
+        [
+          21,
+          16,
+          "J"
+        ],
+        [
+          21,
+          17,
+          "O"
+        ],
+        [
+          22,
+          3,
+          "O"
+        ],
+        [
+          22,
+          4,
+          "n"
+        ],
+        [
+          22,
+          5,
+          "N"
+        ],
+        [
+          22,
+          15,
+          "N"
+        ],
+        [
+          22,
+          16,
+          "n"
+        ],
+        [
+          22,
+          17,
+          "O"
+        ],
+        [
+          23,
+          3,
+          "O"
+        ],
+        [
+          23,
+          4,
+          "O"
+        ],
+        [
+          23,
+          16,
+          "O"
+        ],
+        [
+          23,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "Jni"
+    },
+    "atlas-mantle": {
+      "name": "Atlas mantle",
+      "slot": "outfit",
+      "level": 100,
+      "alt": "Midnight mantle with star charts on the trailing hem",
+      "rows": {
+        "15": "....OaqgqqqqqgqaO....",
+        "16": "....OAAggqwqggAAO....",
+        "17": "....OaANAgqgANAaO....",
+        "18": "....OANNaNgNaNNAO....",
+        "19": "....OskAiqNqiAksO....",
+        "20": "....OskgANNNAgksO...."
+      },
+      "extra": [
+        [
+          21,
+          3,
+          "O"
+        ],
+        [
+          21,
+          4,
+          "a"
+        ],
+        [
+          21,
+          5,
+          "i"
+        ],
+        [
+          21,
+          6,
+          "g"
+        ],
+        [
+          21,
+          14,
+          "g"
+        ],
+        [
+          21,
+          15,
+          "i"
+        ],
+        [
+          21,
+          16,
+          "a"
+        ],
+        [
+          21,
+          17,
+          "O"
+        ],
+        [
+          22,
+          3,
+          "O"
+        ],
+        [
+          22,
+          4,
+          "A"
+        ],
+        [
+          22,
+          5,
+          "N"
+        ],
+        [
+          22,
+          6,
+          "q"
+        ],
+        [
+          22,
+          14,
+          "q"
+        ],
+        [
+          22,
+          15,
+          "N"
+        ],
+        [
+          22,
+          16,
+          "A"
+        ],
+        [
+          22,
+          17,
+          "O"
+        ],
+        [
+          23,
+          3,
+          "O"
+        ],
+        [
+          23,
+          4,
+          "g"
+        ],
+        [
+          23,
+          5,
+          "A"
+        ],
+        [
+          23,
+          15,
+          "A"
+        ],
+        [
+          23,
+          16,
+          "g"
+        ],
+        [
+          23,
+          17,
+          "O"
+        ],
+        [
+          24,
+          3,
+          "O"
+        ],
+        [
+          24,
+          4,
+          "O"
+        ],
+        [
+          24,
+          16,
+          "O"
+        ],
+        [
+          24,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "ANq"
+    },
+    "meridian-mantle": {
+      "name": "Meridian mantle",
+      "slot": "outfit",
+      "level": null,
+      "alt": "Gold compass rose on a midnight blue mantle",
+      "rows": {
+        "15": "....OgqgggggggqgO....",
+        "16": "....OGgNNgqgNNgGO....",
+        "17": "....OgGNgqwqgNGgO....",
+        "18": "....ONnNNgqgNNnNO....",
+        "19": "....OskngNgNgnksO....",
+        "20": "....OskgNngnNgksO...."
+      },
+      "extra": [
+        [
+          21,
+          3,
+          "O"
+        ],
+        [
+          21,
+          4,
+          "g"
+        ],
+        [
+          21,
+          5,
+          "G"
+        ],
+        [
+          21,
+          6,
+          "n"
+        ],
+        [
+          21,
+          14,
+          "n"
+        ],
+        [
+          21,
+          15,
+          "G"
+        ],
+        [
+          21,
+          16,
+          "g"
+        ],
+        [
+          21,
+          17,
+          "O"
+        ],
+        [
+          22,
+          3,
+          "O"
+        ],
+        [
+          22,
+          4,
+          "q"
+        ],
+        [
+          22,
+          5,
+          "g"
+        ],
+        [
+          22,
+          6,
+          "N"
+        ],
+        [
+          22,
+          14,
+          "N"
+        ],
+        [
+          22,
+          15,
+          "g"
+        ],
+        [
+          22,
+          16,
+          "q"
+        ],
+        [
+          22,
+          17,
+          "O"
+        ],
+        [
+          23,
+          3,
+          "O"
+        ],
+        [
+          23,
+          4,
+          "G"
+        ],
+        [
+          23,
+          5,
+          "g"
+        ],
+        [
+          23,
+          15,
+          "g"
+        ],
+        [
+          23,
+          16,
+          "G"
+        ],
+        [
+          23,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "nNg",
+      "path": "loopkeeper",
+      "style": "solstice",
+      "dye": {
+        "g": "x",
+        "G": "X",
+        "q": "f"
+      }
+    },
+    "field-satchel": {
+      "name": "Field satchel",
+      "slot": "pack",
+      "level": 5,
+      "alt": "Leather field bag with a cream map roll",
+      "front": [
+        [
+          15,
+          7,
+          "B"
+        ],
+        [
+          15,
+          13,
+          "B"
+        ],
+        [
+          16,
+          7,
+          "B"
+        ],
+        [
+          16,
+          13,
+          "B"
+        ],
+        [
+          17,
+          7,
+          "g"
+        ],
+        [
+          17,
+          13,
+          "g"
+        ],
+        [
+          18,
+          7,
+          "B"
+        ],
+        [
+          18,
+          13,
+          "B"
+        ]
+      ],
+      "back": [
+        [
+          14,
+          19,
+          "O"
+        ],
+        [
+          14,
+          18,
+          "O"
+        ],
+        [
+          14,
+          17,
+          "O"
+        ],
+        [
+          15,
+          20,
+          "O"
+        ],
+        [
+          15,
+          19,
+          "c"
+        ],
+        [
+          15,
+          18,
+          "y"
+        ],
+        [
+          15,
+          17,
+          "y"
+        ],
+        [
+          15,
+          16,
+          "O"
+        ],
+        [
+          16,
+          20,
+          "O"
+        ],
+        [
+          16,
+          19,
+          "O"
+        ],
+        [
+          16,
+          18,
+          "O"
+        ],
+        [
+          16,
+          17,
+          "O"
+        ],
+        [
+          16,
+          16,
+          "O"
+        ],
+        [
+          17,
+          20,
+          "O"
+        ],
+        [
+          17,
+          19,
+          "t"
+        ],
+        [
+          17,
+          18,
+          "y"
+        ],
+        [
+          17,
+          17,
+          "B"
+        ],
+        [
+          17,
+          16,
+          "O"
+        ],
+        [
+          18,
+          20,
+          "O"
+        ],
+        [
+          18,
+          19,
+          "B"
+        ],
+        [
+          18,
+          18,
+          "g"
+        ],
+        [
+          18,
+          17,
+          "B"
+        ],
+        [
+          18,
+          16,
+          "O"
+        ],
+        [
+          19,
+          20,
+          "O"
+        ],
+        [
+          19,
+          19,
+          "B"
+        ],
+        [
+          19,
+          18,
+          "B"
+        ],
+        [
+          19,
+          17,
+          "B"
+        ],
+        [
+          19,
+          16,
+          "O"
+        ],
+        [
+          20,
+          19,
+          "O"
+        ],
+        [
+          20,
+          18,
+          "O"
+        ],
+        [
+          20,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "B",
+      "icon": [
+        "...OOOOO...",
+        "..OBBBBBO..",
+        ".OOOOOOOOO.",
+        "OtyyyyyyytO",
+        "OBBBBBBBBBO",
+        "OXXXXqXXXXO",
+        "OBBBBgBBBBO",
+        "OBBBBBBBBBO",
+        ".OOOOOOOOO."
+      ]
+    },
+    "ridgeline-pack": {
+      "name": "Ridgeline pack",
+      "slot": "pack",
+      "level": 25,
+      "alt": "Green hiking pack with a tangerine bedroll",
+      "front": [
+        [
+          15,
+          7,
+          "V"
+        ],
+        [
+          15,
+          13,
+          "V"
+        ],
+        [
+          16,
+          7,
+          "V"
+        ],
+        [
+          16,
+          13,
+          "V"
+        ],
+        [
+          17,
+          7,
+          "g"
+        ],
+        [
+          17,
+          13,
+          "g"
+        ],
+        [
+          18,
+          7,
+          "V"
+        ],
+        [
+          18,
+          13,
+          "V"
+        ]
+      ],
+      "back": [
+        [
+          12,
+          1,
+          "O"
+        ],
+        [
+          12,
+          2,
+          "O"
+        ],
+        [
+          12,
+          3,
+          "O"
+        ],
+        [
+          13,
+          0,
+          "O"
+        ],
+        [
+          13,
+          1,
+          "f"
+        ],
+        [
+          13,
+          2,
+          "x"
+        ],
+        [
+          13,
+          3,
+          "x"
+        ],
+        [
+          13,
+          4,
+          "O"
+        ],
+        [
+          14,
+          0,
+          "O"
+        ],
+        [
+          14,
+          1,
+          "x"
+        ],
+        [
+          14,
+          2,
+          "X"
+        ],
+        [
+          14,
+          3,
+          "x"
+        ],
+        [
+          14,
+          4,
+          "O"
+        ],
+        [
+          15,
+          1,
+          "O"
+        ],
+        [
+          15,
+          2,
+          "O"
+        ],
+        [
+          15,
+          3,
+          "O"
+        ],
+        [
+          16,
+          0,
+          "O"
+        ],
+        [
+          16,
+          1,
+          "L"
+        ],
+        [
+          16,
+          2,
+          "v"
+        ],
+        [
+          16,
+          3,
+          "V"
+        ],
+        [
+          16,
+          4,
+          "O"
+        ],
+        [
+          17,
+          0,
+          "O"
+        ],
+        [
+          17,
+          1,
+          "v"
+        ],
+        [
+          17,
+          2,
+          "V"
+        ],
+        [
+          17,
+          3,
+          "V"
+        ],
+        [
+          17,
+          4,
+          "O"
+        ],
+        [
+          18,
+          1,
+          "O"
+        ],
+        [
+          18,
+          2,
+          "O"
+        ],
+        [
+          18,
+          3,
+          "O"
+        ],
+        [
+          12,
+          19,
+          "O"
+        ],
+        [
+          12,
+          18,
+          "O"
+        ],
+        [
+          12,
+          17,
+          "O"
+        ],
+        [
+          13,
+          20,
+          "O"
+        ],
+        [
+          13,
+          19,
+          "f"
+        ],
+        [
+          13,
+          18,
+          "x"
+        ],
+        [
+          13,
+          17,
+          "x"
+        ],
+        [
+          13,
+          16,
+          "O"
+        ],
+        [
+          14,
+          20,
+          "O"
+        ],
+        [
+          14,
+          19,
+          "x"
+        ],
+        [
+          14,
+          18,
+          "X"
+        ],
+        [
+          14,
+          17,
+          "x"
+        ],
+        [
+          14,
+          16,
+          "O"
+        ],
+        [
+          15,
+          19,
+          "O"
+        ],
+        [
+          15,
+          18,
+          "O"
+        ],
+        [
+          15,
+          17,
+          "O"
+        ],
+        [
+          16,
+          20,
+          "O"
+        ],
+        [
+          16,
+          19,
+          "L"
+        ],
+        [
+          16,
+          18,
+          "v"
+        ],
+        [
+          16,
+          17,
+          "V"
+        ],
+        [
+          16,
+          16,
+          "O"
+        ],
+        [
+          17,
+          20,
+          "O"
+        ],
+        [
+          17,
+          19,
+          "v"
+        ],
+        [
+          17,
+          18,
+          "V"
+        ],
+        [
+          17,
+          17,
+          "V"
+        ],
+        [
+          17,
+          16,
+          "O"
+        ],
+        [
+          18,
+          19,
+          "O"
+        ],
+        [
+          18,
+          18,
+          "O"
+        ],
+        [
+          18,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "V",
+      "icon": [
+        ".OOOOOOOOO.",
+        "OfxBxxxBxfO",
+        "OxxBxxxBxxO",
+        ".OOOOOOOOO.",
+        ".OLvvvvvVO.",
+        "OOvvgggvvOO",
+        "OvOVVVVVOvO",
+        "OVOvvgvvOVO",
+        ".OVvvvvvVO.",
+        "..OOOOOOO.."
+      ]
+    },
+    "surveyor-frame-pack": {
+      "name": "Surveyor frame pack",
+      "slot": "pack",
+      "level": 50,
+      "alt": "Brass field frame with a blue survey scope",
+      "front": [
+        [
+          15,
+          7,
+          "t"
+        ],
+        [
+          15,
+          13,
+          "t"
+        ],
+        [
+          16,
+          7,
+          "t"
+        ],
+        [
+          16,
+          13,
+          "t"
+        ],
+        [
+          17,
+          7,
+          "g"
+        ],
+        [
+          17,
+          13,
+          "g"
+        ],
+        [
+          18,
+          7,
+          "t"
+        ],
+        [
+          18,
+          13,
+          "t"
+        ]
+      ],
+      "back": [
+        [
+          9,
+          1,
+          "O"
+        ],
+        [
+          9,
+          2,
+          "O"
+        ],
+        [
+          9,
+          3,
+          "O"
+        ],
+        [
+          10,
+          0,
+          "O"
+        ],
+        [
+          10,
+          1,
+          "i"
+        ],
+        [
+          10,
+          2,
+          "w"
+        ],
+        [
+          10,
+          3,
+          "A"
+        ],
+        [
+          10,
+          4,
+          "O"
+        ],
+        [
+          11,
+          0,
+          "O"
+        ],
+        [
+          11,
+          1,
+          "A"
+        ],
+        [
+          11,
+          2,
+          "A"
+        ],
+        [
+          11,
+          3,
+          "A"
+        ],
+        [
+          11,
+          4,
+          "O"
+        ],
+        [
+          12,
+          1,
+          "O"
+        ],
+        [
+          12,
+          2,
+          "g"
+        ],
+        [
+          12,
+          3,
+          "O"
+        ],
+        [
+          13,
+          1,
+          "O"
+        ],
+        [
+          13,
+          2,
+          "y"
+        ],
+        [
+          13,
+          3,
+          "O"
+        ],
+        [
+          14,
+          1,
+          "O"
+        ],
+        [
+          14,
+          2,
+          "g"
+        ],
+        [
+          14,
+          3,
+          "O"
+        ],
+        [
+          15,
+          0,
+          "O"
+        ],
+        [
+          15,
+          1,
+          "O"
+        ],
+        [
+          15,
+          2,
+          "y"
+        ],
+        [
+          15,
+          3,
+          "O"
+        ],
+        [
+          15,
+          4,
+          "O"
+        ],
+        [
+          16,
+          0,
+          "O"
+        ],
+        [
+          16,
+          1,
+          "A"
+        ],
+        [
+          16,
+          2,
+          "A"
+        ],
+        [
+          16,
+          3,
+          "A"
+        ],
+        [
+          16,
+          4,
+          "O"
+        ],
+        [
+          17,
+          0,
+          "O"
+        ],
+        [
+          17,
+          1,
+          "t"
+        ],
+        [
+          17,
+          2,
+          "y"
+        ],
+        [
+          17,
+          3,
+          "t"
+        ],
+        [
+          17,
+          4,
+          "O"
+        ],
+        [
+          18,
+          1,
+          "O"
+        ],
+        [
+          18,
+          2,
+          "O"
+        ],
+        [
+          18,
+          3,
+          "O"
+        ],
+        [
+          9,
+          19,
+          "O"
+        ],
+        [
+          9,
+          18,
+          "O"
+        ],
+        [
+          9,
+          17,
+          "O"
+        ],
+        [
+          10,
+          20,
+          "O"
+        ],
+        [
+          10,
+          19,
+          "i"
+        ],
+        [
+          10,
+          18,
+          "w"
+        ],
+        [
+          10,
+          17,
+          "A"
+        ],
+        [
+          10,
+          16,
+          "O"
+        ],
+        [
+          11,
+          20,
+          "O"
+        ],
+        [
+          11,
+          19,
+          "A"
+        ],
+        [
+          11,
+          18,
+          "A"
+        ],
+        [
+          11,
+          17,
+          "A"
+        ],
+        [
+          11,
+          16,
+          "O"
+        ],
+        [
+          12,
+          19,
+          "O"
+        ],
+        [
+          12,
+          18,
+          "g"
+        ],
+        [
+          12,
+          17,
+          "O"
+        ],
+        [
+          13,
+          19,
+          "O"
+        ],
+        [
+          13,
+          18,
+          "y"
+        ],
+        [
+          13,
+          17,
+          "O"
+        ],
+        [
+          14,
+          19,
+          "O"
+        ],
+        [
+          14,
+          18,
+          "g"
+        ],
+        [
+          14,
+          17,
+          "O"
+        ],
+        [
+          15,
+          20,
+          "O"
+        ],
+        [
+          15,
+          19,
+          "O"
+        ],
+        [
+          15,
+          18,
+          "y"
+        ],
+        [
+          15,
+          17,
+          "O"
+        ],
+        [
+          15,
+          16,
+          "O"
+        ],
+        [
+          16,
+          20,
+          "O"
+        ],
+        [
+          16,
+          19,
+          "A"
+        ],
+        [
+          16,
+          18,
+          "A"
+        ],
+        [
+          16,
+          17,
+          "A"
+        ],
+        [
+          16,
+          16,
+          "O"
+        ],
+        [
+          17,
+          20,
+          "O"
+        ],
+        [
+          17,
+          19,
+          "t"
+        ],
+        [
+          17,
+          18,
+          "y"
+        ],
+        [
+          17,
+          17,
+          "t"
+        ],
+        [
+          17,
+          16,
+          "O"
+        ],
+        [
+          18,
+          19,
+          "O"
+        ],
+        [
+          18,
+          18,
+          "O"
+        ],
+        [
+          18,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "t",
+      "icon": [
+        "OO.......OO",
+        "OiOOOOOOOiO",
+        "OAOtyyytOAO",
+        "OAOgGGGgOAO",
+        "OiOtyyytOiO",
+        "OAOttgttOAO",
+        "OiOOOOOOOiO",
+        "OAOiiiaaOAO",
+        "OOOAAAAAOOO",
+        "..OOOOOOO.."
+      ]
+    },
+    "nightfall-pack": {
+      "name": "Nightfall pack",
+      "slot": "pack",
+      "level": 90,
+      "alt": "Purple travel pack with a silver crescent",
+      "front": [
+        [
+          15,
+          7,
+          "p"
+        ],
+        [
+          15,
+          13,
+          "p"
+        ],
+        [
+          16,
+          7,
+          "p"
+        ],
+        [
+          16,
+          13,
+          "p"
+        ],
+        [
+          17,
+          7,
+          "g"
+        ],
+        [
+          17,
+          13,
+          "g"
+        ],
+        [
+          18,
+          7,
+          "p"
+        ],
+        [
+          18,
+          13,
+          "p"
+        ]
+      ],
+      "back": [
+        [
+          12,
+          2,
+          "O"
+        ],
+        [
+          12,
+          3,
+          "O"
+        ],
+        [
+          13,
+          1,
+          "O"
+        ],
+        [
+          13,
+          2,
+          "p"
+        ],
+        [
+          13,
+          3,
+          "J"
+        ],
+        [
+          13,
+          4,
+          "O"
+        ],
+        [
+          14,
+          0,
+          "O"
+        ],
+        [
+          14,
+          1,
+          "p"
+        ],
+        [
+          14,
+          2,
+          "J"
+        ],
+        [
+          14,
+          3,
+          "i"
+        ],
+        [
+          14,
+          4,
+          "O"
+        ],
+        [
+          15,
+          0,
+          "O"
+        ],
+        [
+          15,
+          1,
+          "J"
+        ],
+        [
+          15,
+          2,
+          "i"
+        ],
+        [
+          15,
+          3,
+          "i"
+        ],
+        [
+          15,
+          4,
+          "O"
+        ],
+        [
+          16,
+          0,
+          "O"
+        ],
+        [
+          16,
+          1,
+          "n"
+        ],
+        [
+          16,
+          2,
+          "J"
+        ],
+        [
+          16,
+          3,
+          "J"
+        ],
+        [
+          16,
+          4,
+          "O"
+        ],
+        [
+          17,
+          0,
+          "O"
+        ],
+        [
+          17,
+          1,
+          "n"
+        ],
+        [
+          17,
+          2,
+          "p"
+        ],
+        [
+          17,
+          3,
+          "J"
+        ],
+        [
+          17,
+          4,
+          "O"
+        ],
+        [
+          18,
+          1,
+          "O"
+        ],
+        [
+          18,
+          2,
+          "O"
+        ],
+        [
+          18,
+          3,
+          "O"
+        ],
+        [
+          12,
+          18,
+          "O"
+        ],
+        [
+          12,
+          17,
+          "O"
+        ],
+        [
+          13,
+          19,
+          "O"
+        ],
+        [
+          13,
+          18,
+          "p"
+        ],
+        [
+          13,
+          17,
+          "J"
+        ],
+        [
+          13,
+          16,
+          "O"
+        ],
+        [
+          14,
+          20,
+          "O"
+        ],
+        [
+          14,
+          19,
+          "p"
+        ],
+        [
+          14,
+          18,
+          "J"
+        ],
+        [
+          14,
+          17,
+          "i"
+        ],
+        [
+          14,
+          16,
+          "O"
+        ],
+        [
+          15,
+          20,
+          "O"
+        ],
+        [
+          15,
+          19,
+          "J"
+        ],
+        [
+          15,
+          18,
+          "i"
+        ],
+        [
+          15,
+          17,
+          "i"
+        ],
+        [
+          15,
+          16,
+          "O"
+        ],
+        [
+          16,
+          20,
+          "O"
+        ],
+        [
+          16,
+          19,
+          "n"
+        ],
+        [
+          16,
+          18,
+          "J"
+        ],
+        [
+          16,
+          17,
+          "J"
+        ],
+        [
+          16,
+          16,
+          "O"
+        ],
+        [
+          17,
+          20,
+          "O"
+        ],
+        [
+          17,
+          19,
+          "n"
+        ],
+        [
+          17,
+          18,
+          "p"
+        ],
+        [
+          17,
+          17,
+          "J"
+        ],
+        [
+          17,
+          16,
+          "O"
+        ],
+        [
+          18,
+          19,
+          "O"
+        ],
+        [
+          18,
+          18,
+          "O"
+        ],
+        [
+          18,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "p",
+      "icon": [
+        "...OOOOO...",
+        "..OnJJJnO..",
+        ".OOOOOOOOO.",
+        "OpJJJiJJJpO",
+        "OJnJiiJnnJO",
+        "OnnJiiiJnnO",
+        "OJJnnnnnJJO",
+        "OnOpppppOnO",
+        ".OJJJpJJJO.",
+        "..OOOOOOO.."
+      ]
+    },
+    "northlight-pack": {
+      "name": "Northlight pack",
+      "slot": "pack",
+      "level": null,
+      "alt": "Night-blue pack with a luminous four-point star",
+      "front": [
+        [
+          15,
+          7,
+          "a"
+        ],
+        [
+          15,
+          13,
+          "a"
+        ],
+        [
+          16,
+          7,
+          "a"
+        ],
+        [
+          16,
+          13,
+          "a"
+        ],
+        [
+          17,
+          7,
+          "g"
+        ],
+        [
+          17,
+          13,
+          "g"
+        ],
+        [
+          18,
+          7,
+          "a"
+        ],
+        [
+          18,
+          13,
+          "a"
+        ]
+      ],
+      "back": [
+        [
+          9,
+          2,
+          "O"
+        ],
+        [
+          10,
+          1,
+          "O"
+        ],
+        [
+          10,
+          2,
+          "i"
+        ],
+        [
+          10,
+          3,
+          "O"
+        ],
+        [
+          11,
+          0,
+          "O"
+        ],
+        [
+          11,
+          1,
+          "i"
+        ],
+        [
+          11,
+          2,
+          "w"
+        ],
+        [
+          11,
+          3,
+          "a"
+        ],
+        [
+          11,
+          4,
+          "O"
+        ],
+        [
+          12,
+          1,
+          "O"
+        ],
+        [
+          12,
+          2,
+          "i"
+        ],
+        [
+          12,
+          3,
+          "O"
+        ],
+        [
+          13,
+          2,
+          "O"
+        ],
+        [
+          14,
+          1,
+          "O"
+        ],
+        [
+          14,
+          2,
+          "O"
+        ],
+        [
+          14,
+          3,
+          "O"
+        ],
+        [
+          15,
+          0,
+          "O"
+        ],
+        [
+          15,
+          1,
+          "a"
+        ],
+        [
+          15,
+          2,
+          "i"
+        ],
+        [
+          15,
+          3,
+          "A"
+        ],
+        [
+          15,
+          4,
+          "O"
+        ],
+        [
+          16,
+          0,
+          "O"
+        ],
+        [
+          16,
+          1,
+          "A"
+        ],
+        [
+          16,
+          2,
+          "A"
+        ],
+        [
+          16,
+          3,
+          "A"
+        ],
+        [
+          16,
+          4,
+          "O"
+        ],
+        [
+          17,
+          0,
+          "O"
+        ],
+        [
+          17,
+          1,
+          "N"
+        ],
+        [
+          17,
+          2,
+          "i"
+        ],
+        [
+          17,
+          3,
+          "N"
+        ],
+        [
+          17,
+          4,
+          "O"
+        ],
+        [
+          18,
+          1,
+          "O"
+        ],
+        [
+          18,
+          2,
+          "O"
+        ],
+        [
+          18,
+          3,
+          "O"
+        ],
+        [
+          9,
+          18,
+          "O"
+        ],
+        [
+          10,
+          19,
+          "O"
+        ],
+        [
+          10,
+          18,
+          "i"
+        ],
+        [
+          10,
+          17,
+          "O"
+        ],
+        [
+          11,
+          20,
+          "O"
+        ],
+        [
+          11,
+          19,
+          "i"
+        ],
+        [
+          11,
+          18,
+          "w"
+        ],
+        [
+          11,
+          17,
+          "a"
+        ],
+        [
+          11,
+          16,
+          "O"
+        ],
+        [
+          12,
+          19,
+          "O"
+        ],
+        [
+          12,
+          18,
+          "i"
+        ],
+        [
+          12,
+          17,
+          "O"
+        ],
+        [
+          13,
+          18,
+          "O"
+        ],
+        [
+          14,
+          19,
+          "O"
+        ],
+        [
+          14,
+          18,
+          "O"
+        ],
+        [
+          14,
+          17,
+          "O"
+        ],
+        [
+          15,
+          20,
+          "O"
+        ],
+        [
+          15,
+          19,
+          "a"
+        ],
+        [
+          15,
+          18,
+          "i"
+        ],
+        [
+          15,
+          17,
+          "A"
+        ],
+        [
+          15,
+          16,
+          "O"
+        ],
+        [
+          16,
+          20,
+          "O"
+        ],
+        [
+          16,
+          19,
+          "A"
+        ],
+        [
+          16,
+          18,
+          "A"
+        ],
+        [
+          16,
+          17,
+          "A"
+        ],
+        [
+          16,
+          16,
+          "O"
+        ],
+        [
+          17,
+          20,
+          "O"
+        ],
+        [
+          17,
+          19,
+          "N"
+        ],
+        [
+          17,
+          18,
+          "i"
+        ],
+        [
+          17,
+          17,
+          "N"
+        ],
+        [
+          17,
+          16,
+          "O"
+        ],
+        [
+          18,
+          19,
+          "O"
+        ],
+        [
+          18,
+          18,
+          "O"
+        ],
+        [
+          18,
+          17,
+          "O"
+        ]
+      ],
+      "mini": "a",
+      "icon": [
+        "...OOOOO...",
+        ".OOaaaaaOO.",
+        "OaANNiNNAaO",
+        "OANNaiaNNAO",
+        "ONiaiwiaiNO",
+        "OANNaiaNNAO",
+        "OaANNiNNAaO",
+        "ONaaaaaaaNO",
+        ".OAAAiAAAO.",
+        "..OOOOOOO.."
+      ],
+      "path": "pathfinder",
+      "style": "aurora",
+      "dye": {
+        "a": "p",
+        "A": "J",
+        "i": "j"
+      }
+    }
+  },
+  "honors": {
+    "loopkeeper": {
+      "emblem": "loopkeeper",
+      "titles": [
+        "Loopkeeper",
+        "Veteran Loopkeeper"
+      ],
+      "frame": "loopkeeper-frame",
+      "tier": "floor(days / 365), Roman label outside art"
+    },
+    "pathfinder": {
+      "emblem": "pathfinder",
+      "titles": [
+        "Pathfinder",
+        "Veteran Pathfinder"
+      ],
+      "frame": "pathfinder-frame",
+      "tier": "floor(days / 365), Roman label outside art"
+    },
+    "wayfarer": {
+      "emblem": "wayfarer",
+      "titles": [
+        "Wayfarer",
+        "Veteran Wayfarer"
+      ],
+      "frame": "wayfarer-frame",
+      "tier": "floor(days / 365), Roman label outside art"
+    }
+  },
+  "symbols": {
+    "triple-compass": "Triple compass crest, three joined compass points",
+    "expedition": "Expedition patch, mountain and star with separate level label",
+    "loopkeeper": "Loopkeeper ring with a gold compass needle",
+    "pathfinder": "Pathfinder star with blue rays",
+    "wayfarer": "Wayfarer wind in three turquoise strokes"
+  },
+  "anchors": {
+    "full": [
+      10,
+      25
+    ],
+    "miniGridBottomCenter": [
+      6,
+      14
+    ],
+    "mapBox": [
+      48,
+      60
+    ],
+    "mapAnchor": [
+      24,
+      50
+    ],
+    "faceCrop": [
+      4,
+      5,
+      13,
+      13
+    ]
+  },
+  "motion": {
+    "frames": 8,
+    "cell": [
+      41,
+      34
+    ],
+    "avatarOrigin": [
+      10,
+      4
+    ],
+    "entranceMs": 100,
+    "idleMs": 200,
+    "static": "worn",
+    "layer": "behind avatar"
+  },
+  "sha256": {
+    "atlas-mantle-entrance.png": "b23f70891935e3385e94a01f81793c607615ccff51c1d0a8715f7878f84d405e",
+    "atlas-mantle-map.png": "c5428d641c12670666574dff3b2092b753bb6d3caf38723a5c827a2c75e83a12",
+    "atlas-mantle-still.png": "59f112d09a46e7e23872de42ad65ef7c49d4909f0934d78128d2f0b1c54fe227",
+    "atlas-mantle-worn.png": "39c4f0555dff89ca2ca5b199dc693b75bae5946ff904f37a9d8773712599bd05",
+    "atlas-mantle.png": "8a22be4be9f30507d628d296e4cc6ae31f93c81b85692e55d9155d9afee0bd93",
+    "aurora-entrance.png": "4f9698f9c0fcd73e776aa1e1f72d79e85619df4c18024edd9beb4200dc2ddaa2",
+    "aurora-idle.png": "b79281f227dcf1b523ef7c983aa7e95d2f7fd55a97eb5cd23bc8a2503d9cb4c0",
+    "aurora-map.png": "4521e8700595720c62ae24f74267c161867dd5765ee216418a661507848eabbf",
+    "aurora-still.png": "996f1477c719406fb48897764842f8061f13a258e32d84ad465b4614230bd078",
+    "aurora-worn.png": "cdf3867f0dea3e04b8464d013b28197cb79aa71206722125e475695b629fbc9d",
+    "aurora.png": "6f71d7bf40300f7310d99bf16914e042b9e97cf367449c0f52af369a289cef20",
+    "expedition.png": "a23591b7d844148a86c698effec227be632001a14f70da1267b361f728e2d245",
+    "feminine-alternate-face.png": "05c0e1a2a60cbd139ceba861a3e312fa51ce5adfc8d45016069eb6a0f56d6fca",
+    "feminine-alternate-map.png": "2a39be27a2aa3fd018e471080fadcfb7b9e6e848ce1ce70fc998044d77ac7789",
+    "feminine-alternate.png": "0dd13e261c29c08938b5eb67873b7fe7a8717b9602f0396834b929d5fe7c5a1c",
+    "feminine-classic-face.png": "b75617ec90b320c449964bec3f2758a1e9f94877430f22f3be649ecfefe38e5e",
+    "feminine-classic-map.png": "4a1e11162fa2e14bc90c3d15eb2cc27c842dedb653bca209202907d27fbdadc3",
+    "feminine-classic.png": "6103a223ca2219311f88b0ff01fca16396f9deb73459c8a381a09987b941e21b",
+    "field-satchel-map.png": "5115499fdd3ca57f3abe02e470ad2892e7bc007ea8effec7c7f1ff917249d0d2",
+    "field-satchel-worn.png": "d5343f886555c836ecd1ebe9ca87a78ee2a6d73263dbc12eed9b34a174fe53c7",
+    "field-satchel.png": "e1aa6ac6efd91c7defb169e33e5d20dcf1ec3b562ebd1ab1ab56d5c7ee8ddc2e",
+    "jetstream-entrance.png": "7a68e8f7e9674fe49a1d89eeb52dd082a1b8b7e11ee0a326c70302e795d827df",
+    "jetstream-idle.png": "b0e8963694da2cb864ed91066e52fe39262153cf0d021867881fbbc23c0a5323",
+    "jetstream-map.png": "aaa0efefc2f8fe37a7d7eed2a36628826141fb561d95fb18dc4d68d389484adf",
+    "jetstream-still.png": "3683a192be5d9bc050c5b59b94fa0e89021524674478e863dc1e086b1d395ccb",
+    "jetstream-worn.png": "b05f5a1f0d1e5bb93ce64718aabe80fb02a8daf0594452b64d2d818fc32034ee",
+    "jetstream.png": "faa19aca84ecbb185b04b50b9836d9877b4413d40b8c5f140169cbf5bb5aadd0",
+    "loopkeeper-frame.png": "e5d179f10f662fce84d66343232211e289e810b63f7c5b6732923f5d0855eca6",
+    "loopkeeper.png": "f2de739579b4ac8643904d27dd46a90d19105253b72e7bb89a664689d884e261",
+    "masculine-alternate-face.png": "46f817faba05aa4755c38aba21d03f38881433df2999be5a54480113ee0c0fb7",
+    "masculine-alternate-map.png": "71d7bf42a65123d7d661e46da9a00ebb228a6e270a7d8c8440e101ceb4931086",
+    "masculine-alternate.png": "dd3db42f82ef11b982684f616544007fb82bd061f5cfefaa18dd7fa12b0a17e2",
+    "masculine-classic-face.png": "380c5d705da2da2c32a65448b6e185a24f5ff7b67a729c6aa0de9290e172f6bd",
+    "masculine-classic-map.png": "82bbc555e8e04c1d34094a9b084f94fd02fc791d1f82e74d07832686bc8cf3cf",
+    "masculine-classic.png": "d07f4b7984fd02e9cd16ccc1598db15c74ca411144d1ebf9ed5d8489835400d0",
+    "meridian-mantle-entrance.png": "3222159c2bd68887e289ff64e7c6a6ca5437d268cafa70f10d605ecc721b9f00",
+    "meridian-mantle-idle.png": "7e3d1e0ba21343bb7afa1f3748a4d33183f104c96035b7284360cb0b3ebabdbc",
+    "meridian-mantle-map.png": "7dcbd4d8f553397f036e77875a7f02b921fb37ba94d936440523e18843e7549c",
+    "meridian-mantle-still.png": "33623e680b914e82642ef1cb1fcb3ded184072033f88b7737c418c65438f0e35",
+    "meridian-mantle-worn.png": "1661ac0b0f7c3232660224869679cdea9d0b231d0c801316fc8d2abe8c925a97",
+    "meridian-mantle.png": "2db52ed580fa929b0e026bd0787f81a4218096a4ca1b7b1b68c02bfddfb9eb85",
+    "nightfall-cloak-map.png": "804ed63a1a99e75b444211d4a0d64b5e1cfeafbf1924fd03f48f985c51f256e0",
+    "nightfall-cloak-worn.png": "5e03f9af4467d318f75cb39b417dde2488b981e42f58688ecb3e0b648d0bf287",
+    "nightfall-cloak.png": "e84e0ab6f4f0c7aaaa481288a37d6ebccf43417d4335bc1de6e6fcdc9bae857b",
+    "nightfall-hood-map.png": "1aa6f65f3d578b3d95460e043b7a90851f6787bbce1140c0ad7e21c7e326d73f",
+    "nightfall-hood-worn.png": "f41b8b5a96f836105a88031c81f7212c122b2df1a33adbc666d918b8e03f4002",
+    "nightfall-hood.png": "a652885f9962164b48026227aee0f3e88820862ae3de33ec3bb4f01698130f45",
+    "nightfall-pack-map.png": "4521e8700595720c62ae24f74267c161867dd5765ee216418a661507848eabbf",
+    "nightfall-pack-worn.png": "8b2dfe4a3329c2f689e262246c8b9fe2abf863aec82792c05212af18422f884e",
+    "nightfall-pack.png": "63eecda17a434a63f49061ad35c1263ba8a2d471bd3f55612479d36dd30cb916",
+    "northlight-pack-entrance.png": "70aa06a5bbffc986003d0340cadb2b36b20e206bd0e28b6617632db471a9e20a",
+    "northlight-pack-idle.png": "0f90c4a32e22dbbc7d453b16590f2864c2d44b280e2e7f8430e01a5a1dc79fe3",
+    "northlight-pack-map.png": "4a8748298971ae56c5d8665706b8951beba97f579147e026900104be69144503",
+    "northlight-pack-still.png": "453fcb25ba2562ad6cccbb4ee830df945f93c20e67272efddb3ba75d9f0435dc",
+    "northlight-pack-worn.png": "6f846ef4685d9c356c6d0de1015236f2514afe1f0076cc4e87fb9c6fffd99c13",
+    "northlight-pack.png": "e4f51568fba2d880271ac6a6686ad0f3d2cac991f3190ac9295d11da27e81f08",
+    "pathfinder-frame.png": "4d4a3d42f2b4e5c03e42444041171960a0957a1b9b0b20a52f8a28c16308a427",
+    "pathfinder.png": "61d02bab756cd18e82f002f02b98fa3ca8e47851bbf6f0b54010b400fc18322d",
+    "ridgeline-hat-map.png": "ce1828b65497d2e9eeb1c8d639e175887deacaa37164073a435f2e85c50d5498",
+    "ridgeline-hat-worn.png": "4eefc52c948c5bc2f960dfa7cf7d90b5331b8dba1cf01c4a48d3af56a7035e80",
+    "ridgeline-hat.png": "ac30f9bd7612fbfc733aad5abca77356f60078fc32f7bdfe00fecc1fed236ba9",
+    "ridgeline-jacket-map.png": "78454e37bd9c6a1007a3a45b2c11555a4d7c8d4808568147fbb8fb53dc9a5efc",
+    "ridgeline-jacket-worn.png": "2ef91f0a4feb6d5bba311811e7ccdec73529b929e637c6365914136d6a20fe45",
+    "ridgeline-jacket.png": "cbeaea7db009a582928039956de6606e48bd787d3f06c53c3d38f10dca75421e",
+    "ridgeline-pack-map.png": "f4fb156ce4049136750c6ca05b801d981258d541dd2345c146a540fd230affec",
+    "ridgeline-pack-worn.png": "9f4aeb4e01c2cf3b7a8f802807fb7dd8a8a248c18055464d18931195b854ebf3",
+    "ridgeline-pack.png": "a726a3c03ce2a7e9ba2fb809017e206cf3ba4308305007e231fc40c2ce21bc8e",
+    "solstice-entrance.png": "a42524f8082223f1f668c23d26fe18546c58bdcafc3e660f6113399a5d916b5b",
+    "solstice-idle.png": "0d675a3730cd88a36502443420603981af3bbae3bbf9cb267dcbc38f81de33b2",
+    "solstice-map.png": "997885a019b76b7a4294116fa034b9f414e1b7b31a9af64c91fc0f9f6fc1dce5",
+    "solstice-still.png": "353f5a2d602ce12626c7888122769a34b5dbe1a6bb8df298ef7580bf8213fc78",
+    "solstice-worn.png": "d5805f6e6ad549fe10c26fab932c3caa9950836d6427c9778201675b50c3b3d5",
+    "solstice.png": "8fdbd366c7357db848351f5357ee5a3fe8b8dd09afd07b5f5f664155911c9670",
+    "surveyor-frame-pack-map.png": "b5df2a5437c89f8ca9751e0b2cede45ae2344eae265d33114363f527a2bce4b5",
+    "surveyor-frame-pack-worn.png": "792260b523dfc5fca7b54f9ca3ce291d5fa19e50b8205898bc04de268b1c976e",
+    "surveyor-frame-pack.png": "32f20b970bf8d274b0bf786e366c304d0876cbdddd2f2afc143dda00bcb77fbc",
+    "surveyor-vest-map.png": "b2c15205663d10188ab3ea8dc3cfdce5725976c123579e73ccd3c74e6c9878c3",
+    "surveyor-vest-worn.png": "91ad0597039d92871fe53587d87304a8f10c8c48d2d5375ab431fa931ccf77f7",
+    "surveyor-vest.png": "b16f958d86e90653ff50d206edf0d4e893aacc598a9bd87e255f57bb2fc028e8",
+    "surveyor-visor-map.png": "7d639eff38afb2b7585bd8e1b03c4d05f0c55f011690ddd812a82774cfa59039",
+    "surveyor-visor-worn.png": "e58e49529d8e87d03bb707f53d9307dfbfbcbe99c67c8a873995be4939eb97f2",
+    "surveyor-visor.png": "ff86e62ace919861ca8a2ff3c71a9638f30dbf57c574f9a23fccc4a00158d429",
+    "triple-compass.png": "db650803830cfd9ad8214bac302d16947128810634a56e0a460b4b5b2d984859",
+    "wayfarer-frame.png": "39e9a4423334b26687d34a95a170bb356572424fbec316d504fb3071dbbac8ae",
+    "wayfarer.png": "b1acdc0c9c210b2752e5f947aea586c803139da028b277106762573fa2d7770a",
+    "windrunner-hood-entrance.png": "565d11704940a7fdf3f1b5f1c63c7632b01d543f1bf17d95d8ebef75d43a707b",
+    "windrunner-hood-idle.png": "221577c6dde6734717694af657a40061eeedded9e0bfa986b7e932a57592b8c1",
+    "windrunner-hood-map.png": "593c9c364f8868327ca6b5a81c72be3e80714181c3ee3a8e31663923c8f4ea45",
+    "windrunner-hood-still.png": "d29c5b4ae2e1985d389f3d4c2879fed69331fc5347eca1865adfc58974d5c3c7",
+    "windrunner-hood-worn.png": "0c7ec6b644511ff0c7ccfeebde77950e77dcae8a440c3b1b74bfbc716c306db4",
+    "windrunner-hood.png": "bbd1b2144aea3dd509f9f4b2286426450f2cdc968e9342c395b3b698deca721d"
+  }
+}

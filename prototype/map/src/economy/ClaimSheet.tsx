@@ -41,6 +41,7 @@ export function ClaimSheet() {
         params: {
           goal: goal.id,
           title: goal.title,
+          icon: goal.icon,
           cadence: window.cadence,
           xp: String(result.xp),
           coins: String(result.coins),

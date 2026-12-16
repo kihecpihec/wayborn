@@ -15,6 +15,8 @@ const symbol = (
 export const icons = {
   play: symbol("play", "play_arrow"), // play
   flag: symbol("flag", "flag"), // flag
+  pin: symbol("pin", "keep"), // pin
+  unpin: symbol("pin.slash", "keep_off"), // pin-off
   locate: symbol("scope", "my_location"), // locate-fixed
   back: symbol("chevron.left", "arrow_back"), // chevron-left
   chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right
@@ -38,6 +40,7 @@ export const icons = {
   clock: symbol("calendar.badge.clock", "event"), // calendar-clock
   signIn: symbol("person.crop.circle.badge.exclamationmark", "login"), // log-in
   offline: symbol("wifi.slash", "wifi_off"), // wifi-off
+  cloudOff: symbol("icloud.slash", "cloud_off"), // cloud-off (M10.1 S02)
   gpsGood: symbol("cellularbars", "signal_cellular_alt"), // signal
   gpsAcquiring: symbol("hourglass", "hourglass_empty"), // loader
   gpsWeak: symbol("exclamationmark.triangle", "signal_cellular_alt_2_bar"), // signal-low

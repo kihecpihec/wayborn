@@ -269,7 +269,7 @@ function PlayerProfile({ name }: { name: string }) {
       {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
       {ok ? (
         <>
-          <AvatarStage look={normalizeAvatar(ok.look)} />
+          <AvatarStage look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} />
           <View style={styles.chips}>
             {ok.guild ? <GuildChip testID="profile-guild" name={ok.guild.name} emblem={ok.guild.emblem as EmblemId} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: ok.guild!.id } })} /> : null}
             <Chip label={ok.relation === "friend" ? "Friends" : ok.relation === "requested" ? "Requested" : ok.relation === "incoming" ? "Wants to be friends" : "Not friends"} icon={ok.relation === "friend" ? "check" : "person"} surface="outline" />

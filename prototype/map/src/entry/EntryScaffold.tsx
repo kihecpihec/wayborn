@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppText, GlassRoundButton, Icon, color, layout } from "../ui";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import {
   ArtLayer,
   DESIGN_WIDTH,
@@ -179,10 +180,16 @@ function BackdropArt({ backdrop }: { backdrop: Backdrop }) {
   const stageHeight = 440 * k;
   return (
     <ArtLayer>
-      <Image
-        source={entryArt.stage}
-        resizeMode="stretch"
-        style={{ position: "absolute", left: 0, top: 0, width: DESIGN_WIDTH * k, height: stageHeight }}
+      {/* The starter scene until a saved appearance exists (design/backdrops). */}
+      <CharacterShowcase
+        look={{ head: "gold_cap", outfit: "trail_jacket", pack: "daypack" }}
+        backdrop="sunward"
+        height={stageHeight}
+        footInset={stageHeight - 328 * k}
+        cell={(198 / 26) * k}
+        wearer={backdrop.scene === "character"}
+        label="Explorer"
+        style={{ position: "absolute", left: 0, top: 0, width: DESIGN_WIDTH * k, borderWidth: 0, borderRadius: 0 }}
       />
       <Fade top={(backdrop.scene === "mail" ? 300 : 310) * k} height={(backdrop.scene === "mail" ? 140 : 130) * k} stops={toNavyStops} />
       <Fade top={0} height={100 * k} stops={statusFadeStops} />
@@ -198,14 +205,6 @@ function BackdropArt({ backdrop }: { backdrop: Backdrop }) {
         </>
       ) : (
         <>
-          {/* Entry glow: dashed outer and solid inner rings under the character. */}
-          <View style={[styles.ring, { left: 95 * k, top: 330 * k, width: 200 * k, height: 50 * k, borderColor: color.stageRingOuter, borderStyle: "dashed" }]} />
-          <View style={[styles.ring, { left: 125 * k, top: 338 * k, width: 140 * k, height: 34 * k, borderColor: color.stageRingInner }]} />
-          <Image
-            source={entryArt.character}
-            resizeMode="stretch"
-            style={{ position: "absolute", left: 115 * k, top: 130 * k, width: 160 * k, height: 198 * k }}
-          />
           <Sparks
             k={k}
             points={[[56, 150, 14], [318, 128, 16], [64, 262, 12], [322, 250, 14], [96, 86, 10], [282, 86, 12], [40, 60, 10]]}
@@ -406,7 +405,6 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   headerSpacer: { width: layout.glassButtonSize },
-  ring: { position: "absolute", borderWidth: 3, borderRadius: "50%" },
   titleBlock: { gap: 7 },
   notice: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
   noticeText: { flex: 1 },

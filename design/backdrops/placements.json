@@ -1,0 +1,900 @@
+{
+  "L01": [
+    {
+      "width": 350,
+      "height": 195,
+      "footX": 175.0,
+      "footY": 165,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "L02": [
+    {
+      "width": 350,
+      "height": 260,
+      "footX": 175.0,
+      "footY": 230,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "L05": [
+    {
+      "width": 350,
+      "height": 221,
+      "footX": 175.0,
+      "footY": 191,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "L06": [
+    {
+      "width": 350,
+      "height": 224,
+      "footX": 175.0,
+      "footY": 194,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "L07": [
+    {
+      "width": 350,
+      "height": 170,
+      "footX": 175.0,
+      "footY": 140,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "M01": [
+    {
+      "width": 350,
+      "height": 145,
+      "footX": 280,
+      "footY": 133,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "M02": [
+    {
+      "width": 350,
+      "height": 202,
+      "footX": 175.0,
+      "footY": 172,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "M03": [
+    {
+      "width": 350,
+      "height": 202,
+      "footX": 175.0,
+      "footY": 172,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "M04": [
+    {
+      "width": 350,
+      "height": 202,
+      "footX": 175.0,
+      "footY": 172,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "M05": [
+    {
+      "width": 350,
+      "height": 156,
+      "footX": 175.0,
+      "footY": 126,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "M07": [
+    {
+      "width": 350,
+      "height": 156,
+      "footX": 175.0,
+      "footY": 126,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "M08": [
+    {
+      "width": 350,
+      "height": 145,
+      "footX": 280,
+      "footY": 133,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "T01": [
+    {
+      "width": 350,
+      "height": 196,
+      "footX": 175.0,
+      "footY": 166,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "T02": [
+    {
+      "width": 350,
+      "height": 170,
+      "footX": 175.0,
+      "footY": 140,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "T03": [
+    {
+      "width": 350,
+      "height": 170,
+      "footX": 175.0,
+      "footY": 140,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "T04": [
+    {
+      "width": 350,
+      "height": 174,
+      "footX": 175.0,
+      "footY": 144,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "T05": [
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "T06": [
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 176,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "T07": [
+    {
+      "width": 350,
+      "height": 120,
+      "footX": 53,
+      "footY": 107,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "T08": [
+    {
+      "width": 350,
+      "height": 215,
+      "footX": 175.0,
+      "footY": 185,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "R03": [
+    {
+      "width": 350,
+      "height": 226,
+      "footX": 175.0,
+      "footY": 196,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "R05": [
+    {
+      "width": 350,
+      "height": 196,
+      "footX": 175.0,
+      "footY": 166,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "R08": [
+    {
+      "width": 350,
+      "height": 195,
+      "footX": 175.0,
+      "footY": 165,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "C02": [
+    {
+      "width": 350,
+      "height": 197,
+      "footX": 175.0,
+      "footY": 167,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "C03": [
+    {
+      "width": 350,
+      "height": 197,
+      "footX": 175.0,
+      "footY": 167,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "C04": [
+    {
+      "width": 350,
+      "height": 197,
+      "footX": 175.0,
+      "footY": 167,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "C05": [
+    {
+      "width": 350,
+      "height": 233,
+      "footX": 175.0,
+      "footY": 203,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "C06": [
+    {
+      "width": 350,
+      "height": 193,
+      "footX": 175.0,
+      "footY": 163,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "C07": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "C08": [
+    {
+      "width": 350,
+      "height": 193,
+      "footX": 175.0,
+      "footY": 163,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "S01": [
+    {
+      "width": 350,
+      "height": 188,
+      "footX": 175.0,
+      "footY": 158,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "S02": [
+    {
+      "width": 350,
+      "height": 188,
+      "footX": 175.0,
+      "footY": 158,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "S03": [
+    {
+      "width": 350,
+      "height": 188,
+      "footX": 175.0,
+      "footY": 158,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "S04": [
+    {
+      "width": 350,
+      "height": 188,
+      "footX": 175.0,
+      "footY": 163,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "S05": [
+    {
+      "width": 350,
+      "height": 188,
+      "footX": 175.0,
+      "footY": 163,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "S07": [
+    {
+      "width": 350,
+      "height": 242,
+      "footX": 175.0,
+      "footY": 212,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "S08": [
+    {
+      "width": 350,
+      "height": 242,
+      "footX": 175.0,
+      "footY": 212,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "A05": [
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "A06": [
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "A07": [
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 210,
+      "footX": 175.0,
+      "footY": 180,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "A08": [
+    {
+      "width": 350,
+      "height": 220,
+      "footX": 175.0,
+      "footY": 190,
+      "shadow": false,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 220,
+      "footX": 175.0,
+      "footY": 190,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "D01": [
+    {
+      "width": 170,
+      "height": 209,
+      "footX": 85.0,
+      "footY": 174,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "D05": [
+    {
+      "width": 350,
+      "height": 196,
+      "footX": 175.0,
+      "footY": 166,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "D06": [
+    {
+      "width": 350,
+      "height": 242,
+      "footX": 175.0,
+      "footY": 212,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "D07": [
+    {
+      "width": 350,
+      "height": 230,
+      "footX": 175.0,
+      "footY": 200,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "D08": [
+    {
+      "width": 350,
+      "height": 205,
+      "footX": 175.0,
+      "footY": 175,
+      "shadow": false,
+      "scene": "sunward"
+    }
+  ],
+  "B01": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "B02": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "B03": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "B04": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "B05": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "frost"
+    }
+  ],
+  "B06": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "bloom"
+    }
+  ],
+  "B07": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "harvest"
+    }
+  ],
+  "B08": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175,
+      "footY": 185,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "V01": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "sunward"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "V02": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "beacon"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "beacon"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "V03": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "frost"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "frost"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "frost"
+    }
+  ],
+  "V04": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "bloom"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "bloom"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "bloom"
+    }
+  ],
+  "V05": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "harvest"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "harvest"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "harvest"
+    }
+  ],
+  "V06": [
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175.0,
+      "footY": 188,
+      "shadow": false,
+      "scene": "hollow"
+    },
+    {
+      "width": 350,
+      "height": 218,
+      "footX": 175,
+      "footY": 188,
+      "shadow": true,
+      "scene": "hollow"
+    },
+    {
+      "width": 350,
+      "height": 112,
+      "footX": 53,
+      "footY": 97,
+      "shadow": true,
+      "scene": "hollow"
+    }
+  ],
+  "V07": [
+    {
+      "width": 350,
+      "height": 290,
+      "footX": 175,
+      "footY": 244,
+      "shadow": true,
+      "scene": "beacon"
+    }
+  ],
+  "V08": [
+    {
+      "width": 350,
+      "height": 260,
+      "footX": 175,
+      "footY": 226,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "PRF-01": [
+    {
+      "width": 350,
+      "height": 224,
+      "footX": 82,
+      "footY": 208,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-01": [
+    {
+      "width": 350,
+      "height": 290,
+      "footX": 175,
+      "footY": 244,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-04": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175.0,
+      "footY": 191,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-05": [
+    {
+      "width": 350,
+      "height": 250,
+      "footX": 175.0,
+      "footY": 205,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-06": [
+    {
+      "width": 350,
+      "height": 250,
+      "footX": 175.0,
+      "footY": 205,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-07": [
+    {
+      "width": 350,
+      "height": 250,
+      "footX": 175.0,
+      "footY": 205,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-01b": [
+    {
+      "width": 350,
+      "height": 250,
+      "footX": 175.0,
+      "footY": 205,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "COS-08": [
+    {
+      "width": 350,
+      "height": 214,
+      "footX": 175.0,
+      "footY": 191,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "GOL-01": [
+    {
+      "width": 350,
+      "height": 110,
+      "footX": 52,
+      "footY": 99,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "GOL-03": [
+    {
+      "width": 350,
+      "height": 110,
+      "footX": 52,
+      "footY": 99,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "GOL-04": [
+    {
+      "width": 390,
+      "height": 330,
+      "footX": 195.0,
+      "footY": 286,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "SOC-14": [
+    {
+      "width": 390,
+      "height": 311,
+      "footX": 195.0,
+      "footY": 264,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "ENT-04": [
+    {
+      "width": 350,
+      "height": 280,
+      "footX": 175.0,
+      "footY": 250,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "ENT-11": [
+    {
+      "width": 390,
+      "height": 391,
+      "footX": 195.0,
+      "footY": 328,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ],
+  "ENT-16": [
+    {
+      "width": 390,
+      "height": 440,
+      "footX": 195.0,
+      "footY": 377,
+      "shadow": true,
+      "scene": "sunward"
+    }
+  ]
+}

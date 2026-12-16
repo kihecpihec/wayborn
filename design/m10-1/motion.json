@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "units": "milliseconds",
+  "order": "left-to-right",
+  "sampling": "nearest",
+  "reward": {
+    "burst": "../assets/goals/burst.png",
+    "durationMs": 160,
+    "steps": 4,
+    "stepMs": 40
+  },
+  "equipment": {
+    "frameSize": [
+      41,
+      34
+    ],
+    "avatarOrigin": [
+      10,
+      4
+    ],
+    "frames": 8,
+    "entrance": {
+      "frameMs": 100,
+      "plays": 1,
+      "durationMs": 800
+    },
+    "idle": {
+      "frameMs": 200,
+      "loopMs": 1600
+    },
+    "variants": {
+      "meridian-mantle": {
+        "item": "meridian-mantle",
+        "entrance": "art/meridian-mantle-entrance.png",
+        "idle": "art/meridian-mantle-idle.png",
+        "staticReference": "art/meridian-mantle-worn.png"
+      },
+      "solstice": {
+        "item": "meridian-mantle",
+        "entrance": "art/solstice-entrance.png",
+        "idle": "art/solstice-idle.png",
+        "staticReference": "art/solstice-worn.png"
+      },
+      "northlight-pack": {
+        "item": "northlight-pack",
+        "entrance": "art/northlight-pack-entrance.png",
+        "idle": "art/northlight-pack-idle.png",
+        "staticReference": "art/northlight-pack-worn.png"
+      },
+      "aurora": {
+        "item": "northlight-pack",
+        "entrance": "art/aurora-entrance.png",
+        "idle": "art/aurora-idle.png",
+        "staticReference": "art/aurora-worn.png"
+      },
+      "windrunner-hood": {
+        "item": "windrunner-hood",
+        "entrance": "art/windrunner-hood-entrance.png",
+        "idle": "art/windrunner-hood-idle.png",
+        "staticReference": "art/windrunner-hood-worn.png"
+      },
+      "jetstream": {
+        "item": "windrunner-hood",
+        "entrance": "art/jetstream-entrance.png",
+        "idle": "art/jetstream-idle.png",
+        "staticReference": "art/jetstream-worn.png"
+      },
+      "atlas-mantle": {
+        "item": "atlas-mantle",
+        "entrance": "art/atlas-mantle-entrance.png",
+        "idle": null,
+        "staticReference": "art/atlas-mantle-worn.png"
+      }
+    }
+  },
+  "backdrops": {
+    "frameSize": [
+      160,
+      100
+    ],
+    "feet": [
+      80,
+      87
+    ],
+    "frames": 12,
+    "variants": {
+      "sunward": {
+        "still": "../backdrops/art/sunward.png",
+        "ambient": "../backdrops/art/sunward-ambient.png",
+        "shadow": "../backdrops/art/sunward-shadow.png",
+        "frameMs": 440,
+        "loopMs": 5280
+      },
+      "beacon": {
+        "still": "../backdrops/art/beacon.png",
+        "ambient": "../backdrops/art/beacon-ambient.png",
+        "shadow": "../backdrops/art/beacon-shadow.png",
+        "frameMs": 520,
+        "loopMs": 6240
+      },
+      "frost": {
+        "still": "../backdrops/art/frost.png",
+        "ambient": "../backdrops/art/frost-ambient.png",
+        "shadow": "../backdrops/art/frost-shadow.png",
+        "frameMs": 520,
+        "loopMs": 6240
+      },
+      "bloom": {
+        "still": "../backdrops/art/bloom.png",
+        "ambient": "../backdrops/art/bloom-ambient.png",
+        "shadow": "../backdrops/art/bloom-shadow.png",
+        "frameMs": 470,
+        "loopMs": 5640
+      },
+      "harvest": {
+        "still": "../backdrops/art/harvest.png",
+        "ambient": "../backdrops/art/harvest-ambient.png",
+        "shadow": "../backdrops/art/harvest-shadow.png",
+        "frameMs": 500,
+        "loopMs": 6000
+      },
+      "hollow": {
+        "still": "../backdrops/art/hollow.png",
+        "ambient": "../backdrops/art/hollow-ambient.png",
+        "shadow": "../backdrops/art/hollow-shadow.png",
+        "frameMs": 450,
+        "loopMs": 5400
+      }
+    }
+  },
+  "static": {
+    "ambient": false,
+    "entrance": false,
+    "idle": false,
+    "revealMs": 0,
+    "avatar": "current composed appearance"
+  }
+}

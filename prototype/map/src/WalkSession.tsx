@@ -192,6 +192,12 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/** Whether an adventure is waiting for a fix or recording; false where there is no session (sign-in screens). */
+export function useRecording() {
+  const phase = useContext(WalkSession)?.session.phase;
+  return phase === "active" || phase === "waiting";
+}
+
 export function useWalkSession() {
   const walk = useContext(WalkSession);
   if (!walk) throw new Error("WalkSessionProvider is required");

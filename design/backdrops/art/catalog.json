@@ -1,0 +1,92 @@
+[
+  {
+    "slug": "sunward",
+    "name": "Sunward Vale",
+    "frames": 12,
+    "frameMs": 440,
+    "layers": [
+      "Apricot sky",
+      "Alpenglow",
+      "Observatory and lake",
+      "Evergreens",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  },
+  {
+    "slug": "beacon",
+    "name": "Beacon Bay",
+    "frames": 12,
+    "frameMs": 520,
+    "layers": [
+      "Blue hour",
+      "Sea stacks",
+      "Lighthouse",
+      "Rock pools",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  },
+  {
+    "slug": "frost",
+    "name": "Frostveil",
+    "frames": 12,
+    "frameMs": 520,
+    "layers": [
+      "Polar night",
+      "Ice peaks",
+      "Snowbound lodge",
+      "Frosted firs",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  },
+  {
+    "slug": "bloom",
+    "name": "Petal Crossing",
+    "frames": 12,
+    "frameMs": 470,
+    "layers": [
+      "Spring haze",
+      "Garden roofs",
+      "Lacquered bridge",
+      "Flowering cherry",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  },
+  {
+    "slug": "harvest",
+    "name": "Honeywind Hill",
+    "frames": 12,
+    "frameMs": 500,
+    "layers": [
+      "Harvest light",
+      "Rolling hills",
+      "Windmill",
+      "Orchard",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  },
+  {
+    "slug": "hollow",
+    "name": "Prism Hollow",
+    "frames": 12,
+    "frameMs": 450,
+    "layers": [
+      "Cavern light",
+      "Twin falls",
+      "Stone arch",
+      "Amethyst clusters",
+      "Glade",
+      "Wildflowers",
+      "Contact shadow"
+    ]
+  }
+]

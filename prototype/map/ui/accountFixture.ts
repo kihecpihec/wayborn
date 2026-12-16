@@ -104,10 +104,11 @@ export async function register(page: Page) {
   return account;
 }
 
-/** Signs out the way a player does: Profile > Settings > Sign out, then confirms in the sheet (SET-08). */
+/** Signs out the way a player does: Profile > Settings > Account > Sign out, then confirms in the sheet (SET-08). */
 export async function signOutFromProfile(page: Page) {
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await page.getByTestId("profile-screen").getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByTestId("settings-sign-out").click();
+  await page.getByTestId("settings-account").click();
+  await page.getByTestId("account-sign-out").click();
   await page.getByTestId("sign-out-sheet").getByTestId("confirm-sign-out").click();
 }

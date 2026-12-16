@@ -105,15 +105,16 @@ export function Capsule({
 }: {
   label: string;
   icon?: IconName;
-  tone?: "glass" | "gold";
+  /** accent and success: the glass pill with coloured text (preview, level and saved-state chips). */
+  tone?: "glass" | "gold" | "accent" | "success";
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const gold = tone === "gold";
   return (
     <View testID={testID} style={[styles.capsule, gold && styles.capsuleGold, style]}>
-      {icon && <Icon name={icon} size={15} color={gold ? color.textOnGold : color.accent} />}
-      <AppText variant="chip" tone={gold ? "textOnGold" : "textPrimary"} chrome>
+      {icon && <Icon name={icon} size={15} color={gold ? color.textOnGold : tone === "success" ? color.success : color.accent} />}
+      <AppText variant="chip" tone={gold ? "textOnGold" : tone === "accent" ? "textAccent" : tone === "success" ? "textSuccess" : "textPrimary"} chrome>
         {label}
       </AppText>
     </View>

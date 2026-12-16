@@ -16,6 +16,10 @@ import { resultModel, type ResultModel } from "./adventureResultModel";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
 import { ZoneImage } from "./territory/ZoneImage";
 import { ShareRow } from "./social/ShareRow";
+import { AdventureRewards } from "./progression/AdventureRewards";
+import { useEconomy } from "./economy/EconomyProvider";
+import { goalIcon } from "./economy/goalIcons";
+import { ItemStage } from "./progression/parts";
 import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
 import {
   AppText,
@@ -41,6 +45,7 @@ export function AdventureResult({ id }: { id: string }) {
   const router = useRouter();
   const sync = useSync();
   const online = useOnline();
+  const economy = useEconomy();
   const { walks, session, lastFinished, finishedAt, capturePreview } = useWalkSession();
 
   // In a browser nothing is stored: the summary of this session's adventure is the only record.
@@ -125,6 +130,9 @@ export function AdventureResult({ id }: { id: string }) {
       held={captureCells?.length && !walks.territory.stale ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
       expeditionId={id}
+      illustration={model.kind === "rejected" && economy.progression
+        ? <ItemStage images={[goalIcon("compass")]} backdrop={economy.backdrop} height={170} label="Compass" /> : null}
+      rewards={model.kind === "confirmed" ? <AdventureRewards expeditionId={id} /> : null}
       meters={meters}
       seconds={seconds}
       startedAt={startedAt}
@@ -170,6 +178,10 @@ export type AdventureResultViewProps = {
   inline?: boolean;
   /** The confirmed adventure's id, to choose who can see its zone. Absent in the showcase. */
   expeditionId?: string;
+  /** Level, mastery and equipment rewards of a confirmed adventure. */
+  rewards?: React.ReactNode;
+  /** The saved scene shown above a rejection once progression is on. */
+  illustration?: React.ReactNode;
 };
 
 /** Presentational sheet content; the showcase renders it with illustrative values. */
@@ -189,6 +201,8 @@ export function AdventureResultView({
   discardDisabled,
   inline = false,
   expeditionId,
+  rewards,
+  illustration,
 }: AdventureResultViewProps) {
   const rate = seconds === null ? null : modeStat(mode, meters, seconds);
   const summaryChip = `${modeLabel(mode)}${seconds === null ? "" : " · " + formatActiveTime(seconds) + " active"} · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
@@ -267,6 +281,7 @@ export function AdventureResultView({
               )}
             </View>
           )}
+          {rewards}
           {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
           {!!zone?.length && duration && (
             <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
@@ -304,6 +319,18 @@ export function AdventureResultView({
     case "rejected":
       body = (
         <>
+          {illustration ? (
+            <>
+              {illustration}
+              <View style={styles.rejected} testID="result-rejected-state">
+                <Icon name="alert" size={30} color={color.textDanger} />
+                <AppText variant="windowHeading" align="center" accessibilityRole="header">{model.title}</AppText>
+                <AppText variant="cardTitle" tone="textSecondary" align="center">
+                  No XP or mastery days were added. Your previous rewards haven’t changed.
+                </AppText>
+              </View>
+            </>
+          ) : null}
           <AppText variant="body" tone="textSecondary">
             {`Adventure from ${clock(startedAt)}. It is still saved on this device.`}
           </AppText>
@@ -324,7 +351,7 @@ export function AdventureResultView({
 
   const content = (
     <>
-      <AppText variant="title" accessibilityRole="header">{model.title}</AppText>
+      <AppText variant="title" accessibilityRole="header">{illustration && model.kind === "rejected" ? "Adventure result" : model.title}</AppText>
       {body}
     </>
   );
@@ -347,6 +374,7 @@ const styles = StyleSheet.create({
   rewardText: { flex: 1, gap: 2 },
   total: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor:color.accentTint, borderRadius:radius.rewardCard },
   grow: { flex: 1 },
+  rejected: { alignItems: "center", gap: 10, marginVertical: 4 },
   levelBlock: { gap: 8 },
   levelCaption: { flexDirection: "row", gap: 8 },
   steps: { padding: 16, gap: 14 },

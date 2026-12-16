@@ -110,7 +110,8 @@ test('ISOLATION-04: sign-out is not offered while an adventure records', async (
   await register(page);
   await startAdventure(page);
   await openSettings(page);
-  await settings(page).getByTestId('settings-sign-out').click();
+  await settings(page).getByTestId('settings-account').click();
+  await page.getByTestId('account-sign-out').click();
   const sheet = page.getByTestId('sign-out-sheet');
   await expect(sheet.getByRole('heading', { name: 'Finish your adventure first' })).toBeVisible();
   await expect(sheet.getByTestId('confirm-sign-out')).toHaveCount(0);

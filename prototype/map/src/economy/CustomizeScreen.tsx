@@ -2,7 +2,7 @@
 // previews; Profile and the Map change after the server saves. One Save and one Reset cover both sections.
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon, largeSprite, miniSprite } from "../avatar/sprites";
 import { BARE_HEAD, type Look } from "../avatar/appearance";
 import {
@@ -17,12 +17,15 @@ import { portraitUri } from "../avatar/spriteUris";
 import { PushedScreen } from "../navigation/TabScreen";
 import { AppText, AvatarWorldPresence, Button, Capsule, Icon, ItemTile, OptionTile, Segmented, Swatch, color, haptics, radius } from "../ui";
 import { AvatarStage } from "./AvatarStage";
+import { BackdropSection, ownsBackdrop } from "./BackdropSection";
+import { knownBackdrop } from "../showcase/CharacterShowcase";
+import type { BackdropId } from "../progression/rules";
 import { useEconomy } from "./EconomyProvider";
 import { SLOTS, SLOT_LABELS, lookLabel, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { CosmeticSlot } from "./types";
 
-type Section = "appearance" | "equipment";
+type Section = "appearance" | "equipment" | "backdrops";
 type Part = "body" | "hair" | "face";
 const rgb = ([r, g, b]: readonly number[]) => `rgb(${r}, ${g}, ${b})`;
 
@@ -33,7 +36,10 @@ export function CustomizeScreen() {
   const catalog = economy.state?.catalog ?? [];
   /** Unsaved choices only, so a refreshed saved look is never overwritten by an old preview. */
   const [changes, setChanges] = useState<Partial<Avatar>>({});
-  const [section, setSection] = useState<Section>("appearance");
+  const params = useLocalSearchParams<{ section?: string }>();
+  const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : "appearance");
+  /** The previewed backdrop; null shows the saved one. */
+  const [scene, setScene] = useState<BackdropId | null>(null);
   const [part, setPart] = useState<Part>("body");
   const [slot, setSlot] = useState<CosmeticSlot>("head");
   const [saving, setSaving] = useState(false);
@@ -46,7 +52,12 @@ export function CustomizeScreen() {
     return () => clearTimeout(timer);
   }, [justSaved]);
   const preview: Avatar = { ...saved, ...changes };
-  const changed = !sameAvatar(preview, saved);
+  const savedScene = knownBackdrop(economy.backdrop);
+  const shownScene = scene ?? savedScene;
+  const sceneOwned = ownsBackdrop(economy.progression, shownScene);
+  /** A locked scene is only ever a preview, so it is never part of a save. */
+  const sceneChanged = shownScene !== savedScene && sceneOwned;
+  const changed = !sameAvatar(preview, saved) || sceneChanged;
   const itemsChanged = !sameLook(preview, saved);
   const characterChanged = !sameCharacter(preview, saved);
   const selected = catalog.find((item) => item.id === preview[slot]);
@@ -58,14 +69,23 @@ export function CustomizeScreen() {
     setChanges((current) => ({ ...current, [key]: value }));
   };
 
+  const reset = () => {
+    setChanges({});
+    setScene(null);
+    setError(null);
+  };
   const save = async () => {
     setSaving(true);
     setError(null);
-    const result = await economy.equip(preview);
+    const { head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail } = preview;
+    const result = sceneChanged
+      ? await economy.saveAppearance({ head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail, backdrop: shownScene })
+      : await economy.equip(preview);
     setSaving(false);
     if (result?.status === "ok") {
       haptics.confirmed();
       setChanges({});
+      setScene(null);
       setJustSaved(true);
       return;
     }
@@ -124,19 +144,43 @@ export function CustomizeScreen() {
           options={[
             { value: "appearance", label: "Appearance", marked: characterChanged },
             { value: "equipment", label: "Equipment", marked: itemsChanged },
+            ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
           ]}
         />
       ) : null}
       <AvatarStage
         look={preview}
+        backdrop={shownScene}
+        stage={section === "backdrops" ? "picker" : "wardrobe"}
         bareHead={section === "appearance"}
-        chip={changed ? { label: "Preview · not saved", icon: "show" } : justSaved ? { label: "Saved", icon: "check" } : null}
+        chip={section === "backdrops"
+          ? shownScene === savedScene && !changed
+            ? { label: "Equipped", tone: "success" }
+            : { label: "Preview", tone: "accent" }
+          : changed ? { label: "Preview · not saved", icon: "show" } : justSaved ? { label: "Saved", icon: "check" } : null}
       />
       {!economy.state ? (
         <OfflineNotice />
       ) : (
         <>
-          {section === "appearance" ? (
+          {section === "backdrops" && economy.progression ? (
+            <BackdropSection
+              progression={economy.progression}
+              saved={savedScene}
+              shown={shownScene}
+              onShow={(id) => {
+                setError(null);
+                setJustSaved(false);
+                setScene(id);
+              }}
+              changed={changed}
+              saving={saving}
+              error={error}
+              onSave={() => void save()}
+              onDiscard={reset}
+              onDone={() => router.back()}
+            />
+          ) : section === "appearance" ? (
             <>
               <Segmented
                 label="Appearance part"
@@ -235,9 +279,11 @@ export function CustomizeScreen() {
               </View>
             </>
           )}
+          {section === "backdrops" ? null : (
+            <>
           <View style={styles.actions}>
             <Button label="Save appearance" icon="check" disabled={!changed} loading={saving} onPress={() => void save()} style={styles.grow} />
-            <Button variant="secondary" label="Reset" disabled={!changed || saving} onPress={() => setChanges({})} />
+            <Button variant="secondary" label="Reset" disabled={(!changed && !scene) || saving} onPress={reset} />
           </View>
           {error ? (
             <AppText accessibilityRole="alert" tone="textDanger" align="center">
@@ -257,6 +303,8 @@ export function CustomizeScreen() {
             <Image source={largeSprite(saved)} resizeMode="contain" style={styles.activeCharacter} />
             <AvatarWorldPresence source={miniSprite(saved)} decorative />
           </View>
+            </>
+          )}
         </>
       )}
     </PushedScreen>

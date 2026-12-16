@@ -13,8 +13,13 @@ import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
 import { useWalkSession } from "../WalkSession";
-import { largeSprite, miniSprite } from "../avatar/sprites";
+import { itemIcon, miniSprite } from "../avatar/sprites";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { useEconomy } from "../economy/EconomyProvider";
+import { nextLevelReward } from "../progression/model";
+import { Group, RewardRow } from "../progression/parts";
+import { levelXp } from "../progression/rules";
+import { SYMBOL_ICONS } from "../showcase/sources.generated";
 import { CollectionPreview } from "../economy/CollectionPreview";
 import { AchievementList, RecordList } from "../economy/ProfileSegments";
 import { formatArea, placesArea } from "../progressDisplay";
@@ -76,6 +81,8 @@ export function ProfileScreen() {
     router.push(path);
   };
 
+  const nextReward = economy.progression ? nextLevelReward(economy.progression.level) : null;
+
   const header = (
     <View style={styles.header}>
       <Pressable
@@ -116,13 +123,18 @@ export function ProfileScreen() {
         </Pressable>
         {guildState?.guild ? <GuildChip testID="profile-guild" name={guildState.guild.name} emblem={guildState.guild.emblem} onPress={() => router.navigate("/guild")} /> : null}
         {model.kind === "ready" ? (
-          <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`LV ${model.level}`}</AppText>
+          <Pressable disabled={!economy.progression} accessibilityRole={economy.progression ? "button" : "text"}
+            accessibilityHint={economy.progression ? "Opens your level rewards" : undefined} hitSlop={10}
+            onPress={() => router.push("/profile/level")} style={styles.specialization}>
+            <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`LV ${model.level}`}</AppText>
+            {economy.progression ? <Icon name="chevronRight" size={14} color={color.textSecondary} /> : null}
+          </Pressable>
         ) : null}
       </View>
       <ProgressBlock model={model} onPending={() => router.navigate("/activity")} onRetry={() => void walks.retry()} />
       <ProfileHeroCard
         testID="profile-hero"
-        character={largeSprite(economy.look)}
+        scene={<CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={224} footX={82} footInset={16} fade={[45, 100]} cell={174 / 26} style={styles.scene} />}
         stats={
           model.kind === "ready"
             ? [
@@ -155,6 +167,13 @@ export function ProfileScreen() {
           { value: "records", label: "Records" },
         ]}
       />
+      {segment === "collection" && nextReward ? (
+        <Group>
+          <RewardRow testID="next-level-reward" image={nextReward.id ? itemIcon(nextReward.id) : SYMBOL_ICONS.expedition} title="Next level reward"
+            detail={`${nextReward.name} · ${Math.max(0, levelXp(nextReward.level) - economy.progression!.xp).toLocaleString("en")} XP left`}
+            onPress={() => router.push("/profile/level")} />
+        </Group>
+      ) : null}
       {segment === "collection" ? <CollectionPreview /> : segment === "achievements" ? <AchievementList /> : <RecordList />}
       <ListGroup><ListRow label="Season history" icon="history" onPress={()=>router.push({pathname:"/frontier",params:{page:"history"}})}/></ListGroup>
     </TabScreen>
@@ -222,6 +241,7 @@ export function ProgressBlock({
 }
 
 const styles = StyleSheet.create({
+  scene: { position: "absolute", left: 0, right: 0, top: 0, borderWidth: 0 },
   backdrop: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" },
   header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: layout.screenMargin },
   grow: { flex: 1 },

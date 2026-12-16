@@ -8,6 +8,7 @@ import { SyncProvider } from "../../SyncProvider";
 import { EconomyProvider } from "../../economy/EconomyProvider";
 import { SocialProvider } from "../../social/SocialProvider";
 import { ShareShapeSync } from "../../social/ShareShapeSync";
+import { ReceiptHost } from "../../progression/ReceiptHost";
 import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
@@ -62,6 +63,7 @@ export default function SignedInLayout() {
               {/* Default for the Map; navy tabs set "light" while focused. */}
               <StatusBar style="dark" />
               <ShareShapeSync />
+              <ReceiptHost />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 {/* Completion and sync results (M2-06..M2-08, M2-10): a scrolling modal over
@@ -75,6 +77,8 @@ export default function SignedInLayout() {
                 <Stack.Screen name="item/[id]" options={scrollSheetOptions} />
                 <Stack.Screen name="claim" options={sheetOptions} />
                 <Stack.Screen name="collected" />
+                {/* M10.1: newly granted rewards. */}
+                <Stack.Screen name="reward" options={{ presentation: "modal" }} />
                 <Stack.Screen name="username" options={{ presentation: "modal" }} />
                 {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}
                 <Stack.Screen name="friends" />
