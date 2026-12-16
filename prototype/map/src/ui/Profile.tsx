@@ -24,7 +24,10 @@ export function ProfileHeroCard({
   testID,
   character = art.character,
   chip,
+  scene,
 }: {
+  /** The character's showcase, drawn in place of the stage art and sprite. */
+  scene?: React.ReactNode;
   stats: HeroStat[];
   testID?: string;
   /** The saved (equipped) look. */
@@ -34,15 +37,19 @@ export function ProfileHeroCard({
 }) {
   return (
     <View style={styles.hero} testID={testID}>
-      <Image source={art.stage} resizeMode="cover" style={styles.stage} accessibilityIgnoresInvertColors />
-      <Image
-        source={character}
-        resizeMode="stretch"
-        accessibilityRole="image"
-        accessibilityLabel="Your character"
-        style={styles.character}
-      />
-      <View style={styles.scrim} pointerEvents="none" />
+      {scene ?? (
+        <>
+          <Image source={art.stage} resizeMode="cover" style={styles.stage} accessibilityIgnoresInvertColors />
+          <Image
+            source={character}
+            resizeMode="stretch"
+            accessibilityRole="image"
+            accessibilityLabel="Your character"
+            style={styles.character}
+          />
+          <View style={styles.scrim} pointerEvents="none" />
+        </>
+      )}
       {chip ? <View style={styles.chip}>{chip}</View> : null}
       <View style={styles.stats}>
         {stats.map((stat, i) => (

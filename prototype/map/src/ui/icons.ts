@@ -15,6 +15,8 @@ const symbol = (
 export const icons = {
   play: symbol("play", "play_arrow"), // play
   flag: symbol("flag", "flag"), // flag
+  pin: symbol("pin", "keep"), // pin
+  unpin: symbol("pin.slash", "keep_off"), // pin-off
   locate: symbol("scope", "my_location"), // locate-fixed
   back: symbol("chevron.left", "arrow_back"), // chevron-left
   chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right

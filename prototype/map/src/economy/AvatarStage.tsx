@@ -1,44 +1,55 @@
-// The pixel stage with the character and the "On map" tile (COS-01, COS-04).
+// The pixel stage with the character and the "On map" tile (COS-01, COS-04): the shared showcase (backdrop,
+// effects, wearer) with the screen's chips on top.
 import { type ReactNode } from "react";
-import { Image, StyleSheet, View } from "react-native";
-import { BARE_HEAD } from "../avatar/appearance";
+import { StyleSheet, View } from "react-native";
+import type { Palettes } from "../avatar/character";
 import type { Wearing } from "../avatar/sprites";
-import { largeSprite, miniSprite } from "../avatar/sprites";
-import { AppText, AvatarWorldPresence, Capsule, color, radius, type IconName } from "../ui";
+import { miniSprite } from "../avatar/sprites";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { AppText, AvatarWorldPresence, Capsule, color, type IconName } from "../ui";
 
-// Geometry of the COS-01 stage (VNqMN) and the COS-04 try-on stage (X9BuA).
+// Geometry of the COS-01 stage (VNqMN), the COS-04 try-on stage (X9BuA) and the B01 picker stage.
 const stages = {
-  wardrobe: { art: require("../../assets/ui/stage-wardrobe.png"), height: 290, top: -10, artHeight: 306, character: 186, feet: 46 },
-  detail: { art: require("../../assets/ui/stage-sheet.png"), height: 218, top: -4, artHeight: 226, character: 171, feet: 27 },
+  wardrobe: { height: 290, inset: 46, cell: 186 / 26 },
+  detail: { height: 218, inset: 27, cell: 171 / 26 },
+  picker: { height: 214, inset: 29, cell: 6 },
 };
 
 export function AvatarStage({
   look,
+  backdrop,
   bareHead = false,
   stage = "wardrobe",
   chip,
+  entrance,
+  replay,
   children,
 }: {
-  look: Wearing;
+  look: Wearing & { palettes?: Palettes };
+  /** The subject's saved or previewed backdrop: never the viewer's on another player's character. */
+  backdrop?: string | null;
   /** Appearance (COS-05 to COS-07) shows the head bare so hair and face can be judged; the map tile still wears the head item. */
   bareHead?: boolean;
   stage?: keyof typeof stages;
   /** Only a state worth noticing (preview, unsaved, just saved); the normal saved state shows none. */
-  chip?: { label: string; icon: IconName } | null;
+  chip?: { label: string; icon?: IconName; tone?: "gold" | "glass" | "accent" | "success" } | null;
+  entrance?: string | null;
+  replay?: number;
   children?: ReactNode;
 }) {
-  const { art, height, top, artHeight, character, feet } = stages[stage];
+  const { height, inset, cell } = stages[stage];
   return (
-    <View style={[styles.stage, { height }]}>
-      <Image source={art} resizeMode="cover" style={[styles.art, { top, height: artHeight }]} accessibilityIgnoresInvertColors />
-      <Image
-        source={largeSprite(bareHead ? { ...look, head: BARE_HEAD } : look)}
-        resizeMode="contain"
-        accessibilityRole="image"
-        accessibilityLabel="Your character"
-        style={{ height: character, width: Math.round((character * 21) / 26), marginBottom: feet }}
-      />
-      {chip ? <Capsule tone="gold" label={chip.label} icon={chip.icon} testID="stage-chip" style={styles.chip} /> : null}
+    <CharacterShowcase
+      look={look}
+      backdrop={backdrop}
+      height={height}
+      footInset={inset}
+      cell={cell}
+      bareHead={bareHead}
+      entrance={entrance}
+      replay={replay}
+    >
+      {chip ? <Capsule tone={chip.tone ?? "gold"} label={chip.label} icon={chip.icon} testID="stage-chip" style={styles.chip} /> : null}
       <View style={styles.onMap} accessible accessibilityRole="image" accessibilityLabel="On map">
         <AvatarWorldPresence source={miniSprite(look)} decorative />
         <AppText variant="captionStrong" tone="textSecondary" chrome>
@@ -46,21 +57,11 @@ export function AvatarStage({
         </AppText>
       </View>
       {children}
-    </View>
+    </CharacterShowcase>
   );
 }
 
 const styles = StyleSheet.create({
-  stage: {
-    borderRadius: radius.panel,
-    overflow: "hidden",
-    backgroundColor: color.backgroundDeep,
-    borderWidth: 1,
-    borderColor: color.strokeSheet,
-    alignItems: "center",
-    justifyContent: "flex-end",
-  },
-  art: { position: "absolute", left: 0, width: "100%" },
   chip: { position: "absolute", left: 12, top: 12 },
   onMap: {
     position: "absolute",

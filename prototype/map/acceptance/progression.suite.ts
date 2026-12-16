@@ -1,0 +1,470 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gridDisk, latLngToCell } from "h3-js";
+
+// Database-layer tests for M10.1 (progression and mastery) against the real local Supabase. Expected values come from
+// D30, design/m10-1/HANDOFF.md and docs/m10-1-progression.md, written out by hand, never from the functions under test.
+// Progression is switched on for this suite only and off again afterwards, so older suites keep their M5 balances.
+
+const root = fileURLToPath(new URL("../../..", import.meta.url));
+function backendStatus() {
+  try {
+    return JSON.parse(execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  } catch {
+    throw new Error("The local Supabase backend is not running. Start it with: npx supabase start (see README).");
+  }
+}
+const status = backendStatus();
+const url: string = status.API_URL;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
+const sql = (statement: string) =>
+  execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL, "-c", statement], { encoding: "utf8" }).trim();
+const deactivate = () => sql("delete from public.progression_config");
+
+type Result = Record<string, any>;
+type Player = { id: string; name: string; client: SupabaseClient };
+const created: string[] = [];
+async function player(): Promise<Player> {
+  const email = `${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.ifError(error);
+  created.push(data.user!.id);
+  const client = createClient(url, status.PUBLISHABLE_KEY, options);
+  assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
+  const name = `P${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+  assert.equal((await client.rpc("set_display_name", { p_name: name })).data.status, "ok");
+  return { id: data.user!.id, name, client };
+}
+async function rpc(client: SupabaseClient, name: string, args?: Record<string, unknown>): Promise<Result> {
+  const { data, error } = await client.rpc(name, args);
+  assert.ifError(error);
+  return data as Result;
+}
+const view = (p: Player) => rpc(p.client, "progression_view");
+const balance = async (p: Player) => (await rpc(p.client, "economy_state")).wallet.balance as number;
+const ledgerSum = (p: Player) => Number(sql(`select coalesce(sum(delta), 0) from public.coin_ledger where user_id = '${p.id}'`));
+const owned = (p: Player) =>
+  sql(`select coalesce(string_agg(item_id, ',' order by item_id), '') from public.inventory
+       where user_id = '${p.id}' and source in ('level', 'mastery')`);
+const backdrops = (v: Result) => (v.honors as string[]).filter((k) => k.startsWith("backdrop:")).map((k) => k.slice(9)).sort();
+
+/** Confirmed XP written directly, as the finalizer or a goal claim writes it. */
+async function setXp(p: Player, xp: number) {
+  const { error } = await admin.from("progress").upsert({ user_id: p.id, xp }, { onConflict: "user_id" });
+  assert.ifError(error);
+}
+
+const DAY = 86_400_000;
+const today = () => Math.floor(Date.now() / DAY);
+/** Noon of the UTC day `back` days ago, kept in the past for today itself. */
+const at = (back: number) => (back === 0 ? Date.now() - 60_000 : (today() - back) * DAY + DAY / 2);
+
+const pool = gridDisk(latLngToCell(-20, -130, 11), 40).sort();
+let next = 0;
+const take = (count: number) => {
+  assert.ok(next + count <= pool.length, "cell pool exhausted");
+  return pool.slice(next, (next += count));
+};
+
+type Walk = {
+  mode?: "walk" | "run" | "cycle"; meters?: number; cells?: string[]; capture?: string[] | null; back?: number; id?: string;
+  finished?: number;
+};
+async function adventure(p: Player, walk: Walk = {}): Promise<Result & { id: string }> {
+  const id = walk.id ?? randomUUID();
+  const mode = walk.mode ?? "walk";
+  const finished = walk.finished ?? at(walk.back ?? 0);
+  const result = await rpc(admin, "finalize_expedition", {
+    p_user: p.id, p_id: id, p_content_hash: "d".repeat(64), p_mode: mode, p_rules_version: `h3-${mode}-segments-v1`,
+    p_started_at: finished - 1_800_000, p_finished_at: finished, p_distance_m: walk.meters ?? 0, p_accepted_samples: 10,
+    p_rejected_samples: {}, p_cells: walk.cells ?? [],
+    p_capture: walk.capture === null || walk.capture === undefined ? null
+      : { rules: "capture-rules-v2", cells: walk.capture, loops: walk.capture.length ? 1 : 0 },
+  });
+  return { ...result, id };
+}
+/** Path days that already happened, without their adventures: fixtures for high day counts. */
+async function seedDays(p: Player, path: string, count: number, fromBack = 1000) {
+  const rows = Array.from({ length: count }, (_, i) => ({ user_id: p.id, path, day: today() - fromBack - i, expedition_id: randomUUID() }));
+  const { error } = await admin.from("mastery_days").insert(rows);
+  assert.ifError(error);
+}
+
+before(() => { deactivate(); });
+after(async () => {
+  deactivate();
+  for (const id of created) await admin.auth.admin.deleteUser(id);
+});
+
+describe("activation and retroactive reconciliation", () => {
+  let veteran: Player;
+  before(async () => {
+    veteran = await player();
+    await setXp(veteran, 495_000); // level 100
+    // The two level achievements and the Ranger coat were collected before M10.
+    await rpc(veteran.client, "achievements_view");
+  });
+
+  test("before activation the client view is inactive and nothing is granted", async () => {
+    assert.deepEqual(await view(veteran), { status: "inactive" });
+    assert.equal(await balance(veteran), 65);
+    assert.equal(owned(veteran), "");
+  });
+
+  test("a dry run reports the level 100 veteran's missing rewards and writes nothing", async () => {
+    const { data, error } = await admin.rpc("progression_dry_run");
+    assert.ifError(error);
+    const mine = (data as Result[]).find((r) => r.userId === veteran.id)!;
+    assert.deepEqual([mine.coins, mine.items, mine.backdrops], [815, 11, 2]);
+    assert.equal(await balance(veteran), 65);
+    assert.equal(sql(`select count(*) from public.reward_grants where user_id = '${veteran.id}'`), "0");
+  });
+
+  test("activation pays a level 100 veteran 815 coins and 11 pieces once, keeping the paid achievements", async () => {
+    const { error } = await admin.rpc("progression_activate");
+    assert.ifError(error);
+    assert.equal(await balance(veteran), 880);
+    assert.equal(ledgerSum(veteran), 880);
+    assert.equal(owned(veteran), "atlas_mantle,field_satchel,nightfall_cloak,nightfall_hood,nightfall_pack,"
+      + "ridgeline_hat,ridgeline_jacket,ridgeline_pack,surveyor_frame_pack,surveyor_vest,surveyor_visor");
+    const v = await view(veteran);
+    assert.deepEqual([v.level, backdrops(v)], [100, ["beacon", "frost"]]);
+    assert.ok(v.receipts.every((g: Result) => g.origin === "history"));
+    assert.equal(v.appearance.outfit, "trail_jacket", "nothing is equipped for the player");
+  });
+
+  test("a second activation and a repair reconcile add nothing", async () => {
+    const before = [await balance(veteran), owned(veteran), sql(`select count(*) from public.reward_grants where user_id = '${veteran.id}'`)];
+    assert.ifError((await admin.rpc("progression_activate")).error);
+    assert.deepEqual(await rpc(admin, "progression_reconcile", { p_user: veteran.id }),
+      { status: "ok", grants: 0, items: 0, backdrops: 0, coins: 0 });
+    assert.deepEqual([await balance(veteran), owned(veteran), sql(`select count(*) from public.reward_grants where user_id = '${veteran.id}'`)], before);
+  });
+});
+
+describe("level rewards", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+
+  test("level 4 to 11 pays 90 coins with one satchel and one coat", async () => {
+    const p = await player();
+    await setXp(p, 600); // level 4: 5 coins for each of levels 2, 3 and 4
+    assert.equal(await balance(p), 15);
+    const seen = (await view(p)).receipts.at(-1).seq as number;
+    await rpc(p.client, "reward_ack", { p_through: seen });
+    await setXp(p, 5_500); // level 11
+    assert.equal(await balance(p), 105);
+    const receipts = (await view(p)).receipts as Result[];
+    assert.equal(receipts.filter((g) => g.kind === "coins").reduce((n, g) => n + g.coins, 0), 90);
+    assert.deepEqual(receipts.filter((g) => g.kind === "item").map((g) => g.ref).sort(), ["field_satchel", "ranger_coat"]);
+  });
+
+  test("backdrops unlock at 4,500 and 122,500 confirmed XP and not one XP earlier", async () => {
+    const p = await player();
+    await setXp(p, 4_499);
+    assert.deepEqual(backdrops(await view(p)), []);
+    await setXp(p, 4_500);
+    assert.deepEqual(backdrops(await view(p)), ["beacon"]);
+    await setXp(p, 122_499);
+    assert.deepEqual(backdrops(await view(p)), ["beacon"]);
+    await setXp(p, 122_500);
+    assert.deepEqual(backdrops(await view(p)), ["beacon", "frost"]);
+  });
+
+  test("levels 101 to 150 add patches at 125 and 150 only, at 10 coins a level", async () => {
+    const p = await player();
+    await setXp(p, 495_000);
+    const hundred = await balance(p);
+    assert.equal(hundred, 880);
+    await setXp(p, 50 * 150 * 149);
+    assert.equal(await balance(p), 880 + 50 * 10);
+    assert.deepEqual((await view(p)).honors.filter((k: string) => k.startsWith("patch:")), ["patch:125", "patch:150"]);
+    assert.equal(owned(p).split(",").length, 11);
+  });
+
+  test("a goal claim that crosses level 20 pays the goal and the level separately, once", async () => {
+    const p = await player();
+    await setXp(p, 18_940);
+    await adventure(p, { meters: 3_000 }); // completes the daily distance goal, no XP
+    await setXp(p, 18_980);
+    const start = await balance(p);
+    await rpc(p.client, "reward_ack", { p_through: (await view(p)).receipts.at(-1).seq });
+    const window = today() * DAY;
+    const claimed = await rpc(p.client, "goal_claim", { p_goal: "daily_distance", p_window_start: window });
+    assert.deepEqual([claimed.status, claimed.xp, claimed.coins, claimed.totals.xp, claimed.totals.level], ["ok", 40, 10, 19_020, 20]);
+    assert.equal(await balance(p), start + 10 + 5);
+    const receipts = (await view(p)).receipts as Result[];
+    assert.deepEqual(receipts.map((g) => [g.key, g.coins, g.origin]), [
+      ["level:20:coins", 5, `goal:daily_distance:${window}`],
+      ["item:ridgeline_jacket", 0, `goal:daily_distance:${window}`],
+    ]);
+    assert.equal((await rpc(p.client, "goal_claim", { p_goal: "daily_distance", p_window_start: window })).replayed, true);
+    assert.equal(await balance(p), start + 15);
+  });
+
+  test("an achievements read at level 10 and the level settlement never pay the same coins twice", async () => {
+    const p = await player();
+    const results = await Promise.all([setXp(p, 4_500), rpc(p.client, "achievements_view"), rpc(p.client, "achievements_view")]);
+    assert.equal(results.length, 3);
+    // levels 2,3,4,6,7,8,9 at 5 coins, then the 15 and 50 coin achievements
+    assert.equal(await balance(p), 7 * 5 + 65);
+    assert.equal(ledgerSum(p), 100);
+  });
+
+  test("concurrent settlements and repairs keep one grant per key and an exact balance", async () => {
+    const p = await player();
+    await setXp(p, 30_000);
+    const calls = Array.from({ length: 6 }, () => rpc(admin, "progression_reconcile", { p_user: p.id }));
+    await Promise.all([...calls, setXp(p, 30_000), view(p)]);
+    assert.equal(sql(`select count(*) from public.reward_grants where user_id = '${p.id}' and key = 'level:25:coins'`), "1");
+    assert.equal(await balance(p), ledgerSum(p));
+  });
+});
+
+describe("mastery paths and Triple compass", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+
+  test("a familiar 3.2 km loop on held ground reaches day 20 on all three paths and earns the crest once", async () => {
+    const p = await player();
+    const ground = take(100);
+    await adventure(p, { cells: ground, capture: ground, back: 1000 });
+    for (const path of ["loopkeeper", "pathfinder", "wayfarer"]) await seedDays(p, path, path === "wayfarer" ? 19 : 18, 1001);
+    await rpc(admin, "progression_reconcile", { p_user: p.id });
+    assert.deepEqual((await view(p)).days, { loopkeeper: 19, pathfinder: 19, wayfarer: 19 });
+    const xp = (await view(p)).xp;
+
+    const walk = await adventure(p, { meters: 3_200, cells: ground, capture: ground });
+    assert.deepEqual([walk.xpAwarded, walk.revisitedCellCount, walk.capture.status, walk.capture.takenCells], [0, 100, "captured", 0]);
+    const v = await view(p);
+    assert.deepEqual([v.xp, v.days], [xp, { loopkeeper: 20, pathfinder: 20, wayfarer: 20 }]);
+    // The 100 new places of the first walk are 1,000 XP, so the level 5 satchel is owned too.
+    assert.equal(owned(p), "field_satchel,meridian_mantle,northlight_pack,windrunner_hood");
+    assert.deepEqual(backdrops(v), ["bloom", "harvest", "hollow"]);
+    const added = await rpc(p.client, "progression_adventure", { p_expedition: walk.id });
+    assert.deepEqual(added.paths, ["loopkeeper", "pathfinder", "wayfarer"]);
+    assert.deepEqual(added.grants.map((g: Result) => g.key).sort(), ["backdrop:bloom", "backdrop:harvest", "backdrop:hollow",
+      "loopkeeper:20", "pathfinder:20", "trial:triple_compass", "wayfarer:20"]);
+
+    const count = sql(`select count(*) from public.reward_grants where user_id = '${p.id}'`);
+    await adventure(p, { id: walk.id, meters: 3_200, cells: ground, capture: ground, finished: walk.finishedAt });
+    await adventure(p, { meters: 3_500, cells: ground, capture: ground });
+    assert.equal(sql(`select count(*) from public.reward_grants where user_id = '${p.id}'`), count, "replay and repeat add nothing");
+    assert.deepEqual((await view(p)).days, { loopkeeper: 20, pathfinder: 20, wayfarer: 20 }, "one credit per UTC date");
+  });
+
+  test("two walks that split the evidence advance the day but not the crest", async () => {
+    const p = await player();
+    const ground = take(20);
+    await adventure(p, { meters: 1_800, cells: ground.slice(0, 12), capture: ground.slice(0, 12), finished: Date.now() - 120_000 });
+    await adventure(p, { meters: 1_400, cells: ground.slice(12) });
+    const v = await view(p);
+    assert.deepEqual(v.days, { loopkeeper: 1, pathfinder: 1, wayfarer: 1 });
+    assert.ok(!v.honors.includes("trial:triple_compass"));
+    assert.deepEqual([v.today.places, v.today.effortM, v.today.loop, v.today.adventures.length], [20, 3_200, true, 2]);
+  });
+
+  test("revisits are summed before dividing by five, and distance is weighted before flooring", async () => {
+    const ground = take(100);
+    const near = await player();
+    await adventure(near, { cells: ground, back: 30 });
+    await adventure(near, { cells: ground.slice(0, 49), back: 2 });
+    await adventure(near, { cells: ground.slice(0, 50), back: 2 });
+    assert.equal((await view(near)).days.pathfinder, 1, "only the day with 100 new places: 99 revisits are 19 places");
+    await adventure(near, { cells: ground.slice(99), back: 2 });
+    assert.equal((await view(near)).days.pathfinder, 2, "the hundredth revisit of the day completes it");
+
+    const mixed = await player();
+    await adventure(mixed, { mode: "walk", meters: 1_500, back: 3 });
+    await adventure(mixed, { mode: "run", meters: 1_000, back: 3 });
+    await adventure(mixed, { mode: "cycle", meters: 2_497, back: 3 });
+    assert.equal((await view(mixed)).days.wayfarer, 0, "2,999.1 walking metres");
+    await adventure(mixed, { mode: "cycle", meters: 3, back: 3 });
+    assert.equal((await view(mixed)).days.wayfarer, 1);
+  });
+
+  test("the crest needs the recorded mode's own distance in one adventure", async () => {
+    const ground = take(20);
+    for (const [mode, short, enough] of [["walk", 2_999, 3_000], ["run", 3_999, 4_000], ["cycle", 9_999, 10_000]] as const) {
+      const p = await player();
+      await adventure(p, { mode, meters: short, cells: ground, capture: ground });
+      assert.ok(!(await view(p)).honors.includes("trial:triple_compass"), `${mode} ${short} m`);
+      const second = take(20);
+      await adventure(p, { mode, meters: enough, cells: second, capture: second });
+      assert.ok((await view(p)).honors.includes("trial:triple_compass"), `${mode} ${enough} m`);
+    }
+  });
+
+  test("an open route closes no loop, and a late confirmation still counts its own date", async () => {
+    const p = await player();
+    await adventure(p, { meters: 3_100, capture: [], back: 5 });
+    await adventure(p, { meters: 3_100, back: 5 });
+    const v = await view(p);
+    assert.deepEqual(v.days, { loopkeeper: 0, pathfinder: 0, wayfarer: 1 });
+    assert.equal(v.today.effortM, 0);
+  });
+
+  test("each ladder step grants at its own day and frames repeat every 365", async () => {
+    const p = await player();
+    const honors = async (days: number) => {
+      sql(`delete from public.mastery_days where user_id = '${p.id}'`);
+      await seedDays(p, "pathfinder", days);
+      await rpc(admin, "progression_reconcile", { p_user: p.id });
+      return ((await view(p)).honors as string[]).filter((k) => k.startsWith("pathfinder:")).map((k) => Number(k.split(":")[1])).sort((a, b) => a - b);
+    };
+    assert.deepEqual(await honors(4), [1]);
+    assert.deepEqual(await honors(19), [1, 5]);
+    assert.deepEqual(await honors(49), [1, 5]);
+    assert.equal(owned(p), "northlight_pack");
+    assert.deepEqual(await honors(50), [1, 5, 50]);
+    assert.deepEqual(await honors(99), [1, 5, 50]);
+    assert.deepEqual(await honors(100), [1, 5, 50, 100]);
+    assert.deepEqual(await honors(364), [1, 5, 50, 100, 200]);
+    assert.deepEqual(await honors(365), [1, 5, 50, 100, 200, 365]);
+    assert.deepEqual(await honors(730), [1, 5, 50, 100, 200, 365, 730]);
+    assert.equal(sql(`select count(*) from public.reward_grants where user_id = '${p.id}' and key = 'pathfinder:20'`), "1");
+  });
+});
+
+describe("appearance, backdrops and older apps", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+
+  test("an older app reads a newer worn item as the starter and saving it back keeps the item", async () => {
+    const p = await player();
+    await setXp(p, 19_000);
+    assert.equal((await rpc(p.client, "appearance_save", { p_appearance: { outfit: "ridgeline_jacket", backdrop: "beacon" } })).status, "ok");
+    const legacy = await rpc(p.client, "economy_state");
+    assert.equal(legacy.appearance.outfit, "trail_jacket");
+    assert.ok(legacy.catalog.every((i: Result) => i.source !== "level" && i.source !== "mastery"));
+    assert.ok(legacy.inventory.every((i: Result) => i.source !== "level" && i.source !== "mastery"));
+    const saved = await rpc(p.client, "equip_appearance",
+      { p_head: "gold_cap", p_outfit: "trail_jacket", p_pack: "daypack", p_character: { skin: "deep" } });
+    assert.equal(saved.status, "ok");
+    const mine = (await view(p)).appearance;
+    assert.deepEqual([mine.outfit, mine.skin, mine.backdrop], ["ridgeline_jacket", "deep", "beacon"]);
+    // Choosing a different item in the older app still works.
+    await rpc(p.client, "equip_appearance", { p_head: "gold_cap", p_outfit: "ranger_coat", p_pack: "daypack" });
+    assert.equal((await view(p)).appearance.outfit, "ranger_coat");
+  });
+
+  test("a save with anything unowned changes nothing at all", async () => {
+    const p = await player();
+    await setXp(p, 4_500);
+    const before = (await view(p)).appearance;
+    const refused: [Result, string][] = [
+      [{ outfit: "ranger_coat", backdrop: "frost" }, "not_owned"],
+      [{ outfit: "ridgeline_jacket", backdrop: "beacon" }, "not_owned"],
+      [{ styles: { meridian_mantle: { palette: "solstice" } } }, "not_owned"],
+      [{ styles: { meridian_mantle: { entrance: true } } }, "not_owned"],
+      [{ styles: { ranger_coat: { palette: "solstice" } } }, "invalid_request"],
+      [{ title: "loopkeeper:5" }, "not_owned"],
+      [{ frame: "loopkeeper:365" }, "not_owned"],
+      [{ balance: "1000" }, "invalid_request"],
+    ];
+    for (const [appearance, expected] of refused) {
+      assert.equal((await rpc(p.client, "appearance_save", { p_appearance: appearance })).status, expected, JSON.stringify(appearance));
+    }
+    assert.deepEqual((await view(p)).appearance, before);
+  });
+
+  test("owned styles, titles and frames save, and an entrance keeps the time it was enabled", async () => {
+    const p = await player();
+    await seedDays(p, "loopkeeper", 365);
+    await rpc(admin, "progression_reconcile", { p_user: p.id });
+    const first = await rpc(p.client, "appearance_save", { p_appearance: {
+      outfit: "meridian_mantle", title: "loopkeeper:200", frame: "loopkeeper:365",
+      styles: { meridian_mantle: { palette: "solstice", entrance: true } } } });
+    assert.equal(first.status, "ok", JSON.stringify(first));
+    const enabled = first.appearance.styles.meridian_mantle.entranceAt;
+    const again = await rpc(p.client, "appearance_save", { p_appearance: { styles: { meridian_mantle: { entrance: true } }, skin: "tan" } });
+    assert.deepEqual(again.appearance.styles.meridian_mantle, { palette: "solstice", entrance: true, entranceAt: enabled });
+    assert.equal(again.appearance.outfitAt, first.appearance.outfitAt, "an unrelated save keeps the equip time");
+    const off = await rpc(p.client, "appearance_save", { p_appearance: { title: null, styles: { meridian_mantle: { entrance: false, palette: null } } } });
+    assert.deepEqual([off.appearance.title, off.appearance.styles.meridian_mantle], [null, {}]);
+  });
+
+  test("another player sees the look, palette and backdrop and nothing private; a block hides all of it", async () => {
+    const owner = await player(), stranger = await player();
+    await seedDays(owner, "loopkeeper", 100);
+    await setXp(owner, 4_500);
+    await rpc(admin, "progression_reconcile", { p_user: owner.id });
+    await rpc(owner.client, "appearance_save", { p_appearance: {
+      outfit: "meridian_mantle", backdrop: "hollow", title: "loopkeeper:5",
+      styles: { meridian_mantle: { palette: "solstice", entrance: true } } } });
+    const seen = await rpc(stranger.client, "player_profile", { p_name: owner.name });
+    assert.deepEqual([seen.status, seen.backdrop, seen.look.outfit, seen.look.palettes], ["ok", "hollow", "meridian_mantle", { meridian_mantle: "solstice" }]);
+    const raw = JSON.stringify(seen);
+    for (const secret of ["entrance", "title", "frame", "inventory", "days", "grantedAt", "styles", owner.id]) {
+      assert.ok(!raw.includes(secret), `${secret} must not be in a public profile`);
+    }
+    await rpc(stranger.client, "player_block", { p_name: owner.name });
+    assert.deepEqual(await rpc(stranger.client, "player_profile", { p_name: owner.name }), { status: "not_found" });
+  });
+});
+
+describe("receipts, pin and access", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+
+  test("acknowledging is monotonic and never removes a reward", async () => {
+    const p = await player();
+    await setXp(p, 600);
+    const receipts = (await view(p)).receipts as Result[];
+    assert.equal(receipts.length, 3);
+    await rpc(p.client, "reward_ack", { p_through: receipts.at(-1)!.seq });
+    assert.deepEqual((await view(p)).receipts, []);
+    await rpc(p.client, "reward_ack", { p_through: 0 });
+    assert.deepEqual((await view(p)).receipts, []);
+    assert.equal(await balance(p), 15);
+    await rpc(p.client, "reward_ack", { p_through: 9_999_999_999 });
+    await setXp(p, 1_000); // level 5 pays its achievement, not level coins
+    assert.deepEqual((await view(p)).receipts.map((g: Result) => g.key), ["achievement:level_5", "item:field_satchel"],
+      "a cursor past the end never hides later rewards");
+  });
+
+  test("one private pin can be replaced and removed, and stays after it is reached", async () => {
+    const p = await player();
+    assert.equal((await rpc(p.client, "objective_pin", { p_objective: "loopkeeper:20" })).pin.objective, "loopkeeper:20");
+    assert.equal((await rpc(p.client, "objective_pin", { p_objective: "trial:triple_compass" })).pin.objective, "trial:triple_compass");
+    for (const bad of ["loopkeeper:21", "walker:20", "trial:twin_circuit", "loopkeeper:0"]) {
+      assert.equal((await rpc(p.client, "objective_pin", { p_objective: bad })).status, "unknown_objective", bad);
+    }
+    assert.equal((await view(p)).pin.objective, "trial:triple_compass");
+    const ground = take(20);
+    await adventure(p, { meters: 3_000, cells: ground, capture: ground });
+    assert.equal((await view(p)).pin.objective, "trial:triple_compass");
+    assert.equal((await rpc(p.client, "objective_pin", { p_objective: null })).pin, null);
+  });
+
+  test("clients cannot read or write progression tables or run operator functions", async () => {
+    const p = await player();
+    for (const table of ["reward_grants", "mastery_days", "objective_pins", "reward_cursor", "progression_config"]) {
+      assert.ok((await p.client.from(table).select("*")).error, table);
+    }
+    assert.ok((await p.client.rpc("progression_activate")).error);
+    assert.ok((await p.client.rpc("progression_reconcile", { p_user: p.id })).error);
+    assert.ok((await p.client.rpc("progression_dry_run")).error);
+    const anonymous = createClient(url, status.PUBLISHABLE_KEY, options);
+    for (const name of ["progression_view", "appearance_save", "reward_ack", "objective_pin"]) {
+      assert.ok((await anonymous.rpc(name, name === "appearance_save" ? { p_appearance: {} } : name === "reward_ack" ? { p_through: 1 } : name === "objective_pin" ? { p_objective: null } : {})).error, name);
+    }
+  });
+
+  test("deleting the account removes every progression record", async () => {
+    const p = await player();
+    await setXp(p, 4_500);
+    await adventure(p, { meters: 3_000 });
+    await rpc(p.client, "objective_pin", { p_objective: "wayfarer:5" });
+    await rpc(p.client, "reward_ack", { p_through: 1 });
+    assert.equal((await rpc(p.client, "account_erase", { p_confirm: "delete my account" })).status, "ok");
+    const left = sql(`select (select count(*) from public.reward_grants where user_id = '${p.id}')
+      + (select count(*) from public.mastery_days where user_id = '${p.id}')
+      + (select count(*) from public.objective_pins where user_id = '${p.id}')
+      + (select count(*) from public.reward_cursor where user_id = '${p.id}')
+      + (select count(*) from public.coin_ledger where user_id = '${p.id}')`);
+    assert.equal(left, "0");
+  });
+});

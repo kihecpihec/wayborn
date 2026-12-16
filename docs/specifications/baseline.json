@@ -512,6 +512,51 @@
         "MODE_REWARDS-04",
         "MODE_REWARDS-05"
       ]
+    },
+    "PROGRESSION": {
+      "digest": "a5de7683783600835cf773817aa7134cd6edf095bbaa5a2cf94597b6efb6fd83",
+      "status": "implemented",
+      "scenarios": [
+        "PROGRESSION-01",
+        "PROGRESSION-02",
+        "PROGRESSION-03",
+        "PROGRESSION-04",
+        "PROGRESSION-05",
+        "PROGRESSION-06",
+        "PROGRESSION-07",
+        "PROGRESSION-08",
+        "PROGRESSION-09"
+      ]
+    },
+    "MASTERY": {
+      "digest": "6d8f471cf0f3cdbd5c50313c23918955a1febb931c547d0629484d24a5e46521",
+      "status": "implemented",
+      "scenarios": [
+        "MASTERY-01",
+        "MASTERY-02",
+        "MASTERY-03",
+        "MASTERY-04",
+        "MASTERY-05",
+        "MASTERY-06",
+        "MASTERY-07"
+      ]
+    },
+    "SHOWCASE": {
+      "digest": "e4763a642426ea68315747df28911d3be911dd5aecccaa6886a21c1c696a27c0",
+      "status": "planned",
+      "scenarios": [
+        "SHOWCASE-01",
+        "SHOWCASE-02",
+        "SHOWCASE-03",
+        "SHOWCASE-04",
+        "SHOWCASE-05",
+        "SHOWCASE-06",
+        "SHOWCASE-07",
+        "SHOWCASE-08",
+        "SHOWCASE-09",
+        "SHOWCASE-10",
+        "SHOWCASE-11"
+      ]
     }
   }
 }

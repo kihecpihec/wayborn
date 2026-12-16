@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { largeSprite } from "../avatar/sprites";
+import { levelCoins, levelXp } from "../progression/rules";
 import { levelBounds } from "../progressDisplay";
 import { AppText, Button, Capsule, Coin, ScreenBackground, XpBar, color, layout, radius } from "../ui";
 import { useEconomy } from "./EconomyProvider";
@@ -23,6 +24,11 @@ export function CollectedScreen() {
   const balance = Number(params.balance ?? 0);
   const level = Number(params.level ?? 1);
   const bounds = levelBounds(level);
+  /** M10.1: levels this claim crossed paid their own Coins into the same balance (R08). */
+  let levelReward = 0;
+  if (economy.progression) {
+    for (let crossed = level; crossed > 1 && levelXp(crossed) > total - xp; crossed--) levelReward += levelCoins(crossed);
+  }
   const sections = economy.goals ? goalSections(economy.goals) : null;
   const next = sections
     ? [...sections.daily, ...sections.weekly]
@@ -72,8 +78,17 @@ export function CollectedScreen() {
                 Ready to spend in the Shop
               </AppText>
             </View>
-            <AppText variant="coinValue" tone="textAccent">{`${grouped(balance - coins)} → ${grouped(balance)}`}</AppText>
+            <AppText variant="coinValue" tone="textAccent">{`${grouped(balance - coins - levelReward)} → ${grouped(balance)}`}</AppText>
           </View>
+          {levelReward ? (
+            <View style={[styles.panel, styles.row]} testID="collected-level-reward">
+              <View style={styles.grow}>
+                <AppText variant="cardTitle">{`Level ${level}`}</AppText>
+                <AppText variant="caption" tone="textSecondary">Level reward, added once</AppText>
+              </View>
+              <AppText variant="coinValue" tone="textAccent">{`+${levelReward}`}</AppText>
+            </View>
+          ) : null}
           {next ? (
             <View style={[styles.panel, styles.row]}>
               <Image source={goalIcon(next.goal.icon)} style={styles.icon} />

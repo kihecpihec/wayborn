@@ -2,7 +2,7 @@
 // The 100 shipped looks with the default character keep their shipped PNGs, so existing players see no change.
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
 import {equippedGrid} from "../competition/art.ts";
-import { PACKS, HEADS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
+import { PACKS, HEADS, OUTFITS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
 import { characterPalette, isDefaultCharacter, type Avatar } from "./character.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
@@ -20,7 +20,8 @@ function remember(key: string, make: () => string): string {
 }
 
 /** Looks that are exactly one of the shipped sprites. */
-export const isShipped = (avatar: Avatar) => isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && PACKS.includes(avatar.pack);
+export const isShipped = (avatar: Avatar) =>
+  isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && OUTFITS.includes(avatar.outfit) && PACKS.includes(avatar.pack);
 
 /** Full character, 336 x 416 px. */
 export const composedLargeUri = (value: unknown) => {

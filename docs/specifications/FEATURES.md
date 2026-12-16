@@ -1155,3 +1155,95 @@ Acceptance scenarios:
 - **MODE_REWARDS-03** (integration): Given A trace outside selected walking limits; when submit as Walk with a claimed bonus; then reject ineligible movement/bonus without auto-upgrading its mode.
 - **MODE_REWARDS-04** (integration): Given A cycling capture exceeding its approved area or reward cap; when finalize and replay it; then enforce mode-specific capture/reward limits and return an unchanged final result.
 - **MODE_REWARDS-05** (integration): Given The same places travelled again by walking, running and cycling; when finalize each adventure in turn; then first-discovery XP is paid once for the places found and never repeated by changing mode.
+
+## PROGRESSION: Level rewards and retroactive reconciliation (progression-v1)
+
+Owner: Ismar. Milestone: M10. Status: **implemented**.
+
+Goal: Make every confirmed level give something, including to players who reached it before M10.
+
+Rules:
+
+- D30, `progression-v1`: the XP curve is unchanged. Levels 2 to 24 except 5 and 10 pay 5 Coins, 25 to 49 pay 8 and every level from 50 pays 10. Levels 5 and 10 pay only the existing 15 and 50 Coin achievements.
+- Level equipment: 5 Field satchel, 10 the existing Ranger coat, 15 Ridgeline hat, 20 Ridgeline jacket, 25 Ridgeline pack, 30 Surveyor visor, 40 Surveyor vest, 50 Surveyor frame pack, 60 Nightfall hood, 75 Nightfall cloak, 90 Nightfall pack, 100 Atlas mantle; a numbered Expedition patch at 125 and every 25 after.
+- Only confirmed server XP grants anything. The server settles grants in the same transaction as the XP, with one immutable grant and at most one ledger entry per account and key, so retries, concurrency and repair runs add nothing.
+- Progression stays inactive until the operator activates it. Activation reconciles every existing account from provable records in the same environment; a dry run reports the same counts and writes nothing. Spent Coins and collected achievements are never taken back or paid twice, and nothing is equipped for the player.
+- Clients cannot read or write progression tables or run operator functions. Acknowledging a receipt only hides it. Account deletion removes every progression record.
+
+End result: Server-owned level rewards that are correct for new, returning and veteran accounts.
+
+Dependencies: XP, WALLET, COSMETIC, GOALS.
+
+Acceptance scenarios:
+
+- **PROGRESSION-01** (integration): Given an existing level 100 account on a database where progression is not activated; when it reads the progression view; then receive inactive, with no grants, items or Coin changes.
+- **PROGRESSION-02** (integration): Given a level 100 account whose two level achievements are already collected; when the operator runs the dry run and then activation; then report and then add exactly 815 Coins, 11 items and two backdrops, marked as past rewards, with the worn look unchanged.
+- **PROGRESSION-03** (integration): Given an activated account with rewards; when activation and repair run again, or many settlements run at once; then add no second grant, item or Coin and keep the balance equal to the ledger.
+- **PROGRESSION-04** (integration): Given a level 4 account; when one confirmed sync takes it to level 11; then pay 90 Coins in total with one Field satchel and one Ranger coat.
+- **PROGRESSION-05** (integration): Given a level 100 account; when confirmed XP reaches level 150; then pay 10 Coins a level and add patches at 125 and 150 only, without new equipment.
+- **PROGRESSION-06** (integration): Given a claimable daily goal just below level 20; when the goal is claimed twice; then pay the goal and the level separately once, with both rewards attributed to the claim.
+- **PROGRESSION-07** (integration): Given an account reaching level 10; when the XP settlement races achievement reads; then pay each achievement and level exactly once.
+- **PROGRESSION-08** (integration): Given unacknowledged receipts; when the client acknowledges, repeats an older value and sends a value past the end; then hide only reached receipts, never remove a reward and never hide later ones.
+- **PROGRESSION-09** (integration): Given players and anonymous clients; when they read tables, call operator functions or delete their account; then refuse direct access and remove every progression record with the account.
+
+## MASTERY: Mastery paths, Compass Trials and the pinned objective
+
+Owner: Ismar. Milestone: M10. Status: **implemented**.
+
+Goal: Make familiar routes worth repeating through three permanent paths and one single-adventure trial.
+
+Rules:
+
+- Pathfinder: new cells plus one fifth of that UTC finish date's revisits (summed, then floored) is at least 20 places. Wayfarer: walk metres plus 0.75 run plus 0.30 cycle metres on that date, floored, is at least 3,000. Loopkeeper: at least one confirmed captured loop, including zero transfers.
+- At most one day per path per UTC date; all three advance in parallel from the same confirmed adventures; days are never lost and there is no streak.
+- Honors at 1 emblem, 5 title, 20 signature item and backdrop, 50 palette, 100 optional entrance, 200 veteran title, and a numbered frame at every 365.
+- Triple compass grants one crest for distance (walk 3 km, run 4 km, cycle 10 km by recorded mode), 20 places and a valid loop in one confirmed adventure. Twin circuit and historical overlap are not offered.
+- Past adventures count when the needed facts are recorded; unknown facts are never guessed.
+- One replaceable private pinned objective. A reached objective stays pinned until removed or replaced.
+
+End result: Server-computed paths and trial that reward confirmed effort exactly once.
+
+Dependencies: PROGRESSION, CAPTURE, MODE.
+
+Acceptance scenarios:
+
+- **MASTERY-01** (integration): Given 19 days on every path and already held ground; when one 3.2 km walk closes a loop over 100 familiar places, then replays and repeats; then advance each path to day 20 once, grant the three signature items, three backdrops and the crest once, and award no discovery XP.
+- **MASTERY-02** (integration): Given two adventures on one date that together meet the three trial requirements; when both are confirmed; then advance the day on every path without granting the crest.
+- **MASTERY-03** (integration): Given revisits and mixed-mode distance split across adventures on one date; when each boundary is crossed; then count the day only from the summed revisits divided by five and the weighted metres floored at 3,000.
+- **MASTERY-04** (integration): Given single adventures one metre short of and exactly at their mode distance; when each is confirmed with 20 places and a loop; then grant the crest only at the recorded mode's own distance.
+- **MASTERY-05** (integration): Given a late confirmation of an open route and one with no capture evidence; when they are confirmed; then count their own past date for distance only and nothing for Loopkeeper.
+- **MASTERY-06** (integration): Given day counts at every threshold boundary; when the paths are reconciled; then grant exactly the reached ladder steps, with one numbered frame per 365 days.
+- **MASTERY-07** (integration): Given a signed-in player; when they pin, replace, send unknown objectives, complete the pinned one and remove it; then keep exactly one valid private pin that stays after completion.
+
+## SHOWCASE: Equipment, palettes, backdrops and reward presentation
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Show earned equipment, motion and backdrops faithfully without giving anyone private inventory.
+
+Rules:
+
+- Six backdrops: Sunward Meadow free; Beacon Coast at level 10; Frost Pass at level 50; Bloom Grove at 20 Pathfinder days; Harvest Ridge at 20 Wayfarer days; Hollow Ruins at 20 Loopkeeper days. Unlocks are permanent, automatic and retroactive; one backdrop applies to every character showcase.
+- Nothing is equipped without an explicit save. A save with any unowned or unknown choice changes nothing. Simultaneous unlocks form one skippable receipt that counts equipment and backdrops separately.
+- Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.
+- An authorized full character profile shows only the worn look, its palettes and the equipped backdrop. Inventory, unlock history, days, titles, frames and entrance settings stay private.
+- Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.
+- Low-power pausing needs a native module that is not in the current build and is not delivered until it is decided.
+
+End result: The approved animated presentation on every character showcase, with verified behavior on a physical iPhone.
+
+Dependencies: PROGRESSION, MASTERY, COSMETIC.
+
+Acceptance scenarios:
+
+- **SHOWCASE-01** (integration): Given an account wearing a newer level item; when an older app reads its state and saves it back; then show a starter without offering new items and keep the newer item.
+- **SHOWCASE-02** (integration): Given an account without some choices; when it saves a look including one unowned, unknown or unrelated field; then refuse the whole save and keep the previous look.
+- **SHOWCASE-03** (integration): Given owned palette, entrance, title and frame; when they are saved, resaved and cleared; then persist each choice and keep the time an entrance or item was equipped until it is equipped again.
+- **SHOWCASE-04** (integration): Given another player and a blocked player; when they open an owner's profile; then show only look, palettes and backdrop, and nothing once blocked.
+- **SHOWCASE-05** (integration): Given confirmed XP around levels 10 and 50; when it is settled; then unlock Beacon Coast at exactly level 10 and Frost Pass at exactly level 50.
+- **SHOWCASE-06** (domain): Given effect strips and ambient loops with their frame times; when time passes, the surface pauses or Reduce Motion is on; then show floor(elapsed / frame time) frames, stop one-shots and show stills when motion is off.
+- **SHOWCASE-07** (domain): Given several equipped signature entrances and a preview; when a showcase chooses the entrance; then play the previewed item's entrance, else the most recently equipped, never two.
+- **SHOWCASE-08** (domain): Given the approved item art; when the app composes each new item and palette; then match the design package's rendered pixels.
+- **SHOWCASE-09** (domain): Given a batch of level, path, trial and backdrop grants; when the receipt is built; then report one receipt with exact Coins and separate equipment and backdrop counts, with no receipt for replays.
+- **SHOWCASE-10** (domain): Given a server without progression or one that is not activated; when the app loads the economy state; then keep the released shop, collection and appearance behavior.
+- **SHOWCASE-11** (device): Given a physical iPhone with unlocked signature items; when the showcases are opened, backgrounded, recorded and used with Reduce Motion; then match the approved animation and pause rules without affecting recording.

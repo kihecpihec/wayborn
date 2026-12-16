@@ -11,9 +11,13 @@ import { DEFAULT_CHARACTER, type Avatar } from "../avatar/character";
 import { useSync } from "../SyncProvider";
 import { economyApi } from "./api";
 import { purchaseKey } from "./model";
+import { progressionApi } from "../progression/api";
+import { mergeProgression, palettesOf } from "../progression/model";
+import type { BackdropId } from "../progression/rules";
+import type { AppearancePatch, ProgressionView, SaveResult } from "../progression/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
-type Cached = { balance: number; look: Avatar };
+type Cached = { balance: number; look: Avatar; backdrop?: string };
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
@@ -25,7 +29,9 @@ async function readCache(accountId: string): Promise<Cached | null> {
         : await SecureStore.getItemAsync(cacheKey(accountId));
     if (!raw) return null;
     const value = JSON.parse(raw);
-    return typeof value?.balance === "number" ? { balance: value.balance, look: normalizeAvatar(value.look) } : null;
+    return typeof value?.balance === "number"
+      ? { balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined }
+      : null;
   } catch {
     return null;
   }
@@ -59,6 +65,15 @@ type Value = {
   purchase: (itemId: string, price: number) => Promise<PurchaseResult | null>;
   equip: (look: Avatar) => Promise<EquipResult | null>;
   claim: (goalId: string, windowStart: number) => Promise<ClaimResult | null>;
+  /** M10.1, or null when the server has none or it is not activated: the released behaviour applies. */
+  progression: ProgressionView | null;
+  /** The saved backdrop of this player's showcases. */
+  backdrop: string;
+  /** One atomic appearance save (progression only). */
+  saveAppearance: (patch: AppearancePatch) => Promise<SaveResult | null>;
+  /** Marks receipts as seen. Never changes what was granted. */
+  acknowledge: (through: number) => Promise<void>;
+  pinObjective: (objective: string | null) => Promise<boolean>;
 };
 const Context = createContext<Value | null>(null);
 
@@ -72,6 +87,10 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   const [goals, setGoals] = useState<{ view: GoalsView; at: number } | null>(null);
   const [achievements, setAchievements] = useState<AchievementsView | null>(null);
   const [records, setRecords] = useState<Records | null>(null);
+  const progressionCalls = useMemo(() => progressionApi(accountId), [accountId]);
+  const [progression, setProgression] = useState<ProgressionView | null>(null);
+  /** The latest progression answer, for saves and merges between renders. */
+  const confirmed = useRef<ProgressionView | null>(null);
   /** Purchase keys of attempts with no answer, so a retry can't charge twice. */
   const keys = useRef(new Map<string, string>());
   /** Only the newest refresh may write, so an older answer can't undo a purchase or equip. */
@@ -89,19 +108,29 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     const mine = ++generation.current;
     // Achievements first: unlocking can add coins and items that the state read must include.
     const unlocked = await api.achievements();
-    const [next, goalView, totals] = await Promise.all([api.state(), api.goals(), api.records()]);
+    const [next, goalView, totals, answer] = await Promise.all([api.state(), api.goals(), api.records(), progressionCalls.view()]);
     if (mine !== generation.current) return;
+    // A failed read keeps the last answer; only the server can say progression is not there.
+    if (answer) {
+      confirmed.current = answer.status === "ok" ? answer : null;
+      setProgression(confirmed.current);
+    }
     if (unlocked) setAchievements(unlocked);
     if (goalView) setGoals({ view: goalView, at: Date.now() });
     if (totals) setRecords(totals);
     if (next) {
-      setState(next);
-      const value = { balance: next.wallet.balance, look: normalizeAvatar(next.appearance) };
+      const merged = mergeProgression(next, confirmed.current);
+      setState(merged);
+      const value = {
+        balance: merged.wallet.balance,
+        look: normalizeAvatar({ ...merged.appearance, palettes: palettesOf(confirmed.current?.appearance.styles) }),
+        backdrop: confirmed.current?.appearance.backdrop,
+      };
       setCached(value);
       void writeCache(accountId, value);
     }
     setStatus(next ? "ready" : "offline");
-  }, [api, accountId]);
+  }, [api, progressionCalls, accountId]);
 
   // A finished sync pass may have completed goals and achievements.
   const lastReport = sync.snapshot.lastReport;
@@ -130,14 +159,48 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     },
     [api, refresh],
   );
-  const equip = useCallback(
-    async (look: Avatar) => {
-      const { base, skin, hair, hairColour, eyes, facialHair, detail } = look;
-      const result = await api.equip(look.head, look.outfit, look.pack, { base, skin, hair, hairColour, eyes, facialHair, detail });
+  const saveAppearance = useCallback(
+    async (patch: AppearancePatch) => {
+      const result = await progressionCalls.save(patch);
       if (result) await refresh();
       return result;
     },
-    [api, refresh],
+    [progressionCalls, refresh],
+  );
+  const equip = useCallback(
+    async (look: Avatar): Promise<EquipResult | null> => {
+      const { base, skin, hair, hairColour, eyes, facialHair, detail } = look;
+      const character = { base, skin, hair, hairColour, eyes, facialHair, detail };
+      if (confirmed.current) {
+        const result = await saveAppearance({ head: look.head, outfit: look.outfit, pack: look.pack, ...character });
+        if (!result || result.status === "ok") return result;
+        return result.status === "invalid_character" || result.status === "invalid_request"
+          ? { status: "invalid_character" }
+          : { status: result.status, itemId: result.itemId ?? "" };
+      }
+      const result = await api.equip(look.head, look.outfit, look.pack, character);
+      if (result) await refresh();
+      return result;
+    },
+    [api, refresh, saveAppearance],
+  );
+  const acknowledge = useCallback(
+    async (through: number) => {
+      // Hide at once; if the server can't be told, the receipt returns with the next read.
+      setProgression((view) => (view ? { ...view, receipts: view.receipts.filter((grant) => grant.seq > through) } : view));
+      await progressionCalls.ack(through);
+    },
+    [progressionCalls],
+  );
+  const pinObjective = useCallback(
+    async (objective: string | null) => {
+      const result = await progressionCalls.pin(objective);
+      if (result?.status !== "ok") return false;
+      confirmed.current = confirmed.current && { ...confirmed.current, pin: result.pin };
+      setProgression((view) => (view ? { ...view, pin: result.pin } : view));
+      return true;
+    },
+    [progressionCalls],
   );
   const trigger = sync.trigger;
   const claim = useCallback(
@@ -158,7 +221,14 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       status,
       state,
       balance: state?.wallet.balance ?? cached?.balance ?? null,
-      look: state ? normalizeAvatar(state.appearance) : (cached?.look ?? DEFAULT_AVATAR),
+      look: state
+        ? normalizeAvatar({ ...state.appearance, palettes: palettesOf(progression?.appearance.styles) })
+        : (cached?.look ?? DEFAULT_AVATAR),
+      progression,
+      backdrop: progression?.appearance.backdrop ?? cached?.backdrop ?? ("sunward" satisfies BackdropId),
+      saveAppearance,
+      acknowledge,
+      pinObjective,
       owned: new Set(state?.inventory.map((entry) => entry.itemId) ?? []),
       goals: goals?.view ?? null,
       goalsAt: goals?.at ?? 0,
@@ -169,7 +239,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       equip,
       claim,
     }),
-    [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim],
+    [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

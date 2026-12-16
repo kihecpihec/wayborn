@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "PROGRESSION",
+      "before": null,
+      "after": "a5de7683783600835cf773817aa7134cd6edf095bbaa5a2cf94597b6efb6fd83",
+      "rationale": "Add the M10.1 contract approved by Ismar (D30): M10 decisions 01 to 06 and the backdrop requirements of the design handoff.",
+      "impact": "New feature; no existing feature, expectation or status changes.",
+      "review": "Check the thresholds, Coin amounts and privacy rules against D30 and design/m10-1/HANDOFF.md."
+    },
+    {
+      "feature": "MASTERY",
+      "before": null,
+      "after": "6d8f471cf0f3cdbd5c50313c23918955a1febb931c547d0629484d24a5e46521",
+      "rationale": "Add the M10.1 contract approved by Ismar (D30): M10 decisions 01 to 06 and the backdrop requirements of the design handoff.",
+      "impact": "New feature; no existing feature, expectation or status changes.",
+      "review": "Check the thresholds, Coin amounts and privacy rules against D30 and design/m10-1/HANDOFF.md."
+    },
+    {
+      "feature": "SHOWCASE",
+      "before": null,
+      "after": "e4763a642426ea68315747df28911d3be911dd5aecccaa6886a21c1c696a27c0",
+      "rationale": "Add the M10.1 contract approved by Ismar (D30): M10 decisions 01 to 06 and the backdrop requirements of the design handoff.",
+      "impact": "New feature; no existing feature, expectation or status changes. Stays planned until device evidence is recorded.",
+      "review": "Check the thresholds, Coin amounts and privacy rules against D30 and design/m10-1/HANDOFF.md."
+    }
+  ]
+}

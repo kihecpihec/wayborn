@@ -13,6 +13,7 @@ export function walletLabel(entry: WalletEntry, itemName: (id: string) => string
   if (entry.reason === "competition_beta_reward") return "Beta Frontier reward";
   if (entry.reason === "competition_reward") return "Frontier reward";
   if (entry.reason === "purchase") return `Bought ${itemName(entry.ref ?? entry.key)}`;
+  if (entry.reason === "level_reward") return `Level ${entry.ref} reward`;
   return entry.reason === "goal_reward" ? "Goal reward" : "Achievement reward";
 }
 

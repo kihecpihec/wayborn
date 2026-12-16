@@ -3,18 +3,19 @@
 import { useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { largeSprite } from "../avatar/sprites";
+import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { TabScreen } from "../navigation/TabScreen";
 import { useProfileModel } from "../profile/ProfileScreen";
 import { useWalkSession } from "../WalkSession";
-import { AppText, Button, Capsule, Coin, CoinBalance, GlassRoundButton, Icon, ProgressTrack, XpBar, color, haptics, radius, layout } from "../ui";
+import { AppText, Button, Capsule, Coin, CoinBalance, GlassRoundButton, Icon, ProgressTrack, Segmented, XpBar, color, haptics, radius, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
+import { MasterySection, TrialsSection, objectiveIcon, objectiveRoute } from "../progression/MasteryScreens";
+import { objective } from "../progression/model";
+import { Group, RewardRow, SectionHead } from "../progression/parts";
 import { goalIcon } from "./goalIcons";
 import { countsPlaces, goalSections, progressLabel, timeLeft, type GoalCard } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { GoalWindow } from "./types";
-
-const stage = require("../../assets/ui/stage-wardrobe.png");
 
 /** The server's clock, ticking: its time at the last answer plus the time since. */
 export function useServerNow(serverNow: number, receivedAt: number): number {
@@ -43,6 +44,9 @@ export function GoalsScreen() {
   const now = useServerNow(view?.serverNow ?? 0, economy.goalsAt);
   const sections = view ? goalSections(view) : null;
   const end = (cards: GoalCard[]) => cards[0]?.window.end;
+  const progression = economy.progression;
+  const [segment, setSegment] = useState<"goals" | "mastery" | "trials">("goals");
+  const pinned = progression?.pin ? objective(progression.pin.objective, progression) : null;
 
   // A window that rolled over while the screen was open: ask the server for the new one.
   const refresh = economy.refresh;
@@ -72,11 +76,23 @@ export function GoalsScreen() {
 
   return (
     <TabScreen title="Goals" header={header}>
+      {progression ? (
+        <Segmented label="Goals sections" value={segment} onChange={setSegment}
+          options={[{ value: "goals", label: "Goals" }, { value: "mastery", label: "Mastery" }, { value: "trials", label: "Trials" }]} />
+      ) : null}
+      {progression && segment === "mastery" ? <MasterySection /> : progression && segment === "trials" ? <TrialsSection /> : (
+        <>
       <View style={styles.hero} testID="goals-hero">
-        <Image source={stage} resizeMode="cover" style={styles.stage} accessibilityIgnoresInvertColors />
-        <Image source={largeSprite(economy.look)} resizeMode="contain" accessibilityRole="image" accessibilityLabel="Your character" style={styles.character} />
-        <View style={styles.heroBody}>
-          <View style={styles.heroTop}>
+        {/* GOL-01: the saved scene behind the whole card, the character on the left, text over the faded right. */}
+        <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={118} footX={52} footInset={14} fade={[24, 70]} cell={4} style={styles.scene} />
+        {/* Behind the body, not around it: the coin balance is its own button. */}
+        {progression ? (
+          <Pressable testID="goals-hero-open" style={StyleSheet.absoluteFill} accessibilityRole="button"
+            accessibilityLabel="Your level rewards" onPress={() => router.push("/profile/level")} />
+        ) : null}
+        <View style={styles.character} pointerEvents="none" />
+        <View style={styles.heroBody} pointerEvents="box-none">
+          <View style={styles.heroTop} pointerEvents="box-none">
             <AppText variant="goalLevel" tone="textAccent" style={styles.grow}>
               {profile.kind === "ready" ? `Level ${profile.level}` : "Level –"}
             </AppText>
@@ -98,6 +114,15 @@ export function GoalsScreen() {
           </AppText>
         </View>
       </View>
+      {pinned ? (
+        <>
+          <SectionHead title="Pinned for you" action="Edit" onPress={() => router.push(objectiveRoute(pinned))} />
+          <Group>
+            <RewardRow testID="goals-pinned" image={objectiveIcon(pinned)} title={pinned.title} detail={pinned.done ? "Completed" : pinned.detail}
+              onPress={() => router.push(objectiveRoute(pinned))} />
+          </Group>
+        </>
+      ) : null}
       {!view || !sections ? (
         <OfflineNotice what="your goals" />
       ) : (
@@ -113,6 +138,8 @@ export function GoalsScreen() {
               <Button variant="secondary" label="Try again" icon="retry" onPress={() => void economy.refresh()} />
             </>
           ) : null}
+        </>
+      )}
         </>
       )}
     </TabScreen>
@@ -206,7 +233,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: layout.screenMargin },
   grow: { flex: 1, gap: 2 },
   hero: {
-    minHeight: 110,
+    minHeight: 118,
     borderRadius: 26,
     overflow: "hidden",
     backgroundColor: color.backgroundDeep,
@@ -217,8 +244,8 @@ const styles = StyleSheet.create({
     gap: 20,
     padding: 14,
   },
-  stage: { position: "absolute", left: 0, right: 0, top: -36, height: 200, width: "100%", opacity: 0.55 },
-  character: { width: 72, height: 89 },
+  scene: { position: "absolute", left: 0, right: 0, top: 0, borderWidth: 0 },
+  character: { width: 72, height: 80 },
   heroBody: { flex: 1, gap: 6 },
   heroTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   sectionHead: { flexDirection: "row", alignItems: "center", marginTop: 4 },

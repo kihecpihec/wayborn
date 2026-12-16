@@ -1,0 +1,16 @@
+import { accountRpc as call } from "../accountRpc";
+import type { AdventureRewards, AppearancePatch, ProgressionView, SaveResult } from "./types";
+
+type Inactive = { status: "inactive" };
+export function progressionApi(accountId: string) {
+  return {
+    view: () => call<ProgressionView | Inactive>(accountId, "progression_view", undefined,
+      (v) => v.status === "inactive" || (v.status === "ok" && !!v.appearance && Array.isArray(v.receipts) && Array.isArray(v.items))),
+    adventure: (expedition: string) => call<AdventureRewards | Inactive | { status: "not_found" }>(accountId, "progression_adventure",
+      { p_expedition: expedition }, (v) => typeof v.status === "string"),
+    save: (appearance: AppearancePatch) => call<SaveResult>(accountId, "appearance_save", { p_appearance: appearance }),
+    ack: (through: number) => call<{ status: "ok"; through: number }>(accountId, "reward_ack", { p_through: through }),
+    pin: (objective: string | null) => call<{ status: "ok" | "unknown_objective"; pin: ProgressionView["pin"] }>(accountId, "objective_pin",
+      { p_objective: objective }),
+  };
+}

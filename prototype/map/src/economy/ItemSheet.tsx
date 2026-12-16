@@ -5,6 +5,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { AppText, Button, Capsule, CoinAmount, GlassRoundButton, Segmented, color, haptics, radius } from "../ui";
 import { AvatarStage } from "./AvatarStage";
+import { entranceLead } from "../progression/model";
+import { signaturePath } from "../progression/rules";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, grouped, shortfall } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -50,6 +52,20 @@ export function ItemSheet() {
   const short = shortfall(price, balance);
   const look = view === "preview" ? { ...economy.look, [item.slot]: item.id } : economy.look;
   const forSale = item.source === "shop" && item.price !== null;
+  /** M10.1 pieces are tried on and saved from their own sheet (C02 to C04). */
+  const earned = item.source === "level" || item.source === "mastery";
+  const equipped = economy.look[item.slot] === item.id;
+  const saveLook = async () => {
+    setBuying(true);
+    setMessage(null);
+    const result = await economy.equip({ ...economy.look, [item.slot]: item.id });
+    setBuying(false);
+    if (result?.status === "ok") haptics.confirmed();
+    else {
+      haptics.failure();
+      setMessage("Couldn’t save. Your saved look hasn’t changed.");
+    }
+  };
 
   const buy = async () => {
     setBuying(true);
@@ -75,8 +91,12 @@ export function ItemSheet() {
       </View>
       <AvatarStage
         look={look}
+        backdrop={economy.backdrop}
         stage="detail"
-        chip={view === "preview" ? { label: "Preview", icon: "show" } : { label: "Equipped look", icon: "check" }}
+        entrance={view === "preview" && earned ? entranceLead(look, economy.progression?.appearance, item.id) : null}
+        chip={earned
+          ? view === "preview" ? { label: "Preview", tone: "accent" } : { label: "Saved", tone: "success" }
+          : view === "preview" ? { label: "Preview", icon: "show" } : { label: "Equipped look", icon: "check" }}
       />
       <Segmented
         label="Shown look"
@@ -84,7 +104,7 @@ export function ItemSheet() {
         onChange={setView}
         options={[
           { value: "preview", label: "Preview" },
-          { value: "equipped", label: "Equipped look" },
+          { value: "equipped", label: earned ? "Saved look" : "Equipped look" },
         ]}
       />
       <AppText variant="body" tone="textSecondary">
@@ -106,7 +126,18 @@ export function ItemSheet() {
             </View>
           ) : null}
           <Capsule label="In your collection" icon="owned" testID="item-owned" />
+          {earned ? (
+            <Button label={equipped ? "Equipped" : "Save appearance"} icon="check" disabled={equipped || economy.status !== "ready"}
+              loading={buying} onPress={() => void saveLook()} testID="save-item" />
+          ) : null}
+          {signaturePath(item.id) ? (
+            <Button variant="secondary" label="Colors and entrance" icon="sparkles" onPress={() => {
+              close();
+              router.push(`/profile/signature/${item.id}`);
+            }} />
+          ) : null}
           <Button
+            variant={earned ? "secondary" : "primary"}
             label="Customize avatar"
             icon="shirt"
             onPress={() => {

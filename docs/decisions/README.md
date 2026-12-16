@@ -37,6 +37,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D21 | Accepted 10 Dec 2026 (Ismar, after the first iPhone review of M3): idle foreground positioning is separate from adventure recording. With permission, the open Map in the foreground reads the position to show and centre the pixel avatar; it is kept in memory only and never records a route, reveals fog or awards XP. Background collection stays limited to active adventures (D19). Opening a screen never asks for permission; recenter may, after an explanation. | Ismar | Beta | MAP-07..10, LIFE rules; iPhone checks in the M3 device evidence |
 | D28 | Accepted 14 Dec 2026 by Ismar (M9A audit review): the target is public App Store readiness, and TestFlight continues until the release blockers are resolved. Raw GPS samples are kept at most 90 days (proposed maximum, to be documented with necessity, deletion and backup policies); Sign in with Apple is added alongside Google and email; production gets its own Supabase project and the current project becomes staging; iOS first, Android deferred; beta data is preserved in staging and production starts as a fresh world (no player data is deleted or migrated yet). See the D28 record and `docs/m9a-environment-and-recovery-plan.md`. | Ismar / Hanan | Before the public launch | Policy text, deletion and retention tests (DELETE-01/02), Apple sign-in device test, staging rehearsal, restore drill |
 | D29 | Accepted 15 Dec 2026 by Ismar (M9 retention review): daily batched deletion of committed raw GPS samples 90 days after server receipt, with at most one documented 30-day anti-abuse hold per explicitly flagged adventure; future gameplay (including M10 parties) must settle from derived records and may not extend raw retention without a new decision; moderation reports 12 months after resolution; terminal push outbox rows and tickets 30 days; economy records are not kept per player after erasure (only genuinely anonymized aggregates where a need is shown); backups, including our own dumps, expire within 30 days. See `docs/m9-retention-and-erasure.md`. | Ismar / Hanan | Before the public launch | DELETE-01/02, retention suite, hosted schedule only after approval |
+| D30 | Accepted 16 December 2026 by Ismar (implementation of M10.1 Progression & Mastery): M10 decisions 01 to 06 unchanged, the six backdrop unlocks of the design handoff, global backdrop customization, and server-owned `progression-v1` rewards. Amends D23 and D25. See the D30 record. | Ismar / Hanan | Before M10.1 release; Hanan to review | PROGRESSION, MASTERY, SHOWCASE; iPhone animation evidence |
 
 ## M10 direction · Accepted for planning on 15 December 2026
 
@@ -52,6 +53,30 @@ This approval leaves D23–D27, existing progress, Founder exclusivity, beta rul
 privacy and competitive eligibility intact. No implementation, commerce, launch,
 migration or deployment is approved. Record later decisions against their vote IDs
 before changing the corresponding specifications.
+
+## D30 record: M10.1 Progression & Mastery (accepted 16 December 2026)
+
+Ismar approved implementation. The exact schedules are the approved votes 01 to 06 in
+[the M10 roadmap](../m10-marks-of-mastery.md#owner-decisions); scope, staging and release
+steps are in [M10.1 progression](../m10-1-progression.md).
+
+1. **Votes 01 to 06** are accepted unchanged: level Coins, level equipment, reconciliation of
+   existing players, qualifying mastery days, honors and the single pinned objective with
+   Triple compass.
+2. **Backdrops.** Sunward Meadow is free; Beacon Coast at level 10; Frost Pass at level 50;
+   Bloom Grove, Harvest Ridge and Hollow Ruins at 20 Pathfinder, Wayfarer and Loopkeeper days.
+   Unlocks are permanent, automatic and retroactive. One equipped backdrop applies to every
+   character showcase.
+3. **Objectives** that are completed stay pinned until removed or replaced.
+4. **Entrances.** The most recently equipped eligible entrance takes priority, except during
+   an explicit preview.
+5. **Visibility.** An authorized full character profile shows the equipped backdrop. Inventory
+   and unlock history stay private.
+6. **Activation.** Rewards start only when the operator runs activation on an environment, so
+   an app update or a migration alone grants nothing.
+
+Not approved here: Parties, inspection and highlight showcases (votes 07 and 08), later M10
+phases, premium currency and payments.
 
 ## Decision record format
 

@@ -16,6 +16,7 @@ import { resultModel, type ResultModel } from "./adventureResultModel";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
 import { ZoneImage } from "./territory/ZoneImage";
 import { ShareRow } from "./social/ShareRow";
+import { AdventureRewards } from "./progression/AdventureRewards";
 import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
 import {
   AppText,
@@ -125,6 +126,7 @@ export function AdventureResult({ id }: { id: string }) {
       held={captureCells?.length && !walks.territory.stale ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
       expeditionId={id}
+      rewards={model.kind === "confirmed" ? <AdventureRewards expeditionId={id} /> : null}
       meters={meters}
       seconds={seconds}
       startedAt={startedAt}
@@ -170,6 +172,8 @@ export type AdventureResultViewProps = {
   inline?: boolean;
   /** The confirmed adventure's id, to choose who can see its zone. Absent in the showcase. */
   expeditionId?: string;
+  /** Level, mastery and equipment rewards of a confirmed adventure. */
+  rewards?: React.ReactNode;
 };
 
 /** Presentational sheet content; the showcase renders it with illustrative values. */
@@ -189,6 +193,7 @@ export function AdventureResultView({
   discardDisabled,
   inline = false,
   expeditionId,
+  rewards,
 }: AdventureResultViewProps) {
   const rate = seconds === null ? null : modeStat(mode, meters, seconds);
   const summaryChip = `${modeLabel(mode)}${seconds === null ? "" : " · " + formatActiveTime(seconds) + " active"} · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
@@ -267,6 +272,7 @@ export function AdventureResultView({
               )}
             </View>
           )}
+          {rewards}
           {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
           {!!zone?.length && duration && (
             <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>

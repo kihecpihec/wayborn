@@ -3,6 +3,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
+import { HonorsSection } from "../progression/Honors";
+import { SectionHead } from "../progression/parts";
 import { PushedScreen } from "../navigation/TabScreen";
 import { AppText, Button, ItemTile, Segmented, color } from "../ui";
 import { useEconomy } from "./EconomyProvider";
@@ -24,8 +26,12 @@ export function CollectionScreen() {
   const router = useRouter();
   const economy = useEconomy();
   const [filter, setFilter] = useState<Filter>("all");
+  const [section, setSection] = useState<"equipment" | "honors">("equipment");
   const catalog = economy.state?.catalog ?? [];
-  const shown = catalog.filter((item) => filter === "all" || item.slot === filter);
+  const levelItems = catalog.filter((item) => item.source === "level" || item.id === "ranger_coat" && !!economy.progression);
+  const masteryItems = catalog.filter((item) => item.source === "mastery");
+  const grouped = new Set([...levelItems, ...masteryItems].map((item) => item.id));
+  const shown = catalog.filter((item) => !grouped.has(item.id) && (filter === "all" || item.slot === filter));
   const have = catalog.filter((item) => economy.owned.has(item.id)).length;
 
   const tile = (item: CatalogItem) => {
@@ -48,7 +54,7 @@ export function CollectionScreen() {
                   ? "Unlocked"
                   : "Owned"
               : state === "locked"
-                ? "Achievement"
+                ? item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement"
                 : "In shop"
         }
         onPress={() => router.push(`/item/${item.id}`)}
@@ -56,35 +62,54 @@ export function CollectionScreen() {
     );
   };
 
+  const grid = (items: readonly CatalogItem[]) =>
+    rows(items, 3).map((row) => (
+      <View key={row[0].id} style={styles.row}>
+        {row.map(tile)}
+        {Array.from({ length: 3 - row.length }, (_, i) => (
+          <View key={i} style={styles.spacer} />
+        ))}
+      </View>
+    ));
+
   return (
     <PushedScreen
       title="Collection"
       testID="collection-screen"
       onBack={() => router.back()}
       accessory={
-        economy.state ? (
+        economy.state && !economy.progression ? (
           <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText>
         ) : undefined
       }
     >
+      {economy.progression ? (
+        <Segmented label="Collection section" options={[{ value: "equipment", label: "Equipment" }, { value: "honors", label: "Honors" }]} value={section} onChange={setSection} />
+      ) : null}
       {!economy.state ? (
         <OfflineNotice />
+      ) : section === "honors" && economy.progression ? (
+        <HonorsSection />
       ) : (
         <>
-          <View style={styles.pips} accessibilityElementsHidden>
-            {catalog.map((item, i) => (
-              <View key={item.id} style={[styles.pip, i < have && styles.pipOn]} />
-            ))}
-          </View>
-          <Segmented label="Item type" options={FILTERS} value={filter} onChange={setFilter} />
-          {rows(shown, 3).map((row) => (
-            <View key={row[0].id} style={styles.row}>
-              {row.map(tile)}
-              {Array.from({ length: 3 - row.length }, (_, i) => (
-                <View key={i} style={styles.spacer} />
+          {economy.progression ? null : (
+            <View style={styles.pips} accessibilityElementsHidden>
+              {catalog.map((item, i) => (
+                <View key={item.id} style={[styles.pip, i < have && styles.pipOn]} />
               ))}
             </View>
-          ))}
+          )}
+          {economy.progression ? (
+            <>
+              <SectionHead title="Level rewards" action="Roadmap" onPress={() => router.push("/profile/level-rewards")} />
+              {grid(levelItems)}
+              <SectionHead title="Mastery" action="View paths" onPress={() => router.push("/goals")} />
+              {grid(masteryItems)}
+              <SectionHead title="More equipment" />
+            </>
+          ) : null}
+          <Segmented label="Item type" options={FILTERS} value={filter} onChange={setFilter} />
+          {grid(shown)}
           <View style={styles.actions}>
             <Button label="Customize" icon="shirt" onPress={() => router.push("/profile/customize")} style={styles.spacer} />
             <Button variant="secondary" label="Shop" onPress={() => router.push("/profile/shop")} />
