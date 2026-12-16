@@ -55,6 +55,7 @@ and still needs a device check.
 |---|---|---|
 | All screens | Tab bar, headers, back button and icons differ from the Lucide mockups; text blocks use the app's spacing | Native controls, symbols and shared type (DESIGN_GUIDELINES §2) |
 | Motion | No pause in low-power mode | Deferred to the next native build (needs a native module) |
+| SET-01 | No Sign out on the main Settings screen; it is in Account only (SET-02) | Owner decision, 16 December |
 | T05, T06 | Replace or remove pin uses the native confirmation | Native platform control |
 | D08 | A failed pin shows an inline message with the previous pin kept | Shared error pattern |
 | C01 | Locked items use the dimmed tile with a lock; "More equipment" stays below the two groups | Existing shared tile; shop and founder items still need a place |

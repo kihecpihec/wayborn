@@ -43,15 +43,6 @@ function useBack() {
   return () => (router.canGoBack() ? router.back() : router.navigate("/profile"));
 }
 
-function SignOutLink() {
-  const router = useRouter();
-  return (
-    <View style={styles.signOut}>
-      <TextLink label="Sign out" tone="textDanger" testID="settings-sign-out" onPress={() => router.push("/sign-out")} />
-    </View>
-  );
-}
-
 export function SettingsScreen() {
   const router = useRouter();
   const back = useBack();
@@ -111,7 +102,6 @@ export function SettingsScreen() {
       <ListGroup>
         <ListRow icon="info" iconFill={color.tileNeutral} label="Map data and licences" onPress={open("/profile/about")} />
       </ListGroup>
-      <SignOutLink />
       {version && (
         <AppText variant="caption" tone="textTertiary" align="center" testID="app-version">
           {`Version ${version}`}
@@ -295,7 +285,6 @@ export function AboutScreen() {
 }
 
 const styles = StyleSheet.create({
-  signOut: { alignItems: "center", marginTop: 14 },
   label: { marginTop: 8 },
   grow: { flex: 1 },
   locationCard: { padding: 16, gap: 8 },
