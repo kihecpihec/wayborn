@@ -38,11 +38,16 @@ export function GuildProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   // The guild's ground inside this player's revealed map, for the optional map layer. It reloads when the guild's area
-  // changes and after a capture arrives; an unreachable server keeps the last answer. Display only.
+  // changes and after every territory sync, keeping the marks on screen meanwhile; an unreachable server keeps the last
+  // answer. Another guild (or none) drops it at once. Display only.
   const { walks } = useWalkSession();
   const capturedGround = walks.territory.asOf;
   const guildId = state?.guild?.id ?? "";
-  const ground = useLoad(() => (guildId ? loadGuildGround(api) : Promise.resolve(null)), `${guildId}:${state?.guild?.areaM2 ?? 0}:${capturedGround}`);
+  const ground = useLoad(
+    () => (guildId ? loadGuildGround(api) : Promise.resolve(null)),
+    `${accountId}:${guildId}`,
+    `${state?.guild?.areaM2 ?? 0}:${capturedGround}`,
+  );
   const mapLayer = useMemo<GuildMapLayer | null>(() => {
     if (!guildId || !ground.data) return null;
     return { names: new Set(ground.data.cells.map((c) => c[1])), viewerIn: true };

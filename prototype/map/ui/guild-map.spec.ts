@@ -77,6 +77,21 @@ test('TEAM-17: the guild layer marks guild ground only, inside the revealed map'
   expect(on.owners).toEqual(solo.owners);
   expect(on.owners).not.toContain(hidden.name);
 
+  // A territory refresh keeps the marks, even while the guild's ground cannot be read again. They used to clear on
+  // every sync until the new answer arrived, which is what made the read above intermittently come back empty.
+  let refused = 0;
+  await page.route('**/rest/v1/rpc/guild_territory*', (route) => { refused++; return route.abort(); });
+  // Coming back to the foreground syncs the territory, at most once in 30 s: ask until the app takes it.
+  await expect.poll(async () => {
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    return refused;
+  }, { timeout: 45_000, intervals: [1000] }).toBeGreaterThan(0);
+  for (let sample = 0; sample < 10; sample++) {
+    expect((await view(page))!.guilds).toEqual(on.guilds);
+    await page.waitForTimeout(100);
+  }
+  await page.unroute('**/rest/v1/rpc/guild_territory*');
+
   // The map setting turns the layer off; owners and names do not change.
   await page.goto('/profile/map-display');
   await page.getByTestId('pref-guild-layer').click();

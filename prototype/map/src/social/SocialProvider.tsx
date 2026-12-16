@@ -43,7 +43,8 @@ export function useSocial(): Value {
  * Loads one thing from the server; `key` names what is loaded (the provider is keyed by account, so the API
  * never changes under a mounted screen). Null data after loading means the server could not be reached.
  */
-export function useLoad<T>(load: () => Promise<T | null>, key: string) {
+/** `key` names what is loaded: a new key drops the old data. A new `revision` reloads it and keeps the data meanwhile. */
+export function useLoad<T>(load: () => Promise<T | null>, key: string, revision = "") {
   type State = { key: string; status: "loading" | "ready" | "offline"; data: T | null };
   const empty: State = { key, status: "loading", data: null };
   const [state, setState] = useState(empty);
@@ -68,7 +69,7 @@ export function useLoad<T>(load: () => Promise<T | null>, key: string) {
   useEffect(() => {
     void reload();
     return invalidate;
-  }, [reload, invalidate]);
+  }, [reload, invalidate, revision]);
   function reset() {
     setState(empty);
     return reload();
