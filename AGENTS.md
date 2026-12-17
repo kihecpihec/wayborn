@@ -1,5 +1,21 @@
 # Wayborn development instructions
 
+## Start from a feature ID
+
+For “implement SCOREBOARD” or any named feature, resolve the exact ID in
+[features.json](docs/specifications/features.json). Read its linked detail, dependencies,
+[current roadmap and evidence](docs/08-development-roadmap.md), [owner approvals](docs/decisions/next.md)
+and [ready gate, test commands and done criteria](docs/specifications/delivery.md).
+Report unresolved blockers for that ID only. No code on an unapproved, deferred or
+contradictory contract. Planned cases are review fixtures until ratified.
+Preserve **Native experience. Pixelated world. Effortless interaction.** Read the
+[simplification handoff](design/simplicity/HANDOFF.md) and require approved OpenPencil
+frames for new surfaces before implementation. Never restore retired chrome or copy.
+Use a dedicated dev-based worktree and isolated disposable test stack per agent with
+unique database, ports and volumes. Verify local targets before writes. Run focused
+checks during iteration and required integration checks through existing CI. Planning
+alone uses documentation and contract checks, without the app regression suite.
+
 ## Read before implementation
 
 Read `README.md`, `docs/01-project.md`, `02-scenarios.md`,

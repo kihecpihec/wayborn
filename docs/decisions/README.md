@@ -1,5 +1,9 @@
 # Product and engineering decision register
 
+## D31 · Competition and social expansion
+
+**Confirmed priorities and owner requirements, open implementation decisions.** See the [single approval register](next.md) for S1–S5 first, subsequent votes, conflicts with M10 and configurable experiments. D31 changes planning order only. D27–30 continue to govern existing behavior.
+
 A deadline is a milestone entry/exit gate until the team agrees calendar dates.
 `Accepted direction` comes from the user's requested flow. `Trial` values permit
 repeatable development tests, not a claim of validated production balance. Record
@@ -38,6 +42,7 @@ A blocked dependent feature must not silently invent its own constants.
 | D28 | Accepted 14 Dec 2026 by Ismar (M9A audit review): the target is public App Store readiness, and TestFlight continues until the release blockers are resolved. Raw GPS samples are kept at most 90 days (proposed maximum, to be documented with necessity, deletion and backup policies); Sign in with Apple is added alongside Google and email; production gets its own Supabase project and the current project becomes staging; iOS first, Android deferred; beta data is preserved in staging and production starts as a fresh world (no player data is deleted or migrated yet). See the D28 record and `docs/m9a-environment-and-recovery-plan.md`. | Ismar / Hanan | Before the public launch | Policy text, deletion and retention tests (DELETE-01/02), Apple sign-in device test, staging rehearsal, restore drill |
 | D29 | Accepted 15 Dec 2026 by Ismar (M9 retention review): daily batched deletion of committed raw GPS samples 90 days after server receipt, with at most one documented 30-day anti-abuse hold per explicitly flagged adventure; future gameplay (including M10 parties) must settle from derived records and may not extend raw retention without a new decision; moderation reports 12 months after resolution; terminal push outbox rows and tickets 30 days; economy records are not kept per player after erasure (only genuinely anonymized aggregates where a need is shown); backups, including our own dumps, expire within 30 days. See `docs/m9-retention-and-erasure.md`. | Ismar / Hanan | Before the public launch | DELETE-01/02, retention suite, hosted schedule only after approval |
 | D30 | Accepted 16 December 2026 by Ismar (implementation of M10.1 Progression & Mastery): M10 decisions 01 to 06 unchanged, the six backdrop unlocks of the design handoff, global backdrop customization, and server-owned `progression-v1` rewards. Amends D23 and D25. See the D30 record. | Ismar / Hanan | Before M10.1 release; Hanan to review | PROGRESSION, MASTERY, SHOWCASE; iPhone animation evidence |
+| D31 | [Competition and social expansion](next.md). Priorities and future scope confirmed, rules and balancing open. | Ismar / Hanan | S1–S5 before SCOREBOARD, later rows per feature | Catalog fixtures, approved design and delivery gate |
 
 ## M10 direction · Accepted for planning on 15 December 2026
 

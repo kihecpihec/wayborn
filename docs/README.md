@@ -1,5 +1,7 @@
 # Wayborn documentation
 
+Start with the [current queue and audit](08-development-roadmap.md), [owner decisions](decisions/next.md) and [SCOREBOARD readiness](specifications/delivery.md#scoreboard-readiness).
+
 1. [Project and scope](01-project.md)
 2. [Scenarios and mockup](02-scenarios.md)
 3. [Architecture](03-architecture.md)

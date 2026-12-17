@@ -1,8 +1,42 @@
 # Full Wayborn delivery plan
 
-Updated for the complete user vision on 22 November 2026. This replaces the former
-six-wave exploration MVP plus indefinite social backlog. Nothing below is marked
-complete solely because a mockup or specification exists.
+## Current queue · 17 December 2026
+
+**Start with [SCOREBOARD readiness](specifications/delivery.md#scoreboard-readiness).** Use [D31 and owner approvals](decisions/next.md), the [feature catalog](specifications/FEATURES.md) and [implementation workflow](specifications/delivery.md). The following sequence replaces the historical queue and M10 priority order for planning. It authorizes no implementation. M0–M9 retain their acceptance rules. D27–30 supersede earlier trial language. M9 public v1 can close independently of expansion features.
+
+### Audit at dev ca11aad
+
+This is a repository and owner-report audit, without live queries. Evidence is dated. Never infer current state from a migration filename, screenshot, merge or test registration.
+
+- **Hosted beta evidence.** [M2](testing/m2-hosted-deployment.md), [M3](testing/m3-hosted-deployment.md), [economy](testing/m5-hosted-deployment.md), [social](testing/m6-hosted-deployment.md), [M8](testing/m8-hosted-deployment.md), [capture v2 and integrity](testing/m4-capture-v2-hosted-deployment.md) and [retention](m9-retention-and-erasure.md) record actual operations. M8 confirms guild data, open preseason, scheduler, immediate first round and weekly scheduling. The 15 December record confirms integrity and capture migrations and expeditions v6. No evidence here of a completed first live review, official launch or verified official payout. Check [monitoring](testing/m9a-competition-monitoring.md) before relying on settlement.
+- **Released per owner.** M10.1 merged at b51a290 and approved simplification at ca11aad. [D30 implementation](m10-1-progression.md) includes progression grants, mastery, receipts and showcase work. Verify installed build/runtime, migration, activation, dry-run versus actual reconciliation and replay per environment before new grants. No independent activation evidence found in that handoff. SHOWCASE-11 is unchecked. [Simplification](../design/simplicity/HANDOFF.md) retains five tabs, Map entry, direct customization/shop and existing Frontier. The approved 72 entries and web comparisons cannot prove native behavior.
+- **Implemented with gaps.** At the base, seven frozen features marked implemented (GPS, LIFE, STORE, MAP, ACCESS, PROGRESSION, MASTERY), 70 scenarios. The other 36 have 234 scenarios under planned status, including real adapters and unverified cases. See acceptance/specifications.test.ts and competition.suite.ts under prototype/map. No suites rerun for this audit. M7's pre-deployment review predates the hosted M8 guild evidence. Retention and erasure backend evidence does not close DELETE-01. A [logical restore rehearsal](m9a-environment-and-recovery-plan.md) supersedes the initial no-backup observation without proving production recovery. Recheck M9 blockers, reviewer sign-in, actual push, Apple entry, supported-device matrix, background recovery and lock/reset throughput.
+- **Approved direction versus open rules.** Preserve D30 votes 01–06, D24 exclusivity, D25 audience and D26 exceptions. The meeting moves geography and leagues ahead of M10 inspection and duo. Keep existing authorized profile links in the first board. Detailed 07–25 votes remain open except equal splitting in principle. New pet use and Gem requirements set scope beyond M10. [D31](decisions/next.md) distinguishes accepted direction from recommendations, deferrals and trials. No new feature is marked implemented.
+- **Conflicts to close.** D27 wording versus SQL individual ties and COMPETITION solo cap wording need S4. Do not silently change either implementation. D30 privacy bars new public highlights without R2. Party leader control, shared trails, remote overlap, proximity, delayed land, scoring and raw evidence need P1–P4. M10 16 daily Gems and 17 illustrative commerce are not approved supply or prices. Paid radius capture would undermine D15/D22/D27. D28 keeps Android public release separate from APK testing. The original meeting numbering is superseded below.
+
+### Dependency map and merge gates
+
+Sequence is integration priority, not a calendar or a requirement to activate unrelated features. Hard feature dependencies are the JSON edges. Each row exits only with the [common evidence](specifications/delivery.md) and the indicated demonstration. Ismar owns client, migration, jobs and distribution. Hanan supplies independent geographic, movement, mode and abuse fixtures and field evidence. Agree shared contracts first. Keep parallel work on separate stacks.
+
+| Wave | IDs in delivery order | Prerequisite and demonstration |
+|---|---|---|
+| M9 continuing | DELETE, RELEASE | Run launch work alongside planning. Verify M9 privacy, old clients, recovery and load for each touched surface. No production shortcut. |
+| M10.1 verify | PROGRESSION, MASTERY, SHOWCASE | Verify grants, upgrade, replay, current appearance privacy and iPhone motion before extending them. |
+| M11 first | SCOREBOARD with BETA_ACCESS in parallel | Existing confirmed transfers and Weekly Frontier → [municipality and national positions](specifications/competition.md). S5 isolation before shared competition. Reproduce tester login separately. |
+| M12.1 | LEAGUES | Verified national score → two reviewed rounds, one transition each, sparse cohort protection. |
+| M12.2 | INSPECTION then optional HIGHLIGHTS | Former M10.2 scope. Revealed current owner → permitted gear and personal pin. No league dependency for inspection itself. |
+| M13 | STREAK | Verified moving intervals → private 30-day calendar with delayed repair. Reward schedule separately gated. |
+| M14 | PARTIES then PARTY_LAND | Consent and independent evidence → [two-phone settlement](specifications/duo.md). One release gate for both. |
+| M15 | PETS | Existing collection and grants → earned, equipped, accessible companion. No uses yet. |
+| M16 | GEMS then SEASON_GEMS | Deletion-safe ledger → [official distribution rehearsal](specifications/economy.md) using isolated fixtures. No beta mint. |
+| M17 | PREMIUM and PET_USES | Earned funding path first. Prove cosmetic purchase and separately approved limited effects without billing or competitive delta. |
+| M18 | TERRITORY_STYLE | Existing cosmetics and revealed projection → readable owner styling. No dependency on spending. |
+| M19 | MAP_EVENTS | Verified transfer filter → safe bounded XP zone and one-time ledger credit. Distinct from EVENT season resets. |
+| M20 optional | BILLING | Earned shop, erasure amendment and store approval → sandbox reconciliation. Live activation is a separate later operator decision. |
+| M21 | EXPANDED_BETA | Access and ranked gates plus every enabled ID. May advance while optional work is off. No billing prerequisite. |
+| M22 | PUBLIC_READY | Expanded cohort and M9 gates → platform-specific go or hold. No automatic release. |
+
+Deferred M10 IDs retain wave 10 for historical grouping where possible. Duo extras use wave 14 because their dependencies moved. Neither is required by the primary sequence. After independent votes revisit THEN_NOW, SERIES, LEGACY, EDITIONS, EARNED_SHOP and SHOP_GIFT, then SWITCHBACK, DUO_HONORS, PORTRAIT, PARTY_SCHEDULE and GUILD_PARTY only after duo evidence. CHEST remains optional. See the [deferred register](decisions/next.md#deferred-vote-disposition).
 
 Read [product experience](09-product-experience.md), [decisions](decisions/README.md),
 [specifications](specifications/FEATURES.md), and [delivery/testing](testing/README.md).
@@ -377,9 +411,9 @@ on the supported devices; marketing matches delivered capabilities.
 - Full v1 includes the requested splash/map/start, capture, XP/coins/shop/achievements,
   guild progress/map/competitions, resets, goals, own/friend cards and takeover alerts.
 
-## Milestone 10 — Marks of Mastery
+## Milestone 10 — Original Marks of Mastery scope
 
-**Approved gameplay direction for the next expansion. Planning only.** M9 retains its
+**Historical sequence. D30 authorized M10.1. Use the current queue above for all remaining work.** M9 retains its
 own launch gates and can close independently. No M10 reward, artwork, service or
 purchase capability is required for v1. See the [phased M10 plan](m10-marks-of-mastery.md)
 and [owner decisions](m10-marks-of-mastery.md#owner-decisions).
@@ -417,14 +451,3 @@ Do not invent calendar deadlines. At M0 each developer estimates small tasks aft
 spikes; measure actual completion in M1/M2 and forecast the remaining milestones from
 that evidence. Re-estimate when decisions change. Leave explicit integration/field-test
 capacity within each milestone rather than reserving it for M9.
-
-## First implementation queue
-
-1. M0: finish the contract baseline guard and coverage report; review D01–D14.
-2. Hanan M0: device screen-lock spike + H3/accepted-track fixtures.
-3. Ismar M1: map-first shell + session/storage adapter and first migration.
-4. Hanan M1: explicit lifecycle + accepted-location presentation; integrate with storage.
-5. Both M2: deliver the first full offline-to-confirmed-discovery loop before capture.
-
-The current repository still contains the technical demo and domain acceptance baseline.
-The workflow/plan changes in this revision do not claim the M1–M9 app is implemented.

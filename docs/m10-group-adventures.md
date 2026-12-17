@@ -1,5 +1,7 @@
 # M10 · Parties and Group Adventures
 
+> Historical proposal. See [PARTIES and PARTY_LAND](specifications/duo.md) for the competing proximity and settlement proposal. Neither variant is authorized. Resolve [P1–P4](decisions/next.md) before implementation.
+
 **Design proposal · E0 · Equal splitting is approved in principle. Decisions 18–25 cover the frozen proposal. Decision 20 includes scoring.** [Approval register](m10-marks-of-mastery.md#owner-decisions) · [Interactive concept](../design/marks-of-mastery/parties.html) · [Gameplay specification](../design/marks-of-mastery/README.md)
 
 **Frozen scope.** Prioritize immediate duo plans, separate verification, split ownership, a private outcome, Switchback and earned honors. Preserve scheduling, named portraits and larger guild groups as deferred designs under 23–25. The 300-second threshold governs social credit only. It never grants, cancels or combines independent land claims.

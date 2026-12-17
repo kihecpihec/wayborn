@@ -562,6 +562,313 @@
         "SHOWCASE-12",
         "SHOWCASE-13"
       ]
+    },
+    "SCOREBOARD": {
+      "digest": "895b8ddf76bcae4b068982d8c78ca4b65ae0c11513bdc7e92df1b0b4e0e89569",
+      "status": "planned",
+      "scenarios": [
+        "SCOREBOARD-01",
+        "SCOREBOARD-02",
+        "SCOREBOARD-03",
+        "SCOREBOARD-04",
+        "SCOREBOARD-05",
+        "SCOREBOARD-06",
+        "SCOREBOARD-07",
+        "SCOREBOARD-08",
+        "SCOREBOARD-09",
+        "SCOREBOARD-10",
+        "SCOREBOARD-11",
+        "SCOREBOARD-12",
+        "SCOREBOARD-13",
+        "SCOREBOARD-14"
+      ]
+    },
+    "LEAGUES": {
+      "digest": "f0bea239269e8f9ea112d97415b314af7a5b325a345aee3b32d0d3e9b8f611ba",
+      "status": "planned",
+      "scenarios": [
+        "LEAGUES-01",
+        "LEAGUES-02",
+        "LEAGUES-03",
+        "LEAGUES-04",
+        "LEAGUES-05",
+        "LEAGUES-06",
+        "LEAGUES-07",
+        "LEAGUES-08"
+      ]
+    },
+    "INSPECTION": {
+      "digest": "167533892841889d893b08fdabfcd528280be5f91c533efd3aec0164f875d222",
+      "status": "planned",
+      "scenarios": [
+        "INSPECTION-01",
+        "INSPECTION-02",
+        "INSPECTION-03",
+        "INSPECTION-04"
+      ]
+    },
+    "HIGHLIGHTS": {
+      "digest": "685369dcc3dd4db57339d4da0a93f2aeed63e95f2d8e568c9881b76d9e857fad",
+      "status": "planned",
+      "scenarios": [
+        "HIGHLIGHTS-01",
+        "HIGHLIGHTS-02",
+        "HIGHLIGHTS-03"
+      ]
+    },
+    "STREAK": {
+      "digest": "d4892cdf7611f610d8d7f33de2bb600b3ec93fcd5c5f26e609f2e4c9f2b72e4f",
+      "status": "planned",
+      "scenarios": [
+        "STREAK-01",
+        "STREAK-02",
+        "STREAK-03",
+        "STREAK-04",
+        "STREAK-05",
+        "STREAK-06",
+        "STREAK-07"
+      ]
+    },
+    "PARTIES": {
+      "digest": "af38131a9bdd029c081f0eed01a7693c53db0aed8c9944e2ecc5978223b83dff",
+      "status": "planned",
+      "scenarios": [
+        "PARTIES-01",
+        "PARTIES-02",
+        "PARTIES-03",
+        "PARTIES-04",
+        "PARTIES-05"
+      ]
+    },
+    "PARTY_LAND": {
+      "digest": "30573804fd3f537cd32e3fc60430dcff2bd830ea89a86afaea7f62686611a8d9",
+      "status": "planned",
+      "scenarios": [
+        "PARTY_LAND-01",
+        "PARTY_LAND-02",
+        "PARTY_LAND-03",
+        "PARTY_LAND-04",
+        "PARTY_LAND-05",
+        "PARTY_LAND-06",
+        "PARTY_LAND-07",
+        "PARTY_LAND-08",
+        "PARTY_LAND-09",
+        "PARTY_LAND-10"
+      ]
+    },
+    "PETS": {
+      "digest": "0728e6ff28600c0d62c5a1d999f2c39bdb8577ead7cbc58d37d57881ac143e26",
+      "status": "planned",
+      "scenarios": [
+        "PETS-01",
+        "PETS-02",
+        "PETS-03",
+        "PETS-04"
+      ]
+    },
+    "GEMS": {
+      "digest": "00814b2281557e1f8bf65ff235bf23ca8e57d104767a44ad8456c18df691d5c3",
+      "status": "planned",
+      "scenarios": [
+        "GEMS-01",
+        "GEMS-02",
+        "GEMS-03",
+        "GEMS-04",
+        "GEMS-05"
+      ]
+    },
+    "SEASON_GEMS": {
+      "digest": "8c04979513ce0ed89a3e2d3c6a6525c8d83c8f5d9cab92f5287894032e0c34c8",
+      "status": "planned",
+      "scenarios": [
+        "SEASON_GEMS-01",
+        "SEASON_GEMS-02",
+        "SEASON_GEMS-03",
+        "SEASON_GEMS-04"
+      ]
+    },
+    "PREMIUM": {
+      "digest": "08bfb9bd5d2393a40bbdada03506002d7ca16f0b1a4d2a5b6e239dadd77db3e4",
+      "status": "planned",
+      "scenarios": [
+        "PREMIUM-01",
+        "PREMIUM-02",
+        "PREMIUM-03",
+        "PREMIUM-04"
+      ]
+    },
+    "PET_USES": {
+      "digest": "3f0b817bbc67d221140c450438173f99c0902ad11cc0f5f4dae458661aad3e66",
+      "status": "planned",
+      "scenarios": [
+        "PET_USES-01",
+        "PET_USES-02",
+        "PET_USES-03",
+        "PET_USES-04",
+        "PET_USES-05",
+        "PET_USES-06",
+        "PET_USES-07",
+        "PET_USES-08"
+      ]
+    },
+    "TERRITORY_STYLE": {
+      "digest": "e627de1750edc6ebeb0124e46ea3a4e22f8b3fc5885573f85ec77ae5c1b15f21",
+      "status": "planned",
+      "scenarios": [
+        "TERRITORY_STYLE-01",
+        "TERRITORY_STYLE-02",
+        "TERRITORY_STYLE-03"
+      ]
+    },
+    "MAP_EVENTS": {
+      "digest": "75556dde8865bbf72abe16ce4edf60a405c3bcee81b66e5bd23effcc6c8fe4a6",
+      "status": "planned",
+      "scenarios": [
+        "MAP_EVENTS-01",
+        "MAP_EVENTS-02",
+        "MAP_EVENTS-03",
+        "MAP_EVENTS-04",
+        "MAP_EVENTS-05"
+      ]
+    },
+    "BILLING": {
+      "digest": "6b84784bd1ec7eefaf6b1612ea953b153aa9be4b97e739bed5a02d024cdc53fb",
+      "status": "planned",
+      "scenarios": [
+        "BILLING-01",
+        "BILLING-02",
+        "BILLING-03",
+        "BILLING-04",
+        "BILLING-05",
+        "BILLING-06",
+        "BILLING-07"
+      ]
+    },
+    "BETA_ACCESS": {
+      "digest": "d8be9285fb96c1924ab78054cf650dc7ef5dbd34218344eff97cdcfdf6c2bd5a",
+      "status": "planned",
+      "scenarios": [
+        "BETA_ACCESS-01",
+        "BETA_ACCESS-02",
+        "BETA_ACCESS-03"
+      ]
+    },
+    "EXPANDED_BETA": {
+      "digest": "fe6f47ebbaa6bf467512b9fd89e3b4bd4bfdfb04d21220a4b0b2d54eb6e7d3e5",
+      "status": "planned",
+      "scenarios": [
+        "EXPANDED_BETA-01",
+        "EXPANDED_BETA-02",
+        "EXPANDED_BETA-03"
+      ]
+    },
+    "PUBLIC_READY": {
+      "digest": "857bc4ff935a2f4637b2a91c2c3abb5ec4fc52b1670871c5b89c713d501c8230",
+      "status": "planned",
+      "scenarios": [
+        "PUBLIC_READY-01",
+        "PUBLIC_READY-02",
+        "PUBLIC_READY-03"
+      ]
+    },
+    "THEN_NOW": {
+      "digest": "e2fb2d6f5b058b3976ac826b940a9a189b4fa75516cef5ab5a45e13aa247943b",
+      "status": "planned",
+      "scenarios": [
+        "THEN_NOW-01",
+        "THEN_NOW-02",
+        "THEN_NOW-03"
+      ]
+    },
+    "SERIES": {
+      "digest": "8cbccdcd9c444e4130056effb64944163988181f8d99539ecf331407b4dfde4b",
+      "status": "planned",
+      "scenarios": [
+        "SERIES-01",
+        "SERIES-02",
+        "SERIES-03"
+      ]
+    },
+    "LEGACY": {
+      "digest": "7082c4de2e56c7f51ef92664d3b1e1f9b663e6a303fe14bc3551fddec317a218",
+      "status": "planned",
+      "scenarios": [
+        "LEGACY-01",
+        "LEGACY-02",
+        "LEGACY-03"
+      ]
+    },
+    "EDITIONS": {
+      "digest": "5e15a3e214c80d8fe2aae987c7448ef970f883e47678f9fefdb2b4064f3c6d5b",
+      "status": "planned",
+      "scenarios": [
+        "EDITIONS-01",
+        "EDITIONS-02",
+        "EDITIONS-03"
+      ]
+    },
+    "EARNED_SHOP": {
+      "digest": "dd009af9c0a884512eb79a8d61de3bedb00728544cf50cddc88da0319a459338",
+      "status": "planned",
+      "scenarios": [
+        "EARNED_SHOP-01",
+        "EARNED_SHOP-02",
+        "EARNED_SHOP-03"
+      ]
+    },
+    "SHOP_GIFT": {
+      "digest": "ed3dafa057a268e898a7ae3a29fa957135db939eb15ccf727e95d000323bcd83",
+      "status": "planned",
+      "scenarios": [
+        "SHOP_GIFT-01",
+        "SHOP_GIFT-02",
+        "SHOP_GIFT-03"
+      ]
+    },
+    "SWITCHBACK": {
+      "digest": "7a0c9176f309870b4b87c0c6e3fccfe706de8bd3740e717c6980df65a8e7f6cc",
+      "status": "planned",
+      "scenarios": [
+        "SWITCHBACK-01",
+        "SWITCHBACK-02",
+        "SWITCHBACK-03"
+      ]
+    },
+    "DUO_HONORS": {
+      "digest": "b56a1a447d0683a1330d84e0fcc72a03364ffc4bfb84d4e00d84925757232f4c",
+      "status": "planned",
+      "scenarios": [
+        "DUO_HONORS-01",
+        "DUO_HONORS-02",
+        "DUO_HONORS-03"
+      ]
+    },
+    "PORTRAIT": {
+      "digest": "01616a9740f2651ff41963b5267316b85fda98dd051893b34efdb043d742ba08",
+      "status": "planned",
+      "scenarios": [
+        "PORTRAIT-01",
+        "PORTRAIT-02",
+        "PORTRAIT-03"
+      ]
+    },
+    "PARTY_SCHEDULE": {
+      "digest": "e347586ef22a0bd38f29eb41b30d14b25f230cba574a9d7bf8098371e5c3fc67",
+      "status": "planned",
+      "scenarios": [
+        "PARTY_SCHEDULE-01",
+        "PARTY_SCHEDULE-02",
+        "PARTY_SCHEDULE-03"
+      ]
+    },
+    "GUILD_PARTY": {
+      "digest": "45f79184155247d3f12f185e530feaeff9a6a099fb8d6c6c26d61b80df75f113",
+      "status": "planned",
+      "scenarios": [
+        "GUILD_PARTY-01",
+        "GUILD_PARTY-02",
+        "GUILD_PARTY-03"
+      ]
     }
   }
 }

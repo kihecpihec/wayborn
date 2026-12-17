@@ -1,0 +1,236 @@
+{
+  "changes": [
+    {
+      "feature": "SCOREBOARD",
+      "before": null,
+      "after": "895b8ddf76bcae4b068982d8c78ca4b65ae0c11513bdc7e92df1b0b4e0e89569",
+      "rationale": "Find the local podium and the next achievable place after a legitimate capture in Slovenia.",
+      "impact": "Planned only. One confirmed adventure updates the appropriate boards exactly once without publishing hidden geography.",
+      "review": "Ismar and Hanan to review S1–S5 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "LEAGUES",
+      "before": null,
+      "after": "f0bea239269e8f9ea112d97415b314af7a5b325a345aee3b32d0d3e9b8f611ba",
+      "rationale": "Give consenting players a fair national peer group even in small towns.",
+      "impact": "Planned only. One reviewed transition per player and round with private history and visible cut lines.",
+      "review": "Ismar and Hanan to review L1–L3 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "INSPECTION",
+      "before": null,
+      "after": "167533892841889d893b08fdabfcd528280be5f91c533efd3aec0164f875d222",
+      "rationale": "Recognize earned appearance from a permitted surface.",
+      "impact": "Planned only. See the current worn look and a reachable personal objective without revealing a collection.",
+      "review": "Ismar and Hanan to review R1 (07) and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "HIGHLIGHTS",
+      "before": null,
+      "after": "685369dcc3dd4db57339d4da0a93f2aeed63e95f2d8e568c9881b76d9e857fad",
+      "rationale": "Choose what recognition others can see.",
+      "impact": "Planned only. Only selected verified honors reach their permitted audience.",
+      "review": "Ismar and Hanan to review R2 (08) and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "STREAK",
+      "before": null,
+      "after": "d4892cdf7611f610d8d7f33de2bb600b3ec93fcd5c5f26e609f2e4c9f2b72e4f",
+      "rationale": "Recognize regular validated activity without changing mastery.",
+      "impact": "Planned only. A private calendar distinguishes pending, credited and missed dates with a durable best.",
+      "review": "Ismar and Hanan to review A1–A2 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PARTIES",
+      "before": null,
+      "after": "af38131a9bdd029c081f0eed01a7693c53db0aed8c9944e2ecc5978223b83dff",
+      "rationale": "Coordinate a voluntary outing with a friend.",
+      "impact": "Planned only. Two separately confirmed adventures can produce one private outcome.",
+      "review": "Ismar and Hanan to review P1–P2 (18–19) and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PARTY_LAND",
+      "before": null,
+      "after": "30573804fd3f537cd32e3fc60430dcff2bd830ea89a86afaea7f62686611a8d9",
+      "rationale": "Divide independently earned common land without multiplying competitive credit.",
+      "impact": "Planned only. One durable personal receipt and one immutable allocation receipt per eligible participant.",
+      "review": "Ismar and Hanan to review P2–P4 (20) and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PETS",
+      "before": null,
+      "after": "0728e6ff28600c0d62c5a1d999f2c39bdb8577ead7cbc58d37d57881ac143e26",
+      "rationale": "Make a collected companion visible without changing movement or rank.",
+      "impact": "Planned only. One saved companion appears consistently on authorized surfaces.",
+      "review": "Ismar and Hanan to review C1 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "GEMS",
+      "before": null,
+      "after": "00814b2281557e1f8bf65ff235bf23ca8e57d104767a44ad8456c18df691d5c3",
+      "rationale": "Account for earned and purchased units independently.",
+      "impact": "Planned only. An owner can reconcile each balance and receipt across devices.",
+      "review": "Ismar and Hanan to review G1 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "SEASON_GEMS",
+      "before": null,
+      "after": "8c04979513ce0ed89a3e2d3c6a6525c8d83c8f5d9cab92f5287894032e0c34c8",
+      "rationale": "Give active players a predictable earned path to premium items.",
+      "impact": "Planned only. One eligible official result credits one reviewed amount.",
+      "review": "Ismar and Hanan to review G2 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PREMIUM",
+      "before": null,
+      "after": "08bfb9bd5d2393a40bbdada03506002d7ca16f0b1a4d2a5b6e239dadd77db3e4",
+      "rationale": "Offer cosmetics through the existing customization path.",
+      "impact": "Planned only. An earned balance buys permanent appearance once.",
+      "review": "Ismar and Hanan to review G3 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PET_USES",
+      "before": null,
+      "after": "3f0b817bbc67d221140c450438173f99c0902ad11cc0f5f4dae458661aad3e66",
+      "rationale": "Allow limited free uses and optional escalating extras within an approved fair effect.",
+      "impact": "Planned only. One confirmed attempt consumes exactly the quoted allowance or cost.",
+      "review": "Ismar and Hanan to review C2–C3 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "TERRITORY_STYLE",
+      "before": null,
+      "after": "e627de1750edc6ebeb0124e46ea3a4e22f8b3fc5885573f85ec77ae5c1b15f21",
+      "rationale": "Recognize an owner while preserving readable boundaries.",
+      "impact": "Planned only. An authorized style follows only visible current ground.",
+      "review": "Ismar and Hanan to review T1 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "MAP_EVENTS",
+      "before": null,
+      "after": "75556dde8865bbf72abe16ce4edf60a405c3bcee81b66e5bd23effcc6c8fe4a6",
+      "rationale": "Offer safe optional exploration without lifting fog.",
+      "impact": "Planned only. A qualifying confirmed transfer earns a bounded bonus once.",
+      "review": "Ismar and Hanan to review E1 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "BILLING",
+      "before": null,
+      "after": "6b84784bd1ec7eefaf6b1612ea953b153aa9be4b97e739bed5a02d024cdc53fb",
+      "rationale": "Optionally fund the same cosmetic economy through verified store purchases.",
+      "impact": "Planned only. One settled store transaction funds one bound account and can be reconciled or reversed.",
+      "review": "Ismar and Hanan to review B1–B3 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "BETA_ACCESS",
+      "before": null,
+      "after": "d8be9285fb96c1924ab78054cf650dc7ef5dbd34218344eff97cdcfdf6c2bd5a",
+      "rationale": "Diagnose reviewer sign-in and keep simulations separate.",
+      "impact": "Planned only. A clean external tester can authenticate without affecting the real competition.",
+      "review": "Ismar and Hanan to review S5, V1 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "EXPANDED_BETA",
+      "before": null,
+      "after": "fe6f47ebbaa6bf467512b9fd89e3b4bd4bfdfb04d21220a4b0b2d54eb6e7d3e5",
+      "rationale": "Validate the integrated enabled feature set with a wider cohort.",
+      "impact": "Planned only. A reviewed build-specific go or hold record lists every enabled feature.",
+      "review": "Ismar and Hanan to review V2 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PUBLIC_READY",
+      "before": null,
+      "after": "857bc4ff935a2f4637b2a91c2c3abb5ec4fc52b1670871c5b89c713d501c8230",
+      "rationale": "Decide whether each supported platform and enabled surface is safe to release.",
+      "impact": "Planned only. A reviewed release dossier identifies the exact supported scope and unresolved holds.",
+      "review": "Ismar and Hanan to review V3 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "THEN_NOW",
+      "before": null,
+      "after": "e2fb2d6f5b058b3976ac826b940a9a189b4fa75516cef5ab5a45e13aa247943b",
+      "rationale": "Explain changes to the player’s own capture.",
+      "impact": "Planned only. A card distinguishes reset from loss.",
+      "review": "Ismar and Hanan to review F1 and M10 09 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "SERIES",
+      "before": null,
+      "after": "8cbccdcd9c444e4130056effb64944163988181f8d99539ecf331407b4dfde4b",
+      "rationale": "Compare three common official results.",
+      "impact": "Planned only. A private score closes after three qualifying rounds.",
+      "review": "Ismar and Hanan to review F1 and M10 10 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "LEGACY",
+      "before": null,
+      "after": "7082c4de2e56c7f51ef92664d3b1e1f9b663e6a303fe14bc3551fddec317a218",
+      "rationale": "Recognize sustained collective participation.",
+      "impact": "Planned only. Members see collective milestones only.",
+      "review": "Ismar and Hanan to review F1 and M10 11–12 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "EDITIONS",
+      "before": null,
+      "after": "5e15a3e214c80d8fe2aae987c7448ef970f883e47678f9fefdb2b4064f3c6d5b",
+      "rationale": "Maintain distinct D27 season gear.",
+      "impact": "Planned only. Earned history keeps its original art.",
+      "review": "Ismar and Hanan to review F1 and M10 13 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "EARNED_SHOP",
+      "before": null,
+      "after": "dd009af9c0a884512eb79a8d61de3bedb00728544cf50cddc88da0319a459338",
+      "rationale": "Keep an earned path to signature equipment.",
+      "impact": "Planned only. Private wishlist and permanent purchases share existing shop.",
+      "review": "Ismar and Hanan to review F1 and M10 14 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "SHOP_GIFT",
+      "before": null,
+      "after": "ed3dafa057a268e898a7ae3a29fa957135db939eb15ccf727e95d000323bcd83",
+      "rationale": "Reward sustained activity prospectively.",
+      "impact": "Planned only. One automatic grant per complete block.",
+      "review": "Ismar and Hanan to review F1 and M10 15 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "SWITCHBACK",
+      "before": null,
+      "after": "7a0c9176f309870b4b87c0c6e3fccfe706de8bd3740e717c6980df65a8e7f6cc",
+      "rationale": "Give each partner an independent task.",
+      "impact": "Planned only. One private crest per player.",
+      "review": "Ismar and Hanan to review F1 and M10 21 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "DUO_HONORS",
+      "before": null,
+      "after": "b56a1a447d0683a1330d84e0fcc72a03364ffc4bfb84d4e00d84925757232f4c",
+      "rationale": "Recognize repeated cooperation.",
+      "impact": "Planned only. Own honors persist without partner linkage.",
+      "review": "Ismar and Hanan to review F1 and M10 22 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PORTRAIT",
+      "before": null,
+      "after": "01616a9740f2651ff41963b5267316b85fda98dd051893b34efdb043d742ba08",
+      "rationale": "Remember a joint feat privately.",
+      "impact": "Planned only. A revocable pair-only view expires automatically.",
+      "review": "Ismar and Hanan to review F1 and M10 23 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "PARTY_SCHEDULE",
+      "before": null,
+      "after": "e347586ef22a0bd38f29eb41b30d14b25f230cba574a9d7bf8098371e5c3fc67",
+      "rationale": "Coordinate a future outing.",
+      "impact": "Planned only. Both see one agreed time.",
+      "review": "Ismar and Hanan to review F1 and M10 24 and acceptance fixtures before implementation."
+    },
+    {
+      "feature": "GUILD_PARTY",
+      "before": null,
+      "after": "45f79184155247d3f12f185e530feaeff9a6a099fb8d6c6c26d61b80df75f113",
+      "rationale": "Test opt-in guild cooperation after duo validation.",
+      "impact": "Planned only. Two to four eligible members share a private outcome.",
+      "review": "Ismar and Hanan to review F1 and M10 25 and acceptance fixtures before implementation."
+    }
+  ]
+}

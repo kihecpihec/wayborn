@@ -1,5 +1,7 @@
 # Project definition and release scope
 
+For current implementation and deployment evidence see the [dev audit](08-development-roadmap.md). The original alpha descriptions below are historical. D15 and D24 supersede anonymous public territory.
+
 Wayborn is a map-first social exploration and territory RPG. Real walking and running
 reveal personal geography, capture zones, earn XP/coins and contribute to guild play.
 The player can review capture cards, share with friends, pursue goals and receive

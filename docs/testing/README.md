@@ -1,5 +1,7 @@
 # Integrated delivery and acceptance workflow
 
+For expansion work use [ID-specific checks and isolated databases](../specifications/delivery.md). The cumulative milestone gate below applies only through v1.
+
 ## Work in playable slices
 
 One task per developer at a time, paired around one milestone outcome. Agree the
