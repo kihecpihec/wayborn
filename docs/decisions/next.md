@@ -16,7 +16,7 @@ All open. Refer to [exact candidate and examples](../specifications/competition.
 |---|---|---|
 | S1 | English Slovenia pilot. Select and license one official municipal and national release. Pin centre assignment and lower code on edges for the round. Exclude foreign cells. | Largest overlap costs more and introduces area rounding. Hold if rights or topology are uncertain. |
 | S2 | Use capture location, first transfer per player/cell across modes, ten per scope, union before curve nationally. Require mode fairness evidence before exposure. | Separate mode boards reduce reach bias but fragment small populations. No home registration or multiplier. |
-| S3 | Separate default-off local and national publication, informed all-local disclosure, viewer-relative rank, five consenting entrants, blocks before ranking and no rival geography on profiles. | Fixed global rank with masked gaps leaks participation. Friends-only cannot deliver a public podium. Approve inference risk or hold local publication. |
+| S3 | Separate default-off local and national publication per round, informed all-local disclosure, viewer-relative rank, five consenting entrants, blocks before ranking and no rival geography on profiles. | Fixed global rank with masked gaps leaks participation. Friends-only cannot deliver a public podium. Approve inference risk or hold local publication. |
 | S4 | Reuse weekly transfer receipt, review and cancellation. Points then earlier last scoring claim for individuals, share exact ties. No new payout. Record D27 clarification that held ground applies to guild ties in current SQL. | Adding individual held counts changes incentives and needs a new version, migration and review. Keep cap eligibility solo as D27 specifies, correct ambiguous COMPETITION wording before touching it. |
 | S5 | Require isolated reviewer worlds and server classification before any real participation. Inventory existing accounts and decide contaminated open rounds explicitly. | Display filters cannot undo captured territory. If isolation is unavailable, deny simulation in shared play and hold external review. |
 
@@ -26,7 +26,7 @@ All open. Each row is scoped to its IDs. Approval of a parent never activates a 
 
 | ID | Recommended direction and reason | Alternative or hold |
 |---|---|---|
-| L1 | LEAGUES uses ten national tiers, voluntary enrollment, seeded groups up to 30. Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
+| L1 | LEAGUES uses ten national tiers, voluntary enrollment frozen at round start, seeded groups up to 30. Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
 | L2 | Use national points, floor fifths, protect crossing ties, inactive members and groups below ten. No mid-round replacement. | Fixed seats need arbitrary tie breaks. Inactivity penalties pressure casual players. Monitor strategic inactivity. |
 | L3 | Own best and textual badge, no economic reward. Limit podium recognition to promotion quota. | Extra cosmetics need separate art and entitlement approval. Coins amplify existing wins. |
 | R1 | M10 07 INSPECTION after leagues, worn provenance with warning and viewer-only preview and pin. Recheck owner revision to prevent stale exposure. | Keep current permitted profiles only. Existing board links need no new inspection. |
