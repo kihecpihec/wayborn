@@ -1,5 +1,7 @@
 # M10 · Marks of Mastery
 
+> Historical freeze. D30 approved 01–06. Use [D31](decisions/next.md) for current vote status and the [current queue](08-development-roadmap.md) for ordering. Earlier recommendations and environment observations below are retained for traceability.
+
 **Scope frozen · Planning only · 15 December 2026**
 
 [Gameplay specification and exact schedules](../design/marks-of-mastery/README.md) · [Interactive design study](../design/marks-of-mastery/gallery.html) · [Owner decisions](#owner-decisions) · [Delivery plan](#delivery-plan) · [Data and services](#data-and-services) · [Production art](#production-art) · [Evidence and rollout](#evidence-and-rollout)

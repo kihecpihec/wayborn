@@ -1,5 +1,7 @@
 # Wayborn — Your World, Your Adventure
 
+Next development stage: [roadmap and audit](docs/08-development-roadmap.md) · [approval register](docs/decisions/next.md) · [implement by feature ID](docs/specifications/delivery.md).
+
 A mobile exploration RPG that turns real-world walking into a pixel-art map,
 personal discoveries, territory capture, and character progression.
 

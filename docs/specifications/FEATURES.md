@@ -1253,3 +1253,635 @@ Acceptance scenarios:
 - **SHOWCASE-11** (device): Given a physical iPhone with unlocked signature items; when the showcases are opened, backgrounded, recorded and used with Reduce Motion; then match the approved animation and pause rules without affecting recording.
 - **SHOWCASE-12** (domain): Given rewards from one earlier UTC date confirmed later; when the receipt is worded; then call it late by that date only, name the weekday within six days, and say goals closed only after their grace.
 - **SHOWCASE-13** (domain): Given a reached level; when its replay is worded; then name a walk, goal or earlier play only when the grant records it, and pay nothing.
+
+## SCOREBOARD: Municipal and national standings
+
+Owner: Ismar. Milestone: M11. Status: **planned**.
+
+Goal: Find the local podium and the next achievable place after a legitimate capture in Slovenia.
+
+Rules:
+
+- Planning only. Approval rows S1–S5 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SCOREBOARD. Targets under prototype/map/src unless qualified — competition/{api,types,model}.ts, competition/Frontier.tsx, social/, rules/, competition_claims and competition_tick.
+- Apply [scoring and board contract](competition.md) and D02/D13/D15/D25–27. Extend Weekly Frontier with English municipality and Slovenia views. No new tab, home tracking, league dependency, bounty, payout or change to existing board reach.
+- Pin a licensed boundary revision per round. Attribute each resolution-11 string by centre once. Filter ineligible transfers before first-player-cell dedup across modes. Apply the D27 curve separately per scope to the union. Rank from ten eligible cells. Keep visibility opt-in separate.
+
+End result: One confirmed adventure updates the appropriate boards exactly once without publishing hidden geography.
+
+Dependencies: COMPETITION, EVENT, CLAIM, MODE, PRIVACY, FRIENDS.
+
+Acceptance scenarios:
+
+- **SCOREBOARD-01** (integration): Given 150 distinct Maribor Walk cells and 100 disjoint Hoče-Slivnica Cycle cells for one player; when the player takes one Maribor cell back running and retries after a lost response; then Maribor has 150 points, Hoče-Slivnica 100 and Slovenia 212 from 250 cells, with no new board reward.
+- **SCOREBOARD-02** (integration): Given two simultaneous commits for the same player and cell separated by another holder; when both are evaluated; then only the first eligible transfer occupies the player slot and mode.
+- **SCOREBOARD-03** (domain): Given a centre on the shared boundary of codes 02 and 01, a foreign centre and an interior centre reassigned in revision B; when round A is replayed after B; then 01 wins the edge, the foreign centre scores nowhere here and the interior keeps its A assignment.
+- **SCOREBOARD-04** (integration): Given a transfer at end minus 1 ms and another at end in contiguous rounds; when the scheduler runs twice late; then only the first enters the old freeze and only the second enters the new round.
+- **SCOREBOARD-05** (integration): Given six consenting unblocked entrants including a leader under fog, plus a blocked rival and an opted-out friend; when query and then revoke the leader’s consent during paging; then no blocked or private identity, geometry or activity time is returned and no stale continuation exposes the leader.
+- **SCOREBOARD-06** (integration): Given a reviewer attempts a shared capture before a genuine player, including through an old client; when freeze and release twice; then no reviewer world change, first slot, held count, roster weight, individual or guild points or payout and the real claim still counts.
+- **SCOREBOARD-07** (domain): Given five consenting visible scores 30,30,20,19,10 with equal tie times for the leaders; when the player with 19 opens standings; then ranks are 1,1,3,4,5 and two points guarantee passing 20.
+- **SCOREBOARD-08** (integration): Given four eligible consenting entrants and one more with nine cells; when the fifth reaches ten then is excluded during review; then public rows are suppressed, enabled, then suppressed again with no post-release rewrite.
+- **SCOREBOARD-09** (ui): Given an offline return and a failed refresh during a walk; when reconnect, switch scope and open a permitted profile; then show no stale rival, preserve recording and selection and restore the correct list position on back.
+- **SCOREBOARD-10** (device): Given a signed-in walker on a supported phone using large text and screen reader; when finish offline then sync and inspect both scopes with Reduce Motion; then only confirmation changes rank, podium order and own gap are spoken and no motion is required.
+- **SCOREBOARD-11** (integration): Given a missing mapping partition and a later verified import; when read while incomplete then replay from transfers; then return unavailable then one complete revision without changing ownership or Frontier.
+- **SCOREBOARD-12** (integration): Given an opt-in player removed before release and another flagged after release; when repeat release; then exclude the former from final ranks and retain the latter’s frozen result once.
+
+## LEAGUES: National ranked leagues
+
+Owner: Ismar. Milestone: M12. Status: **planned**.
+
+Goal: Give consenting players a fair national peer group even in small towns.
+
+Rules:
+
+- Planning only. Approval rows L1–L3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for LEAGUES. Targets under prototype/map/src unless qualified — competition/, competition_tick and competition_release.
+- Use [league settlement](competition.md) with D27 review. No guild rank change, paid entry, power, Gems or automatic public profile. Show badge with text, group, cutoffs, countdown, review and result in Frontier and own history.
+
+End result: One reviewed transition per player and round with private history and visible cut lines.
+
+Dependencies: SCOREBOARD.
+
+Acceptance scenarios:
+
+- **LEAGUES-01** (integration): Given 30 active Silver members with unique scores; when release twice; then places 1–6 become Gold, 7–24 stay Silver and 25–30 become Bronze with one history row each.
+- **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then both tied groups stay and no vacancy is backfilled.
+- **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then all retain their tier with no podium award.
+- **LEAGUES-04** (integration): Given a Bronze last place, Legend first place and late entrant; when a full round closes; then no tier outside the ladder and no mid-round insertion.
+- **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, five promote and five demote absent ties, no further transition.
+- **LEAGUES-06** (integration): Given a new week starts while the prior week is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
+- **LEAGUES-07** (ui): Given a blocked group peer and a reviewed result; when reopen history after reconnect; then show no peer identity or profile link and one final result.
+
+## INSPECTION: Revealed owner and equipped item inspection
+
+Owner: Ismar. Milestone: M12. Status: **planned**.
+
+Goal: Recognize earned appearance from a permitted surface.
+
+Rules:
+
+- Planning only. Approval rows R1 (07) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for INSPECTION. Targets under prototype/map/src unless qualified — territory/, social/, showcase/, progression/, player_profile and territory_view.
+- D15/D24–26/D30 and [vote 07](../m10-marks-of-mastery.md). From a revealed owner tap or existing authorized profile open the same character detail. Resolve opaque viewer/surface/owner/revision/expiry server-side on each inspect(ref). Rotate revision on every transfer. Recheck reveal, current holder, audience and both block directions. No visits log or map lookup from a board.
+- Return only worn public metadata, common source, availability and viewer progress. Warn before exposing feat implications. Crown has no detail or substitute. Try-on is local and discarded on close. Save a reachable goal through the single confirmed pin flow. No new public stats.
+
+End result: See the current worn look and a reachable personal objective without revealing a collection.
+
+Dependencies: TERRITORY, FRIENDS, SHOWCASE, MASTERY.
+
+Acceptance scenarios:
+
+- **INSPECTION-01** (integration): Given a revealed A owner reference; when A loses and regains the cell or blocks the viewer; then old reference returns unavailable without a profile.
+- **INSPECTION-02** (ui): Given an earned coat and Founder crown; when open gear, preview and exit; then coat shows own progress, crown has no link and worn state is unchanged.
+- **INSPECTION-03** (integration): Given a copied reference on a second account with fog; when inspect; then return unavailable without owner or cell.
+
+## HIGHLIGHTS: Optional profile recognition
+
+Owner: Ismar. Milestone: M12. Status: **planned**.
+
+Goal: Choose what recognition others can see.
+
+Rules:
+
+- Planning only. Approval rows R2 (08) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for HIGHLIGHTS. Targets under prototype/map/src unless qualified — social/, showcase/, player_profile.
+- Requires an explicit SHOWCASE privacy amendment. Private selection(user,slot 1..3,grant,audience) unique per user/slot and user/grant with same-owner FK. Save full versioned set plus separate level, best tier, title and frame toggles through showcase_set. Default all new publication off. Limit audience to friends or explicit public. No municipality, streak dates, inventory or implied activity sharing. Revalidate grants and relation on reads. Preserve existing friend fields.
+
+End result: Only selected verified honors reach their permitted audience.
+
+Dependencies: INSPECTION, LEAGUES.
+
+Acceptance scenarios:
+
+- **HIGHLIGHTS-01** (integration): Given three owned honors; when save four or one belonging to a friend; then reject the entire replacement.
+- **HIGHLIGHTS-02** (integration): Given one friends-only highlight; when remove friendship or revoke; then next read omits it even with a prior profile reference.
+
+## STREAK: Daily movement and 30-day calendar
+
+Owner: Ismar. Milestone: M13. Status: **planned**.
+
+Goal: Recognize regular validated activity without changing mastery.
+
+Rules:
+
+- Planning only. Approval rows A1–A2 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for STREAK. Targets under prototype/map/src unless qualified — progression/, economy/, expedition evaluation and goal settlement.
+- Use validated moving interval union per account split at UTC midnight, excluding pauses, gaps, stationary time and duplicate overlaps. Accept complete server submissions before day end +48 h. Hold close for timely processing. No phone clock reset, login, freezes, paid repairs or changes to D30 finish-date credit.
+- Store private day(user,date,seconds,state,version) and deduplicated interval contributions by expedition/date until close. Recompute affected consecutive runs on late confirmations. Current counts through today if qualified else yesterday, zero when yesterday missed. Best never decreases. Show rolling 30 UTC dates via activity_days() on Goals, with localized dates labeled UTC. Pending work may repair a gap. Misses reset only the run.
+- Candidate 300 seconds per date. No rewards until A2. If enabled pay once at approved run milestones after contiguous days close in order, keyed by user, program, run start, ordinal. No repeat after day 30 until a miss. Start prospectively.
+
+End result: A private calendar distinguishes pending, credited and missed dates with a durable best.
+
+Dependencies: MODE, SYNC, GOALS, MASTERY.
+
+Acceptance scenarios:
+
+- **STREAK-01** (integration): Given 180 seconds walking and 150 running overlapping by 30 seconds; when both confirm and retry; then one 300-second credit.
+- **STREAK-02** (domain): Given 299 valid seconds plus an app open and a paused minute; when day closes; then zero credit.
+- **STREAK-03** (integration): Given 150 seconds either side of midnight while traveling; when sync; then two 150-second totals and no credit.
+- **STREAK-04** (integration): Given qualified Monday and Wednesday with Tuesday arriving 1 ms before cutoff; when process twice; then current on Wednesday and best reach three with one eligible day-three key.
+- **STREAK-05** (integration): Given the same missing Tuesday received at cutoff; when reopen Wednesday; then current is one, previous best preserved and no repair.
+- **STREAK-06** (ui): Given 31 consecutive days; when open calendar offline; then show last 30 known dates marked stale, best 31 and no pending grant as spendable.
+
+## PARTIES: Duo invitations and independent verification
+
+Owner: Hanan. Milestone: M14. Status: **planned**.
+
+Goal: Coordinate a voluntary outing with a friend.
+
+Rules:
+
+- Planning only. Approval rows P1–P2 (18–19) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PARTIES. Targets under prototype/map/src unless qualified — social/, WalkSession.tsx, SyncProvider.tsx, submissionTransport.ts and supabase/functions/expeditions.
+- Apply [duo contract](duo.md) and D19/D29. Bind two independent starts, never share a trail. No land-enabled release before PARTY_LAND. Restrict pilot to an isolated test environment until both gates pass.
+
+End result: Two separately confirmed adventures can produce one private outcome.
+
+Dependencies: INSPECTION, FRIENDS, MODE, SYNC, PRIVACY.
+
+Acceptance scenarios:
+
+- **PARTIES-01** (integration): Given one pending invitation for a pair; when another invite races acceptance or an acceptance arrives at expiry; then at most one agreement and no expired acceptance.
+- **PARTIES-02** (device): Given two phones and one accepted plan; when one starts and the other denies location, then starts later, locks, pauses and loses GPS; then only explicit starts record and no gap, partner track or remote control appears.
+- **PARTIES-03** (integration): Given 299 seconds together then a gap; when one more independently validated second together arrives in time; then no shared day before 300 and exactly one after replay.
+- **PARTIES-04** (integration): Given a block during an outing; when read status and retry the saved individual upload; then no partner state and no loss of individual evidence.
+
+## PARTY_LAND: Cooperative territory settlement
+
+Owner: Hanan. Milestone: M14. Status: **planned**.
+
+Goal: Divide independently earned common land without multiplying competitive credit.
+
+Rules:
+
+- Planning only. Approval rows P2–P4 (20) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PARTY_LAND. Targets under prototype/map/src unless qualified — rules/, AdventureResult.tsx, territory/, finalize_expedition and competition_claims.
+- Apply [duo contract](duo.md). One owner per cell. Preserve independent evidence, guild protection and personal reveals. Separate confirmation and delayed settlement require reviewed amendments before any enrollment.
+
+End result: One durable personal receipt and one immutable allocation receipt per eligible participant.
+
+Dependencies: PARTIES, CLAIM, XP, COMPETITION, SCOREBOARD, LEAGUES.
+
+Acceptance scenarios:
+
+- **PARTY_LAND-01** (integration): Given 100 mutual qualified cells plus 20 A-only and 10 B-only within the window; when reverse upload order and race two workers; then A receives 70 and B 60 with one XP evaluation per transfer.
+- **PARTY_LAND-02** (integration): Given 101 mutual cells and A first in locked order; when lose settlement response and replay; then 51 A and 50 B with identical cell IDs.
+- **PARTY_LAND-03** (integration): Given 100 qualifying common cells including ten protected from A alone; when settle while together; then 45 A and 55 B.
+- **PARTY_LAND-04** (integration): Given a window ending Monday 11 UTC; when B submits Wednesday at 11 UTC; then only timely A can take land, B retains personal discovery.
+- **PARTY_LAND-05** (integration): Given a timely input awaiting evaluation and season rollover; when retry after rollover; then no transfer or capture XP in the new season.
+- **PARTY_LAND-06** (integration): Given 400 mutual cells awarded as 200 each; when freeze every board and attempt same-owner refresh; then zero party points, qualifications, held credit or consumed competitive slots.
+- **PARTY_LAND-07** (integration): Given a timely complete B upload awaiting evaluation; when the deadline passes and processing finishes one hour later in the same season; then no early sole assignment to A and both eligible claims settle once.
+- **PARTY_LAND-08** (integration): Given two half loops or common cells without proximity proof; when settle; then no shared allocation or combined loop.
+- **PARTY_LAND-09** (device): Given two devices with one offline at finish; when restart and reconnect within grace; then own pending state becomes one own receipt without teammate geometry.
+
+## PETS: Collect and equip a companion
+
+Owner: Ismar. Milestone: M15. Status: **planned**.
+
+Goal: Make a collected companion visible without changing movement or rank.
+
+Rules:
+
+- Planning only. Approval rows C1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, MapHome.tsx and progression_view.
+- Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. Candidate first unlock at confirmed level 5 via reward_grants, one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate, automatic equip, stat or power.
+- Profile collection → locked source or preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).
+
+End result: One saved companion appears consistently on authorized surfaces.
+
+Dependencies: COSMETIC, SHOWCASE, PROGRESSION.
+
+Acceptance scenarios:
+
+- **PETS-01** (integration): Given an existing level-five player; when reconcile twice then equip an unowned pet; then one right, no automatic equip and no unauthorized save.
+- **PETS-02** (integration): Given two stale saves for different pets; when race and reload; then one active owned pet, one conflict and no leaked rights.
+- **PETS-03** (device): Given a walking player with an equipped pet; when pause, background, enable Reduce Motion, reopen and unequip; then still or hidden sprite as specified, unchanged recording and no pet on the next authorized profile.
+
+## GEMS: Gem balances and ledger
+
+Owner: Ismar. Milestone: M16. Status: **planned**.
+
+Goal: Account for earned and purchased units independently.
+
+Rules:
+
+- Planning only. Approval rows G1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for GEMS. Targets under prototype/map/src unless qualified — economy/, profile/, account erasure and retention jobs.
+- Use [wallet](economy.md). Start existing accounts at zero with no conversion, gift, expiry, negative spendable amount or client grant. Billing disabled. No beta supply outside disposable fixtures.
+
+End result: An owner can reconcile each balance and receipt across devices.
+
+Dependencies: WALLET, DELETE.
+
+Acceptance scenarios:
+
+- **GEMS-01** (integration): Given 40 earned and 30 purchased in an isolated fixture; when two distinct 50-unit spends race; then one debit of 40 earned and 10 purchased, 20 purchased remain.
+- **GEMS-02** (integration): Given one committed 50-unit debit; when retry its key then change its amount; then same receipt then conflict and no second debit.
+- **GEMS-03** (integration): Given a same-key request on a different account; when read the original wallet, credit or receipt; then no other account data or cross-account debit.
+- **GEMS-04** (integration): Given a deleted player and replayed credit; when restore a backup and apply erasures; then no wallet revival or surviving per-player supply.
+
+## SEASON_GEMS: Official end-of-season Gems
+
+Owner: Ismar. Milestone: M16. Status: **planned**.
+
+Goal: Give active players a predictable earned path to premium items.
+
+Rules:
+
+- Planning only. Approval rows G2 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SEASON_GEMS. Targets under prototype/map/src unless qualified — competition/, economy/, season settlement.
+- Apply [season distribution](economy.md). D27 needs an explicit additive reward decision. No beta, placement multiplier, per-board duplication, historic mint or dependency on paid services.
+
+End result: One eligible official result credits one reviewed amount.
+
+Dependencies: GEMS, EVENT, COMPETITION.
+
+Acceptance scenarios:
+
+- **SEASON_GEMS-01** (integration): Given two qualifying official rounds at ten cells each and a cancelled last round; when settle twice under the 100-unit fixture; then one 100 earned credit even without a guild.
+- **SEASON_GEMS-02** (integration): Given a beta season or only one qualifying released round; when run distribution; then zero Gems.
+- **SEASON_GEMS-03** (integration): Given two qualifying rounds with one exclusion before release; when settle; then no grant, while a later flag alone would leave an existing grant intact.
+
+## PREMIUM: Premium cosmetics and expanded shop
+
+Owner: Ismar. Milestone: M17. Status: **planned**.
+
+Goal: Offer cosmetics through the existing customization path.
+
+Rules:
+
+- Planning only. Approval rows G3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PREMIUM. Targets under prototype/map/src unless qualified — economy/, profile/, showcase/ and inventory.
+- Apply [shop](economy.md). Preserve earned Coins, provenance, Founder and reward exclusivity. No random goods, resale, equipment stats or billing prompt.
+
+End result: An earned balance buys permanent appearance once.
+
+Dependencies: GEMS, SEASON_GEMS, COSMETIC.
+
+Acceptance scenarios:
+
+- **PREMIUM-01** (integration): Given 350 earned and a 300 Gem item; when buy concurrently with different keys; then one inventory right and 50 earned left.
+- **PREMIUM-02** (integration): Given a stale quote or a Founder item; when confirm; then no debit or right.
+- **PREMIUM-03** (ui): Given an owned premium cosmetic; when return from preview offline; then show ownership, preserve existing outfit and require explicit online save.
+
+## PET_USES: Limited companion ability uses
+
+Owner: Ismar. Milestone: M17. Status: **planned**.
+
+Goal: Allow limited free uses and optional escalating extras within an approved fair effect.
+
+Rules:
+
+- Planning only. Approval rows C2–C3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_USES. Targets under prototype/map/src unless qualified — profile/, economy/, showcase/.
+- Apply [use protocol](economy.md). No approved ability yet. Block all effects on ownership, discovery, evidence, competition, XP, rewards or other players. The radius capture proposal is withheld even for free charges.
+
+End result: One confirmed attempt consumes exactly the quoted allowance or cost.
+
+Dependencies: PETS, GEMS, SEASON_GEMS.
+
+Acceptance scenarios:
+
+- **PET_USES-01** (integration): Given two free and three extra uses configured with prices 5,10,20 and 40 earned; when confirm five successes and request a sixth; then prices are 0,0,5,10,20, five Gems remain and the sixth is refused.
+- **PET_USES-02** (integration): Given two devices showing the last free slot; when confirm concurrently then replay the winner; then one free receipt, no implicit charge, stale quote for the other.
+- **PET_USES-03** (integration): Given a paid quote crossing UTC midnight or a failed effect; when confirm and retry; then no debit or slot used and a new day starts free.
+- **PET_USES-04** (integration): Given a committed paid effect and lost response; when retry then replay an authorized reversal twice; then one effect, one refund to original buckets and no duplicated use.
+- **PET_USES-05** (integration): Given a confirmed free effect and an extra use of the same effect; when compare identical validated outings; then ownership, discovery, XP, cooldowns, map information and every score match the control without a pet.
+- **PET_USES-06** (integration): Given a pet near 100 unowned cells; when attempt an automatic capture in any mode; then zero changed cells, XP, fog or standings.
+- **PET_USES-07** (device): Given a connected player confirming with Reduce Motion; when close the app during the response and reopen; then one accessible receipt and no repeated effect or spend.
+
+## TERRITORY_STYLE: Revealed territory customization
+
+Owner: Hanan. Milestone: M18. Status: **planned**.
+
+Goal: Recognize an owner while preserving readable boundaries.
+
+Rules:
+
+- Planning only. Approval rows T1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for TERRITORY_STYLE. Targets under prototype/map/src unless qualified — territory/, mapDocument.ts, mapUpdates.ts and territory_view.
+- Private style_loadout(user PK,ownedItem,revision) references inventory pair. Preview on synthetic sample → style_save(item|null,revision,key). Initial approved earned palette or pattern only. No required Gem purchase. On read supply allowlisted current style key only inside revealed intersection, omit across blocks, invalidate on transfer, reset or equip. No extra polygons or owner lookup.
+- Preserve self green and guild blue priority, pending outline, attribution, fog and names. Apply texture beneath semantic edges. Optional border loops and glows need separate art and battery signoff. Still while recording, reduced or obscured. Fallback to current rendering on failure.
+
+End result: An authorized style follows only visible current ground.
+
+Dependencies: TERRITORY, COSMETIC.
+
+Acceptance scenarios:
+
+- **TERRITORY_STYLE-01** (integration): Given one of two styled cells revealed; when request both then transfer the visible cell; then only one style initially, then no former style.
+- **TERRITORY_STYLE-02** (device): Given dense guild ground and a styled rival; when toggle guild layer and Reduce Motion during recording; then self and guild remain distinguishable without color, no animated border or lost fixes.
+
+## MAP_EVENTS: Temporary bonus XP zones
+
+Owner: Hanan. Milestone: M19. Status: **planned**.
+
+Goal: Offer safe optional exploration without lifting fog.
+
+Rules:
+
+- Planning only. Approval rows E1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for MAP_EVENTS. Targets under prototype/map/src unless qualified — territory/, competition/, finalize_expedition and XP ledger.
+- Service publishes reviewed event(id,version,start,end,season,boundary,cap,status) and unique event_cell(event,cell) from approved accessible areas. One active event per cell, no season crossing. Map opens compact schedule on already revealed ground only. Hide hints and routes to hidden ground. No last-owner prize, paid boost, treasure or separate standings.
+- Use [transfer filter](competition.md), server receipt in [start,end), claimant evidence inside event window, solo only. Candidate +1 XP per distinct player/event/cell up to 20. Lock user counter and append unique grant plus ordinary XP and D30 level consequences atomically. event_view returns authorized overlay and own confirmed total. Emergency stop closes eligibility immediately. Keep earlier grants.
+
+End result: A qualifying confirmed transfer earns a bounded bonus once.
+
+Dependencies: SCOREBOARD, XP, CLAIM, PROGRESSION.
+
+Acceptance scenarios:
+
+- **MAP_EVENTS-01** (integration): Given 25 eligible cells followed by recaptures; when confirm twice under the trial cap; then 20 bonus XP total with unchanged board formula.
+- **MAP_EVENTS-02** (integration): Given two eligible users competing for the last ordinary cell in an event; when the same player retakes it after displacement; then each earns at most one bonus for the cell, with unchanged ownership ordering.
+- **MAP_EVENTS-03** (integration): Given a queued transfer at end or a pre-event claim uploaded during the event; when sync; then no bonus and ordinary capture rules still apply.
+- **MAP_EVENTS-04** (device): Given an unrevealed zone with a safety cancellation; when open Map after reconnect; then no hidden outline, target or active invitation.
+
+## BILLING: Store Gem purchases
+
+Owner: Ismar. Milestone: M20. Status: **planned**.
+
+Goal: Optionally fund the same cosmetic economy through verified store purchases.
+
+Rules:
+
+- Planning only. Approval rows B1–B3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for BILLING. Targets under prototype/map/src unless qualified — economy/, account erasure, native build config and future server verification endpoints.
+- Apply [store protocol](economy.md). Independently approve each platform, activation and region. No live products, sandbox provisioning or payments in this plan. No paid exclusives or competitive rights.
+
+End result: One settled store transaction funds one bound account and can be reconciled or reversed.
+
+Dependencies: GEMS, PREMIUM, DELETE.
+
+Acceptance scenarios:
+
+- **BILLING-01** (integration): Given a pending Play order; when receive purchase completion twice and crash before consumption; then zero while pending, one purchased credit and one eventual consumption.
+- **BILLING-02** (integration): Given an interrupted StoreKit transaction; when resume on the wrong account then reconcile on the original; then no cross-credit and one original grant before finish.
+- **BILLING-03** (integration): Given a verified 100-unit order with 70 already spent; when receive duplicate void notifications; then remove 30 available purchased units, record one 70-unit dispute and leave earned funds untouched.
+- **BILLING-04** (integration): Given a verified refund arriving before the original purchase callback; when receive an older paid notification after reversal; then zero available credit and no second reversal.
+- **BILLING-05** (integration): Given an invalid product, sandbox proof on production or cancelled approval; when verify; then zero credit.
+- **BILLING-06** (device): Given a restricted storefront then a supported localized sandbox; when open purchase and interrupt the store sheet; then no restricted checkout, exact store price elsewhere and resumable status without repurchase.
+
+## BETA_ACCESS: External tester access and isolation
+
+Owner: Ismar. Milestone: M11. Status: **planned**.
+
+Goal: Diagnose reviewer sign-in and keep simulations separate.
+
+Rules:
+
+- Planning only. Approval rows S5, V1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for BETA_ACCESS. Targets under prototype/map/src unless qualified — entry/, auth.ts, competition/, docs/beta-distribution.md and provisioning runbook.
+- Use [reviewer policy](competition.md). Reproduce on a clean install, record redacted build/channel, auth provider, confirmation, project match, redirect, error class and recovery. No bypass or embedded account. Verify external TestFlight invitation, signed APK download and emulator instructions using synthetic users. Never treat emulator movement as field evidence.
+
+End result: A clean external tester can authenticate without affecting the real competition.
+
+Dependencies: AUTH, COMPETITION.
+
+Acceptance scenarios:
+
+- **BETA_ACCESS-01** (device): Given a clean external installation; when follow invitation, sign in, sign out, recover and retry; then ordinary verified session for the intended environment without bypass or another user’s drafts.
+- **BETA_ACCESS-02** (integration): Given an unclassified reviewer build account; when try to join a live guild or submit gameplay; then fail closed outside the isolated rehearsal.
+
+## EXPANDED_BETA: Expanded Slovenian beta
+
+Owner: Ismar. Milestone: M21. Status: **planned**.
+
+Goal: Validate the integrated enabled feature set with a wider cohort.
+
+Rules:
+
+- Planning only. Approval rows V2 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for EXPANDED_BETA. Targets under prototype/map/src unless qualified — docs/testing/, docs/beta-distribution.md and scripts/competition_watch.py.
+- Keep D28 staging and beta restrictions. Run the [release matrix](delivery.md) per enabled ID. No official season, real Gem supply, live billing, automatic promotion to production or implied Android launch.
+
+End result: A reviewed build-specific go or hold record lists every enabled feature.
+
+Dependencies: BETA_ACCESS, SCOREBOARD, LEAGUES.
+
+Acceptance scenarios:
+
+- **EXPANDED_BETA-01** (device): Given two clean installs, upgraded devices and saved offline adventures; when repeat invited beta journeys through sync, lock and recovery; then each original player keeps one result and testers never affect real ranks.
+- **EXPANDED_BETA-02** (integration): Given a failed release job or duplicate grant alarm; when exercise the stop and recovery drill; then pause expansion until reconciled and replay produces zero duplicates.
+
+## PUBLIC_READY: Public expansion readiness
+
+Owner: Ismar. Milestone: M22. Status: **planned**.
+
+Goal: Decide whether each supported platform and enabled surface is safe to release.
+
+Rules:
+
+- Planning only. Approval rows V3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PUBLIC_READY. Targets under prototype/map/src unless qualified — docs/07-validation.md, docs/privacy-data-inventory.md and release workflows.
+- Apply D28–29 and the [release matrix](delivery.md). Preserve M9 independent v1 criteria. Separate platform, production, season and billing authorizations. No automatic release.
+
+End result: A reviewed release dossier identifies the exact supported scope and unresolved holds.
+
+Dependencies: EXPANDED_BETA, RELEASE, DELETE.
+
+Acceptance scenarios:
+
+- **PUBLIC_READY-01** (integration): Given a fresh production rehearsal; when restore and replay erasures, isolate staging and check controls; then no beta accounts, test overrides, erased users or duplicated payouts.
+- **PUBLIC_READY-02** (device): Given a missing screen-lock or account-deletion result on an advertised platform; when review launch; then hold that platform until the exact build passes.
+
+## THEN_NOW: Private territory comparison
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Explain changes to the player’s own capture.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 09 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for THEN_NOW. Targets under prototype/map/src unless qualified — ActivityList.tsx and territory/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 09 only after separate authorization. Card → comparison(capture) intersects authorized captures.taken with own current holdings in one snapshot. No opponent history or copied shape. Omit unknown history. Optional dismissal unique by owner/capture.
+
+End result: A card distinguishes reset from loss.
+
+Dependencies: ACTIVITY, TERRITORY.
+
+Acceptance scenarios:
+
+- **THEN_NOW-01** (integration): Given 24 originally taken and eight retained; when open twice; then 8 of 24 and unchanged reveal.
+- **THEN_NOW-02** (integration): Given a season boundary; when compare; then show reset without rival attribution.
+
+## SERIES: Friendly series
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Compare three common official results.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 10 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SERIES. Targets under prototype/map/src unless qualified — social/ and competition/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 10 only after separate authorization. Friends → series_accept(pair,mode) → own results. One open unordered pair, mutual consent and immutable mode. Store unique series/round rows from future released official mode scores with ten cells each. Skip absences, draws use one round with no win, continue across seasons. Withdrawal or block closes both views. No payout.
+
+End result: A private score closes after three qualifying rounds.
+
+Dependencies: COMPETITION, FRIENDS.
+
+Acceptance scenarios:
+
+- **SERIES-01** (integration): Given 1–1 and a skipped week; when release 204 versus 202 twice; then 2–1 once.
+- **SERIES-02** (integration): Given withdrawal before release; when read; then neither sees a shared score.
+
+## LEGACY: Guild legacy
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Recognize sustained collective participation.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 11–12 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for LEGACY. Targets under prototype/map/src unless qualified — guild/ and competition_release.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 11–12 only after separate authorization. Insert unique guild/official released round mark for two locked eligible members with ≥10 guild cells each, including outside top 15. Backfill proved results only. guild_legacy() returns collective chronicle and trims at 1/4/8/16/32/52 then multiples of 52. No personal rights, extra points or private mastery substitution.
+
+End result: Members see collective milestones only.
+
+Dependencies: TEAM, COMPETITION.
+
+Acceptance scenarios:
+
+- **LEGACY-01** (integration): Given seven marks and two qualifiers; when release twice; then eight marks and silver once.
+- **LEGACY-02** (integration): Given one eligible member plus late joiner; when release; then no mark.
+
+## EDITIONS: Official editions
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Maintain distinct D27 season gear.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 13 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for EDITIONS. Targets under prototype/map/src unless qualified — economy/ and season settlement.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 13 only after separate authorization. Bind immutable season number/kind to unique item and art revision. Review two sets ahead. Preview through catalog. Preserve existing payout keys and automatic scheduling. Missing art uses fallback and repair, never resale or rewritten eligibility.
+
+End result: Earned history keeps its original art.
+
+Dependencies: EVENT, COSMETIC.
+
+Acceptance scenarios:
+
+- **EDITIONS-01** (integration): Given a solo qualifier with no scoring guild; when release; then cap only.
+- **EDITIONS-02** (integration): Given missing art at release; when retry after repair; then one retained entitlement.
+
+## EARNED_SHOP: Earned collection expansion
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Keep an earned path to signature equipment.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 14 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for EARNED_SHOP. Targets under prototype/map/src unless qualified — economy/ and profile/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 14 only after separate authorization. Preview Stormglass at 240/480/1080 Coins. wishlist_set(item,selected) unique by user/item. Reuse atomic Coin purchase and existing eight prices. No Gem conversion. Require comparable earned Signature art for each premium Signature if approved.
+
+End result: Private wishlist and permanent purchases share existing shop.
+
+Dependencies: COSMETIC, WALLET.
+
+Acceptance scenarios:
+
+- **EARNED_SHOP-01** (integration): Given 480 Coins; when buy 480 piece twice; then one piece and zero Coins.
+- **EARNED_SHOP-02** (integration): Given private wishlist; when query another account; then no entries.
+
+## SHOP_GIFT: Qualifying-day Coin gift
+
+Owner: Ismar. Milestone: M10. Status: **planned**.
+
+Goal: Reward sustained activity prospectively.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 15 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SHOP_GIFT. Targets under prototype/map/src unless qualified — economy/ and progression/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 15 only after separate authorization. Count distinct qualifying mastery UTC dates after activation. Post 40 Coins per ten via shop_gift ledger key program/block ordinal. Show in own receipt, no visit or welcome grant.
+
+End result: One automatic grant per complete block.
+
+Dependencies: MASTERY, WALLET.
+
+Acceptance scenarios:
+
+- **SHOP_GIFT-01** (integration): Given nine dates and three paths on the tenth; when reconcile twice; then 40 Coins total.
+- **SHOP_GIFT-02** (integration): Given ten preactivation dates; when activate; then zero.
+
+## SWITCHBACK: Switchback trial
+
+Owner: Ismar. Milestone: M14. Status: **planned**.
+
+Goal: Give each partner an independent task.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 21 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SWITCHBACK. Targets under prototype/map/src unless qualified — social/ and progression/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 21 only after separate authorization. Use [party goals](../m10-group-adventures.md). Select before binding. Both finish within window and meet shared credit. One valid loop and five places on the other activity (new plus floor(distinct revisits/5)). Grant once per user/crest in reward_grants, no near-miss penalty.
+
+End result: One private crest per player.
+
+Dependencies: PARTIES, PARTY_LAND.
+
+Acceptance scenarios:
+
+- **SWITCHBACK-01** (integration): Given A loops and B revisits 25 places; when settle twice; then one crest each.
+- **SWITCHBACK-02** (integration): Given only A does both; when settle; then no crest.
+
+## DUO_HONORS: Duo honors
+
+Owner: Ismar. Milestone: M14. Status: **planned**.
+
+Goal: Recognize repeated cooperation.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 22 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for DUO_HONORS. Targets under prototype/map/src unless qualified — progression/ and social/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 22 only after separate authorization. Private successful day unique by player/UTC plan start date. Own receipt grants emblem, title, pack, palette and entrance at 1/5/20/50/100 distinct dates. Same friend allowed. No currency.
+
+End result: Own honors persist without partner linkage.
+
+Dependencies: PARTIES, PARTY_LAND.
+
+Acceptance scenarios:
+
+- **DUO_HONORS-01** (integration): Given two successes on fifth date; when retry; then one title.
+- **DUO_HONORS-02** (integration): Given a declined invitation; when close; then no day.
+
+## PORTRAIT: Shared portrait
+
+Owner: Ismar. Milestone: M14. Status: **planned**.
+
+Goal: Remember a joint feat privately.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 23 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PORTRAIT. Targets under prototype/map/src unless qualified — social/ and showcase/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 23 only after separate authorization. After success store consent by party/user, expire 30 days after result. portrait(party) checks both grants and current relationship on every open. Compose current characters without saved media. No sharing.
+
+End result: A revocable pair-only view expires automatically.
+
+Dependencies: PARTIES, SHOWCASE.
+
+Acceptance scenarios:
+
+- **PORTRAIT-01** (integration): Given one consent; when open; then unavailable.
+- **PORTRAIT-02** (integration): Given two consents; when one revokes; then both lose access.
+
+## PARTY_SCHEDULE: Scheduled plans
+
+Owner: Ismar. Milestone: M14. Status: **planned**.
+
+Goal: Coordinate a future outing.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 24 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PARTY_SCHEDULE. Targets under prototype/map/src unless qualified — social/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 24 only after separate authorization. Invite using one absolute UTC instant within seven days, show local zone and offset. Enforce no overlapping accepted windows. Changes invalidate both consents. No meeting pins or reminders.
+
+End result: Both see one agreed time.
+
+Dependencies: PARTIES.
+
+Acceptance scenarios:
+
+- **PARTY_SCHEDULE-01** (integration): Given a plan eight days ahead; when send; then reject.
+- **PARTY_SCHEDULE-02** (integration): Given an accepted start changes; when bind; then require both consents again.
+
+## GUILD_PARTY: Small guild outings
+
+Owner: Ismar. Milestone: M14. Status: **planned**.
+
+Goal: Test opt-in guild cooperation after duo validation.
+
+Rules:
+
+- Planning only. Approval rows F1 and M10 25 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for GUILD_PARTY. Targets under prototype/map/src unless qualified — guild/ and social/.
+- Deferred. Use [Marks of Mastery](../m10-marks-of-mastery.md) vote 25 only after separate authorization. Staff proposes a private roster. Require current pairwise eligibility and all consents before lock. Apply frozen order quotient/remainder per eligible set under vote 20 only after multi-person proximity review. No attendance lists, points or legacy.
+
+End result: Two to four eligible members share a private outcome.
+
+Dependencies: PARTY_LAND, TEAM.
+
+Acceptance scenarios:
+
+- **GUILD_PARTY-01** (integration): Given three equally eligible claimants and 100 cells; when settle; then 34/33/33 in frozen order.
+- **GUILD_PARTY-02** (integration): Given one blocked pair; when bind; then no group.

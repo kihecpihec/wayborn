@@ -1,5 +1,7 @@
 # Architecture and data model
 
+Expansion contracts extend this architecture in [competition](specifications/competition.md), [duo settlement](specifications/duo.md) and [companions and Gems](specifications/economy.md). They remain proposals under [D31](decisions/next.md).
+
 ## Layers
 
 - Client: React Native, Expo, TypeScript; Expo SDK 58.

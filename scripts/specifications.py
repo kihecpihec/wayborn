@@ -37,7 +37,7 @@ def render():
         lines += ['']
     for f in features:
         assert set(f['dependencies']) <= ids, f'Unknown dependency: {f["id"]}'
-        assert isinstance(f['wave'], int) and 0 <= f['wave'] <= 10, 'Invalid milestone'
+        assert isinstance(f['wave'], int) and 0 <= f['wave'] <= 22, 'Invalid milestone'
         for dep in f['dependencies']:
             dependency = next(item for item in features if item['id'] == dep)
             assert dependency['wave'] <= f['wave'], f'{f["id"]} depends on later milestone: {dep}'

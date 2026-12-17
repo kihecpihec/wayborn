@@ -8,19 +8,12 @@ roadmap still apply. Resolve conflicts in a reviewed specification change first.
 
 ## What this baseline proves
 
-Implemented: `GPS` (accepted walking samples), and from M1 `STORE` (account-owned
-SQLite drafts and queue), `LIFE` (foreground walk lifecycle), `MAP` (map
-presentation) and `ACCESS` (location explanation, accessible controls, VoiceOver
-and large-text device rows). This is not H3 discovery, sync or server validation.
-Executable scenarios exercise actual production behavior through a thin adapter,
-using expected observations written in the specification. They do not compute
-expected answers with the implementation's distance, cell, or reward functions.
-The equatorial walking fixture specifies an independent approximate distance range.
-
-Other features are planned acceptance scenarios. The runner lists them as TODO;
-they are not passing tests and must not be called working features. Existing map
-and unit tests remain complementary regression checks, not proof of the planned
-map UI, backend, or device acceptance criteria.
+Use [delivery by ID](delivery.md), the [dev audit](../08-development-roadmap.md) and
+[D31 approvals](../decisions/next.md). Catalog status describes acceptance coverage.
+A planned feature may already have working code or some adapters. The runner reports
+unregistered planned cases as TODO. Never infer hosted activation or device readiness
+from a status. Expansion recommendations are frozen for review only. The JSON rules
+link their detailed contracts and the common evidence gate.
 
 The baseline deliberately preserves an honest green starting point without pretending
 the whole app is complete. No tests are silently skipped because a service is absent.
