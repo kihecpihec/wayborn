@@ -18,11 +18,10 @@ type SurfaceProps = ViewProps & {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Navy screen with the top backdrop glow used by Activity and Settings. */
+/** Flat navy screen. */
 export function ScreenBackground({ children, style, ...rest }: SurfaceProps) {
   return (
     <View {...rest} style={[styles.screen, style]}>
-      <View pointerEvents="none" style={styles.glow} />
       {children}
     </View>
   );
@@ -132,14 +131,6 @@ export function IconTile({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.background },
-  glow: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 420,
-    backgroundImage: `linear-gradient(180deg, ${color.backgroundGlow} 0%, #16243e00 100%)`,
-  },
   card: {
     backgroundColor: color.surfaceCard,
     borderRadius: radius.card,

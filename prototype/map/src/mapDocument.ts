@@ -13,8 +13,8 @@ import { leafletCss, leafletJs } from "./vendor/leafletSource";
 const style = `
 html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .leaflet-container{font-family:Nunito,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
-.leaflet-control-attribution{font:600 11px/14px Nunito,system-ui,-apple-system,sans-serif!important;color:#16243e!important;background:#fffefbe0!important;padding:1px 5px!important;margin:0 0 0 12px!important;border-radius:0}
-.leaflet-control-attribution a{color:#16243e!important}
+.leaflet-control-attribution{font:800 11px/14px Nunito,system-ui,-apple-system,sans-serif!important;color:#eaf2fb!important;background:#0a1224c2!important;padding:2px 6px!important;margin:0 0 0 12px!important;border-radius:6px}
+.leaflet-control-attribution a{color:#eaf2fb!important}
 .leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
 #map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Nunito,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
 #map-feedback[hidden]{display:none}

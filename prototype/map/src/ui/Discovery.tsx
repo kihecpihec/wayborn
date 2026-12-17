@@ -23,27 +23,55 @@ export type MapNoticeProps = {
   title: string;
   body: string;
   action?: { label: string; onPress: () => void };
+  /** While recording with weak or lost GPS: a gold title and the text across the panel. */
+  urgent?: boolean;
+  /** Replaces the kind's icon. */
+  icon?: IconName;
   testID?: string;
 };
 
-/** `M2 / Map notice` (BFOjU). */
+/** A notice on the Map (design/simplicity 11 and 45), one dark panel with a bare icon. */
 export function MapNotice({
   kind,
   title,
   body,
   action,
+  urgent = false,
+  icon,
   testID,
 }: MapNoticeProps) {
   const look = mapNoticeAppearance[kind];
+  const iconColor = urgent || icon || look.tone === "accent" ? color.accent : look.tone === "danger" ? color.danger : color.textSecondary;
+  const symbol = <Icon name={icon ?? look.icon} size={22} color={iconColor} />;
+  const heading = (
+    <AppText variant={urgent ? "listTitle" : "primaryButton"} tone={urgent ? "textAccent" : "textPrimary"}>
+      {title}
+    </AppText>
+  );
+  const detail = (
+    <AppText variant="rowValue" tone="textSecondary">
+      {body}
+    </AppText>
+  );
   return (
-    <GlassSurface radius={radius.notice} tone="panel" testID={testID} style={styles.notice} accessibilityRole="alert">
-      <IconTile icon={look.icon} tone={look.tone} />
-      <View style={styles.noticeText} accessible>
-        <AppText variant="noticeTitle">{title}</AppText>
-        <AppText variant="noticeBody" tone="textSecondary">
-          {body}
-        </AppText>
-      </View>
+    <GlassSurface radius={radius.notice} tone="panel" stroke={false} testID={testID} style={[styles.notice, urgent && styles.noticeUrgent]} accessibilityRole="alert">
+      {urgent ? (
+        <View style={[styles.noticeText, styles.urgentText]} accessible>
+          <View style={styles.noticeHead}>
+            {symbol}
+            {heading}
+          </View>
+          {detail}
+        </View>
+      ) : (
+        <>
+          <View style={styles.noticeIcon}>{symbol}</View>
+          <View style={styles.noticeText} accessible>
+            {heading}
+            {detail}
+          </View>
+        </>
+      )}
       {action && (
         <Pressable
           accessibilityRole="button"
@@ -237,11 +265,19 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    padding: 12,
+    gap: 13,
+    paddingHorizontal: 18,
+    paddingTop: 17,
+    paddingBottom: 22,
+    backgroundColor: color.backgroundDeep,
     boxShadow: shadow.glass,
   },
-  noticeText: { flex: 1, gap: 2 },
+  // design/simplicity 11: the warning is tighter and wraps under its own heading.
+  noticeUrgent: { paddingHorizontal: 16, paddingVertical: 14 },
+  noticeText: { flex: 1, gap: 9 },
+  urgentText: { gap: 6 },
+  noticeHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  noticeIcon: { alignSelf: "flex-start", paddingTop: 2 },
   noticeAction: {
     minHeight: 34,
     borderRadius: 17,

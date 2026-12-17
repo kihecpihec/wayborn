@@ -85,6 +85,8 @@ export type ShowcaseProps = {
   /** false: the scene without a wearer (an item or emblem stage). */
   wearer?: boolean;
   shadow?: boolean;
+  /** An item stage is dimmed behind its pieces unless this is false. */
+  dim?: boolean;
   /** Describes the character for assistive technology. */
   label?: string;
   style?: StyleProp<ViewStyle>;
@@ -96,7 +98,7 @@ export type ShowcaseProps = {
 
 export function CharacterShowcase({
   look, backdrop, height, footX, footInset = 30, fade = [30, 90], cell = 6, entrance = null, replay = 0, still = false,
-  bareHead = false, wearer = true, shadow = true, label = "Your character", style, testID, behind, children,
+  bareHead = false, wearer = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
 }: ShowcaseProps) {
   const [width, setWidth] = useState(0);
   const focused = useIsFocused();
@@ -133,7 +135,7 @@ export function CharacterShowcase({
           <Image source={BACKDROP_STILLS[slug]} resizeMode="stretch" style={{ position: "absolute", left: placed.left, top: placed.top, width: placed.width, height: placed.height }} accessibilityIgnoresInvertColors />
           {motion.ambient !== null ? <Pixels runs={scene.ambient.frames[motion.ambient]} colours={scene.ambient.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
           {textSide ? <View style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(${textSide === "right" ? "90deg" : "270deg"}, ${color.backgroundDeep}00 ${fromStage}px, ${color.backgroundDeep} ${toStage}px)` }]} /> : null}
-          {!wearer ? <View style={[StyleSheet.absoluteFill, styles.dim]} /> : null}
+          {!wearer && dim ? <View style={[StyleSheet.absoluteFill, styles.dim]} /> : null}
           {wearer && shadow ? <Pixels runs={scene.shadow.runs} colours={scene.shadow.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
           {lead && motion.entrance !== null ? <Pixels runs={EFFECTS[lead].entrance.frames[motion.entrance]} colours={EFFECTS[lead].entrance.colours} {...effectAt} /> : null}
           {motion.idle !== null ? idle.map((variant) => {

@@ -1,18 +1,18 @@
-// Friends (SOC-03), Find players and requests (SOC-04) and the public player profile (SOC-14).
+// Friends (SOC-03), Find players and requests (SOC-04) and the public player profile (SOC-14), laid out as
+// design/simplicity 34 and 36.
 import React, { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Chip, ListGroup, RaisedSurface, Segmented, TextField, confirmAction, color, haptics } from "../ui";
-import { AvatarStage } from "../economy/AvatarStage";
+import { AppText, BlockHead, Button, Chip, Figures, FlatRow, ListGroup, RaisedSurface, Rule, Segmented, TextAction, TextField, confirmAction, haptics } from "../ui";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { normalizeAvatar } from "../avatar/appearance";
-import { ago } from "./model";
-import { GuildChip } from "../guild/parts";
-import type { EmblemId } from "../guild/types";
-import { ActionMenu, FriendCard, Notice, OfflineNotice, PlayerRow } from "./parts";
+import { modeLabel } from "../activityMode";
+import { ago, cardStats } from "./model";
+import { ActionMenu, Notice, OfflineNotice, PlayerRow } from "./parts";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
-import type { SearchHit, RequestStatus } from "./types";
+import type { Card, SearchHit, RequestStatus } from "./types";
 
 const requestMessage: Record<RequestStatus, string> = {
   requested: "Request sent.",
@@ -41,38 +41,26 @@ export function FriendsScreen() {
       title="Friends"
       testID="friends-screen"
       onBack={() => router.back()}
-      accessory={<Button variant="primary" label="Find" icon="personAdd" onPress={() => router.push("/find")} />}
+      accessory={<TextAction testID="find-players" label="Find players" onPress={() => router.push("/find")} />}
     >
       {view.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void view.reload()} /> : null}
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {safety.message || note ? (
         <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message || note}</AppText>
       ) : null}
-      {data && data.incoming.length > 0 ? (
-        <RaisedSurface style={styles.requests}>
-          <PlayerRow
-            testID="friend-requests"
-            name={`${data.incoming.length} friend ${data.incoming.length === 1 ? "request" : "requests"}`}
-            look={data.incoming[0].look}
-            detail={data.incoming.map((r) => r.name).join(" and ")}
-            onPress={() => router.push("/find")}
-          />
-        </RaisedSurface>
-      ) : null}
       {data ? (
-        data.friends.length === 0 ? (
-          <Notice title="No friends yet" body="Find players by their display name. Friends see only the captures you choose to share." />
-        ) : (
-          <>
-            <AppText variant="overline" tone="textSecondary">{`${data.friends.length} ${data.friends.length === 1 ? "FRIEND" : "FRIENDS"}`}</AppText>
-            <ListGroup>
+        <>
+          {data.friends.length === 0 ? (
+            <Notice title="No friends yet" body="Find players by their display name. Friends see only the captures you choose to share." />
+          ) : (
+            <View style={styles.people}>
               {data.friends.map((friend) => (
                 <PlayerRow
+                  flat
                   key={friend.friendshipId}
                   testID={`friend-${friend.name}`}
                   name={friend.name}
                   look={friend.look}
-                  detail={friend.lastShared ? `Shared an adventure · ${ago(friend.lastShared)}` : "No shared activity"}
                   onPress={() => router.push({ pathname: "/players/[name]", params: { name: friend.name } })}
                   trailing={
                     <ActionMenu
@@ -87,11 +75,19 @@ export function FriendsScreen() {
                   }
                 />
               ))}
-            </ListGroup>
-          </>
-        )
+            </View>
+          )}
+          <Rule style={styles.requestsRule} />
+          <FlatRow
+            testID="friend-requests"
+            icon="personAdd"
+            title="Requests"
+            value={data.incoming.length > 0 ? `${data.incoming.length} new` : undefined}
+            valueTone="textAccent"
+            onPress={() => router.push("/find")}
+          />
+        </>
       ) : null}
-      <AppText variant="caption" tone="textSecondary">Friends see only what you choose to share. No live location, routes or messages.</AppText>
       {safety.picker}
     </PushedScreen>
   );
@@ -244,6 +240,8 @@ function PlayerProfile({ name }: { name: string }) {
   const [notice, setNotice] = useState("");
   const profile = view.data;
   const ok = profile && profile.status === "ok" ? profile : null;
+  const friend = ok?.relation === "friend";
+  const relation = !ok ? "" : ok.relation === "friend" ? "Friends" : ok.relation === "requested" ? "Requested" : ok.relation === "incoming" ? "Wants to be friends" : "Not friends";
   return (
     <PushedScreen
       title={ok?.name ?? name}
@@ -265,36 +263,47 @@ function PlayerProfile({ name }: { name: string }) {
     >
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !profile ? <OfflineNotice what="this profile" retry={() => void view.reload()} /> : null}
-      {notice && <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText>}
+      {notice ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText> : null}
       {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
       {ok ? (
         <>
-          <AvatarStage look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} />
-          <View style={styles.chips}>
-            {ok.guild ? <GuildChip testID="profile-guild" name={ok.guild.name} emblem={ok.guild.emblem as EmblemId} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: ok.guild!.id } })} /> : null}
-            <Chip label={ok.relation === "friend" ? "Friends" : ok.relation === "requested" ? "Requested" : ok.relation === "incoming" ? "Wants to be friends" : "Not friends"} icon={ok.relation === "friend" ? "check" : "person"} surface="outline" />
+          <SceneShowcase bleed containerStyle={styles.scene} look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} />
+          <View style={styles.relation}>
+            <AppText variant="listTitle" tone={friend ? "textSuccess" : "textSecondary"}>{relation}</AppText>
+            {ok.guild ? (
+              <>
+                <AppText variant="listTitle" tone="textSecondary">·</AppText>
+                <Pressable testID="profile-guild" accessibilityRole="button" accessibilityLabel={`Guild ${ok.guild.name}`} hitSlop={12} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: ok.guild!.id } })}>
+                  <AppText variant="listTitle" tone={friend ? "textSuccess" : "textPrimary"}>{ok.guild.name}</AppText>
+                </Pressable>
+              </>
+            ) : null}
           </View>
-          {ok.relation === "friend" ? (
-            <RaisedSurface style={styles.stats}>
-              <Stat value={`LV ${ok.level ?? 1}`} label="Level" />
-              <Stat value={String(ok.since ?? "")} label="Explorer since" />
-              <Stat value={String(ok.sharedCount ?? 0)} label="Shared adventures" />
-            </RaisedSurface>
+          {friend ? (
+            <>
+              <View style={styles.figures}>
+                <Figures
+                  items={[
+                    { value: String(ok.level ?? 1), label: "Level" },
+                    { value: String(ok.since ?? "—"), label: "Since" },
+                    { value: String(ok.sharedCount ?? 0), label: "Shared" },
+                  ]}
+                />
+              </View>
+              <Rule style={styles.sharedRule} />
+              <View style={styles.sharedHead}>
+                <BlockHead title="Shared with friends" />
+              </View>
+              <View style={styles.shared}>
+                {(ok.cards ?? []).length === 0 ? <AppText tone="textSecondary">Nothing shared yet.</AppText> : (ok.cards ?? []).map((card) => <SharedRow key={card.id} card={card} />)}
+              </View>
+            </>
           ) : (
             <Notice title="Friends see more" body="Level, shared adventures and more appear once you are friends." />
           )}
           {ok.relation === "none" ? <Button label="Add friend" icon="personAdd" onPress={async () => { await api.request(ok.name); void view.reload(); }} /> : null}
           {ok.relation === "incoming" && ok.friendshipId ? <Button label="Accept request" onPress={async () => { await api.respond(ok.friendshipId!, true); void view.reload(); }} /> : null}
-          {ok.relation === "friend" ? (
-            <>
-              <AppText variant="cardTitle" accessibilityRole="header">Shared with friends</AppText>
-              {(ok.cards ?? []).length === 0 ? <AppText tone="textSecondary">Nothing shared yet.</AppText> : (ok.cards ?? []).map((card) => <FriendCard key={card.id} card={card} />)}
-            </>
-          ) : null}
-          <RaisedSurface style={styles.private}>
-            <AppText variant="cardTitle">Kept private</AppText>
-            <AppText variant="body" tone="textSecondary">Routes, discovered area, location and unshared adventures are never shown.</AppText>
-          </RaisedSurface>
+          <AppText variant="rowValue" tone="textSecondary" style={styles.privacy}>Routes and live location stay private.</AppText>
         </>
       ) : null}
       {safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message}</AppText> : null}
@@ -302,19 +311,32 @@ function PlayerProfile({ name }: { name: string }) {
     </PushedScreen>
   );
 }
-const Stat = ({ value, label }: { value: string; label: string }) => (
-  <View style={styles.stat}>
-    <AppText variant="cardReward">{value}</AppText>
-    <AppText variant="caption" tone="textSecondary">{label}</AppText>
-  </View>
-);
+/** One shared adventure on a friend's profile: the summary only; the shape is in the feed. */
+function SharedRow({ card }: { card: Card }) {
+  const stats = cardStats(card);
+  return (
+    <FlatRow
+      testID="friend-card"
+      icon={card.mode}
+      height={72}
+      title={modeLabel(card.mode)}
+      detail={[stats.area ?? stats.distance, stats.duration, stats.places].filter(Boolean).join("  ·  ")}
+      accessibilityHint={`Shared ${ago(card.sharedAt)}`}
+    />
+  );
+}
 const styles = StyleSheet.create({
-  requests: { padding: 12, borderWidth: 1, borderColor: color.accent },
   request: { padding: 14, gap: 10 },
   actions: { flexDirection: "row", gap: 10 },
   grow: { flex: 1 },
-  chips: { flexDirection: "row", justifyContent: "center" },
-  stats: { flexDirection: "row", padding: 16 },
-  stat: { flex: 1, alignItems: "center", gap: 4 },
-  private: { padding: 16, gap: 6, borderWidth: 1, borderStyle: "dashed", borderColor: color.strokeSheet },
+  // Spacing from the approved frames 34 and 36.
+  people: { marginTop: 14 },
+  requestsRule: { marginTop: 23, marginBottom: 11 },
+  scene: { marginTop: 7 },
+  relation: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 14, paddingBottom: 12 },
+  figures: { marginTop: 17 },
+  sharedRule: { marginTop: 30 },
+  sharedHead: { marginTop: 17 },
+  shared: { marginTop: 9 },
+  privacy: { marginTop: "auto", paddingTop: 24, paddingBottom: 9 },
 });

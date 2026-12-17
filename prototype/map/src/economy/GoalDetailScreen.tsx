@@ -1,33 +1,16 @@
-// GOL-02 Goal details.
+// A goal (design/simplicity 13): the map, the target, its reward and both cutoffs.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import {
-  AppText,
-  Button,
-  Capsule,
-  Coin,
-  Icon,
-  ProgressTrack,
-  color,
-  radius,
-  type IconName,
-} from "../ui";
+import { AppText, Button, Coin, FlatRow, Icon, ProgressTrack, Rule, color, radius, type IconName } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { usePendingPlaces, useServerNow } from "./GoalsScreen";
-import {
-  countsPlaces,
-  findGoal,
-  progressLabel,
-  timeLeft,
-  type GoalCard,
-} from "./model";
+import { countsPlaces, findGoal, goalHeading, grouped, progressLabel, type GoalCard } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 
-const map = require("../../assets/ui/map-style-pixel.png");
-const BLOCKS_PER_ROW = 10;
+const map = require("../../assets/ui/goal-map.png");
 
 export function GoalDetailScreen() {
   const router = useRouter();
@@ -38,13 +21,7 @@ export function GoalDetailScreen() {
     router.canGoBack() ? router.back() : router.navigate("/goals");
   return (
     <PushedScreen
-      title={
-        card
-          ? card.window.cadence === "daily"
-            ? "Daily goal"
-            : "Weekly goal"
-          : "Goal"
-      }
+      title={card ? (card.window.cadence === "daily" ? "Daily goal" : "Weekly goal") : "Goal"}
       testID="goal-screen"
       onBack={back}
     >
@@ -93,6 +70,9 @@ function criteria({
   ];
 }
 
+const cutoff = (time: number) =>
+  new Date(time).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit" });
+
 function Detail({ goal, window }: GoalCard) {
   const router = useRouter();
   const economy = useEconomy();
@@ -105,197 +85,102 @@ function Detail({ goal, window }: GoalCard) {
       ? Math.min(places, goal.target - done)
       : 0;
   const rules = criteria({ goal, window });
-  const blocks =
-    goal.metric !== "distance_m" &&
-    goal.metric !== "effort_distance" &&
-    goal.target <= 30;
-  const closes = new Date(window.end).toLocaleString(undefined, {
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const grace = new Date(window.claimUntil).toLocaleString(undefined, {
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const heading = goalHeading(goal, true);
+  const conversion = goal.metric === "effort_places" ? "1 new place or 5 revisits per credit" : (heading.detail ?? goal.subtitle);
 
   return (
     <>
-      <View style={styles.hero}>
-        <Image
-          source={map}
-          resizeMode="cover"
-          style={styles.backdrop}
-          accessibilityIgnoresInvertColors
-        />
-
-        <Capsule
-          label={
-            now < window.end
-              ? `Resets in ${timeLeft(window.end, now)}`
-              : "Goal ended"
-          }
-          icon="timer"
-          style={styles.resetChip}
-        />
-        <View style={styles.iconTile}>
-          <Image source={goalIcon(goal.icon)} style={styles.icon} />
-        </View>
+      <View style={styles.map}>
+        <Image source={map} resizeMode="cover" style={styles.mapImage} accessibilityIgnoresInvertColors />
       </View>
-      <AppText variant="title" accessibilityRole="header">
-        {goal.title}
-      </AppText>
-      <View style={[styles.row, { justifyContent: "space-between" }]}>
-        <AppText variant="goalLevel" tone="textAccent">
+      <View style={[styles.row, styles.heading]}>
+        <AppText variant="stat" accessibilityRole="header" style={styles.grow}>
+          {heading.title}
+        </AppText>
+        <AppText variant="rewardValue" tone="textAccent">
           {progressLabel(goal)}
         </AppText>
-        <AppText variant="status" tone="textSecondary">
-          {done >= goal.target
-            ? "Complete"
-            : blocks
-              ? `${goal.target - done} to go`
-              : "Confirmed"}
-        </AppText>
       </View>
-      {blocks ? (
-        <View
-          style={styles.blocks}
-          accessible
-          accessibilityLabel={`${done} of ${goal.target} confirmed`}
-        >
-          {Array.from({ length: goal.target }, (_, i) => (
-            <View key={i} style={styles.blockCell}>
-              <View
-                style={[
-                  styles.block,
-                  i < done
-                    ? styles.blockDone
-                    : i < done + pending
-                      ? styles.blockPending
-                      : null,
-                ]}
-              />
-            </View>
-          ))}
-        </View>
-      ) : (
-        <ProgressTrack
-          value={done}
-          max={goal.target}
-          label={progressLabel(goal)}
-        />
-      )}
+      <View style={styles.track}>
+        <ProgressTrack value={done} max={goal.target} pending={pending} label={progressLabel(goal)} />
+      </View>
       {pending > 0 && (
         <AppText variant="caption" tone="textSecondary">
           {done} confirmed · {pending} syncing, not counted yet
         </AppText>
       )}
-      <View style={[styles.panel, styles.reward]}>
-        <AppText variant="overline" tone="textTertiary">
-          Goal reward
-        </AppText>
-        <View style={styles.row}>
-          <Icon name="star" size={22} color={color.accent} />
-          <AppText
-            variant="coinValue"
-            tone="textAccent"
-          >{`+${goal.xp} XP`}</AppText>
-          <Coin size={22} />
-          <AppText
-            variant="coinValue"
-            tone="textAccent"
-          >{`+${goal.coins} coins`}</AppText>
+      <AppText variant="paragraph" tone="textSecondary" style={styles.conversion}>{conversion}</AppText>
+      <View style={styles.rewards} accessible accessibilityLabel={`Reward: ${goal.xp} XP and ${goal.coins} coins`}>
+        <View style={[styles.reward, styles.firstReward]}>
+          <Image source={goalIcon("xp")} style={styles.rewardArt} accessibilityIgnoresInvertColors />
+          <AppText variant="subheading" tone="textAccent">{`+${grouped(goal.xp)} XP`}</AppText>
+        </View>
+        <View style={styles.reward}>
+          <Coin size={30} />
+          <AppText variant="subheading" tone="textAccent">{`+${grouped(goal.coins)} coins`}</AppText>
         </View>
       </View>
-      <AppText variant="body">{rules[0].text}</AppText>
-      <AppText variant="caption" tone="textSecondary">
-        {`Finish before ${closes}\nSync and claim by ${grace}`}
-      </AppText>
-      {goal.status === "complete" ? (
-        <Button
-          label="Claim reward"
-          onPress={() =>
-            router.push(`/claim?goal=${goal.id}&window=${window.start}`)
-          }
-        />
-      ) : goal.status === "claimed" ? (
-        <Capsule label="Reward collected" icon="check" />
-      ) : (
-        <Button
-          label="Start adventure"
-          icon="compass"
-          onPress={() => router.navigate("/")}
-        />
-      )}
-      <Button
-        variant="secondary"
-        label={expanded ? "Hide details" : "What counts?"}
-        onPress={() => setExpanded(!expanded)}
-      />
-      {expanded && (
-        <View style={styles.panel}>
-          <AppText variant="overline" tone="textTertiary">
-            What counts
-          </AppText>
-          {rules.slice(1).map((row) => (
-            <View key={row.text} style={styles.row}>
-              <Icon name={row.icon} size={20} color={color.accent} />
-              <AppText variant="rowValue" style={styles.grow}>
-                {row.text}
-              </AppText>
-            </View>
-          ))}
-        </View>
-      )}
+      <Rule style={styles.divider} />
+      <View style={styles.cutoffs}>
+        {([["Finish by", window.end], ["Sync and claim by", window.claimUntil]] as const).map(([label, time]) => (
+          <View key={label} style={styles.row} accessible accessibilityLabel={`${label} ${cutoff(time)}`}>
+            <AppText variant="fieldValue" tone="textSecondary" style={styles.grow}>{label}</AppText>
+            <AppText variant="pairValue">{cutoff(time)}</AppText>
+          </View>
+        ))}
+      </View>
+      {now >= window.end && goal.status === "in_progress" ? (
+        <AppText variant="rowValue" tone="textSecondary">Goal ended</AppText>
+      ) : null}
+      <View style={styles.counts}>
+        <FlatRow icon="help" title="What counts?" accessibilityLabel="What counts?" onPress={() => setExpanded(!expanded)} />
+        {expanded && (
+          <View style={styles.rules} testID="goal-rules">
+            {rules.map((row) => (
+              <View key={row.text} style={styles.rule}>
+                <Icon name={row.icon} size={18} color={color.accent} />
+                <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>
+                  {row.text}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        )}
+      </View>
+      <View style={styles.action}>
+        {goal.status === "complete" ? (
+          <Button label="Claim reward" onPress={() => router.push(`/claim?goal=${goal.id}&window=${window.start}`)} />
+        ) : goal.status === "claimed" ? (
+          <View style={[styles.reward, styles.collected]}>
+            <Icon name="confirmed" size={22} color={color.success} />
+            <AppText variant="primaryButton" tone="textSuccess">Reward collected</AppText>
+          </View>
+        ) : (
+          <Button label="Go to Map" icon="map" onPress={() => router.navigate("/")} />
+        )}
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    position: "absolute",
-    left: 0,
-    top: 0,
-    width: "100%",
-    height: "100%",
-  },
-  hero: { height: 134, borderRadius: radius.panel, overflow: "hidden" },
-
-  resetChip: { position: "absolute", left: 12, bottom: 12 },
-  iconTile: {
-    position: "absolute",
-    right: 12,
-    bottom: 12,
-    width: 56,
-    height: 56,
-    borderRadius: 18,
-    backgroundColor: color.surfaceGlass,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  icon: { width: 44, height: 44 },
-  blocks: { flexDirection: "row", flexWrap: "wrap" },
-  blockCell: { width: `${100 / BLOCKS_PER_ROW}%`, padding: 3 },
-  block: { height: 14, borderRadius: 4, backgroundColor: color.progressTrack },
-  blockDone: { backgroundColor: color.accent },
-  blockPending: {
-    backgroundColor: color.accentTint,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: color.accent,
-  },
-  panel: {
-    padding: 16,
-    gap: 10,
-    borderRadius: radius.card,
-    backgroundColor: color.surfaceRaised,
-  },
-  reward: {
-    backgroundColor: color.accentTint,
-    borderWidth: 1,
-    borderColor: color.accentEstimate,
-  },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  map: { width: "100%", aspectRatio: 350 / 158, borderRadius: radius.card, overflow: "hidden" },
+  mapImage: { width: "100%", height: "100%" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },
+  // Spacing from the approved frame 13; the screen adds 10 between blocks.
+  heading: { marginTop: 17 },
+  track: { marginTop: 7 },
+  conversion: { marginTop: 13 },
+  rewards: { flexDirection: "row", flexWrap: "wrap", columnGap: 24, rowGap: 12, marginTop: 22 },
+  reward: { flexDirection: "row", alignItems: "center", gap: 10 },
+  firstReward: { minWidth: 144 },
+  divider: { marginTop: 15 },
+  rewardArt: { width: 30, height: 30 },
+  cutoffs: { gap: 21, marginTop: 12 },
+  counts: { marginTop: 9 },
+  rules: { gap: 10, paddingBottom: 8 },
+  rule: { flexDirection: "row", alignItems: "center", gap: 10 },
+  action: { marginTop: "auto" },
+  collected: { justifyContent: "center", minHeight: 56 },
 });

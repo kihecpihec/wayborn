@@ -7,8 +7,8 @@ import type { SignalState } from "./foregroundWalk";
 import type { WalkNotice } from "./useForegroundWalk";
 import type { GpsStatusState, MapNoticeKind } from "./ui/statusAppearance";
 
-/** Shown on the paused panel. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
-export const PAUSE_NOTE = "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts.";
+/** Shown on the paused sheet. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
+export const PAUSE_NOTE = "Movement won’t count. Resume within 15 m of this spot to keep your loop joined.";
 
 export type MapMode =
   | "idle" // M2-01, M2-11b
@@ -45,7 +45,7 @@ export type MapScreenInput = {
 
 export type MapScreenModel = {
   mode: MapMode;
-  /** Player chip (idle states) or live HUD (an adventure is under way). */
+  /** "player": the idle Map, with only the season countdown on top. "hud": an adventure is under way. */
   top: "player" | "hud";
   /** HUD trailing chip: the activity type while recording, Paused, or Stopped. */
   hudStatus: "walk" | "paused" | "stopped";
@@ -99,8 +99,8 @@ function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boo
   if (signal === "weak")
     return {
       kind: "weak-gps",
-      title: "Weak GPS signal",
-      body: "Movement counts again when the signal improves.",
+      title: "Weak GPS · Recording",
+      body: "Missing distance won’t count. Move to open sky to recover your signal.",
     };
   return null;
 }
@@ -134,10 +134,10 @@ function gpsChip(mode: MapMode, signal: SignalState | undefined): MapScreenModel
   switch (mode) {
     case "searching":
       return signal === "weak"
-        ? { state: "weak", label: "Weak GPS · waiting for a valid fix…" }
+        ? { state: "weak", label: "Weak GPS. Recording hasn’t started." }
         : signal === "lost"
-          ? { state: "lost", label: "No GPS fix yet · still searching…" }
-          : { state: "acquiring", label: "Waiting for a valid GPS fix…" };
+          ? { state: "lost", label: "No GPS fix yet. Recording hasn’t started." }
+          : { state: "acquiring", label: "Recording hasn’t started." };
     case "recording":
       return signal === "weak"
         ? { state: "weak", label: "Weak GPS · not counting" }

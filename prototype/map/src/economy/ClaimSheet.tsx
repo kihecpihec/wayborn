@@ -1,13 +1,14 @@
-// GOL-03 Claim reward. Success is shown and felt only after the server confirms the claim.
-import React, { useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+// Claim reward (design/simplicity 31). Success is shown and felt only after the server confirms the claim.
+import { useState } from "react";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { AppText, Button, Coin, Icon, color, haptics, radius } from "../ui";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
+import { AppText, Button, Coin, GlassRoundButton, ScreenBackground, TextAction, haptics, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { findGoal } from "./model";
+import { findGoal, goalHeading, grouped, progressLabel } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
-import { SheetFrame } from "./SheetFrame";
 
 const burst = require("../../assets/ui/goals/burst.png");
 
@@ -20,16 +21,9 @@ export function ClaimSheet() {
   const [message, setMessage] = useState<string | null>(null);
   const close = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
 
-  if (!card)
-    return (
-      <SheetFrame testID="claim-sheet">
-        <OfflineNotice what="this goal" />
-        <Button variant="secondary" label="Close" onPress={close} />
-      </SheetFrame>
-    );
-  const { goal, window } = card;
-
   const claim = async () => {
+    if (!card) return;
+    const { goal, window } = card;
     setClaiming(true);
     setMessage(null);
     const result = await economy.claim(goal.id, window.start);
@@ -40,7 +34,7 @@ export function ClaimSheet() {
         pathname: "/collected",
         params: {
           goal: goal.id,
-          title: goal.title,
+          title: goalHeading(goal, true).title,
           icon: goal.icon,
           cadence: window.cadence,
           xp: String(result.xp),
@@ -63,71 +57,67 @@ export function ClaimSheet() {
   };
 
   return (
-    <SheetFrame testID="claim-sheet">
-      <View style={styles.art}>
-        <Image source={burst} resizeMode="contain" style={styles.burst} />
-        <View style={styles.iconTile}>
-          <Image source={goalIcon(goal.icon)} style={styles.icon} />
+    <ScreenBackground>
+      <StatusBar style="light" />
+      <SafeAreaView style={styles.safe} testID="claim-sheet">
+        <View style={styles.top}>
+          <GlassRoundButton icon="close" accessibilityLabel="Close" disabled={claiming} onPress={close} />
         </View>
-      </View>
-      <AppText variant="title" accessibilityRole="header" align="center">
-        Goal complete!
-      </AppText>
-      <AppText variant="subtitle" tone="textSecondary" align="center">
-        {`${goal.title} · ${window.cadence === "daily" ? "Daily" : "Weekly"} · confirmed by the server`}
-      </AppText>
-      <RewardRow icon={<Icon name="star" size={22} color={color.accent} />} title="Goal XP" detail="Adds to your level" value={`+${goal.xp} XP`} />
-      <RewardRow icon={<Coin size={24} />} title="Coins" detail="Spendable once collected" value={`+${goal.coins}`} />
-      <View style={styles.note}>
-        <Icon name="shieldCheck" size={18} color={color.textTertiary} />
-        <AppText variant="caption" tone="textTertiary" style={styles.grow}>
-          Rewarded once per goal and window. Tapping twice or retrying never pays twice.
-        </AppText>
-      </View>
-      {message ? (
-        <AppText accessibilityRole="alert" tone="textDanger" align="center">
-          {message}
-        </AppText>
-      ) : null}
-      <Button testID="collect-reward" label="Collect rewards" loading={claiming} onPress={() => void claim()} />
-      <Button variant="secondary" label="Not now" disabled={claiming} onPress={close} />
-    </SheetFrame>
-  );
-}
-
-function RewardRow({ icon, title, detail, value }: { icon: React.ReactNode; title: string; detail: string; value: string }) {
-  return (
-    <View style={styles.reward}>
-      <View style={styles.rewardIcon}>{icon}</View>
-      <View style={styles.grow}>
-        <AppText variant="cardTitle">{title}</AppText>
-        <AppText variant="caption" tone="textSecondary">
-          {detail}
-        </AppText>
-      </View>
-      <AppText variant="coinValue" tone="textAccent">
-        {value}
-      </AppText>
-    </View>
+        <ScrollView contentContainerStyle={styles.content}>
+          {!card ? (
+            <OfflineNotice what="this goal" />
+          ) : (
+            <>
+              <AppText variant="title" accessibilityRole="header" align="center">
+                {goalHeading(card.goal, true).title}
+              </AppText>
+              <View style={styles.art}>
+                <Image source={burst} resizeMode="contain" style={styles.burst} accessibilityIgnoresInvertColors />
+                <Image source={goalIcon(card.goal.icon)} style={styles.icon} accessibilityIgnoresInvertColors />
+              </View>
+              <AppText variant="primaryButton" tone="textSuccess" align="center" style={styles.confirmed}>
+                {`${progressLabel(card.goal)} confirmed`}
+              </AppText>
+              <View style={styles.rewards} accessible accessibilityLabel={`Reward: ${card.goal.xp} XP and ${card.goal.coins} coins`}>
+                <View style={styles.reward}>
+                  <Image source={goalIcon("xp")} style={styles.rewardArt} accessibilityIgnoresInvertColors />
+                  <AppText variant="pushedTitle" tone="textAccent">{`+${grouped(card.goal.xp)} XP`}</AppText>
+                </View>
+                <View style={styles.reward}>
+                  <Coin size={40} />
+                  <AppText variant="pushedTitle" tone="textAccent">{`+${grouped(card.goal.coins)}`}</AppText>
+                </View>
+              </View>
+              <View style={styles.actions}>
+                {message ? (
+                  <AppText accessibilityRole="alert" tone="textDanger" align="center">
+                    {message}
+                  </AppText>
+                ) : null}
+                <Button testID="collect-reward" label="Collect rewards" icon="gift" loading={claiming} onPress={() => void claim()} />
+                <View style={styles.later}>
+                  <TextAction large label="Not now" tone="textPrimary" disabled={claiming} onPress={close} />
+                </View>
+              </View>
+            </>
+          )}
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  art: { height: 150, alignItems: "center", justifyContent: "center" },
-  burst: { position: "absolute", width: 150, height: 150 },
-  iconTile: {
-    width: 78,
-    height: 78,
-    borderRadius: 24,
-    borderWidth: 2,
-    borderColor: color.accent,
-    backgroundColor: "#24406a",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  icon: { width: 52, height: 52 },
-  reward: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
-  rewardIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: color.accentTint, alignItems: "center", justifyContent: "center" },
-  note: { flexDirection: "row", gap: 8 },
-  grow: { flex: 1 },
+  safe: { flex: 1 },
+  top: { alignItems: "flex-end", paddingHorizontal: layout.screenMargin, paddingTop: 8 },
+  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 16, paddingBottom: 24 },
+  art: { height: 264, marginTop: 34, alignItems: "center", justifyContent: "center" },
+  burst: { position: "absolute", width: 264, height: 264 },
+  icon: { width: 142, height: 142 },
+  confirmed: { marginTop: 7 },
+  rewards: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-evenly", gap: 16, marginTop: 54, marginBottom: 24 },
+  reward: { flexDirection: "row", alignItems: "center", gap: 12 },
+  rewardArt: { width: 40, height: 40 },
+  actions: { marginTop: "auto", gap: 23 },
+  later: { alignItems: "center", minHeight: 44, justifyContent: "center" },
 });

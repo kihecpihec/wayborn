@@ -50,7 +50,7 @@ export type ProfileModel =
       confirmedXp: number;
       /** "7,480 / 7,800 XP" */
       xpLabel: string;
-      /** "320 to level 13" */
+      /** "320 XP to level 13" */
       remainingLabel: string;
       /** Lifetime discovered area, "2.1 ha". */
       area: string;
@@ -128,7 +128,7 @@ export function profileModel(input: ProfileInput): ProfileModel {
     levelEndXp: bounds.end,
     confirmedXp: xp,
     xpLabel,
-    remainingLabel: `${grouped(Math.max(0, bounds.end - xp))} to level ${level + 1}`,
+    remainingLabel: `${grouped(Math.max(0, bounds.end - xp))} XP to level ${level + 1}`,
     area: formatArea(placesArea(discoveredCells)),
     places: formatPlaces(discoveredCells),
     placeCount: grouped(discoveredCells),

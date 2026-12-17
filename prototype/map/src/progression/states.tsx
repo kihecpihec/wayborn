@@ -40,8 +40,24 @@ export function ProgressState({
 }
 
 /** S01 and S02: progression has not been read on this device yet. Nothing is invented while it is missing. */
-export function ProgressUnavailable({ what }: { what: string }) {
+export function ProgressUnavailable({ what, plain = false }: { what: string; /** The level screen's own offline state. */ plain?: boolean }) {
   const { status, refresh } = useEconomy();
+  if (plain)
+    return (
+      <View style={styles.plain} testID={status === "loading" ? "progress-loading" : "progress-offline"}>
+        <View style={styles.plainMark}>
+          {status === "loading" ? <ActivityIndicator size="large" color={color.accent} accessibilityLabel="Loading" />
+            : <Icon name="cloudOff" size={60} color={color.accent} />}
+        </View>
+        <AppText variant="sheetTitle" align="center" accessibilityRole="header">{status === "loading" ? "Checking your progress" : "No saved progress"}</AppText>
+        <AppText variant="cardTitle" tone="textSecondary" align="center">
+          {status === "loading" ? "Loading your confirmed XP and rewards." : `Connect to check ${what}.`}
+        </AppText>
+        {status === "loading" ? null : (
+          <View style={styles.retry}><Button variant="secondary" label="Try again" onPress={() => void refresh()} /></View>
+        )}
+      </View>
+    );
   return status === "loading" ? (
     <ProgressState testID="progress-loading" mark="loading" title="Checking your progress" body="Loading your confirmed XP and rewards." />
   ) : (
@@ -62,6 +78,9 @@ export function CollectionStale({ onRefreshed }: { onRefreshed: () => void }) {
 }
 
 const styles = StyleSheet.create({
+  plain: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 24, paddingBottom: 118 },
+  plainMark: { marginBottom: 32 },
+  retry: { alignSelf: "stretch", marginTop: 86 },
   state: { flexGrow: 1, gap: 14 },
   mark: { alignItems: "center", justifyContent: "center", height: 44, marginTop: 8 },
 });

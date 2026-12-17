@@ -58,7 +58,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   const { email } = await register(page);
   await tab(page, 'Profile');
   await expect(profile(page).getByTestId('coin-balance')).toHaveText('0');
-  await expect(profile(page).getByRole('button', { name: 'Collection, 3 of 14 collected' })).toBeVisible();
+  await expect(profile(page).getByTestId('open-collection')).toBeVisible();
   await shot(page, 'profile-new');
 
   // Not affordable: the price stays visible, nothing can be bought.
@@ -91,14 +91,16 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   // Buying does not equip; previewing does not save.
   await reopen(page, 'Profile');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
-  await expect(customize.getByTestId('active-look')).toContainText('Gold cap · Trail jacket · Daypack');
   await customize.getByRole('tab', { name: 'Equipment' }).click();
+  await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
+  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
   await customize.getByTestId('slot-star_beanie').click();
-  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
-  await expect(customize.getByTestId('active-look')).toContainText('Gold cap');
+  await expect(customize.getByTestId('slot-star_beanie')).toHaveAttribute('aria-label', /Preview$/);
+  await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
+  await expect(customize.getByRole('tab', { name: 'Equipment, unsaved change' })).toBeVisible();
   await shot(page, 'customize-preview');
   await customize.getByRole('button', { name: 'Save appearance' }).click();
-  await expect(customize.getByTestId('active-look')).toContainText('Star beanie · Trail jacket · Daypack');
+  await expect(customize.getByTestId('slot-star_beanie')).toHaveAttribute('aria-label', /Equipped$/);
   await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
 
   await page.goto('/');
@@ -107,11 +109,12 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await profile(page).getByTestId('open-collection').click();
   const collection = page.getByTestId('collection-screen');
   await expect(collection.getByTestId('collection-count')).toHaveText('4 / 14');
-  await expect(collection.getByRole('button', { name: 'Star beanie, Equipped' })).toBeVisible();
+  // Listed under Recently collected and again in the catalogue.
+  await expect(collection.getByRole('button', { name: 'Star beanie, Equipped' }).first()).toBeVisible();
   await shot(page, 'collection');
   await collection.getByRole('button', { name: 'Back', exact: true }).click();
   await profile(page).getByTestId('coin-balance').click();
-  await expect(page.getByTestId('wallet-screen')).toContainText('Bought Star beanie');
+  await expect(page.getByTestId('wallet-screen').getByLabel(/^Bought Star beanie, minus 120 coins/)).toBeVisible();
 });
 
 test('GOALS-05: completed goals are claimed once and shown in the history', async ({ page }) => {
@@ -120,13 +123,14 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   await tab(page, 'Goals');
   const goals = page.getByTestId('goals-screen');
   await expect(goals.getByTestId('goal-daily_distance')).toContainText('0%');
-  await expect(goals.getByTestId('window-daily')).toContainText('Resets in');
+  await expect(goals.getByTestId('window-daily')).toContainText(/\d+[hdm].* left$/);
   await shot(page, 'goals-empty');
 
   await walk(await userId(email));
   await reopen(page, 'Goals');
-  await expect(goals.getByTestId('goal-daily_distance')).toContainText('100% · complete');
-  await expect(goals.getByTestId('goal-daily_places')).toContainText('20 / 20 · complete');
+  // A complete goal moves to Ready to claim, where its claim is the state.
+  await expect(goals.getByTestId('claim-daily_distance')).toBeVisible();
+  await expect(goals.getByTestId('claim-daily_places')).toBeVisible();
   await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5 days');
   await shot(page, 'goals-complete');
   await goals.getByTestId('claim-daily_distance').click();
@@ -136,35 +140,39 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   await sheet.getByTestId('collect-reward').click();
   const collected = page.getByTestId('collected-screen');
   // 210 discovery XP + 40 goal XP.
-  await expect(collected).toContainText('210 → 250');
-  await expect(collected).toContainText('Coin balance');
+  await expect(collected).toContainText('+40 XP');
+  await expect(collected).toContainText(/\+\d+ coins/);
+  await expect(collected.getByLabel(/, 250 of [\d,]+ XP$/)).toBeVisible();
   await shot(page, 'collected');
-  await collected.getByRole('button', { name: 'Back to goals' }).click();
-  await expect(goals.getByTestId('goal-daily_distance')).toContainText('collected');
+  await collected.getByRole('button', { name: 'Done', exact: true }).click();
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText('Collected');
   await expect(goals.getByTestId('claim-daily_distance')).toHaveCount(0);
 
-  await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Discover 20 new places/ }).first().click();
+  await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Explore 20 places/ }).first().click();
   const detail = page.getByTestId('goal-screen');
-  await expect(detail).toContainText('Each new place counts once. Five revisits count as one.');
+  await expect(detail).toContainText('1 new place or 5 revisits per credit');
   await shot(page, 'goal-detail');
   await expect(detail.getByText('Confirmed adventures only')).toHaveCount(0);
   await detail.getByRole('button', { name: 'What counts?' }).click();
   await expect(detail.getByText('Confirmed adventures only')).toBeVisible();
+  await expect(detail).toContainText('Each new place counts once. Five revisits count as one.');
   await shot(page, 'goal-expanded');
   await detail.getByRole('button', { name: 'Back', exact: true }).click();
 
   await goals.getByTestId('goal-history').click();
   const history = page.getByTestId('history-screen');
-  await expect(history.getByTestId('history-daily_distance-claimed')).toContainText('+40 XP');
+  await expect(history.getByTestId('history-daily_distance-claimed')).toHaveAttribute('aria-label', /, Collected, 40 XP and \d+ coins$/);
   await shot(page, 'history');
 
   await page.goto('/');
   await tab(page, 'Profile');
-  await profile(page).getByRole('tab', { name: 'Achievements' }).click();
-  await expect(profile(page).getByTestId('achievement-first_steps')).toContainText('Unlocked');
+  await profile(page).getByTestId('open-stats').click();
+  const statistics = page.getByTestId('statistics-screen');
+  await statistics.getByRole('tab', { name: 'Achievements' }).click();
+  await expect(statistics.getByTestId('achievement-first_steps')).toHaveAttribute('aria-label', /, Unlocked$/);
   await shot(page, 'achievements');
-  await profile(page).getByRole('tab', { name: 'Records' }).click();
-  await expect(profile(page).getByTestId('profile-distance')).toContainText('3.20 km');
+  await statistics.getByRole('tab', { name: 'Records' }).click();
+  await expect(statistics.getByTestId('profile-distance')).toContainText('3.2 km');
   await shot(page, 'records');
 });
 
@@ -182,7 +190,8 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
 
   await customize.getByTestId('base-feminine').click();
   await customize.getByTestId('skin-honey').click();
-  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+  await expect(customize.getByRole('tab', { name: 'Appearance, unsaved change' })).toBeVisible();
+  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeEnabled();
   await customize.getByRole('tab', { name: 'Hair' }).click();
   await customize.getByTestId('hair-braids').click();
   await customize.getByTestId('haircolour-chestnut').click();
@@ -195,9 +204,10 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   // Equipment is its own section and keeps the unsaved appearance preview.
   await customize.getByRole('tab', { name: 'Equipment' }).click();
   await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
-  await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+  await expect(customize.getByRole('tab', { name: 'Appearance, unsaved change' })).toBeVisible();
   await customize.getByRole('button', { name: 'Save appearance' }).click();
   await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
+  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
 
   const saved = async () => {
     const { data, error } = await admin().from('appearance').select('*').eq('user_id', await userId(email)).single();
@@ -216,6 +226,7 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   await customize.getByRole('button', { name: 'Reset' }).click();
   await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
   await expect(customize.getByTestId('stage-chip')).toHaveCount(0);
+  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
 });
 
 test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
@@ -241,16 +252,16 @@ test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody el
     await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
     await customize.getByRole('tab', { name: 'Equipment' }).click();
     await customize.getByTestId('slot-founders_crown').click();
-    await expect(customize.getByTestId('stage-chip')).toContainText('Preview · not saved');
+    await expect(customize.getByTestId('slot-founders_crown')).toHaveAttribute('aria-label', /Founder reward, Preview$/);
     await shot(page, 'founders-crown');
     await customize.getByRole('button', { name: 'Save appearance' }).click();
     await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
-    await expect(customize.getByTestId('active-look')).toContainText("Founder's Crown");
+    await expect(customize.getByTestId('slot-founders_crown')).toHaveAttribute('aria-label', /Equipped$/);
     // Taking it off is free and keeps it.
     await customize.getByTestId('slot-gold_cap').click();
     await customize.getByRole('button', { name: 'Save appearance' }).click();
+    await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
     await expect(customize.getByTestId('slot-founders_crown')).toBeVisible();
-    await expect(customize.getByTestId('active-look')).toContainText('Gold cap');
   } finally {
     // The grant is immutable while the account exists, so the account goes first.
     await admin().auth.admin.deleteUser(id);

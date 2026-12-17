@@ -4,10 +4,14 @@ import { expect, type Page } from '@playwright/test';
 export const map = (page: Page) => page.frameLocator('iframe[title="Wayborn map"]');
 export const home = (page: Page) => page.getByTestId('map-home');
 
-/** The HUD distance, e.g. "0.01 km". */
-export async function hudDistance(page: Page) {
-  return (await home(page).getByTestId('map-hud').getByText(/^\d+\.\d\d km$/).innerText()).trim();
+/** A live figure from the Map: the HUD while recording, the paused sheet while paused. */
+export async function mapFigure(page: Page, label: 'Distance' | 'Active time') {
+  const surface = home(page).getByTestId('map-hud').or(home(page).getByTestId('adventure-paused'));
+  return (await surface.getByLabel(new RegExp(`^${label}: `)).getAttribute('aria-label'))!.slice(label.length + 2);
 }
+
+/** The distance on the Map, e.g. "0.01 km". */
+export const hudDistance = (page: Page) => mapFigure(page, 'Distance');
 
 /** Opens the mode chooser (M2-02), optionally picks a mode, and presses Begin adventure. */
 export async function chooseMode(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {

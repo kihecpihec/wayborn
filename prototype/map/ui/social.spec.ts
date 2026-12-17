@@ -24,10 +24,10 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
   await page.getByTestId('open-inbox').filter({ visible: true }).click();
   const inbox = page.getByTestId('inbox-screen');
   await expect(inbox).toBeVisible();
-  await expect(inbox.getByText('took part of your territory')).toBeVisible();
+  await expect(inbox.getByText('Territory changed')).toBeVisible();
   await expect(inbox.getByTestId('active-adventure-banner')).toBeVisible();
 
-  await inbox.getByText('took part of your territory').click();
+  await inbox.getByText('Territory changed').click();
   const loss = page.getByTestId('loss-screen');
   await expect(loss.getByRole('heading', { name: 'Territory changed' })).toBeVisible();
   await expect(loss.getByTestId('loss-shape')).toBeVisible();
@@ -49,7 +49,7 @@ test('M6 screens: friends, find, feed, notifications and blocked players render'
   await expect(page.getByText('No shared stories yet')).toBeVisible();
   await page.getByTestId('open-friends').filter({ visible: true }).click();
   await expect(page.getByText('No friends yet')).toBeVisible();
-  await page.getByRole('button', { name: 'Find', exact: true }).click();
+  await page.getByRole('button', { name: 'Find players', exact: true }).click();
   await page.getByLabel('Search by display name').filter({ visible: true }).fill('zz_nobody');
   await expect(page.getByText('No players found.')).toBeVisible();
   await expect(page.getByText('No requests waiting.')).toBeVisible();
@@ -104,7 +104,7 @@ test('NOTIFY-10: Show on map is offered only for revealed ground', async ({ page
   await page.reload();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await page.getByTestId('open-inbox').filter({ visible: true }).click();
-  const events = page.getByTestId('inbox-screen').getByText('took part of your territory');
+  const events = page.getByTestId('inbox-screen').getByText('Territory changed');
   await expect(events).toHaveCount(2);
   const outcomes: boolean[] = [];
   for (let i = 0; i < 2; i += 1) {
@@ -149,16 +149,16 @@ test('FEED-11: Activity sharing defaults to Friends for a new player and a chang
   await expect(page.getByTestId('settings-sharing')).toContainText('Friends');
   await page.getByTestId('settings-sharing').click();
   const screen = page.getByTestId('sharing-screen');
-  await expect(screen.getByTestId('sharing-friends')).toContainText('Selected');
-  await expect(screen.getByText('Your route and location stay private.', { exact: false })).toBeVisible();
+  await expect(screen.getByTestId('sharing-friends')).toBeChecked();
+  await expect(screen.getByText('Routes and location stay private.', { exact: true })).toBeVisible();
   await expect(screen.getByText('Past adventures keep their settings.', { exact: false })).toBeVisible();
   await screen.getByTestId('sharing-private').click();
-  await expect(screen.getByTestId('sharing-private')).toContainText('Selected');
+  await expect(screen.getByTestId('sharing-private')).toBeChecked();
   await expect(screen.getByText('New adventures are visible only to you.', { exact: false })).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId('settings-sharing')).toContainText('Private');
   await page.getByTestId('settings-sharing').click();
-  await expect(page.getByTestId('sharing-screen').getByTestId('sharing-private')).toContainText('Selected');
+  await expect(page.getByTestId('sharing-screen').getByTestId('sharing-private')).toBeChecked();
   expect(errors).toEqual([]);
 });
 
@@ -256,11 +256,13 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await page.getByTestId('adventure-card').click();
   const sheet = page.getByTestId('adventure-result');
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
+  // The split is under "XP breakdown"; the confirmed total stays on top.
+  await sheet.getByTestId('result-breakdown').click();
   await expect(sheet.getByText('+40 XP', { exact: true })).toBeVisible();
   await expect(sheet.getByTestId('result-capture')).toContainText('+70 XP');
   await expect(sheet.getByTestId('result-total')).toContainText('+110 XP');
   await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
-  await sheet.getByText('Friends can see this adventure').click();
+  await sheet.getByText('Shared with friends').click();
   await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
   for (const [width, height] of [
     [390, 844],
@@ -280,7 +282,7 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   );
   await sheet.getByRole('button', { name: 'Stop sharing' }).click();
   await expect(sheet.getByRole('button', { name: 'Retry sharing check' })).toBeVisible();
-  await expect(sheet.getByText('Friends can see this adventure')).toHaveCount(0);
+  await expect(sheet.getByText('Shared with friends')).toHaveCount(0);
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
   await page.goto('/adventure/unknown');
   await expect(page.getByText('Adventure unavailable')).toBeVisible();

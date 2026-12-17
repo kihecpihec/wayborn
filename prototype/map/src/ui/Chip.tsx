@@ -10,7 +10,6 @@ import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import {
-  gpsStatusAppearance,
   syncStatusAppearance,
   type ChipSurface,
   type GpsStatusState,
@@ -134,6 +133,62 @@ export function SyncStatusChip({
   );
 }
 
+/**
+ * The dark pill of the simplified map (design/simplicity 05 and 10): text only, its tone
+ * carried by the words as well as the colour.
+ */
+export function MapPill({
+  label,
+  tone = "textPrimary",
+  onPress,
+  accessibilityHint,
+  testID,
+  style,
+}: {
+  label: string;
+  tone?: ColorRole;
+  onPress?: () => void;
+  accessibilityHint?: string;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const body = (
+    <GlassSurface radius={17} tone="panel" stroke={false} style={styles.pill}>
+      <AppText variant="linkSmall" tone={tone} chrome style={styles.label}>
+        {label}
+      </AppText>
+    </GlassSurface>
+  );
+  if (onPress)
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityHint={accessibilityHint}
+        onPress={onPress}
+        hitSlop={8}
+        style={({ pressed }) => [styles.glassHit, pressed && { opacity: 0.82 }, style]}
+      >
+        {body}
+      </Pressable>
+    );
+  return (
+    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={label} style={[styles.glassHit, style]}>
+      {body}
+    </View>
+  );
+}
+
+const gpsTone: Record<GpsStatusState, ColorRole> = {
+  good: "success",
+  acquiring: "textPrimary",
+  weak: "accent",
+  lost: "accent",
+  offline: "textSecondary",
+  paused: "textPrimary",
+};
+
 /** `M2 / GPS status`. */
 export function GpsStatusChip({
   state,
@@ -144,16 +199,7 @@ export function GpsStatusChip({
   label: string;
   testID?: string;
 }) {
-  const look = gpsStatusAppearance[state];
-  return (
-    <Chip
-      testID={testID}
-      label={label}
-      icon={look.icon}
-      iconTone={look.iconTone}
-      surface={look.surface}
-    />
-  );
+  return <MapPill testID={testID} label={label} tone={gpsTone[state]} />;
 }
 
 const styles = StyleSheet.create({
@@ -170,6 +216,7 @@ const styles = StyleSheet.create({
   },
   label: { flexShrink: 1 },
   glassHit: { alignSelf: "flex-start", maxWidth: "100%" },
+  pill: { minHeight: 32, justifyContent: "center", paddingHorizontal: 20, paddingVertical: 4 },
   glassShadow: { boxShadow: shadow.glass, alignSelf: "auto" },
 });
 

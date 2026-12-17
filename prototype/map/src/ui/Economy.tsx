@@ -13,7 +13,7 @@ export function Coin({ size = 20 }: { size?: number }) {
   return <Image source={art.coin} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
 }
 
-/** `Coin balance` chip. "–" until the server has answered once on this device. */
+/** Coin balance: the coin and the figure. "–" until the server has answered once on this device. */
 export function CoinBalance({
   balance,
   onPress,
@@ -37,8 +37,8 @@ export function CoinBalance({
       onPress={onPress}
       style={({ pressed }) => [styles.balance, size === "small" && styles.balanceSmall, pressed && styles.pressed]}
     >
-      <Coin size={size === "small" ? 16 : 20} />
-      <AppText variant={size === "small" ? "coinSmall" : "coinValue"} tone="textAccent" chrome>
+      <Coin size={size === "small" ? 16 : 21} />
+      <AppText variant={size === "small" ? "coinSmall" : "pairValue"} tone="textAccent" chrome>
         {value}
       </AppText>
     </Pressable>
@@ -49,7 +49,7 @@ export function CoinAmount({ amount, size = 20, muted = false }: { amount: numbe
   return (
     <View style={styles.row} accessible accessibilityLabel={`${amount} coins`}>
       <Coin size={size} />
-      <AppText variant="coinValue" tone={muted ? "textTertiary" : "textAccent"} chrome>
+      <AppText variant="pairValue" tone={muted ? "textTertiary" : "textAccent"} chrome>
         {amount.toLocaleString("en")}
       </AppText>
     </View>
@@ -76,6 +76,7 @@ export function Segmented<T extends string>({
           <Pressable
             key={option.value}
             accessibilityRole="tab"
+            accessibilityLabel={option.marked ? `${option.label}, unsaved change` : undefined}
             accessibilityState={{ selected }}
             aria-selected={selected}
             onPress={() => {
@@ -114,7 +115,7 @@ export function Capsule({
   return (
     <View testID={testID} style={[styles.capsule, gold && styles.capsuleGold, style]}>
       {icon && <Icon name={icon} size={15} color={gold ? color.textOnGold : tone === "success" ? color.success : color.accent} />}
-      <AppText variant="chip" tone={gold ? "textOnGold" : tone === "accent" ? "textAccent" : tone === "success" ? "textSuccess" : "textPrimary"} chrome>
+      <AppText variant="linkSmall" tone={gold ? "textOnGold" : tone === "accent" ? "textAccent" : tone === "success" ? "textSuccess" : "textPrimary"} chrome>
         {label}
       </AppText>
     </View>
@@ -240,7 +241,7 @@ export function ProgressTrack({
       <View
         style={[
           styles.fill,
-          { width: `${share(value) * 100}%`, minWidth: 6, backgroundColor: tone === "green" ? color.success : color.accent },
+          { width: `${share(value) * 100}%`, minWidth: value > 0 ? 6 : 0, backgroundColor: tone === "green" ? color.success : color.accent },
         ]}
       />
     </View>
@@ -302,12 +303,15 @@ export function Swatch({
   selected,
   onPress,
   testID,
+  checkColour,
 }: {
   colour: string;
   label: string;
   selected: boolean;
   onPress: () => void;
   testID?: string;
+  /** Draws the small disc of the simplified screens, with this tick inside the chosen one. */
+  checkColour?: string;
 }) {
   return (
     <Pressable
@@ -320,11 +324,17 @@ export function Swatch({
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.swatchTarget, pressed && styles.pressed]}
+      style={({ pressed }) => [checkColour ? styles.swatchCompactTarget : styles.swatchTarget, pressed && styles.pressed]}
     >
-      <View style={[styles.swatchRing, selected && styles.swatchRingSelected]}>
-        <View style={[styles.swatch, { backgroundColor: colour }]} />
-      </View>
+      {checkColour ? (
+        <View style={[styles.swatchCompact, { backgroundColor: colour }]}>
+          {selected ? <Icon name="check" size={18} color={checkColour} weight="bold" /> : null}
+        </View>
+      ) : (
+        <View style={[styles.swatchRing, selected && styles.swatchRingSelected]}>
+          <View style={[styles.swatch, { backgroundColor: colour }]} />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -348,6 +358,8 @@ const styles = StyleSheet.create({
   swatchRing: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
   swatchRingSelected: { borderColor: color.accent },
   swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: "#ffffff33" },
+  swatchCompactTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  swatchCompact: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#ffffff26", alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   pressed: { opacity: 0.82 },
   balance: {
@@ -355,15 +367,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 9,
-    borderRadius: 18,
-    backgroundColor: color.surfaceSecondaryAction,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
+    paddingHorizontal: 4,
   },
-  balanceSmall: { height: 30, borderRadius: 15, borderWidth: 0, paddingHorizontal: 12 },
-  segmented: { flexDirection: "row", padding: 3, borderRadius: 20, backgroundColor: color.separator },
-  segment: { flex: 1, minHeight: 34, borderRadius: 17, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
+  balanceSmall: { height: 30 },
+  segmented: { flexDirection: "row", padding: 3, borderRadius: 22, backgroundColor: color.separator },
+  segment: { flex: 1, minHeight: 38, borderRadius: 19, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
   segmentSelected: { backgroundColor: color.surfaceSecondaryAction, borderWidth: 1, borderColor: color.strokeGlass },
   mark: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
   capsule: {

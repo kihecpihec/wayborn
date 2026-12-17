@@ -58,31 +58,30 @@ export function inboxSections(events: readonly InboxEvent[], now = Date.now()): 
   return out.filter((section) => section.events.length > 0);
 }
 
+/** One inbox row: a short title and, when there is something to add, one detail before the time. */
 export function inboxText(event: InboxEvent): { title: string; detail: string } {
   const who = event.actor ?? "Another player";
   switch (event.kind as InboxKind) {
-    case "territory_loss": {
-      const area = formatArea(event.areaM2 ?? 0);
-      return { title: `${who} took part of your territory`, detail: `${area} changed owner · your discovery stays` };
-    }
-    case "guild_result": return {title:"Weekly Frontier results",detail:"See your final standings and rewards."};
+    case "territory_loss":
+      return { title: "Territory changed", detail: formatArea(event.areaM2 ?? 0) };
+    case "guild_result": return {title:"Weekly Frontier results",detail:""};
     case "guild_disqualified": return {title:"Competition update",detail:"A moderation decision affected your round."};
     case "territory_reset":
-      return { title: "A season ended", detail: "Territory was reset for everyone. Your discovery stays." };
+      return { title: "A season ended", detail: "Territory was reset. Discovery stays." };
     case "friend_request":
       return {
-        title: `${who} sent a friend request`,
-        detail: event.state === "pending" ? "Accept or decline" : event.state === "accepted" ? "You are friends" : event.state === "declined" ? "Declined" : "No longer available",
+        title: `${who} sent a request`,
+        detail: event.state === "pending" ? "" : event.state === "accepted" ? "You are friends" : event.state === "declined" ? "Declined" : "No longer available",
       };
     case "friend_accepted":
-      return { title: `${who} accepted your request`, detail: "You are friends" };
+      return { title: `${who} accepted your request`, detail: "" };
     case "guild_invite":
     case "guild_request":
     case "guild_accepted":
     case "guild_removed":
       return guildEventText(event.kind, event.guild, event.actor, event.state);
     default:
-      return { title: `${who} shared an adventure`, detail: event.areaM2 ? `${formatArea(event.areaM2)} · zone snapshot` : "Summary only" };
+      return { title: `${who} shared an adventure`, detail: event.areaM2 ? formatArea(event.areaM2) : "Summary only" };
   }
 }
 

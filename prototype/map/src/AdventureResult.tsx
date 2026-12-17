@@ -3,8 +3,8 @@
 // its queue entry are stored (finish() resolved), and reads everything from storage and
 // sync state, so reopening it later shows the same adventure (NAV-02).
 import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
-import React, { useEffect, useRef } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SheetFrame } from "./economy/SheetFrame";
 import { useWalkSession } from "./WalkSession";
@@ -16,26 +16,24 @@ import { resultModel, type ResultModel } from "./adventureResultModel";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
 import { ZoneImage } from "./territory/ZoneImage";
 import { ShareRow } from "./social/ShareRow";
-import { AdventureRewards } from "./progression/AdventureRewards";
-import { useEconomy } from "./economy/EconomyProvider";
-import { goalIcon } from "./economy/goalIcons";
-import { ItemStage } from "./progression/parts";
-import { formatActiveTime, formatDistance, formatXp } from "./progressDisplay";
+import { AdventureRewards, TrialComparisonRow, useAdventureRewards } from "./progression/AdventureRewards";
+import { summaryDistance, summaryDuration } from "./progressDisplay";
 import {
   AppText,
   Button,
-  Chip,
-  IconTile,
-  InfoLine,
+  Figures,
+  FlatRow,
+  GlassRoundButton,
   Icon,
-  RaisedSurface,
-  StatRow,
-  SyncStatusChip,
-  XpBar,
+  InfoLine,
+  ProgressTrack,
+  Rule,
+  TextAction,
   color,
   confirmAction,
   haptics,
   radius,
+  syncStatusAppearance,
 } from "./ui";
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -45,8 +43,7 @@ export function AdventureResult({ id }: { id: string }) {
   const router = useRouter();
   const sync = useSync();
   const online = useOnline();
-  const economy = useEconomy();
-  const { walks, session, lastFinished, finishedAt, capturePreview } = useWalkSession();
+  const { walks, session, lastFinished, capturePreview } = useWalkSession();
 
   // In a browser nothing is stored: the summary of this session's adventure is the only record.
   const sessionNumber = id.startsWith("session-") ? Number(id.slice(8)) : null;
@@ -95,7 +92,6 @@ export function AdventureResult({ id }: { id: string }) {
   const seconds = sessionWalk?.elapsed ?? summary?.activeSeconds ?? null;
   // The mode the adventure was recorded in: the server result once confirmed, else this device's record.
   const mode: ActivityMode = sessionWalk?.mode ?? walks.results[id]?.mode ?? walks.modes[id] ?? "walk";
-  const startedAt = walks.results[id]?.startedAt ?? summary?.startedAt ?? entry?.finishedAt ?? (sessionNumber === null ? 0 : (finishedAt[sessionNumber] ?? 0));
 
   // Success only when the server confirms while this sheet is open; error on a rejection.
   const previous = useRef(model.kind);
@@ -106,6 +102,8 @@ export function AdventureResult({ id }: { id: string }) {
       previous.current = model.kind;
     }
   }, [model.kind]);
+
+  const added = useAdventureRewards(id, model.kind === "confirmed");
 
   const close = () => (router.canGoBack() ? router.back() : router.navigate("/"));
   if (!entry && !sessionWalk) {
@@ -129,13 +127,13 @@ export function AdventureResult({ id }: { id: string }) {
         : summary ? durationLabel(seconds, summary.endedAt - summary.startedAt) : null}
       held={captureCells?.length && !walks.territory.stale ? heldNow(captureCells, walks.territory.cells) : null}
       mode={mode}
+      deviceOffline={!online}
       expeditionId={id}
-      illustration={model.kind === "rejected" && economy.progression
-        ? <ItemStage images={[goalIcon("compass")]} backdrop={economy.backdrop} height={170} label="Compass" /> : null}
-      rewards={model.kind === "confirmed" ? <AdventureRewards expeditionId={id} /> : null}
+      coins={added?.coins}
+      rewards={added ? <AdventureRewards added={added} /> : null}
+      trial={added?.compare ? <TrialComparisonRow /> : null}
       meters={meters}
       seconds={seconds}
-      startedAt={startedAt}
       onClose={close}
       retrying={sync.snapshot.running}
       onRetry={async () => {
@@ -168,7 +166,6 @@ export type AdventureResultViewProps = {
   mode?: ActivityMode;
   meters: number;
   seconds: number | null;
-  startedAt: number;
   onClose: () => void;
   onRetry: () => void;
   retrying: boolean;
@@ -178,13 +175,17 @@ export type AdventureResultViewProps = {
   inline?: boolean;
   /** The confirmed adventure's id, to choose who can see its zone. Absent in the showcase. */
   expeditionId?: string;
-  /** Level, mastery and equipment rewards of a confirmed adventure. */
+  /** The device reports no connection, so a failed upload is waiting for one (frame 47). */
+  deviceOffline?: boolean;
+  /** Coins this confirmed adventure paid. */
+  coins?: number;
+  /** Equipment, honors and mastery days of a confirmed adventure. */
   rewards?: React.ReactNode;
-  /** The saved scene shown above a rejection once progression is on. */
-  illustration?: React.ReactNode;
+  /** The way to today's trial comparison, shown with the breakdown. */
+  trial?: React.ReactNode;
 };
 
-/** Presentational sheet content; the showcase renders it with illustrative values. */
+/** Presentational sheet content (design/simplicity 29, 47, 48); the showcase renders it with illustrative values. */
 export function AdventureResultView({
   model,
   zone = null,
@@ -193,7 +194,6 @@ export function AdventureResultView({
   mode = "walk",
   meters,
   seconds,
-  startedAt,
   onClose: close,
   onRetry,
   retrying,
@@ -201,94 +201,120 @@ export function AdventureResultView({
   discardDisabled,
   inline = false,
   expeditionId,
+  deviceOffline = false,
+  coins = 0,
   rewards,
-  illustration,
+  trial,
 }: AdventureResultViewProps) {
+  const [open, setOpen] = useState(false);
   const rate = seconds === null ? null : modeStat(mode, meters, seconds);
-  const summaryChip = `${modeLabel(mode)}${seconds === null ? "" : " · " + formatActiveTime(seconds) + " active"} · ${formatDistance(meters)}${rate ? ` · ${rate.value}` : ""}`;
+  const figures = (distanceLabel: string) => (
+    <Figures
+      items={[
+        { value: summaryDistance(meters), label: distanceLabel },
+        { value: seconds === null ? "—" : summaryDuration(seconds * 1000), label: "Active time" },
+      ]}
+    />
+  );
+  const zoneDetail = !!zone?.length && (
+    <>
+      <ZoneImage cells={zone} label="Captured zone" compact />
+      {duration ? <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText> : null}
+    </>
+  );
+  // Without a connection an upload that already failed is simply waiting, like one that never started.
+  const offline = model.kind === "pending" && (model.sync.state === "offline" || (deviceOffline && model.sync.state === "retrying"));
+  const title = model.kind === "confirmed" ? modeLabel(mode)
+    : model.kind === "rejected" ? `${modeLabel(mode)} not accepted`
+    : offline ? "Saved offline" : model.title;
 
   let body: React.ReactNode;
   switch (model.kind) {
-    case "pending":
     case "confirmed": {
-      const pending = model.kind === "pending";
       const lv = model.level;
+      // A smaller count than estimated, and an adventure that earned nothing, are explained straight away.
+      const explain = model.xp === 0 || !!model.note?.startsWith("Estimated");
+      const capture = model.capture;
       body = (
         <>
-          <Chip label={summaryChip} icon={mode} surface="outline" />
-          {pending ? (
-            <SyncStatusChip testID="result-sync" state={model.sync.state} label={model.sync.label} surface={model.sync.state === "waiting" ? "gold" : undefined} />
-          ) : (
-            <SyncStatusChip testID="result-sync" state="confirmed" label={`Confirmed · ${model.confirmedAt}`} />
-          )}
+          <View style={styles.confirmedFigures}>{figures("Distance")}</View>
+          <Rule style={styles.confirmedRule} />
           <View style={styles.total}>
-            <Image source={require("../assets/ui/goals/icon-xp.png")} style={{width:44,height:44}} accessibilityIgnoresInvertColors />
-            <AppText variant="overline" tone="textSecondary" style={styles.grow}>
-              {pending ? "Estimated XP" : "Total earned"}
+            <AppText variant="resultTotal" tone="textAccent" testID="result-total">{`+${model.xp} XP`}</AppText>
+            {coins ? <AppText variant="rewardValue" tone="textAccent">{`+${coins} coins`}</AppText> : null}
+          </View>
+          <View style={styles.confirmedLevel}>
+            <AppText variant="fieldValue" tone="textSecondary">
+              {`Level ${lv.level}  ·  ${grouped(Math.max(0, lv.end - lv.confirmedXp))} XP to level ${lv.level + 1}`}
             </AppText>
-            <AppText variant="totalReward" tone="textAccent" testID="result-total">
-              {pending && model.xpLabel === "≈ … XP" ? "…" : `+${pending ? model.totalXp : model.xp} XP`}
-            </AppText>
+            <ProgressTrack value={lv.confirmedXp - lv.start} max={lv.end - lv.start}
+              label={`Level ${lv.level}, ${grouped(lv.confirmedXp)} of ${grouped(lv.end)} XP confirmed`} />
           </View>
-          <View style={styles.levelBlock}>
-            <XpBar
-              levelStartXp={lv.start}
-              levelEndXp={lv.end}
-              confirmedXp={lv.confirmedXp}
-              estimatedXp={lv.estimatedXp}
-              accessibilityLabel={`Level ${lv.level}, ${grouped(lv.confirmedXp)} of ${grouped(lv.end)} XP confirmed${pending && lv.estimatedXp ? `, about ${lv.estimatedXp} XP pending` : ""}`}
-            />
-            <View style={styles.levelCaption}>
-              <AppText variant="caption" tone="textSecondary" style={styles.grow} numberOfLines={1}>
-                {`Level ${lv.level} · ${grouped(lv.confirmedXp)} / ${grouped(lv.end)} XP${pending ? " confirmed" : ""}`}
-              </AppText>
-              <AppText variant="caption" tone="textSecondary" numberOfLines={1}>
-                {pending ? "estimate not added yet" : `${formatXp(Math.max(0, lv.end - lv.confirmedXp))} to level ${lv.level + 1}`}
-              </AppText>
-            </View>
-          </View>
-          <View style={styles.reward} accessible accessibilityLabel={`${model.headline}. ${model.detail}. ${pending ? model.xpLabel : `+${model.discoveryXp} XP`}`}>
-            <IconTile icon="compass" tone="neutral" />
-            <View style={styles.rewardText}>
-              <AppText variant="cardTitle" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
-                {model.headline}
-              </AppText>
-              <AppText variant="subtitle" tone="textSecondary">
-                {model.detail}
-              </AppText>
-            </View>
-            {pending ? (
-              <AppText variant="rewardValue" tone="textAccent">
-                {model.xpLabel}
-              </AppText>
-            ) : (
-              <AppText variant="rewardValue" tone="textAccent">{`+${model.discoveryXp} XP`}</AppText>
-            )}
-          </View>
-          {model.capture && (
-            <View style={styles.reward} testID="result-capture" accessible accessibilityLabel={`${model.capture.headline}. ${model.capture.detail}. ${pending ? "about " : ""}${model.capture.xp} capture XP`}>
-              <IconTile icon="flag" tone="neutral" />
-              <View style={styles.rewardText}>
-                <AppText variant="cardTitle" numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.85}>
-                  {model.capture.headline}
-                </AppText>
-                <AppText variant="subtitle" tone="textSecondary">
-                  {held ?? model.capture.detail}
-                </AppText>
-              </View>
-              {model.capture.xp > 0 && (
-                <AppText variant="rewardValue" tone="textAccent">{`${pending ? "≈ " : ""}+${model.capture.xp} XP`}</AppText>
-              )}
-            </View>
-          )}
+          {explain && model.note ? <AppText variant="rowValue" tone="textSecondary">{model.note}</AppText> : null}
           {rewards}
-          {!!zone?.length && <ZoneImage cells={zone} label="Captured zone" compact />}
-          {!!zone?.length && duration && (
-            <AppText variant="caption" tone="textSecondary" align="center">{duration}</AppText>
-          )}
-          {model.note && <InfoLine icon={pending ? "shieldCheck" : "info"} text={model.note} />}
-          {!pending && expeditionId ? <ShareRow key={expeditionId} expeditionId={expeditionId} cells={zone ?? []} /> : null}
-          <Button label="Done" icon="check" onPress={close} />
+          <View style={styles.after}>
+            <Rule style={styles.breakdownRule} />
+            <FlatRow testID="result-breakdown" icon="star" title="XP breakdown" height={68} expanded={open} onPress={() => setOpen((value) => !value)}
+              detail={`Discovery +${model.discoveryXp}${capture ? `  ·  ${capture.xp ? `Capture +${capture.xp}` : capture.headline}` : ""}`} />
+            {open ? (
+              <View testID="result-details" style={styles.details}>
+                <FlatRow testID="result-discovery" title={model.headline} detail={model.detail} value={`+${model.discoveryXp} XP`} valueTone="textAccent" />
+                {capture ? (
+                  <FlatRow testID="result-capture" title={capture.headline} detail={held ?? capture.detail}
+                    value={capture.xp > 0 ? `+${capture.xp} XP` : undefined} valueTone="textAccent" />
+                ) : null}
+                {rate ? <AppText variant="rowValue" tone="textSecondary">{`${rate.label} ${rate.value}`}</AppText> : null}
+                {zoneDetail}
+                {!explain && model.note ? <AppText variant="rowValue" tone="textSecondary">{model.note}</AppText> : null}
+                {trial}
+              </View>
+            ) : null}
+            {expeditionId ? (
+              <View style={styles.share}>
+                <ShareRow key={expeditionId} expeditionId={expeditionId} cells={zone ?? []} />
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.bottom}>
+            <Button label="Done" icon="check" onPress={close} />
+          </View>
+        </>
+      );
+      break;
+    }
+    case "pending": {
+      // "Waiting to sync" for the two resting states; anything else says what is happening.
+      const resting = offline || model.sync.label === "Saved on this device · waiting to sync";
+      const capture = model.capture;
+      body = (
+        <>
+          <View style={styles.status} testID="result-sync">
+            <Icon name={offline ? "cloudOff" : syncStatusAppearance[model.sync.state].icon} size={29} color={color.accent} />
+            <AppText variant="statusHeading" tone="textAccent" style={styles.grow}>
+              {resting ? "Waiting to sync" : model.sync.label}
+            </AppText>
+          </View>
+          <View style={styles.pendingFigures}>{figures(modeLabel(mode))}</View>
+          <Rule style={styles.pendingRule} />
+          <AppText variant="estimate" testID="result-total" style={styles.estimate}>{model.xpLabel === "≈ … XP" ? "≈ … XP" : `≈ ${model.totalXp} XP`}</AppText>
+          <AppText variant="paragraph" tone="textSecondary" style={styles.estimateNote}>
+            Estimated only. Your level and rewards update after confirmation.
+          </AppText>
+          {capture ? (
+            // What a loop did or did not take is always said (CAPTURE-04).
+            <View>
+              <FlatRow testID="result-discovery" title={model.headline} detail={model.detail} />
+              <FlatRow testID="result-capture" title={capture.headline} detail={held ?? capture.detail}
+                value={capture.xp > 0 ? `≈ +${capture.xp} XP` : undefined} valueTone="textAccent" />
+              {zoneDetail}
+            </View>
+          ) : null}
+          <AppText variant="paragraph" tone="textSecondary" style={capture ? undefined : styles.savedNote}>
+            {model.note ?? (offline ? "Saved on this device. Sync resumes when you’re online." : resting ? "Saved on this device." : "Your adventure is saved on this device.")}
+          </AppText>
+          <View style={styles.bottom}>
+            <Button label="Done" icon="check" onPress={close} />
+          </View>
         </>
       );
       break;
@@ -296,8 +322,10 @@ export function AdventureResultView({
     case "clock":
       body = (
         <>
-          <InfoLine icon="shieldCheck" text="Your adventure is saved on this device." />
-          <RaisedSurface style={styles.steps}>
+          <View style={styles.after}>
+            <InfoLine icon="shieldCheck" text="Your adventure is saved on this device." />
+          </View>
+          <View>
             {(
               [
                 ["settings", "Set date and time to automatic in your phone's settings."],
@@ -311,39 +339,28 @@ export function AdventureResultView({
                 </AppText>
               </View>
             ))}
-          </RaisedSurface>
-          <Button label="Try again now" icon="retry" loading={retrying} onPress={onRetry} />
+          </View>
+          <View style={styles.bottom}>
+            <Button label="Try again now" icon="retry" loading={retrying} onPress={onRetry} />
+          </View>
         </>
       );
       break;
     case "rejected":
       body = (
         <>
-          {illustration ? (
-            <>
-              {illustration}
-              <View style={styles.rejected} testID="result-rejected-state">
-                <Icon name="alert" size={30} color={color.textDanger} />
-                <AppText variant="windowHeading" align="center" accessibilityRole="header">{model.title}</AppText>
-                <AppText variant="cardTitle" tone="textSecondary" align="center">
-                  No XP or mastery days were added. Your previous rewards haven’t changed.
-                </AppText>
-              </View>
-            </>
-          ) : null}
-          <AppText variant="body" tone="textSecondary">
-            {`Adventure from ${clock(startedAt)}. It is still saved on this device.`}
-          </AppText>
-          <StatRow
-            stats={[
-              { value: formatDistance(meters), label: "Recorded" },
-              { value: seconds === null ? "—" : formatActiveTime(seconds), label: "Active time" },
-              { value: "0", label: "Places added" },
-            ]}
-          />
-          <InfoLine icon="alert" tone="textDanger" text={`${model.reason} No progress was added.`} />
-          <Button label="Keep on this device" icon="archive" onPress={close} />
-          <Button variant="destructive" label="Discard adventure…" icon="trash" disabled={discardDisabled} onPress={onDiscard} />
+          <View style={styles.rejectedFigures}>{figures("Recorded")}</View>
+          <Rule style={styles.rejectedRule} />
+          <View style={styles.rejected} testID="result-rejected-state">
+            <AppText variant="placeholderTitle" tone="textAccent">No rewards added</AppText>
+            <AppText variant="paragraph" tone="textSecondary">{`${model.reason}\nYou can keep the recording on this device.`}</AppText>
+          </View>
+          <View style={[styles.bottom, styles.rejectedActions]}>
+            <Button label="Keep on this device" icon="archive" onPress={close} />
+            <View style={styles.discard}>
+              <TextAction large label="Discard adventure…" tone="textDanger" disabled={discardDisabled} onPress={onDiscard} />
+            </View>
+          </View>
         </>
       );
       break;
@@ -351,7 +368,13 @@ export function AdventureResultView({
 
   const content = (
     <>
-      <AppText variant="title" accessibilityRole="header">{illustration && model.kind === "rejected" ? "Adventure result" : model.title}</AppText>
+      <View style={styles.head}>
+        <AppText variant="pushedTitle" accessibilityRole="header" style={styles.grow} numberOfLines={2}>{title}</AppText>
+        {model.kind === "confirmed" ? (
+          <AppText variant="link" tone="textSuccess" testID="result-sync" style={styles.confirmedNote} accessibilityLabel={`Confirmed at ${model.confirmedAt}`}>Confirmed</AppText>
+        ) : null}
+        <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
+      </View>
       {body}
     </>
   );
@@ -361,22 +384,29 @@ export function AdventureResultView({
 
 const styles = StyleSheet.create({
   inline: { padding: 16, gap: 14, backgroundColor: color.surfaceSheet, borderRadius: radius.sheet },
-  reward: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
-    paddingLeft: 14,
-    paddingRight: 16,
-    borderRadius: radius.rewardCard,
-    backgroundColor: color.surfaceRaised,
-  },
-  rewardText: { flex: 1, gap: 2 },
-  total: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 14, paddingVertical: 10, backgroundColor:color.accentTint, borderRadius:radius.rewardCard },
+  head: { flexDirection: "row", alignItems: "center", gap: 14 },
+  confirmedNote: { marginRight: 12 },
   grow: { flex: 1 },
-  rejected: { alignItems: "center", gap: 10, marginVertical: 4 },
-  levelBlock: { gap: 8 },
-  levelCaption: { flexDirection: "row", gap: 8 },
-  steps: { padding: 16, gap: 14 },
-  step: { flexDirection: "row", alignItems: "flex-start", gap: 14 },
+  // Spacing from the approved frames 29, 47 and 48; the sheet adds 12 between blocks.
+  confirmedFigures: { marginTop: 39 },
+  confirmedRule: { marginTop: 18 },
+  total: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8, marginTop: 15 },
+  confirmedLevel: { gap: 14, marginTop: 6 },
+  after: { marginTop: 8 },
+  breakdownRule: { marginBottom: 8 },
+  share: { marginTop: 17 },
+  pendingFigures: { marginTop: 49 },
+  pendingRule: { marginTop: 29 },
+  estimate: { marginTop: 35 },
+  estimateNote: { marginTop: 19 },
+  savedNote: { marginTop: 73 },
+  rejectedFigures: { marginTop: 49 },
+  rejectedRule: { marginTop: 41 },
+  rejected: { gap: 33, marginTop: 31 },
+  details: { paddingLeft: 40, gap: 6, paddingBottom: 8 },
+  status: { flexDirection: "row", alignItems: "center", gap: 19, marginTop: 53 },
+  step: { flexDirection: "row", alignItems: "flex-start", gap: 14, minHeight: 44 },
+  bottom: { marginTop: "auto", paddingTop: 12, gap: 14 },
+  rejectedActions: { gap: 38 },
+  discard: { alignItems: "center", paddingBottom: 17 },
 });

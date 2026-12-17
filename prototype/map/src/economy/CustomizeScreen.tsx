@@ -1,9 +1,10 @@
-// COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free) and Equipment (items you own). A tile only
-// previews; Profile and the Map change after the server saves. One Save and one Reset cover both sections.
+// COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free), Equipment (items you own) and
+// Backdrops (design/simplicity 21, 22, 25, 72). A choice only previews; Profile and the Map change after the server
+// saves. One Save and one Reset cover all three.
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { itemIcon, largeSprite, miniSprite } from "../avatar/sprites";
+import { itemIcon, miniSprite } from "../avatar/sprites";
 import { BARE_HEAD, type Look } from "../avatar/appearance";
 import {
   CHARACTER_OPTIONS,
@@ -15,19 +16,21 @@ import {
 } from "../avatar/character";
 import { portraitUri } from "../avatar/spriteUris";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, AvatarWorldPresence, Button, Capsule, Icon, ItemTile, OptionTile, Segmented, Swatch, color, haptics, radius } from "../ui";
-import { AvatarStage } from "./AvatarStage";
+import { AppText, Button, Capsule, FlatRow, Icon, OptionTile, Segmented, Swatch, TextAction, color, haptics } from "../ui";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
-import type { BackdropId } from "../progression/rules";
+import { BACKDROPS, type BackdropId } from "../progression/rules";
 import { useEconomy } from "./EconomyProvider";
-import { SLOTS, SLOT_LABELS, lookLabel, sameAvatar, sameLook } from "./model";
+import { SLOTS, SLOT_LABELS, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { CosmeticSlot } from "./types";
 
 type Section = "appearance" | "equipment" | "backdrops";
 type Part = "body" | "hair" | "face";
 const rgb = ([r, g, b]: readonly number[]) => `rgb(${r}, ${g}, ${b})`;
+/** A tick that reads on a light or a dark swatch. */
+const tickOn = ([r, g, b]: readonly number[]) => (r * 0.299 + g * 0.587 + b * 0.114 > 110 ? color.background : "#ffffff");
 
 export function CustomizeScreen() {
   const router = useRouter();
@@ -36,10 +39,10 @@ export function CustomizeScreen() {
   const catalog = economy.state?.catalog ?? [];
   /** Unsaved choices only, so a refreshed saved look is never overwritten by an old preview. */
   const [changes, setChanges] = useState<Partial<Avatar>>({});
-  const params = useLocalSearchParams<{ section?: string }>();
+  const params = useLocalSearchParams<{ section?: string; backdrop?: string }>();
   const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : "appearance");
-  /** The previewed backdrop; null shows the saved one. */
-  const [scene, setScene] = useState<BackdropId | null>(null);
+  /** The previewed backdrop; null shows the saved one. A reward link may open on the scene it granted. */
+  const [scene, setScene] = useState<BackdropId | null>(() => BACKDROPS.find((id) => id === params.backdrop) ?? null);
   const [part, setPart] = useState<Part>("body");
   const [slot, setSlot] = useState<CosmeticSlot>("head");
   const [saving, setSaving] = useState(false);
@@ -58,9 +61,9 @@ export function CustomizeScreen() {
   /** A locked scene is only ever a preview, so it is never part of a save. */
   const sceneChanged = shownScene !== savedScene && sceneOwned;
   const changed = !sameAvatar(preview, saved) || sceneChanged;
+  const lockedScene = section === "backdrops" && !!economy.progression && !sceneOwned;
   const itemsChanged = !sameLook(preview, saved);
   const characterChanged = !sameCharacter(preview, saved);
-  const selected = catalog.find((item) => item.id === preview[slot]);
   const owned = catalog.filter((item) => item.slot === slot && economy.owned.has(item.id));
 
   const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
@@ -116,49 +119,57 @@ export function CustomizeScreen() {
       ))}
     </View>
   );
-  const swatches = (key: "skin" | "hairColour" | "eyes", ids: readonly string[], testPrefix: string) => (
-    <View style={styles.swatches}>
-      {ids.map((id) => (
-        <Swatch
-          key={id}
-          testID={`${testPrefix}-${id}`}
-          colour={rgb(swatch(key, id))}
-          label={(OPTION_NAMES[key] as Record<string, string>)[id]}
-          selected={preview[key] === id}
-          onPress={() => choose(key, id as never)}
-        />
-      ))}
-    </View>
+  const swatches = (key: "skin" | "hairColour" | "eyes", ids: readonly string[], testPrefix: string) =>
+    ids.map((id) => (
+      <Swatch
+        key={id}
+        testID={`${testPrefix}-${id}`}
+        colour={rgb(swatch(key, id))}
+        checkColour={tickOn(swatch(key, id))}
+        label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+        selected={preview[key] === id}
+        onPress={() => choose(key, id as never)}
+      />
+    ));
+  const heading = (title: string) => (
+    <AppText variant="cardTitle" accessibilityRole="header">{title}</AppText>
   );
-  const heading = (title: string, key: keyof Character) => (
-    <AppText variant="sectionHeader">{`${title} · ${(OPTION_NAMES[key] as Record<string, string>)[preview[key]]}`}</AppText>
-  );
+  /** Changing tabs or leaving drops a locked preview: it can never be saved. */
+  const dropLocked = () => {
+    if (!sceneOwned) setScene(null);
+  };
 
   return (
-    <PushedScreen title="Customize" testID="customize-screen" onBack={() => router.back()}>
+    <PushedScreen
+      title="Customize"
+      testID="customize-screen"
+      onBack={() => (lockedScene ? setScene(null) : router.back())}
+      accessory={section === "backdrops" ? undefined : (
+        <Image source={miniSprite(preview)} resizeMode="contain" style={styles.proof} accessibilityRole="image"
+          accessibilityLabel="On map preview" testID="map-preview" />
+      )}
+    >
       {economy.state ? (
+        <View style={styles.sections}>
         <Segmented
           label="Customize section"
           value={section}
-          onChange={setSection}
+          onChange={(value) => {
+            dropLocked();
+            setSection(value);
+          }}
           options={[
+            // A dot marks a section with an unsaved choice.
             { value: "appearance", label: "Appearance", marked: characterChanged },
             { value: "equipment", label: "Equipment", marked: itemsChanged },
             ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
           ]}
         />
+        </View>
       ) : null}
-      <AvatarStage
-        look={preview}
-        backdrop={shownScene}
-        stage={section === "backdrops" ? "picker" : "wardrobe"}
-        bareHead={section === "appearance"}
-        chip={section === "backdrops"
-          ? shownScene === savedScene && !changed
-            ? { label: "Equipped", tone: "success" }
-            : { label: "Preview", tone: "accent" }
-          : changed ? { label: "Preview · not saved", icon: "show" } : justSaved ? { label: "Saved", icon: "check" } : null}
-      />
+      <SceneShowcase look={preview} backdrop={shownScene} bareHead={section === "appearance"} containerStyle={styles.scene}>
+        {justSaved ? <Capsule tone="success" label="Saved" icon="check" testID="stage-chip" style={styles.chip} /> : null}
+      </SceneShowcase>
       {!economy.state ? (
         <OfflineNotice />
       ) : (
@@ -173,12 +184,6 @@ export function CustomizeScreen() {
                 setJustSaved(false);
                 setScene(id);
               }}
-              changed={changed}
-              saving={saving}
-              error={error}
-              onSave={() => void save()}
-              onDiscard={reset}
-              onDone={() => router.back()}
             />
           ) : section === "appearance" ? (
             <>
@@ -194,38 +199,51 @@ export function CustomizeScreen() {
               />
               {part === "body" ? (
                 <>
-                  <AppText variant="sectionHeader">Base character</AppText>
                   <View style={styles.pair}>
-                    {CHARACTER_OPTIONS.base.map((id) => (
-                      <OptionTile
-                        key={id}
-                        testID={`base-${id}`}
-                        size="large"
-                        showLabel
-                        source={{ uri: tile("base", id, 5) }}
-                        label={OPTION_NAMES.base[id]}
-                        selected={preview.base === id}
-                        onPress={() => choose("base", id)}
-                      />
-                    ))}
+                    {CHARACTER_OPTIONS.base.map((id) => {
+                      const chosen = preview.base === id;
+                      return (
+                        <Pressable
+                          key={id}
+                          testID={`base-${id}`}
+                          accessibilityRole="button"
+                          accessibilityLabel={OPTION_NAMES.base[id]}
+                          accessibilityState={{ selected: chosen }}
+                          aria-selected={chosen}
+                          onPress={() => {
+                            haptics.selection();
+                            choose("base", id);
+                          }}
+                          style={({ pressed }) => [styles.body, pressed && styles.pressed]}
+                        >
+                          <Image source={{ uri: portraitUri({ ...preview, base: id }, 12) }} style={styles.portrait} accessibilityIgnoresInvertColors />
+                          <View style={styles.bodyName}>
+                            <AppText variant="link" tone={chosen ? "textAccent" : "textSecondary"} chrome>{OPTION_NAMES.base[id]}</AppText>
+                            {chosen ? <Icon name="check" size={20} color={color.accent} /> : null}
+                          </View>
+                        </Pressable>
+                      );
+                    })}
                   </View>
-                  {heading("Skin tone", "skin")}
-                  {swatches("skin", CHARACTER_OPTIONS.skin, "skin")}
+                  <View style={styles.skin}>
+                    {heading("Skin tone")}
+                    <View style={styles.swatches}>{swatches("skin", CHARACTER_OPTIONS.skin, "skin")}</View>
+                  </View>
                 </>
               ) : part === "hair" ? (
                 <>
-                  {heading("Hairstyle", "hair")}
+                  {heading("Hairstyle")}
                   {tiles("hair", CHARACTER_OPTIONS.hair, "hair")}
-                  {heading("Hair colour", "hairColour")}
-                  {swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}
+                  {heading("Hair colour")}
+                  <View style={styles.swatchRows}>{swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}</View>
                 </>
               ) : (
                 <>
-                  {heading("Eyes", "eyes")}
-                  {swatches("eyes", CHARACTER_OPTIONS.eyes, "eyes")}
-                  {heading("Facial hair", "facialHair")}
+                  {heading("Eyes")}
+                  <View style={styles.swatchRows}>{swatches("eyes", CHARACTER_OPTIONS.eyes, "eyes")}</View>
+                  {heading("Facial hair")}
                   {tiles("facialHair", CHARACTER_OPTIONS.facialHair, "facial")}
-                  {heading("Detail", "detail")}
+                  {heading("Detail")}
                   {tiles("detail", CHARACTER_OPTIONS.detail, "detail")}
                 </>
               )}
@@ -238,72 +256,64 @@ export function CustomizeScreen() {
                 onChange={setSlot}
                 options={SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] }))}
               />
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.slots}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.itemScroll} contentContainerStyle={styles.items}>
                 {owned.map((item) => {
                   const equipped = saved[slot] === item.id;
-                  const previewed = !equipped && preview[slot] === item.id;
+                  const chosen = preview[slot] === item.id;
+                  const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
                   return (
-                    <ItemTile
+                    <Pressable
                       key={item.id}
                       testID={`slot-${item.id}`}
-                      size="small"
-                      source={itemIcon(item.id)}
-                      name={item.name}
-                      state={previewed ? "preview" : equipped ? "equipped" : "owned"}
-                      caption={previewed ? "Preview" : equipped ? "Equipped" : "Owned"}
+                      accessibilityRole="button"
+                      accessibilityLabel={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
+                      accessibilityState={{ selected: chosen }}
+                      aria-selected={chosen}
                       onPress={() => {
                         haptics.selection();
                         choose(slot as keyof Look, item.id);
                       }}
-                    />
+                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                    >
+                      <Image source={itemIcon(item.id)} resizeMode="contain" style={styles.itemArt} accessibilityIgnoresInvertColors />
+                      {equipped ? (
+                        <View style={styles.equipped}>
+                          <Icon name="check" size={18} color={chosen ? color.accent : color.success} />
+                        </View>
+                      ) : null}
+                      <AppText variant="linkSmall" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={2} chrome>
+                        {item.name}
+                      </AppText>
+                    </Pressable>
                   );
                 })}
-                <Pressable
-                  testID="open-shop"
-                  accessibilityRole="button"
-                  accessibilityLabel="Shop"
-                  onPress={() => router.push("/profile/shop")}
-                  style={styles.shopTile}
-                >
-                  <Icon name="shop" size={24} color={color.accent} />
-                  <AppText variant="captionStrong" tone="textAccent" chrome>
-                    Shop
-                  </AppText>
-                </Pressable>
               </ScrollView>
-              <View style={styles.nameRow}>
-                <AppText variant="sheetTitle" style={styles.grow}>
-                  {selected?.name ?? ""}
-                </AppText>
-                <Capsule label={selected?.source === "founder" ? "Founder reward" : selected?.source === "season" ? "Season reward" : "Owned"} icon="owned" />
+              <View style={styles.shop}>
+                <FlatRow testID="open-shop" icon="shop" title="Shop" onPress={() => router.push("/profile/shop")} />
               </View>
             </>
           )}
-          {section === "backdrops" ? null : (
-            <>
-          <View style={styles.actions}>
-            <Button label="Save appearance" icon="check" disabled={!changed} loading={saving} onPress={() => void save()} style={styles.grow} />
-            <Button variant="secondary" label="Reset" disabled={(!changed && !scene) || saving} onPress={reset} />
-          </View>
-          {error ? (
-            <AppText accessibilityRole="alert" tone="textDanger" align="center">
-              {error}
-            </AppText>
-          ) : null}
-          <View style={styles.active} testID="active-look">
-            <View style={styles.grow}>
-              <AppText variant="overline" tone="textTertiary">
-                Active now · saved
-              </AppText>
-              <AppText variant="link">{lookLabel(saved, catalog)}</AppText>
-              <AppText variant="caption" tone="textSecondary">
-                Profile and map keep this until you save
-              </AppText>
+          {lockedScene ? null : error && section === "backdrops" ? (
+            <View style={styles.failure} testID="backdrop-failure">
+              <AppText variant="cardTitle" accessibilityRole="alert" align="center">Couldn’t save your appearance</AppText>
+              <AppText variant="caption" tone="textSecondary" align="center">{error} Your saved look hasn’t changed.</AppText>
+              <Button label="Try again" icon="retry" onPress={() => void save()} loading={saving} />
+              <Button variant="secondary" label="Discard preview" onPress={reset} />
             </View>
-            <Image source={largeSprite(saved)} resizeMode="contain" style={styles.activeCharacter} />
-            <AvatarWorldPresence source={miniSprite(saved)} decorative />
-          </View>
-            </>
+          ) : (
+            <View style={styles.footer}>
+              {error ? (
+                <AppText accessibilityRole="alert" tone="textDanger" align="center">
+                  {error}
+                </AppText>
+              ) : null}
+              <View style={styles.actions}>
+                <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={styles.grow} />
+                <View style={styles.reset}>
+                  <TextAction label="Reset" tone="textPrimary" disabled={(!changed && !scene) || saving} onPress={reset} />
+                </View>
+              </View>
+            </View>
           )}
         </>
       )}
@@ -312,31 +322,30 @@ export function CustomizeScreen() {
 }
 
 const styles = StyleSheet.create({
-  slots: { gap: 12, paddingVertical: 2 },
-  shopTile: {
-    width: 76,
-    height: 76,
-    borderRadius: 18,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: "#ffffff4d",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 4,
-  },
-  pair: { flexDirection: "row", gap: 12 },
+  proof: { width: 38, height: 43 },
+  sections: { marginTop: -5 },
+  scene: { marginTop: 11, marginBottom: 7 },
+  chip: { position: "absolute", left: 12, top: 12 },
+  pressed: { opacity: 0.82 },
+  pair: { flexDirection: "row", marginTop: 1 },
+  body: { flex: 1, alignItems: "center", gap: 6 },
+  portrait: { width: 68, height: 68 },
+  bodyName: { flexDirection: "row", alignItems: "center", gap: 14 },
+  skin: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 4, marginTop: 22 },
+  swatches: { flexDirection: "row", flexWrap: "wrap", marginRight: -6 },
+  swatchRows: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -7 },
   tileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  swatches: { flexDirection: "row", flexWrap: "wrap", marginHorizontal: -2 },
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  actions: { flexDirection: "row", gap: 12 },
+  // Three items across the screen; a longer row scrolls and shows the edge of the next one.
+  // A horizontal ScrollView grows by default; the Shop row sits right under the items.
+  itemScroll: { marginHorizontal: -5, flexGrow: 0 },
+  items: { paddingTop: 3 },
+  shop: { marginTop: 11 },
+  item: { width: 120, alignItems: "center" },
+  itemArt: { width: 86, height: 86 },
+  equipped: { position: "absolute", right: 12, top: 4 },
+  footer: { marginTop: "auto", paddingTop: 16, gap: 8 },
+  actions: { flexDirection: "row", alignItems: "center" },
+  reset: { width: 106, alignItems: "center" },
   grow: { flex: 1 },
-  active: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    padding: 14,
-    borderRadius: radius.card,
-    backgroundColor: color.surfaceRaised,
-  },
-  activeCharacter: { width: 42, height: 52 },
+  failure: { marginTop: "auto", gap: 8, paddingTop: 16 },
 });

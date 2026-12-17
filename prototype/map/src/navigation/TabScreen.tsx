@@ -100,13 +100,13 @@ export function PushedScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingTop: 24, paddingBottom: 24, gap: 20 },
+  content: { flexGrow: 1, paddingTop: 8, paddingBottom: 24, gap: 14 },
   body: {
     flexGrow: 1,
     paddingHorizontal: layout.screenMargin,
     gap: 12,
   },
-  pushedContent: { flexGrow: 1, paddingTop: 4, paddingBottom: 28, gap: 14 },
+  pushedContent: { flexGrow: 1, paddingTop: 12, paddingBottom: 24, gap: 18 },
   pushedBody: { flexGrow: 1, paddingHorizontal: layout.screenMargin, gap: 10 },
   bannerSlot: { paddingHorizontal: 16, paddingBottom: 10 },
 });

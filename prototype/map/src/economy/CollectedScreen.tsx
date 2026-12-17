@@ -1,23 +1,20 @@
-// GOL-04 Reward collected: only the server's confirmed values, before and after. A claim that crosses a level
-// shows the goal and level rewards apart (M10.1 R08).
+// Goal collected (design/simplicity 69): only the server's confirmed values. A claim that crosses a
+// level shows the level rewards apart from the goal's own (M10.1 R08).
 import { useEffect } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { itemIcon } from "../avatar/sprites";
-import { PushedScreen } from "../navigation/TabScreen";
 import { buildReceipt } from "../progression/model";
-import { Actions, Group, ItemStage, RewardRow } from "../progression/parts";
+import { Group, RewardRow } from "../progression/parts";
 import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { levelBounds } from "../progressDisplay";
-import { AppText, Button, Capsule, Coin, ScreenBackground, XpBar, color, layout, radius } from "../ui";
+import { AppText, Button, GlassRoundButton, ScreenBackground, XpBar, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { goalSections, grouped, progressLabel } from "./model";
-
-const burst = require("../../assets/ui/goals/burst.png");
+import { grouped } from "./model";
 
 export function CollectedScreen() {
   const router = useRouter();
@@ -26,7 +23,6 @@ export function CollectedScreen() {
   const xp = Number(params.xp ?? 0);
   const coins = Number(params.coins ?? 0);
   const total = Number(params.totalXp ?? 0);
-  const balance = Number(params.balance ?? 0);
   const level = Number(params.level ?? 1);
   const bounds = levelBounds(level);
   /** M10.1: levels this claim crossed paid their own Coins into the same balance (R08). */
@@ -43,109 +39,56 @@ export function CollectedScreen() {
   useEffect(() => {
     if (seen) void acknowledge(seen);
   }, [seen, acknowledge]);
-  const sections = economy.goals ? goalSections(economy.goals) : null;
-  const next = sections
-    ? [...sections.daily, ...sections.weekly]
-        .filter((c) => c.goal.status === "in_progress")
-        .sort((a, b) => b.goal.progress / b.goal.target - a.goal.progress / a.goal.target)[0]
-    : undefined;
   const done = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
-
-  if (crossed.length) {
-    return (
-      <PushedScreen title="Goal collected" testID="collected-screen" onBack={done}>
-        <ItemStage images={[goalIcon(params.icon ?? "xp")]} backdrop={economy.backdrop} height={195} label={params.title ?? "Goal"} />
-        <AppText variant="sheetTitle" accessibilityRole="header" align="center">{params.title ?? "Goal"}</AppText>
-        <AppText variant="windowHeading" tone="textAccent" align="center">{`+${xp} XP  ·  +${coins} Coins`}</AppText>
-        <Group testID="collected-level-reward">
-          {crossed.map((n, i) => (
-            <RewardRow key={n} divided={i > 0} image={goalIcon("xp")} title={`Level ${n}`}
-              detail={n === level ? `${grouped(total - xp)} → ${grouped(total)} XP` : "Level reward"}
-              trailing={levelCoins(n) ? { text: `+${levelCoins(n)} Coins`, tone: "textAccent" } : undefined} />
-          ))}
-          {unlocked.map((item) => (
-            <RewardRow key={item.id} divided image={itemIcon(item.id)} title={item.name} detail={`${item.slot} unlocked`}
-              onPress={() => router.push(`/item/${item.id}`)} />
-          ))}
-        </Group>
-        <AppText variant="body" tone="textSecondary">Your goal and level rewards are separate.</AppText>
-        <Actions>
-          <Button label="Back to goals" icon="check" onPress={done} />
-        </Actions>
-      </PushedScreen>
-    );
-  }
+  const remaining = `${grouped(Math.max(0, bounds.end - total))} XP to level ${level + 1}`;
 
   return (
     <ScreenBackground>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={320} footInset={70} cell={6} style={styles.scene}
-            behind={<Image source={burst} resizeMode="contain" style={styles.burst} />} />
-          <SafeAreaView edges={["top"]} style={styles.badge}>
-            <Capsule tone="gold" icon="check" label="Collected" style={styles.centred} />
-          </SafeAreaView>
+      <SafeAreaView style={styles.safe} testID="collected-screen">
+        <View style={styles.top}>
+          <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={done} />
         </View>
-        <SafeAreaView testID="collected-screen" edges={["left", "right", "bottom"]} style={styles.body}>
-          <AppText variant="title" accessibilityRole="header" align="center">{`+${xp} XP  ·  +${coins} coins`}</AppText>
-          <AppText variant="subtitle" tone="textSecondary" align="center">
-            {`${params.title ?? ""} · ${params.cadence === "weekly" ? "Weekly" : "Daily"} goal`}
-          </AppText>
-          <View style={styles.panel}>
-            <View style={styles.row}>
-              <AppText variant="goalLevel" tone="textAccent" style={styles.grow}>{`Level ${level}`}</AppText>
-              <AppText variant="cardStat" tone="textSecondary">{`${grouped(Math.max(0, bounds.end - total))} XP to level ${level + 1}`}</AppText>
-            </View>
-            <XpBar
-              levelStartXp={bounds.start}
-              levelEndXp={bounds.end}
-              confirmedXp={total}
-              accessibilityLabel={`Level ${level}, ${grouped(total)} of ${grouped(bounds.end)} XP`}
-            />
-            <AppText variant="cardTitle">{`${grouped(total - xp)} → ${grouped(total)} / ${grouped(bounds.end)} XP`}</AppText>
-            <AppText variant="caption" tone="textTertiary">
-              Goal XP · separate from discovery and capture XP
-            </AppText>
+        <ScrollView contentContainerStyle={styles.content}>
+          <AppText variant="title" tone="textAccent" accessibilityRole="header" align="center">Goal collected</AppText>
+          <SceneShowcase bleed containerStyle={styles.scene} look={economy.look} backdrop={economy.backdrop} />
+          <View style={styles.totals} accessible accessibilityLabel={`${params.title ?? "Goal"}: ${xp} XP and ${coins} coins collected`}>
+            <AppText variant="rewardTotal" tone="textAccent" align="center">{`+${grouped(xp)} XP    +${grouped(coins)} coins`}</AppText>
           </View>
-          <View style={[styles.panel, styles.row]}>
-            <Coin size={32} />
-            <View style={styles.grow}>
-              <AppText variant="cardTitle">Coin balance</AppText>
-              <AppText variant="caption" tone="textSecondary">
-                Ready to spend in the Shop
-              </AppText>
-            </View>
-            <AppText variant="coinValue" tone="textAccent">{`${grouped(balance - coins)} → ${grouped(balance)}`}</AppText>
-          </View>
-          {next ? (
-            <View style={[styles.panel, styles.row]}>
-              <Image source={goalIcon(next.goal.icon)} style={styles.icon} />
-              <View style={styles.grow}>
-                <AppText variant="caption" tone="textSecondary">
-                  Closest next goal
-                </AppText>
-                <AppText variant="cardTitle">{`${next.goal.title} · ${progressLabel(next.goal)}`}</AppText>
-              </View>
-            </View>
+          <XpBar
+            levelStartXp={bounds.start}
+            levelEndXp={bounds.end}
+            confirmedXp={total}
+            accessibilityLabel={`Level ${level}, ${grouped(total)} of ${grouped(bounds.end)} XP`}
+          />
+          <AppText variant="cardTitle" tone="textSecondary" align="center" style={styles.remaining}>{remaining}</AppText>
+          {crossed.length ? (
+            <Group testID="collected-level-reward">
+              {crossed.map((n, i) => (
+                <RewardRow key={n} divided={i > 0} image={goalIcon("xp")} title={`Level ${n}`} detail="Level reward"
+                  trailing={levelCoins(n) ? { text: `+${levelCoins(n)} Coins`, tone: "textAccent" } : undefined} />
+              ))}
+              {unlocked.map((item) => (
+                <RewardRow key={item.id} divided image={itemIcon(item.id)} title={item.name} detail={`${item.slot} unlocked`}
+                  onPress={() => router.push(`/item/${item.id}`)} />
+              ))}
+            </Group>
           ) : null}
-          <Button label="Back to goals" icon="check" onPress={done} />
-        </SafeAreaView>
-      </ScrollView>
+          <View style={styles.action}>
+            <Button label="Done" icon="check" onPress={done} />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
     </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1 },
-  hero: { height: 320 },
-  scene: { borderRadius: 0, borderWidth: 0 },
-  burst: { position: "absolute", width: 190, height: 190, top: 84, alignSelf: "center" },
-  badge: { position: "absolute", top: 12, left: 0, right: 0, alignItems: "center" },
-  centred: { alignSelf: "center" },
-  body: { paddingHorizontal: layout.screenMargin, paddingVertical: 16, gap: 12 },
-  panel: { padding: 16, gap: 8, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  grow: { flex: 1 },
-  icon: { width: 44, height: 44 },
+  safe: { flex: 1 },
+  top: { alignItems: "flex-end", paddingHorizontal: layout.screenMargin, paddingTop: 8 },
+  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 4, paddingBottom: 17 },
+  scene: { marginTop: 46 },
+  totals: { marginTop: 48, marginBottom: 73 },
+  remaining: { marginTop: 22, marginBottom: 24 },
+  action: { marginTop: "auto" },
 });

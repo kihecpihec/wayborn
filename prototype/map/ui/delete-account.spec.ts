@@ -9,7 +9,7 @@ async function openSheet(page: Page) {
   await page.getByTestId('profile-screen').getByRole('button', { name: 'Settings', exact: true }).click();
   await page.getByTestId('settings-account').click();
   await page.getByTestId('account-delete').click();
-  await expect(sheet(page).getByRole('heading', { name: 'Delete your account?' })).toBeVisible();
+  await expect(sheet(page).getByRole('heading', { name: 'Delete account?' })).toBeVisible();
 }
 
 test('DELETE-01: deletion needs the typed word, can be cancelled, keeps the account when the call fails, then removes it', async ({ page }) => {

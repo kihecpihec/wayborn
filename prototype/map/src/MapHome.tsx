@@ -4,7 +4,6 @@
 // adventure except the player's explicit actions.
 import { useEffect, useMemo, useState } from "react";
 import { countdownText } from "./competition/model";
-import {Pressable} from "react-native";
 import { useMapStyle } from "./settings/MapStyle";
 import { useGuild } from "./guild/GuildProvider";
 import {
@@ -13,13 +12,14 @@ import {
   View,
   useWindowDimensions,
   type LayoutChangeEvent,
+  type StyleProp,
+  type TextStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
-import { faceSprite } from "./avatar/sprites";
 import { useEconomy } from "./economy/EconomyProvider";
 import { contextualLocationRequest } from "./locationExplanation";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
@@ -30,8 +30,7 @@ import { explanationNeeded } from "./locationAccess";
 import { markLocationExplained, wasLocationExplained } from "./locationExplained";
 import { useWalkSession } from "./WalkSession";
 import { useSpecialization } from "./specialization/SpecializationProvider";
-import { modeLabel, modeStat, specializationLabel, type ActivityMode } from "./activityMode";
-import { confirmedProgressKnown } from "./profile/profileModel";
+import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
 import { useSync } from "./SyncProvider";
 import { discoveryBoundaries } from "./discovery.ts";
 import { mapScreen, hudStatusLabel, PAUSE_NOTE } from "./mapScreen";
@@ -39,36 +38,34 @@ import { shownPosition } from "./idlePosition";
 import { useIdlePosition } from "./useIdlePosition";
 import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
-import { newPlaces } from "./adventureSummary";
 import {
   ESTIMATED_XP_PER_PLACE,
   formatActiveTime,
   formatArea,
   formatDistance,
-  levelBounds,
+  summaryDistance,
 } from "./progressDisplay";
 import {
-  AdventurePanel,
+  AppText,
   Button,
-  Chip,
   DiscoveryEstimateChip,
+  Figures,
   GlassRoundButton,
-  GlassSurface,
   GpsStatusChip,
   MapHud,
+  MapPill,
+  MapSheet,
   ModeChooser,
   MapNotice,
-  PlayerChip,
+  TextAction,
   color,
   confirmAction,
   haptics,
-  layout,
-  shadow,
   useReduceMotion,
 } from "./ui";
 
-const clock = (at: number) =>
-  new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+/** What the player was doing, for "Wayborn closed during your …". */
+const OUTING: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };
 
 /** Re-renders every second while `on` (paused time on M2-04). */
 function useNow(on: boolean) {
@@ -95,7 +92,7 @@ export default function MapHome() {
   const [lowerHeight, setLowerHeight] = useState(0);
   const [busy, setBusy] = useState(false);
   // Mode selection (M2-02): open before an adventure starts; the choice lasts for that adventure only.
-  const { specialization, defaultMode } = useSpecialization();
+  const { defaultMode } = useSpecialization();
   const [choosing, setChoosing] = useState(false);
   const [chosen, setChosen] = useState<ActivityMode | null>(null);
 
@@ -213,35 +210,19 @@ export default function MapHome() {
   const sessionPlaces = [...discovery.cells].filter(
     (c) => !walks.confirmed.has(c),
   ).length;
-  const recoveryPlaces = recovery?.summary
-    ? newPlaces(recovery.summary.cells, walks.confirmed)
-    : null;
 
   const now = useNow(model.mode === "paused" || model.mode === "interrupted");
   const heldMs =
     held.totalMs + (held.since === null ? 0 : Math.max(0, now - held.since));
 
-  const level = Math.max(1, walks.progress.level);
-  const bounds = levelBounds(level);
-  // The chip shows confirmed values only; before the first progress download there are none.
-  const progressKnown = confirmedProgressKnown({
-    status: walks.status,
-    progress: walks.progress,
-    results: walks.results,
-    sync: {
-      availability: sync.snapshot.availability,
-      downloaded: sync.snapshot.lastReport !== null && sync.snapshot.lastReport.paused === null,
-    },
-  });
-
   async function finishAdventure() {
     const id = activeWalkId ?? `session-${completed.length + 1}`;
     if (!saveError) {
       const confirmed = await confirmAction({
-        title: "Finish this adventure?",
-        message: `${modeLabel(shownMode)} · ${distance} · ${activeTime} active. ${walks.status === "unavailable" ? "It stays in this browser session only." : "It is saved on this device first and syncs when you are online."} A finished adventure can't be resumed.`,
+        title: "Finish adventure?",
+        message: `${modeLabel(shownMode)} · ${summaryDistance(meters)} · ${activeTime} active\n${walks.status === "unavailable" ? "It stays in this browser session only." : "Saved on this device first, then synced when online."} You can’t resume after this.`,
         confirmLabel: "Finish adventure",
-        cancelLabel: "Keep going",
+        cancelLabel: "Cancel",
       });
       if (!confirmed) return;
       haptics.primaryAction();
@@ -294,12 +275,11 @@ export default function MapHome() {
   const sheetRoute = usePathname().startsWith("/adventure/");
   const { height: windowHeight } = useWindowDimensions();
   const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
-  const chromeTop =
-    model.top === "hud" ? top + 66 + 10 + layout.chipHeight + 8 : top + 48 + 8;
+  const bottomPad = Math.max(insets.bottom, 12) + 8;
   const onControlsLayout = (e: LayoutChangeEvent) =>
     setControlsHeight(e.nativeEvent.layout.height);
 
-  const placesLabel = `${sessionPlaces} new ${sessionPlaces === 1 ? "place" : "places"} · ≈ +${sessionPlaces * ESTIMATED_XP_PER_PLACE} XP · pending`;
+  const placesLabel = `${sessionPlaces} new ${sessionPlaces === 1 ? "place" : "places"}  ·  ≈ +${sessionPlaces * ESTIMATED_XP_PER_PLACE} XP pending`;
   const showGuidance = !model.notice && (!model.gps || model.gps.state === "good");
   const showToast =
     (model.mode === "recording" ||
@@ -307,128 +287,124 @@ export default function MapHome() {
       model.mode === "interrupted") &&
     sessionPlaces > 0;
 
+  const finishButton = (
+    <Button
+      label="Finish"
+      accessibilityLabel="Finish adventure"
+      icon="flag"
+      variant="secondary"
+      loading={saving}
+      compact
+      onPress={() => void finishAdventure()}
+      style={styles.finish}
+    />
+  );
+  const resumeRow = (
+    <View style={styles.row}>
+      <Button style={styles.grow} label="Resume" icon="play" onPress={() => start()} disabled={!canStart} />
+      {finishButton}
+    </View>
+  );
+  const sheetTitle = (title: string, tone: "textAccent" | "textPrimary" = "textPrimary") => (
+    <AppText variant={tone === "textAccent" ? "stat" : "sheetTitle"} tone={tone} align="center" accessibilityRole="header"
+      numberOfLines={1} adjustsFontSizeToFit style={tone === "textAccent" ? styles.pausedTitle : styles.stoppedTitle}>
+      {title}
+    </AppText>
+  );
+  const sheetNote = (text: string, style?: StyleProp<TextStyle>) => (
+    <AppText variant="cardTitle" tone="textSecondary" align="center" style={style}>
+      {text}
+    </AppText>
+  );
+
   const panel = (() => {
     switch (model.mode) {
       case "paused":
         return (
-          <AdventurePanel
-            testID="adventure-paused"
-            title="Adventure paused"
-            subtitle={
-              walks.status === "ready"
-                ? "Recording is stopped. Your trail is safe on this device."
-                : "Recording is stopped. This browser keeps your trail for this session only."
-            }
-            stats={[
-              { value: distance, label: "Distance" },
-              { value: activeTime, label: "Active time" },
-              {
-                value: formatActiveTime(heldMs / 1000),
-                label: "Paused, not counted",
-                muted: true,
-              },
-            ]}
-            info={{
-              icon: "shieldCheck",
-              text: PAUSE_NOTE,
-            }}
-          >
-            <Button
-              label="Resume"
-              icon="play"
-              onPress={() => start()}
-              disabled={!canStart}
-            />
-            <Button
-              variant="secondary"
-              label="Finish adventure"
-              icon="flag"
-              loading={saving}
-              onPress={() => void finishAdventure()}
-            />
-          </AdventurePanel>
+          <MapSheet testID="adventure-paused" bottom={bottomPad}>
+            {sheetTitle("Paused", "textAccent")}
+            <View style={styles.pausedFigures}>
+              <Figures
+                items={[
+                  { value: summaryDistance(meters), label: "Distance" },
+                  { value: activeTime, label: "Active time" },
+                  { value: formatActiveTime(heldMs / 1000).padStart(5, "0"), label: "Paused" },
+                ]}
+              />
+            </View>
+            {sheetNote(PAUSE_NOTE, styles.pausedNote)}
+            {walks.status === "ready" ? null : sheetNote("This browser keeps your trail for this session only.")}
+            <View style={styles.pausedActions}>{resumeRow}</View>
+          </MapSheet>
         );
       case "interrupted":
         if (model.notice) return null;
         return (
-          <AdventurePanel
-            testID="adventure-interrupted"
-            title="Adventure interrupted"
-            subtitle={
+          <MapSheet testID="adventure-interrupted" bottom={bottomPad}>
+            {sheetTitle("Adventure interrupted")}
+            {sheetNote(
               notice === "background"
                 ? "Wayborn went into the background, so recording stopped."
-                : "Recording stopped at your last accepted point."
-            }
-            stats={[
-              { value: distance, label: "Distance" },
-              { value: activeTime, label: "Active time" },
-              {
-                value: formatActiveTime(heldMs / 1000),
-                label: "Stopped, not counted",
-                muted: true,
-              },
-            ]}
-            info={{
-              icon: "shieldCheck",
-              text: "Time away never counts.",
-            }}
-          >
-            <Button
-              label="Resume"
-              icon="play"
-              onPress={() => start()}
-              disabled={!canStart}
-            />
-            <Button
-              variant="secondary"
-              label="Finish adventure"
-              icon="flag"
-              loading={saving}
-              onPress={() => void finishAdventure()}
-            />
-          </AdventurePanel>
+                : "Recording stopped at your last accepted point.",
+              styles.stoppedNote,
+            )}
+            <View style={styles.stoppedFigures}>
+              <Figures
+                items={[
+                  { value: summaryDistance(meters), label: "Distance" },
+                  { value: activeTime, label: "Active time" },
+                  { value: formatActiveTime(heldMs / 1000), label: "Stopped" },
+                ]}
+              />
+            </View>
+            {sheetNote("Time away never counts.")}
+            {resumeRow}
+          </MapSheet>
         );
       case "recovery":
         return (
-          <AdventurePanel
-            testID="adventure-recovery"
-            title="Adventure interrupted"
-            subtitle={`${modeLabel(shownMode)} from ${clock(recovery?.summary?.startedAt ?? draft!.at)}. Wayborn closed while it was recording.`}
-            stats={[
-              { value: distance, label: "Distance" },
-              { value: activeTime, label: "Active time" },
-              {
-                value: recoveryPlaces === null ? "–" : String(recoveryPlaces),
-                label: "New places (≈)",
-                muted: true,
-                accessibilityLabel: `About ${recoveryPlaces ?? 0} new places, estimate`,
-              },
-            ]}
-            info={{
-              icon: "shieldCheck",
-              text: "Saved up to your last point. Time away never counts.",
-            }}
-          >
-            <Button
-              label="Finish and save"
-              icon="flag"
-              loading={busy}
-              disabled={walks.busy}
-              onPress={() => void settleDraft("recover")}
-            />
-            <Button
-              variant="destructive"
-              label="Discard adventure…"
-              icon="trash"
-              disabled={busy || walks.busy}
-              onPress={() => void settleDraft("discard")}
-            />
-          </AdventurePanel>
+          <MapSheet testID="adventure-recovery" bottom={bottomPad}>
+            {sheetTitle("Adventure interrupted")}
+            {sheetNote(`Wayborn closed during your ${OUTING[shownMode]}.`, styles.stoppedNote)}
+            <View style={styles.stoppedFigures}>
+              <Figures
+                items={[
+                  { value: summaryDistance(meters), label: "Recorded" },
+                  { value: activeTime, label: "Active time" },
+                ]}
+              />
+            </View>
+            <View style={styles.save}>
+              <Button
+                label="Finish and save"
+                icon="check"
+                loading={busy}
+                disabled={walks.busy}
+                onPress={() => void settleDraft("recover")}
+              />
+            </View>
+            <View style={styles.discard}>
+              <TextAction
+                large
+                label="Discard adventure…"
+                tone="textDanger"
+                disabled={busy || walks.busy}
+                onPress={() => void settleDraft("discard")}
+              />
+            </View>
+          </MapSheet>
         );
       default:
         return null;
     }
   })();
+
+  const idleControls = (model.mode === "idle" || model.mode === "finished") && !(model.mode === "idle" && detail);
+  // The HUD belongs to a live adventure; a sheet shows its own figures.
+  const showHud = model.top === "hud" && !panel;
+  const chromeTop = showHud ? top + 77 + 10 + 34 + 8 : top + 32 + 8;
+  // "Reset in 2d 6h": only on the idle Map.
+  const showReset = model.mode === "idle" && !choosing && !!season?.endsAt;
 
   return (
     <View testID="map-home" style={styles.home}>
@@ -446,7 +422,7 @@ export default function MapHome() {
           insets={{
             top: chromeTop,
             bottom: Math.max(controlsHeight + 8, sheetCover),
-            attribution: lowerHeight + Math.max(insets.bottom, 12) + 16,
+            attribution: lowerHeight + bottomPad + 8,
           }}
           recenter={recenter + idle.openings}
           focus={focus}
@@ -460,20 +436,17 @@ export default function MapHome() {
       </View>
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
-        {model.top === "player" ? (
-          <>
-          <PlayerChip
-          portrait={faceSprite(look)}
-            level={progressKnown ? level : null}
-            confirmedXp={walks.progress.xp}
-            levelStartXp={bounds.start}
-            levelEndXp={bounds.end}
+        {showReset && season?.endsAt ? (
+          <MapPill
+            style={styles.reset}
+            label={ground.stale || season.endsAt <= frontier.now
+              ? "Refreshing territory"
+              : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
+            accessibilityHint="Opens the season"
+            onPress={() => router.push({ pathname: "/frontier", params: { page: "season" } })}
           />
-          {season?.endsAt ? <Pressable hitSlop={8} accessibilityRole="button" onPress={()=>router.push({pathname:"/frontier",params:{page:"season"}})}>
-            <Chip surface="glass" icon="timer" label={ground.stale || season.endsAt <= frontier.now ? "Refreshing territory":"Reset in "+countdownText(season.endsAt-frontier.now)}/>
-          </Pressable> : null}
-          </>
-        ) : (
+        ) : null}
+        {showHud ? (
           <>
             <MapHud
               testID="map-hud"
@@ -484,13 +457,13 @@ export default function MapHome() {
               activityIcon={shownMode}
             />
             {rate && (
-              <Chip testID="mode-rate" label={`${rate.label} ${rate.value}`} icon="timer" surface="glass" />
+              <MapPill testID="mode-rate" label={`${rate.label} ${rate.value}`} style={styles.chip} />
             )}
             {showGuidance && capturedArea && (
-              <DiscoveryEstimateChip testID="capture-estimate" label={loopStart ? `${Math.round(loopStart.distanceM)} m to close · Capture ≈ ${capturedArea}` : `Capture ≈ ${capturedArea}`} />
+              <DiscoveryEstimateChip testID="capture-estimate" label={loopStart ? `${Math.round(loopStart.distanceM)} m to close  ·  Capture ≈ ${capturedArea}` : `Capture ≈ ${capturedArea}`} />
             )}
             {showGuidance && !capturedArea && loopStart && (
-              <Chip testID="close-loop" label={`${Math.round(loopStart.distanceM)} m to close the loop`} icon="route" surface="gold" />
+              <DiscoveryEstimateChip testID="close-loop" label={`${Math.round(loopStart.distanceM)} m to close the loop`} />
             )}
             {showGuidance && !loopStart && !capturedArea && showToast && (
               <DiscoveryEstimateChip
@@ -499,78 +472,89 @@ export default function MapHome() {
               />
             )}
           </>
-        )}
+        ) : null}
       </View>
 
       <View
-        style={[
-          styles.bottom,
-          { paddingBottom: Math.max(insets.bottom, 12) + 8 },
-        ]}
+        style={[styles.bottom, { paddingBottom: bottomPad }]}
         pointerEvents="box-none"
         onLayout={onControlsLayout}
       >
-        {!panel && (
-          <View style={styles.side} pointerEvents="box-none">
-            <GlassRoundButton
-              icon="layers"
-              accessibilityLabel={
-                pixel
-                  ? "Map style: pixel. Switch to standard map"
-                  : "Map style: standard. Switch to pixel map"
-              }
-              testID="map-style"
-              onPress={() => {
-                haptics.selection();
-                setMapStyle(pixel ? "standard" : "pixel");
-              }}
-            />
-            <GlassRoundButton
-              icon="locate"
-              accessibilityLabel={
-                point ? "Recenter on your position" : "Recenter the map"
-              }
-              testID="map-recenter"
-              onPress={() => {
-                clearMapFocus();
-                setRecenter((value) => value + 1);
-                // Recenter works without an adventure; without permission it explains and asks.
-                if (!point && !idle.granted) void idle.askToLocate();
-              }}
-            />
-          </View>
-        )}
+        <View style={styles.side} pointerEvents="box-none">
+          <GlassRoundButton
+            icon="layers"
+            accessibilityLabel={
+              pixel
+                ? "Map style: pixel. Switch to standard map"
+                : "Map style: standard. Switch to pixel map"
+            }
+            testID="map-style"
+            onPress={() => {
+              haptics.selection();
+              setMapStyle(pixel ? "standard" : "pixel");
+            }}
+          />
+          <GlassRoundButton
+            icon="locate"
+            accessibilityLabel={
+              point ? "Recenter on your position" : "Recenter the map"
+            }
+            testID="map-recenter"
+            onPress={() => {
+              clearMapFocus();
+              setRecenter((value) => value + 1);
+              // Recenter works without an adventure; without permission it explains and asks.
+              if (!point && !idle.granted) void idle.askToLocate();
+            }}
+          />
+        </View>
         <View
           style={styles.lower}
           pointerEvents="box-none"
           onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
         >
-          {model.gps && !model.notice && (
-            <GpsStatusChip
-              testID="gps-status"
-              state={model.gps.state}
-              label={model.gps.label}
-            />
+          {model.mode === "recording" && model.gps && !model.notice && (
+            <View style={styles.status}>
+              <GpsStatusChip
+                testID="gps-status"
+                state={model.gps.state}
+                label={model.gps.label}
+              />
+            </View>
+          )}
+          {model.mode === "searching" && !model.notice && model.gps && (
+            <View style={styles.searching}>
+              <MapNotice
+                testID="gps-status"
+                kind="gps-lost"
+                icon="locate"
+                title="Finding GPS"
+                body={model.gps.label}
+              />
+            </View>
           )}
           {model.notice &&
             model.mode !== "paused" &&
             model.mode !== "recovery" && (
-              <MapNotice
-                testID="map-notice"
-                kind={model.notice.kind}
-                title={model.notice.title}
-                body={model.notice.body}
-                action={
-                  model.notice.action && {
-                    label:
-                      model.notice.action.id === "retry-discovery" &&
-                      retryingDiscovery
-                        ? "Retrying…"
-                        : model.notice.action.label,
-                    onPress: () => onNoticeAction(model.notice!.action!.id),
+              <View style={styles.notice}>
+                <MapNotice
+                  testID="map-notice"
+                  kind={model.notice.kind}
+                  title={model.notice.title}
+                  body={model.notice.body}
+                  urgent={model.mode === "recording" && (model.notice.kind === "weak-gps" || model.notice.kind === "gps-lost")}
+                  action={
+                    model.notice.action && {
+                      label:
+                        model.notice.action.id === "retry-discovery" &&
+                        retryingDiscovery
+                          ? "Retrying…"
+                          : model.notice.action.label,
+                      onPress: () => onNoticeAction(model.notice!.action!.id),
+                    }
                   }
-                }
-              />
+                />
+              </View>
             )}
           {/* Said while recording, so no effort is lost without the player knowing (D22). */}
           {underway && capturePreview.oversized && !model.notice && model.mode !== "paused" && (
@@ -582,7 +566,6 @@ export default function MapHome() {
               body="Try smaller loops under 4 km². Stay on safe paths."
             />
           )}
-          {panel}
           {model.mode === "idle" && !choosing && detail && (
             <TerritoryPanel detail={detail} onClose={() => setSelected(null)} />
           )}
@@ -595,13 +578,13 @@ export default function MapHome() {
               onPress={() => router.push("/username")}
             />
           )}
-          {(model.mode === "idle" || model.mode === "finished") && !(model.mode === "idle" && detail) &&
+          {idleControls &&
             (choosing ? (
               <ModeChooser
                 testID="mode-chooser"
+                bottom={bottomPad}
                 selected={startMode}
                 defaultMode={defaultMode}
-                specializationLabel={specializationLabel(specialization)}
                 onSelect={setChosen}
                 onBegin={() => void beginAdventure(startMode)}
                 onCancel={() => {
@@ -625,36 +608,18 @@ export default function MapHome() {
             <Button
               variant="secondary"
               label="Cancel GPS search"
-              style={styles.darkCapsule}
-              icon="close"
+              style={styles.cancelSearch}
               onPress={() => dispatch({ type: "cancel" })}
             />
           )}
-          {(model.mode === "recording" ||
-            (model.mode === "interrupted" && model.notice)) && (
+          {model.mode === "recording" && (
             <View style={styles.row}>
-              {model.mode === "recording" ? (
-                <Button
-                  style={styles.grow}
-                  label="Pause"
-                  icon="pause"
-                  onPress={() => dispatch({ type: "pause" })}
-                />
-              ) : (
-                <Button
-                  style={styles.grow}
-                  label="Resume"
-                  icon="play"
-                  onPress={() => start()}
-                  disabled={!canStart}
-                />
-              )}
-              <FinishFlag
-                busy={saving}
-                onPress={() => void finishAdventure()}
-              />
+              <Button style={styles.grow} label="Pause" icon="pause" onPress={() => dispatch({ type: "pause" })} />
+              {finishButton}
             </View>
           )}
+          {model.mode === "interrupted" && model.notice && resumeRow}
+          {panel}
         </View>
       </View>
       {needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
@@ -664,43 +629,32 @@ export default function MapHome() {
   );
 }
 
-/** The flag button next to Pause (M2-03): opens the finish confirmation (M2-05). */
-function FinishFlag({ onPress, busy }: { onPress: () => void; busy: boolean }) {
-  return (
-    <View style={styles.flagShadow}>
-      <GlassSurface radius={28} tone="panel" style={styles.flag}>
-        <Button
-          variant="secondary"
-          label=""
-          accessibilityLabel="Finish adventure"
-          icon={busy ? undefined : "flag"}
-          loading={busy}
-          onPress={onPress}
-          style={styles.flagButton}
-        />
-      </GlassSurface>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: color.background },
   top: { position: "absolute", left: 16, right: 16, gap: 10 },
-  bottom: { position: "absolute", left: 16, right: 16, bottom: 0, gap: 12 },
-  side: { alignSelf: "flex-end", gap: 10, marginBottom: 2 },
+  reset: { alignSelf: "flex-end", marginTop: 10 },
+  chip: { alignSelf: "flex-start" },
+  bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
+  // Room between the round buttons and the action for the map's attribution line.
+  side: { alignSelf: "flex-end", gap: 10, marginBottom: 38 },
   lower: { gap: 12 },
-  // M2-11 draws Cancel as a dark navy capsule so it reads over pale fog.
+  // The dark capsules of the Map read over pale fog.
   darkCapsule: { backgroundColor: color.surfacePanel },
-  row: { flexDirection: "row", gap: 12 },
+  row: { flexDirection: "row", gap: 13 },
   grow: { flex: 1 },
-  flagShadow: { borderRadius: 28, boxShadow: shadow.glass },
-  flag: { width: 64, height: layout.buttonHeight },
-  flagButton: {
-    minHeight: layout.buttonHeight,
-    paddingHorizontal: 0,
-    backgroundColor: "transparent",
-    borderWidth: 0,
-    boxShadow: "none",
-    gap: 0,
-  },
+  finish: { minWidth: 115, paddingHorizontal: 14, backgroundColor: color.backgroundDeep },
+  // Spacing from the approved frames 10, 11, 12, 45 and 46; the sheets add 16 between blocks.
+  status: { marginBottom: 5 },
+  notice: { marginHorizontal: -4, marginBottom: 2 },
+  searching: { marginHorizontal: -4, marginBottom: 8 },
+  cancelSearch: { backgroundColor: color.surfaceSheet },
+  pausedTitle: { marginTop: 3 },
+  pausedFigures: { marginTop: 12 },
+  pausedNote: { marginTop: 23 },
+  pausedActions: { marginTop: 39 },
+  stoppedTitle: { marginTop: 5 },
+  stoppedNote: { marginTop: -5 },
+  stoppedFigures: { marginTop: 15 },
+  save: { marginTop: 11 },
+  discard: { alignItems: "center", marginTop: 9, paddingBottom: 4 },
 });

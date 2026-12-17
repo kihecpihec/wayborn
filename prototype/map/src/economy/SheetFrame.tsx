@@ -7,11 +7,12 @@ import { color, layout, radius } from "../ui";
 export function SheetFrame({ testID, scroll = false, children }: { testID: string; scroll?: boolean; children: ReactNode }) {
   const bottom = Math.max(useSafeAreaInsets().bottom, 16);
   const content = (
-    <View style={[styles.content, { paddingBottom: bottom }]} testID={testID}>
+    <View style={[styles.content, scroll && styles.grow, { paddingBottom: bottom + (scroll ? 18 : 0) }]} testID={testID}>
       {children}
     </View>
   );
-  const body = scroll ? <ScrollView bounces={false}>{content}</ScrollView> : content;
+  // Content grows to the sheet's height, so a screen can keep its action at the bottom.
+  const body = scroll ? <ScrollView bounces={false} contentContainerStyle={styles.grow}>{content}</ScrollView> : content;
   // A scrolling sheet is a native "modal" page sheet (see the item route in the signed-in layout):
   // UIKit gives it a full-height screen, so a plain flex:1 frame and ScrollView are reliable. The
   // short sheets use "formSheet" with fitToContents, whose content must size itself.
@@ -26,7 +27,7 @@ export function SheetFrame({ testID, scroll = false, children }: { testID: strin
   }
   return (
     <View style={styles.webScrim}>
-      <View style={styles.webSheet}>
+      <View style={[styles.webSheet, scroll && styles.webTall]}>
         <View style={styles.grabber} />
         {body}
       </View>
@@ -37,6 +38,9 @@ export function SheetFrame({ testID, scroll = false, children }: { testID: strin
 const styles = StyleSheet.create({
   native: { backgroundColor: color.surfaceSheet },
   fill: { flex: 1 },
+  grow: { flexGrow: 1 },
+  // As a native page sheet: nearly the full height of the screen.
+  webTall: { height: "92%" },
   content: { paddingHorizontal: layout.screenMargin, paddingTop: 22, gap: 12 },
   webScrim: { flex: 1, justifyContent: "flex-end", backgroundColor: "#0a122466" },
   webSheet: {

@@ -4,10 +4,10 @@ import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import { AppText, Button, Capsule, Icon, Segmented, color, haptics, radius, useReduceMotion } from "../ui";
+import { SceneShowcase } from "../showcase/SceneShowcase";
+import { AppText, BlockHead, Button, Segmented, haptics, useReduceMotion } from "../ui";
 import { SIGNATURES, signaturePath } from "./rules";
-import { Actions, SectionHead } from "./parts";
+import { Actions } from "./parts";
 import { CollectionStale, ProgressUnavailable } from "./states";
 
 const ENTRANCE_NAMES = { loopkeeper: "Compass orbit", pathfinder: "Constellation", wayfarer: "Ribbons" };
@@ -90,35 +90,31 @@ export function SignatureScreen() {
 
   return (
     <PushedScreen title={signature.name} testID="signature-screen" onBack={back}>
-      <CharacterShowcase look={preview} backdrop={economy.backdrop} height={233} footInset={30} cell={6}
-        entrance={replay || shownEntrance === "on" ? variant : null} replay={replay}>
-        <Capsule tone="accent" label="Preview" style={styles.chip} />
-      </CharacterShowcase>
-      <SectionHead title="Colors" {...(reduce ? {} : { action: "Play motion", onPress: () => setReplay((n) => n + 1) })} />
-      <Segmented label="Colors" value={shownPalette} onChange={setPalette}
-        options={[{ value: "original", label: "Original" }, { value: "alternate", label: signature.paletteName }]} />
-      <AppText variant="caption" tone="textSecondary">{hasPalette ? "Unlocked at 50 days" : "Preview only · Unlocks at 50 days"}</AppText>
+      <SceneShowcase containerStyle={styles.scene} look={preview} backdrop={economy.backdrop}
+        entrance={replay || shownEntrance === "on" ? variant : null} replay={replay} />
+      <View style={styles.colors}>
+        <BlockHead large title="Colors" {...(reduce ? {} : { action: "Play motion", onAction: () => setReplay((n) => n + 1) })} />
+        <Segmented label="Colors" value={shownPalette} onChange={setPalette}
+          options={[{ value: "original", label: "Original" }, { value: "alternate", label: signature.paletteName }]} />
+        {hasPalette ? null : <AppText variant="rowValue" tone="textSecondary">Preview only · Unlocks at 50 days</AppText>}
+      </View>
       {reduce ? (
-        <View style={styles.panel} testID="reduce-motion-note">
-          <View style={styles.panelHead}>
-            <Icon name="moon" size={20} color={color.textSecondary} />
-            <AppText variant="cardTitle">Motion is off</AppText>
-          </View>
-          <AppText variant="body" tone="textSecondary">
-            {`Your ${hasEntrance ? "colors and entrance are" : "colors are"} saved. This preview stays still while Reduce Motion is on.`}
-          </AppText>
-        </View>
+        <AppText variant="paragraph" tone="textSecondary" testID="reduce-motion-note" style={styles.stillNote}>
+          {hasEntrance
+            ? "Reduce Motion is on. Your saved entrance will play when motion is enabled."
+            : "Reduce Motion is on. This preview stays still."}
+        </AppText>
       ) : (
-        <>
-          <SectionHead title="Entrance" />
+        <View style={styles.entrance}>
+          <BlockHead large title="Entrance" />
           <Segmented label="Entrance" value={shownEntrance} onChange={setEntrance}
             options={[{ value: "off", label: "Off" }, { value: "on", label: ENTRANCE_NAMES[path] }]} />
-          <AppText variant="caption" tone="textSecondary">{hasEntrance ? "Stage only · Unlocked at 100 days" : "Preview only · Unlocks at 100 days"}</AppText>
-        </>
+          {hasEntrance ? null : <AppText variant="rowValue" tone="textSecondary">Preview only · Unlocks at 100 days</AppText>}
+        </View>
       )}
       <Actions>
         <Button label="Save appearance" icon="check" loading={saving} disabled={!owned || lockedChoice} onPress={() => void save()} />
-        {!owned ? <AppText variant="caption" tone="textSecondary" align="center">Unlocks at 20 days.</AppText> : null}
+        {!owned ? <AppText variant="rowValue" tone="textSecondary" align="center">Unlocks at 20 days.</AppText> : null}
         {message ? <AppText accessibilityRole="alert" tone={message === "Saved" ? "textSuccess" : "textDanger"} align="center">{message}</AppText> : null}
       </Actions>
     </PushedScreen>
@@ -126,7 +122,9 @@ export function SignatureScreen() {
 }
 
 const styles = StyleSheet.create({
-  chip: { position: "absolute", left: 12, top: 12 },
-  panel: { padding: 16, gap: 8, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
-  panelHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  // Spacing from the approved frame 51.
+  scene: { marginTop: 4 },
+  stillNote: { marginTop: 46 },
+  colors: { gap: 14, marginTop: 9 },
+  entrance: { gap: 17, marginTop: 37 },
 });

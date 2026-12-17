@@ -18,14 +18,6 @@ export function signInMethods(user: {
   return { google: providers.has("google"), password: providers.has("email") };
 }
 
-/** "Google", "Email and password" or "Google and email" for the Settings identity card. */
-export function methodSummary(methods: SignInMethods): string {
-  if (methods.google && methods.password) return "Google and email";
-  if (methods.google) return "Google";
-  if (methods.password) return "Email and password";
-  return "Signed in";
-}
-
 /** iOS and Android location permission, as Settings and Privacy show it. */
 export type LocationAccess =
   | { state: "checking" }

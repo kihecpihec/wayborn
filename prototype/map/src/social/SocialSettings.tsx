@@ -1,9 +1,9 @@
-// Alert preferences control delivery on this phone. The inbox retains all events.
+// Alert preferences control delivery on this phone. The inbox retains all events (design/simplicity 62 and 63).
 import { useState } from "react";
-import { Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ListGroup, ListRow, Card, color, haptics } from "../ui";
+import { AppText, BlockHead, Button, FlatRow, Icon, ListGroup, Rule, color, haptics } from "../ui";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerRow } from "./parts";
 import { usePush } from "./PushProvider";
@@ -17,11 +17,13 @@ const track = { false: color.surfaceRaised, true: color.success } as const;
 
 function SwitchRow({ label, icon, value, onChange, testID }: { label: string; icon: "bell" | "flag" | "friends" | "moon" | "shield"; value: boolean; onChange: (v: boolean) => void; testID: string }) {
   return (
-    <View>
-      <ListRow label={label} icon={icon} iconFill={color.tileBlue} chevron={false} accessibilityLabel={`${label}, ${value ? "on" : "off"}`} />
-      <View style={{ position: "absolute", right: 16, top: 0, bottom: 0, justifyContent: "center" }}>
-        <Switch testID={testID} value={value} onValueChange={onChange} trackColor={track} accessibilityLabel={label} />
+    <View style={styles.switchRow}>
+      <View style={styles.switchIcon}>
+        <Icon name={icon} size={22} color={color.textSecondary} />
       </View>
+      <AppText variant="listTitle" style={styles.grow}>{label}</AppText>
+      <Switch testID={testID} value={value} onValueChange={onChange} trackColor={track} thumbColor={value ? color.surfaceSheet : undefined}
+        {...({ activeThumbColor: color.surfaceSheet } as object)} accessibilityLabel={label} />
     </View>
   );
 }
@@ -75,32 +77,22 @@ export function NotificationsScreen() {
             <Notice title="Alerts are off in iPhone Settings" body="Your inbox is still complete. To get alerts, allow notifications for Wayborn in Settings." action={{ label: "Open Settings", onPress: openSystemSettings, icon: "settings" }} />
           ) : !push.ready ? (
             <Notice title="Alerts aren’t ready on this iPhone" body="Check your connection and try again. Your inbox is still available." action={{label:"Retry",onPress:()=>void push.refresh()}} />
-          ) : (
-            <Notice title={prefs.push ? "Alerts are on for this iPhone" : "Alerts are off in Wayborn"} body="Your inbox is always complete, even when alerts are off or paused by quiet hours." />
-          )}
-          <ListGroup>
+) : null}
+          <View>
             <SwitchRow testID="pref-push" label="Allow notifications" icon="bell" value={prefs.push} onChange={(push) => void save({ ...prefs, push })} />
-          </ListGroup>
-          <AppText variant="overline" tone="textSecondary">ALERT ME ABOUT</AppText>
-          <ListGroup>
             <SwitchRow testID="pref-territory" label="Territory changes" icon="flag" value={prefs.territory} onChange={(territory) => void save({ ...prefs, territory })} />
             <SwitchRow testID="pref-friends" label="Friend requests" icon="friends" value={prefs.friends} onChange={(friends) => void save({ ...prefs, friends })} />
             <SwitchRow testID="pref-guild" label="Guild news" icon="shield" value={prefs.guild ?? true} onChange={(guild) => void saveGuild(guild)} />
-          </ListGroup>
-
-          <AppText variant="overline" tone="textSecondary">DELIVERY</AppText>
-          <ListGroup>
             <SwitchRow testID="pref-quiet" label="Quiet hours" icon="moon" value={prefs.quiet} onChange={(quiet) => void save({ ...prefs, quiet })} />
-            {prefs.quiet && <>
-            <TimeField testID="quiet-from" label="From" minutes={prefs.quietStart} onChange={(quietStart) => void save({ ...prefs, quietStart })} />
-            <TimeField testID="quiet-until" label="Until" minutes={prefs.quietEnd} onChange={(quietEnd) => void save({ ...prefs, quietEnd })} />
-            </>}
-          </ListGroup>
-          <AppText variant="caption" tone="textSecondary">{prefs.quiet ? "Alerts wait until quiet hours end, using local time. Your inbox stays up to date." : "Your inbox always receives updates."}</AppText>
-          <ListGroup>
-            <ListRow label="How alerts work" value={help ? "Hide" : "Show"} icon="info" onPress={() => setHelp(!help)} />
-          </ListGroup>
-          {help && <AppText variant="caption" tone="textSecondary">Alerts hide names and places. Captures from one adventure arrive together. Season resets don’t send an alert for each place.</AppText>}
+          </View>
+          {prefs.quiet ? (
+            <View>
+              <TimeField testID="quiet-from" label="From" minutes={prefs.quietStart} onChange={(quietStart) => void save({ ...prefs, quietStart })} />
+              <TimeField testID="quiet-until" label="Until" minutes={prefs.quietEnd} onChange={(quietEnd) => void save({ ...prefs, quietEnd })} />
+            </View>
+          ) : null}
+          <FlatRow icon="help" title="How alerts work" expanded={help} height={64} onPress={() => setHelp(!help)} />
+          {help && <AppText variant="rowValue" tone="textSecondary">Your inbox is always complete, even when alerts are off. Quiet hours hold alerts until they end, using local time. Alerts hide names and places. Captures from one adventure arrive together. Season resets don’t send an alert for each place.</AppText>}
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
@@ -170,36 +162,53 @@ export function ActivitySharingScreen() {
       {view.status === "offline" && !current ? <OfflineNotice what="your sharing choice" retry={() => void view.reload()} /> : null}
       {current ? (
         <>
-          <AppText variant="overline" tone="textSecondary">NEW ADVENTURES</AppText>
-          <ListGroup>
-            {OPTIONS.map((option) => (
-              <ListRow
-                key={option.audience}
-                testID={`sharing-${option.audience}`}
-                icon={option.icon}
-                iconFill={color.tileBlue}
-                label={option.label}
-                value={option.audience === current ? "Selected" : undefined}
-                valueTone={option.audience === current ? "textSuccess" : "textSecondary"}
-                accessibilityLabel={`${option.label}. ${option.detail}${option.audience === current ? ", selected" : ""}`}
-                onPress={saving ? undefined : () => void choose(option.audience)}
-                chevron={false}
-              />
+          <View style={styles.heading}>
+            <BlockHead title="New adventures" />
+          </View>
+          <View style={styles.choices}>
+            {OPTIONS.map((option, index) => (
+              <View key={option.audience}>
+                {index > 0 ? <Rule style={styles.choiceRule} /> : null}
+                <FlatRow
+                  testID={`sharing-${option.audience}`}
+                  icon={option.icon}
+                  title={option.label}
+                  trailing={option.audience === current ? <Icon name="check" size={22} color={color.success} /> : null}
+                  chevron={false}
+                  height={70}
+                  accessibilityLabel={`${option.label}. ${option.detail}`}
+                  disabled={saving}
+                  checked={option.audience === current}
+                  onPress={() => void choose(option.audience)}
+                />
+              </View>
             ))}
-          </ListGroup>
-          <Card style={{gap:8}}>
-            <AppText variant="rowLabel">{current === "friends" ? "New adventures are shared with friends once confirmed." : "New adventures are visible only to you."}</AppText>
-            <AppText variant="body" tone="textSecondary">{current === "friends" ? "With a display name, friends see time, distance, places found and any zone shape. Your route and location stay private. Blocked players can’t see the summary." : "You can share individual adventures later. Your route and location stay private."}</AppText>
-          </Card>
-          {view.data?.audience === "private" && !view.data.chosen && !edited && (
-            <Notice title="Kept private until you choose" body="You joined before automatic sharing. Your default stays private unless you change it." />
-          )}
-          <AppText variant="caption" tone="textSecondary">
-            Past adventures keep their settings. Open one to change who sees it.
+          </View>
+          <AppText variant="paragraph" tone="textSecondary" style={styles.explain}>
+            {current === "friends"
+              ? "With a display name, friends see time, distance, places and zone shapes. Blocked players can’t see these summaries."
+              : "New adventures are visible only to you. You can share one later."}
           </AppText>
+          <AppText variant="listTitle" tone="textSuccess" style={styles.private}>Routes and location stay private.</AppText>
+          {view.data?.audience === "private" && !view.data.chosen && !edited && (
+            <AppText variant="paragraph" tone="textSecondary">You joined before automatic sharing, so yours stays private unless you change it.</AppText>
+          )}
+          <AppText variant="paragraph" tone="textSecondary" style={styles.past}>Past adventures keep their settings. Change each one in Activity.</AppText>
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
     </PushedScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  switchRow: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 74 },
+  switchIcon: { width: 22, marginLeft: 2, alignItems: "center" },
+  grow: { flex: 1 },
+  heading: { marginTop: 33 },
+  choices: { marginTop: 16 },
+  choiceRule: { marginVertical: 7 },
+  explain: { marginTop: 30 },
+  private: { marginTop: 45 },
+  past: { marginTop: 56 },
+});

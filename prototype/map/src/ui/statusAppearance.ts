@@ -44,7 +44,7 @@ export type NoticeTone = "accent" | "danger" | "neutral";
 
 /** `M2 / Map notice` (BFOjU). */
 export const mapNoticeAppearance = {
-  "weak-gps": { icon: "satellite", tone: "accent" },
+  "weak-gps": { icon: "gpsWeak", tone: "accent" },
   "gps-lost": { icon: "gpsLost", tone: "danger" },
   "gps-unavailable": { icon: "gpsUnavailable", tone: "danger" },
   permission: { icon: "locationOff", tone: "danger" },

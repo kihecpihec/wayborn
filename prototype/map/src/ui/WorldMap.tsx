@@ -2,16 +2,16 @@
 // the live HUD (M2-03), the dashed discovery estimate chip, and the non-modal adventure
 // panel used for paused (M2-04), interrupted and recovery (M2-14) states. Presentational:
 // strings and callbacks in, no session or rules state.
-import { type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { useMemo, type ReactNode } from "react";
+import { PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { AppText } from "./AppText";
-import { Chip } from "./Chip";
+import { MapPill } from "./Chip";
 import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { Stat } from "./Progress";
 import { FloatingPanel } from "./Surfaces";
-import { color, layout, shadow } from "./tokens";
+import { color, layout, radius, shadow } from "./tokens";
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
@@ -26,51 +26,85 @@ export type MapHudProps = {
   testID?: string;
 };
 
-/** `Live HUD` on M2-03, M2-04, M2-12 to M2-14: distance, active time and the activity chip. */
+/** The live HUD (design/simplicity 10): distance, active time and the mode on one dark panel. */
 export function MapHud({ distance, activeTime, status, statusLabel, activityIcon = "walk", testID }: MapHudProps) {
   return (
-    <GlassSurface radius={24} style={styles.hud} testID={testID}>
-      <View style={[styles.hudStat, styles.hudDistance]} accessible accessibilityLabel={`Distance: ${distance}`}>
-        <AppText variant="hudStat" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
+    <GlassSurface radius={22} tone="panel" stroke={false} style={styles.hud} testID={testID}>
+      <View style={styles.hudStat} accessible accessibilityLabel={`Distance: ${distance}`}>
+        <AppText variant="sceneName" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
           {distance}
         </AppText>
-        <AppText variant="subtitle" tone="textSecondary" chrome>
+        <AppText variant="rowDetail" tone="textSecondary" chrome>
           Distance
         </AppText>
       </View>
-      <View style={styles.hudDivider} />
       <View style={styles.hudStat} accessible accessibilityLabel={`Active time: ${activeTime}`}>
-        <AppText variant="hudStat" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
+        <AppText variant="sceneName" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
           {activeTime}
         </AppText>
-        <AppText variant="subtitle" tone="textSecondary" chrome>
+        <AppText variant="rowDetail" tone="textSecondary" chrome>
           Active time
         </AppText>
       </View>
-      <View style={styles.hudDivider} />
-      <Chip
-        testID="map-hud-status"
-        label={statusLabel}
-        icon={status === "walk" ? activityIcon : status === "paused" ? "pause" : "stopped"}
-        surface={status === "walk" ? "glass" : "gold"}
-      />
+      <View style={styles.hudMode} testID="map-hud-status" accessible accessibilityRole="text" accessibilityLabel={statusLabel}>
+        <Icon name={status === "walk" ? activityIcon : status === "paused" ? "pause" : "stopped"} size={20} color={color.accent} />
+        <AppText variant="linkSmall" chrome numberOfLines={1}>
+          {statusLabel}
+        </AppText>
+      </View>
     </GlassSurface>
   );
 }
 
 /**
- * `Discovery XP toast` (M2-03): pending places and the estimated XP, in Nunito with "≈",
- * on a dashed gold outline because it is an estimate, never a reward.
+ * Pending places, a loop to close or the estimated area: an estimate in Nunito with "≈",
+ * never a reward.
  */
 export function DiscoveryEstimateChip({ label, testID }: { label: string; testID?: string }) {
+  return <MapPill testID={testID} label={label} tone="textAccent" />;
+}
+
+/**
+ * The sheet across the bottom of the Map for choosing a mode, pausing and recovering
+ * (design/simplicity 09, 12, 46). It is not modal: the map and the tabs stay usable.
+ * `bottom` is the space below the content, under the tab bar where it floats over the map.
+ */
+export function MapSheet({
+  children,
+  bottom,
+  onDismiss,
+  testID,
+}: {
+  children: ReactNode;
+  bottom: number;
+  /** Shows a handle; dragging it down does the same as the sheet's own Cancel. */
+  onDismiss?: () => void;
+  testID?: string;
+}) {
+  const { height } = useWindowDimensions();
+  const drag = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onPanResponderRelease: (_, gesture) => {
+          if (gesture.dy > 30) onDismiss?.();
+        },
+      }),
+    [onDismiss],
+  );
   return (
-    <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={label} style={styles.toastShadow}>
-      <GlassSurface radius={layout.chipHeight / 2} stroke={false} style={styles.toast}>
-        <Icon name="compass" size={15} color={color.accent} />
-        <AppText variant="chip" chrome numberOfLines={1} style={styles.toastLabel}>
-          {label}
-        </AppText>
-      </GlassSurface>
+    <View testID={testID} style={[styles.sheet, { marginBottom: -bottom }]}>
+      {onDismiss ? (
+        <View {...drag.panHandlers} style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={styles.grabber} />
+        </View>
+      ) : (
+        <View style={styles.handle} />
+      )}
+      {/* Large text scrolls instead of pushing the actions off the screen. */}
+      <ScrollView bounces={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={[styles.sheetContent, { paddingBottom: bottom }]}>
+        {children}
+      </ScrollView>
     </View>
   );
 }
@@ -153,30 +187,28 @@ export function AdventurePanel({
 
 const styles = StyleSheet.create({
   hud: {
-    minHeight: 66,
+    minHeight: 77,
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 18,
-    paddingRight: 12,
-    paddingVertical: 8,
-    gap: 12,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    paddingBottom: 17,
+    gap: 16,
     boxShadow: shadow.glass,
   },
-  hudStat: { flex: 1, minWidth: 0 },
-  hudDistance: { flex: 1.25 },
-  hudDivider: { width: 1, height: 38, backgroundColor: color.progressTrack },
-  toastShadow: { alignSelf: "flex-start", maxWidth: "100%", boxShadow: shadow.glass, borderRadius: layout.chipHeight / 2 },
-  toast: {
-    minHeight: layout.chipHeight,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    borderWidth: 1.5,
-    borderStyle: "dashed",
-    borderColor: color.accent,
+  hudStat: { flex: 1, minWidth: 0, gap: 3 },
+  hudMode: { flexDirection: "row", alignSelf: "flex-start", alignItems: "center", gap: 4, paddingRight: 8, marginTop: 8 },
+  sheet: {
+    // Cancels the 20 pt margin of the Map's bottom controls.
+    marginHorizontal: -20,
+    borderTopLeftRadius: radius.sheet,
+    borderTopRightRadius: radius.sheet,
+    backgroundColor: color.surfaceSheet,
+    boxShadow: shadow.glass,
   },
-  toastLabel: { flexShrink: 1 },
+  handle: { height: 24, alignItems: "center", justifyContent: "center" },
+  grabber: { width: 48, height: 5, borderRadius: 3, backgroundColor: color.grabber },
+  sheetContent: { paddingHorizontal: layout.screenMargin, paddingTop: 10, gap: 16 },
   statRow: { flexDirection: "row", gap: 12 },
   statCell: { flex: 1 },
   info: { flexDirection: "row", alignItems: "flex-start", gap: 12 },

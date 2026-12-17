@@ -134,7 +134,7 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   const content = await (await fetch(process.env.MAILPIT_URL + '/api/v1/message/' + newest.ID)).json();
   await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(content.Text.match(/\b\d{6}\b/)[0]);
   await page.getByRole('button', { name: 'Verify email' }).click();
-  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a name' })).toBeVisible();
 });
 
 test('AUTH-11: onboarding comes before the tabs, resumes after a restart and never returns once finished, on any device', async ({ page, browser }) => {
@@ -142,31 +142,31 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   const { email, password } = await registerOnly(page);
 
   // ENT-04, ENT-05, then ENT-06, before any tab, and nothing asked of the location service yet.
-  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a name' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   await skipUsername(page);
-  await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   await skipSpecialization(page);
-  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
   expect(await probes(page)).toBeUndefined();
 
   // Allow asks for permission only: one probe, no walk.
   await page.getByRole('button', { name: 'Allow location access' }).click();
-  await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   expect(await probes(page)).toBe(1);
   await expect(tabs(page)).toHaveCount(0);
 
   // Reopening resumes at the intro, not at the location step.
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Make your mark.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Make your mark' })).toBeVisible();
   // There is no display name yet, so the design's "Trailkeeper · Walker" chip is absent.
   await expect(page.getByText(/Walker/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Enter the world' }).click();
@@ -179,7 +179,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await signOutFromProfile(page);
   await signIn(page, email, password);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Explore with location' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
 
   // Completion is stored with the account, without any location permission result.
@@ -195,7 +195,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
     await phone.goto('/');
     await signIn(phone, email, password);
     await expect(phone.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-    await expect(phone.getByRole('heading', { name: 'Explore with location' })).toHaveCount(0);
+    await expect(phone.getByRole('heading', { name: 'See yourself on the map' })).toHaveCount(0);
     await expect(phone.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
     expect(await probes(phone)).toBeUndefined();
   } finally {
@@ -209,13 +209,13 @@ test('AUTH-11: onboarding started on one device resumes on another at the first 
   await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   const other = await browser.newContext();
   try {
     const phone = await other.newPage();
     await phone.goto('/');
     await signIn(phone, email, password);
-    await expect(phone.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
+    await expect(phone.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
     await expect(phone.getByRole('tab')).toHaveCount(0);
   } finally {
     await other.close();
@@ -233,7 +233,7 @@ test('AUTH-09: an account whose password predates the 8-character minimum still 
   await stubGps(page, 'forbid');
   await page.goto('/');
   await signIn(page, email, 'abc123');
-  await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Choose a name' })).toBeVisible();
 });
 
 // Fixed native screens: on the reference iPhones (real sizes and safe areas) no
@@ -273,19 +273,19 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expectFixed(page);
     await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(await mailboxCode(email, 'Verify your Wayborn account'));
     await page.getByRole('button', { name: 'Verify email' }).click();
-    await expect(page.getByRole('heading', { name: 'What will the world call you?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Choose a name' })).toBeVisible();
     await expectFixed(page);
     await skipUsername(page);
-    await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
     await expectFixed(page);
     await skipSpecialization(page);
-    await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Lift the fog.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Make your mark.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Make your mark' })).toBeVisible();
     await expectFixed(page);
 
     // A small display: the same screen scrolls instead of cutting off its action.
@@ -311,8 +311,8 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   const { email } = await registerOnly(page);
   await skipUsername(page);
   const screen = page.getByTestId('onboarding-specialization');
-  await expect(screen.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
-  await expect(screen.getByText('Step 2 of 3')).toBeVisible();
+  await expect(screen.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
+  await expect(screen.getByText('2 / 3')).toBeVisible();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).toBeChecked();
   await expect(screen.getByRole('button', { name: 'Continue as Walker' })).toBeVisible();
   await screen.getByRole('radio', { name: /^Cyclist/ }).click();
@@ -320,8 +320,8 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(screen.getByRole('radio', { name: /^Runner/ })).toBeChecked();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).not.toBeChecked();
   await screen.getByRole('button', { name: 'Continue as Runner' }).click();
-  await expect(page.getByRole('heading', { name: 'Explore with location' })).toBeVisible();
-  await expect(page.getByText('Step 3 of 3')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
+  await expect(page.getByText('3 / 3')).toBeVisible();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Start adventure', exact: true }).click();
@@ -344,7 +344,7 @@ test('SPECIALIZATION-04: a player who onboarded before M3 is never asked again',
   await page.goto('/');
   await signIn(page, email, password);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Find your stride.' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'How do you travel?' })).toHaveCount(0);
   // Settings is where an existing player changes it.
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await page.getByTestId('profile-screen').getByRole('button', { name: 'Settings', exact: true }).click();

@@ -1,50 +1,37 @@
-// Profile tab (PRF-01): name, coins, specialization, confirmed level and XP, the equipped character,
-// and Achievements / Collection / Records. Confirmed values come only from the server; adventures
-// waiting to sync are a separate estimate (PROGRESS-04..06) and are never added to them.
-import { useState } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
+// Profile tab (design/simplicity 01, 53, 56): name, coins and identity, the equipped character
+// in its saved scene, Customize, one level row, three totals and two destinations. Confirmed
+// values come only from the server; adventures waiting to sync are a separate estimate
+// (PROGRESS-04..06) and are never added to them.
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
-import { defaultModeFor, specializationLabel } from "../activityMode";
+import { specializationLabel } from "../activityMode";
 import { useSpecialization } from "../specialization/SpecializationProvider";
 import { useGuild } from "../guild/GuildProvider";
-import { GuildChip } from "../guild/parts";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
 import { useWalkSession } from "../WalkSession";
-import { itemIcon, miniSprite } from "../avatar/sprites";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { useEconomy } from "../economy/EconomyProvider";
-import { nextLevelReward } from "../progression/model";
-import { Group, RewardRow } from "../progression/parts";
-import { levelXp } from "../progression/rules";
-import { SYMBOL_ICONS } from "../showcase/sources.generated";
-import { CollectionPreview } from "../economy/CollectionPreview";
-import { AchievementList, RecordList } from "../economy/ProfileSegments";
 import { formatArea, placesArea } from "../progressDisplay";
 import {
   AppText,
-  AvatarWorldPresence,
   Button,
-  Capsule,
   CoinBalance,
+  Figures,
+  FlatRow,
   GlassRoundButton,
   Icon,
-  ListGroup,
-  ListRow,
-  ProfileHeroCard,
   RaisedSurface,
-  Segmented,
+  Rule,
+  TextAction,
   XpBar,
   color,
   haptics,
   layout,
 } from "../ui";
 import { profileModel, type ProfileModel } from "./profileModel";
-
-const mapTile = require("../../assets/ui/map-style-pixel.png");
-type Segment = "achievements" | "collection" | "records";
 
 /** The confirmed level and totals as this device knows them; shared by Profile and Goals. */
 export function useProfileModel() {
@@ -74,108 +61,79 @@ export function ProfileScreen() {
   const guildState = useGuild().state;
   const { displayName } = useTerritoryProfile();
   const economy = useEconomy();
-  const [segment, setSegment] = useState<Segment>("collection");
   const model = useProfileModel();
-  const open = (path: "/username" | "/profile/settings" | "/profile/specialization" | "/profile/customize" | "/profile/wallet") => {
+  const open = (path: "/username" | "/profile/settings" | "/profile/specialization" | "/profile/customize" | "/profile/wallet" | "/profile/stats" | "/profile/collection") => {
     haptics.selection();
     router.push(path);
   };
-
-  const nextReward = economy.progression ? nextLevelReward(economy.progression.level) : null;
+  const guild = guildState?.guild;
 
   const header = (
     <View style={styles.header}>
-      <Pressable
-        testID="profile-username"
-        accessibilityRole="button"
-        accessibilityLabel={displayName ? `Username: ${displayName}. Change` : "Choose a username"}
-        onPress={() => open("/username")}
-        style={styles.grow}
-      >
-        <AppText variant="profileName" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-          {displayName || "Profile"}
-        </AppText>
-        {displayName === null ? (
-          <AppText variant="caption" tone="textAccent">
-            Choose a username
+      <View style={styles.titleRow}>
+        <Pressable
+          testID="profile-username"
+          accessibilityRole="button"
+          accessibilityLabel={displayName ? `Username: ${displayName}. Change` : "Choose a username"}
+          onPress={() => open("/username")}
+          style={styles.name}
+        >
+          <AppText variant="profileName" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6} style={styles.shrink}>
+            {displayName || "Profile"}
           </AppText>
-        ) : null}
-      </Pressable>
-      <CoinBalance balance={economy.balance} onPress={() => open("/profile/wallet")} />
-      <GlassRoundButton icon="settings" accessibilityLabel="Settings" testID="open-settings" onPress={() => open("/profile/settings")} />
-    </View>
-  );
-
-  return (
-    <TabScreen title="Profile" header={header}>
-      <View style={styles.levelRow}>
+          <Icon name="edit" size={18} color={color.textSecondary} />
+        </Pressable>
+        <CoinBalance balance={economy.balance} onPress={() => open("/profile/wallet")} />
+        <GlassRoundButton icon="settings" accessibilityLabel="Settings" testID="open-settings" onPress={() => open("/profile/settings")} />
+      </View>
+      <View style={styles.identity}>
         <Pressable
           testID="profile-specialization"
           accessibilityRole="button"
           accessibilityLabel={`Specialization: ${specializationLabel(specialization)}. Change`}
           accessibilityHint="Opens the specialization choice"
-          hitSlop={8}
+          hitSlop={14}
           onPress={() => open("/profile/specialization")}
-          style={styles.specialization}
         >
-          <Capsule label={specializationLabel(specialization)} icon={defaultModeFor(specialization)} />
-          <Icon name="chevronUpDown" size={14} color={color.textSecondary} />
+          <AppText variant="link" tone="textSecondary">{specializationLabel(specialization)}</AppText>
         </Pressable>
-        {guildState?.guild ? <GuildChip testID="profile-guild" name={guildState.guild.name} emblem={guildState.guild.emblem} onPress={() => router.navigate("/guild")} /> : null}
-        {model.kind === "ready" ? (
-          <Pressable disabled={!economy.progression} accessibilityRole={economy.progression ? "button" : "text"}
-            accessibilityHint={economy.progression ? "Opens your level rewards" : undefined} hitSlop={10}
-            onPress={() => router.push("/profile/level")} style={styles.specialization}>
-            <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`LV ${model.level}`}</AppText>
-            {economy.progression ? <Icon name="chevronRight" size={14} color={color.textSecondary} /> : null}
-          </Pressable>
+        {guild ? (
+          <>
+            <AppText variant="link" tone="textSecondary" accessibilityElementsHidden>·</AppText>
+            <Pressable testID="profile-guild" accessibilityRole="button" accessibilityLabel={`Guild: ${guild.name}`} hitSlop={14} onPress={() => router.navigate("/guild")} style={styles.shrink}>
+              <AppText variant="link" tone="textSecondary" numberOfLines={1}>{guild.name}</AppText>
+            </Pressable>
+          </>
         ) : null}
+        {displayName === null ? <TextAction label="Choose a username" onPress={() => open("/username")} /> : null}
       </View>
-      <ProgressBlock model={model} onPending={() => router.navigate("/activity")} onRetry={() => void walks.retry()} />
-      <ProfileHeroCard
-        testID="profile-hero"
-        scene={<CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={224} footX={82} footInset={16} fade={[45, 100]} cell={174 / 26} style={styles.scene} />}
-        stats={
-          model.kind === "ready"
-            ? [
-                { value: model.area, label: "Explored" },
-                ...(economy.records
-                  ? [{ value: formatArea(placesArea(economy.records.territoryCells)), label: "Territory held" }]
-                  : []),
-                { value: String(model.adventures), label: "Adventures" },
-              ]
-            : []
-        }
-      />
-      <View style={styles.customize}>
-        <Button label="Customize avatar" icon="shirt" onPress={() => open("/profile/customize")} style={styles.grow} />
-        <View style={styles.mapTile} accessible accessibilityRole="image" accessibilityLabel="Your avatar on the map">
-          <Image source={mapTile} resizeMode="cover" style={styles.backdrop} />
-          <View style={styles.mapAvatar}>
-            <AvatarWorldPresence source={miniSprite(economy.look)} decorative />
-          </View>
-        </View>
-      </View>
+    </View>
+  );
 
-      <Segmented
-        label="Profile sections"
-        value={segment}
-        onChange={setSegment}
-        options={[
-          { value: "achievements", label: "Achievements" },
-          { value: "collection", label: "Collection" },
-          { value: "records", label: "Records" },
-        ]}
-      />
-      {segment === "collection" && nextReward ? (
-        <Group>
-          <RewardRow testID="next-level-reward" image={nextReward.id ? itemIcon(nextReward.id) : SYMBOL_ICONS.expedition} title="Next level reward"
-            detail={`${nextReward.name} · ${Math.max(0, levelXp(nextReward.level) - economy.progression!.xp).toLocaleString("en")} XP left`}
-            onPress={() => router.push("/profile/level")} />
-        </Group>
+  return (
+    <TabScreen title="Profile" header={header}>
+      <View style={styles.hero} testID="profile-hero">
+        <SceneShowcase bleed look={economy.look} backdrop={economy.backdrop} />
+      </View>
+      <Button label="Customize" accessibilityLabel="Customize avatar" icon="shirt" onPress={() => open("/profile/customize")} />
+      <ProgressBlock model={model} onLevel={economy.progression ? () => router.push("/profile/level") : undefined}
+        onPending={() => router.navigate("/activity")} onRetry={() => void walks.retry()} />
+      {model.kind === "ready" ? (
+        <View style={styles.figures}>
+          <Figures
+            items={[
+              { value: String(model.adventures), label: "Adventures" },
+              { value: model.area, label: "Explored" },
+              { value: economy.records ? formatArea(placesArea(economy.records.territoryCells)) : "–", label: "Held now" },
+            ]}
+          />
+        </View>
       ) : null}
-      {segment === "collection" ? <CollectionPreview /> : segment === "achievements" ? <AchievementList /> : <RecordList />}
-      <ListGroup><ListRow label="Season history" icon="history" onPress={()=>router.push({pathname:"/frontier",params:{page:"history"}})}/></ListGroup>
+      <View style={styles.links}>
+        <Rule style={styles.linksRule} />
+        <FlatRow testID="open-stats" icon="stats" title="Stats & achievements" height={55} onPress={() => open("/profile/stats")} />
+        <FlatRow testID="open-collection" icon="backpack" title="Collection" height={55} onPress={() => open("/profile/collection")} />
+      </View>
     </TabScreen>
   );
 }
@@ -183,10 +141,13 @@ export function ProfileScreen() {
 /** Confirmed level progress, or why it can't be shown, plus adventures waiting to sync. */
 export function ProgressBlock({
   model,
+  onLevel,
   onPending,
   onRetry,
 }: {
   model: ProfileModel;
+  /** Opens the level screen; absent while progression is not available. */
+  onLevel?: () => void;
   onPending: () => void;
   onRetry: () => void;
 }) {
@@ -205,61 +166,61 @@ export function ProgressBlock({
     );
 
   return (
-    <>
-      <View style={styles.levelBlock}>
-        <XpBar
-          levelStartXp={model.levelStartXp}
-          levelEndXp={model.levelEndXp}
-          confirmedXp={model.confirmedXp}
-          estimatedXp={model.pending?.estimatedXp ?? 0}
-          accessibilityLabel={model.accessibilityLabel}
-        />
-        <View style={styles.captions}>
-          <AppText variant="caption" tone="textSecondary" style={styles.grow} testID="profile-xp">{model.xpLabel}</AppText>
-
-          <AppText variant="cardStat" tone="textSecondary">
-            {model.remainingLabel.replace(" to level", " XP to level")}
-          </AppText>
+    <View style={styles.levelBlock}>
+      <Pressable
+        disabled={!onLevel}
+        accessibilityRole={onLevel ? "button" : "text"}
+        accessibilityLabel={`Level ${model.level}, ${model.remainingLabel}`}
+        accessibilityHint={onLevel ? "Opens your level rewards" : undefined}
+        hitSlop={10}
+        onPress={() => {
+          haptics.selection();
+          onLevel?.();
+        }}
+        style={styles.levelRow}
+      >
+        <AppText variant="profileLevel" tone="textAccent" testID="profile-level">{`Level ${model.level}`}</AppText>
+        <View style={styles.remaining}>
+          <AppText variant="pairValue" testID="profile-xp">{model.remainingLabel}</AppText>
+          {onLevel ? <Icon name="chevronRight" size={16} color={color.textSecondary} /> : null}
         </View>
-      </View>
+      </Pressable>
+      <XpBar
+        levelStartXp={model.levelStartXp}
+        levelEndXp={model.levelEndXp}
+        confirmedXp={model.confirmedXp}
+        estimatedXp={model.pending?.estimatedXp ?? 0}
+        accessibilityLabel={model.accessibilityLabel}
+      />
       {model.pending ? (
-        <ListGroup>
-          <ListRow
-            icon="cloudUpload"
-            iconFill={color.tileNeutral}
-            label={`Waiting to sync (${model.pending.adventures})`}
-            accessibilityLabel={model.pending.label}
-            value={model.pending.estimatedXp ? `≈ +${model.pending.estimatedXp.toLocaleString("en")} XP` : undefined}
-            accessibilityHint="Opens Activity"
-            onPress={onPending}
-            testID="profile-pending"
-          />
-        </ListGroup>
+        <FlatRow
+          testID="profile-pending"
+          icon="cloudUpload"
+          title={`Waiting to sync (${model.pending.adventures})`}
+          accessibilityLabel={model.pending.label}
+          value={model.pending.estimatedXp ? `≈ +${model.pending.estimatedXp.toLocaleString("en")} XP` : undefined}
+          valueTone="textAccent"
+          accessibilityHint="Opens Activity"
+          onPress={onPending}
+        />
       ) : null}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { position: "absolute", left: 0, right: 0, top: 0, borderWidth: 0 },
-  backdrop: { position: "absolute", left: 0, top: 0, width: "100%", height: "100%" },
-  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: layout.screenMargin },
-  grow: { flex: 1 },
-  levelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: -4 },
-  specialization: { flexDirection: "row", alignItems: "center", gap: 6 },
-  levelBlock: { gap: 8 },
-  captions: { flexDirection: "row", gap: 8 },
+  // design/simplicity 01: the name row starts a little above a tab title, the scene at y 128.
+  header: { paddingHorizontal: layout.screenMargin, marginTop: -7 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: layout.glassButtonSize },
+  name: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, minHeight: layout.glassButtonSize },
+  shrink: { flexShrink: 1 },
+  identity: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, minHeight: 20, marginTop: -3 },
+  hero: { marginTop: 5, marginBottom: 7 },
+  levelBlock: { gap: 11, marginTop: 18 },
+  figures: { marginTop: 14 },
+  links: { marginTop: 10 },
+  linksRule: { marginBottom: 7 },
+  levelRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  remaining: { flexDirection: "row", alignItems: "center", gap: 6 },
   state: { padding: 16, gap: 8 },
-  customize: { flexDirection: "row", gap: 24, alignItems: "center" },
-  mapTile: {
-    width: 52,
-    height: 54,
-    borderRadius: 18,
-    overflow: "hidden",
-    borderWidth: 1,
-    borderColor: color.strokeSheet,
-    alignItems: "center",
-  },
-  mapAvatar: { marginTop: -7 },
-  match: { flexDirection: "row", alignItems: "center", gap: 8 },
 });

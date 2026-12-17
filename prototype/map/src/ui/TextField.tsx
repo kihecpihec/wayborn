@@ -23,6 +23,8 @@ export type TextFieldProps = Omit<
   "style" | "secureTextEntry"
 > & {
   label: string;
+  /** Keeps the label for screen readers only, where the placeholder already names the field. */
+  hideLabel?: boolean;
   leadingIcon?: IconName;
   helper?: FieldHelper;
   /** Shows the green check from ENT-03 when the value has been validated. */
@@ -44,6 +46,7 @@ const helperLook = {
 /** `Native / Text field` (NDa7p): label, 54 pt field, optional helper row. */
 export function TextField({
   label,
+  hideLabel = false,
   leadingIcon,
   helper,
   valid,
@@ -62,16 +65,21 @@ export function TextField({
   const look = helper && helperLook[helper.tone];
   return (
     <View style={styles.container} testID={testID}>
-      <AppText
-        variant="fieldLabel"
-        tone="textSecondary"
-        nativeID={testID && `${testID}-label`}
-      >
-        {label}
-      </AppText>
+      {hideLabel ? null : (
+        <AppText
+          variant="fieldLabel"
+          tone="textSecondary"
+          nativeID={testID && `${testID}-label`}
+        >
+          {label}
+        </AppText>
+      )}
       <View
         style={[
           styles.field,
+          // design/simplicity 08: the search field is a quiet filled bar.
+          leadingIcon === "search" && styles.search,
+          hideLabel && styles.quiet,
           focused && styles.focused,
           error && styles.error,
           !editable && styles.readOnly,
@@ -159,6 +167,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     gap: 12,
   },
+  search: { minHeight: 48 },
+  quiet: { borderColor: "transparent" },
   focused: { borderWidth: 2, borderColor: color.accent },
   error: { borderWidth: 2, borderColor: color.danger },
   readOnly: { opacity: 0.6 },

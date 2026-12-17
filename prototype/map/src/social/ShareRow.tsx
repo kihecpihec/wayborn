@@ -1,7 +1,7 @@
 // D25: the server decides the audience of each confirmed adventure.
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { AppText, Button, Icon, color } from "../ui";
+import { StyleSheet, View } from "react-native";
+import { AppText, Button, FlatRow } from "../ui";
 import { zoneBlocks } from "../territory/overlay";
 import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS } from "./model";
 import { useLoad, useSocial } from "./SocialProvider";
@@ -50,18 +50,14 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
   };
   return (
     <View style={styles.box} testID="share-row">
-      <Pressable
-        style={styles.head}
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
+      <FlatRow
+        icon={shown === "friends" ? "friends" : "lock"}
+        title={shown === "friends" ? "Shared with friends" : "Only you can see this"}
+        height={60}
         onPress={() => setExpanded(!expanded)}
-      >
-        <Icon name={shown === "friends" ? "friends" : "lock"} size={20} color={color.textSecondary} />
-        <AppText variant="rowLabel" style={styles.grow}>
-          {shown === "friends" ? "Friends can see this adventure" : "Only you can see this"}
-        </AppText>
-        <Icon name="chevronRight" size={18} color={color.textSecondary} />
-      </Pressable>
+        accessibilityHint={expanded ? "Hides the sharing choice" : "Shows the sharing choice"}
+        expanded={expanded}
+      />
       {expanded && (
         <>
           <AppText variant="caption" tone="textSecondary">
@@ -89,6 +85,4 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
 }
 const styles = StyleSheet.create({
   box: { gap: 8 },
-  head: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
-  grow: { flex: 1 },
 });

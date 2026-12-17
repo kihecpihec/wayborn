@@ -7,8 +7,9 @@ import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, GlassRoundButton, NavHeader, ProgressTrack, color, haptics, layout, radius } from "../ui";
+import { AppText, Button, Capsule, GlassRoundButton, NavHeader, ProgressTrack, color, haptics, layout } from "../ui";
 import { grantIcon } from "./LevelScreens";
 
 import {
@@ -110,6 +111,48 @@ export function ReceiptScreen() {
     );
   }
 
+  // Frame 30: one new item from one level. The preview never equips.
+  if (single && preview) {
+    const coins = receipt.coins ? `+${grouped(receipt.coins)} coins` : null;
+    return (
+      <SafeAreaView style={styles.safe} testID="receipt-screen">
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.closeRow}>
+            <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
+          </View>
+          <AppText variant="goalsTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.levelTitle}>
+            {receiptTitle(receipt)}
+          </AppText>
+          <View>
+            <SceneShowcase bleed look={preview} backdrop={economy.backdrop}>
+              <Capsule tone="accent" label="Preview" style={styles.chip} />
+            </SceneShowcase>
+            <Reveal />
+          </View>
+          <AppText variant="profileName" align="center" style={styles.itemName}>{name(single)}</AppText>
+          <View style={styles.unlocked}>
+            <AppText variant="rewardValue" tone="textSuccess">{`${SLOT_LABELS[slot(single)]} unlocked`}</AppText>
+            {coins ? (
+              <>
+                <AppText variant="rewardValue" tone="textSuccess">·</AppText>
+                <AppText variant="rewardValue" tone="textSuccess" testID="receipt-coins">{coins}</AppText>
+              </>
+            ) : null}
+          </View>
+          {levelUp && economy.progression ? (
+            <View style={styles.toNext}>
+              <ProgressTrack value={economy.progression.xp - levelUp.start} max={levelUp.end - levelUp.start} label={`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`} />
+              <AppText variant="cardTitle" tone="textSecondary" align="center">{`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`}</AppText>
+            </View>
+          ) : null}
+        </ScrollView>
+        <View style={styles.action}>
+          <Button label="Try it on" icon="shirt" onPress={() => go(`/item/${single}`)} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   const rows: (Omit<ComponentProps<typeof RewardRow>, "divided"> & { id: string })[] = receipt.past
     ? [
         ...(receipt.items.length ? [{ id: "items", image: itemIcon(receipt.items.at(-1)!), title: countLabel(receipt.items.length, "new item"),
@@ -148,65 +191,41 @@ export function ReceiptScreen() {
         {climbed ? <AppText variant="cardTitle" align="center">{`${receipt.levels.length} levels in one sync`}</AppText> : null}
         <View>
           {preview ? (
-            <CharacterShowcase look={preview} backdrop={economy.backdrop} height={230} footInset={30} cell={6}>
+            <SceneShowcase bleed look={preview} backdrop={economy.backdrop}>
               <Capsule tone="accent" label="Preview" style={styles.chip} />
-            </CharacterShowcase>
+            </SceneShowcase>
           ) : (
             <ItemStage images={icons.length ? icons.slice(-3) : [receipt.patches.length ? SYMBOL_ICONS.expedition : grantIcon(receipt.honors[0])]} backdrop={economy.backdrop} height={170} label="New rewards" />
           )}
           <Reveal />
         </View>
-        {single ? (
+        {climbed && receipt.items.length ? <AppText variant="cardTitle" align="center">{receipt.items.map(name).join("  +  ")}</AppText> : null}
+        {coinRows.length ? (
           <>
-            <AppText variant="title" align="center">{name(single)}</AppText>
-            {receipt.levels.length ? <AppText variant="link" tone="textSuccess" align="center">{`Level ${receipt.levels.at(-1)} · ${SLOT_LABELS[slot(single)]} unlocked`}</AppText> : null}
-            {levelUp && economy.progression ? (
-              <View style={styles.panel}>
-                <View style={styles.line}>
-                  <AppText variant="cardTitle" tone="textAccent" style={styles.grow}>{`${grouped(economy.progression.xp - levelUp.start)} / ${grouped(levelUp.end - levelUp.start)} XP`}</AppText>
-                  {receipt.coins ? <AppText variant="link" tone="textAccent" testID="receipt-coins">{`+${grouped(receipt.coins)} Coins`}</AppText> : null}
-                </View>
-                <ProgressTrack value={economy.progression.xp - levelUp.start} max={levelUp.end - levelUp.start} label={`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`} />
-                <AppText variant="caption" tone="textSecondary">{`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`}</AppText>
-              </View>
-            ) : receipt.coins ? (
-              <AppText variant="link" tone="textAccent" align="center" testID="receipt-coins">{`+${grouped(receipt.coins)} Coins`}</AppText>
-            ) : null}
-            <AppText variant="link" tone="textSecondary" align="center">Your saved look hasn’t changed.</AppText>
+            <AppText variant="cardTitle" testID="receipt-coins">{`${grouped(receipt.coins)} Coins added`}</AppText>
+            <Group>
+              {coinRows.map((row, i) => (
+                <RewardRow key={row.title} divided={i > 0} title={row.title} trailing={{ text: `+${grouped(row.coins)}`, tone: "textAccent" }} />
+              ))}
+            </Group>
           </>
-        ) : (
-          <>
-            {climbed && receipt.items.length ? <AppText variant="cardTitle" align="center">{receipt.items.map(name).join("  +  ")}</AppText> : null}
-            {coinRows.length ? (
-              <>
-                <AppText variant="cardTitle" testID="receipt-coins">{`${grouped(receipt.coins)} Coins added`}</AppText>
-                <Group>
-                  {coinRows.map((row, i) => (
-                    <RewardRow key={row.title} divided={i > 0} title={row.title} trailing={{ text: `+${grouped(row.coins)}`, tone: "textAccent" }} />
-                  ))}
-                </Group>
-              </>
-            ) : !receipt.past && receipt.coins ? (
-              <AppText variant="totalReward" tone="textAccent" align="center" testID="receipt-coins">{`+${grouped(receipt.coins)} Coins`}</AppText>
-            ) : null}
-            <AppText variant="cardTitle" align={receipt.past ? "left" : "center"}>
-              {receipt.past ? "Added to your collection" : receiptCounts(receipt).join(" · ")}
-            </AppText>
-            {rows.length ? (
-              <Group testID="receipt-rewards">
-                {rows.map(({ id, ...row }, i) => <RewardRow key={id} divided={i > 0} {...row} />)}
-              </Group>
-            ) : null}
-            <AppText variant="link" tone="textSecondary" align="center">
-              {receipt.past ? "We only added what was missing. Your saved look hasn’t changed." : "Already in your collection and wallet."}
-            </AppText>
-          </>
-        )}
+        ) : !receipt.past && receipt.coins ? (
+          <AppText variant="totalReward" tone="textAccent" align="center" testID="receipt-coins">{`+${grouped(receipt.coins)} Coins`}</AppText>
+        ) : null}
+        <AppText variant="cardTitle" align={receipt.past ? "left" : "center"}>
+          {receipt.past ? "Added to your collection" : receiptCounts(receipt).join(" · ")}
+        </AppText>
+        {rows.length ? (
+          <Group testID="receipt-rewards">
+            {rows.map(({ id, ...row }, i) => <RewardRow key={id} divided={i > 0} {...row} />)}
+          </Group>
+        ) : null}
+        <AppText variant="link" tone="textSecondary" align="center">
+          {receipt.past ? "We only added what was missing. Your saved look hasn’t changed." : "Already in your collection and wallet."}
+        </AppText>
       </ScrollView>
       <View style={styles.action}>
-        {single ? (
-          <Button label="Try it on" icon="shirt" onPress={() => go(`/item/${single}`)} />
-        ) : receipt.past ? (
+        {receipt.past ? (
           <Button label="Review rewards" icon="history" onPress={() => go("/profile/past-rewards")} />
         ) : (
           <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
@@ -219,10 +238,12 @@ export function ReceiptScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: color.background },
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
-  closeRow: { alignItems: "flex-end" },
-  chip: { position: "absolute", left: 12, top: 12 },
-  action: { paddingHorizontal: layout.screenMargin, paddingBottom: 8 },
-  panel: { padding: 16, gap: 10, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
-  line: { flexDirection: "row", alignItems: "center", gap: 8 },
-  grow: { flex: 1 },
+  closeRow: { alignItems: "flex-end", paddingTop: 8 },
+  chip: { position: "absolute", left: 20, top: 16 },
+  // Spacing from the approved frame 30; the content adds 14 between blocks.
+  levelTitle: { marginTop: -10, marginBottom: 28 },
+  itemName: { marginTop: 19 },
+  unlocked: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 14, marginTop: 2 },
+  toNext: { gap: 24, marginTop: 46 },
+  action: { paddingHorizontal: layout.screenMargin, paddingBottom: 18 },
 });

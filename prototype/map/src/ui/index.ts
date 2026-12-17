@@ -24,3 +24,5 @@ export * from "./Confirm";
 export * from "./Profile";
 export * from "./ModeChooser";
 export * from "./Economy";
+export * from "./Flat";
+export * from "./ModeArt";

@@ -51,9 +51,9 @@ test("zones count patches of cells that share an edge", () => {
 });
 
 test("inbox copy names the guild, never a place, and follows the state of the invitation", () => {
-  assert.deepEqual(guildEventText("guild_invite", "Heron", "Maja", "pending"), { title: "Maja invited you to Heron", detail: "Open Guild to accept or decline" });
-  assert.equal(guildEventText("guild_invite", "Heron", "Maja", "gone").detail, "No longer available");
-  assert.equal(guildEventText("guild_request", "Heron", "Tine", "accepted").detail, "Accepted");
+  assert.deepEqual(guildEventText("guild_invite", "Heron", "Maja", "pending"), { title: "Guild invitation", detail: "Heron" });
+  assert.equal(guildEventText("guild_invite", "Heron", "Maja", "gone").detail, "Heron  ·  No longer available");
+  assert.equal(guildEventText("guild_request", "Heron", "Tine", "accepted").detail, "Heron  ·  Accepted");
   assert.equal(guildEventText("guild_removed", "Heron", null).title, "You are no longer in Heron");
   assert.equal(guildEventText("guild_accepted", "Heron", "Maja").title, "You joined Heron");
 });

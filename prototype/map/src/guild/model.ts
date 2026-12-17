@@ -100,17 +100,13 @@ export const zonesText = (zones: number) => (zones === 1 ? "1 zone held now" : `
 
 export function guildEventText(kind: string, guild: string | undefined, actor: string | null, state?: string): { title: string; detail: string } {
   const name = guild ?? "a guild";
+  const outcome = (accepted: string) =>
+    state === "pending" ? name : `${name}  ·  ${state === "accepted" ? accepted : state === "declined" ? "Declined" : "No longer available"}`;
   switch (kind) {
     case "guild_invite":
-      return {
-        title: `${actor ?? "A friend"} invited you to ${name}`,
-        detail: state === "pending" ? "Open Guild to accept or decline" : state === "accepted" ? "You joined" : state === "declined" ? "Declined" : "No longer available",
-      };
+      return { title: "Guild invitation", detail: outcome("You joined") };
     case "guild_request":
-      return {
-        title: `${actor ?? "A player"} asked to join ${name}`,
-        detail: state === "pending" ? "Review the request in Guild" : state === "accepted" ? "Accepted" : state === "declined" ? "Declined" : "No longer available",
-      };
+      return { title: `${actor ?? "A player"} asked to join`, detail: outcome("Accepted") };
     case "guild_accepted":
       return { title: `You joined ${name}`, detail: "Your request was accepted" };
     default:
