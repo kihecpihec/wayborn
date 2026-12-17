@@ -6,8 +6,8 @@ import { minutesToClock } from "./model";
 
 export function TimeField({ label, minutes, onChange, testID }: { label: string; minutes: number; onChange: (minutes: number) => void; testID: string }) {
   return (
-    <View testID={testID} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 52, paddingHorizontal: 16 }}>
-      <AppText variant="rowLabel">{label}</AppText>
+    <View testID={testID} style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", minHeight: 40 }}>
+      <AppText variant="rowValue" tone="textSecondary">{label}</AppText>
       {React.createElement("input", {
         type: "time",
         value: minutesToClock(minutes),

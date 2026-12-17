@@ -1,6 +1,4 @@
-// Profile settings, including sharing, blocked players and notifications.
-import { faceSprite } from "../avatar/sprites";
-import { useEconomy } from "../economy/EconomyProvider";
+// Profile settings and its pages (design/simplicity 37, 38 and 40): flat rows, one rule between groups.
 import React, { useCallback } from "react";
 import { Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import Constants from "expo-constants";
@@ -9,17 +7,20 @@ import { useSocial } from "../social/SocialProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import {
   AppText,
-  IdentityCard,
+  BlockHead,
+  Button,
+  FlatRow,
   ListFootnote,
   ListGroup,
   ListRow,
   MapStyleOption,
+  PairRow,
+  Rule,
   SectionLabel,
-  TextLink,
   color,
   haptics,
 } from "../ui";
-import { describeLocationAccess, methodSummary } from "./accountIdentity";
+import { describeLocationAccess } from "./accountIdentity";
 import { useMapStyle } from "./MapStyle";
 import { useAccountIdentity } from "./useAccountIdentity";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
@@ -46,12 +47,11 @@ function useBack() {
 export function SettingsScreen() {
   const router = useRouter();
   const back = useBack();
-  const identity = useAccountIdentity();
   const location = describeLocationAccess(useLocationAccess());
   const { style } = useMapStyle();
   const { specialization } = useSpecialization();
   const { api } = useSocial();
-  const portrait = faceSprite(useEconomy().look);
+  const { displayName } = useTerritoryProfile();
   const [sharing, setSharing] = React.useState<string>();
   useFocusEffect(useCallback(() => {
     let live = true;
@@ -63,45 +63,23 @@ export function SettingsScreen() {
       setSharing(undefined);
     };
   }, [api]));
-  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing") => () => {
-    haptics.selection();
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing") => () =>
     router.push(path);
-  };
   return (
     <PushedScreen title="Settings" testID="settings-screen" onBack={back}>
-      <IdentityCard
-        portrait={portrait}
-        testID="settings-account"
-        title={identity?.email ?? "Your account"}
-        detail={identity ? methodSummary(identity.methods) : "Signed in"}
-        onPress={open("/profile/account")}
-      />
-      <Label title="Play" />
-      <ListGroup>
-        <ListRow
-          testID="settings-specialization"
-          icon={defaultModeFor(specialization)}
-          iconFill={color.tileGreen}
-          label="Specialization"
-          value={specializationLabel(specialization)}
-          onPress={open("/profile/specialization")}
-        />
-        <ListRow icon="map" iconFill={color.tileBlue} label="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} onPress={open("/profile/map-display")} />
-      </ListGroup>
-      <Label title="Social" />
-      <ListGroup>
-        <ListRow testID="settings-sharing" icon="friends" iconFill={color.tileGreen} label="Activity sharing" value={sharing} onPress={open("/profile/sharing")} />
-        <ListRow testID="settings-notifications" icon="bell" iconFill={color.tileRed} label="Notifications" onPress={open("/profile/notifications")} />
-        <ListRow testID="settings-blocked" icon="block" iconFill={color.tileNeutral} label="Blocked players" onPress={open("/profile/blocked")} />
-      </ListGroup>
-      <Label title="Privacy" />
-      <ListGroup>
-        <ListRow icon="location" iconFill={color.tileBlue} label="Location" value={location.value} onPress={open("/profile/location")} />
-      </ListGroup>
-      <Label title="About" />
-      <ListGroup>
-        <ListRow icon="info" iconFill={color.tileNeutral} label="Map data and licences" onPress={open("/profile/about")} />
-      </ListGroup>
+      <View>
+        <FlatRow testID="settings-account" icon="person" title="Account" value={displayName ?? undefined} height={66} onPress={open("/profile/account")} />
+        <Rule style={styles.rule} />
+        <FlatRow testID="settings-specialization" icon={defaultModeFor(specialization)} title="Specialization" value={specializationLabel(specialization)} height={66} onPress={open("/profile/specialization")} />
+        <FlatRow icon="map" title="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} height={66} onPress={open("/profile/map-display")} />
+        <Rule style={styles.rule} />
+        <FlatRow testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={66} onPress={open("/profile/sharing")} />
+        <FlatRow testID="settings-notifications" icon="bell" title="Notifications" height={66} onPress={open("/profile/notifications")} />
+        <FlatRow testID="settings-blocked" icon="block" title="Blocked players" height={66} onPress={open("/profile/blocked")} />
+        <FlatRow icon="location" title="Location" value={location.value} height={66} onPress={open("/profile/location")} />
+        <Rule style={styles.rule} />
+        <FlatRow icon="info" title="Map data and licences" height={66} onPress={open("/profile/about")} />
+      </View>
       {version && (
         <AppText variant="caption" tone="textTertiary" align="center" testID="app-version">
           {`Version ${version}`}
@@ -119,27 +97,23 @@ export function AccountScreen() {
   const { displayName } = useTerritoryProfile();
   return (
     <PushedScreen title="Account" testID="account-screen" onBack={back}>
-      <Label title="Identity" />
-      <ListGroup>
-        <ListRow icon="mail" iconFill={color.tileNeutral} label="Email" value={identity?.email ?? "…"} testID="account-email" />
-      </ListGroup>
-      <ListFootnote text="Your email is private. It is never shown to other players." />
-      <Label title="On the map" />
-      <ListGroup>
-        <ListRow icon="flag" iconFill={color.tileGreen} label="Username" value={displayName === undefined ? "…" : (displayName ?? "Not set")} onPress={() => router.push("/username")} testID="account-username" />
-      </ListGroup>
-      <ListFootnote text="Shown on your territory to players who have revealed it." />
-      <Label title="Sign-in methods" />
-      <ListGroup>
-        <ListRow icon="person" iconFill={color.tileNeutral} label="Google" value={methods ? (methods.google ? "Connected" : "Not connected") : "…"} testID="account-google" />
-        <ListRow icon="lock" iconFill={color.tileNeutral} label="Email and password" value={methods ? (methods.password ? "Set" : "Not set") : "…"} testID="account-password" />
-      </ListGroup>
-      <ListFootnote text="Google links automatically by verified email." />
-      <Label title="Your data" />
-      <ListGroup>
-        <ListRow label="Sign out" destructive chevron={false} onPress={() => router.push("/sign-out")} testID="account-sign-out" />
-        <ListRow label="Delete account" destructive chevron={false} onPress={() => router.push("/delete-account")} testID="account-delete" />
-      </ListGroup>
+      <View>
+        <FlatRow testID="account-email" icon="mail" title="Email" detail={identity?.email ? `${identity.email}  ·  Private` : "…"} height={78} />
+        <FlatRow testID="account-username" icon="flag" title="Username" detail={displayName === undefined ? "…" : (displayName ?? "Not set")} height={78} onPress={() => router.push("/username")} />
+      </View>
+      <AppText variant="rowValue" tone="textSecondary">Visible to players who reveal your territory.</AppText>
+      <Rule style={styles.accountRule} />
+      <BlockHead title="Sign-in methods" />
+      <View>
+        <PairRow testID="account-google" label="Google" value={methods ? (methods.google ? "Connected" : "Not connected") : "…"} />
+        <PairRow testID="account-password" label="Email and password" value={methods ? (methods.password ? "Set" : "Not set") : "…"} />
+      </View>
+      <AppText variant="rowDetail" tone="textSecondary">Google links by verified email.</AppText>
+      <Rule style={styles.exitRule} />
+      <View>
+        <FlatRow testID="account-sign-out" icon="signOut" title="Sign out" chevron={false} height={71} onPress={() => router.push("/sign-out")} />
+        <FlatRow testID="account-delete" icon="trash" title="Delete account" destructive chevron={false} height={71} onPress={() => router.push("/delete-account")} />
+      </View>
     </PushedScreen>
   );
 }
@@ -151,42 +125,39 @@ export function LocationScreen() {
   // The browser manages its own permission; phones open the app's page in system Settings.
   const canOpenSettings = Platform.OS !== "web";
   return (
-    <PushedScreen title="Privacy" testID="location-screen" onBack={back}>
-      <Label title="Location" />
-      <ListGroup>
-        <View style={styles.locationCard} accessible={false}>
-          <View style={styles.locationHead}>
-            <AppText variant="rowLabel" style={styles.grow}>
-              Location access
-            </AppText>
-            <AppText variant="rowValue" tone={shown.tone} testID="location-status">
-              {shown.value}
-            </AppText>
-          </View>
-          <AppText variant="body" tone="textSecondary">
-            Shows you on the map while open. Records routes only during adventures.
+    <PushedScreen title="Location" testID="location-screen" onBack={back}>
+      <View style={styles.access}>
+        <PairRow label="Access" value={shown.value} valueTestID="location-status"
+          valueTone={shown.tone === "textSuccess" ? "textSuccess" : "textSecondary"} />
+      </View>
+      <AppText variant="paragraph" tone="textSecondary" style={styles.idle}>
+        {"Wayborn shows your position while open.\nIt never records your idle position."}
+      </AppText>
+      {access.state === "granted" && !access.precise && (
+        <AppText variant="paragraph" tone="textDanger">
+          Turn on Precise Location to record routes.
+        </AppText>
+      )}
+      {access.state === "undetermined" && (
+        <AppText variant="paragraph" tone="textSecondary">
+          Asked when you first start or recenter.
+        </AppText>
+      )}
+      <View style={styles.block}>
+        <BlockHead title="During adventures" />
+        <AppText variant="paragraph">{"Recording continues with the screen locked\nor while you use another app."}</AppText>
+      </View>
+      <Rule style={styles.privacyRule} />
+      <AppText variant="paragraph" tone="textSecondary">{"Routes stay private. Activity sharing controls\nwho sees summaries and zone shapes."}</AppText>
+      <View style={styles.foot}>
+        {canOpenSettings ? (
+          <Button variant="secondary" label="Change in system Settings" testID="open-system-settings" onPress={() => void Linking.openSettings()} />
+        ) : (
+          <AppText variant="body" tone="textTertiary" align="center">
+            Your browser manages location access for this page.
           </AppText>
-          {access.state === "granted" && !access.precise && (
-            <AppText variant="body" tone="textDanger">
-              Turn on Precise Location to record routes.
-            </AppText>
-          )}
-          {access.state === "undetermined" && (
-            <AppText variant="body" tone="textSecondary">
-              Asked when you first start or recenter.
-            </AppText>
-          )}
-          {canOpenSettings ? (
-            <TextLink label="Change in system Settings" testID="open-system-settings" onPress={() => void Linking.openSettings()} />
-          ) : (
-            <AppText variant="body" tone="textTertiary">
-              Your browser manages location access for this page.
-            </AppText>
-          )}
-        </View>
-      </ListGroup>
-      <ListFootnote text="Adventures keep recording with the screen locked. The idle map position is never recorded." />
-      <ListFootnote text="Routes stay private. Activity sharing controls who sees adventure summaries and zone shapes." />
+        )}
+      </View>
     </PushedScreen>
   );
 }
@@ -243,7 +214,8 @@ export function MapDisplayScreen() {
         <View>
           <ListRow label="Guild territory" icon="shield" iconFill={color.tileBlue} chevron={false} accessibilityLabel={`Guild territory, ${guildLayer ? "on" : "off"}`} />
           <View style={{ position: "absolute", right: 16, top: 0, bottom: 0, justifyContent: "center" }}>
-            <Switch testID="pref-guild-layer" value={guildLayer} onValueChange={(on) => { haptics.selection(); setGuildLayer(on); }} trackColor={{ false: color.surfaceRaised, true: color.success }} accessibilityLabel="Guild territory" />
+            <Switch testID="pref-guild-layer" value={guildLayer} onValueChange={(on) => { haptics.selection(); setGuildLayer(on); }} trackColor={{ false: color.surfaceRaised, true: color.success }} thumbColor={guildLayer ? color.surfaceSheet : undefined}
+              {...({ activeThumbColor: color.surfaceSheet } as object)} accessibilityLabel="Guild territory" />
           </View>
         </View>
       </ListGroup>
@@ -286,8 +258,13 @@ export function AboutScreen() {
 
 const styles = StyleSheet.create({
   label: { marginTop: 8 },
-  grow: { flex: 1 },
-  locationCard: { padding: 16, gap: 8 },
-  locationHead: { flexDirection: "row", alignItems: "center", gap: 12 },
+  rule: { marginVertical: 12 },
+  accountRule: { marginVertical: 20 },
+  exitRule: { marginTop: 32, marginBottom: 11 },
+  access: { marginTop: 25 },
+  idle: { marginTop: 19 },
+  block: { marginTop: 61, gap: 24 },
+  privacyRule: { marginTop: 41, marginBottom: 33 },
+  foot: { marginTop: "auto", paddingTop: 24 },
   styles: { flexDirection: "row", gap: 10 },
 });

@@ -36,11 +36,11 @@ test("inbox sections follow Today / Earlier this week / Earlier", () => {
   assert.deepEqual(inboxSections([], now), []);
 });
 test("a takeover reads as one grouped, named event and never names a blocked taker", () => {
-  assert.deepEqual(inboxText(event({ areaM2: 9000 })), { title: "Luka took part of your territory", detail: "9,000 m² changed owner · your discovery stays" });
-  assert.equal(inboxText(event({ actor: null })).title, "Another player took part of your territory");
+  assert.deepEqual(inboxText(event({ areaM2: 9000 })), { title: "Territory changed", detail: "9,000 m²" });
+  assert.equal(inboxText(event({ actor: null, kind: "friend_accepted" })).title, "Another player accepted your request");
 });
 test("friend request copy follows the request's state", () => {
-  assert.equal(inboxText(event({ kind: "friend_request", state: "pending" })).detail, "Accept or decline");
+  assert.deepEqual(inboxText(event({ kind: "friend_request", state: "pending" })), { title: "Luka sent a request", detail: "" });
   assert.equal(inboxText(event({ kind: "friend_request", state: "accepted" })).detail, "You are friends");
 });
 test("a card that stops coming back becomes a notice, and older unloaded cards are left alone", () => {

@@ -2,11 +2,13 @@
 // nudge. Opening an event never touches the active adventure: these routes sit above the tabs, and the
 // recording lives in the session provider above all of them.
 import React, { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { gridDisk } from "h3-js";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Card, GlassRoundButton, Icon, IconTile, RaisedSurface, Segmented, SectionHeader, TextLink, color, palette, radius } from "../ui";
+import { AppText, BlockHead, Button, GlassRoundButton, Icon, IconTile, RaisedSurface, Rule, Segmented, TextAction, color, palette, radius } from "../ui";
+import { Emblem } from "../guild/parts";
+import type { EmblemId } from "../guild/types";
 import { formatArea } from "../progressDisplay";
 import { useWalkSession } from "../WalkSession";
 import { zoneBlocks } from "../territory/overlay";
@@ -75,29 +77,32 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
     void view.reload();
     void refreshUnread();
   };
+  const markAll = async () => {
+    const n = await api.markRead();
+    if (typeof n !== "number") return setNote("Couldn’t mark notifications as read. Try again.");
+    setRead(new Set(events.map(e => e.id)));
+    setUnread(n);
+    setNote("");
+  };
   return (
     <PushedScreen title="Inbox" testID="inbox-screen" onBack={() => router.back()}
-      accessory={<GlassRoundButton testID="inbox-settings" icon="sliders" accessibilityLabel="Notification settings" onPress={() => router.push("/profile/notifications")} />}>
+      accessory={<GlassRoundButton testID="inbox-settings" icon="settings" accessibilityLabel="Notification settings" onPress={() => router.push("/profile/notifications")} />}>
       <Segmented label="Inbox filter" value={filter} onChange={changeFilter} options={filters} />
-      {view.data && unread > 0 ? (
-        <TextLink label="Mark all read" onPress={async () => {
-          const n = await api.markRead();
-          if (typeof n !== "number") return setNote("Couldn’t mark notifications as read. Try again.");
-          setRead(new Set(events.map(e => e.id)));
-          setUnread(n);
-          setNote("");
-        }} />
-      ) : null}
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
       {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can&apos;t reach Wayborn right now.</AppText> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{note}</AppText> : null}
       {view.data && events.length === 0 ? <Notice title="All quiet" body="Territory changes, friend news and guild news appear here." /> : null}
-      {sections.map((section) => (
-        <View key={section.title} style={styles.section}>
-          <SectionHeader title={section.title} />
+      {sections.map((section, index) => (
+        <View key={section.title} style={[styles.section, index === 0 ? styles.first : styles.later]}>
+          {index > 0 ? <Rule /> : null}
+          <BlockHead
+            title={section.title}
+            action={index === 0 && view.data && unread > 0 ? "Mark all read" : undefined}
+            onAction={() => void markAll()}
+          />
           {section.events.map((event) => (
-            <EventCard key={event.id} event={event} onOpen={() => void open(event)} onRespond={(accept) => void respond(event, accept)} />
+            <EventRow key={event.id} event={event} onOpen={() => void open(event)} onRespond={(accept) => void respond(event, accept)} />
           ))}
         </View>
       ))}
@@ -106,28 +111,37 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
   );
 }
 
-function EventCard({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: () => void; onRespond: (accept: boolean) => void }) {
+/** The approved generic ground-changed picture: never the player's actual ground. */
+const lossThumb = require("../../assets/ui/loss-thumb.png") as number;
+
+function EventRow({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: () => void; onRespond: (accept: boolean) => void }) {
   const text = inboxText(event);
   const loss = event.kind === "territory_loss" || event.kind === "territory_reset";
   const guild = event.kind.startsWith("guild_");
+  const pending = event.kind === "friend_request" && event.state === "pending";
+  const detail = [text.detail, ago(event.at)].filter(Boolean).join("  ·  ");
   return (
-    <Card testID={`inbox-${event.kind}`} style={event.kind === "territory_loss" ? styles.loss : undefined}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${text.title}. ${text.detail}. ${ago(event.at)}${event.read ? "" : ". Unread"}`} onPress={onOpen} style={styles.event}>
-        {guild ? <IconTile icon="shield" tone="neutral" /> : loss ? <IconTile icon="flag" tone="neutral" /> : <Portrait look={event.look} size={48} />}
+    <View testID={`inbox-${event.kind}`} style={styles.entry}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${text.title}. ${detail}${event.read ? "" : ". Unread"}`} onPress={onOpen} style={({ pressed }) => [styles.event, pressed && styles.pressed]}>
+        <View style={styles.art}>
+          {loss ? <Image source={lossThumb} style={styles.thumb} accessibilityIgnoresInvertColors />
+            : guild ? (event.emblem ? <Emblem id={event.emblem as EmblemId} width={44} /> : <Icon name="shield" size={28} color={color.textSecondary} />)
+            : <Portrait look={event.look} size={50} />}
+        </View>
         <View style={styles.text}>
-          <AppText variant="cardTitle">{text.title}</AppText>
-          <AppText variant="caption" tone="textSecondary">{text.detail}</AppText>
-          <AppText variant="caption" tone="textSecondary">{ago(event.at)}</AppText>
+          <AppText variant="listTitle">{text.title}</AppText>
+          <AppText variant="rowDetail" tone="textSecondary">{detail}</AppText>
         </View>
         {!event.read ? <View style={styles.dot} accessibilityLabel="Unread" /> : null}
+        {pending ? null : <Icon name="chevronRight" size={18} color={color.textSecondary} />}
       </Pressable>
-      {event.kind === "friend_request" && event.state === "pending" ? (
+      {pending ? (
         <View style={styles.actions}>
-          <View style={styles.grow}><Button label="Accept" onPress={() => onRespond(true)} /></View>
-          <View style={styles.grow}><Button variant="secondary" label="Decline" onPress={() => onRespond(false)} /></View>
+          <Button compact label="Accept" onPress={() => onRespond(true)} style={styles.accept} />
+          <TextAction label="Decline" tone="textPrimary" onPress={() => onRespond(false)} />
         </View>
       ) : null}
-    </Card>
+    </View>
   );
 }
 
@@ -221,12 +235,19 @@ const Legend = ({ tone, text }: { tone: string; text: string }) => (
 );
 export type { InboxPage };
 const styles = StyleSheet.create({
-  section: { gap: 10 },
-  event: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14 },
-  text: { flex: 1, gap: 2 },
+  // Spacing from the approved frame 35.
+  section: { gap: 15 },
+  first: { marginTop: 24 },
+  later: { marginTop: 33 },
+  entry: { gap: 9 },
+  event: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 80 },
+  pressed: { opacity: 0.82 },
+  art: { width: 50, alignItems: "center", marginHorizontal: -3 },
+  thumb: { width: 50, height: 50, resizeMode: "cover" },
+  text: { flex: 1, gap: 3 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: color.accent },
-  loss: { borderWidth: 1, borderColor: palette.rival },
-  actions: { flexDirection: "row", gap: 10, paddingHorizontal: 14, paddingBottom: 14 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 45, marginLeft: 62 },
+  accept: { width: 135, minHeight: 47 },
   grow: { flex: 1 },
   map: { aspectRatio: 32 / 18, overflow: "hidden", borderRadius: radius.tile },
   shapeRow: { flex: 1, flexDirection: "row" },

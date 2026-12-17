@@ -94,14 +94,14 @@ test('M6 screenshots', async ({ page }) => {
   await shot(page, '05c-block-confirmation');
   await page.getByRole('button', { name: 'Cancel' }).filter({ visible: true }).first().click();
   await page.reload();
-  await page.getByRole('button', { name: 'Find', exact: true }).click();
+  await page.getByRole('button', { name: 'Find players', exact: true }).click();
   await page.getByLabel('Search by display name').filter({ visible: true }).fill('Ma');
   await expect(page.getByText(maja.name).filter({ visible: true }).first()).toBeVisible();
   await shot(page, '06-find-players');
   await page.goto('/inbox');
-  await expect(page.getByText('took part of your territory').first()).toBeVisible();
+  await expect(page.getByText('Territory changed').first()).toBeVisible();
   await shot(page, '07-inbox');
-  await page.getByText('took part of your territory').first().click();
+  await page.getByText('Territory changed').first().click();
   await expect(page.getByTestId('loss-shape')).toBeVisible();
   await shot(page, '08-territory-loss');
   await page.goto(`/players/${maja.name}`);

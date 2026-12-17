@@ -1,6 +1,7 @@
 // How the economy reads on screen. Display only: balances, ownership, progress and rewards are the
 // server's; nothing here computes an amount the server then trusts. Pure; no react-native.
 import { formatDistance } from "../navigation/adventureBannerModel";
+import { summaryDistance } from "../progressDisplay.ts";
 import { sameCharacter, type Avatar } from "../avatar/character";
 import type { Appearance, CatalogItem, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
 
@@ -33,13 +34,13 @@ export const shortfall = (price: number, balance: number) => Math.max(0, price -
 /** Goals whose progress counts places: new ones, and for the shared places goal also revisited ones. */
 export const countsPlaces = (goal: Pick<Goal, "metric">) => goal.metric === "new_cells" || goal.metric === "effort_places";
 
-/** Time left on the server's clock: "6h 12m", "4d 06h", "12m". */
+/** Time left on the server's clock: "6h 12m", "4d 6h", "12m". */
 export function timeLeft(end: number, serverNow: number): string {
   const minutes = Math.max(0, Math.ceil((end - serverNow) / 60_000));
   const d = Math.floor(minutes / 1440);
   const h = Math.floor((minutes % 1440) / 60);
   const m = minutes % 60;
-  if (d > 0) return `${d}d ${String(h).padStart(2, "0")}h`;
+  if (d > 0) return `${d}d ${h}h`;
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
@@ -58,8 +59,51 @@ export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">
 const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
 export { formatDistance };
 
+type AchievementProgress = { metric: string; target: number; progress: number; description: string; unlockedAt: number | null };
+
+/** An unfinished achievement's figure ("84.6 / 100 km"), or a finished one's target ("First adventure"). */
+export function achievementLine(a: AchievementProgress): string {
+  const done = Math.min(a.progress, a.target);
+  if (a.unlockedAt !== null) {
+    const first = a.target === 1;
+    if (a.metric === "adventures") return first ? "First adventure" : `${grouped(a.target)} adventures`;
+    if (a.metric === "adventures_run" && first) return "First run";
+    if (a.metric === "adventures_cycle" && first) return "First ride";
+    if (a.metric === "captures") return first ? "First loop" : `${grouped(a.target)} loops`;
+    if (a.metric === "places") return `${grouped(a.target)} places`;
+    if (a.metric === "level") return `Level ${a.target}`;
+    if (a.metric === "distance_m") return summaryDistance(a.target);
+    return a.description.replace(/\.$/, "");
+  }
+  if (a.metric === "distance_m") return `${summaryDistance(done).replace(/ km$/, "")} / ${summaryDistance(a.target)}`;
+  const value = `${grouped(done)} / ${grouped(a.target)}`;
+  if (a.metric === "adventures") return `${value} adventures`;
+  if (a.metric === "places") return `${value} places`;
+  if (a.metric === "captures") return `${value} loops`;
+  if (a.metric === "level") return `Level ${value}`;
+  // A target the app has no unit for keeps its full description, so nothing is guessed.
+  return `${value} · ${a.description.replace(/\.$/, "")}`;
+}
+
 
 export type GoalCard = { goal: Goal; window: GoalWindow };
+
+/** Metres of running and cycling that count as one walking metre in the shared distance goal (D23). */
+const EFFORT = { run: 0.75, cycle: 0.3 } as const;
+const km = (metres: number) => summaryDistance(metres).replace(/ km$/, "");
+
+/**
+ * What a goal asks for. The shared distance goal names the Run and Cycle equivalents; `full`
+ * adds the target where no figure is shown beside the title (claiming and the goal itself).
+ */
+export function goalHeading(goal: Pick<Goal, "metric" | "target" | "title" | "subtitle">, full = false): { title: string; detail: string | null } {
+  if (goal.metric === "effort_distance")
+    return { title: `Walk ${km(goal.target)} km`, detail: `or run ${km(goal.target / EFFORT.run)} km or cycle ${km(goal.target / EFFORT.cycle)} km` };
+  if (goal.metric === "effort_places") return { title: full ? `Explore ${grouped(goal.target)} places` : "Explore places", detail: null };
+  if (goal.metric === "captures" && goal.target === 1) return { title: "Capture in a loop", detail: null };
+  if (goal.metric === "captures" || goal.metric === "active_days") return { title: goal.title, detail: null };
+  return { title: goal.title, detail: goal.subtitle };
+}
 
 /**
  * The Goals tab: the running daily and weekly windows, plus completed but unclaimed goals of the

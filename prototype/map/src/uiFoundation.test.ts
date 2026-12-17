@@ -176,6 +176,14 @@ test("display styles use Pixelify Sans and functional styles use Nunito", () => 
     "goalsTitle",
     "profileName",
     "goalLevel",
+    "figure",
+    "record",
+    "sceneName",
+    "balance",
+    "rewardTotal",
+    "resultTotal",
+    "tabTitle",
+    "pushedTitle",
     "windowHeading",
   ];
   for (const [name, style] of Object.entries(typography)) {

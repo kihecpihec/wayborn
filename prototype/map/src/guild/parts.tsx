@@ -2,7 +2,7 @@
 // (GLD-07) and the report picker. Players are drawn with the shared portrait of the social screens.
 import { useState, type ReactNode } from "react";
 import { Image, Modal, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
-import { AppText, Chip, Icon, color, palette, radius } from "../ui";
+import { AppText, Chip, FlatRow, color, palette, radius } from "../ui";
 import { Portrait, REPORT_REASONS } from "../social/parts";
 import { formatArea } from "../progressDisplay";
 import { roleLabel } from "./model";
@@ -15,14 +15,6 @@ const emblems: Record<EmblemId, ImageSourcePropType> = {
   ember: require("../../assets/guilds/emblem-ember.png"),
   starfall: require("../../assets/guilds/emblem-starfall.png"),
   riverbend: require("../../assets/guilds/emblem-riverbend.png"),
-};
-const banners: Record<EmblemId, ImageSourcePropType> = {
-  heron: require("../../assets/guilds/banner-heron.png"),
-  northgate: require("../../assets/guilds/banner-northgate.png"),
-  mossgate: require("../../assets/guilds/banner-mossgate.png"),
-  ember: require("../../assets/guilds/banner-ember.png"),
-  starfall: require("../../assets/guilds/banner-starfall.png"),
-  riverbend: require("../../assets/guilds/banner-riverbend.png"),
 };
 const pixel = { imageRendering: "pixelated" } as object;
 
@@ -39,60 +31,26 @@ export function Emblem({ id, width = 64, label }: { id: EmblemId; width?: number
   );
 }
 
-const iconForSpec = { walker: "walk", runner: "run", cyclist: "cycle" } as const;
 const specLabel = { walker: "Walker", runner: "Runner", cyclist: "Cyclist" } as const;
-export const SpecBadge = ({ spec }: { spec: "walker" | "runner" | "cyclist" }) => <Chip label={specLabel[spec]} icon={iconForSpec[spec]} surface="glass" />;
 
 export const RoleChip = ({ role }: { role: GuildRole }) => (
   <Chip label={roleLabel[role]} icon={role === "member" ? "person" : role === "officer" ? "shield" : "star"} surface={role === "leader" ? "gold" : "glass"} />
 );
 
-/** The guild identity on profiles: the pixel emblem and the guild's name in a glass capsule. */
-export function GuildChip({ name, emblem, onPress, testID }: { name: string; emblem: EmblemId; onPress?: () => void; testID?: string }) {
-  const body = (
-    <View style={styles.guildChip}>
-      <Emblem id={emblem} width={16} />
-      <AppText variant="chip" chrome numberOfLines={1} style={styles.guildChipText}>{name}</AppText>
-    </View>
-  );
-  return onPress ? (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`Guild: ${name}`} hitSlop={8} onPress={onPress}>{body}</Pressable>
-  ) : (
-    <View testID={testID} accessible accessibilityLabel={`Guild: ${name}`}>{body}</View>
-  );
-}
-
-/** A guild in Discover (GLD-01): pixel banner, name, description, members and held area, and the badge mix. */
-export function GuildRow({ guild, nearYou, requested, onPress }: { guild: GuildSummary | DiscoverHit; nearYou?: boolean; requested?: boolean; onPress: () => void }) {
+/** A guild in Discover (design/simplicity 08): emblem, name, members and held area. */
+export function GuildRow({ guild, requested, onPress }: { guild: GuildSummary | DiscoverHit; requested?: boolean; onPress: () => void }) {
+  const size = `${guild.members} ${guild.members === 1 ? "member" : "members"}`;
   return (
-    <Pressable
+    <FlatRow
       testID={`guild-row-${guild.name}`}
-      accessibilityRole="button"
+      leading={<View style={styles.rowEmblem}><Emblem id={guild.emblem} width={50} /></View>}
+      title={guild.name}
+      detail={`${size}  ·  ${formatArea(guild.areaM2)}`}
+      value={requested ? "Request sent" : undefined}
       accessibilityLabel={`${guild.name}, ${guild.members} members, ${formatArea(guild.areaM2)}${requested ? ", request sent" : ""}`}
+      height={83}
       onPress={onPress}
-      style={styles.row}
-    >
-      <View style={styles.thumb}>
-        <Image source={banners[guild.emblem]} resizeMode="cover" style={[StyleSheet.absoluteFill, pixel]} />
-        <Emblem id={guild.emblem} width={44} />
-      </View>
-      <View style={styles.rowText}>
-        <AppText variant="cardTitle" numberOfLines={1}>{guild.name}</AppText>
-        {guild.description ? <AppText variant="caption" tone="textSecondary" numberOfLines={1}>{guild.description}</AppText> : null}
-        <AppText variant="cardStat" tone="textSecondary" numberOfLines={1}>{`${guild.members} ${guild.members === 1 ? "member" : "members"} · ${formatArea(guild.areaM2)}`}</AppText>
-        <View style={styles.mix}>
-          {(["walker", "runner", "cyclist"] as const).map((spec) => (
-            <View key={spec} style={styles.mixItem} accessible accessibilityLabel={`${guild.mix[spec]} ${specLabel[spec]}s`}>
-              <Icon name={iconForSpec[spec]} size={14} color={color.textSecondary} />
-              <AppText variant="caption" tone="textSecondary">{String(guild.mix[spec])}</AppText>
-            </View>
-          ))}
-          {nearYou ? <Chip label="Near you" icon="location" surface="glass" /> : null}
-          {requested ? <Chip label="Request sent" icon="check" surface="glass" /> : null}
-        </View>
-      </View>
-      <Icon name="chevronRight" size={18} color={color.textSecondary} />
-    </Pressable>
+    />
   );
 }
 
@@ -149,13 +107,9 @@ export function useGuildReport(send: (reason: string) => Promise<boolean>) {
 }
 
 const styles = StyleSheet.create({
-  guildChip: { flexDirection: "row", alignItems: "center", gap: 6, height: 32, paddingHorizontal: 12, borderRadius: 16, backgroundColor: color.surfaceGlass, borderWidth: 1, borderColor: color.strokeSheet, alignSelf: "flex-start" },
-  guildChipText: { maxWidth: 160 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 10, borderRadius: radius.card, backgroundColor: color.surfaceCard },
-  thumb: { width: 84, height: 96, borderRadius: radius.tile, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: color.backgroundDeep },
   rowText: { flex: 1, gap: 2 },
+  rowEmblem: { marginHorizontal: -3 },
   mix: { flexDirection: "row", alignItems: "center", gap: 6, flexWrap: "wrap", marginTop: 2 },
-  mixItem: { flexDirection: "row", alignItems: "center", gap: 4 },
   member: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: radius.card, borderWidth: 1, borderColor: "transparent" },
   you: { borderColor: color.accent, backgroundColor: color.surfaceRaised },
   amount: { width: 76, gap: 6, alignItems: "flex-end" },

@@ -39,8 +39,9 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await stubGps(page, 'forbid');
   const { email } = await register(page);
   await openSettings(page);
-  await expect(settings(page).getByTestId('settings-account')).toContainText(email);
-  await expect(settings(page).getByTestId('settings-account')).toContainText('Email and password');
+  // The simplified root names the account only; the email and sign-in methods are one step in, under Account.
+  await expect(settings(page).getByTestId('settings-account')).toContainText('Account');
+  await expect(settings(page).getByText(email)).toHaveCount(0);
   await expect(settings(page).getByTestId('app-version')).toHaveText(/^Version \d+\.\d+/);
   // M3: the saved specialization is shown; Walker is the default for a player who never chose.
   await expect(settings(page).getByTestId('settings-specialization')).toContainText('Walker');
@@ -59,7 +60,8 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await settings(page).getByRole('button', { name: /^Location, / }).click();
   const location = page.getByTestId('location-screen');
   await expect(location.getByTestId('location-status')).toHaveText(/While using|Not allowed|Not asked yet|Unknown/);
-  await expect(location.getByText('Shows you on the map while open. Records routes only during adventures.')).toBeVisible();
+  await expect(location.getByText('It never records your idle position.', { exact: false })).toBeVisible();
+  await expect(location.getByText('Recording continues with the screen locked', { exact: false })).toBeVisible();
   await expect(location.getByText('Later release')).toHaveCount(0);
   await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
   await back(page, 'location-screen');

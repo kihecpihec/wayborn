@@ -52,8 +52,16 @@ export const typography = {
   // Display (Pixelify Sans 600)
   largeTitle: display(40), // Activity screen title
   totalReward: display(38), // completion sheet "+60 XP"
-  title: display(28), // Settings title, sheet title
+  title: display(28), // sheet title
+  tabTitle: display(34), // design/simplicity: tab root titles
+  pushedTitle: display(24), // design/simplicity: pushed-screen titles, mode chooser
   stat: display(26), // Native / Stat value
+  figure: display(23), // design/simplicity: three-figure rows, path names
+  record: display(36), // design/simplicity: confirmed distance
+  sceneName: display(21), // design/simplicity: the shown backdrop, live adventure figures
+  balance: display(42), // design/simplicity: coin balance
+  rewardTotal: display(27), // design/simplicity: "+60 XP    +18 coins"
+  resultTotal: display(32), // design/simplicity: confirmed adventure XP
   hudStat: display(24), // M2-03 live HUD distance and active time
   level: display(18), // Player chip "LV 12"
   profileLevel: display(24), // PRF-01 "LV 12"
@@ -62,7 +70,7 @@ export const typography = {
   coinValue: display(19), // coin chip and prices (PRF-01, COS-03)
   coinSmall: display(17), // GOL-01 hero coin chip
   goalsTitle: display(38), // GOL-01
-  profileName: display(32), // PRF-01 player name
+  profileName: display(29), // design/simplicity: player name, XP total, item name
   goalLevel: display(22), // GOL-01 "Level 12"
   windowHeading: display(20), // GOL-01 "Daily", COS-03 stall name
   wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"
@@ -75,7 +83,11 @@ export const typography = {
   bannerDetail: body(800, 17, 1.25),
   rewardValue: body(800, 17, 1.25),
   placeholderTitle: body(800, 20), // M2-15 "Guilds are on the way"
+  estimate: body(800, 29, 1.25), // a pending "≈ 760 XP": Pixelify cannot draw "≈"
+  statusHeading: body(800, 21, 1.25), // design/simplicity: "Waiting to sync"
   cardTitle: body(800, 16),
+  listTitle: body(800, 17, 1.3), // flat rows: "Stats & achievements"
+  blockHeading: body(800, 18, 1.25), // "Daily", "Today", "Shared with friends"
   sectionHeader: body(800, 15),
   noticeTitle: body(800, 15),
   rowLabel: body(700, 16),
@@ -83,6 +95,11 @@ export const typography = {
   // Google's approved label font; never use it for Wayborn's own text.
   googleLabel: { fontFamily: fontFamily.googleBrand, fontSize: 16, lineHeight: 22 },
   rowValue: body(600, 15),
+  rowDetail: body(600, 14, 1.3), // design/simplicity: the second line of a row
+  rowNumber: body(800, 14, 1.3), // design/simplicity: "70%", "15 / 20"
+  pairValue: body(800, 16, 1.25), // design/simplicity: "Google · Connected"
+  paragraph: body(600, 16, 1.25), // design/simplicity: explanations on pushed screens
+  subheading: body(800, 19, 1.25), // design/simplicity: "Colors", "Guild race"
   footnote: body(600, 12, 1.35), // grouped-list footnotes (SET-02, SET-04, SET-06)
   chip: body(800, 13),
   status: body(700, 13),

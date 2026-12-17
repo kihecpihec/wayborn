@@ -3,7 +3,7 @@
 // bar. No tab bar appears in this flow. Screens are fixed like native screens: they
 // scroll only when their content does not fit (keyboard, small display, large text).
 import { StatusBar } from "expo-status-bar";
-import React, { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Image,
   Keyboard,
@@ -35,10 +35,12 @@ import {
 export type Backdrop =
   /** ENT-02/03 (250 pt) and ENT-17/18 (340 pt): artwork band fading into navy. */
   | { kind: "band"; art: "mountains" | "village" | "forest"; height: 250 | 340 }
-  /** ENT-16 (envelope) and ENT-11 (character): the night stage. */
-  | { kind: "stage"; scene: "mail" | "character" }
+  /** ENT-16 (envelope): the night stage. */
+  | { kind: "stage"; scene: "mail" }
   /** ENT-06, ENT-07: the backdrop glow. */
-  | { kind: "glow" };
+  | { kind: "glow" }
+  /** Onboarding (design/simplicity 41 to 44, 61): flat navy. */
+  | { kind: "plain" };
 
 /**
  * Space below the header row (back button), for placing content at an absolute
@@ -157,6 +159,7 @@ export function EntryScaffold({
 
 function BackdropArt({ backdrop }: { backdrop: Backdrop }) {
   const k = useDesignScale();
+  if (backdrop.kind === "plain") return null;
   if (backdrop.kind === "glow")
     return (
       <ArtLayer>
@@ -187,30 +190,19 @@ function BackdropArt({ backdrop }: { backdrop: Backdrop }) {
         height={stageHeight}
         footInset={stageHeight - 328 * k}
         cell={(198 / 26) * k}
-        wearer={backdrop.scene === "character"}
+        wearer={false}
         label="Explorer"
         style={{ position: "absolute", left: 0, top: 0, width: DESIGN_WIDTH * k, borderWidth: 0, borderRadius: 0 }}
       />
-      <Fade top={(backdrop.scene === "mail" ? 300 : 310) * k} height={(backdrop.scene === "mail" ? 140 : 130) * k} stops={toNavyStops} />
+      <Fade top={300 * k} height={140 * k} stops={toNavyStops} />
       <Fade top={0} height={100 * k} stops={statusFadeStops} />
-      {backdrop.scene === "mail" ? (
-        <>
-          <Image
-            source={entryArt.mail}
-            resizeMode="stretch"
-            style={{ position: "absolute", left: 111 * k, top: 150 * k, width: 168 * k, height: 126 * k }}
-          />
-          <Sparks k={k} points={[[60, 110, 14], [318, 170, 12], [110, 300, 10], [290, 296, 12]]} />
-          <PlacedAvatar x={171} y={326} k={k} />
-        </>
-      ) : (
-        <>
-          <Sparks
-            k={k}
-            points={[[56, 150, 14], [318, 128, 16], [64, 262, 12], [322, 250, 14], [96, 86, 10], [282, 86, 12], [40, 60, 10]]}
-          />
-        </>
-      )}
+      <Image
+        source={entryArt.mail}
+        resizeMode="stretch"
+        style={{ position: "absolute", left: 111 * k, top: 150 * k, width: 168 * k, height: 126 * k }}
+      />
+      <Sparks k={k} points={[[60, 110, 14], [318, 170, 12], [110, 300, 10], [290, 296, 12]]} />
+      <PlacedAvatar x={171} y={326} k={k} />
     </ArtLayer>
   );
 }
@@ -316,8 +308,8 @@ export function InlineLink({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "link" | "linkSmall" | "quietLink";
-  tone?: "textAccent" | "textSecondary";
+  variant?: "link" | "linkSmall" | "quietLink" | "cardTitle" | "rewardValue";
+  tone?: "textAccent" | "textSecondary" | "textPrimary";
   accessibilityLabel?: string;
   align?: "flex-start" | "center" | "flex-end";
   /** ENT-16 draws the running resend countdown in full gold. */
@@ -342,33 +334,6 @@ export function InlineLink({
         {label}
       </AppText>
     </Pressable>
-  );
-}
-
-/** Icon tile with title and detail (ENT-06 reasons, ENT-11 promises). */
-export function FeatureRow({
-  icon,
-  title,
-  detail,
-}: {
-  icon: React.ComponentProps<typeof Icon>["name"];
-  title: string;
-  detail?: string;
-}) {
-  return (
-    <View style={styles.feature} accessible accessibilityLabel={detail ? `${title}. ${detail}` : title}>
-      <View style={styles.featureTile}>
-        <Icon name={icon} size={20} color={color.accent} />
-      </View>
-      <View style={styles.featureText}>
-        <AppText variant={detail ? "featureTitle" : "promise"}>{title}</AppText>
-        {detail && (
-          <AppText variant="featureDetail" tone="textSecondary">
-            {detail}
-          </AppText>
-        )}
-      </View>
-    </View>
   );
 }
 
@@ -416,15 +381,6 @@ const styles = StyleSheet.create({
     columnGap: 6,
   },
   inlineLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 2 },
-  feature: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
-  featureTile: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    backgroundColor: color.accentTint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   featureText: { flex: 1, gap: 3, paddingTop: 1 },
   safeCard: {
     flexDirection: "row",

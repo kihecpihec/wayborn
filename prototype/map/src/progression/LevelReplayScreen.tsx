@@ -1,20 +1,21 @@
 // D06: one reached level again. A replay shows what was already granted: it pays nothing and gives no haptic.
 import { useState } from "react";
-import { View } from "react-native";
+import { Image, View, type ImageSourcePropType } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { SLOT_LABELS } from "../economy/model";
 import { PushedScreen } from "../navigation/TabScreen";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, useReduceMotion } from "../ui";
+import { AppText, Button, Capsule, FlatRow, Rule, useReduceMotion } from "../ui";
 import { entranceLead, levelStory, levelUnlock } from "./model";
-import { Actions, Group, ItemStage, Reveal, RewardRow } from "./parts";
+import { Actions, ItemStage, Reveal } from "./parts";
 import { LEVEL_ITEMS, levelCoins } from "./rules";
 import { ProgressUnavailable } from "./states";
 
 const COIN = require("../../assets/ui/coin.png");
+const art = (source: ImageSourcePropType) => <Image source={source} resizeMode="contain" style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />;
 
 export function LevelReplayScreen() {
   const router = useRouter();
@@ -42,10 +43,10 @@ export function LevelReplayScreen() {
     <PushedScreen title={`Level ${level}`} testID="level-replay-screen" onBack={back}>
       <View>
         {preview ? (
-          <CharacterShowcase look={preview} backdrop={economy.backdrop} height={242} footInset={32} cell={6.5}
+          <SceneShowcase bleed look={preview} backdrop={economy.backdrop}
             entrance={entranceLead(preview, view.appearance, id)} replay={replay}>
-            <Capsule tone="accent" label="Preview" style={{ position: "absolute", left: 14, top: 16 }} />
-          </CharacterShowcase>
+            <Capsule tone="accent" label="Preview" style={{ position: "absolute", left: 20, top: 16 }} />
+          </SceneShowcase>
         ) : (
           <ItemStage images={[SYMBOL_ICONS.expedition]} backdrop={economy.backdrop} height={195} label={name} />
         )}
@@ -53,11 +54,12 @@ export function LevelReplayScreen() {
       </View>
       <AppText variant="sheetTitle" tone="textAccent" accessibilityRole="header">{name}</AppText>
       <AppText variant="body" tone="textSecondary">{levelStory(level, grant)}</AppText>
-      <Group testID="level-replay-rewards">
-        {coins ? <RewardRow image={COIN} title={`${coins} Coins`} detail="Already in your wallet" /> : null}
-        <RewardRow divided={!!coins} image={id ? itemIcon(id) : SYMBOL_ICONS.expedition} title={slot ? SLOT_LABELS[slot] : "Patch"}
+      <View testID="level-replay-rewards">
+        <Rule />
+        {coins ? <FlatRow leading={art(COIN)} title={`${coins} Coins`} detail="Already in your wallet" /> : null}
+        <FlatRow leading={art(id ? itemIcon(id) : SYMBOL_ICONS.expedition)} title={slot ? SLOT_LABELS[slot] : "Patch"}
           detail="Already in your collection" onPress={id ? () => router.push(`/item/${id}`) : () => router.push("/profile/collection")} />
-      </Group>
+      </View>
       {reduce ? null : <Actions><Button label="Replay celebration" icon="retry" onPress={() => setReplay((n) => n + 1)} /></Actions>}
     </PushedScreen>
   );

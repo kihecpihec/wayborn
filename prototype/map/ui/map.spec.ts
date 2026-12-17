@@ -53,7 +53,7 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
   await expect(activity.getByTestId('adventure-card')).toHaveCount(1);
-  await expect(activity.getByTestId('adventure-card').getByText(walked, { exact: true })).toBeVisible();
+  await expect(activity.getByTestId('adventure-card')).toContainText(walked);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   // Still unavailable on return. Showing the map again makes Leaflet ask for raster tiles,
   // and a tile that loads clears the message by itself. So tiles come back only once those
@@ -115,8 +115,8 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   await setGpsAccuracy(page, 80);
   // As drawn in M2-12, the Weak GPS notice takes the place of the GPS status chip.
   const notice = home(page).getByTestId('map-notice');
-  await expect(notice).toContainText('Weak GPS signal');
-  await expect(notice).toContainText("Movement counts again when the signal improves.");
+  await expect(notice).toContainText('Weak GPS · Recording');
+  await expect(notice).toContainText('Missing distance won’t count. Move to open sky to recover your signal.');
   await expect(home(page).getByText('GPS good · Recording', { exact: true })).toHaveCount(0);
   const weakDistance = await hudDistance(page);
   await page.waitForTimeout(2500); // several more rejected readings

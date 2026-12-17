@@ -1,7 +1,7 @@
 import { register } from './accountFixture';
 import { test, expect, type Page } from '@playwright/test';
 import { stubGps } from './gps';
-import { finishFromMap, home, pressStart, startAdventure } from './adventure';
+import { finishFromMap, home, mapFigure, pressStart, startAdventure } from './adventure';
 
 // Visited tabs stay mounted behind the focused one on web, so each check is scoped
 // to one screen: a tab's own banner, or the Map screen.
@@ -9,15 +9,10 @@ const screen = (page: Page, title: string) => page.getByTestId(title === 'Map' ?
 const banner = (page: Page, title: string) => screen(page, title).getByTestId('active-adventure-banner');
 const bannerDetail = async (page: Page, title: string) => (await banner(page, title).innerText()).match(/\d+:\d\d · \d+\.\d\d km/)?.[0] ?? '';
 const nonMapTabs = ['Activity', 'Guild', 'Goals', 'Profile'];
-// M7: without a guild the Guild tab's heading is "Discover".
-const heading = (title: string) => (title === 'Guild' ? 'Discover' : title);
-/** Distance and active time as the HUD shows them, e.g. "0.01 km|0:12". */
-const hudTotals = async (page: Page) => {
-  const hud = home(page).getByTestId('map-hud');
-  const km = await hud.getByText(/^\d+\.\d\d km$/).innerText();
-  const time = await hud.getByText(/^\d+:\d\d$/).innerText();
-  return `${km}|${time}`;
-};
+// M7: without a guild the Guild tab's heading is "Guilds".
+const heading = (title: string) => (title === 'Guild' ? 'Guilds' : title);
+/** Distance and active time as the Map shows them, e.g. "0.01 km|0:12". */
+const hudTotals = async (page: Page) => `${await mapFigure(page, 'Distance')}|${await mapFigure(page, 'Active time')}`;
 const pausePanel = (page: Page) => home(page).getByTestId('adventure-paused');
 
 test('NAV-04: browse all destinations without starting GPS or a walk', async ({ page }) => {
@@ -25,8 +20,8 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
-  // M7: a player without a guild lands on Discover, so the Guild tab's heading is "Discover".
-  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Discover'], ['Goals', 'Daily', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
+  // M7: a player without a guild lands on guild discovery, so the Guild tab's heading is "Guilds".
+  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Guilds'], ['Goals', 'Daily', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await expect(page.getByText(text).first()).toBeVisible();
@@ -92,7 +87,7 @@ test('NAV-01: cancelling the finish confirmation restores the paused walk and it
   await expect(sheet.getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   // While the confirmation is open the tabs cannot be used (D17).
   await expect(page.getByRole('tab', { name: 'Activity', exact: true }).click({ timeout: 1000, trial: true })).rejects.toThrow();
-  await sheet.getByRole('button', { name: 'Keep going', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
   // Same lifecycle state and totals, nothing finished or saved.
   await expect(sheet).toHaveCount(0);
   await expect(page.getByTestId('adventure-result')).toHaveCount(0);
@@ -111,7 +106,7 @@ test('NAV-01: cancelling the finish confirmation keeps an active walk recording'
   await home(page).getByRole('button', { name: 'Finish adventure', exact: true }).click();
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet.getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
-  await sheet.getByRole('button', { name: 'Keep going', exact: true }).click();
+  await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(sheet).toHaveCount(0);
   // Still recording: the walk was neither paused nor finished by opening and cancelling.
   await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();

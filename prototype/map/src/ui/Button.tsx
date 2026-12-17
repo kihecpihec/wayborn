@@ -29,6 +29,8 @@ export type ButtonProps = {
   accessibilityHint?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
+  /** A short action inside a row, e.g. "Claim": smaller label. */
+  compact?: boolean;
 };
 
 const appearance = {
@@ -65,6 +67,7 @@ export function Button({
   accessibilityHint,
   testID,
   style,
+  compact = false,
 }: ButtonProps) {
   const look = appearance[variant];
   const inactive = disabled || loading;
@@ -93,7 +96,7 @@ export function Button({
       ) : (
         icon && <Icon name={icon} color={look.icon} size={22} />
       )}
-      <AppText variant={look.text} tone={look.label} numberOfLines={1} chrome>
+      <AppText variant={compact ? "pairValue" : look.text} tone={look.label} numberOfLines={1} chrome>
         {label}
       </AppText>
     </Pressable>

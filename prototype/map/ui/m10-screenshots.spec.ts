@@ -55,7 +55,7 @@ test("M10.1 screens", async ({ page }) => {
     await shot(page, "level");
     await open("/profile/level-rewards", "roadmap-screen");
     await shot(page, "roadmap");
-    await open("/goals", "goals-hero");
+    await open("/goals", "goals-now");
     await shot(page, "goals");
     await page.getByRole("tab", { name: "Mastery", exact: true }).click();
     await shot(page, "mastery");
@@ -88,7 +88,7 @@ test("M10.1 screens", async ({ page }) => {
     await shot(page, "item");
     await open("/goals/mastery/loopkeeper", "path-screen");
     await page.getByRole("button", { name: "Pin objective" }).click();
-    await open("/goals", "goals-hero");
+    await open("/goals", "goals-now");
     await shot(page, "goals-pinned");
     await page.getByRole("tab", { name: "Mastery", exact: true }).click();
     await shot(page, "mastery-pinned");
@@ -134,7 +134,7 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
   // A username, so that walks can capture and close the loop the trial needs.
   const { email } = await registerOnly(page);
   await page.getByLabel("Username", { exact: true }).fill(`P${Date.now().toString(36)}`);
-  await page.getByRole("button", { name: "That's me", exact: true }).click();
+  await page.getByRole("button", { name: "Save name", exact: true }).click();
   await page.getByRole("button", { name: /^Use Walker for now/ }).click();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
@@ -193,7 +193,7 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     await page.getByRole("button", { name: "Save appearance" }).click();
     await page.waitForTimeout(1500);
     for (const [path, ready, name] of [
-      ["/profile", "profile-screen", "everywhere-profile"], ["/goals", "goals-hero", "everywhere-goals"],
+      ["/profile", "profile-screen", "everywhere-profile"], ["/goals", "goals-now", "everywhere-goals"],
       ["/profile/level", "level-screen", "everywhere-level"], ["/profile/customize", "customize-screen", "everywhere-customize"],
       ["/profile/collection", "collection-screen", "everywhere-collection"],
     ] as const) {
@@ -257,16 +257,16 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     let next = 2;
     while (50 * next * (next - 1) <= level) next++;
     expect((await service.from("progress").update({ xp: 50 * next * (next - 1) - 20 }).eq("user_id", id)).error).toBeNull();
-    await open("/goals", "goals-hero");
+    await open("/goals", "goals-now");
     await page.getByTestId("claim-daily_distance").click();
     await page.getByTestId("claim-sheet").getByTestId("collect-reward").click();
     await expect(page.getByTestId("collected-level-reward")).toBeVisible({ timeout: 30_000 });
     await shot(page, "goal-level");
-    await page.getByTestId("collected-screen").getByRole("button", { name: "Back to goals" }).click();
+    await page.getByTestId("collected-screen").getByRole("button", { name: "Done", exact: true }).click();
     // GOL-04 without a new level, on the saved scene.
     await page.getByTestId("claim-daily_places").click();
     await page.getByTestId("claim-sheet").getByTestId("collect-reward").click();
-    await expect(page.getByTestId("collected-screen")).toContainText("Coin balance", { timeout: 30_000 });
+    await expect(page.getByTestId("collected-screen")).toContainText("Goal collected", { timeout: 30_000 });
     await shot(page, "goal-collected");
   } finally {
     await service.from("progression_config").delete().neq("activated_at", -1);

@@ -39,10 +39,10 @@ test("a search interrupted before any fix offers a new start, not Resume or Fini
 });
 
 test("GPS chips follow M2-03 and M2-11; permission is not a fix", () => {
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Waiting for a valid GPS fix…" });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Recording hasn’t started." });
   assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "GPS good · Recording" });
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "weak" }).gps, { state: "weak", label: "Weak GPS · waiting for a valid fix…" });
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet · still searching…" });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "weak" }).gps, { state: "weak", label: "Weak GPS. Recording hasn’t started." });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet. Recording hasn’t started." });
   assert.equal(mapScreen(base).gps, null);
 });
 
@@ -67,8 +67,8 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
   assert.deepEqual(weak.gps, { state: "weak", label: "Weak GPS · not counting" });
   assert.deepEqual(weak.notice, {
     kind: "weak-gps",
-    title: "Weak GPS signal",
-    body: "Movement counts again when the signal improves.",
+    title: "Weak GPS · Recording",
+    body: "Missing distance won’t count. Move to open sky to recover your signal.",
   });
   const lost = mapScreen({ ...base, phase: "active", signal: "lost" });
   assert.equal(lost.mode, "recording");
@@ -265,6 +265,6 @@ test("Confirmed loop splits the server total without counting capture twice", ()
 
 test("the pause note says what a pause costs and how to keep a loop joined (D22 amendment 2)", () => {
   // Astra's UX audit: state the consequence in one short sentence; the numbers match the capture rules.
-  assert.equal(PAUSE_NOTE, "Resume within 15 m of this spot to keep a loop joined. Walking while paused never counts.");
+  assert.equal(PAUSE_NOTE, "Movement won’t count. Resume within 15 m of this spot to keep your loop joined.");
   assert.ok(PAUSE_NOTE.length <= 100, "stays a short note");
 });

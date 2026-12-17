@@ -1,15 +1,14 @@
 // C06 to C08 and D05: titles, frames, crests and emblems. Private: nothing here is shown to other players.
 import { useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { faceSprite } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Capsule, haptics } from "../ui";
+import { AppText, Capsule, FlatRow, Icon, color, haptics } from "../ui";
 import { honorName } from "./model";
-import { Group, RewardRow } from "./parts";
 import { PATHS, ROMAN, type Path } from "./rules";
 import { ProgressUnavailable } from "./states";
 
@@ -27,6 +26,8 @@ const frameTier = (key: string) => Math.round(Number(split(key)[1]) / 365);
 export const frameName = (key: string) => `${titleName(`${split(key)[0]}:5`)} ${ROMAN[frameTier(key)] ?? frameTier(key)}`;
 const honorIcon = (key: string) => (key.startsWith("trial:") ? SYMBOL_ICONS.triple_compass : key.startsWith("patch:") ? SYMBOL_ICONS.expedition : SYMBOL_ICONS[split(key)[0]]);
 
+const art = (source: ImageSourcePropType) => <Image source={source} resizeMode="contain" style={styles.rowArt} accessibilityIgnoresInvertColors />;
+
 export function HonorsSection() {
   const router = useRouter();
   const economy = useEconomy();
@@ -36,23 +37,25 @@ export function HonorsSection() {
   const emblems = emblemsOf(view.honors);
   return (
     <>
-      <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={193} wearer={false} still>
+      <SceneShowcase look={economy.look} backdrop={economy.backdrop} wearer={false} still containerStyle={styles.scene}>
         <View style={styles.portrait} accessible accessibilityRole="image" accessibilityLabel={frame ? `Your portrait in the ${frameName(frame)} frame` : "Your portrait"}>
           <Image source={faceSprite(economy.look)} resizeMode="contain" style={styles.face} accessibilityIgnoresInvertColors />
           {frame ? <Image source={FRAME_ART[split(frame)[0]]} resizeMode="contain" style={styles.frame} accessibilityIgnoresInvertColors /> : null}
         </View>
-        {title ? <Capsule label={frame ? `${titleName(title)} · ${ROMAN[frameTier(frame)]}` : titleName(title)} style={styles.titleChip} /> : null}
-      </CharacterShowcase>
-      <AppText variant="cardTitle" accessibilityRole="header">Your profile</AppText>
-      <Group>
-        <RewardRow testID="honor-title" image={SYMBOL_ICONS[title ? split(title)[0] : "loopkeeper"]} title="Title" detail={title ? titleName(title) : "None"}
-          onPress={() => router.push("/profile/honors/title")} />
-        <RewardRow testID="honor-frame" divided image={FRAME_ART[frame ? split(frame)[0] : "loopkeeper"]} title="Frame"
-          detail={frame ? `${frameName(frame)} · ${split(frame)[1]} days` : "None"} onPress={() => router.push("/profile/honors/frame")} />
-        <RewardRow testID="honor-crests" divided image={SYMBOL_ICONS.triple_compass} title="Crests and emblems"
-          detail={emblems.length ? `${emblems.length} earned` : "None yet"} onPress={() => router.push("/profile/honors/crests")} />
-      </Group>
-      <AppText variant="caption" tone="textSecondary">Only you can see these honors here.</AppText>
+        {title ? <Capsule tone="accent" label={titleName(title)} style={styles.titleChip} /> : null}
+      </SceneShowcase>
+      <View style={styles.rows}>
+        <FlatRow testID="honor-title" leading={art(SYMBOL_ICONS[title ? split(title)[0] : "loopkeeper"])} title="Title"
+          detail={title ? titleName(title) : "None"} height={82} onPress={() => router.push("/profile/honors/title")} />
+        <FlatRow testID="honor-frame" leading={art(FRAME_ART[frame ? split(frame)[0] : "loopkeeper"])} title="Frame"
+          detail={frame ? frameName(frame) : "None"} height={82} onPress={() => router.push("/profile/honors/frame")} />
+        <FlatRow testID="honor-crests" leading={art(SYMBOL_ICONS.triple_compass)} title="Crests and emblems"
+          detail={emblems.length ? `${emblems.length} earned` : "None yet"} height={82} onPress={() => router.push("/profile/honors/crests")} />
+      </View>
+      <View style={styles.privacy}>
+        <Icon name="lock" size={18} color={color.textSecondary} />
+        <AppText variant="rowDetail" tone="textSecondary">Only you can see these honors.</AppText>
+      </View>
     </>
   );
 }
@@ -85,18 +88,20 @@ export function HonorsScreen() {
               {field === "frame" ? "A frame arrives at 365 days of a path." : field === "title" ? "A title arrives at 5 days of a path." : "Emblems arrive with your first day of a path."}
             </AppText>
           )}
-          <Group>
+          <View>
             {field ? (
-              <RewardRow title="None" onPress={() => void choose(null)} trailing={view.appearance[field] === null ? { text: "Selected", tone: "textSuccess" } : undefined} />
+              <FlatRow title="None" onPress={() => void choose(null)} chevron={false}
+                value={view.appearance[field] === null ? "Selected" : undefined} valueTone="textSuccess" />
             ) : null}
             {keys.map((key) => (
-              <RewardRow key={key} divided testID={`honor-${key}`}
-                image={field === "frame" ? FRAME_ART[split(key)[0]] : honorIcon(key)}
+              <FlatRow key={key} testID={`honor-${key}`}
+                leading={art(field === "frame" ? FRAME_ART[split(key)[0]] : honorIcon(key))}
                 title={field === "title" ? titleName(key) : field === "frame" ? frameName(key) : honorName(key)}
-                trailing={field && view.appearance[field] === key ? { text: "Selected", tone: "textSuccess" } : undefined}
-                onPress={field ? () => void choose(key) : undefined} />
+                detail={field === "frame" ? `${split(key)[1]} days` : undefined}
+                value={field && view.appearance[field] === key ? "Selected" : undefined} valueTone="textSuccess"
+                chevron={false} height={64} onPress={field ? () => void choose(key) : undefined} />
             ))}
-          </Group>
+          </View>
           {error ? <AppText accessibilityRole="alert" tone="textDanger" align="center">{error}</AppText> : null}
         </>
       )}
@@ -105,8 +110,12 @@ export function HonorsScreen() {
 }
 
 const styles = StyleSheet.create({
-  portrait: { position: "absolute", left: 0, right: 0, top: 14, alignItems: "center", justifyContent: "center", height: 132 },
-  face: { width: 96, height: 96, borderRadius: 48 },
-  frame: { position: "absolute", width: 132, height: 132 },
-  titleChip: { position: "absolute", bottom: 10, alignSelf: "center" },
+  portrait: { position: "absolute", left: 0, right: 0, top: 11, alignItems: "center", justifyContent: "center", height: 142 },
+  face: { width: 104, height: 104, borderRadius: 52 },
+  frame: { position: "absolute", width: 142, height: 142 },
+  titleChip: { position: "absolute", bottom: 19, alignSelf: "center", paddingHorizontal: 38 },
+  rowArt: { width: 50, height: 50, marginHorizontal: -3 },
+  scene: { marginTop: 12 },
+  rows: { marginTop: 4 },
+  privacy: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 20 },
 });

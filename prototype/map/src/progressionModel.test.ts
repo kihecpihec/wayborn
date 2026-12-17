@@ -128,9 +128,9 @@ test("two walks are compared only when they moved a path and neither met the tri
     adventures: [walk(8, 1_800, 12, true), walk(19, 1_400, 8, false)] };
   const result = comparison({ today, honors: [] })!;
   assert.equal(result.title, "Three paths advanced");
-  assert.equal(result.body, "Both walks counted toward today’s mastery. Triple compass needs all three feats in a single adventure.");
-  assert.deepEqual(result.rows.map((row) => [row.title, row.detail]),
-    [["Morning · 1.8 km", "12 places · One valid loop"], ["Evening · 1.4 km", "8 places · No loop"]]);
+  assert.equal(result.body, "Triple compass needs all three feats in the same adventure.");
+  assert.deepEqual(result.rows.map((row) => [row.title, row.distance, row.detail]),
+    [["Morning", "1.8 km", "12 places · 1 loop"], ["Evening", "1.4 km", "8 places · No loop"]]);
   assert.equal(comparison({ today, honors: ["trial:triple_compass"] }), null, "nothing to explain once earned");
   assert.equal(comparison({ today: { ...today, paths: [] }, honors: [] }), null);
   assert.equal(comparison({ today: { ...today, adventures: [walk(8, 3_000, 20, true)] }, honors: [] }), null);

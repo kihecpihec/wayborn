@@ -3126,7 +3126,7 @@
           "id": "PROGRESS-05",
           "given": "Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed",
           "when": "open Profile",
-          "then": "show LV 12, '7,480 / 7,800 XP', '320 to level 13', '2.1 ha' discovered lifetime, '10 places', 3 adventures completed and '4.21 km' confirmed distance, and separately '1 adventure waiting to sync · ≈ +60 XP'; no confirmed value includes the estimate",
+          "then": "Profile shows Level 12, '320 XP to level 13', 3 adventures and '2.1 ha' explored, and separately that 1 adventure is waiting to sync with '≈ +60 XP'; the confirmed total '7,480 XP' is on the level screen and the confirmed distance on Statistics; no confirmed value includes the estimate",
           "level": "ui"
         },
         {

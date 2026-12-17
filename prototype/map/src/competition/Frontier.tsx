@@ -15,17 +15,21 @@ import { useEconomy } from "../economy/EconomyProvider";
 import { miniSprite, itemIcon } from "../avatar/sprites";
 import {
   AppText as T,
+  BlockHead,
   Button,
   Card,
   Capsule,
   CoinAmount,
   Coin,
+  FlatRow,
   GlassRoundButton,
   ListGroup,
   ListRow,
   RaisedSurface,
+  Rule,
   Segmented,
   color,
+  radius,
   useReduceMotion,
 } from "../ui";
 import { competitionApi } from "./api";
@@ -48,6 +52,7 @@ import {
 import { Emblem } from "../guild/parts";
 import { items } from "./art";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
+import { entryArt } from "../entry/EntryArt";
 
 const date = (ms: number) =>
   new Date(ms).toLocaleString(undefined, {
@@ -177,7 +182,15 @@ function Choices({
     />
   );
 }
-function Deadline({ duration, label }: { duration: number; label: string }) {
+/** The two labels over the season art: release status and time. */
+function Pill({ label, tone = "textPrimary" }: { label: string; tone?: "textPrimary" | "textAccent" }) {
+  return (
+    <View style={styles.pill}>
+      <T variant="linkSmall" tone={tone}>{label}</T>
+    </View>
+  );
+}
+function Deadline({ duration, before, after }: { duration: number; before?: string; after?: string }) {
   const [start] = useState(Date.now);
   const [left, update] = useState(duration);
   useFocusEffect(
@@ -190,13 +203,11 @@ function Deadline({ duration, label }: { duration: number; label: string }) {
     }, [duration, start]),
   );
   return (
-    <Capsule
-      icon="timer"
-      tone="gold"
+    <Pill
       label={
         left <= 0
           ? "Updating"
-          : label + (left < 60000 ? "<1m" : countdownText(left))
+          : (before ?? "") + (left < 60000 ? "<1m" : countdownText(left)) + (after ?? "")
       }
     />
   );
@@ -249,54 +260,27 @@ export function FrontierScreen() {
   );
   const boardMode =
     mode && ["walk", "run", "cycle"].includes(mode) ? mode : "guild";
+  const roundName = current
+    ? "Round " + current.round + (current.rounds ? " of " + current.rounds : "")
+    : upcoming.length
+      ? "Upcoming"
+      : "Between rounds";
+  const seasonLine = [active?.name, roundName].filter(Boolean).join("  ·  ");
   const overview = (
     <>
-      <Pressable accessibilityRole="button" onPress={() => go("season")}>
-        <Scene height={220}>
-          <View
-            style={{
-              ...StyleSheet.absoluteFill,
-              padding: 16,
-              justifyContent: "space-between",
-              backgroundImage:
-                "linear-gradient(transparent 35%, " +
-                color.backgroundDeep +
-                ")",
-            }}
-          >
-            <View style={[row, { justifyContent: "space-between" }]}>
-              <Capsule
-                icon="flag"
-                label={active?.kind === "official" ? "Official" : "Beta"}
-              />
-              {deadline && data && (
-                <Deadline
-                  key={data.now}
-                  duration={countdown?.msLeft ?? deadline - data.now}
-                  label={
-                    countdown?.phase === "running"
-                      ? "Ends in "
-                      : countdown?.phase === "upcoming"
-                        ? "Starts in "
-                        : "Reset in "
-                  }
-                />
-              )}
-            </View>
-            <View>
-              <T variant="overline" tone="textAccent">
-                {current
-                  ? "Round " +
-                    current.round +
-                    (current.rounds ? " of " + current.rounds : "")
-                  : upcoming.length
-                    ? "Upcoming"
-                    : "Between rounds"}
-              </T>
-              <T variant="profileName">{active?.name ?? "Weekly Frontier"}</T>
-            </View>
-          </View>
-        </Scene>
+      <Pressable accessibilityRole="button" accessibilityLabel={active?.name ?? "Season"} onPress={() => go("season")} style={[styles.scene, styles.overviewScene]}>
+        <Image source={entryArt.mountains} resizeMode="cover" style={[styles.sceneArt, { imageRendering: "pixelated" } as object]} />
+        <View style={styles.pills}>
+          <Pill tone="textAccent" label={active?.kind === "official" ? "Official" : "Beta"} />
+          {deadline && data ? (
+            <Deadline
+              key={data.now}
+              duration={countdown?.msLeft ?? deadline - data.now}
+              before={countdown?.phase === "running" ? undefined : countdown?.phase === "upcoming" ? "Starts in " : "Reset in "}
+              after={countdown?.phase === "running" ? " left" : undefined}
+            />
+          ) : null}
+        </View>
       </Pressable>
       {current ? (
         <RoundPanel
@@ -306,20 +290,35 @@ export function FrontierScreen() {
           page="overview"
           go={go}
           mode="guild"
+          season={seasonLine}
         />
       ) : (
-        <Note
-          heading={upcoming.length ? "Get ready" : "No active round"}
-          body={
-            upcoming.length
-              ? "Join a guild before the roster locks or compete individually."
-              : "The next round hasn’t been scheduled yet."
-          }
-        />
+        <>
+          <BlockHead title="Guild race" />
+          <T variant="rowValue" tone="textSecondary">{seasonLine}</T>
+          <Note
+            heading={upcoming.length ? "Get ready" : "No active round"}
+            body={
+              upcoming.length
+                ? "Join a guild before the roster locks or compete individually."
+                : "The next round hasn’t been scheduled yet."
+            }
+          />
+        </>
       )}
-      {latest && (
-        <RaisedSurface>
-          <LinkRow
+      {upcoming.map((r) => (
+        <View key={r.id} style={styles.upcoming}>
+          <BlockHead title={title(r)} />
+          <T variant="rowValue" tone="textSecondary">Starts {date(r.startsAt)}</T>
+          <Countdown
+            seconds={Math.floor(roundPhase(r, data!.now).msLeft / 1000)}
+          />
+        </View>
+      ))}
+      <View style={current ? styles.moreLinks : undefined}>
+        {latest && (
+          <FlatRow
+            icon="star"
             title={
               latest.status === "final"
                 ? "Under review"
@@ -328,38 +327,19 @@ export function FrontierScreen() {
                   : "Round results"
             }
             detail={title(latest)}
-            icon="star"
+            height={54}
             onPress={() => go("results", latest.id)}
           />
-        </RaisedSurface>
-      )}
-      {upcoming.map((r) => (
-        <Card key={r.id}>
-          <T variant="cardTitle">{title(r)}</T>
-          <T>Starts {date(r.startsAt)}</T>
-          <Countdown
-            seconds={Math.floor(roundPhase(r, data!.now).msLeft / 1000)}
-          />
-        </Card>
-      ))}
-      <ListGroup>
-        <ListRow
-          label="Rules and rewards"
-          icon="info"
-          onPress={() => go("rules")}
-        />
-        <ListRow
-          label="Season history"
-          icon="history"
-          onPress={() => go("history")}
-        />
+        )}
+        <FlatRow icon="gift" title="Rules and rewards" height={54} onPress={() => go("rules")} />
+        <FlatRow icon="history" title="Season history" height={54} onPress={() => go("history")} />
         {active?.kind === "official" && (
-          <LinkRow
+          <FlatRow
             leading={
               <Image
                 source={itemIcon("s" + active.number + "_cap")}
                 resizeMode="contain"
-                style={{ width: 36, height: 36 }}
+                style={styles.gear}
               />
             }
             title="Seasonal gear"
@@ -367,7 +347,7 @@ export function FrontierScreen() {
             onPress={() => go("gear", undefined, active.number!)}
           />
         )}
-      </ListGroup>
+      </View>
     </>
   );
   return (
@@ -439,12 +419,15 @@ function RoundPanel({
   page,
   go,
   mode,
+  season,
 }: {
   api: Api;
   id: string;
   page: Page;
   go: Go;
   mode: Board;
+  /** Overview only: "Preseason · Round 1". */
+  season?: string;
 }) {
   const router = useRouter();
   const board = mode;
@@ -481,7 +464,6 @@ function RoundPanel({
     round.status === "released" && mine.competition.status === "released";
   const crest = entries.find((row) => row.mine)?.emblem;
   const member = guild?.contributions?.find((m) => m.mine);
-  const gap = raceGap(entries);
   const contribution = (
     <RaisedSurface>
       <LinkRow
@@ -505,45 +487,43 @@ function RoundPanel({
       />
     </RaisedSurface>
   );
-  if (page === "overview")
+  if (page === "overview") {
+    const leaders = entries.filter((entry) => entry.score > 0).slice(0, 3);
+    // The viewer's guild below the top three still shows its place.
+    const outside = guild && !leaders.some((entry) => entry.mine);
     return (
       <>
-        <View style={[row, { justifyContent: "space-between" }]}>
-          <T variant="goalLevel">Guild race</T>
-          <Pressable
-            accessibilityRole="button"
-            hitSlop={12}
-            onPress={() => go("board", id)}
-          >
-            <T variant="link" tone="textAccent">
-              Full standings
-            </T>
-          </Pressable>
+        <View style={styles.raceHead}>
+          <BlockHead large title="Guild race" action="Standings" onAction={() => go("board", id)} />
+          <T variant="rowDetail" tone="textSecondary">{season}</T>
         </View>
-        <Standings compact entries={entries.slice(0, 3)} />
-        {gap ? (
-          <T variant="cardTitle" tone="textSuccess" align="center">
-            {gap}
-          </T>
+        {leaders.length === 0 ? (
+          <T tone="textSecondary">No scores to show. Only confirmed, visible scores appear here.</T>
         ) : (
-          guild && !entries.slice(0, 3).some(entry => entry.mine) && (
-            <T align="center" tone="textSecondary">
-              {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
-              {points(guild.points ?? 0)}
-            </T>
-          )
+          <View style={styles.racers}>
+            {leaders.map((entry) => <RaceRow key={entry.name} entry={entry} note={entry.mine ? raceGap(entries) : null} />)}
+          </View>
         )}
-        {contribution}
-        <RaisedSurface>
-          <LinkRow
-            icon="walk"
-            title="Individual standings"
-            detail="Walk, Run and Cycle"
-            onPress={() => go("board", id, undefined, "walk")}
+        {outside ? (
+          <T align="center" tone="textSecondary">
+            {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
+            {points(guild.points ?? 0)}
+          </T>
+        ) : null}
+        <Rule style={styles.raceRule} />
+        <View>
+          <FlatRow
+            icon="shield"
+            title="Your contribution"
+            detail={member && !member.counted && member.points ? "Outside the top 15" : undefined}
+            height={54}
+            onPress={() => go("members", id)}
           />
-        </RaisedSurface>
+          <FlatRow icon="walk" title="Individual standings" height={54} onPress={() => go("board", id, undefined, "walk")} />
+        </View>
       </>
     );
+  }
   if (page === "members")
     return (
       <>
@@ -725,6 +705,23 @@ function RoundPanel({
         onPress={() => go("rules")}
       />
     </>
+  );
+}
+/** One guild in the race: emblem, name and points; the viewer's in green. */
+function RaceRow({ entry, note }: { entry: Entry; note: string | null }) {
+  // The gap to the guild above is read out; the figures already show it.
+  const label = [entry.rank ? "#" + entry.rank : null, entry.name, entry.mine ? "you" : null, points(entry.score), note].filter(Boolean).join(", ");
+  return (
+    <View style={styles.race} accessible accessibilityLabel={label}>
+      <View style={styles.raceArt}>
+        <Sprite entry={entry} size={38} />
+      </View>
+      <T variant="pairValue" style={styles.grow}>
+        {entry.name}
+        {entry.mine ? "  ·  You" : ""}
+      </T>
+      <T variant="pairValue" tone={entry.mine ? "textSuccess" : "textPrimary"}>{points(entry.score)}</T>
+    </View>
   );
 }
 function History({ api, go }: { api: Api; go: Go }) {
@@ -1199,3 +1196,21 @@ export function Visibility() {
     </SheetFrame>
   );
 }
+
+const styles = StyleSheet.create({
+  scene: { height: 152, borderRadius: radius.card, overflow: "hidden", backgroundColor: color.backgroundDeep },
+  sceneArt: { position: "absolute", left: 0, bottom: 0, width: "100%", height: "100%" },
+  pills: { flexDirection: "row", justifyContent: "space-between", padding: 13 },
+  pill: { height: 32, paddingHorizontal: 18, borderRadius: 16, justifyContent: "center", backgroundColor: color.backgroundDeep },
+  upcoming: { gap: 8 },
+  gear: { width: 26, height: 26 },
+  race: { flexDirection: "row", alignItems: "center", gap: 20, minHeight: 60 },
+  // Spacing from the approved frame 52; the screen adds 10 between blocks.
+  raceHead: { marginTop: 15, gap: 3 },
+  racers: { marginTop: 9 },
+  raceRule: { marginTop: 7 },
+  moreLinks: { marginTop: -10 },
+  overviewScene: { marginTop: 9 },
+  raceArt: { width: 38, alignItems: "center" },
+  grow: { flex: 1 },
+});

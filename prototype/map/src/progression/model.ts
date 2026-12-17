@@ -134,7 +134,7 @@ export const levelUnlock = (level: number, unlocks: readonly Grant[]) => {
   return unlocks.find((g) => (g.kind === "item" && g.ref === item) || (g.kind === "patch" && g.ref === String(level)));
 };
 
-const kilometres = (metres: number) => `${(Math.floor(metres / 100) / 10).toFixed(1)} km`;
+export const kilometres = (metres: number) => `${(Math.floor(metres / 100) / 10).toFixed(1)} km`;
 
 /** The three requirements as the earned adventure met them (T03). */
 export function crestRows(crest: Crest) {
@@ -163,18 +163,17 @@ const dayPart = (time: number) => {
 export function comparison(view: Pick<ProgressionView, "today" | "honors">) {
   const { adventures, paths } = view.today;
   if (adventures.length < 2 || !paths.length || view.honors.includes("trial:triple_compass") || adventures.some((a) => a.trialMet)) return null;
-  const walks = adventures.every((a) => a.mode === "walk");
-  const many = walks ? "walks" : "adventures";
-  const all = adventures.length === 2 ? `Both ${many}` : `All ${adventures.length} ${many}`;
+  const many = adventures.every((a) => a.mode === "walk") ? "walks" : "adventures";
   return {
     title: `${["One path", "Two paths", "Three paths"][paths.length - 1]} advanced`,
-    body: `${all} counted toward today’s mastery. Triple compass needs all three feats in a single adventure.`,
+    body: "Triple compass needs all three feats in the same adventure.",
     heading: `Today’s ${many}`,
     rows: adventures.map((a: TodayAdventure) => ({
       key: String(a.finishedAt),
       mode: a.mode,
-      title: `${dayPart(a.finishedAt)} · ${kilometres(a.distanceM)}`,
-      detail: `${countLabel(a.places, "place")} · ${a.loop ? "One valid loop" : "No loop"}`,
+      title: dayPart(a.finishedAt),
+      distance: kilometres(a.distanceM),
+      detail: `${countLabel(a.places, "place")} · ${a.loop ? "1 loop" : "No loop"}`,
     })),
   };
 }
@@ -243,7 +242,7 @@ export function receiptTitle(receipt: Receipt): string {
   if (receipt.past && levels.length) return `Your first ${levels[levels.length - 1]} levels`;
   if (receipt.past) return "Your past adventures";
   if (levels.length > 1) return `Level ${levels[0] - 1} to ${levels[levels.length - 1]}`;
-  if (levels.length === 1) return "Level up!";
+  if (levels.length === 1) return `Level ${levels[0]}!`;
   if (receipt.days) return `Day ${receipt.days}`;
   if (receipt.honors.some((g) => g.kind === "crest")) return "Triple compass";
   return "New rewards";

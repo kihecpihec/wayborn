@@ -45,5 +45,19 @@ export function levelBounds(level: number): { start: number; end: number } {
   return { start: 50 * n * (n - 1), end: 50 * (n + 1) * n };
 }
 
+/** Distance in summaries and totals: "2.1 km", "12 km"; under a kilometre keeps two decimals ("0.35 km"). */
+export function summaryDistance(metres: number): string {
+  const km = Math.max(0, metres) / 1000;
+  if (km < 1) return `${km.toFixed(2)} km`;
+  const [whole, part] = km.toFixed(1).split(".");
+  return `${grouped(Number(whole))}${part === "0" ? "" : `.${part}`} km`;
+}
+
+/** Active time in summaries: "24 min", "1 h 05 min". The live HUD keeps minutes and seconds. */
+export function summaryDuration(milliseconds: number): string {
+  const minutes = Math.floor(Math.max(0, milliseconds) / 60_000);
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`;
+}
+
 /** Distance in kilometres with two decimals ("2.31 km"), as on the HUD and cards. */
 export { formatDistance, formatActiveTime } from "./navigation/adventureBannerModel";

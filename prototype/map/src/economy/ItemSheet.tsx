@@ -2,12 +2,11 @@
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { itemIcon } from "../avatar/sprites";
-import { AppText, Button, Capsule, CoinAmount, GlassRoundButton, Segmented, color, haptics, radius } from "../ui";
-import { AvatarStage } from "./AvatarStage";
+import { miniSprite } from "../avatar/sprites";
+import { AppText, Button, CoinAmount, FlatRow, GlassRoundButton, Rule, Segmented, haptics } from "../ui";
+import { SceneShowcase } from "../showcase/SceneShowcase";
 import { entranceLead } from "../progression/model";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
-import { RewardRow, Group } from "../progression/parts";
 import { CollectionStale } from "../progression/states";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, grouped, shortfall } from "./model";
@@ -84,48 +83,47 @@ export function ItemSheet() {
     else haptics.failure();
   };
 
+  const level = LEVEL_ITEMS.find((entry) => entry.id === item.id)?.level;
+  const path = signaturePath(item.id);
+  const slotName = SLOT_LABELS[item.slot];
+  const from = level ? `Level ${level}` : path ? PATH_NAMES[path]
+    : item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward"
+      : item.source === "shop" ? "Shop" : item.source === "achievement" ? "Achievement" : null;
+  const source = [slotName, from].filter(Boolean).join("  ·  ");
+  const head = (
+    <View style={styles.head}>
+      <AppText variant="sheetTitle" accessibilityRole="header" style={styles.grow} numberOfLines={2}>
+        {item.name}
+      </AppText>
+      <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
+    </View>
+  );
+  /** The map sprite of a look, as the proof beside a row. */
+  const onMap = (worn: typeof economy.look) => (
+    <Image source={miniSprite(worn)} resizeMode="contain" style={styles.proof} accessibilityIgnoresInvertColors />
+  );
+
   if (save) {
-    const level = LEVEL_ITEMS.find((entry) => entry.id === item.id)?.level;
-    const path = signaturePath(item.id);
-    const slotName = SLOT_LABELS[item.slot];
     const savedId = save.step === "saving" ? save.was : item.id;
     const was = economy.state?.catalog.find((entry) => entry.id === savedId);
     return (
       <SheetFrame testID="item-sheet" scroll>
-        <View style={styles.head}>
-          <AppText variant="title" accessibilityRole="header" style={styles.grow}>Collection</AppText>
-          <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
-        </View>
+        {head}
         {save.step === "stale" ? (
           <CollectionStale onRefreshed={() => setSave(null)} />
         ) : (
           <>
-            <AvatarStage
-              look={{ ...economy.look, [item.slot]: item.id }}
-              backdrop={economy.backdrop}
-              stage="detail"
-              chip={save.step === "saved" ? { label: "Equipped", tone: "success" } : { label: "Preview", tone: "accent" }}
-            />
-            <AppText variant="sheetTitle">{save.step === "saved" ? item.name : "Saving appearance"}</AppText>
-            <AppText variant="body" tone="textSecondary">
-              {save.step === "saved"
-                ? [level ? `Level ${level}` : path ? PATH_NAMES[path] : null, slotName].filter(Boolean).join(" · ")
-                : "Your current look stays on the map until the change is confirmed."}
-            </AppText>
-            <Group>
-              {save.step === "saved" ? (
-                <RewardRow testID="saved-appearance" image={itemIcon(item.id)} title="Saved appearance" detail="On your profile and map" />
-              ) : (
-                <RewardRow testID="still-equipped" image={itemIcon(savedId)} title={was?.name ?? savedId} detail="Still equipped" />
-              )}
-            </Group>
+            <SceneShowcase containerStyle={styles.scene} look={{ ...economy.look, [item.slot]: item.id }} backdrop={economy.backdrop} />
             {save.step === "saved" ? (
-              <>
-                <AppText variant="body" tone="textSecondary">{`Your other ${{ Head: "head items", Outfit: "outfits", Pack: "packs" }[slotName]} are still in your collection.`}</AppText>
-                <Button label="Done" icon="check" onPress={close} testID="save-done" />
-              </>
+              <FlatRow testID="saved-appearance" leading={onMap(economy.look)} title="Saved appearance" detail={source}
+                value="Equipped" valueTone="textSuccess" height={72} />
             ) : (
-              <Button label="Saving…" icon="uploading" variant="secondary" disabled onPress={() => {}} />
+              <FlatRow testID="still-equipped" leading={onMap(economy.look)} title={was?.name ?? savedId} detail="Still equipped" height={72} />
+            )}
+            {save.step === "saved" ? (
+              <Button label="Done" icon="check" onPress={close} testID="save-done" />
+            ) : (
+              <Button label="Saving appearance…" icon="uploading" variant="secondary" disabled onPress={() => {}} />
             )}
           </>
         )}
@@ -133,102 +131,84 @@ export function ItemSheet() {
     );
   }
 
+  const status = owned
+    ? equipped ? { value: "Equipped", tone: "textSuccess" as const } : { value: "Owned", tone: "textSuccess" as const }
+    : forSale ? { value: "In shop", tone: "textAccent" as const } : { value: "Locked", tone: "textSecondary" as const };
+
   return (
     <SheetFrame testID="item-sheet" scroll>
-      <View style={styles.head}>
-        <AppText variant="title" accessibilityRole="header" style={styles.grow} numberOfLines={2}>
-          {item.name}
-        </AppText>
-        <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
-      </View>
-      <View style={styles.chips}>
-        <Capsule label={SLOT_LABELS[item.slot]} />
-        <Capsule label="Appearance only" icon="sparkles" />
-      </View>
-      <AvatarStage
+      {head}
+      <SceneShowcase
+        containerStyle={styles.scene}
         look={look}
         backdrop={economy.backdrop}
-        stage="detail"
         entrance={view === "preview" && earned ? entranceLead(look, economy.progression?.appearance, item.id) : null}
-        chip={earned
-          ? view === "preview" ? { label: "Preview", tone: "accent" } : { label: "Saved", tone: "success" }
-          : view === "preview" ? { label: "Preview", icon: "show" } : { label: "Equipped look", icon: "check" }}
       />
-      <Segmented
-        label="Shown look"
-        value={view}
-        onChange={setView}
-        options={[
-          { value: "preview", label: "Preview" },
-          { value: "equipped", label: earned ? "Saved look" : "Equipped look" },
-        ]}
-      />
-      <AppText variant="body" tone="textSecondary">
-        {item.description}
-      </AppText>
+      <View style={styles.shown}>
+        <Segmented
+          label="Shown look"
+          value={view}
+          onChange={setView}
+          options={[
+            { value: "preview", label: "Preview" },
+            { value: "equipped", label: "Saved look" },
+          ]}
+        />
+      </View>
+      <View style={styles.onMap}>
+        <FlatRow testID={owned ? "item-owned" : "item-on-map"} leading={onMap(look)} title="On map" detail={source}
+          value={status.value} valueTone={status.tone} height={72} />
+      </View>
       {owned ? (
-        <>
-          {item.source === "founder" ? (
-            <View style={[styles.panel, styles.founder]} testID="founder-reward">
-              <Image source={itemIcon(item.id)} resizeMode="contain" style={styles.founderIcon} accessibilityIgnoresInvertColors />
-              <View style={styles.grow}>
-                <AppText variant="sectionHeader" tone="textAccent">
-                  Founder reward
-                </AppText>
-                <AppText variant="rowValue" tone="textSecondary">
-                  Yours to keep. Not sold in the shop.
-                </AppText>
-              </View>
-            </View>
-          ) : null}
-          <Capsule label="In your collection" icon="owned" testID="item-owned" />
-          {earned ? (
-            <Button label={equipped ? "Equipped" : "Save appearance"} icon="check" disabled={equipped || economy.status !== "ready"}
-              onPress={() => void saveLook()} testID="save-item" />
-          ) : null}
-          {signaturePath(item.id) ? (
-            <Button variant="secondary" label="Colors and entrance" icon="sparkles" onPress={() => {
-              close();
-              router.push(`/profile/signature/${item.id}`);
-            }} />
-          ) : null}
-          <Button
-            variant={earned ? "secondary" : "primary"}
-            label="Customize avatar"
-            icon="shirt"
-            onPress={() => {
-              close();
-              router.push("/profile/customize");
-            }}
-          />
-        </>
+        item.source === "founder" ? (
+          <AppText variant="fieldValue" tone="textSecondary" testID="founder-reward">Yours to keep. Not sold in the shop.</AppText>
+        ) : null
       ) : forSale ? (
-        <>
-          <View style={styles.panel} testID="price-panel">
-            <View style={styles.line}>
-              <AppText variant="cardTitle" style={styles.grow}>
-                Price
-              </AppText>
-              <CoinAmount amount={price} />
-            </View>
-            <View style={styles.line}>
-              <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>
-                Your coins
-              </AppText>
-              <AppText variant="coinValue" tone="textSecondary">
-                {grouped(balance)}
-              </AppText>
-            </View>
-            <View style={[styles.line, styles.total]}>
-              <AppText variant="cardTitle" style={styles.grow}>
-                {short ? "Still needed" : "After purchase"}
-              </AppText>
-              <AppText variant="coinValue">{grouped(short || balance - price)}</AppText>
-            </View>
+        <View testID="price-panel">
+          <Rule />
+          <View style={styles.line}>
+            <AppText variant="listTitle" style={styles.grow}>Price</AppText>
+            <CoinAmount amount={price} />
           </View>
-          <AppText variant="caption" tone="textSecondary">
-            The server confirms the price when you buy. Buying does not equip it; you choose that in Customize.
-          </AppText>
+          <View style={styles.line}>
+            <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>Your coins</AppText>
+            <AppText variant="coinValue" tone="textSecondary">{grouped(balance)}</AppText>
+          </View>
+          <View style={styles.line}>
+            <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>{short ? "Still needed" : "After purchase"}</AppText>
+            <AppText variant="coinValue">{grouped(short || balance - price)}</AppText>
+          </View>
+          <AppText variant="rowValue" tone="textSecondary">Appearance only. Buying does not equip it.</AppText>
+        </View>
+      ) : (
+        <AppText variant="fieldValue" tone="textSecondary" testID="item-locked">{item.unlockHint ?? "Not for sale"}</AppText>
+      )}
+      {message ? (
+        <AppText accessibilityRole="alert" tone="textDanger" align="center">
+          {message}
+        </AppText>
+      ) : null}
+      <View style={styles.actions}>
+        {owned ? (
+          <>
+            {earned ? (
+              <Button label={equipped ? "Equipped" : "Save appearance"} icon="check" disabled={equipped || economy.status !== "ready"}
+                onPress={() => void saveLook()} testID="save-item" />
+            ) : null}
+            {path ? (
+              <Button variant="secondary" label="Colors and entrance" icon="sparkles" onPress={() => {
+                close();
+                router.push(`/profile/signature/${item.id}`);
+              }} />
+            ) : null}
+            {earned ? null : (
+              <Button label="Customize" accessibilityLabel="Customize avatar" icon="shirt" onPress={() => {
+                close();
+                router.push("/profile/customize");
+              }} />
+            )}
+          </>
+        ) : forSale ? (
           <Button
             testID="buy-item"
             label={short ? `${grouped(short)} more coins needed` : `Buy for ${grouped(price)} coins`}
@@ -236,15 +216,8 @@ export function ItemSheet() {
             loading={buying}
             onPress={() => void buy()}
           />
-        </>
-      ) : (
-        <Capsule label={item.unlockHint ?? "Not for sale"} icon="lock" testID="item-locked" />
-      )}
-      {message ? (
-        <AppText accessibilityRole="alert" tone="textDanger" align="center">
-          {message}
-        </AppText>
-      ) : null}
+        ) : null}
+      </View>
     </SheetFrame>
   );
 }
@@ -252,10 +225,10 @@ export function ItemSheet() {
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 12 },
   grow: { flex: 1 },
-  chips: { flexDirection: "row", gap: 8 },
-  founder: { flexDirection: "row", alignItems: "center", gap: 14 },
-  founderIcon: { width: 56, height: 56 },
-  panel: { padding: 16, gap: 8, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
-  line: { flexDirection: "row", alignItems: "center" },
-  total: { borderTopWidth: 1, borderTopColor: color.progressTrack, paddingTop: 10 },
+  scene: { marginTop: 21 },
+  shown: { marginTop: 11 },
+  onMap: { marginTop: 27 },
+  proof: { width: 52, height: 60, marginLeft: 4, marginRight: 11 },
+  line: { flexDirection: "row", alignItems: "center", minHeight: 36 },
+  actions: { marginTop: "auto", paddingTop: 12, gap: 10 },
 });

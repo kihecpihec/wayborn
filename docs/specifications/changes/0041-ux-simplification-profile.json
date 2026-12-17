@@ -1,0 +1,12 @@
+{
+ "changes": [
+  {
+   "feature": "PROGRESS",
+   "before": "9df1d3d74336d52d3f382ed6c1b653a944ce756c476a974988343afd14f0b4e6",
+   "after": "2ccb0558631d1e4ac8663b2d8f29eff1d86454d5f1f2753c2bdc37c960dcb738",
+   "rationale": "The UX simplification approved on 16 December 2026 (design/simplicity frames 01, 17 and 19, COPY.md row '01, 53, 56') keeps one level row and three totals on Profile. PROGRESS-05 now states where each confirmed value is read.",
+   "impact": "PROGRESS-05 only. Absolute XP moves from Profile to the level screen and confirmed distance to Statistics, which shows one decimal ('4.2 km' instead of '4.21 km'). The '10 places' count is no longer displayed anywhere: discovered ground is shown as area. Confirmed values, the separate pending estimate and the server authority are unchanged.",
+   "review": "Removal to check: the places count, and two values that are now one level deeper. Confirm that no confirmed value includes the estimate and that the other PROGRESS scenarios are unchanged."
+  }
+ ]
+}

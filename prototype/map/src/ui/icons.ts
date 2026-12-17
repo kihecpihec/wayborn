@@ -75,6 +75,7 @@ export const icons = {
   chevronUpDown: symbol("chevron.up.chevron.down", "unfold_more"), // chevrons-up-down
   star: symbol("star", "star"), // star
   trash: symbol("trash", "delete"), // trash-2
+  signOut: symbol("rectangle.portrait.and.arrow.right", "logout"), // log-out
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user
   shield: symbol("shield", "shield"), // shield (Guild tab)
@@ -94,6 +95,11 @@ export const icons = {
   search: symbol("magnifyingglass", "search"), // search (SOC-04)
   moon: symbol("moon", "bedtime"), // moon (SET-05 quiet hours)
   friends: symbol("person.2", "group"), // users (feed card badge, SET-05)
+  edit: symbol("pencil", "edit"), // pencil (Profile username)
+  help: symbol("questionmark.circle", "help"), // circle-help ("How ... works", "What counts?")
+  gift: symbol("gift", "redeem"), // gift ("All rewards", "Rules and rewards")
+  stats: symbol("chart.bar", "bar_chart"), // chart-no-axes-column ("Stats & achievements")
+  backpack: symbol("backpack", "backpack"), // backpack ("Collection")
   sliders: symbol("slider.horizontal.3", "tune"), // sliders-horizontal (SOC-13 preferences)
 } as const satisfies Record<string, PlatformSymbol>;
 

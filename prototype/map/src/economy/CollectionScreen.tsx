@@ -1,12 +1,13 @@
-// COS-02 Collection: every catalog item with its owned state.
+// COS-02 Collection (design/simplicity 23): a few level rewards, then the ways into the whole catalog. "Mastery gear"
+// and "More equipment" open this screen again with the rest of it, its counts, filters and recent acquisitions.
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Image, Pressable, StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { HonorsSection } from "../progression/Honors";
-import { SectionHead } from "../progression/parts";
+import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ItemTile, Segmented, color } from "../ui";
+import { AppText, BlockHead, FlatRow, Rule, Segmented, haptics } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, SLOTS, itemState } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -18,101 +19,126 @@ export const FILTERS: readonly { value: Filter; label: string }[] = [
   ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value] })),
 ];
 
-export function rows<T>(items: readonly T[], size: number): T[][] {
-  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) => items.slice(i * size, i * size + size));
-}
-
 export function CollectionScreen() {
   const router = useRouter();
   const economy = useEconomy();
+  const { view } = useLocalSearchParams<{ view?: string }>();
   const [filter, setFilter] = useState<Filter>("all");
   const [section, setSection] = useState<"equipment" | "honors">("equipment");
   const catalog = economy.state?.catalog ?? [];
-  const levelItems = catalog.filter((item) => item.source === "level" || item.id === "ranger_coat" && !!economy.progression);
+  const levelOf = (id: string) => LEVEL_ITEMS.find((entry) => entry.id === id)?.level;
+  const levelItems = catalog
+    .filter((item) => item.source === "level" || item.id === "ranger_coat" && !!economy.progression)
+    .sort((a, b) => (levelOf(a.id) ?? 0) - (levelOf(b.id) ?? 0));
   const masteryItems = catalog.filter((item) => item.source === "mastery");
-  const grouped = new Set([...levelItems, ...masteryItems].map((item) => item.id));
-  const shown = catalog.filter((item) => !grouped.has(item.id) && (filter === "all" || item.slot === filter));
+  const grouped = new Set(economy.progression ? [...levelItems, ...masteryItems].map((item) => item.id) : []);
+  const others = catalog.filter((item) => !grouped.has(item.id) && (filter === "all" || item.slot === filter));
   const have = catalog.filter((item) => economy.owned.has(item.id)).length;
+  const recent = [...(economy.state?.inventory ?? [])]
+    .sort((a, b) => b.acquiredAt - a.acquiredAt)
+    .flatMap((entry) => catalog.find((item) => item.id === entry.itemId) ?? [])
+    .slice(0, 3);
 
-  const tile = (item: CatalogItem) => {
+  // The last few level rewards reached and the next few ahead.
+  const reached = levelItems.filter((item) => economy.owned.has(item.id));
+  const ahead = levelItems.filter((item) => !economy.owned.has(item.id));
+  const nextCount = Math.min(ahead.length, 6 - Math.min(reached.length, 3));
+  const window = [...reached.slice(Math.max(0, reached.length - (6 - nextCount))), ...ahead.slice(0, nextCount)];
+
+  const caption = (item: CatalogItem) => {
     const state = itemState(item, economy.owned, economy.look);
     const acquired = economy.state?.inventory.find((entry) => entry.itemId === item.id)?.source;
-    return (
-      <ItemTile
-        key={item.id}
-        testID={`item-${item.id}`}
-        source={itemIcon(item.id)}
-        name={item.name}
-        state={state === "for_sale" ? "locked" : state}
-        caption={
-          state === "equipped"
-            ? "Equipped"
-            : state === "owned"
-              ? acquired === "season" ? "Season reward" : acquired === "purchase"
-                ? "Purchased"
-                : acquired === "achievement"
-                  ? "Unlocked"
-                  : "Owned"
-              : state === "locked"
-                ? item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement"
-                : "In shop"
-        }
-        onPress={() => router.push(`/item/${item.id}`)}
-      />
-    );
+    if (state === "equipped") return "Equipped";
+    if (state === "owned") {
+      return acquired === "season" ? "Season reward" : acquired === "purchase" ? "Purchased" : acquired === "achievement" ? "Unlocked" : "Owned";
+    }
+    if (state === "for_sale") return "In shop";
+    const level = levelOf(item.id);
+    const path = signaturePath(item.id);
+    if (economy.progression && level) return `Level ${level}`;
+    if (economy.progression && path) return `${PATH_NAMES[path]} day 20`;
+    return item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement";
   };
 
-  const grid = (items: readonly CatalogItem[]) =>
-    rows(items, 3).map((row) => (
-      <View key={row[0].id} style={styles.row}>
-        {row.map(tile)}
-        {Array.from({ length: 3 - row.length }, (_, i) => (
-          <View key={i} style={styles.spacer} />
-        ))}
-      </View>
-    ));
+  const tile = (item: CatalogItem, prefix = "item") => {
+    const note = caption(item);
+    return (
+      <Pressable
+        key={item.id}
+        testID={`${prefix}-${item.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={`${item.name}, ${note}`}
+        onPress={() => {
+          haptics.selection();
+          router.push(`/item/${item.id}`);
+        }}
+        style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      >
+        <Image source={itemIcon(item.id)} resizeMode="contain" style={styles.art} accessibilityIgnoresInvertColors />
+        <AppText variant="linkSmall" align="center" numberOfLines={2} style={styles.name} chrome>{item.name}</AppText>
+        <AppText variant="chip" align="center" tone={economy.owned.has(item.id) ? "textSuccess" : "textSecondary"} chrome>{note}</AppText>
+      </Pressable>
+    );
+  };
+  const grid = (items: readonly CatalogItem[], prefix?: string) => <View style={styles.grid}>{items.map((item) => tile(item, prefix))}</View>;
+
+  const open = (next: "mastery" | "more") => router.push({ pathname: "/profile/collection", params: { view: next } });
+  // Without progression there are no level or mastery groups: the first screen lists the whole catalog.
+  const whole = view === "more" || !!economy.state && !economy.progression;
+  const title = view === "mastery" ? "Mastery gear" : view === "more" ? "More equipment" : "Collection";
 
   return (
     <PushedScreen
-      title="Collection"
-      testID="collection-screen"
-      onBack={() => router.back()}
+      title={title}
+      testID={view ? `collection-${view}-screen` : "collection-screen"}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/profile"))}
       accessory={
-        economy.state && !economy.progression ? (
+        economy.state && whole ? (
           <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText>
         ) : undefined
       }
     >
-      {economy.progression ? (
-        <Segmented label="Collection section" options={[{ value: "equipment", label: "Equipment" }, { value: "honors", label: "Honors" }]} value={section} onChange={setSection} />
+      {economy.progression && !view ? (
+        <View style={styles.sections}>
+          <Segmented label="Collection section" options={[{ value: "equipment", label: "Equipment" }, { value: "honors", label: "Honors" }]} value={section} onChange={setSection} />
+        </View>
       ) : null}
       {!economy.state ? (
         <OfflineNotice />
-      ) : section === "honors" && economy.progression ? (
+      ) : !view && section === "honors" && economy.progression ? (
         <HonorsSection />
-      ) : (
+      ) : view === "mastery" ? (
         <>
-          {economy.progression ? null : (
-            <View style={styles.pips} accessibilityElementsHidden>
-              {catalog.map((item, i) => (
-                <View key={item.id} style={[styles.pip, i < have && styles.pipOn]} />
-              ))}
+          {grid(masteryItems)}
+          <Rule />
+          <FlatRow testID="open-mastery-paths" icon="compass" title="View mastery" height={58}
+            onPress={() => router.push({ pathname: "/goals", params: { section: "mastery" } })} />
+        </>
+      ) : whole ? (
+        <>
+          {recent.length ? (
+            <View testID="recently-collected" style={styles.block}>
+              <BlockHead title="Recently collected" />
+              {grid(recent, "recent")}
             </View>
-          )}
-          {economy.progression ? (
-            <>
-              <SectionHead title="Level rewards" action="Roadmap" onPress={() => router.push("/profile/level-rewards")} />
-              {grid(levelItems)}
-              <SectionHead title="Mastery" action="View paths" onPress={() => router.push("/goals")} />
-              {grid(masteryItems)}
-              <SectionHead title="More equipment" />
-            </>
           ) : null}
           <Segmented label="Item type" options={FILTERS} value={filter} onChange={setFilter} />
-          {grid(shown)}
-          <View style={styles.actions}>
-            <Button label="Customize" icon="shirt" onPress={() => router.push("/profile/customize")} style={styles.spacer} />
-            <Button variant="secondary" label="Shop" onPress={() => router.push("/profile/shop")} />
+          {grid(others)}
+          <Rule />
+          <FlatRow testID="open-shop" icon="shop" title="Shop" height={58} onPress={() => router.push("/profile/shop")} />
+        </>
+      ) : (
+        <>
+          <View style={styles.levelHead}>
+            <BlockHead title="Level rewards" />
+          </View>
+          {grid(window)}
+          <View style={styles.links}>
+            <Rule style={styles.linksRule} />
+            <FlatRow testID="open-level-rewards" icon="map" title="All level rewards" height={58} onPress={() => router.push("/profile/level-rewards")} />
+            <FlatRow testID="open-mastery-gear" icon="compass" title="Mastery gear" height={58} onPress={() => open("mastery")} />
+            <FlatRow testID="open-more-equipment" icon="backpack" title="More equipment" height={58} onPress={() => open("more")} />
+            <FlatRow testID="open-shop" icon="shop" title="Shop" height={58} onPress={() => router.push("/profile/shop")} />
           </View>
         </>
       )}
@@ -121,10 +147,15 @@ export function CollectionScreen() {
 }
 
 const styles = StyleSheet.create({
-  pips: { flexDirection: "row", gap: 4 },
-  pip: { flex: 1, height: 8, borderRadius: 4, backgroundColor: color.progressTrack },
-  pipOn: { backgroundColor: color.accent },
-  row: { flexDirection: "row", gap: 16 },
-  spacer: { flex: 1 },
-  actions: { flexDirection: "row", gap: 12, marginTop: 12 },
+  block: { gap: 8 },
+  // Offsets from design/simplicity 23.
+  sections: { marginTop: -5 },
+  levelHead: { marginTop: 16 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-start", columnGap: 5, rowGap: 9, marginHorizontal: -3 },
+  tile: { width: "32%", alignItems: "center" },
+  art: { width: 78, height: 78 },
+  name: { marginTop: -1 },
+  links: { marginTop: 17 },
+  linksRule: { marginBottom: 5 },
+  pressed: { opacity: 0.82 },
 });

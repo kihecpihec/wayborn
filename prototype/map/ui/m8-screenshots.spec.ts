@@ -200,9 +200,9 @@ test("Weekly Frontier production navigation and real local round", async ({
   for (const [i, n] of [86, 126, 60, 44].entries())
     await capture(ids[i], cells.slice(i * 130, i * 130 + n), 5000);
   await open();
-  await expect(page.getByText("Full standings")).toBeVisible();
+  await expect(page.getByText("Standings", { exact: true })).toBeVisible();
   await shot(page, "overview");
-  await press("Full standings");
+  await press("Standings");
   await expect(page.getByText("126 pts").last()).toBeVisible();
   await shot(page, "podium");
   await press("Your contribution");
@@ -249,7 +249,7 @@ test("Weekly Frontier production navigation and real local round", async ({
   await page.goto("/item/s1_cap");
   await expect(page.getByTestId("item-owned")).toBeVisible();
   await shot(page, "cap");
-  await press("Customize avatar");
+  await press("Customize");
   await expect(page.getByTestId("customize-screen")).toBeVisible();
   await press("Equipment");
   await page.getByTestId("slot-s1_cap").click();

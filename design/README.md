@@ -1,5 +1,7 @@
 # Wayborn design (approved direction 2026-12-06): Native experience. Pixelated world.
 
+**Approved post-M10.1 UX.** Start with the [Simplicity implementation handoff](simplicity/HANDOFF.md) for all 72 affected views. It takes precedence over earlier layouts and copy for those views.
+
 Native navigation, sheets, controls, gestures and transitions around a pixel-art world. Pixel maps,
 fog, avatars, cosmetics and branding are preserved. Read `DESIGN_GUIDELINES.md` first;
 `NATIVE_EXPERIENCE.md` has the technical approach. `FINAL_DESIGN_AUDIT.md` lists open findings and

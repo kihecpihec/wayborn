@@ -9,9 +9,9 @@ async function registerNamed(page: Page) {
   await registerOnly(page);
   const name = `P${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
   await page.getByLabel('Username', { exact: true }).fill(name);
-  await page.getByRole('button', { name: "That's me", exact: true }).click();
+  await page.getByRole('button', { name: 'Save name', exact: true }).click();
   // The username step is done; the rest of onboarding is skipped as usual.
-  await expect(page.getByRole('heading', { name: 'Find your stride.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
   await page.getByRole('button', { name: /^Use Walker for now/ }).click();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await page.getByRole('button', { name: 'Skip intro', exact: true }).click();
@@ -37,7 +37,7 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await expect(result.getByTestId('zone-image')).toBeVisible();
   await result.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(page.getByTestId('adventure-card').first()).toContainText('zone');
+  await expect(page.getByTestId('adventure-card').first()).toContainText('Capture pending');
   // The username is shown on Profile.
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await expect(page.getByTestId('profile-username')).toContainText(name);

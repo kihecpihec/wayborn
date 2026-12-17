@@ -14,20 +14,26 @@ test("the scrolling native sheet fills a full-height modal and never a fitToCont
   assert.match(layout, /presentation: "modal", contentStyle/);
   assert.ok(layout.includes('name="adventure/[id]" options={scrollSheetOptions}'));
   assert.ok(layout.includes('name="item/[id]" options={scrollSheetOptions}'));
+  assert.ok(layout.includes('name="delete-account" options={scrollSheetOptions}'));
 });
 
 test("every short native form sheet fits to contents and none uses a fixed fractional detent", () => {
   const layout = read("./app/(app)/_layout.tsx");
   assert.match(layout, /sheetAllowedDetents: "fitToContents"/);
   assert.doesNotMatch(layout, /sheetAllowedDetents: \[/);
-  for (const name of ["sign-out", "claim"])
+  for (const name of ["sign-out"])
     assert.ok(layout.includes(`name="${name}" options={sheetOptions}`), `${name} uses sheetOptions`);
+  // The claim screen (design/simplicity 31) fills the screen, so it must not be a fitToContents sheet.
+  assert.ok(layout.includes('name="claim" options={{ presentation: "modal" }}'));
 });
 
 test("Profile shows no permanent saved-look badge; Customize badges only previews and a fresh save", () => {
   assert.doesNotMatch(read("./profile/ProfileScreen.tsx"), /Equipped · Saved/);
   const customize = read("./economy/CustomizeScreen.tsx");
   assert.doesNotMatch(customize, /Equipped · Saved/);
-  assert.match(customize, /Preview · not saved/);
-  assert.match(customize, /justSaved \? \{ label: "Saved"/);
+  // design/simplicity 21, 22, 25: no badge on the scene for a preview. An unsaved choice marks its section,
+  // and the backdrop name says "Preview".
+  assert.match(customize, /marked: itemsChanged/);
+  assert.match(read("./economy/BackdropSection.tsx"), /"Preview"/);
+  assert.match(customize, /justSaved \? <Capsule tone="success" label="Saved"/);
 });

@@ -677,7 +677,6 @@ function Showcase() {
               model={model}
               meters={2310}
               seconds={1122}
-              startedAt={new Date(2026, 11, 8, 18, 20).getTime()}
               onClose={() => undefined}
               onRetry={() => undefined}
               retrying={false}

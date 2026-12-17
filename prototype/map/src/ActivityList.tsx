@@ -1,8 +1,9 @@
-// Activity (M2-09): finished adventures with their sync states, newest first, grouped into
-// Today and Earlier. A card opens the same result sheet as the Map (NAV-02). The active
-// adventure is not listed here; the banner above the tab bar shows it (NAV-03, NAV-06).
+// Activity (design/simplicity 06, 57, 33): the private journal of finished adventures, newest
+// first in Today and Earlier, and the friends feed. A row opens the same result sheet as the
+// Map (NAV-02), which holds the full breakdown. The active adventure is not listed here; the
+// banner above the tab bar shows it (NAV-03, NAV-06).
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { TabScreen } from "./navigation/TabScreen";
 import { useSync } from "./SyncProvider";
@@ -10,47 +11,49 @@ import { syncChip, type SyncChip } from "./syncCopy";
 import { useWalkSession } from "./WalkSession";
 import { useOnline } from "./useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
-import { newPlaces } from "./adventureSummary";
-import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
+import type { ActivityMode } from "./activityMode";
+import { journalTitle } from "./journalTitle";
+import { summaryDistance, summaryDuration } from "./progressDisplay";
 import {
-  ESTIMATED_XP_PER_PLACE,
-  formatActiveTime,
-  formatArea,
-  formatDistance,
-  formatPlaces,
-  placesArea,
-} from "./progressDisplay";
-import { cellsArea } from "./territory/overlay";
-import { ZoneImage } from "./territory/ZoneImage";
-import { AdventureCard, AppText, Button, GlassRoundButton, MapNotice, Segmented, SectionHeader, type IconName } from "./ui";
+  AppText,
+  BlockHead,
+  Button,
+  FlatRow,
+  GlassRoundButton,
+  Icon,
+  MapNotice,
+  ModeArt,
+  Rule,
+  Segmented,
+  color,
+  haptics,
+  modeArt,
+} from "./ui";
 import { FriendsFeed } from "./social/FriendsFeed";
 import { useSocial } from "./social/SocialProvider";
 
 const time = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-const sameDay = (a: Date, b: Date) =>
-  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+const sameDay = (x: Date, y: Date) => x.toDateString() === y.toDateString();
 
-/** "Today, 18:20" or "Sun 6 Dec, 17:10". */
-export function cardDate(at: number, now = Date.now()) {
-  const d = new Date(at);
-  if (sameDay(d, new Date(now))) return `Today, ${time(at)}`;
-  const day = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
-  return `${day}, ${time(at)}`;
+type Status = { label: string; tone: "textSuccess" | "textAccent" | "textDanger" | "textSecondary" };
+
+/** One short line: the confirmed XP, or why there is none yet. Never an estimate. */
+function journalStatus(state: string, xp: number | null, sync: SyncChip, captured: boolean): Status {
+  if (xp !== null) return { label: `+${xp} XP`, tone: "textSuccess" };
+  if (state === "rejected") return { label: "Not accepted", tone: "textDanger" };
+  // A closed loop that still waits for the server stays visible as pending (CAPTURE-06).
+  if (sync.state === "waiting" || sync.state === "offline") return { label: captured ? "Capture pending" : "Waiting to sync", tone: "textAccent" };
+  return { label: sync.label, tone: "textAccent" };
 }
 
-type Card = {
+type Entry = {
   key: string;
   id: string;
   mode: ActivityMode;
   at: number;
   meters: number | null;
-  seconds: number | null;
-  places: { count: number; estimate: boolean } | null;
-  rejected: boolean;
-  xp: { value: string; state: "estimate" | "confirmed" | "none" };
-  sync: SyncChip;
-  /** The captured zone: confirmed cells, or the pending preview. */
-  zone: { cells: string[]; estimate: boolean } | null;
+  milliseconds: number | null;
+  status: Status;
 };
 
 export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
@@ -79,32 +82,26 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const syncing = sync.snapshot.running;
   const interrupted = walks.drafts.some((d) => d.id !== activeWalkId);
 
-  const cards: Card[] =
+  const entries: Entry[] =
     walks.status === "unavailable"
       ? // A browser keeps this session's adventures in memory only.
-        session.completed.map((walk) => {
-          const latest = lastFinished?.number === walk.number && session.phase === "finished";
-          const places = latest ? [...session.discovery.cells].filter((c) => !walks.confirmed.has(c)).length : null;
-          return {
-            key: `session-${walk.number}`,
-            id: `session-${walk.number}`,
-            mode: walk.mode,
-            at: finishedAt[walk.number] ?? 0,
-            meters: walk.meters,
-            seconds: walk.elapsed,
-            places: places === null ? null : { count: places, estimate: true },
-            rejected: false,
-            xp: { value: `≈ +${(places ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
-            sync: { state: "waiting", label: "Kept in this browser session · not synced" },
-            zone: latest && capturePreview.cells.size ? { cells: [...capturePreview.cells], estimate: true } : null,
-          };
-        })
+        session.completed.map((walk) => ({
+          key: `session-${walk.number}`,
+          id: `session-${walk.number}`,
+          mode: walk.mode,
+          at: finishedAt[walk.number] ?? 0,
+          meters: walk.meters,
+          milliseconds: walk.elapsed * 1000,
+          status:
+            lastFinished?.number === walk.number && session.phase === "finished" && capturePreview.cells.size
+              ? { label: "Capture pending · this browser only", tone: "textAccent" }
+              : { label: "Not synced · this browser only", tone: "textSecondary" },
+        }))
       : recent.map((entry) => {
           const summary = stored[entry.id]?.summary ?? null;
           const result = walks.results[entry.id];
           const confirmed = entry.state.state === "confirmed" && result;
-          const rejected = entry.state.state === "rejected";
-          const estimate = summary ? newPlaces(summary.cells, walks.confirmed) : null;
+          const seconds = confirmed ? (durations[entry.id] ?? null) : (summary?.activeSeconds ?? null);
           return {
             key: entry.id,
             id: entry.id,
@@ -112,76 +109,56 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             mode: (confirmed ? result.mode : walks.modes[entry.id]) ?? "walk",
             at: result?.startedAt ?? summary?.startedAt ?? entry.finishedAt,
             meters: confirmed ? result.distanceM : (summary?.meters ?? null),
-            seconds: confirmed ? durations[entry.id] ?? null : summary?.activeSeconds ?? null,
-            places: confirmed
-              ? { count: result.newCellCount, estimate: false }
-              : rejected || estimate === null
-                ? null
-                : { count: estimate, estimate: true },
-            rejected,
-            xp: confirmed
-              ? { value: `+${result.xpAwarded} XP`, state: "confirmed" }
-              : rejected
-                ? { value: "0 XP", state: "none" }
-                : { value: `≈ +${(estimate ?? 0) * ESTIMATED_XP_PER_PLACE} XP`, state: "estimate" },
-            sync: syncChip(entry, { available, online, formatTime: time }),
-            zone: confirmed
-              ? walks.captures[entry.id]?.length ? { cells: walks.captures[entry.id], estimate: false } : null
-              : !rejected && stored[entry.id]?.capture?.cells.length
-                ? { cells: stored[entry.id]!.capture!.cells, estimate: true }
-                : null,
+            milliseconds: seconds === null ? null : seconds * 1000,
+            status: journalStatus(
+              entry.state.state,
+              confirmed ? result.xpAwarded : null,
+              syncChip(entry, { available, online, formatTime: time }),
+              Boolean(stored[entry.id]?.capture?.cells.length),
+            ),
           };
         });
-  cards.sort((a, b) => b.at - a.at);
-  const today = cards.filter((c) => sameDay(new Date(c.at), new Date()));
-  const earlier = cards.filter((c) => !sameDay(new Date(c.at), new Date()));
-  const waiting = walks.entries.some((e) => e.state.state !== "confirmed" && e.state.state !== "rejected");
+  entries.sort((a, b) => b.at - a.at);
+  const today = entries.filter((c) => sameDay(new Date(c.at), new Date()));
+  const earlier = entries.filter((c) => !sameDay(new Date(c.at), new Date()));
+  const waiting = walks.entries.filter((e) => e.state.state !== "confirmed" && e.state.state !== "rejected").length;
+  const empty = walks.status !== "loading" && walks.status !== "failed" && !walks.refreshFailed && entries.length === 0;
+  const scope = walks.status === "unavailable" ? "This browser session only" : "Private journal";
 
-  const renderCard = (card: Card) => {
-    const stats: { icon: IconName; label: string; accessibilityLabel?: string }[] = [];
-    if (card.meters !== null) stats.push({ icon: "route", label: formatDistance(card.meters) });
-    if (card.seconds !== null) stats.push({ icon: "timer", label: `${formatActiveTime(card.seconds)} active` });
-    const rate = card.meters !== null && card.seconds !== null ? modeStat(card.mode, card.meters, card.seconds) : null;
-    if (rate) stats.push({ icon: "timer", label: rate.value, accessibilityLabel: `${rate.label} ${rate.value}` });
-    if (card.rejected) stats.push({ icon: "place", label: "No places added" });
-    else if (card.places)
-      stats.push({
-        icon: "place",
-        label: `${card.places.estimate ? "≈ " : ""}${formatPlaces(card.places.count)}${card.places.count ? ` · ${formatArea(placesArea(card.places.count))}` : ""}`,
-        accessibilityLabel: `${card.places.estimate ? "about " : ""}${formatPlaces(card.places.count)}`,
-      });
-    const zoneArea = card.zone ? formatArea(cellsArea(card.zone.cells)) : null;
-    if (card.zone)
-      stats.push({
-        icon: "flag",
-        label: `${card.zone.estimate ? "≈ " : ""}${zoneArea} zone`,
-        accessibilityLabel: `${card.zone.estimate ? "about " : ""}${zoneArea} captured zone`,
-      });
+  const renderEntry = (entry: Entry) => {
+    const figures = [
+      entry.meters === null ? null : summaryDistance(entry.meters),
+      entry.milliseconds === null ? null : summaryDuration(entry.milliseconds),
+    ].filter(Boolean).join("   ·   ");
+    const title = journalTitle(entry.mode, entry.at);
     return (
-      <AdventureCard
-        key={card.key}
+      <Pressable
+        key={entry.key}
         testID="adventure-card"
-        title={`${modeLabel(card.mode)} · ${cardDate(card.at)}`}
-        xp={card.xp.value}
-        xpState={card.xp.state}
-        stats={stats}
-        sync={card.sync}
-        art={card.zone ? <ZoneImage cells={card.zone.cells} label={`Zone of ${zoneArea}`} /> : undefined}
-        onPress={() => onOpen(card.id)}
-      />
+        accessibilityRole="button"
+        accessibilityLabel={[title, figures, entry.status.label].filter(Boolean).join(", ")}
+        onPress={() => {
+          haptics.selection();
+          onOpen(entry.id);
+        }}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      >
+        <View style={styles.art}>
+          <ModeArt mode={entry.mode} size={60} />
+        </View>
+        <View style={styles.text}>
+          <AppText variant="listTitle">{title}</AppText>
+          {figures ? <AppText variant="pairValue">{figures}</AppText> : null}
+          <AppText variant="rowDetail" tone={entry.status.tone} style={styles.status}>{entry.status.label}</AppText>
+        </View>
+        <Icon name="chevronRight" size={18} color={color.textSecondary} />
+      </Pressable>
     );
   };
 
   return (
     <TabScreen
       title="Activity"
-      subtitle={
-        tab === "friends"
-          ? undefined
-          : walks.status === "unavailable"
-            ? "Journal · This browser session only"
-            : "Your journal · Routes stay private"
-      }
       headerAccessory={
         <View style={styles.accessory}>
           <GlassRoundButton
@@ -195,91 +172,107 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         </View>
       }
     >
-      <Segmented
-        label="Activity view"
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: "journal", label: "Journal" },
-          { value: "friends", label: "Friends" },
-        ]}
-      />
+      <View style={styles.views}>
+        <Segmented
+          label="Activity view"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "journal", label: "Journal" },
+            { value: "friends", label: "Friends" },
+          ]}
+        />
+      </View>
       {tab === "friends" ? (
         <FriendsFeed />
       ) : (
         <>
-      {saveError !== "" && session.phase !== "finished" && (
-        <MapNotice
-          kind="storage"
-          title="Adventure not fully saved"
-          body={saveError}
-          action={{ label: saving ? "Saving…" : "Retry", onPress: () => void finish() }}
-        />
-      )}
-      {walks.status === "failed" && (
-        <MapNotice
-          kind="storage"
-          title="Storage unavailable"
-          body={walks.error}
-          action={{ label: "Retry", onPress: () => void walks.retry() }}
-        />
-      )}
-      {walks.refreshFailed && (
-        <MapNotice
-          kind="storage"
-          title="List not refreshed"
-          body={walks.error}
-          action={{ label: "Retry", onPress: () => void walks.refresh() }}
-        />
-      )}
-      {walks.error !== "" && !walks.refreshFailed && walks.status !== "failed" && (
-        <AppText accessibilityRole="alert" tone="textDanger">
-          {walks.error}
-        </AppText>
-      )}
-      {interrupted && (
-        <MapNotice
-          kind="gps-lost"
-          title="An adventure was interrupted"
-          body="Finish and save it or discard it on the Map."
-          action={{ label: "Map", onPress: () => router.navigate("/") }}
-        />
-      )}
-      {sync.snapshot.error !== "" && (
-        <AppText accessibilityRole="alert" tone="textDanger">
-          {sync.snapshot.error}
-        </AppText>
-      )}
-      {walks.status === "loading" && (
-        <AppText tone="textSecondary" accessibilityLiveRegion="polite">
-          Opening saved adventures…
-        </AppText>
-      )}
-      {walks.status !== "loading" && walks.status !== "failed" && !walks.refreshFailed && cards.length === 0 && (
-        <View style={styles.empty}>
-          <AppText variant="placeholderTitle" align="center">
-            No adventures yet
-          </AppText>
-          <AppText variant="placeholderBody" tone="textSecondary" align="center">
-            Start an adventure on the Map. Finished adventures appear here.
-          </AppText>
-        </View>
-      )}
-      {today.length > 0 && <SectionHeader title="Today" />}
-      {today.map(renderCard)}
-      {earlier.length > 0 && <SectionHeader title="Earlier" />}
-      {earlier.map(renderCard)}
-      {offset > 0 && <Button variant="secondary" label="Show newer" onPress={() => setOffset(n => Math.max(0, n - 20))} />}
-      {end > 20 && <Button variant="secondary" label="Show older" onPress={() => setOffset(walks.entries.length - end + 20)} />}
-      {available && waiting && (
-        <Button
-          variant="secondary"
-          icon="uploading"
-          label={syncing ? "Syncing…" : "Sync now"}
-          loading={syncing}
-          onPress={() => sync.trigger("manual")}
-        />
-      )}
+          {saveError !== "" && session.phase !== "finished" && (
+            <MapNotice
+              kind="storage"
+              title="Adventure not fully saved"
+              body={saveError}
+              action={{ label: saving ? "Saving…" : "Retry", onPress: () => void finish() }}
+            />
+          )}
+          {walks.status === "failed" && (
+            <MapNotice
+              kind="storage"
+              title="Storage unavailable"
+              body={walks.error}
+              action={{ label: "Retry", onPress: () => void walks.retry() }}
+            />
+          )}
+          {walks.refreshFailed && (
+            <MapNotice
+              kind="storage"
+              title="List not refreshed"
+              body={walks.error}
+              action={{ label: "Retry", onPress: () => void walks.refresh() }}
+            />
+          )}
+          {walks.error !== "" && !walks.refreshFailed && walks.status !== "failed" && (
+            <AppText accessibilityRole="alert" tone="textDanger">
+              {walks.error}
+            </AppText>
+          )}
+          {interrupted && (
+            <MapNotice
+              kind="gps-lost"
+              title="An adventure was interrupted"
+              body="Finish and save it or discard it on the Map."
+              action={{ label: "Map", onPress: () => router.navigate("/") }}
+            />
+          )}
+          {sync.snapshot.error !== "" && (
+            <AppText accessibilityRole="alert" tone="textDanger">
+              {sync.snapshot.error}
+            </AppText>
+          )}
+          {walks.status === "loading" && (
+            <AppText tone="textSecondary" accessibilityLiveRegion="polite">
+              Opening saved adventures…
+            </AppText>
+          )}
+          {empty && (
+            <View style={styles.empty}>
+              <Image source={modeArt.walk} style={styles.emptyArt} resizeMode="contain" accessibilityIgnoresInvertColors />
+              <AppText variant="pushedTitle" align="center" accessibilityRole="header" style={styles.emptyTitle}>
+                No adventures yet
+              </AppText>
+              <Button variant="secondary" label="Go to Map" onPress={() => router.navigate("/")} style={styles.emptyAction} />
+            </View>
+          )}
+          {today.length > 0 && (
+            <View style={[styles.head, styles.firstHead]}>
+              <BlockHead title="Today" note={scope} />
+            </View>
+          )}
+          {today.map(renderEntry)}
+          {today.length > 0 && earlier.length > 0 && <Rule style={styles.dayRule} />}
+          {earlier.length > 0 && (
+            <View style={[styles.head, today.length ? styles.laterHead : styles.firstHead]}>
+              <BlockHead title="Earlier" note={today.length ? undefined : scope} />
+            </View>
+          )}
+          {earlier.map(renderEntry)}
+          {offset > 0 && <Button variant="secondary" label="Show newer" onPress={() => setOffset(n => Math.max(0, n - 20))} />}
+          {end > 20 && <Button variant="secondary" label="Show older" onPress={() => setOffset(walks.entries.length - end + 20)} />}
+          {available && waiting > 0 && (
+            <View style={styles.sync}>
+            <FlatRow
+              testID="sync-now"
+              icon="uploading"
+              title={syncing ? "Syncing…" : "Sync now"}
+              value={`${waiting} pending`}
+              valueTone="textAccent"
+              chevron={false}
+              disabled={syncing}
+              accessibilityLabel={`${syncing ? "Syncing" : "Sync now"}, ${waiting} pending`}
+              onPress={() => sync.trigger("manual")}
+            />
+            </View>
+          )}
         </>
       )}
     </TabScreen>
@@ -287,7 +280,22 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
 }
 
 const styles = StyleSheet.create({
-  empty: { paddingVertical: 48, gap: 10, alignItems: "center" },
   accessory: { flexDirection: "row", gap: 10 },
-  unread: { position: "absolute", left: 34, top: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: "#ffc93c" },
+  unread: { position: "absolute", left: 34, top: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: color.accent },
+  // Spacing from the approved frames 06 and 57; the screen adds 12 between blocks.
+  views: { marginTop: 2 },
+  head: { marginBottom: -6 },
+  firstHead: { marginTop: 15 },
+  laterHead: { marginTop: 11 },
+  dayRule: { marginTop: 5 },
+  sync: { marginTop: 39 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 12, minHeight: 98 },
+  pressed: { opacity: 0.82 },
+  art: { width: 80, alignItems: "center" },
+  text: { flex: 1, gap: 5 },
+  status: { marginTop: 2 },
+  empty: { alignItems: "center", marginTop: 98, paddingBottom: 24 },
+  emptyArt: { width: 126, height: 126 },
+  emptyTitle: { marginTop: 40 },
+  emptyAction: { alignSelf: "stretch", marginTop: 73, minHeight: 52 },
 });

@@ -89,19 +89,6 @@ export function ItemStage({ images, backdrop, height, label }: { images: ImageSo
   );
 }
 
-export function SectionHead({ title, action, onPress }: { title: string; action?: string; onPress?: () => void }) {
-  return (
-    <View style={styles.sectionHead}>
-      <AppText variant="windowHeading" accessibilityRole="header" style={styles.grow}>{title}</AppText>
-      {action ? (
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={onPress}>
-          <AppText variant="link" tone="textAccent">{action}</AppText>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   burstFrame: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
   actions: { marginTop: "auto", gap: 10 },
@@ -120,5 +107,4 @@ const styles = StyleSheet.create({
   showpieces: { position: "absolute", left: 0, right: 0, top: 0, bottom: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly" },
   single: { width: 116, height: 116 },
   several: { width: 80, height: 80 },
-  sectionHead: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
 });

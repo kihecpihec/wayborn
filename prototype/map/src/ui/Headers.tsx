@@ -4,7 +4,7 @@ import { AppText } from "./AppText";
 import { GlassRoundButton } from "./Button";
 import { layout } from "./tokens";
 
-/** Tab root title, e.g. "Activity" on M2-09: Pixelify 40 plus a Nunito subtitle. */
+/** Tab root title, e.g. "Goals": Pixelify, with trailing controls and an optional line below. */
 export function LargeTitleHeader({
   title,
   subtitle,
@@ -18,7 +18,7 @@ export function LargeTitleHeader({
   return (
     <View style={styles.large}>
       <View style={styles.titleRow}>
-        <AppText variant="largeTitle" accessibilityRole="header" style={styles.grow}>
+        <AppText variant="tabTitle" accessibilityRole="header" style={styles.grow}>
           {title}
         </AppText>
         {accessory}
@@ -37,7 +37,7 @@ export function LargeTitleHeader({
 }
 
 /**
- * Pushed-screen header, e.g. SET-01: glass back button and a Pixelify 28 title.
+ * Pushed-screen header, e.g. SET-01: glass back button and a Pixelify 24 title.
  * Native stack headers replace this when native navigation lands (plan step 3);
  * it stays for screens over artwork (auth) where the system header is hidden.
  */
@@ -64,7 +64,7 @@ export function NavHeader({
       )}
       {title && (
         <AppText
-          variant="title"
+          variant="pushedTitle"
           accessibilityRole="header"
           numberOfLines={1}
           style={styles.navTitle}
@@ -102,7 +102,7 @@ export function SectionLabel({ title }: { title: string }) {
 
 const styles = StyleSheet.create({
   large: { gap: 8, paddingHorizontal: layout.screenMargin },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: layout.glassButtonSize },
   grow: { flex: 1 },
   subtitle: { marginLeft: 2 },
   nav: {
