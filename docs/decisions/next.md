@@ -1,6 +1,6 @@
 # D31 · Ismar and Hanan’s approval register
 
-17 December 2026 · Single review queue. **Direction confirmed, detailed contracts open.** Use with the [roadmap](../08-development-roadmap.md) and [catalog](../specifications/FEATURES.md). Row IDs are stable. Both owners review competition and fairness. Ismar records product answers and approves production design. Hanan signs geographic and tracking evidence. For each answer append decision date, approver, reviewer, selected rule/version, affected scenario IDs, evidence, migration and rollback here or in a linked D record. Update affected frozen cases in the same review. No silence, suggested vote or green build counts as approval.
+Updated 18 December 2026 · Single review queue. **SCOREBOARD owner answers recorded below. Contract review remains open.** Use with the [roadmap](../08-development-roadmap.md) and [catalog](../specifications/FEATURES.md). Row IDs are stable. Both owners review competition and fairness. Ismar records product answers and approves production design. Hanan signs geographic and tracking evidence. For each answer append decision date, approver, reviewer, selected rule/version, affected scenario IDs, evidence, migration and rollback here or in a linked D record. Update affected frozen cases in the same review. No silence, suggested vote or green build counts as approval.
 
 ## Confirmed boundaries
 
@@ -8,40 +8,139 @@
 - Meeting priority is municipal and national competition first, then ranked movement. Player inspection remains important. Equal division of mutually qualified land is accepted in principle only. The new priority revises the old planning order, without approving a vote or changing an existing rule.
 - Owner requires limited daily free pet uses and increasingly expensive additional Gem uses, season-end earnable Gems, premium cosmetics and eventual real-money Gem purchases. This establishes future scope outside M10. No ability, amount, activation, real-money service, competitive exception or price is authorized.
 
-## P0 · Answer only these to settle SCOREBOARD
+## P0 · SCOREBOARD product decisions
 
-All open. Refer to [exact candidate and examples](../specifications/competition.md). Approving these rows still needs the dataset, design and fixture evidence in the [readiness report](../specifications/delivery.md#scoreboard-readiness).
+**17 December 2026 · Ismar’s product decisions · D31 working revision 4.** Source is the owner review of S1–S5 and follow-up answers D1–D15 in this discussion (local question numbers only). Continue product resolution now. Independent review and geographic and fairness evidence remain pending. These answers supersede earlier recommendations for planning. [Candidate detail](../specifications/competition.md), [frozen cases](../specifications/FEATURES.md#scoreboard-municipal-and-national-standings) and D27 still describe the earlier contract. No production change, migration or activation is authorized.
 
-| ID | Recommended decision | Alternative and consequence |
-|---|---|---|
-| S1 | English Slovenia pilot. Select and license one official municipal and national release. Pin centre assignment and lower code on edges for the round. Exclude foreign cells. | Largest overlap costs more and introduces area rounding. Hold if rights or topology are uncertain. |
-| S2 | Use capture location, first transfer per player/cell across modes, ten per scope, union before curve nationally. Require mode fairness evidence before exposure. | Separate mode boards reduce reach bias but fragment small populations. No home registration or multiplier. |
-| S3 | Separate default-off local and national publication per round, informed all-local disclosure, viewer-relative rank, five consenting entrants, blocks before ranking and no rival geography on profiles. | Fixed global rank with masked gaps leaks participation. Friends-only cannot deliver a public podium. Approve inference risk or hold local publication. |
-| S4 | Reuse weekly transfer receipt, review and cancellation. Points then earlier last scoring claim for individuals, share exact ties. No new payout. Record D27 clarification that held ground applies to guild ties in current SQL. | Adding individual held counts changes incentives and needs a new version, migration and review. Keep cap eligibility solo as D27 specifies, correct ambiguous COMPETITION wording before touching it. |
-| S5 | Require isolated reviewer worlds and server classification before any real participation. Inventory existing accounts and decide contaminated open rounds explicitly. | Display filters cannot undo captured territory. If isolation is unavailable, deny simulation in shared play and hold external review. |
+### Owner answers
+
+- **S1 · Geography.** Start in English with Slovenia. Pin a licensed boundary release per round. Assign a resolution-11 H3 cell by centre, using the lower official code on shared edges. Foreign cells do not score in Slovenia. During initial setup choose country, then municipality. GPS checks the country and automatically switches it on a confirmed mismatch. Allow changes in Settings. The selection opens the preferred boards. Captures score where they occur.
+- **S2 · Scoring.** Count the first eligible transfer or renewal per player and cell across modes each round, where captured. Ten cells to place per scope. Count the national union once, including cells from municipalities below ten. See the 18 December scoring amendment below. Trial combined modes subject to fairness evidence. Preserve separate mode boards.
+- **S3 · Visibility.** Local and national scoreboard visibility starts on with one informed agreement. Keep choices across rounds and seasons until changed in Settings. No weekly prompt. Explain that local publication can reveal places visited. Keep the five-publisher minimum per scope. A block leaves published standings visible in both directions and does not change place. Disable profile access and social actions across a block. Keep other block protections. No routes, precise locations, activity times or list of rival municipalities on profiles.
+- **S4 · Competition.** Two-week rounds, Monday 00:00 UTC boundaries, server receipt, 24-hour review and existing cancellation rules. For equal points on individual and guild boards, whoever first reached that score wins. A repeat capture adding zero points cannot worsen the player's time. No additional geographic round payout. Season rewards are separate. For the same server instant, the first recorded transaction wins.
+- **S5 · Integrity.** Isolate simulated play and reviewers from real competition, enforce classification on the server, inventory existing accounts and explicitly review contaminated open rounds. Preserve genuine beta play and released results.
+
+### Confirmed details from the follow-up review
+
+- **Location (S1).** Remember the preferred municipality per country. Allow browsing other municipalities. Ignore unreliable border fixes and preserve choices while offline or without permission. Browsing requires no GPS fix. Never grant progress from selection or GPS verification. Keep returning-player Map launch and interrupted activity recovery.
+- **Publication (S3).** Separate local and national switches. New and existing players agree once before publication. Local includes every qualifying municipality, including travel. Switching off removes the public row immediately while preserving private progress, competitive results and rewards. Below five published qualifiers hide rival rows and comparison ranks. Blocks leave published rows visible on all competitive scoreboards, including mode and league boards. Existing audience checks still apply outside standings.
+- **Order (S4).** A reaches 200 at 10:00, B at 10:01, A retakes an already scored cell at 10:02. Both still have 200 and A wins. Current SQL uses latest claim time and also compares retained ground for guilds. Replace both rules prospectively. Verify a stable server ordering for simultaneous transactions, including replay. For guilds reconstruct the first attainment of the final best-15 total.
+- **Schedule (S4).** One 14-day clock for geographic, mode, guild and league competitions. Preserve current Coin amounts per round initially. Review the reduced payout frequency. Preserve active and released rounds.
+- **Cosmetic cap (S4).** Solo players qualify with ten eligible cells in each of two released official rounds, summed across modes. Keep D27 §10 and the season reward SQL. Correct the conflicting COMPETITION wording during contract review. Pennant and laurel still require guild service and placement.
+
+### Seasons, ranks and guilds
+
+- **Calendar.** Each recurring official season has **12 competitions of 14 days**, exactly **168 days (24 weeks)**. This replaces the 13-round proposal and requires a prospective change from D27's eight weekly rounds. No official launch or beta reset is authorized here.
+- **League entry and movement (L1–L3).** Everyone starts in Bronze at launch. Size groups according to the participating population in each tier. Thirty is an example, never a fixed requirement. Use top 20% for promotion and bottom 20% for demotion, with the rest staying in place. Keep private league outcomes independent of public visibility.
+- **Season settlement.** Reward the highest settled tier achieved during the season. Start the next season two tiers below the final settled tier, with Bronze as the floor. Keep lifetime best. Reset territory ownership at season end. Preserve discovery, level, XP, balances, cosmetics and earned rights. Settle from the frozen season results even if review finishes after the next season starts.
+- **Guild map (D26).** Give guilds ranks independent of player ranks. Show which guild holds territory in a dedicated view of the same revealed map. Derive territory from individual owners' current guild membership. Preserve fog and the separate competition roster snapshot.
+
+### L2 · League movement for every group size
+
+17 December 2026 · Ismar confirmed no minimum group size and delegated the percentage and rounding choice. The following planning rule replaces the ten-active hold and rounding down in the earlier candidate. Independent review is pending.
+
+1. Form balanced groups within each national tier from the enrollment snapshot. Use the existing seeded shuffle and distribute entrants evenly. For this trial use one group per 30 entrants rounded up, so 6 play together and 31 split into 16 and 15. Thirty is a configurable sizing target. Never wait for seats to fill.
+2. At settlement count qualifying players in each group after review exclusions. The existing individual qualification of ten eligible national cells per competition still applies. Inactive players keep their tier and take no movement slot. Hidden players count normally. Preserve groups through settlement.
+3. For zero qualifiers do nothing. For one qualifier use automatic promotion as the comparison case for the 18 December personal challenge trial. For two or more, round 20% of the qualifying count to the nearest whole player, with at least one place at each end. Equivalently, use `max(1, floor((n + 2) / 5))`. Promote that many from the top and demote the same number from the bottom. Everyone between stays. Use S4 order including first attainment and server transaction order.
+4. Move one tier at most. Bronze cannot drop and Legend cannot rise. Never reassign a place blocked by these boundaries. Apply the separate season reset after final round settlement.
+
+| Qualifiers | Promotion places | Stay | Demotion places |
+|---:|---:|---:|---:|
+| 1 | 1 | 0 | 0 |
+| 2 | 1 | 0 | 1 |
+| 3 | 1 | 1 | 1 |
+| 4–7 | 1 | 2–5 | 1 |
+| 8 | 2 | 4 | 2 |
+| 9 | 2 | 5 | 2 |
+| 13 | 3 | 7 | 3 |
+| 29 | 6 | 17 | 6 |
+| 30 | 6 | 18 | 6 |
+
+Nearest rounding gives six places at 29 and 30. A group of two necessarily moves a larger percentage. Under automatic promotion a lone qualifier can reach Legend from Bronze in nine consecutive qualifying competitions without an opponent. Track uncontested promotions and season rewards in sparse tiers. Do not silently add a population gate.
+
+Arithmetic review covered 0 through 10,000 qualifiers and 12 competitions starting with 1, 6, 30, 31, 100 and 300 Bronze entrants, assuming all qualify throughout. Counts stayed nonnegative and total players were conserved. With 30 at launch, six reach Silver after round one and one reaches Gold after round two. These checks cover arithmetic only.
+
+### 18 December 2026 · Ismar’s gameplay review · D31 working revision 5
+
+The owner accepted the gameplay recommendations with one exception. Keep a **daily** streak and randomly award streak freezes. These amendments supersede earlier planning recommendations. Independent review, updated fixtures and rollout approval remain pending.
+
+- **S2 · Individual scoring and renewal.** One point per unique eligible cell per player per competition, with no diminishing returns. A validated capture of territory the player still owns from a previous competition can score once again. A transfer, renewal, loss, retake, mode switch or retry cannot produce a second point for that player and cell in the same round. Renewal alone does not change ownership or grant duplicate XP, discovery or ownership rewards. Preserve actual transfer history. Test repeated routes and equal-duration mode fairness. Guild scoring follows revision 6 below.
+- **S1–S4 · First adventure and rivals.** Suggest country and municipality when a reliable fix is available, retain manual selection and one-time disclosure, then let the player start. Introduce deeper features progressively. Show one meaningful result after server confirmation, such as a change in rank or distance to the next place. Compare nearby places under the publication rules. Keep blocked players out of personalized rivalry prompts and avoid alerts that reveal activity times or locations.
+- **L2 · Uncontested promotion.** Test an achievable personal target based on prior results against automatic advancement. Preserve progression without a group minimum. Define the first-round fallback and fairness checks before changing settlement. The earlier arithmetic simulation covers automatic promotion only.
+- **Seasons, guilds and companions.** Give each 12-round season an identity, three four-round chapters and permanent history. No chapter reset. Explore municipal guild control, collective goals, guild rewards and history while preserving fog and solo rewards. Companion reactions, activity bonds and earned appearances must preserve competitive fairness. Example names, assets, targets and reward amounts remain open.
+### 18 December 2026 · Ismar’s follow-up approval · D31 working revision 6
+
+Ismar approved the following product rules and trials. Independent review and the contract changes below remain pending.
+
+- **S2 · Guild scoring.** Award one point per distinct eligible cell per guild per competition. Count the first eligible claim or renewal once across all rostered members and modes. Sum the 15 highest individual guild contributions after deduplication. No diminishing returns. For example, if one member renews a cell and another later retakes it from a rival, the guild earns one point in total. Individual scoring remains separate.
+- **S1 · Country selection.** Use automatic country detection with manual browsing. Browsing another country's board never reassigns captures.
+- **S4 · Transition.** Rename Weekly Frontier to **Frontier**. Finish existing beta competitions under their original rules. Start the new rules on a published Monday at 00:00 UTC. No retroactive rescoring or automatic official season launch.
+- **L2 · One qualifier.** Approve testing a personal performance target against automatic promotion. The target formula and first-round fallback remain open.
+- **A1–A2 · Daily streak trial.** Five minutes of validated movement qualify a day. Give one server draw per qualifying day with a 10% chance of earning one freeze. Store at most two. Automatically spend one per missed day after timely uploads settle, using only freezes earned before that miss. Preserve the streak without advancing it or earning another draw. Persist each result once across retries. Freezes cannot be purchased. Confirm the day boundary and late-upload window separately. The frozen STREAK rule currently forbids freezes. Review STREAK-01..07 and add draw replay, inventory limit, consecutive misses, late confirmation and account isolation cases.
+- **Review order.** Guild progression and ranks first, then league promotion details, season rewards by rank, streak milestones and scoreboard and league designs. Specific reward amounts and artwork still need review.
+
+### 18 December 2026 · Ismar’s five approvals · D31 working revision 7
+
+Ismar approved all five proposals and requested rank-based admission for request-only guilds. These decisions supersede older proposals below. Numerical trials still need balancing evidence. Independent review, frozen contract reconciliation, approved frames and release authorization remain separate.
+
+1. **Guilds (TEAM, COMPETITION).** Independent Bronze through Legend tiers starting at Bronze. Use the same 14-day rounds, 20% promotion and demotion bands and two-tier season drop with a Bronze floor. Keep the 15-contributor scoring rule above. Show distinctive guild colors and emblems on revealed territory. Measure municipal control as a share of eligible municipal territory. At close the largest holder earns the municipal title and badge for the following competition, without gameplay benefits. Define eligible ground, equal holdings, zero control and privacy under fog before publishing.
+2. **Solo promotion (LEAGUES).** Trial the point targets below when exactly one player qualifies. This replaces the earlier personal-history target for the trial. Two or more qualifiers use percentage placement. Keep automatic advancement as the comparison and validate reachability against real capture data. No minimum group population.
+3. **Season rewards (SEASON_GEMS, LEAGUES).** Require two qualifying competitions. Grant Gems once at the highest settled tier, with cumulative permanent season-exclusive cosmetics through that tier. Preserve existing solo cap and guild awards. The Legend crown must be a distinct design preserving D24 Founder's Crown exclusivity. Review economy, art, lowest-tier qualification and settlement retries before activation.
+4. **Daily milestones (STREAK).** Use UTC days and a 48-hour submission allowance. Keep revision 6 freezes. Award 5, 10, 15, 25, 30, 40, 50 and 100 Coins at active days 1, 3, 5, 7, 10, 14, 21 and 30 respectively (275 Coins). Repeat after each completed 30-active-day cycle. A break must never reopen paid early milestones. Define the cycle cursor across breaks explicitly. One-time cosmetics are a day-30 badge, day-60 frame, day-100 cosmetic, day-180 companion appearance and day-365 legendary anniversary cosmetic. Preserve streaks across seasons.
+5. **Frontier (SCOREBOARD, LEAGUES).** Accessible under Guild without membership. Native Local, National, League and Guilds sections, with activity-specific boards in standings controls. Include municipal selection, pixel-avatar podium, list, accessible own position, gap, countdown, authorized profiles, promotion and demotion labels, history and rewards. Distinct pixel tier emblems and restrained, accessible celebrations. Show one meaningful confirmed competitive outcome after an adventure. Preserve five tabs and Map simplicity. This approves the direction. OpenPencil frames are pending.
+
+| Tier | Solo points to promote out of tier | Gems at highest tier | Cosmetic added |
+|---|---:|---:|---|
+| Bronze | 25 | 50 | Bronze badge |
+| Silver | 50 | 75 | Silver badge |
+| Gold | 100 | 100 | Gold badge |
+| Platinum | 200 | 125 | Platinum frame |
+| Emerald | 350 | 150 | Emerald frame |
+| Sapphire | 500 | 175 | Sapphire cape |
+| Ruby | 750 | 200 | Ruby cape |
+| Diamond | 1,000 | 250 | Diamond outfit |
+| Master | 1,500 | 300 | Master outfit |
+| Legend | Highest tier | 400 | Legendary outfit and crown |
+
+**Request-only guild admission (TEAM-05..08, LEAGUES).** The owner wants guilds to choose which player ranks may request membership. Proposed interpretation for review under D26 — the Leader sets a minimum current settled player tier, default any rank. A Gold minimum admits Gold and above to the request queue. Leaders and Officers still approve requests. Apply the server check at submission and acceptance. A later demotion never expels a member. Leave open joining and direct invitations unchanged. Confirm minimum versus individually selectable tiers, pending requests after a change, and handling of unranked players before freezing. Use only a tier eligibility result, without disclosing private scores. The existing [guild service](../../supabase/migrations/202612160001_guilds.sql) has no rank check. This extension depends on settled LEAGUES results and must not block base TEAM or SCOREBOARD.
+
+**Review cases.** Given a sole Silver qualifier, 49 points holds and 50 promotes in the trial. Given a player who qualified twice, reached Gold and finished Silver, repeated settlement grants 100 Gems once and three badges. Given day 29 and a freeze, a covered miss leaves the run at 29 and the next qualifying day pays day 30 once. Given a Gold admission minimum, a Silver applicant cannot queue and a Gold applicant still requires staff approval. Cover concurrent policy changes and older clients. Reconcile LEAGUES-01..08, SEASON_GEMS-01..04, STREAK-01..07 and the affected TEAM and SCOREBOARD cases before implementation.
+
+### Remaining contract work
+
+- **Scoring and evidence.** D27 currently uses only ownership transfers and a curve after 200 cells. Define authoritative renewal evidence for same-owner captures. Test guild deduplication across members and the best-15 cutoff in COMPETITION-06, 07 and 13. Update SCOREBOARD-01 from 212 to 250 national points in the reviewed revision, retain the old D27 example for its version and test renewal without a transfer, loss and retake, concurrent retries and season reset. Review CLAIM, EVENT, COMPETITION and LEAGUES consumers before switching versions.
+- **League fixtures.** Update LEAGUES-02 for S4 order, LEAGUES-03 for nine qualifiers moving 2 up and 2 down while three inactive players stay, and LEAGUES-05 for six places each way at 29. Retain the original inputs and review exact changes with the frozen baseline. Add zero, solo, two-player, rounding boundary and full-season cases. Use revision 7 for guild progression and season rewards.
+- **Transition.** Specify handling of unsupported countries and stale consent writes. Inventory scheduled beta rounds before publishing the exact transition date. Verify roster locks, review overlap, Frontier copy, notifications, season jobs and reward migration.
+
+### Contract review and evidence
+
+- S1–S2 affect SCOREBOARD-01..04, 11 and 14. Add onboarding, GPS mismatch, travel, manual override and unsupported-country cases alongside STARTUP-01..02. Dataset, independent H3 fixtures, mode comparisons and approved OpenPencil states are outstanding.
+- S3 affects SCOREBOARD-05, 08..10 and 13, FRIENDS-03 and COMPETITION-08. Replace conflicting expectations for hidden blocked rows and expiring choices in a reviewed baseline change. Retain revocation, stale request, account switch and sparse-board tests.
+- S4 affects SCOREBOARD-04, 07 and 12, COMPETITION-05..14 and LEAGUES-01..08. Review repeated and simultaneous claims, solo cap, full season settlement and calendar transitions. S5 requires SCOREBOARD-06 and isolated rehearsal evidence. Guild map review includes TEAM-10, 15, 17 and PRIVACY-03.
+- Evidence so far is repository inspection of [D27](README.md#d27-record-m8-competitions-and-seasons-accepted-14-december-2026-competition-rules-v1), [claim times and season grants](../../supabase/migrations/202612170001_competitions.sql) and [rank ordering](../../supabase/migrations/202612200001_competition_integrity.sql). No live verification. Before implementation reconcile all 14 cases and linked rules, record independent review, migration and rollback under the [delivery gate](../specifications/delivery.md#scoreboard-readiness). Proposed rollout uses a future version boundary, no inferred agreement or historical rescore, and a switch to disable new publication without losing receipts or privacy choices.
 
 ## Later owner decisions
 
-All open. Each row is scoped to its IDs. Approval of a parent never activates a child.
+The decisions above govern the rows below where settled. Other proposals remain open. Each row is scoped to its IDs. Approval of a parent never activates a child.
 
 | ID | Recommended direction and reason | Alternative or hold |
 |---|---|---|
-| L1 | LEAGUES uses ten national tiers, voluntary enrollment frozen at round start, seeded groups up to 30. Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
-| L2 | Use national points, floor fifths, protect crossing ties, inactive members and groups below ten. No mid-round replacement. | Fixed seats need arbitrary tie breaks. Inactivity penalties pressure casual players. Monitor strategic inactivity. |
-| L3 | Own best and textual badge, no economic reward. Limit podium recognition to promotion quota. | Extra cosmetics need separate art and entitlement approval. Coins amplify existing wins. |
+| L1 | LEAGUES uses ten national tiers, voluntary enrollment frozen at round start, seeded groups sized by participation. Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
+| L2 | Use national points and the movement rule above. No mid-round replacement. | Monitor strategic inactivity and uncontested promotions. |
+| L3 | Own best and textual badge for round recognition. Season rewards are separate. Limit podium recognition to promotion quota. | Extra cosmetics need separate art and entitlement approval. Coins amplify existing wins. |
 | R1 | M10 07 INSPECTION after leagues, worn provenance with warning and viewer-only preview and pin. Recheck owner revision to prevent stale exposure. | Keep current permitted profiles only. Existing board links need no new inspection. |
 | R2 | M10 08 HIGHLIGHTS default private, up to three explicit verified highlights, separate tier permission, no local rank. Requires SHOWCASE amendment. | Existing D30 fields avoid achievement inference. |
 | A1 | STREAK uses UTC interval split, movement union and bounded delayed repair. Keep D30 finish dates separate. | Device local days fit routines but complicate travel and replay. |
-| A2 | Start calendar without payout to measure habit and avoid duplicate incentives. | Review day 1/3/5/7/10/14/21/30 schedule, quantities, repeats and art separately. No chest, pet, freeze or recovery entitlement implied. |
+| A2 | Use revision 7 milestones and revision 6 freezes. | Verify reward amounts, repeats and art. Random freezes are separate from milestone payouts. No chest, pet or paid repair implied. |
 | P1 | 18 allows immediate consented friend request and separate online bindings. Neither phone controls another. | Remote start undermines consent. Keep solo only if either declines. |
 | P2 | 19 replaces remote overlap with private retrospective proximity. Require qualifying overlap for shared land too, leave unproven common land alone. | Earlier remote model needs less processing but cannot establish proximity. Live status or leader trail conflicts with M10 privacy. Require separate consent, design and retention decision. |
 | P3 | 20 preserves sole claims, rival checks, participant and guild protection, deterministic split and bounded late settlement under D29. Approve window-limited loops and hard unresolved stop explicitly. | Empty-only reduces displacement. Holding disputed inputs indefinitely conflicts with retention. Test withholding before choosing. |
-| P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Ranked shares multiply diminishing returns. |
+| P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Review any future ranked shares against the linear scoring rules. |
 | C1 | PETS starts with one earned permanent companion right and optional equip, at-rest motion and authorized presentation. | Shop-only access limits playtesting and makes collection feel purchased. Approve exact pet, unlock and motion assets. |
 | C2 | PET_USES requires a chosen display-only effect available identically free and paid. Reject 100 m capture even unranked. | Hold uses if no worthwhile fair effect exists. Movement-earned charges alone cannot neutralize paid displacement. |
 | C3 | One shared daily counter, explicit confirmations, no automatic fallback charge and compensating refunds. | Per-pet pools let collection size buy capacity. Decide cooldown and hard cap before exposing prices. |
 | G1 | GEMS uses nonexpiring earned-first split ledger, no conversion and D29 erasure. | A single undifferentiated pool loses refund attribution. Purchased-first reduces refund exposure but spends paid value sooner. |
-| G2 | SEASON_GEMS flat official D27 cap qualification, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
+| G2 | SEASON_GEMS uses revision 7 highest-tier amounts, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
 | G3 | PREMIUM permanent cosmetic-only offers with earned alternatives and fixed catalog prices. | Limited windows increase pressure. Vote 14 remains independent. Balance time to first affordable item. |
 | T1 | TERRITORY_STYLE starts with patterns under semantic edges on revealed ground. | Animated effects need separate motion, battery and readability approval, especially during recording. |
 | E1 | MAP_EVENTS approved safe accessible zones only, limited XP and no fog hints or ownership prize. | Last-owner incentives encourage delayed upload. Hold unsafe areas and all later event formats. |
@@ -69,9 +168,9 @@ Freeze signed-off versions per round, day, season or quote. Compare one variable
 | Rows | Trial versus alternative | Review measure |
 |---|---|---|
 | S2–S3 | 10 cells vs 5, anonymity floor 5 vs 10, combined vs per-mode | participation, small-area inference and equal-duration spread |
-| L1–L3 | 7 vs 14 days, 30 vs 20 seats, 20% vs 15% movement | late grouping, ties, retention and demotions in sparse cohorts. A fortnight needs a separate reviewed aggregation window. |
-| A1–A2 | 300 vs 600 seconds, 48 vs 24 h grace | legitimate completion, stationary false positives and delayed repair rate |
+| L1–L3 | 14-day rounds, population-based group sizes, 20% each way in sparse tiers | late grouping, ties, retention and demotions in sparse cohorts. Use the reviewed S4 calendar. |
+| A1–A2 | 300 seconds, 10% freeze chance, two stored, 48 vs 24 h grace | legitimate completion, stationary false positives and delayed repair rate |
 | P1–P3 | 50 vs 30 m, 15 m accuracy, 10 s links, 300 s together vs longer | parallel street false matches, urban exclusions and two-phone battery |
 | C1–C3 | Level 5 vs earlier earned unlock. Two vs one free, three vs two extras, 5/10/20 vs 5/8/12 | repeat use, consent errors, max daily spend and zero gameplay delta |
-| G2–G3 | 100 vs 50 per season, 300/600/900 vs 100/200/300 | weeks to first purchase, concentration, outstanding supply and earned affordability |
+| G2–G3 | revision 7 tier grants, 300/600/900 vs 100/200/300 | weeks to first purchase, concentration, outstanding supply and earned affordability |
 | E1 | 1 XP per eligible cell up to 20 vs cap 10 | crowd safety and unintended acceleration of D30 levels |
