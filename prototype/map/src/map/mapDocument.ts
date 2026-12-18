@@ -3,8 +3,8 @@ import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
 import { fogLayerSource, fogStyle } from "./fogLayer";
 import { worldPresenceSprite } from "./mapSprites";
-import { crownIconUri } from "./avatar/spriteUris";
-import { leafletCss, leafletJs } from "./vendor/leafletSource";
+import { crownIconUri } from "../avatar/spriteUris";
+import { leafletCss, leafletJs } from "../vendor/leafletSource";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React

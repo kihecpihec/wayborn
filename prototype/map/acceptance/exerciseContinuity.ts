@@ -4,12 +4,12 @@ import assert from "node:assert/strict";
 import { latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../src/contracts/expedition.ts";
 import { canonicalFix, type RecordedFix } from "../src/discovery.ts";
-import { createWalkDispatcher, idleWalk } from "../src/foregroundWalk.ts";
-import { summarizeSamples } from "../src/adventureSummary.ts";
+import { createWalkDispatcher, idleWalk } from "../src/adventure/foregroundWalk.ts";
+import { summarizeSamples } from "../src/adventure/adventureSummary.ts";
 import { evaluateCapture } from "../src/rules/capture.ts";
 import { evaluateChunk } from "../src/rules/evaluator.ts";
 import { createPreviewScanner } from "../src/territory/preview.ts";
-import { segmentsFromSamples } from "../src/trail.ts";
+import { segmentsFromSamples } from "../src/adventure/trail.ts";
 
 const LAT = 46.05, LNG = 14.5, METRE = 1 / 111_320;
 const LNG_METRE = METRE / Math.cos((LAT * Math.PI) / 180);

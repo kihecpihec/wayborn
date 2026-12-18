@@ -3,9 +3,9 @@
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
 import { useEffect, useMemo, useState } from "react";
-import { countdownText } from "./competition/model";
-import { useMapStyle } from "./settings/MapStyle";
-import { useGuild } from "./guild/GuildProvider";
+import { countdownText } from "../competition/model";
+import { useMapStyle } from "../settings/MapStyle";
+import { useGuild } from "../guild/GuildProvider";
 import {
   Linking,
   StyleSheet,
@@ -20,31 +20,31 @@ import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
-import { useEconomy } from "./economy/EconomyProvider";
-import { contextualLocationRequest } from "./locationExplanation";
-import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
-import { cellsArea, territoryDetail, territoryOverlay } from "./territory/overlay";
-import { FirstCaptureSheet, TerritoryPanel } from "./territory/CaptureSheets";
-import { CLOSE_HINT_M } from "./territory/preview";
-import { explanationNeeded } from "./locationAccess";
-import { markLocationExplained, wasLocationExplained } from "./locationExplained";
-import { useWalkSession } from "./WalkSession";
-import { useSpecialization } from "./specialization/SpecializationProvider";
-import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
-import { useSync } from "./SyncProvider";
-import { discoveryBoundaries } from "./discovery.ts";
+import { useEconomy } from "../economy/EconomyProvider";
+import { contextualLocationRequest } from "../location/locationExplanation";
+import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
+import { cellsArea, territoryDetail, territoryOverlay } from "../territory/overlay";
+import { FirstCaptureSheet, TerritoryPanel } from "../territory/CaptureSheets";
+import { CLOSE_HINT_M } from "../territory/preview";
+import { explanationNeeded } from "../location/locationAccess";
+import { markLocationExplained, wasLocationExplained } from "../location/locationExplained";
+import { useWalkSession } from "../WalkSession";
+import { useSpecialization } from "../specialization/SpecializationProvider";
+import { modeLabel, modeStat, type ActivityMode } from "../activityMode";
+import { useSync } from "../SyncProvider";
+import { discoveryBoundaries } from "../discovery.ts";
 import { mapScreen, hudStatusLabel, PAUSE_NOTE } from "./mapScreen";
-import { shownPosition } from "./idlePosition";
-import { useIdlePosition } from "./useIdlePosition";
-import { useOnline } from "./useOnline";
-import { useStoredAdventures } from "./useStoredAdventure";
+import { shownPosition } from "../location/idlePosition";
+import { useIdlePosition } from "../location/useIdlePosition";
+import { useOnline } from "../useOnline";
+import { useStoredAdventures } from "../adventure/useStoredAdventure";
 import {
   ESTIMATED_XP_PER_PLACE,
   formatActiveTime,
   formatArea,
   formatDistance,
   summaryDistance,
-} from "./progressDisplay";
+} from "../progressDisplay";
 import {
   AppText,
   Button,
@@ -62,7 +62,7 @@ import {
   confirmAction,
   haptics,
   useReduceMotion,
-} from "./ui";
+} from "../ui";
 
 /** What the player was doing, for "Wayborn closed during your …". */
 const OUTING: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };

@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { createWalkDispatcher, idleWalk } from "./foregroundWalk";
-import type { ActivityMode } from "./contracts/expedition.ts";
+import type { ActivityMode } from "../contracts/expedition.ts";
 import {
   backgroundTracking,
   discardStaleTracking,
   ensureLocationAccess,
   startTracking,
   stopTracking,
-} from "./locationTracker";
+} from "../location/locationTracker";
 
 /**
  * Why the last adventure stopped or could not start. Presentation only: the lifecycle

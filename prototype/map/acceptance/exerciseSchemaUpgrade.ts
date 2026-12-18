@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrateWalkStorage, walkStorage } from "../src/walkStorage";
+import { migrateWalkStorage, walkStorage } from "../src/storage/walkStorage";
 import { openSqlite } from "./sqliteFixture";
 
 const v1Schema = readFileSync(new URL("./walkStorageV1.sql", import.meta.url), "utf8");

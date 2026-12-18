@@ -5,8 +5,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import { createSubmissionTransport } from "../src/submissionTransport.ts";
-import { TransportError, createSyncWorker } from "../src/syncWorker.ts";
+import { createSubmissionTransport } from "../src/sync/submissionTransport.ts";
+import { TransportError, createSyncWorker } from "../src/sync/syncWorker.ts";
 import { canonicalText } from "../src/contracts/validate.ts";
 import {
   EXPEDITION_SCHEMA,
@@ -16,9 +16,9 @@ import {
   type ActivityMode,
 } from "../src/contracts/expedition.ts";
 import { evaluateChunk } from "../src/rules/evaluator.ts";
-import { syncStorage } from "../src/syncStorage.ts";
-import { createAccountWalkStore } from "../src/accountWalkStore.ts";
-import { migrateWalkStorage, walkStorage } from "../src/walkStorage.ts";
+import { syncStorage } from "../src/storage/syncStorage.ts";
+import { createAccountWalkStore } from "../src/storage/accountWalkStore.ts";
+import { migrateWalkStorage, walkStorage } from "../src/storage/walkStorage.ts";
 import { openSqlite } from "./sqliteFixture.ts";
 
 const sha = async (text: string) =>

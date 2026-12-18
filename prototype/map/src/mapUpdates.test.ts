@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
-import { mapDocument } from "./mapDocument";
+import { mapDocument } from "./map/mapDocument";
 
 test("rapid walk resets do not restart camera animations; recenter still works", () => {
   let pans = 0;

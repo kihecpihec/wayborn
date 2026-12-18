@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { gridDisk, latLngToCell } from "h3-js";
-import { focusBounds } from "./mapFocus.ts";
+import { focusBounds } from "./map/mapFocus.ts";
 import { pushPath } from "./social/pushRoute.ts";
 import { ago, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable } from "./social/model.ts";
 import type { Card, InboxEvent } from "./social/types.ts";

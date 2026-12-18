@@ -3,15 +3,15 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import type { ExpeditionResult } from "./contracts/expedition.ts";
-import { resultModel } from "./adventureResultModel.ts";
-import { summarizeSamples } from "./adventureSummary.ts";
-import { fogLayerSource } from "./fogLayer.ts";
-import { mapScreen, PAUSE_NOTE, type MapScreenInput } from "./mapScreen.ts";
-import { fixFromLocation } from "./locationFix.ts";
-import { worldPresenceSprite } from "./mapSprites.ts";
+import { resultModel } from "./adventure/adventureResultModel.ts";
+import { summarizeSamples } from "./adventure/adventureSummary.ts";
+import { fogLayerSource } from "./map/fogLayer.ts";
+import { mapScreen, PAUSE_NOTE, type MapScreenInput } from "./map/mapScreen.ts";
+import { fixFromLocation } from "./location/locationFix.ts";
+import { worldPresenceSprite } from "./map/mapSprites.ts";
 import { adventureBanner } from "./navigation/adventureBannerModel.ts";
 import { discoveryHeadline, formatArea, levelBounds, placesArea } from "./progressDisplay.ts";
-import { nextTrail, segmentsFromSamples } from "./trail.ts";
+import { nextTrail, segmentsFromSamples } from "./adventure/trail.ts";
 
 // Expected values are written by hand from the M2 design package and D07 / D17.
 
@@ -205,7 +205,7 @@ test("an iPhone reading's fractional millisecond time becomes a whole millisecon
 });
 
 test("MAP-02: the map document carries Leaflet itself and loads no script or style from the network", async () => {
-  const { mapDocument } = await import("./mapDocument.ts");
+  const { mapDocument } = await import("./map/mapDocument.ts");
   const { leafletCss, leafletJs, leafletVersion } = await import("./vendor/leafletSource.ts");
   // The inlined copy is exactly the pinned package (regenerate with scripts/vendor-leaflet.mjs).
   const pkg = JSON.parse(readFileSync(new URL("../node_modules/leaflet/package.json", import.meta.url), "utf8"));
@@ -218,8 +218,8 @@ test("MAP-02: the map document carries Leaflet itself and loads no script or sty
 });
 
 test("Reduce Motion reaches the map document, which then stops camera and tile animation", async () => {
-  const { locationMessage } = await import("./mapMessages.ts");
-  const { mapDocument } = await import("./mapDocument.ts");
+  const { locationMessage } = await import("./map/mapMessages.ts");
+  const { mapDocument } = await import("./map/mapDocument.ts");
   const base = { point: null, path: [], recenter: 0, pixel: true };
   assert.equal(locationMessage(base).reduceMotion, false);
   assert.equal(locationMessage({ ...base, reduceMotion: true }).reduceMotion, true);

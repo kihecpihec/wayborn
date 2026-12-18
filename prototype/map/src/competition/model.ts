@@ -1,6 +1,6 @@
 // M8 (D27): pure rules for seasons and competitions on the phone. No network, no storage.
 import type { RoundStatus } from "./types";
-import type { Territory } from "../syncStorage.ts";
+import type { Territory } from "../storage/syncStorage.ts";
 
 /** The scheduler resets ownership within about an hour of a season's end; a phone allows two before it distrusts its cache. */
 export const RESET_GRACE_MS = 2 * 3_600_000;

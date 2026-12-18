@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { idleAllowed, shownPosition } from "../src/idlePosition.ts";
-import type { MapMode } from "../src/mapScreen.ts";
+import { idleAllowed, shownPosition } from "../src/location/idlePosition.ts";
+import type { MapMode } from "../src/map/mapScreen.ts";
 
 const modes: MapMode[] = ["idle", "searching", "recording", "paused", "interrupted", "recovery", "finished"];
 

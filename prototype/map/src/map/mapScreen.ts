@@ -1,11 +1,11 @@
 // What the World Map shows for each adventure state (M2-01, M2-03, M2-04, M2-11, M2-11b,
 // M2-12, M2-13, M2-14). Pure: no react-native imports, so Node unit tests load it.
 // It reads the session; it never changes it.
-import type { AdventurePhase } from "./navigation/adventureBannerModel";
-import { modeLabel, type ActivityMode } from "./activityMode.ts";
-import type { SignalState } from "./foregroundWalk";
-import type { WalkNotice } from "./useForegroundWalk";
-import type { GpsStatusState, MapNoticeKind } from "./ui/statusAppearance";
+import type { AdventurePhase } from "../navigation/adventureBannerModel";
+import { modeLabel, type ActivityMode } from "../activityMode.ts";
+import type { SignalState } from "../adventure/foregroundWalk";
+import type { WalkNotice } from "../adventure/useForegroundWalk";
+import type { GpsStatusState, MapNoticeKind } from "../ui/statusAppearance";
 
 /** Shown on the paused sheet. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
 export const PAUSE_NOTE = "Movement won’t count. Resume within 15 m of this spot to keep your loop joined.";

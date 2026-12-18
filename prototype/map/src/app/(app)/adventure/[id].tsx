@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { AdventureResult } from "../../../AdventureResult";
+import { AdventureResult } from "../../../adventure/AdventureResult";
 
 export default function AdventureResultRoute() {
   const { id } = useLocalSearchParams<{ id: string }>();

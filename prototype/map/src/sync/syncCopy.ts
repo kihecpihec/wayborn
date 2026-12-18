@@ -1,9 +1,9 @@
 // What the player reads about a finished adventure's sync state. Always says what happened and that
 // the adventure is still on the phone; never shows coordinates, error code names or raw server text.
 // Player-facing copy says "adventure" (D17 decision 13); contracts and storage keep walk/expedition.
-import type { ErrorCode } from "./contracts/expedition.ts";
-import type { SyncEntry } from "./syncStorage.ts";
-import type { SyncStatusState } from "./ui/statusAppearance";
+import type { ErrorCode } from "../contracts/expedition.ts";
+import type { SyncEntry } from "../storage/syncStorage.ts";
+import type { SyncStatusState } from "../ui/statusAppearance";
 
 const APP_VERSION = "This version of the app can't submit it.";
 const REJECTION_REASON: Record<ErrorCode, string> = {

@@ -1,7 +1,7 @@
 // Idle positioning rules (D21, MAP-07..10). Pure. The Map shows the player without an adventure;
 // that reading is for display only and never reaches the adventure session, storage, fog or XP.
-import type { Coordinate } from "./geo";
-import type { MapMode } from "./mapScreen";
+import type { Coordinate } from "../geo";
+import type { MapMode } from "../map/mapScreen";
 
 /** An adventure's own last accepted point is what the Map shows in these states. */
 export const adventureUnderway = (mode: MapMode) =>

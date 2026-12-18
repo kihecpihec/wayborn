@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pixelRendererSource } from "./pixelRenderer";
-import { tileEngineSource } from "./tileEngine";
-import { mapDocument } from "./mapDocument";
+import { pixelRendererSource } from "./map/pixelRenderer";
+import { tileEngineSource } from "./map/tileEngine";
+import { mapDocument } from "./map/mapDocument";
 
 const WP: any = new Function(`${pixelRendererSource}; return WaybornPixel;`)();
 const { C } = WP;

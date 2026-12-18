@@ -2,22 +2,22 @@
 // over the Map (src/app/(app)/adventure/[id].tsx). It appears only after the adventure and
 // its queue entry are stored (finish() resolved), and reads everything from storage and
 // sync state, so reopening it later shows the same adventure (NAV-02).
-import { modeLabel, modeStat, type ActivityMode } from "./activityMode";
+import { modeLabel, modeStat, type ActivityMode } from "../activityMode";
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { SheetFrame } from "./economy/SheetFrame";
-import { useWalkSession } from "./WalkSession";
-import { useSync } from "./SyncProvider";
-import { useOnline } from "./useOnline";
+import { SheetFrame } from "../economy/SheetFrame";
+import { useWalkSession } from "../WalkSession";
+import { useSync } from "../SyncProvider";
+import { useOnline } from "../useOnline";
 import { useStoredAdventures } from "./useStoredAdventure";
 import { newPlaces } from "./adventureSummary";
 import { resultModel, type ResultModel } from "./adventureResultModel";
-import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "./territory/captureSummary";
-import { ZoneImage } from "./territory/ZoneImage";
-import { ShareRow } from "./social/ShareRow";
-import { AdventureRewards, TrialComparisonRow, useAdventureRewards } from "./progression/AdventureRewards";
-import { summaryDistance, summaryDuration } from "./progressDisplay";
+import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "../territory/captureSummary";
+import { ZoneImage } from "../territory/ZoneImage";
+import { ShareRow } from "../social/ShareRow";
+import { AdventureRewards, TrialComparisonRow, useAdventureRewards } from "../progression/AdventureRewards";
+import { summaryDistance, summaryDuration } from "../progressDisplay";
 import {
   AppText,
   Button,
@@ -34,7 +34,7 @@ import {
   haptics,
   radius,
   syncStatusAppearance,
-} from "./ui";
+} from "../ui";
 
 const clock = (at: number) => new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 const grouped = (n: number) => n.toLocaleString("en");

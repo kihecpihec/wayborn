@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import type { WalkDatabase } from "../src/walkStorage";
+import type { WalkDatabase } from "../src/storage/walkStorage";
 
 // Real SQLite file through the same WalkDatabase boundary the app uses.
 export function openSqlite(path: string) {
