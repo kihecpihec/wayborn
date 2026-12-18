@@ -11,7 +11,9 @@
       "SCOREBOARD-09",
       "SCOREBOARD-10"
     ],
-    "sha256": "bfa2d92108563dcaa7e22112e46f6b09373334321a96f0f27cf0fae2de20e9b1"
+    "sha256": "be5f786ed111ba56088aa96c125008b748c2714f12b47ae76c08a70abb2f269b",
+    "pageId": "246899141:39",
+    "frameId": "246899141:825"
   },
   "S02": {
     "page": "01 · Frontier",
@@ -24,7 +26,9 @@
       "SCOREBOARD-14",
       "SCOREBOARD-27"
     ],
-    "sha256": "d8d9ba53a5e265c1c30ad0326a620c79664cc422995a43ca25718eaca460fd44"
+    "sha256": "d5656584131bdfd3be9a514b3fec1d37decfd7c7b29a808374f1820dcea28015",
+    "pageId": "246899141:39",
+    "frameId": "246899141:934"
   },
   "S03": {
     "page": "01 · Frontier",
@@ -35,7 +39,9 @@
     "features": [
       "COMPETITION"
     ],
-    "sha256": "9e8fce969a7e102a6f72db5bc87d47e655b5f784393451440304fd585da81cc7"
+    "sha256": "bff46870b729405b5c8c086460f48e4a3d35eca01effe725b47c18cfa088c13d",
+    "pageId": "246899141:39",
+    "frameId": "246899141:349"
   },
   "S04": {
     "page": "01 · Frontier",
@@ -46,7 +52,9 @@
     "features": [
       "SCOREBOARD"
     ],
-    "sha256": "699d92160f21a1d51400952e7253fff46987b6a847723c53e2a8d0984da57cd3"
+    "sha256": "e2a10be0b7d372decb76ab4120cff6b01de1e4c1f4a6863cc6733e60f656d809",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1041"
   },
   "S05": {
     "page": "01 · Frontier",
@@ -57,7 +65,9 @@
     "features": [
       "SCOREBOARD-14"
     ],
-    "sha256": "ed6a286017e6f4392468fd69606605b9c961344f90c7da0181d224af1306a05c"
+    "sha256": "0dca2d575e4fc088774b2dee0851d782d19317ce27fb4d18d95e44fb40e718fd",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1154"
   },
   "S06": {
     "page": "01 · Frontier",
@@ -68,7 +78,9 @@
     "features": [
       "SCOREBOARD-08"
     ],
-    "sha256": "2b7901bb67eb1992c6a987c134016e0d05fb8a3529d0c1e48a4dc2a335ce7642"
+    "sha256": "c938acaef014aa9da32b787c4a685e8ceba4fca1546f141e07cf1cfe108643fc",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1255"
   },
   "S07": {
     "page": "01 · Frontier",
@@ -79,7 +91,9 @@
     "features": [
       "SCOREBOARD-19"
     ],
-    "sha256": "7964afcda050b95187dd9223ec907a087615f7679e9f4a56cfc80c0507a8e014"
+    "sha256": "5c0da78101f01e8be07e0a40b05c4d9cdd7e0128c4f34f355671ff6f700b7f23",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1319"
   },
   "S08": {
     "page": "02 · States",
@@ -91,7 +105,9 @@
       "SCOREBOARD-09",
       "SCOREBOARD-25"
     ],
-    "sha256": "e0db3e02008179fbbde5c50c1b95cb19e33b76c76381743a363fbea3feef870a"
+    "sha256": "a1cad2ebcb06a1ce88cf0abd0fd0759de61e25ea9e78427d7e5b11e59a3467a1",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1716"
   },
   "S09": {
     "page": "02 · States",
@@ -102,7 +118,9 @@
     "features": [
       "SCOREBOARD-11"
     ],
-    "sha256": "9a74e19cc17dbe9ffce40292cb2a344afe6a94554a2f945dc768b403c81803a3"
+    "sha256": "27b8eb7f969befbae504fc5948c8db6d898ed8aad1d9becc43476050f69cf2e9",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1420"
   },
   "S10": {
     "page": "02 · States",
@@ -113,7 +131,9 @@
     "features": [
       "SCOREBOARD-12"
     ],
-    "sha256": "e424cc0b9c9844db4174d94b11cd167df0f9495e80d150a22f3baafe118556bb"
+    "sha256": "18473921ecfc7d482c4232878db34c46786d812e123900855703e43250251949",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1475"
   },
   "S11": {
     "page": "02 · States",
@@ -125,7 +145,9 @@
       "SCOREBOARD-12",
       "SCOREBOARD-04"
     ],
-    "sha256": "76ad779dbf6d3be20e7b9fa64423b27d47f65ec5ae27a4f82c1a6ee490dc85e2"
+    "sha256": "c84ee1c4aaed59c9eaa2e4c3299864104cc10b3abde143a300d41921bcd04e69",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1576"
   },
   "S12": {
     "page": "02 · States",
@@ -136,7 +158,9 @@
     "features": [
       "SCOREBOARD-23"
     ],
-    "sha256": "4d750083cbe290ef3b653b4fc637020770a3d93e4232bd72abc154866fce64e4"
+    "sha256": "dde3d9d05d8a4a4932d6f8263937e6943a522e052f31adb018bf2a3b22ca2a7e",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1807"
   },
   "S13": {
     "page": "03 · Privacy and area",
@@ -148,7 +172,9 @@
       "SCOREBOARD-18",
       "SCOREBOARD-13"
     ],
-    "sha256": "ee5f706a8c52360c81729b288be5aa0989031fda1406b73a17dc2c44bfa59c51"
+    "sha256": "638fd6d3554fdb0dad1de79c7a9b8028f5049b07f687df16194668c9038a38a3",
+    "pageId": "246899141:144",
+    "frameId": "246899141:1866"
   },
   "S14": {
     "page": "03 · Privacy and area",
@@ -160,7 +186,9 @@
       "SCOREBOARD-20",
       "SCOREBOARD-22"
     ],
-    "sha256": "e526e5206f191c5501307321cbc14767370d1a7e8a87baa32542a453c1139268"
+    "sha256": "e526e5206f191c5501307321cbc14767370d1a7e8a87baa32542a453c1139268",
+    "pageId": "246899141:144",
+    "frameId": "246899141:1989"
   },
   "S15": {
     "page": "03 · Privacy and area",
@@ -171,7 +199,9 @@
     "features": [
       "SCOREBOARD-19"
     ],
-    "sha256": "e79c56726e795cebeb564bcd59f9ccfd98755c38c9753ea85731d81962bc7189"
+    "sha256": "295d4d7457acf1606d16c6be55b7a78264eb63da16a20f00c2d505e1231b9557",
+    "pageId": "246899141:144",
+    "frameId": "246899141:2055"
   },
   "S16": {
     "page": "03 · Privacy and area",
@@ -184,7 +214,9 @@
       "SCOREBOARD-19",
       "SCOREBOARD-21"
     ],
-    "sha256": "fb8e1e5cebb740648f837a4d9f3b4dd7ee298b6e587e36204f04db75bdc3e1bb"
+    "sha256": "96e14175efd1953637e1bf9c669ca0fa728e09f796034fd5aeaec2ba5bfce2e9",
+    "pageId": "246899141:144",
+    "frameId": "246899141:2173"
   },
   "S17": {
     "page": "04 · Onboarding and location",
@@ -195,7 +227,9 @@
     "features": [
       "SCOREBOARD-20"
     ],
-    "sha256": "a9f929bd6d3fc7493805c11d93bd966f295401c31e39f73e506e39dbb109e2cd"
+    "sha256": "60d6238b5bb5297e438aa97deafeabfc0c5697bceaa6acde8d1ed0a868e3f9e0",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2246"
   },
   "S18": {
     "page": "04 · Onboarding and location",
@@ -206,7 +240,9 @@
     "features": [
       "SCOREBOARD-22"
     ],
-    "sha256": "ced65e7856242f6dd68a6749592e3d8e3551fb8deac91950669bb06f214b4d38"
+    "sha256": "dbb8fc567e81d7fa458f5ea34cd3e3572ae1394c0aee474b52ebf021ffb85f33",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2289"
   },
   "S19": {
     "page": "04 · Onboarding and location",
@@ -217,7 +253,9 @@
     "features": [
       "SCOREBOARD-21"
     ],
-    "sha256": "9d1100bf444ece4b7a195824c23a0373d1e902488d632d7f5680649d002efc11"
+    "sha256": "b118e41481111552027629cd7aaaf667bead24afa86f1206fa5f7b676254923d",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2383"
   },
   "S20": {
     "page": "05 · Entry points",
@@ -228,7 +266,9 @@
     "features": [
       "SCOREBOARD"
     ],
-    "sha256": "73a095d4fe16af172166b7068080bf5ae5c01e8c84b59aab7eebb398abc084b9"
+    "sha256": "73a095d4fe16af172166b7068080bf5ae5c01e8c84b59aab7eebb398abc084b9",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2436"
   },
   "S21": {
     "page": "05 · Entry points",
@@ -239,7 +279,9 @@
     "features": [
       "SCOREBOARD"
     ],
-    "sha256": "42dd2692aaa78757b2a90e460c826d5b10fc2843808c5c72fc531620514130f9"
+    "sha256": "42dd2692aaa78757b2a90e460c826d5b10fc2843808c5c72fc531620514130f9",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2517"
   },
   "S22": {
     "page": "05 · Entry points",
@@ -251,6 +293,101 @@
       "SCOREBOARD-01",
       "SCOREBOARD-10"
     ],
-    "sha256": "c75596efe1ea58493e256deb72f085d254e13555bf62070a7277d8ba4e415f59"
+    "sha256": "c75596efe1ea58493e256deb72f085d254e13555bf62070a7277d8ba4e415f59",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2613"
+  },
+  "S23": {
+    "page": "06 · Leagues",
+    "title": "Frontier · League",
+    "frameName": "S23  /  Frontier · League",
+    "export": "review/S23.png",
+    "kind": "Proposed",
+    "features": [
+      "LEAGUES"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4356",
+    "sha256": "bed8816fd4adbbeef1da97918a6c0b4734fe92682629ff1e44d5a61468538955"
+  },
+  "S24": {
+    "page": "06 · Leagues",
+    "title": "Guild ranks",
+    "frameName": "S24  /  Guild ranks",
+    "export": "review/S24.png",
+    "kind": "Proposed",
+    "features": [
+      "COMPETITION",
+      "LEAGUES"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4446",
+    "sha256": "1234d60012faea26da742268d76c8369da05b82e6504a864067f88b92f3c51b0"
+  },
+  "S25": {
+    "page": "06 · Leagues",
+    "title": "Guilds · Season result",
+    "frameName": "S25  /  Guilds · Season result",
+    "export": "review/S25.png",
+    "kind": "Proposed",
+    "features": [
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4493",
+    "sha256": "d503c51fcebcf0363a96b4c89fbd8375316d51a06f2d74f4b3d7b2e0c368e120"
+  },
+  "S26": {
+    "page": "06 · Leagues",
+    "title": "Guilds · No membership",
+    "frameName": "S26  /  Guilds · No membership",
+    "export": "review/S26.png",
+    "kind": "Proposed",
+    "features": [
+      "TEAM",
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4551",
+    "sha256": "7e55c7e60965991654b3a0f64f769c54a0dbcd7334ef9a855241e69d71cce793"
+  },
+  "S27": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Manual selection",
+    "frameName": "S27  /  Onboarding · Manual selection",
+    "export": "review/S27.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-20"
+    ],
+    "pageId": "246899141:145",
+    "frameId": "246899141:4649",
+    "sha256": "b67d816ec6dd0534d08e696b34f3bc9c88c1f1636a3fc9626f5e1fb9acb89963"
+  },
+  "S28": {
+    "page": "02 · States",
+    "title": "Frontier · Cancelled",
+    "frameName": "S28  /  Frontier · Cancelled",
+    "export": "review/S28.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-12"
+    ],
+    "pageId": "246899141:143",
+    "frameId": "246899141:4696",
+    "sha256": "0f17afc8e704f659708ec2fe99017a67d7091c401f78d69b7971942a5fa7acc2"
+  },
+  "S29": {
+    "page": "06 · Leagues",
+    "title": "Guilds · Contribution",
+    "frameName": "S29  /  Guilds · Contribution",
+    "export": "review/S29.png",
+    "kind": "Proposed",
+    "features": [
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4595",
+    "sha256": "ae96f71aee5d0d3effee518c11b94acf21188da301013722ba4316900ffec673"
   }
 }

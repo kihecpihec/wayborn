@@ -30,7 +30,7 @@ Updated 18 December 2026 · Single review queue. **SCOREBOARD owner answers reco
 
 ### Seasons, ranks and guilds
 
-- **Calendar.** Each recurring official season has **12 competitions of 14 days**, exactly **168 days (24 weeks)**. This replaces the 13-round proposal and requires a prospective change from D27's eight weekly rounds. No official launch or beta reset is authorized here.
+- **Calendar (superseded by revision 8 below).** Each recurring official season has **12 competitions of 14 days**, exactly **168 days (24 weeks)**. This replaces the 13-round proposal and requires a prospective change from D27's eight weekly rounds. No official launch or beta reset is authorized here.
 - **League entry and movement (L1–L3).** Everyone starts in Bronze at launch. Size groups according to the participating population in each tier. Thirty is an example, never a fixed requirement. Use top 20% for promotion and bottom 20% for demotion, with the rest staying in place. Keep private league outcomes independent of public visibility.
 - **Season settlement.** Reward the highest settled tier achieved during the season. Start the next season two tiers below the final settled tier, with Bronze as the floor. Keep lifetime best. Reset territory ownership at season end. Preserve discovery, level, XP, balances, cosmetics and earned rights. Settle from the frozen season results even if review finishes after the next season starts.
 - **Guild map (D26).** Give guilds ranks independent of player ranks. Show which guild holds territory in a dedicated view of the same revealed map. Derive territory from individual owners' current guild membership. Preserve fog and the separate competition roster snapshot.
@@ -78,6 +78,14 @@ Ismar approved the following product rules and trials. Independent review and th
 - **L2 · One qualifier.** Approve testing a personal performance target against automatic promotion. The target formula and first-round fallback remain open.
 - **A1–A2 · Daily streak trial.** Five minutes of validated movement qualify a day. Give one server draw per qualifying day with a 10% chance of earning one freeze. Store at most two. Automatically spend one per missed day after timely uploads settle, using only freezes earned before that miss. Preserve the streak without advancing it or earning another draw. Persist each result once across retries. Freezes cannot be purchased. Confirm the day boundary and late-upload window separately. The frozen STREAK rule currently forbids freezes. Review STREAK-01..07 and add draw replay, inventory limit, consecutive misses, late confirmation and account isolation cases.
 - **Review order.** Guild progression and ranks first, then league promotion details, season rewards by rank, streak milestones and scoreboard and league designs. Specific reward amounts and artwork still need review.
+
+### 18 December 2026 · Frontier design review · D31 working revision 8
+
+Ismar shortened the planned official season to **8 competitions of 14 days**, or **112 days (16 weeks)**, replacing the 12-round calendar. Keep Monday 00:00 UTC boundaries, overlapping review and the existing prospective transition rule. Apply the same season to independent player and guild ladders. Existing beta rounds keep their original rules.
+
+- **Ranks.** Reduce ten tiers to six or seven. The [OpenPencil review](../../design/scoreboard/README.md) proposes seven for both ladders. Exact names and count remain proposals. The revision 7 table below is historical input for balancing. Do not silently redistribute its targets, cosmetics or rewards.
+- **Presentation.** Keep country and municipality in onboarding. Add guild leagues to Frontier. Leave published blocked rows unlabelled and noninteractive in both directions. Settings summarizes which geographic boards show the player.
+- **Review boundary.** Design evidence only. Check SCOREBOARD-04, 12 and the planned season transition, COMPETITION-05..14, LEAGUES-01..08 and SEASON_GEMS-01..04 against the compressed calendar before implementation. Reconcile frozen expectations separately with full-season evidence, including promotion at round eight followed by the two-tier reset. No migration, backfill, activation or release. Reverting the proposal leaves live play unchanged.
 
 ### 18 December 2026 · Ismar’s five approvals · D31 working revision 7
 
