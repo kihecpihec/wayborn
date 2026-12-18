@@ -1,0 +1,371 @@
+[
+  [
+    "Explore your leagues",
+    [
+      "01",
+      "S23",
+      "F15",
+      "S24",
+      "S03",
+      "S29"
+    ],
+    "Tap Silver League to open your race. Tap the league name to see all seven tiers, then switch to Guild."
+  ],
+  [
+    "Choose who sees your league",
+    [
+      "01",
+      "S15",
+      "S16",
+      "L01",
+      "L02"
+    ],
+    "Only me is the default. Choose Friends or Everyone to share the badge. This choice only affects profiles."
+  ],
+  [
+    "Visit another player",
+    [
+      "05",
+      "M03",
+      "T05",
+      "T01",
+      "T06",
+      "T02"
+    ],
+    "Luka shares his tier with friends. Jure shows his publicly. Nika’s profile shows no badge."
+  ],
+  [
+    "Meet a territory owner",
+    [
+      "05",
+      "M03",
+      "S20",
+      "S01"
+    ],
+    "Tap Luka’s flag to open his profile. His crest opens Heron. The Frontier banner leads to standings."
+  ],
+  [
+    "Compare player profiles",
+    [
+      "T05",
+      "T01",
+      "U14",
+      "T06",
+      "T02",
+      "T03"
+    ],
+    "Compare a player in another guild, a player without a guild and an unavailable profile."
+  ],
+  [
+    "Check your own ground",
+    [
+      "05",
+      "T04",
+      "01",
+      "S20"
+    ],
+    "Tap your green flag to see your territory, then open your profile or guild."
+  ],
+  [
+    "Close a loop",
+    [
+      "05",
+      "09",
+      "45",
+      "10",
+      "M02",
+      "70",
+      "S22",
+      "S33"
+    ],
+    "Tap Play and choose Walk. Close the loop, then check the confirmed result."
+  ],
+  [
+    "Start from scratch",
+    [
+      "A00",
+      "A01",
+      "A03",
+      "A04",
+      "41",
+      "42",
+      "43",
+      "S17",
+      "61",
+      "44",
+      "M17",
+      "09",
+      "45",
+      "M10",
+      "M18"
+    ],
+    "Set up once, understand what stays private, then reveal your first places."
+  ],
+  [
+    "Return to play",
+    [
+      "A02",
+      "05",
+      "09",
+      "M13",
+      "M15"
+    ],
+    "Returning players go straight to the map after sign-in. Mode choice stays separate from the saved preference."
+  ],
+  [
+    "Recover access",
+    [
+      "A02",
+      "A05",
+      "A06",
+      "A02"
+    ],
+    "Keep the email in view through account recovery."
+  ],
+  [
+    "Choose an area",
+    [
+      "43",
+      "S27",
+      "S14",
+      "S17",
+      "61"
+    ],
+    "A manual choice works without location access. It changes what opens first."
+  ],
+  [
+    "Pause or recover",
+    [
+      "10",
+      "11",
+      "M01",
+      "46",
+      "M19",
+      "12",
+      "M08",
+      "47",
+      "06"
+    ],
+    "Compare interruptions. A paused session can resume. A recovered draft offers save or discard."
+  ],
+  [
+    "Record offline",
+    [
+      "10",
+      "M05",
+      "M02",
+      "70",
+      "47",
+      "06",
+      "M12",
+      "29"
+    ],
+    "Separate what is stored here from what the server confirmed."
+  ],
+  [
+    "Keep walking",
+    [
+      "10",
+      "58",
+      "10",
+      "46"
+    ],
+    "Check objectives while recording and return without ending the walk."
+  ],
+  [
+    "Claim a reward",
+    [
+      "02",
+      "13",
+      "05",
+      "68",
+      "G02",
+      "31",
+      "69",
+      "50"
+    ],
+    "Start from a goal, earn progress outside and collect only when confirmed."
+  ],
+  [
+    "Earn a signature",
+    [
+      "02",
+      "03",
+      "14",
+      "15",
+      "G04",
+      "P09",
+      "51",
+      "56"
+    ],
+    "Follow the pinned path to its reward, preview it and choose an entrance."
+  ],
+  [
+    "Try a challenge",
+    [
+      "02",
+      "04",
+      "G05",
+      "16",
+      "03",
+      "67",
+      "24",
+      "P06"
+    ],
+    "Compare a day split over two walks with all three tasks in one adventure."
+  ],
+  [
+    "Check your rivals",
+    [
+      "05",
+      "S30",
+      "S01",
+      "S35",
+      "S22",
+      "S33",
+      "S34"
+    ],
+    "Compare fourth, tied, third and first. Each snapshot uses confirmed points."
+  ],
+  [
+    "Control visibility",
+    [
+      "S36",
+      "S13",
+      "S01",
+      "S15",
+      "S16",
+      "S07"
+    ],
+    "Choose publication separately from browsing. A private place is visible only to you."
+  ],
+  [
+    "Compete together",
+    [
+      "S21",
+      "U01",
+      "U13",
+      "S20",
+      "S03",
+      "S29",
+      "S24",
+      "S25"
+    ],
+    "Find a guild, see the member experience and trace a contribution to the season result."
+  ],
+  [
+    "Manage a guild",
+    [
+      "S20",
+      "U02",
+      "U06",
+      "U08",
+      "U07",
+      "U05",
+      "U03"
+    ],
+    "Inspect role-specific controls, invitations and revealed ground."
+  ],
+  [
+    "See the season",
+    [
+      "05",
+      "F01",
+      "F03",
+      "F04",
+      "F07",
+      "F09",
+      "F02"
+    ],
+    "Separate seasonal ownership from permanent discovery and legacy rewards."
+  ],
+  [
+    "Check a loss",
+    [
+      "06",
+      "35",
+      "J05",
+      "M03",
+      "05"
+    ],
+    "Go from an inbox event to the affected territory."
+  ],
+  [
+    "Meet players",
+    [
+      "06",
+      "33",
+      "36",
+      "34",
+      "J01",
+      "J02",
+      "J07"
+    ],
+    "Separate the friends feed from finding people and managing requests."
+  ],
+  [
+    "Review progress",
+    [
+      "01",
+      "19",
+      "20",
+      "17",
+      "18",
+      "P01",
+      "26"
+    ],
+    "Keep lifetime discovery, current ownership, XP and equipment distinct."
+  ],
+  [
+    "Change your look",
+    [
+      "01",
+      "21",
+      "P02",
+      "P03",
+      "25",
+      "P12",
+      "P13",
+      "22",
+      "72",
+      "14"
+    ],
+    "Try each slot and see how a locked backdrop leads to its source."
+  ],
+  [
+    "Buy with coins",
+    [
+      "01",
+      "23",
+      "27",
+      "P07",
+      "P14",
+      "P07",
+      "P08",
+      "28"
+    ],
+    "Compare a preview to the saved outfit. Purchase and equipment are separate steps."
+  ],
+  [
+    "Protect your account",
+    [
+      "01",
+      "S15",
+      "38",
+      "K06",
+      "K07",
+      "39"
+    ],
+    "Compare pending sync, an active session and the separate deletion confirmation."
+  ],
+  [
+    "Accessibility",
+    [
+      "17",
+      "59",
+      "51",
+      "60"
+    ],
+    "Compare larger type and reduced motion with the default presentations."
+  ]
+]

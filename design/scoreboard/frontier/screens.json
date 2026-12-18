@@ -1,0 +1,477 @@
+{
+  "S01": {
+    "title": "Maribor · One place off the podium",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:3",
+    "kind": "Concept",
+    "export": "review/S01.png",
+    "sha256": "6d1b0611f85c0b45e57ac8202705346aa37f721e98283d11e4fb874a3138fc66",
+    "approvedReference": "../review/S01.png",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-07",
+      "SCOREBOARD-09",
+      "SCOREBOARD-10"
+    ]
+  },
+  "S02": {
+    "title": "Slovenia · Around you",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:146",
+    "kind": "Concept",
+    "export": "review/S02.png",
+    "sha256": "4cb0ae42a21aba9e4aa3829e2850b7ff48bc204598106d0141dd9cd06b3a9ecb",
+    "approvedReference": "../review/S02.png",
+    "features": [
+      "SCOREBOARD-05",
+      "SCOREBOARD-14",
+      "SCOREBOARD-27"
+    ]
+  },
+  "S30": {
+    "title": "Map · Your nearest rivals",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:287",
+    "kind": "Concept",
+    "export": "review/S30.png",
+    "sha256": "8adfb689a2e0df5677cbb0c4593f1fd6745a15858e323b610e5473a2098f5d0b",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S22": {
+    "title": "Walk · Confirmed local result",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:339",
+    "kind": "Concept",
+    "export": "review/S22.png",
+    "sha256": "c87492571f73ff70a9b764fbf3d297b237e9c540f4e1172040713f7fc11f23d9",
+    "approvedReference": "../review/S22.png",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-10"
+    ]
+  },
+  "S33": {
+    "title": "Maribor · On the podium",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:407",
+    "kind": "Concept",
+    "export": "review/S33.png",
+    "sha256": "40a685da1e3bb814b45b6f8da5e4e8b6b98535b8785555a5204aa55b30a45c29",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S34": {
+    "title": "Maribor · Leading",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:550",
+    "kind": "Concept",
+    "export": "review/S34.png",
+    "sha256": "6cae1cbe2129454d7261fb43da821b7d1c1e56682614eb315ac5562faed75c6a",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S35": {
+    "title": "Maribor · Tied on points",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:691",
+    "kind": "Concept",
+    "export": "review/S35.png",
+    "sha256": "8193480851638fbdcab1e21751aa62c12a8b936744a742b274969dbb05f292e7",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S36": {
+    "title": "Maribor · Before agreement",
+    "page": "01   /   The chase",
+    "pageId": "1136276442:2",
+    "frameId": "1136276442:826",
+    "kind": "Concept",
+    "export": "review/S36.png",
+    "sha256": "534e555816df7df2f82a25cdbee9924203ac118bcb440b0ef2fc3718634658e9",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S23": {
+    "title": "Silver · Player race",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:969",
+    "kind": "Concept",
+    "export": "review/S23.png",
+    "sha256": "a04e089d069ac0c15fd3eec69579b7477e9d34595610c62ac5f717b8e6ffa6cf",
+    "approvedReference": "../review/S23.png",
+    "features": [
+      "LEAGUES"
+    ]
+  },
+  "S03": {
+    "title": "Gold · Guild race",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:1090",
+    "kind": "Concept",
+    "export": "review/S03.png",
+    "sha256": "4df4ae8006070c9fa2b256b79946374ddc28a5e90f67fffdd8ed9d3098c931cd",
+    "approvedReference": "../review/S03.png",
+    "features": [
+      "COMPETITION"
+    ]
+  },
+  "S24": {
+    "title": "Guild ranks · Promotion and relegation",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:1206",
+    "kind": "Concept",
+    "export": "review/S24.png",
+    "sha256": "8c64b4df40d150d17b9fffceb3dba839affae648c528a328c86d9aa6b94be4fb",
+    "approvedReference": "../review/S24.png",
+    "features": [
+      "COMPETITION",
+      "LEAGUES"
+    ]
+  },
+  "S29": {
+    "title": "Your contribution · Guild total",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:1274",
+    "kind": "Concept",
+    "export": "review/S29.png",
+    "sha256": "2acede93a37bcfa1c8a6892c8a13f678ec0f6a529742ceb1da7ba165eea9d997",
+    "approvedReference": "../review/S29.png",
+    "features": [
+      "COMPETITION"
+    ]
+  },
+  "S25": {
+    "title": "Season final · Heron promoted",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:1329",
+    "kind": "Concept",
+    "export": "review/S25.png",
+    "sha256": "ab7e9745a666e91ee5e90974315e1e21c194ab19f4b4cb918dd2e25d0a057b6a",
+    "approvedReference": "../review/S25.png",
+    "features": [
+      "COMPETITION"
+    ]
+  },
+  "S26": {
+    "title": "Guild league · No membership",
+    "page": "02   /   League races",
+    "pageId": "1136276442:968",
+    "frameId": "1136276442:1392",
+    "kind": "Concept",
+    "export": "review/S26.png",
+    "sha256": "dd6ab060c436de8a60401efb77ad3364f000fdf9b536cadc909f636397952314",
+    "approvedReference": "../review/S26.png",
+    "features": [
+      "TEAM",
+      "COMPETITION"
+    ]
+  },
+  "S04": {
+    "title": "Activity selector",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:1458",
+    "kind": "Concept",
+    "export": "review/S04.png",
+    "sha256": "2545346bf743551cbde858597ba3cf23859ab2d7bf876126c12522ee5c1e9246",
+    "approvedReference": "../review/S04.png",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S05": {
+    "title": "Four cells to qualify",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:1631",
+    "kind": "Concept",
+    "export": "review/S05.png",
+    "sha256": "6d6d782736de3a2a519863611d9b8367a4912d504f8586a36dee768cd42e4c19",
+    "approvedReference": "../review/S05.png",
+    "features": [
+      "SCOREBOARD-14"
+    ]
+  },
+  "S07": {
+    "title": "Private place",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:1774",
+    "kind": "Concept",
+    "export": "review/S07.png",
+    "sha256": "894b42be0e1cd0b697a38dc212ebfaa00ff7d1776e83d83ff07694c60b642603",
+    "approvedReference": "../review/S07.png",
+    "features": [
+      "SCOREBOARD-19"
+    ]
+  },
+  "S10": {
+    "title": "Review · Provisional place",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:1913",
+    "kind": "Concept",
+    "export": "review/S10.png",
+    "sha256": "d27782fbe1776b8931ef5eff4ed02b19ae155fc6ef9cd4bae767f409a8ee7687",
+    "approvedReference": "../review/S10.png",
+    "features": [
+      "SCOREBOARD-12"
+    ]
+  },
+  "S06": {
+    "title": "Waiting for more players",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2054",
+    "kind": "Concept",
+    "export": "review/S06.png",
+    "sha256": "e81a837c089220e07120fc5731e609a969d9e7c6b668ec082723883e4f5f616e",
+    "approvedReference": "../review/S06.png",
+    "features": [
+      "SCOREBOARD-08"
+    ]
+  },
+  "S08": {
+    "title": "Can’t refresh standings",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2145",
+    "kind": "Concept",
+    "export": "review/S08.png",
+    "sha256": "d877d1b995fa59631ca1712d55a3a482cc7f38f6ba40c35e1146f05ed15ba311",
+    "approvedReference": "../review/S08.png",
+    "features": [
+      "SCOREBOARD-09",
+      "SCOREBOARD-25"
+    ]
+  },
+  "S09": {
+    "title": "Updating standings",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2227",
+    "kind": "Concept",
+    "export": "review/S09.png",
+    "sha256": "a29543b05b6be640aa3835d585756c55aed373cc863b12749f35dc879b118883",
+    "approvedReference": "../review/S09.png",
+    "features": [
+      "SCOREBOARD-11"
+    ]
+  },
+  "S12": {
+    "title": "The round starts Monday",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2301",
+    "kind": "Concept",
+    "export": "review/S12.png",
+    "sha256": "a51da561b48cdc2620a5c2aa29ed824ea4efd59ae19c6249e65157ff8977b4c6",
+    "approvedReference": "../review/S12.png",
+    "features": [
+      "SCOREBOARD-23"
+    ]
+  },
+  "S28": {
+    "title": "Round cancelled",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2385",
+    "kind": "Concept",
+    "export": "review/S28.png",
+    "sha256": "56708133918e87e825ebb492e184c62698d69380ffbc74497afa09112edb9929",
+    "approvedReference": "../review/S28.png",
+    "features": [
+      "SCOREBOARD-12"
+    ]
+  },
+  "S11": {
+    "title": "Round finished · Your result",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2465",
+    "kind": "Concept",
+    "export": "review/S11.png",
+    "sha256": "5a5d191471a63b5d7112c3dfb5d5ce8169a07f0e1fcc3c87978a5c66f7a9c7ac",
+    "approvedReference": "../review/S11.png",
+    "features": [
+      "SCOREBOARD-12",
+      "SCOREBOARD-04"
+    ]
+  },
+  "S31": {
+    "title": "Loading · Fresh read",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2553",
+    "kind": "Concept",
+    "export": "review/S31.png",
+    "sha256": "75977eaf3c5b97d3a4c2c18b56207faac45d59d7f9e72e1db4f3d2f43357fbd7",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S32": {
+    "title": "Map · Failed refresh",
+    "page": "03   /   Board states",
+    "pageId": "1136276442:1457",
+    "frameId": "1136276442:2598",
+    "kind": "Concept",
+    "export": "review/S32.png",
+    "sha256": "015c1aba328ffeab44cbf3888d3696fa77938634b4ad83b6e0e3472de55e7cff",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S20": {
+    "title": "Guild · Member",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:2628",
+    "kind": "Concept",
+    "export": "review/S20.png",
+    "sha256": "1015aeef07c8e770e37dc5949ec85f2d7f28670ff8045cfc2701c53ce55b3b43",
+    "approvedReference": "../review/S20.png",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S21": {
+    "title": "Guild · Discover",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:2736",
+    "kind": "Concept",
+    "export": "review/S21.png",
+    "sha256": "57b89f090c62d79953cb42b652b5abb5b91c96f04cb5c59a7b94e8a15aaf6627",
+    "approvedReference": "../review/S21.png",
+    "features": [
+      "SCOREBOARD"
+    ]
+  },
+  "S13": {
+    "title": "Agreement · Standings visibility",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:2824",
+    "kind": "Concept",
+    "export": "review/S13.png",
+    "sha256": "7755cd066e9ce2f7762aebdac79e6d2cc1af02c3ef1e826a39fc3a73bb86556e",
+    "approvedReference": "../review/S13.png",
+    "features": [
+      "SCOREBOARD-18",
+      "SCOREBOARD-13"
+    ]
+  },
+  "S15": {
+    "title": "Settings · Local only",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:2903",
+    "kind": "Concept",
+    "export": "review/S15.png",
+    "sha256": "97017368f0933f560aa236d5c8363e2650d0a3ac9e16e7c8e004c111c170f5be",
+    "approvedReference": "../review/S15.png",
+    "features": [
+      "SCOREBOARD-19"
+    ]
+  },
+  "S16": {
+    "title": "Standings · Visibility and default area",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:3035",
+    "kind": "Concept",
+    "export": "review/S16.png",
+    "sha256": "66acd63561e43a884bb58502ebba1d6dd3b91c8613666b4b64acc7d610429743",
+    "approvedReference": "../review/S16.png",
+    "features": [
+      "SCOREBOARD-13",
+      "SCOREBOARD-19",
+      "SCOREBOARD-21"
+    ]
+  },
+  "S14": {
+    "title": "Choose a municipality",
+    "page": "04   /   Guild and visibility",
+    "pageId": "1136276442:2627",
+    "frameId": "1136276442:3119",
+    "kind": "Concept",
+    "export": "review/S14.png",
+    "sha256": "eaaa4bbc32203fe1b3f88f29463737ad8aba06cad8dacea78d83c7ab60377cb6",
+    "approvedReference": "../review/S14.png",
+    "features": [
+      "SCOREBOARD-20",
+      "SCOREBOARD-22"
+    ]
+  },
+  "S17": {
+    "title": "Suggested area",
+    "page": "05   /   Where you play",
+    "pageId": "1136276442:3185",
+    "frameId": "1136276442:3186",
+    "kind": "Concept",
+    "export": "review/S17.png",
+    "sha256": "95e3607f674a5fddf53dbd6c57a7a96daf776097ae1bc8b5727692fcd6b1a76f",
+    "approvedReference": "../review/S17.png",
+    "features": [
+      "SCOREBOARD-20"
+    ]
+  },
+  "S27": {
+    "title": "Manual selection",
+    "page": "05   /   Where you play",
+    "pageId": "1136276442:3185",
+    "frameId": "1136276442:3251",
+    "kind": "Concept",
+    "export": "review/S27.png",
+    "sha256": "e27c138d64dc26f023fa879ba9b2a62c04a5216e74b6f2400deec4756e48df47",
+    "approvedReference": "../review/S27.png",
+    "features": [
+      "SCOREBOARD-20"
+    ]
+  },
+  "S18": {
+    "title": "Unsupported country",
+    "page": "05   /   Where you play",
+    "pageId": "1136276442:3185",
+    "frameId": "1136276442:3308",
+    "kind": "Concept",
+    "export": "review/S18.png",
+    "sha256": "5d6abdc9873a28aac4e248b6a3f8d3e45eb69a3af35aeb63eed258ce5248f532",
+    "approvedReference": "../review/S18.png",
+    "features": [
+      "SCOREBOARD-22"
+    ]
+  },
+  "S19": {
+    "title": "Travel · Unsupported area",
+    "page": "05   /   Where you play",
+    "pageId": "1136276442:3185",
+    "frameId": "1136276442:3365",
+    "kind": "Concept",
+    "export": "review/S19.png",
+    "sha256": "c08d9ca4a562f1cb22acd92203aa6ec859be538e1da14d866d249af93baceeb3",
+    "approvedReference": "../review/S19.png",
+    "features": [
+      "SCOREBOARD-21"
+    ]
+  }
+}

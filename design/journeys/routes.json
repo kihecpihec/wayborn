@@ -1,0 +1,580 @@
+{
+  "/": {
+    "file": "prototype/map/src/app/(app)/(tabs)/index.tsx",
+    "frames": [
+      "M03",
+      "T01",
+      "T02",
+      "T04",
+      "T03",
+      "T05",
+      "T06",
+      "05",
+      "09",
+      "45",
+      "10",
+      "11",
+      "M01",
+      "M02",
+      "46",
+      "12",
+      "70",
+      "M04",
+      "M05",
+      "M06",
+      "M07",
+      "M08",
+      "M09",
+      "M10",
+      "E01",
+      "E02",
+      "E03",
+      "E04",
+      "M13",
+      "M14",
+      "M15",
+      "M16",
+      "M17",
+      "M19"
+    ]
+  },
+  "/activity": {
+    "file": "prototype/map/src/app/(app)/(tabs)/activity.tsx",
+    "frames": [
+      "06",
+      "57",
+      "33",
+      "J08"
+    ]
+  },
+  "/adventure/[id]": {
+    "file": "prototype/map/src/app/(app)/adventure/[id].tsx",
+    "frames": [
+      "29",
+      "M11",
+      "47",
+      "48",
+      "M12",
+      "S22",
+      "E12",
+      "M18",
+      "M20"
+    ]
+  },
+  "/auth/callback": {
+    "file": "prototype/map/src/app/auth/callback.tsx",
+    "frames": [
+      "A07"
+    ]
+  },
+  "/claim": {
+    "file": "prototype/map/src/app/(app)/claim.tsx",
+    "frames": [
+      "31"
+    ]
+  },
+  "/collected": {
+    "file": "prototype/map/src/app/(app)/collected.tsx",
+    "frames": [
+      "69"
+    ]
+  },
+  "/delete-account": {
+    "file": "prototype/map/src/app/(app)/delete-account.tsx",
+    "frames": [
+      "K07",
+      "39"
+    ]
+  },
+  "/find": {
+    "file": "prototype/map/src/app/(app)/find.tsx",
+    "frames": [
+      "J01",
+      "J07"
+    ]
+  },
+  "/forgot-password": {
+    "file": "prototype/map/src/app/(auth)/forgot-password.tsx",
+    "frames": [
+      "A05"
+    ]
+  },
+  "/friends": {
+    "file": "prototype/map/src/app/(app)/friends.tsx",
+    "frames": [
+      "34",
+      "E06",
+      "E09",
+      "E11",
+      "J07"
+    ]
+  },
+  "/frontier": {
+    "file": "prototype/map/src/app/(app)/frontier.tsx",
+    "frames": [
+      "S01",
+      "S02",
+      "S33",
+      "S34",
+      "S35",
+      "S36",
+      "S23",
+      "S03",
+      "F15",
+      "S24",
+      "S29",
+      "S25",
+      "S26",
+      "S04",
+      "S05",
+      "S07",
+      "S10",
+      "S06",
+      "S08",
+      "S09",
+      "S12",
+      "S28",
+      "S11",
+      "S31",
+      "S19",
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "52",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "F11",
+      "F12",
+      "F13",
+      "F14",
+      "F16",
+      "F17",
+      "F18"
+    ]
+  },
+  "/frontier-visibility": {
+    "file": "prototype/map/src/app/(app)/frontier-visibility.tsx",
+    "frames": [
+      "F10"
+    ]
+  },
+  "/goals": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/index.tsx",
+    "frames": [
+      "02",
+      "54",
+      "68",
+      "71",
+      "03",
+      "55",
+      "58",
+      "04",
+      "67"
+    ]
+  },
+  "/goals/[id]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/[id].tsx",
+    "frames": [
+      "13",
+      "G01",
+      "G02",
+      "G03"
+    ]
+  },
+  "/goals/history": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/history.tsx",
+    "frames": [
+      "50"
+    ]
+  },
+  "/goals/mastery-how": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/mastery-how.tsx",
+    "frames": [
+      "49"
+    ]
+  },
+  "/goals/mastery/[path]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/mastery/[path].tsx",
+    "frames": [
+      "71",
+      "14",
+      "65",
+      "66"
+    ]
+  },
+  "/goals/rewards/[path]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/rewards/[path].tsx",
+    "frames": [
+      "15"
+    ]
+  },
+  "/goals/trial": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/trial.tsx",
+    "frames": [
+      "04",
+      "67",
+      "G05"
+    ]
+  },
+  "/goals/trial-result": {
+    "file": "prototype/map/src/app/(app)/(tabs)/goals/trial-result.tsx",
+    "frames": [
+      "16"
+    ]
+  },
+  "/guild": {
+    "file": "prototype/map/src/app/(app)/(tabs)/guild.tsx",
+    "frames": [
+      "S20",
+      "S21"
+    ]
+  },
+  "/guild/[id]": {
+    "file": "prototype/map/src/app/(app)/guild/[id].tsx",
+    "frames": [
+      "U14",
+      "U01",
+      "U02",
+      "U03",
+      "U07",
+      "U08",
+      "U09",
+      "U10",
+      "U11",
+      "U12",
+      "U13"
+    ]
+  },
+  "/guild/create": {
+    "file": "prototype/map/src/app/(app)/guild/create.tsx",
+    "frames": [
+      "U04"
+    ]
+  },
+  "/guild/edit": {
+    "file": "prototype/map/src/app/(app)/guild/edit.tsx",
+    "frames": [
+      "U05"
+    ]
+  },
+  "/guild/invite": {
+    "file": "prototype/map/src/app/(app)/guild/invite.tsx",
+    "frames": [
+      "U06"
+    ]
+  },
+  "/inbox": {
+    "file": "prototype/map/src/app/(app)/inbox/index.tsx",
+    "frames": [
+      "35",
+      "E07"
+    ]
+  },
+  "/inbox/[id]": {
+    "file": "prototype/map/src/app/(app)/inbox/[id].tsx",
+    "frames": [
+      "J05",
+      "J06"
+    ]
+  },
+  "/item/[id]": {
+    "file": "prototype/map/src/app/(app)/item/[id].tsx",
+    "frames": [
+      "26",
+      "P07",
+      "P08",
+      "P09",
+      "P14",
+      "P15"
+    ]
+  },
+  "/new-password": {
+    "file": "prototype/map/src/app/(auth)/new-password.tsx",
+    "frames": [
+      "A06"
+    ]
+  },
+  "/onboarding": {
+    "file": "prototype/map/src/app/onboarding/index.tsx",
+    "frames": [
+      "A00"
+    ]
+  },
+  "/onboarding/area": {
+    "file": "prototype/map/src/app/onboarding/area.tsx",
+    "frames": [
+      "S14",
+      "S17",
+      "S27",
+      "S18"
+    ]
+  },
+  "/onboarding/intro": {
+    "file": "prototype/map/src/app/onboarding/intro.tsx",
+    "frames": [
+      "61"
+    ]
+  },
+  "/onboarding/location": {
+    "file": "prototype/map/src/app/onboarding/location.tsx",
+    "frames": [
+      "43"
+    ]
+  },
+  "/onboarding/specialization": {
+    "file": "prototype/map/src/app/onboarding/specialization.tsx",
+    "frames": [
+      "42"
+    ]
+  },
+  "/onboarding/username": {
+    "file": "prototype/map/src/app/onboarding/username.tsx",
+    "frames": [
+      "41"
+    ]
+  },
+  "/onboarding/world": {
+    "file": "prototype/map/src/app/onboarding/world.tsx",
+    "frames": [
+      "44"
+    ]
+  },
+  "/players/[name]": {
+    "file": "prototype/map/src/app/(app)/players/[name].tsx",
+    "frames": [
+      "M03",
+      "T01",
+      "36",
+      "T02",
+      "J02",
+      "T03",
+      "J03",
+      "J04",
+      "E11"
+    ]
+  },
+  "/profile": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/index.tsx",
+    "frames": [
+      "01",
+      "53",
+      "56",
+      "T04"
+    ]
+  },
+  "/profile/about": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/about.tsx",
+    "frames": [
+      "K05"
+    ]
+  },
+  "/profile/account": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/account.tsx",
+    "frames": [
+      "38"
+    ]
+  },
+  "/profile/blocked": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/blocked.tsx",
+    "frames": [
+      "K04",
+      "E10"
+    ]
+  },
+  "/profile/collection": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/collection.tsx",
+    "frames": [
+      "23",
+      "24",
+      "P10",
+      "P11"
+    ]
+  },
+  "/profile/customize": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/customize.tsx",
+    "frames": [
+      "21",
+      "P02",
+      "P03",
+      "25",
+      "22",
+      "72",
+      "E05",
+      "P12",
+      "P13"
+    ]
+  },
+  "/profile/honors/[kind]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/honors/[kind].tsx",
+    "frames": [
+      "P04",
+      "P05",
+      "P06"
+    ]
+  },
+  "/profile/level": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/level.tsx",
+    "frames": [
+      "17",
+      "59",
+      "64"
+    ]
+  },
+  "/profile/level-reward/[level]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/level-reward/[level].tsx",
+    "frames": [
+      "P01"
+    ]
+  },
+  "/profile/level-rewards": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/level-rewards.tsx",
+    "frames": [
+      "18"
+    ]
+  },
+  "/profile/location": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/location.tsx",
+    "frames": [
+      "40"
+    ]
+  },
+  "/profile/map-display": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/map-display.tsx",
+    "frames": [
+      "K03"
+    ]
+  },
+  "/profile/notifications": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/notifications.tsx",
+    "frames": [
+      "62",
+      "K08"
+    ]
+  },
+  "/profile/past-rewards": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/past-rewards.tsx",
+    "frames": [
+      "32"
+    ]
+  },
+  "/profile/settings": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/settings.tsx",
+    "frames": [
+      "S15"
+    ]
+  },
+  "/profile/sharing": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/sharing.tsx",
+    "frames": [
+      "63"
+    ]
+  },
+  "/profile/shop": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/shop.tsx",
+    "frames": [
+      "27"
+    ]
+  },
+  "/profile/signature/[id]": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/signature/[id].tsx",
+    "frames": [
+      "51",
+      "60"
+    ]
+  },
+  "/profile/specialization": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/specialization.tsx",
+    "frames": [
+      "K02"
+    ]
+  },
+  "/profile/standings": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/standings.tsx",
+    "frames": [
+      "S16",
+      "L01",
+      "L02"
+    ]
+  },
+  "/profile/stats": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/stats.tsx",
+    "frames": [
+      "19",
+      "20"
+    ]
+  },
+  "/profile/wallet": {
+    "file": "prototype/map/src/app/(app)/(tabs)/profile/wallet.tsx",
+    "frames": [
+      "28"
+    ]
+  },
+  "/register": {
+    "file": "prototype/map/src/app/(auth)/register.tsx",
+    "frames": [
+      "A03"
+    ]
+  },
+  "/reward": {
+    "file": "prototype/map/src/app/(app)/reward.tsx",
+    "frames": [
+      "30",
+      "G04"
+    ]
+  },
+  "/sign-in": {
+    "file": "prototype/map/src/app/(auth)/sign-in.tsx",
+    "frames": [
+      "A02"
+    ]
+  },
+  "/sign-out": {
+    "file": "prototype/map/src/app/(app)/sign-out.tsx",
+    "frames": [
+      "K06",
+      "K07"
+    ]
+  },
+  "/standing-peek": {
+    "file": "prototype/map/src/app/(app)/standing-peek.tsx",
+    "frames": [
+      "S30",
+      "S32"
+    ]
+  },
+  "/standings-agreement": {
+    "file": "prototype/map/src/app/(app)/standings-agreement.tsx",
+    "frames": [
+      "S13"
+    ]
+  },
+  "/standings-area": {
+    "file": "prototype/map/src/app/(app)/standings-area.tsx",
+    "frames": [
+      "S14"
+    ]
+  },
+  "/username": {
+    "file": "prototype/map/src/app/(app)/username.tsx",
+    "frames": [
+      "K01"
+    ]
+  },
+  "/verify": {
+    "file": "prototype/map/src/app/(auth)/verify.tsx",
+    "frames": [
+      "A04",
+      "E08"
+    ]
+  },
+  "/welcome": {
+    "file": "prototype/map/src/app/(auth)/welcome.tsx",
+    "frames": [
+      "A01"
+    ]
+  }
+}
