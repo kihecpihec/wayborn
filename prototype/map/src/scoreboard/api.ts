@@ -15,8 +15,10 @@ export function scoreboardApi(accountId: string) {
       call<StandingsSettings>(accountId, "scoreboard_select", { p_country: country, p_code: code ?? null }),
     regions: (country: string, query = "", after = "") =>
       call<RegionPage>(accountId, "scoreboard_regions", { p_country: country, p_query: query, p_after: after, p_limit: 50 }),
-    view: (scope?: string, cursor?: string, competition?: string) =>
+    outcome: (id: string) => call<StandingsView>(accountId, "scoreboard_outcome", {p_expedition:id}, v=>v.status==="ok"),
+    view: (scope?: string, cursor?: string, competition?: string, mode: "all" | "walk" | "run" | "cycle" = "all") =>
       call<StandingsView>(accountId, "scoreboard_view", {
+        p_mode: mode,
         p_competition: competition ?? null,
         p_scope: scope ?? null,
         p_cursor: cursor ?? null,

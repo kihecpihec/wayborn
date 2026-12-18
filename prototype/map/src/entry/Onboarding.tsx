@@ -20,6 +20,7 @@ import { AppText, Button, Icon, ModeArt, ProgressTrack, color, haptics, layout, 
 import { useAuthSession } from "./AuthSession";
 import { entryArt } from "./EntryArt";
 import { EntryScaffold, InlineLink, entryStyles, useHeaderBottom } from "./EntryScaffold";
+import { useAreaHint } from "../scoreboard/useAreaHint";
 import { StandingsArea } from "../scoreboard/StandingsScreens";
 import { AccountProvider } from "../AccountContext";
 import { scoreboardApi } from "../scoreboard/api";
@@ -210,7 +211,7 @@ export function LocationRoute() {
 }
 
 /**
- * Where do you play? (SCOREBOARD-20, design/scoreboard S17, S18 and S27). Country, then municipality, chosen by hand.
+ * Where do you play? (SCOREBOARD-20, design/scoreboard S17, S18 and S27). Suggest an area with permission and let the player choose.
  * The choice only opens the default boards: it never assigns captures or grants progress, and continuing without one is
  * always possible. Publication needs the separate agreement in Frontier.
  */
@@ -219,21 +220,42 @@ export function AreaRoute() {
   const { busy, run } = useStepAction();
   const settings = useAreaSettings();
   const [choosing, setChoosing] = useState(false);
-  const next = () => run(async () => {
-    await completeStep("area");
-    router.replace("/onboarding/intro");
-  });
+  const hint = useAreaHint(!!settings.value?.supported.length && !choosing && !settings.value.municipality);
+  const suggestion = hint?.code && settings.value?.supported.includes(hint.country) ? hint : null;
+  const [saveError, setSaveError] = useState(false);
+  const next = (accept: boolean) =>
+    run(async () => {
+      if (accept && accountId && suggestion?.code) {
+        const response = await scoreboardApi(accountId).select(suggestion.country, suggestion.code);
+        if (response?.status !== "ok") {
+          setSaveError(true);
+          return;
+        }
+      }
+      await completeStep("area");
+      router.replace("/onboarding/intro");
+    });
   const supported = settings.value?.supported ?? [];
   const chosen = settings.value?.municipalityLabel;
   return (
-    <EntryScaffold backdrop={{ kind: "plain" }} testID="onboarding-area" bottomSpace={19} topRight={choseSpecialization ? <StepCount step={4} /> : undefined}>
+    <EntryScaffold
+      backdrop={{ kind: "plain" }}
+      testID="onboarding-area"
+      bottomSpace={19}
+      topRight={choseSpecialization ? <StepCount step={4} /> : undefined}
+    >
       <View style={[styles.column, styles.stepped]}>
         {choseSpecialization ? <StepBar step={4} /> : null}
         {choosing ? (
           <View style={styles.areaPicker}>
             {accountId && (
               <AccountProvider userId={accountId}>
-                <StandingsArea onDone={() => { setChoosing(false); settings.reload(); }} />
+                <StandingsArea
+                  onDone={() => {
+                    setChoosing(false);
+                    settings.reload();
+                  }}
+                />
               </AccountProvider>
             )}
           </View>
@@ -243,21 +265,54 @@ export function AreaRoute() {
               <MapCard aspect={350 / 200} />
             </View>
             <View style={[styles.titles, styles.placeTitles]}>
-              <AppText variant="entryTitle" accessibilityRole="header" style={styles.placeTitle}>Where do you play?</AppText>
-              <AppText variant="paragraph">Choose a country, then a municipality. You don’t need location access.</AppText>
+              <AppText variant="entryTitle" accessibilityRole="header" style={styles.placeTitle}>
+                Where do you play?
+              </AppText>
+              <AppText variant="paragraph">
+                {suggestion
+                  ? "From your location. Points count where you capture territory."
+                  : hint
+                    ? "Standings aren’t available in " + countryName(hint.country) + " yet. You can still browse Slovenia."
+                    : "Choose a country, then a municipality. You don’t need location access."}
+              </AppText>
             </View>
             {settings.value === undefined ? null : supported.length ? (
               <View style={styles.areaRows}>
-                <AreaRow label="Country" value={supported.length === 1 ? countryName(supported[0]) : (settings.value?.country ? countryName(settings.value.country) : "Choose country")} onPress={() => setChoosing(true)} />
-                <AreaRow label="Municipality" value={chosen ?? "Choose municipality"} onPress={() => setChoosing(true)} testID="onboarding-area-pick" />
+                <AreaRow
+                  label="Country"
+                  value={
+                    supported.length === 1
+                      ? countryName(supported[0])
+                      : settings.value?.country
+                        ? countryName(settings.value.country)
+                        : "Choose country"
+                  }
+                  onPress={() => setChoosing(true)}
+                />
+                <AreaRow
+                  label="Municipality"
+                  value={chosen ?? suggestion?.label ?? "Choose municipality"}
+                  onPress={() => setChoosing(true)}
+                  testID="onboarding-area-pick"
+                />
               </View>
             ) : (
-              <AppText variant="paragraph" tone="textSecondary">Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings.</AppText>
+              <AppText variant="paragraph" tone="textSecondary">
+                Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings.
+              </AppText>
             )}
             <View style={styles.actions}>
-              <Button label="Continue" icon="check" onPress={next} loading={busy} testID="onboarding-area-continue" />
+              {saveError && <AppText tone="textDanger">Couldn’t save your area. Try again or choose later.</AppText>}
+              <Button label="Continue" icon="check" onPress={() => next(true)} loading={busy} testID="onboarding-area-continue" />
               {supported.length > 0 && !chosen && (
-                <InlineLink label="Choose later" variant="rewardValue" tone="textPrimary" align="center" disabled={busy} onPress={next} />
+                <InlineLink
+                  label="Choose later"
+                  variant="rewardValue"
+                  tone="textPrimary"
+                  align="center"
+                  disabled={busy}
+                  onPress={() => next(false)}
+                />
               )}
             </View>
           </>

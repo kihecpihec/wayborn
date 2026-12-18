@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "LEAGUES",
+      "before": "f0bea239269e8f9ea112d97415b314af7a5b325a345aee3b32d0d3e9b8f611ba",
+      "after": "1d4192326fd005b54742daec5c1cd30914527e88cb06c65d9e2b083130fd94b8",
+      "rationale": "Ismar, 18 December 2026, D31 revision 9 and follow-up confirming seven ranks and eight competitions. Approved OpenPencil revision 91a8978.",
+      "impact": "Retain 01–08. Replace tied holds in 02 with first attainment, 03 all hold with two up and two down, 05 five with six each way, 06 weeks with 14-day rounds. Replace ten tiers with seven, add guilds, 09 reset, 10 best 15 and 11 empty group.",
+      "review": "Review D31 order, privacy, calendar and independent guild/player progression. Planned status retained. No beta changes, payout changes or activation."
+    },
+    {
+      "feature": "SCOREBOARD",
+      "before": "895b8ddf76bcae4b068982d8c78ca4b65ae0c11513bdc7e92df1b0b4e0e89569",
+      "after": "b3b59ea437d54a32a60f48648fe8ad5bed6b297b3c8518510eb9680789f848a3",
+      "rationale": "Ismar, 18 December 2026, D31 revision 9 and follow-up confirming seven ranks and eight competitions. Approved OpenPencil revision 91a8978.",
+      "impact": "Retain the full 0042 reconciliation and all cases 01–27 (including changes to 01, 05, 07, 13). Add presentation rule and 28 mode deduplication, 29 season ordinal, 30 receipt-scoped standing.",
+      "review": "Review D31 order, privacy, calendar and independent guild/player progression. Planned status retained. No beta changes, payout changes or activation."
+    },
+    {
+      "feature": "SCOREBOARD",
+      "before": "c56fc840b8e03b742e5eb5fd17a65c11199558a7767b388f676ea0912d1ad4c1",
+      "after": "b3b59ea437d54a32a60f48648fe8ad5bed6b297b3c8518510eb9680789f848a3",
+      "rationale": "Ismar, 18 December 2026, D31 revision 9 and follow-up confirming seven ranks and eight competitions. Approved OpenPencil revision 91a8978.",
+      "impact": "Retain the full 0042 reconciliation and all cases 01–27 (including changes to 01, 05, 07, 13). Add presentation rule and 28 mode deduplication, 29 season ordinal, 30 receipt-scoped standing.",
+      "review": "Review D31 order, privacy, calendar and independent guild/player progression. Planned status retained. No beta changes, payout changes or activation."
+    }
+  ]
+}

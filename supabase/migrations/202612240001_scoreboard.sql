@@ -384,9 +384,6 @@ language sql stable security definer set search_path = '' as $$
     'revision', coalesce(v.revision, 0),
     'country', s.country,
     'municipality', (select h.code from public.scoreboard_homes h where h.user_id = p_user and h.country = s.country),
-    'municipalityLabel', (select m.label from public.scoreboard_homes h
-      join public.municipalities m on m.code = h.code and m.version = (public.boundary_latest(s.country)).version
-      where h.user_id = p_user and h.country = s.country),
     'homes', coalesce((select jsonb_object_agg(h.country, h.code) from public.scoreboard_homes h where h.user_id = p_user), '{}'::jsonb),
     'supported', coalesce((select jsonb_agg(distinct b.country) from public.boundary_releases b where public.boundary_usable(b)), '[]'::jsonb))
   from (select p_user as id) u
@@ -533,7 +530,7 @@ begin
     if r.state <> 'projected' then return jsonb_build_object('status', 'unavailable') || v_head; end if;
     select * into v_res from public.scoreboard_results where competition_id = r.competition_id and scope = v_scope and user_id = v_user;
     return jsonb_build_object('status', 'ok') || v_head || jsonb_build_object('suppressed', true, 'podium', '[]'::jsonb,
-      'rows', '[]'::jsonb, 'next', null, 'own', jsonb_build_object('name', public.social_name(v_user), 'look', public.social_look(v_user), 'points', coalesce(v_res.points, 0),
+      'rows', '[]'::jsonb, 'next', null, 'own', jsonb_build_object('points', coalesce(v_res.points, 0),
       'qualified', coalesce(v_res.points, 0) >= 10, 'neededCells', greatest(0, 10 - coalesce(v_res.points, 0)),
       'published', coalesce(v_res.published, false), 'rank', v_res.rank,
       'place', case when v_res.rank is null then v_res.place end, 'private', v_res.rank is null and v_res.place is not null,
@@ -598,7 +595,7 @@ begin
     'podium', v_podium, 'rows', v_rows,
     'next', case when not v_suppressed and v_offset + p_limit < v_n then (v_offset + p_limit)::text || '.'
       || public.scoreboard_cursor_sig(v_user, r.competition_id, v_scope, v_offset + p_limit, r.projection_revision) end,
-    'own', jsonb_build_object('name', public.social_name(v_user), 'look', public.social_look(v_user), 'points', v_points, 'qualified', v_points >= 10, 'neededCells', greatest(0, 10 - v_points),
+    'own', jsonb_build_object('points', v_points, 'qualified', v_points >= 10, 'neededCells', greatest(0, 10 - v_points),
       'published', v_rank is not null, 'rank', v_rank, 'place', v_place, 'private', v_place is not null, 'gap', v_gap));
 end;
 $$;

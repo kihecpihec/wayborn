@@ -244,7 +244,7 @@ export function AboutScreen() {
         <ListRow label="OpenFreeMap" value="Tiles" onPress={open(links.openFreeMap)} accessibilityHint="Opens in your browser" />
         <ListRow label="OpenMapTiles" value="Schema" onPress={open(links.openMapTiles)} accessibilityHint="Opens in your browser" />
       </ListGroup>
-      <ListFootnote text="Map data © OpenStreetMap contributors, available under the Open Database License. The pixel map is drawn on this device from OpenFreeMap vector tiles and OpenStreetMap details; the standard map uses OpenStreetMap tiles. Attribution stays on the map in both styles." />
+      <ListFootnote text="Map data and Slovenian municipality boundaries © OpenStreetMap contributors, available under the Open Database License. Nearby country outlines from Natural Earth. The pixel map is drawn on this device from OpenFreeMap vector tiles and OpenStreetMap details; the standard map uses OpenStreetMap tiles. Attribution stays on the map in both styles." />
       <Label title="Licences" />
       <ListGroup>
         <ListRow label="Leaflet" value="BSD-2-Clause" />

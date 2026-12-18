@@ -1270,6 +1270,7 @@ Rules:
 - One informed agreement enables separate local and national publication across rounds and seasons until changed in Settings, with no weekly prompt. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.
 - Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.
 - Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.
+- Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.
 
 End result: One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.
 
@@ -1304,8 +1305,11 @@ Acceptance scenarios:
 - **SCOREBOARD-25** (integration): Given an adventure recorded offline during round A; when it syncs after A ends while B is active and the response is lost; then its captures score once in B where accepted and never in A.
 - **SCOREBOARD-26** (integration): Given two accounts with different selections, agreements and positions; when each reads and changes its own settings, including with another user's identifier; then each sees and changes only its own selection, agreement and position.
 - **SCOREBOARD-27** (integration): Given a published pair where one blocked the other; when either opens the standings and follows the other's row; then both rows stay at their places, no profile opens and no social action is offered.
+- **SCOREBOARD-28** (integration): Given ten walking cells renewed by running and ten new cycling cells; when filter local and national standings; then All 20, Walk 10, Run 0, Cycle 10 with separate privacy thresholds through release.
+- **SCOREBOARD-29** (ui): Given a registered third round of eight; when open Frontier; then show Round 3 of 8 without exposing the fixture sequence.
+- **SCOREBOARD-30** (integration): Given a confirmed expedition contributed to Maribor; when read the result as its owner and as another account; then only the owner can see their current standing for that round.
 
-## LEAGUES: National ranked leagues
+## LEAGUES: National player and guild leagues
 
 Owner: Ismar. Milestone: M12. Status: **planned**.
 
@@ -1313,8 +1317,10 @@ Goal: Give consenting players a fair national peer group even in small towns.
 
 Rules:
 
-- Planning only. Approval rows L1–L3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for LEAGUES. Targets under prototype/map/src unless qualified — competition/, competition_tick and competition_release.
-- Use [league settlement](competition.md) with D27 review. No guild rank change, paid entry, power, Gems or automatic public profile. Show badge with text, group, cutoffs, countdown, review and result in Frontier and own history. Freeze enrollment at the published start, including when grouping awaits the previous review.
+- Frontier under Guild. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.
+- Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.
+- Explicit player enrollment before start. Freeze groups after previous review, using the start snapshot and scores since start. Balance by seeded shuffle within tier, target 30. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.
+- Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.
 
 End result: One reviewed transition per player and round with private history and visible cut lines.
 
@@ -1323,13 +1329,16 @@ Dependencies: SCOREBOARD.
 Acceptance scenarios:
 
 - **LEAGUES-01** (integration): Given 30 active Silver members with unique scores; when release twice; then places 1–6 become Gold, 7–24 stay Silver and 25–30 become Bronze with one history row each.
-- **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then both tied groups stay and no vacancy is backfilled.
-- **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then all retain their tier with no podium award.
+- **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then first attainment then sequence decide the ties, six promote and six demote.
+- **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then two promote, two demote, five active and three inactive members hold.
 - **LEAGUES-04** (integration): Given a Bronze last place, Legend first place and late entrant; when a full round closes; then no tier outside the ladder and no mid-round insertion.
-- **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, five promote and five demote absent ties, no further transition.
-- **LEAGUES-06** (integration): Given a new week starts while the prior week is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
+- **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, six promote and six demote, no further transition.
+- **LEAGUES-06** (integration): Given a new 14-day round starts while the prior round is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
 - **LEAGUES-07** (ui): Given a blocked group peer and a reviewed result; when reopen history after reconnect; then show no peer identity or profile link and one final result.
 - **LEAGUES-08** (integration): Given 31 eligible Bronze entrants at the start snapshot; when another enrolls during review and the grouping worker retries; then the original seats form the same groups of 16 and 15 and the new entrant waits for the following round.
+- **LEAGUES-09** (integration): Given Gold Heron leads four qualifiers in round eight; when review settles once; then Heron promotes to Platinum then starts Silver, independently of player rank.
+- **LEAGUES-10** (integration): Given two roster members claim the same cell and sixteen contribute; when the guild board is read; then count the cell once and sum only the top fifteen contributions.
+- **LEAGUES-11** (integration): Given zero qualifying members; when a round closes; then no one moves.
 
 ## INSPECTION: Revealed owner and equipped item inspection
 

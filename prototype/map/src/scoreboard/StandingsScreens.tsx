@@ -6,6 +6,7 @@ import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
 import { AppText as T, Button, FlatRow, Icon, Rule, TextAction, TextField, color } from "../ui";
+import { useAreaHint } from "./useAreaHint";
 import { scoreboardApi } from "./api";
 import { countryName, visibilitySummary } from "./model";
 import type { Region, StandingsSettings } from "./types";
@@ -142,6 +143,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
   const [query, setQuery] = useState("");
   const [regions, setRegions] = useState<Region[] | null | undefined>();
   const [failed, setFailed] = useState(false);
+  const hint = useAreaHint(!!settings?.supported.length);
   const chosenCountry = country ?? settings?.country ?? (settings?.supported.length === 1 ? settings.supported[0] : null);
 
   useEffect(() => {
@@ -149,7 +151,18 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
     let live = true;
     const t = setTimeout(() => {
       setRegions(undefined);
-      void api.regions(chosenCountry, query).then((page) => live && setRegions(page?.status === "ok" ? (page.regions ?? []) : null));
+      void (async () => {
+        const all: Region[] = [];
+        let after = "";
+        do {
+          const page = await api.regions(chosenCountry, query, after);
+          if (!live) return;
+          if (page?.status !== "ok") return setRegions(null);
+          all.push(...(page.regions ?? []));
+          after = page.next ?? "";
+        } while (after);
+        setRegions(all);
+      })();
     }, 200);
     return () => {
       live = false;
@@ -177,13 +190,29 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
     ) : !chosenCountry ? (
       <View>
         <T variant="subheading">Country</T>
-        {settings.supported.map((c) => <FlatRow key={c} icon="compass" title={countryName(c)} onPress={() => setCountry(c)} />)}
+        {settings.supported.map((c) => (
+          <FlatRow key={c} icon="compass" title={countryName(c)} onPress={() => setCountry(c)} />
+        ))}
       </View>
     ) : (
       <>
-        {settings.supported.length > 1 && <FlatRow icon="compass" title="Country" value={countryName(chosenCountry)} onPress={() => setCountry(null)} />}
-        <TextField label="Search municipalities" hideLabel placeholder="Search municipalities" leadingIcon="search" value={query} onChangeText={setQuery} autoCorrect={false} testID="standings-search" />
+        {settings.supported.length > 1 && (
+          <FlatRow icon="compass" title="Country" value={countryName(chosenCountry)} onPress={() => setCountry(null)} />
+        )}
+        <TextField
+          label="Search municipalities"
+          hideLabel
+          placeholder="Search municipalities"
+          leadingIcon="search"
+          value={query}
+          onChangeText={setQuery}
+          autoCorrect={false}
+          testID="standings-search"
+        />
         {failed && <T tone="textDanger">Couldn’t save your choice. Try again.</T>}
+        {!query && hint?.country === chosenCountry && hint.code && hint.label && (
+          <FlatRow icon="place" title={hint.label} detail="From your location" onPress={() => pick(hint.code!)} />
+        )}
         {regions === undefined ? (
           <ActivityIndicator color={color.accent} />
         ) : regions === null ? (
@@ -191,14 +220,24 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         ) : (
           <View>
             {regions.map((r) => (
-              <Pressable key={r.code} accessibilityRole="radio" accessibilityState={{ checked: r.code === home }} onPress={() => pick(r.code)} style={({ pressed }) => [styles.region, pressed && styles.pressed]}>
-                <T variant="cardTitle" style={styles.grow}>{r.label}</T>
+              <Pressable
+                key={r.code}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: r.code === home }}
+                onPress={() => pick(r.code)}
+                style={({ pressed }) => [styles.region, pressed && styles.pressed]}
+              >
+                <T variant="cardTitle" style={styles.grow}>
+                  {r.label}
+                </T>
                 {r.code === home && <Icon name="check" size={20} color={color.success} />}
               </Pressable>
             ))}
           </View>
         )}
-        <T variant="captionStrong" tone="textSecondary" align="center">Browsing doesn’t change where your points count.</T>
+        <T variant="captionStrong" tone="textSecondary" align="center">
+          Browsing doesn’t change where your points count.
+        </T>
       </>
     );
   if (onDone) return <ScrollView contentContainerStyle={styles.gap}>{body}</ScrollView>;

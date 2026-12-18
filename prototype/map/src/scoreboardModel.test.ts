@@ -49,10 +49,10 @@ describe("Frontier standings wording (SCOREBOARD, design/scoreboard)", () => {
   });
 
   test("round line follows the server clock", () => {
-    const competition = { id: "r", round: 3, startsAt: 0, endsAt: 14 * DAY } as never;
-    assert.equal(roundLine({ status: "ok", phase: "active", serverNow: 8 * DAY, competition }), "Round 3  ·  6 days left");
-    assert.equal(roundLine({ status: "ok", phase: "review", serverNow: 15 * DAY, competition }), "Round 3  ·  Results in review");
-    assert.equal(roundLine({ status: "ok", phase: "released", competition }), "Round 3  ·  Finished");
+    const competition = { id: "r", round: 3, rounds: 8, startsAt: 0, endsAt: 14 * DAY } as never;
+    assert.equal(roundLine({ status: "ok", phase: "active", serverNow: 8 * DAY, competition }), "Round 3 of 8  ·  6 days left");
+    assert.equal(roundLine({ status: "ok", phase: "review", serverNow: 15 * DAY, competition }), "Round 3 of 8  ·  Results in review");
+    assert.equal(roundLine({ status: "ok", phase: "released", competition }), "Round 3 of 8  ·  Finished");
     assert.equal(timeLeft(DAY + 1), "1 day");
     assert.equal(timeLeft(3 * 3_600_000 + 5 * 60_000), "3h 05m");
     assert.equal(timeLeft(-5), "<1m");

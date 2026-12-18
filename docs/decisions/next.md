@@ -116,6 +116,10 @@ Prepared for review on the SCOREBOARD branch. Product authority is D31 revisions
 - **Migration and rollback.** Additive migration `202612240001_scoreboard.sql`, inert until a sealed release, an account inventory and a round registration are separately approved. Rollback: register no further rounds (existing registrations finish or are cancelled with the existing operator call); drop only the new trigger if renewal evidence must stop. Never delete receipts, choices or results.
 - **Still open for owners.** The 14-day calendar for official seasons, mode and guild boards (COMPETITION still uses seven-day rounds and the D27 curve and tie rule), FRIENDS-03 and COMPETITION-08 block visibility on mode boards, LEAGUES, STREAK, SEASON_GEMS and TEAM reconciliation, the exact transition Monday and beta round inventory, the disclosure text, and the S5 inventory of existing accounts.
 
+### 18 December 2026 · Frontier implementation follow-up
+
+Ismar confirmed seven ranks and eight 14-day competitions for the two ladders, location suggestions at onboarding, the travel notice, confirmed adventure standing and All activities, Walk, Run and Cycle filters. The sequence is Bronze, Silver, Gold, Platinum, Diamond, Master and Legend. This supersedes 12-round and ten-tier planning for these boards. See [change 0043](../specifications/changes/0043-frontier-leagues.json) and [evidence](../testing/scoreboard.md). D31 revision 9 design approval is recorded on the design branch at 91a8978. No live season or reinterpretation of D27 rewards follows from these changes.
+
 ### Remaining contract work
 
 - **Scoring and evidence.** D27 currently uses only ownership transfers and a curve after 200 cells. Define authoritative renewal evidence for same-owner captures. Test guild deduplication across members and the best-15 cutoff in COMPETITION-06, 07 and 13. SCOREBOARD-01 (212 → 250), renewal without a transfer, loss and retake and concurrent retries are prepared in change 0042 for review; season reset remains open (SCOREBOARD-18). Review CLAIM, EVENT, COMPETITION and LEAGUES consumers before switching versions.

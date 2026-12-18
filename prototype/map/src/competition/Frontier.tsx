@@ -53,13 +53,15 @@ import { Emblem } from "../guild/parts";
 import { items } from "./art";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { entryArt } from "../entry/EntryArt";
+import { LeaguePanel, leagueRead } from "../scoreboard/LeaguePanel";
 import { StandingsPanel } from "../scoreboard/StandingsPanel";
 import { scoreboardApi } from "../scoreboard/api";
 
-type Section = "local" | "national" | "guilds";
+type Section = "local" | "national" | "league" | "guilds";
 const SECTIONS: readonly { value: Section; label: string }[] = [
   { value: "local", label: "Local" },
   { value: "national", label: "National" },
+  { value: "league", label: "League" },
   { value: "guilds", label: "Guilds" },
 ];
 /** Local first once standings exist for the player's country; until then the guild race, as before (SCOREBOARD rule 2). */
@@ -251,13 +253,18 @@ export function FrontierScreen() {
     area?: string;
   }>();
   const standings = useStandingsAvailable();
+  const account = useAccountId();
+  const playerLeague = useRead(useCallback(() => leagueRead(account, false), [account]));
+  const guildLeague = useRead(useCallback(() => leagueRead(account, true), [account]));
+  const hasLeague = !!playerLeague.value && playerLeague.value.status !== "disabled";
+  const sections = hasLeague ? SECTIONS : SECTIONS.filter(s => s.value !== "league");
   const [picked, pick] = useState<Section | undefined>();
   const section: Section | undefined =
     standings === undefined
       ? undefined
       : !standings
         ? "guilds"
-        : (picked ?? (sectionParam && SECTIONS.some((s) => s.value === sectionParam) ? sectionParam : "local"));
+        : (picked ?? (sectionParam && sections.some((s) => s.value === sectionParam) ? sectionParam : "local"));
   const view = page && Object.hasOwn(names, page) ? page : "overview";
   const router = useRouter();
   const api = useApi();
@@ -388,6 +395,17 @@ export function FrontierScreen() {
       </View>
     </>
   );
+  function renderSection() {
+    if (!section) return null;
+    if (section === "local" || section === "national") {
+      return <StandingsPanel key={section + (area ?? "")} scope={section} area={section === "local" ? area : undefined} />;
+    }
+    const guild = section === "guilds";
+    const league = guild ? guildLeague : playerLeague;
+    if (!standings || league.value?.status === "disabled") return overview;
+    if (!league.value) return <Waiting failed={league.value === null} reload={league.reload} />;
+    return <LeaguePanel key={section} guild={guild} data={league.value} reload={league.reload} />;
+  }
   return (
     <PushedScreen
       title={names[view]}
@@ -397,7 +415,11 @@ export function FrontierScreen() {
         <GlassRoundButton
           icon="retry"
           accessibilityLabel="Refresh Frontier"
-          onPress={read.reload}
+          onPress={() => {
+            read.reload();
+            playerLeague.reload();
+            guildLeague.reload();
+          }}
         />
       }
     >
@@ -405,11 +427,15 @@ export function FrontierScreen() {
         <Waiting failed={data === null} reload={read.reload} />
       ) : view === "overview" ? (
         <>
-          {standings && <Segmented label="Frontier sections" options={SECTIONS} value={section ?? "local"} onChange={pick} />}
-          {section === undefined ? null : section === "guilds" ? overview : <StandingsPanel key={section + (area ?? "")} scope={section} area={section === "local" ? area : undefined} />}
+          {standings && <Segmented label="Frontier sections" options={sections} value={section ?? "local"} onChange={pick} />}
+          {renderSection()}
         </>
       ) : view === "rules" ? (
-        <Rules api={api} round={current} />
+        sectionParam === "guilds" || sectionParam === "league" ? (
+          <LeagueRules guild={sectionParam === "guilds"} />
+        ) : (
+          <Rules api={api} round={current} />
+        )
       ) : view === "history" ? (
         <History api={api} go={go} />
       ) : view === "gear" ? (
@@ -1059,6 +1085,33 @@ function Gear({ number }: { number: number }) {
     </>
   );
 }
+function LeagueRules({ guild }: { guild: boolean }) {
+  return (
+    <>
+      <Note
+        heading={guild ? "Guild scoring" : "How to qualify"}
+        body={
+          guild
+            ? "The top 15 contributions on your round roster count. Each territory goes to the first guildmate to claim or renew it."
+            : "Claim 10 different territories in the country to qualify. If you finish below 10, you keep your rank for the round."
+        }
+      />
+      <Note
+        heading="One territory, one point"
+        body="Captures and confirmed renewals count once across all activities each round. In a tie, whoever reached the score first wins."
+      />
+      <Note
+        heading="Eight rounds per season"
+        body="Each round starts on Monday at 00:00 UTC and lasts 14 days. After review, the top and bottom groups can move one rank."
+      />
+      <Note
+        heading="Next season"
+        body="Start two ranks below your final reviewed rank, down to Bronze. Your best rank stays on record. No league rewards are available yet."
+      />
+    </>
+  );
+}
+
 function Rules({ api, round }: { api: Api; round?: Round | null }) {
   const { value: r, reload } = useRead(useCallback(() => api.rules(), [api]));
   const [tab, set] = useState("Scoring");

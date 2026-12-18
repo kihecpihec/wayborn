@@ -2,8 +2,16 @@ import { verifySuite } from "./verifySuite.ts";
 
 // SCOREBOARD (scoreboard-rules-v1). Integration cases run against the real local Supabase in scoreboard.suite.ts.
 // Not registered yet, and therefore TODO: 06 (reviewer world isolation needs BETA_ACCESS enforcement in the capture
-// path), 18 (season transition), 09, 10, 20 and 21 (UI and device: OpenPencil frames are not approved).
+// path), 18 (season transition), 09, 10, 20 and 21 (UI and device evidence remains separate).
 const cases: Record<string, string> = {
+  "LEAGUES-01": "LEAGUES-01 LEAGUES-02",
+  "LEAGUES-02": "LEAGUES-01 LEAGUES-02",
+  "LEAGUES-09": "LEAGUES-09 Heron|LEAGUES-09 final promotion",
+  "LEAGUES-11": "LEAGUES-08 seeded groups",
+  "LEAGUES-08": "LEAGUES-08 seeded groups",
+  "LEAGUES-10": "LEAGUES-10 guild counts",
+  "SCOREBOARD-28": "SCOREBOARD-28 activity",
+  "SCOREBOARD-30": "SCOREBOARD-30 expedition",
   "SCOREBOARD-01": "one confirmed adventure with 150 Maribor and 100 Hoče-Slivnica cells|SCOREBOARD-01 a running retake",
   "SCOREBOARD-02": "SCOREBOARD-02 simultaneous commits",
   "SCOREBOARD-04": "SCOREBOARD-04 a claim at end minus 1 ms",

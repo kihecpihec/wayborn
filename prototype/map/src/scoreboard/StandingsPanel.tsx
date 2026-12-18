@@ -11,6 +11,9 @@ import { scoreboardApi } from "./api";
 import { countryName, ordinal, ownLine, panelState, roundLine, type Scope } from "./model";
 import type { StandingRow, StandingsSettings, StandingsView } from "./types";
 
+import { useAreaHint } from "./useAreaHint";
+import { ActivityFilter, type Filter } from "./ActivityFilter";
+
 type Loaded = { settings: StandingsSettings | null; view: StandingsView | null; rows: StandingRow[] };
 
 export function StandingsPanel({ scope, area }: { scope: Scope; area?: string }) {
@@ -19,7 +22,10 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
   const router = useRouter();
   const still = useReduceMotion();
   const [data, set] = useState<Loaded | undefined>();
+  const hint = useAreaHint(!!data?.settings?.country && !area);
+  const [browsing, setBrowsing] = useState(false);
   const [attempt, retry] = useState(0);
+  const [mode, select] = useState<Filter>("all");
   const [more, setMore] = useState(false);
   const reload = useCallback(() => retry((n) => n + 1), []);
 
@@ -33,25 +39,25 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
         // National reads the country; Local reads the browsed or remembered municipality.
         const target = scope === "national" ? (country ?? undefined) : (area ?? settings?.municipality ?? undefined);
         const needsArea = scope === "local" && !target;
-        const view = needsArea || !settings ? null : await api.view(target);
+        const view = needsArea || !settings ? null : await api.view(target, undefined, undefined, mode);
         if (live) set({ settings, view, rows: view?.status === "ok" ? (view.rows ?? []) : [] });
       })();
       return () => {
         live = false;
       };
       // eslint-disable-next-line react-hooks/exhaustive-deps -- an explicit retry restarts the focused request
-    }, [api, scope, area, attempt]),
+    }, [api, scope, area, attempt, mode]),
   );
 
   const loadMore = async () => {
     const view = data?.view;
     if (!view?.next || more) return;
     setMore(true);
-    const page = await api.view(view.scope?.code ?? view.scope?.country, view.next, view.competition?.id);
+    const page = await api.view(view.scope?.code ?? view.scope?.country, view.next, view.competition?.id, mode);
     setMore(false);
     // A publication change makes old cursors stale: restart from the first page instead of mixing lists.
     if (!page || page.status !== "ok") return reload();
-    set((d) => d && { ...d, view: { ...d.view!, next: page.next }, rows: [...d.rows, ...(page.rows ?? [])] });
+    set((d) => d?.view !== view ? d : { ...d, view: { ...d.view!, next: page.next }, rows: [...d.rows, ...(page.rows ?? [])] });
   };
 
   const openArea = () => router.push({ pathname: "/standings-area", params: { mode: "browse" } });
@@ -59,6 +65,15 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
   const { settings, view, rows } = data;
 
   if (!settings) return <Offline reload={reload} />;
+  if (hint && settings.country && hint.country !== settings.country && !settings.supported.includes(hint.country) && !browsing)
+    return (
+      <Empty
+        icon="compass"
+        title={`You’re in ${countryName(hint.country)} now`}
+        body={`Standings aren’t available here yet. ${settings.municipalityLabel ?? countryName(settings.country)} stays saved.`}
+        action={{ label: "Browse " + countryName(settings.country), onPress: () => setBrowsing(true) }}
+      />
+    );
   if (!settings.country || !settings.supported.includes(settings.country))
     return (
       <Empty icon="compass" title={settings.supported.length ? "Choose where you play" : "Standings aren’t available yet"}
@@ -73,11 +88,20 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
   const label = scope === "national" ? countryName(settings.country) : (view?.scope?.label ?? "Your municipality");
   const header = (
     <View style={styles.header}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change area`} onPress={openArea} style={styles.area}>
-        <T variant="subheading" numberOfLines={1} style={styles.shrink}>{label}</T>
-        <Icon name="chevronUpDown" size={18} color={color.accent} />
-      </Pressable>
-      {view && state !== "offline" && <T variant="rowValue" tone="textSecondary">{roundLine(view) || (state === "no_round" ? "No round yet" : "")}</T>}
+      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 6 }}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change area`} onPress={openArea} style={styles.area}>
+          <T variant="subheading" numberOfLines={1} style={styles.shrink}>
+            {label}
+          </T>
+          <Icon name="chevronUpDown" size={18} color={color.accent} />
+        </Pressable>
+        <ActivityFilter value={mode} select={select} />
+      </View>
+      {view && state !== "offline" && (
+        <T variant="rowValue" tone="textSecondary">
+          {roundLine(view) || (state === "no_round" ? "No round yet" : "")}
+        </T>
+      )}
     </View>
   );
   const join = !settings.agreed && state !== "offline" && (
@@ -95,7 +119,7 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
     return <>{header}<Offline reload={reload} /></>;
   if (state === "loading") return <Center><ActivityIndicator color={color.accent} /></Center>;
   if (state === "no_round" || state === "scheduled")
-    return <>{header}{join}<Empty icon="clock" title="Next round starts Monday" body="Rounds last 14 days. Every capture from the start counts." /></>;
+    return <>{header}{join}<Empty icon="clock" title="Next round starts Monday" body="Rounds last 14 days. Eight rounds make a season." /></>;
   if (state === "cancelled")
     return <>{header}<Empty icon="alert" title="This round was cancelled" body="No places or rewards are given for it. Earlier seasons stay in your history." /></>;
   if (state === "unavailable")
@@ -202,7 +226,7 @@ function Offline({ reload }: { reload: () => void }) {
 
 const styles = StyleSheet.create({
   header: { gap: 4, marginTop: 6 },
-  area: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: 36 },
+  area: { flexShrink:1, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: 36 },
   shrink: { flexShrink: 1 },
   grow: { flex: 1 },
   own: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 68, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: color.accent + "66", backgroundColor: color.surfaceRaised },

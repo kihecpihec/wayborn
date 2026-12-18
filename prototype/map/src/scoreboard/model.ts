@@ -60,11 +60,11 @@ export function ownLine(own: OwnStanding, scope: Scope, suppressed: boolean): { 
   return { place: "–", detail: scope === "local" ? "Not shown in Local standings" : "Not shown in National standings", tone: "secondary" };
 }
 
-/** "Round 3  ·  6 days left", from the server clock so a wrong phone clock never moves a deadline. */
+/** "Round 3 of 8  ·  6 days left", from the server clock so a wrong phone clock never moves a deadline. */
 export function roundLine(view: StandingsView): string {
   const c = view.competition;
   if (!c) return "";
-  const name = "Round " + c.round;
+  const name = c.round ? "Round " + c.round + (c.rounds ? " of " + c.rounds : "") : "Round";
   if (view.phase === "review") return `${name}  ·  Results in review`;
   if (view.phase === "released") return `${name}  ·  Finished`;
   if (view.phase === "cancelled") return `${name}  ·  Cancelled`;
