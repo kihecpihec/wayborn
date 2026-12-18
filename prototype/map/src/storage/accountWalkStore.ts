@@ -1,4 +1,4 @@
-import type { ActivityMode, ExpeditionResult } from "./contracts/expedition.ts";
+import type { ActivityMode, ExpeditionResult } from "../contracts/expedition.ts";
 import {
   syncStorage,
   type SyncEntry,
@@ -6,8 +6,8 @@ import {
   type Territory,
 } from "./syncStorage.ts";
 import { walkStorage, type WalkDatabase } from "./walkStorage";
-import { replayCapture, replayDiscovery } from "./discovery.ts";
-import { RULES_VERSION_BY_MODE } from "./contracts/expedition.ts";
+import { replayCapture, replayDiscovery } from "../discovery.ts";
+import { RULES_VERSION_BY_MODE } from "../contracts/expedition.ts";
 
 type Entry = { id: string; at: number };
 type Snapshot = {

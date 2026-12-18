@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { describeAuthError } from "./authErrors.ts";
+import { describeAuthError } from "./auth/authErrors.ts";
 import {
   MIN_PASSWORD_LENGTH,
   RESEND_COOLDOWN_SECONDS,

@@ -7,9 +7,9 @@ import { test } from "node:test";
 import { openSqlite } from "../acceptance/sqliteFixture";
 import walk from "../fixtures/m2/expedition-walk.json";
 import type { ExpeditionResult, ProgressPage, Sample } from "./contracts/expedition.ts";
-import { planExpedition, type StoredSample } from "./expeditionPlan.ts";
-import { syncStorage } from "./syncStorage.ts";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import { planExpedition, type StoredSample } from "./sync/expeditionPlan.ts";
+import { syncStorage } from "./storage/syncStorage.ts";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 // Real SQLite through the same boundary the app uses. Expected values are written from the
 // contract and the plan, not read back from the code under test.

@@ -1,5 +1,5 @@
 import type { foregroundWalk } from "./foregroundWalk";
-import type { walkStorage } from "./walkStorage";
+import type { walkStorage } from "../storage/walkStorage";
 
 type Session = ReturnType<typeof foregroundWalk>;
 type Store = Pick<

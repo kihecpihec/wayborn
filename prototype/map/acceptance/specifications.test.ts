@@ -32,7 +32,7 @@ import { test } from "node:test";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
-import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
+import { foregroundWalk, idleWalk } from "../src/adventure/foregroundWalk";
 
 type Step = {
   action: "sample" | "pause" | "resume" | "finish" | "elapsed" | "interrupt";
@@ -131,7 +131,7 @@ function exerciseWalk(scenario: Scenario) {
 
 // Execute the same JavaScript used by the iframe and WebView with a controlled clock.
 async function exerciseMapLoading(scenario: Scenario) {
-  const { mapLoadingSource } = await import("../src/mapLoading");
+  const { mapLoadingSource } = await import("../src/map/mapLoading");
   const states: string[] = [];
   let expire: (() => void) | undefined;
   const create = runInNewContext(mapLoadingSource, {

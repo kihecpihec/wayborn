@@ -4,8 +4,8 @@
 import {
   CAPTURE_RULES_ID, EXPEDITION_SCHEMA, LIMITS, RULES_VERSION_BY_MODE, SAMPLE_PRECISION,
   type ActivityMode, type CaptureRulesId, type ChunkUpload, type CommitRequest, type ErrorCode, type Sample,
-} from "./contracts/expedition.ts";
-import { canonicalText, validateChunk, type Sha256Hex } from "./contracts/validate.ts";
+} from "../contracts/expedition.ts";
+import { canonicalText, validateChunk, type Sha256Hex } from "../contracts/validate.ts";
 
 /** A sample as walkStorage keeps it: unrounded GPS values. */
 export type StoredSample = {

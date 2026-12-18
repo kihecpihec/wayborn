@@ -1,8 +1,8 @@
 import { initial, walkReducer, type WalkAction } from "./walkState";
-import { initialDiscovery, previewFix } from "./discovery.ts";
-import { isActivityMode, type ActivityMode } from "./contracts/expedition.ts";
-import { rulesForMode, validFix } from "./rules/modeRules.ts";
-import type { RecordedFix } from "./discovery.ts";
+import { initialDiscovery, previewFix } from "../discovery.ts";
+import { isActivityMode, type ActivityMode } from "../contracts/expedition.ts";
+import { rulesForMode, validFix } from "../rules/modeRules.ts";
+import type { RecordedFix } from "../discovery.ts";
 
 type Phase = "idle" | "waiting" | "active" | "paused" | "interrupted" | "finished";
 type Summary = { number: number; meters: number; elapsed: number; mode: ActivityMode };

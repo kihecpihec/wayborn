@@ -2,9 +2,9 @@
 // (SpecializationProvider) and onboarding (ENT-05), which runs before that provider is mounted.
 import { Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
-import { inMetadataOrder } from "../accountMetadata";
+import { inMetadataOrder } from "../auth/accountMetadata";
 import type { Specialization } from "../activityMode";
-import { accounts } from "../auth";
+import { accounts } from "../auth/auth";
 import { readAccountSpecialization, uploadAccountSpecialization } from "./account";
 import { parseSpecialization, specializationKey, type SavedSpecialization } from "./state";
 

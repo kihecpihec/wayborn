@@ -1,4 +1,4 @@
-import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE, isActivityMode, isCaptureRulesId, type ActivityMode, type CaptureRulesId } from "./contracts/expedition.ts";
+import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE, isActivityMode, isCaptureRulesId, type ActivityMode, type CaptureRulesId } from "../contracts/expedition.ts";
 
 type Value = string | number;
 export interface WalkDatabase {

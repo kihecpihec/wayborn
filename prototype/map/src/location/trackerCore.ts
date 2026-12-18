@@ -7,7 +7,7 @@
 //      leave the platform task running after the adventure stopped.
 //   3. A platform task left over from a previous process (force-quit, crash) is stopped
 //      before anything is recorded; the draft is then offered for recovery as before.
-import type { Fix } from "./geo";
+import type { Fix } from "../geo";
 import { fixFromLocation } from "./locationFix.ts";
 
 export type PlatformLocation = {

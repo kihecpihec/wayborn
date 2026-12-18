@@ -2,8 +2,8 @@
 // chunk plan, each finished walk's sync state, and the confirmed cache built from progress pages.
 // No state and no error here deletes a recorded sample (D16): only discardRejected, which the
 // player must ask for, removes a walk, and only a rejected one.
-import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage, type TerritoryCell, type TerritoryOwners } from "./contracts/expedition.ts";
-import type { ExpeditionPlan } from "./expeditionPlan.ts";
+import { ERROR_CODES, type ErrorCode, type ExpeditionResult, type LocalSyncState, type ProgressPage, type TerritoryCell, type TerritoryOwners } from "../contracts/expedition.ts";
+import type { ExpeditionPlan } from "../sync/expeditionPlan.ts";
 import { inWriteOrder, type WalkDatabase } from "./walkStorage";
 
 /** `season` is the ownership season the projection belongs to (M8); absent for a projection from an older server. */

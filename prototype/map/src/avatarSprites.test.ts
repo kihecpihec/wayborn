@@ -6,8 +6,8 @@ import { DEFAULT_LOOK, HEADS, isLook, LOOKS, lookKey, normalizeLook, OUTFITS, PA
 import { DEFAULT_CHARACTER, characterPalette, composeGrid, miniGrid } from "./avatar/character.ts";
 import { encodePng } from "./avatar/png.ts";
 import { miniDataUris } from "./avatar/miniDataUris.generated.ts";
-import { locationMessage } from "./mapMessages.ts";
-import { worldPresenceSprite } from "./mapSprites.ts";
+import { locationMessage } from "./map/mapMessages.ts";
+import { worldPresenceSprite } from "./map/mapSprites.ts";
 
 const file = (path: string) => readFileSync(new URL(path, import.meta.url));
 const SIGNATURE = "89504e470d0a1a0a";

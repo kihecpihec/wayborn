@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { openSqlite } from "../acceptance/sqliteFixture";
 import type { ExpeditionResult } from "./contracts/expedition.ts";
-import { createAccountWalkStore } from "./accountWalkStore";
-import { syncStorage } from "./syncStorage.ts";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import { createAccountWalkStore } from "./storage/accountWalkStore";
+import { syncStorage } from "./storage/syncStorage.ts";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), "wayborn-store-sync-"));

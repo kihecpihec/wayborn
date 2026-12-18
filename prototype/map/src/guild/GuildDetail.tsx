@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
 import { AppText, Button, Chip, RaisedSurface, Segmented, confirmAction, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
-import { focusBounds, requestMapFocus } from "../mapFocus";
+import { focusBounds, requestMapFocus } from "../map/mapFocus";
 import { ActionMenu, Notice, OfflineNotice, PlayerRow } from "../social/parts";
 import { useSafety } from "../social/useSafety";
 import { useLoad } from "../social/SocialProvider";

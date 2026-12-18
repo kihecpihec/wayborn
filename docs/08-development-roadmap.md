@@ -228,7 +228,7 @@ only in explicitly labeled development mode; begin a deliberate foreground activ
   plan, sync state, the confirmed cache), a sync worker over a transport port, a trigger controller
   (sign-in, foreground, finish, manual, retry timers) and Activity states for pending, uploading, held,
   rejected and confirmed walks, with a discard that only the player can ask for. The real transport is
-  `null` in `src/submissionTransport.ts`, so the app says "Syncing isn't available in this build yet" and
+  `null` in `src/sync/submissionTransport.ts`, so the app says "Syncing isn't available in this build yet" and
   keeps every walk on the device; it is wired in when the submission endpoints and Hanan's evaluator land.
   Not covered: the real SYNC-01..05, PROGRESS and NAV-02 scenarios (they need the endpoints), and any phone
   run of the new Activity screen. The worker and controller tests use scripted transports, which are test

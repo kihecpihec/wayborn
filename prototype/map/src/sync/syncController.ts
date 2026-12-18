@@ -1,10 +1,10 @@
 // Decides when the sync worker runs for one account and reports honestly what it did. It never
 // pretends: with no transport (no endpoint configured) or no durable storage (the browser) it says
 // syncing is unavailable and touches nothing, so a walk simply stays saved on the device.
-import type { Sha256Hex } from "./contracts/validate.ts";
-import { syncStorage } from "./syncStorage.ts";
+import type { Sha256Hex } from "../contracts/validate.ts";
+import { syncStorage } from "../storage/syncStorage.ts";
 import { backoffMs, createSyncWorker, type SyncReport, type SyncTransport } from "./syncWorker.ts";
-import type { WalkDatabase } from "./walkStorage";
+import type { WalkDatabase } from "../storage/walkStorage";
 
 export type SyncReason = "signed-in" | "foreground" | "finished" | "manual" | "retry";
 export type SyncSnapshot = {

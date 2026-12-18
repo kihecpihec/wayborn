@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { foregroundWalk, idleWalk } from "./foregroundWalk";
+import { foregroundWalk, idleWalk } from "./adventure/foregroundWalk";
 import { distance, Fix } from "./geo";
-import { validWalkFix, initial, walkReducer } from "./walkState";
+import { validWalkFix, initial, walkReducer } from "./adventure/walkState";
 const fix = (latitude: number, timestamp: number, accuracy = 5): Fix => ({
   latitude,
   longitude: 14.506,

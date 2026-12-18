@@ -15,8 +15,8 @@ import {
   type ReactNode,
 } from "react";
 import { AppState } from "react-native";
-import { describeGoogleFailure } from "../authErrors";
-import { accounts, savedAccount, takeRequestedSignOut, takeWebGoogleCallback } from "../auth";
+import { describeGoogleFailure } from "../auth/authErrors";
+import { accounts, savedAccount, takeRequestedSignOut, takeWebGoogleCallback } from "../auth/auth";
 import {
   accountIsBehind,
   mergeOnboarding,

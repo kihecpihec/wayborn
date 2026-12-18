@@ -1,7 +1,7 @@
 // The trail drawn on the map: one polyline per segment, never joined across a pause,
 // interruption or GPS gap. Display only; distance and discovery come from the rules.
-import { distance, type Coordinate } from "./geo.ts";
-import { MODE_RULES } from "./rules/modeRules.ts";
+import { distance, type Coordinate } from "../geo.ts";
+import { MODE_RULES } from "../rules/modeRules.ts";
 
 export type Trail = Coordinate[][];
 

@@ -1,5 +1,6 @@
-// Reads and writes the saved specialization in the account's user metadata. The Supabase client is
-// passed in so the app (src/auth.ts) and Node acceptance tests (a real local backend) share this code.
+// Reads and writes the saved specialization in the account's user metadata.
+// The app passes the Supabase client from src/auth/auth.ts. Node acceptance
+// tests pass a client connected to the local backend.
 import { SPECIALIZATION_METADATA_KEY, parseSpecialization, type SavedSpecialization } from "./state.ts";
 
 type AccountsClient = {

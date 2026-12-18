@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { discoveryOverlay, replayDiscovery } from "./discovery.ts";
-import { createWalkDispatcher, foregroundWalk, idleWalk } from "./foregroundWalk";
-import { createWalkRecorder } from "./walkRecorder";
-import { createAccountWalkStore } from "./accountWalkStore";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import { createWalkDispatcher, foregroundWalk, idleWalk } from "./adventure/foregroundWalk";
+import { createWalkRecorder } from "./adventure/walkRecorder";
+import { createAccountWalkStore } from "./storage/accountWalkStore";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 import { openSqlite } from "../acceptance/sqliteFixture";
 
 const startCell = "8b754e649928fff";

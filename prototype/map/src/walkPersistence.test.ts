@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { openSqlite } from "../acceptance/sqliteFixture";
-import { createAccountWalkStore } from "./accountWalkStore";
-import { foregroundWalk, idleWalk } from "./foregroundWalk";
-import { createWalkRecorder } from "./walkRecorder";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import { createAccountWalkStore } from "./storage/accountWalkStore";
+import { foregroundWalk, idleWalk } from "./adventure/foregroundWalk";
+import { createWalkRecorder } from "./adventure/walkRecorder";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), "wayborn-persistence-"));

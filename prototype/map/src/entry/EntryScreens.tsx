@@ -1,10 +1,9 @@
 // Account entry (design page 05): ENT-01 Welcome, ENT-02 Sign in, ENT-03 Registration,
 // ENT-16 Verify email, ENT-17 Password recovery, ENT-18 New password.
 // Each screen is an Expo Router route in src/app/(auth), on a native stack, so pushes
-// animate natively and iOS swipe-back works. The authentication calls are the
-// existing Supabase flows from src/auth.ts. A session from any path makes the root
-// layout's protected groups switch to onboarding or the app, so no screen navigates
-// to the Map itself.
+// animate natively and iOS swipe-back works. These screens use the Supabase client
+// and sign-in helpers from src/auth/auth.ts. Once a session starts, the root
+// layout selects onboarding or the app.
 import { router, useFocusEffect } from "expo-router";
 import {
   createContext,
@@ -20,8 +19,8 @@ import {
 import { Image, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { describeAuthError, describeGoogleFailure } from "../authErrors";
-import { accounts, resetPassword, signInWithGoogle } from "../auth";
+import { describeAuthError, describeGoogleFailure } from "../auth/authErrors";
+import { accounts, resetPassword, signInWithGoogle } from "../auth/auth";
 import {
   AppText,
   Button,

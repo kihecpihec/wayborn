@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import walk from "../fixtures/m2/expedition-walk.json";
 import { LIMITS, type Sample } from "./contracts/expedition.ts";
 import { validateChunk, validateCommitShape } from "./contracts/validate.ts";
-import { chunkBody, commitBody, planExpedition, type StoredSample } from "./expeditionPlan.ts";
+import { chunkBody, commitBody, planExpedition, type StoredSample } from "./sync/expeditionPlan.ts";
 
 // Expected hashes and chunk plans come from fixtures/m2/expedition-walk.json, computed by Python's
 // hashlib over the canonical form in the contract. Stored samples are made deliberately unrounded

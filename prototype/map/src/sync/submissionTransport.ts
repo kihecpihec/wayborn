@@ -1,4 +1,4 @@
-import { ERROR_CODES, type ErrorCode } from "./contracts/expedition.ts";
+import { ERROR_CODES, type ErrorCode } from "../contracts/expedition.ts";
 import { TransportError, type SyncTransport } from "./syncWorker.ts";
 
 type Session = { accountId: string; accessToken: string } | null;
