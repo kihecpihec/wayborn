@@ -58,7 +58,10 @@ function build(version) {
     cp.execFileSync("tar", ["-x", "-C", root], { input: archive });
   } else {
     fs.cpSync("src", root + "/src", { recursive: true });
-    fs.writeFileSync(root + "/src/adventureResult.ts", 'export { resultModel } from "./adventureResultModel";\n');
+    // The shared gallery entry uses the original snapshot's screen paths.
+    fs.writeFileSync(root + "/src/MapHome.tsx", 'export { default } from "./map/MapHome";\n');
+    fs.writeFileSync(root + "/src/AdventureResult.tsx", 'export { AdventureResultView } from "./adventure/AdventureResult";\n');
+    fs.writeFileSync(root + "/src/adventureResult.ts", 'export { resultModel } from "./adventure/adventureResultModel";\n');
   }
   fs.cpSync("assets", root + "/assets", { recursive: true });
   for (const name of ["entry", "fixtures"])

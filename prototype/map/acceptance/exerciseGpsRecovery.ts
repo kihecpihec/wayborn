@@ -3,7 +3,7 @@
 // 11.1 m, a 100 m accuracy sample is rejected by the D05 rules, 15 s and 60 s are the
 // D18 thresholds. Nothing here recomputes distance or cells with production helpers.
 import assert from "node:assert/strict";
-import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
+import { foregroundWalk, idleWalk } from "../src/adventure/foregroundWalk";
 
 type Walk = typeof idleWalk;
 const fix = (latitude: number, timestamp: number, accuracy = 5) =>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createSyncAuthListener } from "./syncAuth.ts";
+import { createSyncAuthListener } from "./sync/syncAuth.ts";
 const tick = () => new Promise(resolve => setTimeout(resolve, 5));
 
 test("same-account sign-in/refresh resumes sync outside the Auth callback, without waiting for a remount", async () => {

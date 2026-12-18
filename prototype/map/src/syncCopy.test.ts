@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ERROR_CODES, type ErrorCode, type ExpeditionResult } from "./contracts/expedition.ts";
-import { resultModel } from "./adventureResultModel.ts";
-import type { SyncEntry } from "./syncStorage.ts";
-import { rejectionReason, syncChip } from "./syncCopy.ts";
+import { resultModel } from "./adventure/adventureResultModel.ts";
+import type { SyncEntry } from "./storage/syncStorage.ts";
+import { rejectionReason, syncChip } from "./sync/syncCopy.ts";
 
 // The wording is written here by hand. It must say what happened, that the adventure is still on the
 // phone, and never contain coordinates or raw server text.

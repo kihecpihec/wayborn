@@ -1,7 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { inMetadataOrder } from "../accountMetadata";
-import { accounts } from "../auth";
+import { inMetadataOrder } from "../auth/accountMetadata";
+import { accounts } from "../auth/auth";
 import {
   createOnboardingUploader,
   ONBOARDING_METADATA_KEY,

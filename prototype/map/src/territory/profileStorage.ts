@@ -2,8 +2,8 @@
 // source; a device copy keeps both available offline (an adventure started offline can still capture).
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
-import { inMetadataOrder } from "../accountMetadata";
-import { accounts } from "../auth";
+import { inMetadataOrder } from "../auth/accountMetadata";
+import { accounts } from "../auth/auth";
 import { DISPLAY_NAME_PATTERN, type DisplayNameStatus } from "./displayName";
 
 export const CAPTURE_EXPLAINED_KEY = "wayborn_capture_explained";

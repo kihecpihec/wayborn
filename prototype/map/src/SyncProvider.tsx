@@ -13,12 +13,12 @@ import {
   createSyncController,
   type SyncReason,
   type SyncSnapshot,
-} from "./syncController";
-import type { SyncReport } from "./syncWorker";
-import { createSubmissionTransport } from "./submissionTransport";
-import { accounts } from "./auth";
-import { createSyncAuthListener } from "./syncAuth";
-import { sharedWalkDatabase } from "./useAccountWalks";
+} from "./sync/syncController";
+import type { SyncReport } from "./sync/syncWorker";
+import { createSubmissionTransport } from "./sync/submissionTransport";
+import { accounts } from "./auth/auth";
+import { createSyncAuthListener } from "./sync/syncAuth";
+import { sharedWalkDatabase } from "./adventure/useAccountWalks";
 
 type Value = {
   snapshot: SyncSnapshot;

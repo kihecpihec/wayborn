@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { afterPrompt, explanationNeeded, nextStep } from "./locationAccess.ts";
+import { afterPrompt, explanationNeeded, nextStep } from "./location/locationAccess.ts";
 
 test("granted proceeds, askable asks, otherwise blocked", () => {
   assert.equal(nextStep({ granted: true, canAskAgain: false }), "proceed");

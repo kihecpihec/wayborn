@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createSubmissionTransport } from "./submissionTransport.ts";
-import { TransportError } from "./syncWorker.ts";
+import { createSubmissionTransport } from "./sync/submissionTransport.ts";
+import { TransportError } from "./sync/syncWorker.ts";
 
 test("transport refuses a switched account before any request", async () => {
   let calls = 0;

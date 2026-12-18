@@ -1,16 +1,16 @@
 // What the completion sheet says (M2-06 pending, M2-07 confirmed, M2-08 rejected, M2-10 clock
 // check). Pure: Node unit tests load it. Confirmed values come only from the server result
 // and progress; the estimate is shown separately and never added to them (PROGRESS, XP-03).
-import type { ErrorCode, ExpeditionResult } from "./contracts/expedition.ts";
-import type { SyncEntry } from "./syncStorage.ts";
-import type { CaptureLine } from "./territory/captureSummary";
-import { rejectionReason, syncChip, type SyncChip } from "./syncCopy";
+import type { ErrorCode, ExpeditionResult } from "../contracts/expedition.ts";
+import type { SyncEntry } from "../storage/syncStorage.ts";
+import type { CaptureLine } from "../territory/captureSummary";
+import { rejectionReason, syncChip, type SyncChip } from "../sync/syncCopy";
 import {
   ESTIMATED_XP_PER_PLACE,
   discoveryHeadline,
   formatPlaces,
   levelBounds,
-} from "./progressDisplay";
+} from "../progressDisplay";
 
 export type ResultInput = {
   /** Sync entry of a stored adventure; null where nothing is stored (browser session). */

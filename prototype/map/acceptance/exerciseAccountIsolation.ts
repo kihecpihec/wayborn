@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
-import { createWalkRecorder } from "../src/walkRecorder";
-import { migrateWalkStorage, walkStorage } from "../src/walkStorage";
+import { foregroundWalk, idleWalk } from "../src/adventure/foregroundWalk";
+import { createWalkRecorder } from "../src/adventure/walkRecorder";
+import { migrateWalkStorage, walkStorage } from "../src/storage/walkStorage";
 import { openSqlite } from "./sqliteFixture";
-import { createAccountWalkStore } from "../src/accountWalkStore.ts";
+import { createAccountWalkStore } from "../src/storage/accountWalkStore.ts";
 
 const fix = (latitude: number, timestamp: number) =>
   ({ type: "fix", fix: { latitude, longitude: 14, timestamp, accuracy: 5 } }) as const;

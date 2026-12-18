@@ -20,6 +20,25 @@ Map providers receive requests for viewed areas; preserve attribution and evalua
 provider conditions before wider use. Recording offline does not imply offline tiles.
 Choose a browser persistence strategy before promising web gameplay parity.
 
+## Mobile source layout
+
+Under `prototype/map/src/`, Expo Router routes live in `app/`. The signed-in
+layout mounts `SyncProvider.tsx` and `WalkSession.tsx` above the tabs, keyed by
+account. Keep these providers at the source root and unit tests in
+`src/*.test.ts` so the existing test command discovers them.
+
+| Directory | Responsibility |
+|---|---|
+| `map/` | Map screen, native and web views, messages, fog, tiles and pixel rendering |
+| `auth/` | Supabase client, callback handling, errors, account metadata and authenticated RPCs |
+| `adventure/` | Recording state, recorder, trail, account walk hooks, summaries and results |
+| `location/` | GPS access, native and web tracking, fix handling and idle position |
+| `storage/` | Database adapters, account walk store, drafts, outbox and confirmed cache |
+| `sync/` | Submission plans, transport, worker, controller, auth events and status copy |
+
+The expedition Edge Function continues to import the shared `contracts/`
+and `rules/` directly. Keep those modules independent of device APIs.
+
 ## Domain entities (see migrations for the current schema)
 
 - Profile: UUID referencing auth user, display name, avatar key, created time.

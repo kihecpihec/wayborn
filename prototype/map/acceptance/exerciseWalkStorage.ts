@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { migrateWalkStorage, walkStorage } from "../src/walkStorage";
+import { migrateWalkStorage, walkStorage } from "../src/storage/walkStorage";
 import { openSqlite as open } from "./sqliteFixture";
 
 export async function exerciseWalkStorage() {

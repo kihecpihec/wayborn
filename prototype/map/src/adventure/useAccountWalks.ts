@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
-import { createAccountWalkStore } from "./accountWalkStore";
-import { useSeason } from "./competition/useSeason";
-import { territoryForSeason } from "./competition/model";
-import { openWalkDatabase } from "./walkDatabase";
-import { migrateWalkStorage } from "./walkStorage";
+import { createAccountWalkStore } from "../storage/accountWalkStore";
+import { useSeason } from "../competition/useSeason";
+import { territoryForSeason } from "../competition/model";
+import { openWalkDatabase } from "../storage/walkDatabase";
+import { migrateWalkStorage } from "../storage/walkStorage";
 
 let database: ReturnType<typeof openWalkDatabase> | undefined;
 /** The one migrated walk database connection of this app run (null where there is no durable storage). */

@@ -6,8 +6,8 @@
 // saved with the account (AuthSession.completeStep) before the next step appears;
 // finishing the last one makes the root layout open the app.
 import * as Location from "expo-location";
-import { locationUse, safetyLine } from "../locationExplanation";
-import { markLocationExplained } from "../locationExplained";
+import { locationUse, safetyLine } from "../location/locationExplanation";
+import { markLocationExplained } from "../location/locationExplained";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";

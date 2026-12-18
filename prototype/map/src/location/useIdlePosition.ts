@@ -4,13 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { AppState, Linking, Platform } from "react-native";
 import * as Location from "expo-location";
 import { useFocusEffect } from "expo-router";
-import type { Coordinate } from "./geo";
+import type { Coordinate } from "../geo";
 import { adventureUnderway, idleAllowed } from "./idlePosition";
 import { afterPrompt, explanationNeeded, nextStep } from "./locationAccess";
 import { markLocationExplained, wasLocationExplained } from "./locationExplained";
 import { blockedMapLocation, contextualMapLocationRequest } from "./locationExplanation";
-import type { MapMode } from "./mapScreen";
-import { confirmAction } from "./ui";
+import type { MapMode } from "../map/mapScreen";
+import { confirmAction } from "../ui";
 
 /** Readings vaguer than this would put the player in the wrong street; the last one is kept. */
 const MAX_ACCURACY_M = 100;

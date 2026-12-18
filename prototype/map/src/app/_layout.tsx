@@ -1,4 +1,4 @@
-import "../locationTracker"; // defines the adventure location task before any screen exists
+import "../location/locationTracker"; // defines the adventure location task before any screen exists
 import { Stack } from "expo-router";
 import { AuthSessionProvider, useAuthSession } from "../entry/AuthSession";
 import { StartupScreen } from "../entry/StartupScreen";

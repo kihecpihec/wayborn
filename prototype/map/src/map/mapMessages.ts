@@ -1,10 +1,10 @@
 // Messages from the native Map screen to the map document (WebView and iframe).
-import { avatarKey, normalizeAvatar, type Look } from "./avatar/appearance.ts";
-import type { Character } from "./avatar/character.ts";
-import { miniUri } from "./avatar/spriteUris.ts";
-import type { Coordinate } from "./geo";
-import type { DiscoveryOverlay } from "./discovery.ts";
-import type { TerritoryOverlay } from "./territory/overlay.ts";
+import { avatarKey, normalizeAvatar, type Look } from "../avatar/appearance.ts";
+import type { Character } from "../avatar/character.ts";
+import { miniUri } from "../avatar/spriteUris.ts";
+import type { Coordinate } from "../geo";
+import type { DiscoveryOverlay } from "../discovery.ts";
+import type { TerritoryOverlay } from "../territory/overlay.ts";
 
 export type MapProps = {
   point: Coordinate | null;

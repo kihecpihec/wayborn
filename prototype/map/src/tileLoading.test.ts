@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runInNewContext } from "node:vm";
-import { tileEngineSource } from "./tileEngine";
+import { tileEngineSource } from "./map/tileEngine";
 
 test("stalled map-source request times out and a later request recovers", async () => {
   let calls = 0;

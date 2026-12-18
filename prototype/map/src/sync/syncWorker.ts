@@ -10,11 +10,11 @@
 import {
   ERROR_CODES, RULES_VERSION_BY_MODE, type ChunkAck, type ChunkUpload, type CommitRequest, type ErrorCode, type ExpeditionResult,
   type OpenExpedition, type ProgressPage, type TerritoryCell, type TerritoryOwners, type TerritoryPage,
-} from "./contracts/expedition.ts";
-import { validateChunk, type Sha256Hex } from "./contracts/validate.ts";
+} from "../contracts/expedition.ts";
+import { validateChunk, type Sha256Hex } from "../contracts/validate.ts";
 import { chunkBody, commitBody, planExpedition, toContractSamples, type ExpeditionPlan } from "./expeditionPlan.ts";
-import { syncStorage, type SyncEntry } from "./syncStorage.ts";
-import { walkStorage, type WalkDatabase } from "./walkStorage";
+import { syncStorage, type SyncEntry } from "../storage/syncStorage.ts";
+import { walkStorage, type WalkDatabase } from "../storage/walkStorage";
 
 /** An answer of the server in the contract's error table. Anything else the transport throws counts as server_error. */
 export class TransportError extends Error {

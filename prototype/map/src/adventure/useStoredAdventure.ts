@@ -1,10 +1,10 @@
-import { RULES_VERSION_BY_MODE } from "./contracts/expedition";
+import { RULES_VERSION_BY_MODE } from "../contracts/expedition";
 import { useEffect, useState } from "react";
 import { summarizeSamples, type AdventureSummary } from "./adventureSummary";
 import { segmentsFromSamples, type Trail } from "./trail";
-import { replayCapture } from "./discovery.ts";
-import type { CaptureEvaluation } from "./rules/capture.ts";
-import type { walkStorage } from "./walkStorage";
+import { replayCapture } from "../discovery.ts";
+import type { CaptureEvaluation } from "../rules/capture.ts";
+import type { walkStorage } from "../storage/walkStorage";
 
 type Store = Pick<ReturnType<typeof walkStorage>, "samples"> & Partial<Pick<ReturnType<typeof walkStorage>, "meta" | "captures">>;
 export type StoredAdventure = {

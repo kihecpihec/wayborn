@@ -2,10 +2,10 @@
 // M2-14). Distance replays the stored samples through the rules of the mode that recorded
 // them; active time is the sum of segment spans, so pauses and gaps never count. New places
 // are an estimate (the server confirms them).
-import { replayDiscovery, type RecordedFix } from "./discovery.ts";
+import { replayDiscovery, type RecordedFix } from "../discovery.ts";
 import { initial, walkReducer } from "./walkState";
-import type { ActivityMode } from "./contracts/expedition.ts";
-import { rulesForMode } from "./rules/modeRules.ts";
+import type { ActivityMode } from "../contracts/expedition.ts";
+import { rulesForMode } from "../rules/modeRules.ts";
 
 export type AdventureSummary = {
   startedAt: number;

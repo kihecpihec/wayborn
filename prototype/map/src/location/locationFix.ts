@@ -1,4 +1,4 @@
-import type { Fix } from "./geo";
+import type { Fix } from "../geo";
 
 /**
  * A device location reading as a walking fix. The expedition contract records times as whole

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAuthCallback } from "./authCallback";
-import { describeGoogleFailure } from "./authErrors";
+import { parseAuthCallback } from "./auth/authCallback";
+import { describeGoogleFailure } from "./auth/authErrors";
 
 // Expected results are written from the AUTH-06 scenario, not derived from the implementation.
 const base = "wayborn-field-demo://auth/callback";

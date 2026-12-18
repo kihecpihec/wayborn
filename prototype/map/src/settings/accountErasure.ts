@@ -1,7 +1,7 @@
 // Account deletion (DELETE-01, SET-09). Pure and react-native free: the server call and the key store are injected.
 // The server erases the account (account_erase, migration 202612220001); this module decides what the sheet may
 // do and removes what the account left on this device, partitioned by account ID like everything stored locally.
-import type { WalkDatabase } from "../walkStorage.ts";
+import type { WalkDatabase } from "../storage/walkStorage.ts";
 
 /** Text the sheet asks the player to type when no username is set; a username replaces it. */
 export const FALLBACK_CONFIRMATION = "delete";

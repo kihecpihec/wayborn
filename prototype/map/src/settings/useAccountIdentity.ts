@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { accounts } from "../auth";
+import { accounts } from "../auth/auth";
 import { useAccountId } from "../AccountContext";
 import { signInMethods, type SignInMethods } from "./accountIdentity";
 

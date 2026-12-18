@@ -1,7 +1,7 @@
-import { Coordinate, distance, Fix } from "./geo";
-import { follows, MODE_RULES, stationarySampleMs, validFix, type ModeRules } from "./rules/modeRules.ts";
+import { Coordinate, distance, Fix } from "../geo";
+import { follows, MODE_RULES, stationarySampleMs, validFix, type ModeRules } from "../rules/modeRules.ts";
 
-export { validWalkFix } from "./rules/walkFix.ts";
+export { validWalkFix } from "../rules/walkFix.ts";
 
 type Walk = {
   meters: number;
