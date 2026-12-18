@@ -1,0 +1,393 @@
+{
+  "S01": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Local",
+    "frameName": "S01  /  Frontier · Local",
+    "export": "review/S01.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-07",
+      "SCOREBOARD-09",
+      "SCOREBOARD-10"
+    ],
+    "sha256": "be5f786ed111ba56088aa96c125008b748c2714f12b47ae76c08a70abb2f269b",
+    "pageId": "246899141:39",
+    "frameId": "246899141:825"
+  },
+  "S02": {
+    "page": "01 · Frontier",
+    "title": "Frontier · National",
+    "frameName": "S02  /  Frontier · National",
+    "export": "review/S02.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-05",
+      "SCOREBOARD-14",
+      "SCOREBOARD-27"
+    ],
+    "sha256": "d5656584131bdfd3be9a514b3fec1d37decfd7c7b29a808374f1820dcea28015",
+    "pageId": "246899141:39",
+    "frameId": "246899141:934"
+  },
+  "S03": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Guilds",
+    "frameName": "S03  /  Frontier · Guilds",
+    "export": "review/S03.png",
+    "kind": "Approved",
+    "features": [
+      "COMPETITION"
+    ],
+    "sha256": "bff46870b729405b5c8c086460f48e4a3d35eca01effe725b47c18cfa088c13d",
+    "pageId": "246899141:39",
+    "frameId": "246899141:349"
+  },
+  "S04": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Activity boards",
+    "frameName": "S04  /  Frontier · Activity boards",
+    "export": "review/S04.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "e2a10be0b7d372decb76ab4120cff6b01de1e4c1f4a6863cc6733e60f656d809",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1041"
+  },
+  "S05": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Not placed yet",
+    "frameName": "S05  /  Frontier · Not placed yet",
+    "export": "review/S05.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-14"
+    ],
+    "sha256": "0dca2d575e4fc088774b2dee0851d782d19317ce27fb4d18d95e44fb40e718fd",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1154"
+  },
+  "S06": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Too few players",
+    "frameName": "S06  /  Frontier · Too few players",
+    "export": "review/S06.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-08"
+    ],
+    "sha256": "c938acaef014aa9da32b787c4a685e8ceba4fca1546f141e07cf1cfe108643fc",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1255"
+  },
+  "S07": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Hidden from standings",
+    "frameName": "S07  /  Frontier · Hidden from standings",
+    "export": "review/S07.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-19"
+    ],
+    "sha256": "5c0da78101f01e8be07e0a40b05c4d9cdd7e0128c4f34f355671ff6f700b7f23",
+    "pageId": "246899141:39",
+    "frameId": "246899141:1319"
+  },
+  "S08": {
+    "page": "02 · States",
+    "title": "Frontier · Offline during an adventure",
+    "frameName": "S08  /  Frontier · Offline during an adventure",
+    "export": "review/S08.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-09",
+      "SCOREBOARD-25"
+    ],
+    "sha256": "a1cad2ebcb06a1ce88cf0abd0fd0759de61e25ea9e78427d7e5b11e59a3467a1",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1716"
+  },
+  "S09": {
+    "page": "02 · States",
+    "title": "Frontier · Updating",
+    "frameName": "S09  /  Frontier · Updating",
+    "export": "review/S09.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-11"
+    ],
+    "sha256": "27b8eb7f969befbae504fc5948c8db6d898ed8aad1d9becc43476050f69cf2e9",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1420"
+  },
+  "S10": {
+    "page": "02 · States",
+    "title": "Frontier · In review",
+    "frameName": "S10  /  Frontier · In review",
+    "export": "review/S10.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-12"
+    ],
+    "sha256": "18473921ecfc7d482c4232878db34c46786d812e123900855703e43250251949",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1475"
+  },
+  "S11": {
+    "page": "02 · States",
+    "title": "Frontier · Round finished",
+    "frameName": "S11  /  Frontier · Round finished",
+    "export": "review/S11.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-12",
+      "SCOREBOARD-04"
+    ],
+    "sha256": "c84ee1c4aaed59c9eaa2e4c3299864104cc10b3abde143a300d41921bcd04e69",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1576"
+  },
+  "S12": {
+    "page": "02 · States",
+    "title": "Frontier · No round yet",
+    "frameName": "S12  /  Frontier · No round yet",
+    "export": "review/S12.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-23"
+    ],
+    "sha256": "dde3d9d05d8a4a4932d6f8263937e6943a522e052f31adb018bf2a3b22ca2a7e",
+    "pageId": "246899141:143",
+    "frameId": "246899141:1807"
+  },
+  "S13": {
+    "page": "03 · Privacy and area",
+    "title": "Standings agreement",
+    "frameName": "S13  /  Standings agreement",
+    "export": "review/S13.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-18",
+      "SCOREBOARD-13"
+    ],
+    "sha256": "638fd6d3554fdb0dad1de79c7a9b8028f5049b07f687df16194668c9038a38a3",
+    "pageId": "246899141:144",
+    "frameId": "246899141:1866"
+  },
+  "S14": {
+    "page": "03 · Privacy and area",
+    "title": "Choose municipality",
+    "frameName": "S14  /  Choose municipality",
+    "export": "review/S14.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-20",
+      "SCOREBOARD-22"
+    ],
+    "sha256": "e526e5206f191c5501307321cbc14767370d1a7e8a87baa32542a453c1139268",
+    "pageId": "246899141:144",
+    "frameId": "246899141:1989"
+  },
+  "S15": {
+    "page": "03 · Privacy and area",
+    "title": "Settings",
+    "frameName": "S15  /  Settings",
+    "export": "review/S15.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-19"
+    ],
+    "sha256": "295d4d7457acf1606d16c6be55b7a78264eb63da16a20f00c2d505e1231b9557",
+    "pageId": "246899141:144",
+    "frameId": "246899141:2055"
+  },
+  "S16": {
+    "page": "03 · Privacy and area",
+    "title": "Settings · Standings",
+    "frameName": "S16  /  Settings · Standings",
+    "export": "review/S16.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-13",
+      "SCOREBOARD-19",
+      "SCOREBOARD-21"
+    ],
+    "sha256": "96e14175efd1953637e1bf9c669ca0fa728e09f796034fd5aeaec2ba5bfce2e9",
+    "pageId": "246899141:144",
+    "frameId": "246899141:2173"
+  },
+  "S17": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Where you play",
+    "frameName": "S17  /  Onboarding · Where you play",
+    "export": "review/S17.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-20"
+    ],
+    "sha256": "60d6238b5bb5297e438aa97deafeabfc0c5697bceaa6acde8d1ed0a868e3f9e0",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2246"
+  },
+  "S18": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Country not supported",
+    "frameName": "S18  /  Onboarding · Country not supported",
+    "export": "review/S18.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-22"
+    ],
+    "sha256": "dbb8fc567e81d7fa458f5ea34cd3e3572ae1394c0aee474b52ebf021ffb85f33",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2289"
+  },
+  "S19": {
+    "page": "04 · Onboarding and location",
+    "title": "Frontier · Country changed",
+    "frameName": "S19  /  Frontier · Country changed",
+    "export": "review/S19.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-21"
+    ],
+    "sha256": "b118e41481111552027629cd7aaaf667bead24afa86f1206fa5f7b676254923d",
+    "pageId": "246899141:145",
+    "frameId": "246899141:2383"
+  },
+  "S20": {
+    "page": "05 · Entry points",
+    "title": "Guild · Member",
+    "frameName": "S20  /  Guild · Member",
+    "export": "review/S20.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "73a095d4fe16af172166b7068080bf5ae5c01e8c84b59aab7eebb398abc084b9",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2436"
+  },
+  "S21": {
+    "page": "05 · Entry points",
+    "title": "Guild · Discover",
+    "frameName": "S21  /  Guild · Discover",
+    "export": "review/S21.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "42dd2692aaa78757b2a90e460c826d5b10fc2843808c5c72fc531620514130f9",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2517"
+  },
+  "S22": {
+    "page": "05 · Entry points",
+    "title": "Adventure result · Standing",
+    "frameName": "S22  /  Adventure result · Standing",
+    "export": "review/S22.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-10"
+    ],
+    "sha256": "c75596efe1ea58493e256deb72f085d254e13555bf62070a7277d8ba4e415f59",
+    "pageId": "246899141:146",
+    "frameId": "246899141:2613"
+  },
+  "S23": {
+    "page": "06 · Leagues",
+    "title": "Frontier · League",
+    "frameName": "S23  /  Frontier · League",
+    "export": "review/S23.png",
+    "kind": "Approved",
+    "features": [
+      "LEAGUES"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4356",
+    "sha256": "bed8816fd4adbbeef1da97918a6c0b4734fe92682629ff1e44d5a61468538955"
+  },
+  "S24": {
+    "page": "06 · Leagues",
+    "title": "Guild ranks",
+    "frameName": "S24  /  Guild ranks",
+    "export": "review/S24.png",
+    "kind": "Approved",
+    "features": [
+      "COMPETITION",
+      "LEAGUES"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4446",
+    "sha256": "1234d60012faea26da742268d76c8369da05b82e6504a864067f88b92f3c51b0"
+  },
+  "S25": {
+    "page": "06 · Leagues",
+    "title": "Guilds · Season result",
+    "frameName": "S25  /  Guilds · Season result",
+    "export": "review/S25.png",
+    "kind": "Approved",
+    "features": [
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4493",
+    "sha256": "d503c51fcebcf0363a96b4c89fbd8375316d51a06f2d74f4b3d7b2e0c368e120"
+  },
+  "S26": {
+    "page": "06 · Leagues",
+    "title": "Guilds · No membership",
+    "frameName": "S26  /  Guilds · No membership",
+    "export": "review/S26.png",
+    "kind": "Approved",
+    "features": [
+      "TEAM",
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4551",
+    "sha256": "7e55c7e60965991654b3a0f64f769c54a0dbcd7334ef9a855241e69d71cce793"
+  },
+  "S27": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Manual selection",
+    "frameName": "S27  /  Onboarding · Manual selection",
+    "export": "review/S27.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-20"
+    ],
+    "pageId": "246899141:145",
+    "frameId": "246899141:4649",
+    "sha256": "b67d816ec6dd0534d08e696b34f3bc9c88c1f1636a3fc9626f5e1fb9acb89963"
+  },
+  "S28": {
+    "page": "02 · States",
+    "title": "Frontier · Cancelled",
+    "frameName": "S28  /  Frontier · Cancelled",
+    "export": "review/S28.png",
+    "kind": "Approved",
+    "features": [
+      "SCOREBOARD-12"
+    ],
+    "pageId": "246899141:143",
+    "frameId": "246899141:4696",
+    "sha256": "0f17afc8e704f659708ec2fe99017a67d7091c401f78d69b7971942a5fa7acc2"
+  },
+  "S29": {
+    "page": "06 · Leagues",
+    "title": "Guilds · Contribution",
+    "frameName": "S29  /  Guilds · Contribution",
+    "export": "review/S29.png",
+    "kind": "Approved",
+    "features": [
+      "COMPETITION"
+    ],
+    "pageId": "246899141:2835",
+    "frameId": "246899141:4595",
+    "sha256": "ae96f71aee5d0d3effee518c11b94acf21188da301013722ba4316900ffec673"
+  }
+}

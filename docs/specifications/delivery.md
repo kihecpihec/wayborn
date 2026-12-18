@@ -4,7 +4,7 @@ Applies to every expansion ID, including deferred proposals when reopened. Read 
 
 ## SCOREBOARD readiness
 
-**Inactive review implementation.** On 18 December 2026 Ismar approved the 29 OpenPencil frames in design/scoreboard at revision 91a8978, confirmed seven ranks and eight 14-day rounds and requested league presentation, GPS suggestions, activity filtering and confirmed results. [Change 0042](changes/0042-scoreboard-d31-reconciliation.json) retains the original SCOREBOARD cases. [Change 0043](changes/0043-frontier-leagues.json) updates LEAGUES and adds SCOREBOARD-28..30. The changes require human contract review.
+**Inactive review implementation.** On 18 December 2026 Ismar approved the 29 OpenPencil frames in design/scoreboard at revision 91a8978, confirmed seven ranks and eight 14-day rounds and requested league presentation, GPS suggestions, activity filtering and confirmed results. [Change 0042](changes/0042-scoreboard-d31-reconciliation.json) retains the original SCOREBOARD cases. [Change 0043](changes/0043-frontier-leagues.json) updates LEAGUES and adds SCOREBOARD-28..30. The changes require human contract review. Ismar waived Hanan's review for that design pass ([D31 revision 9](../decisions/next.md)).
 
 1. The two migrations leave existing D27 schedules and rewards untouched. Read the [integration notes](../testing/scoreboard.md) before applying them. No hosted writes, schedule, seed, classification or production release ships.
 2. The [Slovenian boundary candidate](../../data/si/README.md) passed internal coverage checks. Independent geography, fairness, field tests, attribution release review, service operation and shadow comparison remain open. The design review waiver does not establish those facts.
