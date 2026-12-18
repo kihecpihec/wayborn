@@ -14,6 +14,7 @@ async function registerNamed(page: Page) {
   await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
   await page.getByRole('button', { name: /^Use Walker for now/ }).click();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
+  await page.getByTestId('onboarding-area-continue').click();
   await page.getByRole('button', { name: 'Skip intro', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
   return name;

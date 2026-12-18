@@ -1,6 +1,6 @@
 // Onboarding after sign-in (AUTH-11, SPECIALIZATION-04). Pure, so Node tests can load it.
 //
-// The flow is Username, Specialization, Location and Intro. Specialization is asked only of
+// The flow is Username, Specialization, Location, Area (where you play, SCOREBOARD-20) and Intro. Specialization is asked only of
 // new players: anyone who already got further never goes back to it. The stored
 // version stays 1, so an M2 app keeps reading progress written here.
 //
@@ -10,17 +10,18 @@
 // a per-device operating-system setting and is never stored here: the location step
 // being finished says nothing about whether this phone allows location.
 
-export type OnboardingStep = "username" | "specialization" | "location" | "intro";
+export type OnboardingStep = "username" | "specialization" | "location" | "area" | "intro";
 
 export type OnboardingState = {
   version: 1;
   username?: "done";
   specialization?: "done";
   location?: "done";
+  area?: "done";
   intro?: "done";
 };
 
-export const ONBOARDING_STEPS: readonly OnboardingStep[] = ["username", "specialization", "location", "intro"];
+export const ONBOARDING_STEPS: readonly OnboardingStep[] = ["username", "specialization", "location", "area", "intro"];
 
 /** Key in the account's user metadata. */
 export const ONBOARDING_METADATA_KEY = "wayborn_onboarding";
@@ -46,7 +47,8 @@ export function nextOnboardingStep(state: OnboardingState): OnboardingStep | nul
   // A player who already passed the location step or the intro is not new (they onboarded before M3).
   // Existing players are asked for a username on the Map and in Settings instead (D22).
   const passed = state.location === "done" || state.intro === "done";
-  return ONBOARDING_STEPS.find((step) => state[step] !== "done" && !((step === "specialization" || step === "username") && passed) && !(step === "username" && state.specialization === "done")) ?? null;
+  // Players who already entered the world choose their area in Frontier or Settings instead, never in onboarding again.
+  return ONBOARDING_STEPS.find((step) => state[step] !== "done" && !((step === "specialization" || step === "username") && passed) && !(step === "username" && state.specialization === "done") && !(step === "area" && state.intro === "done")) ?? null;
 }
 
 export function recordStep(state: OnboardingState, step: OnboardingStep): OnboardingState {

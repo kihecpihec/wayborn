@@ -137,6 +137,7 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
   await page.getByRole("button", { name: "Save name", exact: true }).click();
   await page.getByRole("button", { name: /^Use Walker for now/ }).click();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
+  await page.getByTestId("onboarding-area-continue").click();
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
   const id = await userId(email);

@@ -53,6 +53,34 @@ import { Emblem } from "../guild/parts";
 import { items } from "./art";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { entryArt } from "../entry/EntryArt";
+import { StandingsPanel } from "../scoreboard/StandingsPanel";
+import { scoreboardApi } from "../scoreboard/api";
+
+type Section = "local" | "national" | "guilds";
+const SECTIONS: readonly { value: Section; label: string }[] = [
+  { value: "local", label: "Local" },
+  { value: "national", label: "National" },
+  { value: "guilds", label: "Guilds" },
+];
+/** Local first once standings exist for the player's country; until then the guild race, as before (SCOREBOARD rule 2). */
+/**
+ * Whether geographic standings exist for this player. Local and National appear only when the server reports a supported
+ * country; a backend without SCOREBOARD, or one that cannot be reached, keeps today's guild-only Frontier.
+ */
+function useStandingsAvailable(): boolean | undefined {
+  const account = useAccountId();
+  const [value, set] = useState<boolean | undefined>();
+  useFocusEffect(
+    useCallback(() => {
+      let live = true;
+      void scoreboardApi(account).settings().then((s) => live && set(!!s && s.supported.length > 0));
+      return () => {
+        live = false;
+      };
+    }, [account]),
+  );
+  return value;
+}
 
 const date = (ms: number) =>
   new Date(ms).toLocaleString(undefined, {
@@ -66,8 +94,8 @@ const modeName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 const title = (r: Round) =>
   r.season + " · Round " + r.round + (r.rounds ? " of " + r.rounds : "");
 const names = {
-  overview: "Weekly Frontier",
-  board: "Weekly Frontier",
+  overview: "Frontier",
+  board: "Frontier",
   members: "Contributions",
   rules: "Rules",
   history: "Season history",
@@ -214,12 +242,22 @@ function Deadline({ duration, before, after }: { duration: number; before?: stri
 }
 
 export function FrontierScreen() {
-  const { page, id, season, mode } = useLocalSearchParams<{
+  const { page, id, season, mode, section: sectionParam, area } = useLocalSearchParams<{
     page?: Page;
     id?: string;
     season?: string;
     mode?: Board;
+    section?: Section;
+    area?: string;
   }>();
+  const standings = useStandingsAvailable();
+  const [picked, pick] = useState<Section | undefined>();
+  const section: Section | undefined =
+    standings === undefined
+      ? undefined
+      : !standings
+        ? "guilds"
+        : (picked ?? (sectionParam && SECTIONS.some((s) => s.value === sectionParam) ? sectionParam : "local"));
   const view = page && Object.hasOwn(names, page) ? page : "overview";
   const router = useRouter();
   const api = useApi();
@@ -366,7 +404,10 @@ export function FrontierScreen() {
       {!data ? (
         <Waiting failed={data === null} reload={read.reload} />
       ) : view === "overview" ? (
-        overview
+        <>
+          {standings && <Segmented label="Frontier sections" options={SECTIONS} value={section ?? "local"} onChange={pick} />}
+          {section === undefined ? null : section === "guilds" ? overview : <StandingsPanel key={section + (area ?? "")} scope={section} area={section === "local" ? area : undefined} />}
+        </>
       ) : view === "rules" ? (
         <Rules api={api} round={current} />
       ) : view === "history" ? (
@@ -401,7 +442,7 @@ export function FrontierScreen() {
       ) : (
         <T>Round unavailable</T>
       )}
-      {view === "overview" && data?.nextSeason && (
+      {view === "overview" && section === "guilds" && data?.nextSeason && (
         <Rise still={still}>
           <Note
             heading={data.nextSeason.name}

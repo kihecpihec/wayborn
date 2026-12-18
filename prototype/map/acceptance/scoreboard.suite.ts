@@ -363,6 +363,8 @@ describe("ranks and publication", () => {
     assert.deepEqual(board.podium.map((r: Result) => r.rank), [1, 2, 3]);
     assert.equal(board.own.rank, 4);
     assert.equal(board.own.gap, 2);
+    assert.equal(board.own.name, p19.name, "the pinned row shows the viewer's own name");
+    assert.deepEqual(board.own.look, board.rows[3].look, "and the same appearance as the viewer's published row");
   });
 
   test("SCOREBOARD-05 blocked rivals stay without a profile, opted-out friends and revoked leaders never leak through a cursor", async () => {
@@ -410,6 +412,7 @@ describe("ranks and publication", () => {
     assert.equal(sparse.suppressed, true);
     assert.deepEqual([sparse.rows, sparse.podium, sparse.own.rank, sparse.own.gap, sparse.total], [[], [], null, null, null]);
     assert.equal(sparse.own.points, 15, "own points stay available");
+    assert.equal(sparse.own.name, qualifiers[0].name, "a suppressed board still shows only the viewer's own name");
     await capture(fifth, cellsIn(1, MARIBOR));
     assert.equal((await view(qualifiers[0], c, MARIBOR)).rows.length, 5);
     await freeze(c);
@@ -508,6 +511,8 @@ describe("ranks and publication", () => {
     const [s1, s2] = [await settings(one), await settings(two)];
     assert.deepEqual([s1.municipality, s1.agreed], [MARIBOR, true]);
     assert.deepEqual([s2.municipality, s2.agreed], [HOCE, false]);
+    // Settings shows the remembered municipality by name, from the newest usable release.
+    assert.deepEqual([s1.municipalityLabel, s2.municipalityLabel], ["Maribor", "Hoče - Slivnica"]);
     assert.equal((await view(one, c, "SI")).own.points, 11);
     assert.equal((await view(two, c, "SI")).own.points, 12);
     assert.equal((await view(one, { id: c.id } as Round, undefined as unknown as string, {})).scope.code, MARIBOR, "default scope is the remembered municipality");
