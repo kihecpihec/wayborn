@@ -21,7 +21,7 @@ async function pickSpecialization(page: Page, name: 'Walker' | 'Runner' | 'Cycli
 test('SPECIALIZATION-03: a player who never chose sees Walk as the editable default, without being forced to choose', async ({ page }) => {
   await stubGps(page, 'walk');
   await register(page);
-  await home(page).getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await home(page).getByRole('button', { name: 'Play', exact: true }).click();
   const chooser = home(page).getByTestId('mode-chooser');
   await expect(chooser.getByText('How are you moving?', { exact: true })).toBeVisible();
   await expect(option(page, 'walk')).toHaveAttribute('aria-checked', 'true');
@@ -34,7 +34,7 @@ test('SPECIALIZATION-03: a player who never chose sees Walk as the editable defa
   await expect(option(page, 'walk')).toHaveAttribute('aria-checked', 'false');
   // Cancel returns to the idle Map without starting anything.
   await chooser.getByRole('button', { name: 'Cancel', exact: true }).click();
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
 });
 
@@ -89,7 +89,7 @@ test('SPECIALIZATION-02: changing the preference during a Run keeps the Run and 
   await finishFromMap(page);
   await page.getByTestId('adventure-result').getByRole('button', { name: 'Done', exact: true }).click();
   // The next adventure defaults to Cycle; the finished Run kept its own mode.
-  await home(page).getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await home(page).getByRole('button', { name: 'Play', exact: true }).click();
   await expect(option(page, 'cycle')).toHaveAttribute('aria-checked', 'true');
   await expect(option(page, 'cycle')).toContainText('Default');
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();

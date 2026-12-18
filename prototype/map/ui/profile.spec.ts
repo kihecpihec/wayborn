@@ -98,7 +98,7 @@ test('MAP-06: the standard style chosen in Settings applies to the Map and survi
     await expect(styleButton).toHaveAccessibleName(/standard\. Switch to pixel/);
     // The map document loads Leaflet over the network; give it longer than the default 5 s.
     await expect(attribution).toContainText('OpenStreetMap contributors', { timeout: 20000 });
-    await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+    await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
   }
   // The Map's own control and Settings agree.
@@ -135,6 +135,6 @@ test('SPECIALIZATION-05: Profile shows the specialization and its Change action 
   await page.getByTestId('specialization-screen').getByRole('button', { name: 'Back' }).click();
   await expect(profile.getByRole('button', { name: 'Specialization: Cyclist. Change' })).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await page.getByTestId('map-home').getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await page.getByTestId('map-home').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('mode-option-cycle')).toBeChecked();
 });

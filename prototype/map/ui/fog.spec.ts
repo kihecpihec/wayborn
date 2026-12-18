@@ -64,7 +64,7 @@ test('FOG-04: revealed ground shows unchanged terrain, only pending ground is ou
   await stubGps(page, 'forbid');
   await register(page);
   await expect.poll(() => mapFrame(page)?.evaluate(() => !!(window as any).wbFog?.at)).toBe(true);
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   // The renderer receives the DiscoveryView the session builds (confirmed and pending rings).
   // This account has none, so the test supplies one and keeps the app from replacing it.
   await mapFrame(page).evaluate((discovery) => {

@@ -333,7 +333,7 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(page.getByText('4 / 4')).toBeVisible();
   await page.getByTestId('onboarding-area-continue').click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
-  await page.getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('mode-option-run')).toBeChecked();
   await expect.poll(async () => {
     const users = await admin().auth.admin.listUsers({ perPage: 1000 });

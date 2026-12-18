@@ -81,6 +81,8 @@ async function player(cls: string | null = "player", agree = true): Promise<Play
   const name = `S${randomUUID().replace(/-/g, "").slice(0, 10)}`;
   assert.equal((await client.rpc("set_display_name", { p_name: name })).data.status, "ok");
   if (cls) assert.equal((await rpc(admin, "account_class_set", { p_user: data.user!.id, p_class: cls })).status, "ok");
+  // Sign-up classifies every account as a player; an unclassified account needs the row removed explicitly.
+  else sql(`delete from account_classes where user_id = '${data.user!.id}'`);
   if (agree) assert.equal((await rpc(client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" })).status, "ok");
   return { id: data.user!.id, name, client };
 }
@@ -760,4 +762,128 @@ test("LEAGUES-01 LEAGUES-02 first attainment resolves both cutoffs, repeat settl
   for(let i=0;i<2;i++)assert.equal(sql(`select league_settle('${c.id}')`),"settled");
   assert.equal(sql(`select string_agg(next_tier::text,',' order by place) from league_seats where competition_id='${c.id}'`),expected);
   assert.equal(sql(`select string_agg(settled_tier::text,',' order by place) from league_seats where competition_id='${c.id}'`),expected);
+});
+
+// Frontier activation (D31 revision 10): server attribution, default class, the 14-day official calendar and the service
+// pass. SQL scenarios run in one transaction that is rolled back, so the shared local database keeps its seasons.
+describe("Frontier activation", () => {
+  const run = (body: string) => {
+    const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL], {
+      input: [
+        "begin;",
+        "set local client_min_messages = warning;",
+        "create temp table r(k text, v jsonb);",
+        "create function pg_temp.attempt(q text) returns text language plpgsql as $f$",
+        "begin execute q; return 'ok'; exception when others then return sqlerrm; end $f$;",
+        `do $$ ${body} $$;`,
+        "select k || '=' || v::text from r order by k;",
+        "rollback;",
+      ].join("\n"),
+      encoding: "utf8",
+    });
+    return Object.fromEntries(out.trim().split("\n").map((l) => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))]));
+  };
+  // A real (non-fixture) release: two unit squares sharing the border x = 1 (002 west, 001 east) in a 2 x 1 country mask.
+  const release = `
+    delete from public.competition_settings where key = 'test_controls';
+    insert into public.boundary_releases (version, country, digest, source, licence, attribution, algorithm)
+      values ('activation-test', 'SI', encode(extensions.gen_random_bytes(32), 'hex'), 'synthetic squares', 'test only',
+              'Synthetic', 'h3-r11-centre-inclusive-lower-code-v1');
+    insert into public.municipalities values ('activation-test', '001', 'East'), ('activation-test', '002', 'West');
+    insert into public.boundary_shapes values
+      ('activation-test', '002', extensions.st_multi(extensions.st_makeenvelope(0, 0, 1, 1, 4326))),
+      ('activation-test', '001', extensions.st_multi(extensions.st_makeenvelope(1, 0, 2, 1, 4326)));
+    insert into public.boundary_masks values ('activation-test', extensions.st_multi(extensions.st_makeenvelope(0, 0, 2, 1, 4326)));
+    update public.boundary_releases set sealed_at = now() where version = 'activation-test';`;
+  const q = (text: string) => text.replaceAll("'", "''");
+
+  test("a new account is a player without any operator step", async () => {
+    const { data, error } = await admin.auth.admin.createUser({ email: `${randomUUID()}@example.test`, password: randomUUID(), email_confirm: true });
+    assert.ifError(error);
+    created.push(data.user!.id);
+    assert.equal(sql(`select class from account_classes where user_id = '${data.user!.id}'`), "player");
+  });
+
+  test("captured cell centres map to the covering municipality, the lower code on a shared border, outside otherwise", () => {
+    const got = run(`begin ${release}
+      insert into r values ('mapped', to_jsonb(public.scoreboard_map_cells(
+        array['8b0000000000aff', '8b0000000000bff', '8b0000000000cff', '8b0000000000dff'],
+        array[0.5, 1.0, 1.5, 5.0]::float8[], array[0.5, 0.5, 0.5, 0.5]::float8[])));
+      insert into r values ('releases', to_jsonb((select count(*) from public.boundary_releases b where b.sealed_at is not null
+        and not b.fixture and exists (select 1 from public.boundary_masks m where m.version = b.version))));
+      insert into r values ('rows', (select jsonb_object_agg(cell, coalesce(code, 'outside')) from public.cell_regions where version = 'activation-test'));
+      insert into r values ('retry', to_jsonb(public.scoreboard_map_cells(array['8b0000000000aff'], array[1.5]::float8[], array[0.5]::float8[])));
+      insert into r values ('kept', to_jsonb((select code from public.cell_regions where version = 'activation-test' and cell = '8b0000000000aff')));
+      insert into r values ('mismatch', to_jsonb(pg_temp.attempt('${q("select public.scoreboard_map_cells(array['8b0000000000aff'], array[]::float8[], array[]::float8[])")}')));
+      insert into r values ('client', to_jsonb(has_function_privilege('authenticated', 'public.scoreboard_map_cells(text[], double precision[], double precision[])', 'execute')));
+      insert into r values ('sealed', to_jsonb(pg_temp.attempt('${q("delete from public.boundary_shapes where version = 'activation-test'")}')));
+    end`);
+    assert.equal(got.mapped, 4 * got.releases, "every cell is mapped once into each sealed real release");
+    assert.deepEqual(got.rows, { "8b0000000000aff": "002", "8b0000000000bff": "001", "8b0000000000cff": "001", "8b0000000000dff": "outside" });
+    assert.deepEqual([got.retry, got.kept], [0, "002"], "a retry never changes an existing mapping");
+    assert.match(got.mismatch, /invalid_payload/);
+    assert.equal(got.client, false, "players cannot attribute cells");
+    assert.match(got.sealed, /boundary_release_sealed/);
+  });
+
+  test("the official season runs eight 14-day rounds; the service pass registers each round and seeds its league once", () => {
+    const launch = (at: string, confirm: string) => `pg_temp.attempt(format('select public.season_launch_frontier(%L, %L)', ${at}, '${confirm}'))`;
+    const got = run(`declare first_monday timestamptz; official integer; begin ${release}
+      update public.competitions set status = 'cancelled' where status in ('scheduled', 'active', 'final');
+      first_monday := date_trunc('week', (now() at time zone 'UTC') + interval '8 days') at time zone 'UTC';
+      insert into r values ('no_confirm', to_jsonb(${launch("first_monday", "yes")}));
+      insert into r values ('soon', to_jsonb(${launch("now() + interval '2 hours'", "LAUNCH OFFICIAL SEASON")}));
+      insert into r values ('tuesday', to_jsonb(${launch("first_monday + interval '1 day'", "LAUNCH OFFICIAL SEASON")}));
+      insert into r values ('launch', public.season_launch_frontier(first_monday, 'LAUNCH OFFICIAL SEASON'));
+      insert into r values ('twice', to_jsonb(${launch("first_monday + interval '14 days'", "LAUNCH OFFICIAL SEASON")}));
+      select id into official from public.seasons where kind = 'official';
+      insert into r values ('calendar', (select jsonb_agg(jsonb_build_array(round, extract(epoch from ends_at - starts_at)::int,
+        starts_at = first_monday + (round - 1) * interval '14 days') order by round) from public.competitions where season_id = official));
+      insert into r values ('season_end', to_jsonb((select ends_at = first_monday + interval '112 days' from public.seasons where id = official)));
+      insert into r values ('beta_ends', to_jsonb((select ends_at = first_monday from public.seasons where kind = 'beta' and status = 'active')));
+      insert into r values ('tick', public.frontier_tick());
+      insert into r values ('tick_again', public.frontier_tick());
+      insert into r values ('registered', (select jsonb_agg(jsonb_build_array(s.season_round, s.boundary_version) order by s.season_round)
+        from public.scoreboard_rounds s join public.competitions c on c.id = s.competition_id where c.season_id = official));
+      insert into r values ('leagues', to_jsonb((select count(*) from public.league_rounds l join public.competitions c on c.id = l.competition_id where c.season_id = official)));
+      insert into r values ('client', to_jsonb(has_function_privilege('authenticated', 'public.frontier_tick()', 'execute')
+        or has_function_privilege('authenticated', 'public.season_launch_frontier(timestamptz, text, text)', 'execute')));
+    end`);
+    assert.match(got.no_confirm, /confirmation_required/);
+    assert.match(got.soon, /invalid_schedule/);
+    assert.match(got.tuesday, /Monday/);
+    assert.equal(got.launch.status, "scheduled");
+    assert.match(got.twice, /official_season_exists/);
+    assert.deepEqual(got.calendar, [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, 14 * 86_400, true]));
+    assert.equal(got.season_end, true, "8 x 14 days = 112 days");
+    assert.equal(got.beta_ends, true, "the beta preseason ends when the first official round starts");
+    assert.deepEqual(got.tick, { registered: 8, seeded: 8, locked: 0, settled: 0 });
+    assert.deepEqual(got.tick_again, { registered: 0, seeded: 0, locked: 0, settled: 0 }, "the pass is idempotent");
+    assert.deepEqual(got.registered, [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [n, "activation-test"]));
+    assert.equal(got.leagues, 8);
+    assert.equal(got.client, false);
+  });
+
+  test("a lone qualifying guild keeps its tier, so settlement never stalls", async () => {
+    const [member] = await many(1), c = await round();
+    await start(c);
+    const g = randomUUID();
+    try {
+      sql(`update scoreboard_rounds set season_round = 2 where competition_id = '${c.id}';
+        insert into league_rounds (competition_id, locked_at) values ('${c.id}', now());
+        insert into guilds(id, name, name_key, emblem) values ('${g}', 'Lone', '${g}', 'heron');
+        insert into guild_members(user_id, guild_id, role) values ('${member.id}', '${g}', 'leader');
+        insert into competition_rosters(competition_id, guild_id, members) values ('${c.id}', '${g}', 1);
+        insert into competition_roster_members(competition_id, user_id, guild_id) values ('${c.id}', '${member.id}', '${g}');
+        insert into league_seats(competition_id, guild, tier, pool) values ('${c.id}', '${g}', 3, 1)`);
+      await capture(member, cellsIn(12, MARIBOR));
+      assert.equal(sql(`select destination from league_positions('${c.id}') where guild = '${g}'`), "3");
+      await freeze(c);
+      await release_(c);
+      assert.equal(sql(`select league_settle('${c.id}')`), "settled");
+      assert.equal(sql(`select settled_tier || ',' || next_tier from league_seats where competition_id = '${c.id}'`), "3,3");
+    } finally {
+      sql(`delete from guilds where id = '${g}'`);
+    }
+  });
 });
