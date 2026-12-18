@@ -15,6 +15,7 @@ import { newPlaces } from "./adventureSummary";
 import { resultModel, type ResultModel } from "./adventureResultModel";
 import { confirmedCaptureLine, durationLabel, heldNow, pendingCaptureLine } from "../territory/captureSummary";
 import { ZoneImage } from "../territory/ZoneImage";
+import { AdventureStanding } from "../scoreboard/AdventureStanding";
 import { ShareRow } from "../social/ShareRow";
 import { AdventureRewards, TrialComparisonRow, useAdventureRewards } from "../progression/AdventureRewards";
 import { summaryDistance, summaryDuration } from "../progressDisplay";
@@ -251,6 +252,7 @@ export function AdventureResultView({
               label={`Level ${lv.level}, ${grouped(lv.confirmedXp)} of ${grouped(lv.end)} XP confirmed`} />
           </View>
           {explain && model.note ? <AppText variant="rowValue" tone="textSecondary">{model.note}</AppText> : null}
+          {expeditionId && !inline && <AdventureStanding key={expeditionId} id={expeditionId} />}
           {rewards}
           <View style={styles.after}>
             <Rule style={styles.breakdownRule} />

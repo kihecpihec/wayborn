@@ -47,11 +47,12 @@ export async function registerOnly(page: Page) {
   return { email, password };
 }
 
-/** Skips the username (ENT-04), specialization (ENT-05), location (ENT-06 "Not now") and intro (ENT-07 "Skip") steps. */
+/** Skips the username (ENT-04), specialization (ENT-05), location (ENT-06 "Not now"), area (SCOREBOARD-20 "Continue") and intro (ENT-07 "Skip") steps. */
 export async function finishOnboarding(page: Page) {
   await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
+  await page.getByTestId("onboarding-area-continue").click();
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
 }
 

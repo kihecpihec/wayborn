@@ -1,4 +1,4 @@
-// The Guild tab (design/simplicity 07 and 08) includes Weekly Frontier for members and solo players. Every state
+// The Guild tab (design/simplicity 07 and 08) includes Frontier for members and solo players. Every state
 // is explained: loading, offline, the wait after leaving.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -131,7 +131,7 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
         ))}
       </View>
       <Rule style={styles.hitsRule} />
-      <FlatRow testID="guild-frontier" icon="flag" title="Weekly Frontier" height={72} onPress={() => router.push("/frontier")} />
+      <FlatRow testID="guild-frontier" icon="flag" title="Frontier" height={72} onPress={() => router.push("/frontier")} />
     </TabScreen>
   );
 }
@@ -206,7 +206,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
           <FlatRow testID="guild-territory-card" icon="map" title="Guild territory" detail={territoryNote} height={72} onPress={() => open("territory")} />
         </View>
         <FlatRow testID="guild-members-card" icon="friends" title="Members" accessibilityLabel={`${guild.members} members`} height={68} onPress={() => open("members")} />
-        <FlatRow testID="guild-frontier" icon="flag" title="Weekly Frontier" value={frontier} height={68} onPress={() => router.push("/frontier")} />
+        <FlatRow testID="guild-frontier" icon="flag" title="Frontier" value={frontier} height={68} onPress={() => router.push("/frontier")} />
       </View>
     </TabScreen>
   );

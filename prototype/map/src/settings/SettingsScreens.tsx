@@ -1,5 +1,6 @@
 // Profile settings and its pages (design/simplicity 37, 38 and 40): flat rows, one rule between groups.
 import React, { useCallback } from "react";
+import { useStandingsSummary } from "../scoreboard/StandingsScreens";
 import { Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -53,6 +54,7 @@ export function SettingsScreen() {
   const { api } = useSocial();
   const { displayName } = useTerritoryProfile();
   const [sharing, setSharing] = React.useState<string>();
+  const standings = useStandingsSummary();
   useFocusEffect(useCallback(() => {
     let live = true;
     void api.sharingPrefs().then(prefs => {
@@ -63,7 +65,7 @@ export function SettingsScreen() {
       setSharing(undefined);
     };
   }, [api]));
-  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing") => () =>
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing" | "/profile/standings") => () =>
     router.push(path);
   return (
     <PushedScreen title="Settings" testID="settings-screen" onBack={back}>
@@ -74,6 +76,7 @@ export function SettingsScreen() {
         <FlatRow icon="map" title="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} height={66} onPress={open("/profile/map-display")} />
         <Rule style={styles.rule} />
         <FlatRow testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={66} onPress={open("/profile/sharing")} />
+        <FlatRow testID="settings-standings" icon="stats" title="Standings" value={standings} height={66} onPress={open("/profile/standings")} />
         <FlatRow testID="settings-notifications" icon="bell" title="Notifications" height={66} onPress={open("/profile/notifications")} />
         <FlatRow testID="settings-blocked" icon="block" title="Blocked players" height={66} onPress={open("/profile/blocked")} />
         <FlatRow icon="location" title="Location" value={location.value} height={66} onPress={open("/profile/location")} />
@@ -241,7 +244,7 @@ export function AboutScreen() {
         <ListRow label="OpenFreeMap" value="Tiles" onPress={open(links.openFreeMap)} accessibilityHint="Opens in your browser" />
         <ListRow label="OpenMapTiles" value="Schema" onPress={open(links.openMapTiles)} accessibilityHint="Opens in your browser" />
       </ListGroup>
-      <ListFootnote text="Map data © OpenStreetMap contributors, available under the Open Database License. The pixel map is drawn on this device from OpenFreeMap vector tiles and OpenStreetMap details; the standard map uses OpenStreetMap tiles. Attribution stays on the map in both styles." />
+      <ListFootnote text="Map data and Slovenian municipality boundaries © OpenStreetMap contributors, available under the Open Database License. Nearby country outlines from Natural Earth. The pixel map is drawn on this device from OpenFreeMap vector tiles and OpenStreetMap details; the standard map uses OpenStreetMap tiles. Attribution stays on the map in both styles." />
       <Label title="Licences" />
       <ListGroup>
         <ListRow label="Leaflet" value="BSD-2-Clause" />

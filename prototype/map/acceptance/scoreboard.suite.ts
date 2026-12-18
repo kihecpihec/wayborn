@@ -217,7 +217,7 @@ describe("scoring evidence", () => {
     assert.equal(old.phase, "review");
     assert.equal(old.own.points, 1, "only the end-minus-1-ms claim is frozen in the old round");
     assert.equal(await points(p, b, "SI"), 1, "only the claim at the end enters the new round");
-    assert.equal(sql(`select count(*) from scoreboard_scores where competition_id = '${a.id}' and user_id = '${p.id}'`), "2", "one frozen row per scope");
+    assert.equal(sql(`select count(*) from scoreboard_scores where competition_id = '${a.id}' and user_id = '${p.id}'`), "4", "combined and activity rows for both scopes");
   });
 
   test("SCOREBOARD-14 nine cells in each of two municipalities and a foreign claim give no local place and 18 national points", async () => {
@@ -363,6 +363,8 @@ describe("ranks and publication", () => {
     assert.deepEqual(board.podium.map((r: Result) => r.rank), [1, 2, 3]);
     assert.equal(board.own.rank, 4);
     assert.equal(board.own.gap, 2);
+    assert.equal(board.own.name, p19.name, "the pinned row shows the viewer's own name");
+    assert.deepEqual(board.own.look, board.rows[3].look, "and the same appearance as the viewer's published row");
   });
 
   test("SCOREBOARD-05 blocked rivals stay without a profile, opted-out friends and revoked leaders never leak through a cursor", async () => {
@@ -388,7 +390,11 @@ describe("ranks and publication", () => {
     assert.equal(rival.profile, false, "no profile link across a block");
     assert.equal(all.some((r) => r.name === friend.name), false, "an opted-out friend is not published");
     for (const r of all) assert.deepEqual(Object.keys(r).sort(), ["look", "mine", "name", "points", "profile", "rank"]);
-    assert.doesNotMatch(JSON.stringify(page), /8b[0-9a-f]{13}|capturedAt|"at"|latitude|longitude/, "no geometry, cells or activity times");
+    // A SHA-256 signature can contain a 15-hex H3-looking substring by chance.
+    // Validate its whole format separately, and check every other field for sensitive data.
+    const { next: cursor, ...body } = page;
+    assert.match(cursor, /^3\.[a-f0-9]{64}$/);
+    assert.doesNotMatch(JSON.stringify(body), /8b[0-9a-f]{13}|capturedAt|"at"|latitude|longitude/, "no geometry, cells or activity times");
 
     const ls = await settings(entrants[0]);
     assert.equal((await rpc(entrants[0].client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: ls.revision })).status, "ok");
@@ -410,6 +416,7 @@ describe("ranks and publication", () => {
     assert.equal(sparse.suppressed, true);
     assert.deepEqual([sparse.rows, sparse.podium, sparse.own.rank, sparse.own.gap, sparse.total], [[], [], null, null, null]);
     assert.equal(sparse.own.points, 15, "own points stay available");
+    assert.equal(sparse.own.name, qualifiers[0].name, "a suppressed board still shows only the viewer's own name");
     await capture(fifth, cellsIn(1, MARIBOR));
     assert.equal((await view(qualifiers[0], c, MARIBOR)).rows.length, 5);
     await freeze(c);
@@ -508,6 +515,8 @@ describe("ranks and publication", () => {
     const [s1, s2] = [await settings(one), await settings(two)];
     assert.deepEqual([s1.municipality, s1.agreed], [MARIBOR, true]);
     assert.deepEqual([s2.municipality, s2.agreed], [HOCE, false]);
+    // Settings shows the remembered municipality by name, from the newest usable release.
+    assert.deepEqual([s1.municipalityLabel, s2.municipalityLabel], ["Maribor", "Hoče - Slivnica"]);
     assert.equal((await view(one, c, "SI")).own.points, 11);
     assert.equal((await view(two, c, "SI")).own.points, 12);
     assert.equal((await view(one, { id: c.id } as Round, undefined as unknown as string, {})).scope.code, MARIBOR, "default scope is the remembered municipality");
@@ -570,7 +579,10 @@ describe("selection, agreement and transition", () => {
       select scoreboard_register_round('${c.id}', '${live}')->>'status'`)!, /invalid_calendar/);
     assert.match(attempt(`update competitions set starts_at = '${monday}', ends_at = '${monday}'::timestamptz + interval '14 days' where id = '${c.id}';
       select scoreboard_register_round('${c.id}', '${release}')->>'status'`)!, /fixture_boundary/);
-    assert.match(attempt(`update competitions set starts_at = '${monday}', ends_at = '${monday}'::timestamptz + interval '14 days' where id = '${c.id}';
+    assert.match(attempt(`insert into seasons (number,name,starts_at,claims_from,first_round_at,ends_at,rounds,round_seconds)
+      values (987654,'Calendar test','${monday}','${monday}','${monday}','${monday}'::timestamptz+interval '112 days',8,1209600);
+      update competitions set season_id=(select id from seasons where number=987654),round=3,
+        starts_at='${monday}'::timestamptz+interval '28 days',ends_at='${monday}'::timestamptz+interval '42 days' where id='${c.id}';
       select scoreboard_register_round('${c.id}', '${live}')->>'status'`)!, /registered/, "a future Monday 14-day round on a sealed licensed release registers");
     assert.equal(sql(`select count(*) from scoreboard_rounds where competition_id = '${c.id}'`), "0", "every attempt rolled back");
     assert.equal(sql(`select value from competition_settings where key = 'test_controls'`), "on");
@@ -596,4 +608,156 @@ describe("selection, agreement and transition", () => {
     for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
     assert.equal((await rows(others[0], next, "SI")).some((r) => r.name === p.name), true, "no new prompt in the next round");
   });
+});
+
+test("SCOREBOARD-28 activity is assigned after deduplication and survives release", async () => {
+  const p = await player();
+  const c = await round();
+  await start(c);
+  const first = cellsIn(10, MARIBOR);
+  await capture(p, first);
+  await capture(p, first, "run");
+  await capture(p, cellsIn(10, MARIBOR), "cycle");
+  for (const phase of ["active", "review", "released"]) {
+    if (phase === "review") await freeze(c);
+    if (phase === "released") await release_(c);
+    for (const scope of [MARIBOR, "SI"]) {
+      for (const [mode, expected] of Object.entries({ all: 20, walk: 10, run: 0, cycle: 10 })) {
+        const board = await view(p, c, scope, { p_mode: mode });
+        assert.equal(board.phase, phase);
+        assert.equal(board.own.points, expected);
+        assert.equal(board.suppressed, true);
+        assert.deepEqual(board.rows, []);
+      }
+    }
+  }
+  assert.equal((await view(p,c,"SI",{p_mode:"fly"})).status,"invalid");
+});
+
+test("SCOREBOARD-30 expedition standing is private and linked to scored ground", async () => {
+  const [p, other] = await many(2);
+  const c = await round();
+  await start(c);
+  const cells = cellsIn(12, MARIBOR);
+  const a = await capture(p, cells);
+  const result = (player: Player, id: string) => rpc(player.client, "scoreboard_outcome", { p_expedition: id });
+  const outcome = await result(p, a.id);
+  assert.equal(outcome.competition.id, c.id);
+  assert.equal(outcome.own.points, 12);
+  assert.equal((await result(other,a.id)).status,"none");
+  assert.equal((await result(p,(await capture(p,cells)).id)).status,"none");
+});
+
+test("LEAGUES-09 final promotion precedes reset and group access is private", async () => {
+  const members = await many(4);
+  const c = await round();
+  await start(c);
+  sql(`insert into league_rounds(competition_id,locked_at) values ('${c.id}',now())`);
+  sql(`update scoreboard_rounds set season_round=8 where competition_id='${c.id}'`);
+  for (const [i,p] of members.entries()) {
+    await capture(p,cellsIn(20-i,MARIBOR));
+    sql(`insert into league_seats(competition_id,player,tier,pool) values ('${c.id}','${p.id}',3,1)`);
+  }
+  sql(`insert into league_choices(player,enabled) select player,true from league_seats where competition_id='${c.id}'`);
+  const read = (p: Player)=>rpc(p.client,"league_view",{p_competition:c.id,p_guild:false});
+  assert.equal((await read(await player())).status,"unseated");
+  const board = await read(members[0]);
+  assert.deepEqual(board.rows.map((v:Result)=>v.toTier),[4,3,3,2]);
+  assert.equal(board.rows[0].mine,true);
+  await rpc(members[1].client,"scoreboard_visibility_set",{p_local:true,p_national:false,p_revision:1});
+  const hidden = (await read(members[0])).rows[1];
+  assert.equal(hidden.name,null);
+  assert.equal(hidden.points,null);
+  await freeze(c);
+  await release_(c);
+  assert.equal(sql(`select league_settle('${c.id}')`),"settled");
+  assert.equal((await read(members[0])).nextTier,2);
+  assert.equal(sql(`select league_settle('${c.id}')`),"settled");
+  assert.equal((await read(members[0])).nextTier,2);
+});
+
+test("LEAGUES-08 seeded groups lock once and reject late enrollment",async()=>{
+  const entrants=await many(31);
+  // Place this snapshot before any other fixture's choice, including the previous UI run.
+  const c=await round({from:-86400000*30,to:3600000});
+  sql(`insert into league_choices(player,enabled,recorded_at) values ${entrants.map(p=>`('${p.id}',true,to_timestamp(${c.startsAt}/1000.0)-interval '1 second')`).join(",")}`);
+  sql(`insert into league_rounds (competition_id) values ('${c.id}')`);
+  await start(c);
+  const late=await player();
+  assert.equal((await rpc(late.client,"league_enroll",{p_enabled:true,p_revision:0})).status,"ok");
+  const groups=()=>sql(`select string_agg(n::text,',' order by n desc) from (select count(*) n from league_seats where competition_id='${c.id}' and player is not null group by pool) g`);
+  for(let i=0;i<2;i++){
+    assert.equal(sql(`select league_lock('${c.id}')`),"locked");
+    assert.equal(groups(),"16,15");
+    assert.equal((await rpc(late.client,"league_view",{p_competition:c.id})).status,"unseated");
+  }
+  assert.ok((await late.client.rpc("league_lock",{p_round:c.id})).error);
+  assert.ok((await late.client.from("league_seats").select("*")).error);
+  assert.equal(sql(`select count(*) from league_positions('${c.id}') where place is not null or destination<>tier`),"0");
+  sql(`delete from league_rounds where competition_id='${c.id}'`);
+});
+
+test("LEAGUES-10 guild counts a shared cell once and only its top fifteen contributors",async()=>{
+  const members=await many(16);
+  const c=await round();
+  await start(c);
+  const guild=randomUUID();
+  sql(`insert into guilds(id,name,name_key,emblem) values ('${guild}','Test league','${guild}','heron');
+    insert into competition_rosters(competition_id,guild_id,members) values ('${c.id}','${guild}',16);
+    insert into competition_roster_members(competition_id,user_id,guild_id) values ${members.map(p=>`('${c.id}','${p.id}','${guild}')`).join(",")}`);
+  const shared=cellsIn(1,MARIBOR);
+  for(const [i,p] of members.entries()) await capture(p,[...cellsIn(i===15?1:2,MARIBOR),...shared]);
+  assert.equal(sql(`select sum(points),sum(points) filter(where counted),count(*) filter(where counted) from league_contributions('${c.id}')`),"32|31|15");
+  sql(`delete from guilds where id='${guild}'`);
+});
+
+test("LEAGUES-09 Heron promotes in the last round, then resets from Platinum to Silver", async () => {
+  const members=await many(4), c=await round();
+  await start(c);
+  const guilds=members.map(()=>randomUUID());
+  try {
+    sql(`update scoreboard_rounds set season_round=8 where competition_id='${c.id}';
+      insert into league_rounds (competition_id,locked_at) values ('${c.id}',now())`);
+    for (const [i,p] of members.entries()) {
+      const g=guilds[i];
+      sql(`insert into guilds(id,name,name_key,emblem) values ('${g}','${i?"Peer"+i:"Heron"}','${g}','heron');
+        insert into guild_members(user_id,guild_id,role) values ('${p.id}','${g}','leader');
+        insert into competition_rosters(competition_id,guild_id,members) values ('${c.id}','${g}',1);
+        insert into competition_roster_members(competition_id,user_id,guild_id) values ('${c.id}','${p.id}','${g}');
+        insert into league_seats(competition_id,guild,tier,pool) values ('${c.id}','${g}',3,1)`);
+      await capture(p,cellsIn(20-i,MARIBOR));
+    }
+    const read=()=>rpc(members[0].client,"league_view",{p_competition:c.id,p_guild:true});
+    const live=await read();
+    assert.equal(live.rows[0].name,"Heron");
+    assert.equal(live.contribution.points,20);
+    await freeze(c);
+    await release_(c);
+    assert.equal(sql(`select league_settle('${c.id}')`),"settled");
+    const final=await read();
+    assert.deepEqual([final.status,final.place,final.settledTier,final.nextTier],["released",1,4,2]);
+  } finally {
+    sql(`delete from guilds where id in (${guilds.map(id=>`'${id}'`).join(",")})`);
+  }
+});
+
+test("LEAGUES-01 LEAGUES-02 first attainment resolves both cutoffs, repeat settlement keeps one result",async()=>{
+  const members=await many(30),c=await round();
+  // The disposable competition sequence is unrelated to the round within the season.
+  sql(`update scoreboard_rounds set season_round=3 where competition_id='${c.id}'`);
+  await start(c);
+  sql(`insert into league_rounds(competition_id,locked_at) values ('${c.id}',now());
+    insert into league_seats(competition_id,player,tier,pool) values ${members.map(p=>`('${c.id}','${p.id}',2,1)`).join(",")}`);
+  for (const [i,p] of members.entries()) await capture(p,cellsIn(40-i,MARIBOR));
+  const order=()=>sql(`select string_agg(destination::text,',' order by place) from league_positions('${c.id}')`);
+  const expected="3,3,3,3,3,3,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1";
+  assert.equal(order(),expected);
+  for(const i of [6,24])await capture(members[i],cellsIn(1,MARIBOR));
+  assert.equal(order(),expected);
+  for(const i of [5,23])assert.equal(sql(`select place from league_positions('${c.id}') where player='${members[i].id}'`),String(i+1));
+  await freeze(c);
+  await release_(c);
+  for(let i=0;i<2;i++)assert.equal(sql(`select league_settle('${c.id}')`),"settled");
+  assert.equal(sql(`select string_agg(next_tier::text,',' order by place) from league_seats where competition_id='${c.id}'`),expected);
+  assert.equal(sql(`select string_agg(settled_tier::text,',' order by place) from league_seats where competition_id='${c.id}'`),expected);
 });
