@@ -1,0 +1,256 @@
+{
+  "S01": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Local",
+    "frameName": "S01  /  Frontier · Local",
+    "export": "review/S01.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-07",
+      "SCOREBOARD-09",
+      "SCOREBOARD-10"
+    ],
+    "sha256": "bfa2d92108563dcaa7e22112e46f6b09373334321a96f0f27cf0fae2de20e9b1"
+  },
+  "S02": {
+    "page": "01 · Frontier",
+    "title": "Frontier · National",
+    "frameName": "S02  /  Frontier · National",
+    "export": "review/S02.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-05",
+      "SCOREBOARD-14",
+      "SCOREBOARD-27"
+    ],
+    "sha256": "d8d9ba53a5e265c1c30ad0326a620c79664cc422995a43ca25718eaca460fd44"
+  },
+  "S03": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Guilds",
+    "frameName": "S03  /  Frontier · Guilds",
+    "export": "review/S03.png",
+    "kind": "Proposed",
+    "features": [
+      "COMPETITION"
+    ],
+    "sha256": "9e8fce969a7e102a6f72db5bc87d47e655b5f784393451440304fd585da81cc7"
+  },
+  "S04": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Activity boards",
+    "frameName": "S04  /  Frontier · Activity boards",
+    "export": "review/S04.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "699d92160f21a1d51400952e7253fff46987b6a847723c53e2a8d0984da57cd3"
+  },
+  "S05": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Not placed yet",
+    "frameName": "S05  /  Frontier · Not placed yet",
+    "export": "review/S05.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-14"
+    ],
+    "sha256": "ed6a286017e6f4392468fd69606605b9c961344f90c7da0181d224af1306a05c"
+  },
+  "S06": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Too few players",
+    "frameName": "S06  /  Frontier · Too few players",
+    "export": "review/S06.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-08"
+    ],
+    "sha256": "2b7901bb67eb1992c6a987c134016e0d05fb8a3529d0c1e48a4dc2a335ce7642"
+  },
+  "S07": {
+    "page": "01 · Frontier",
+    "title": "Frontier · Hidden from standings",
+    "frameName": "S07  /  Frontier · Hidden from standings",
+    "export": "review/S07.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-19"
+    ],
+    "sha256": "7964afcda050b95187dd9223ec907a087615f7679e9f4a56cfc80c0507a8e014"
+  },
+  "S08": {
+    "page": "02 · States",
+    "title": "Frontier · Offline during an adventure",
+    "frameName": "S08  /  Frontier · Offline during an adventure",
+    "export": "review/S08.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-09",
+      "SCOREBOARD-25"
+    ],
+    "sha256": "e0db3e02008179fbbde5c50c1b95cb19e33b76c76381743a363fbea3feef870a"
+  },
+  "S09": {
+    "page": "02 · States",
+    "title": "Frontier · Updating",
+    "frameName": "S09  /  Frontier · Updating",
+    "export": "review/S09.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-11"
+    ],
+    "sha256": "9a74e19cc17dbe9ffce40292cb2a344afe6a94554a2f945dc768b403c81803a3"
+  },
+  "S10": {
+    "page": "02 · States",
+    "title": "Frontier · In review",
+    "frameName": "S10  /  Frontier · In review",
+    "export": "review/S10.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-12"
+    ],
+    "sha256": "e424cc0b9c9844db4174d94b11cd167df0f9495e80d150a22f3baafe118556bb"
+  },
+  "S11": {
+    "page": "02 · States",
+    "title": "Frontier · Round finished",
+    "frameName": "S11  /  Frontier · Round finished",
+    "export": "review/S11.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-12",
+      "SCOREBOARD-04"
+    ],
+    "sha256": "76ad779dbf6d3be20e7b9fa64423b27d47f65ec5ae27a4f82c1a6ee490dc85e2"
+  },
+  "S12": {
+    "page": "02 · States",
+    "title": "Frontier · No round yet",
+    "frameName": "S12  /  Frontier · No round yet",
+    "export": "review/S12.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-23"
+    ],
+    "sha256": "4d750083cbe290ef3b653b4fc637020770a3d93e4232bd72abc154866fce64e4"
+  },
+  "S13": {
+    "page": "03 · Privacy and area",
+    "title": "Standings agreement",
+    "frameName": "S13  /  Standings agreement",
+    "export": "review/S13.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-18",
+      "SCOREBOARD-13"
+    ],
+    "sha256": "ee5f706a8c52360c81729b288be5aa0989031fda1406b73a17dc2c44bfa59c51"
+  },
+  "S14": {
+    "page": "03 · Privacy and area",
+    "title": "Choose municipality",
+    "frameName": "S14  /  Choose municipality",
+    "export": "review/S14.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-20",
+      "SCOREBOARD-22"
+    ],
+    "sha256": "e526e5206f191c5501307321cbc14767370d1a7e8a87baa32542a453c1139268"
+  },
+  "S15": {
+    "page": "03 · Privacy and area",
+    "title": "Settings",
+    "frameName": "S15  /  Settings",
+    "export": "review/S15.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-19"
+    ],
+    "sha256": "e79c56726e795cebeb564bcd59f9ccfd98755c38c9753ea85731d81962bc7189"
+  },
+  "S16": {
+    "page": "03 · Privacy and area",
+    "title": "Settings · Standings",
+    "frameName": "S16  /  Settings · Standings",
+    "export": "review/S16.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-13",
+      "SCOREBOARD-19",
+      "SCOREBOARD-21"
+    ],
+    "sha256": "fb8e1e5cebb740648f837a4d9f3b4dd7ee298b6e587e36204f04db75bdc3e1bb"
+  },
+  "S17": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Where you play",
+    "frameName": "S17  /  Onboarding · Where you play",
+    "export": "review/S17.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-20"
+    ],
+    "sha256": "a9f929bd6d3fc7493805c11d93bd966f295401c31e39f73e506e39dbb109e2cd"
+  },
+  "S18": {
+    "page": "04 · Onboarding and location",
+    "title": "Onboarding · Country not supported",
+    "frameName": "S18  /  Onboarding · Country not supported",
+    "export": "review/S18.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-22"
+    ],
+    "sha256": "ced65e7856242f6dd68a6749592e3d8e3551fb8deac91950669bb06f214b4d38"
+  },
+  "S19": {
+    "page": "04 · Onboarding and location",
+    "title": "Frontier · Country changed",
+    "frameName": "S19  /  Frontier · Country changed",
+    "export": "review/S19.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-21"
+    ],
+    "sha256": "9d1100bf444ece4b7a195824c23a0373d1e902488d632d7f5680649d002efc11"
+  },
+  "S20": {
+    "page": "05 · Entry points",
+    "title": "Guild · Member",
+    "frameName": "S20  /  Guild · Member",
+    "export": "review/S20.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "73a095d4fe16af172166b7068080bf5ae5c01e8c84b59aab7eebb398abc084b9"
+  },
+  "S21": {
+    "page": "05 · Entry points",
+    "title": "Guild · Discover",
+    "frameName": "S21  /  Guild · Discover",
+    "export": "review/S21.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD"
+    ],
+    "sha256": "42dd2692aaa78757b2a90e460c826d5b10fc2843808c5c72fc531620514130f9"
+  },
+  "S22": {
+    "page": "05 · Entry points",
+    "title": "Adventure result · Standing",
+    "frameName": "S22  /  Adventure result · Standing",
+    "export": "review/S22.png",
+    "kind": "Proposed",
+    "features": [
+      "SCOREBOARD-01",
+      "SCOREBOARD-10"
+    ],
+    "sha256": "c75596efe1ea58493e256deb72f085d254e13555bf62070a7277d8ba4e415f59"
+  }
+}
