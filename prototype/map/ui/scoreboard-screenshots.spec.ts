@@ -138,6 +138,14 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
     await expect(page.getByTestId("standings-own")).toContainText(expected);
     await expect(page.getByTestId("standings-filter")).toContainText(label);
   }
+  // Map level chip → standing peek: the rival to pass (19 − 17 + 1) and the lead over the next one (17 − 15).
+  await page.goto("/");
+  await page.getByTestId("map-player-chip").click();
+  await expect(page.getByTestId("standing-peek-own")).toContainText("4");
+  await expect(page.getByTestId("standing-peek-above")).toContainText("3 pts to pass");
+  await expect(page.getByTestId("standing-peek-below")).toContainText("2 pts behind you");
+  await shot(page, "map-standing-peek");
+  await page.goto("/frontier");
   await page.getByRole("tab", { name: "National", exact: true }).click();
   await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
   await shot(page, "S02-national");

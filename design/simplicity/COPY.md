@@ -32,3 +32,5 @@ The register below identifies what leaves the default view and where meaning or 
 | 62, 63 | Repeated selected-option notices and general delivery explanations for a healthy device | Show active controls, “How alerts work” and the precise audience consequence. Preserve alert failure, OS permission recovery, blocked-player privacy and the unchanged scope of past adventures. |
 
 **Always retain** contextual safety, permissions, privacy, recording, attribution, synchronization, account loss, financial consequences, accessibility announcements and recovery actions. Keep working help and contextual error strings for states without a new frame. More detailed worked examples and extended gameplay explanations may later appear on the website. Do not introduce website dependencies in this pass.
+
+**Amended 18 December 2026 (D31 revision 10, owner request).** The idle Map shows the level chip again at the top left, and tapping it opens the standing peek. The Map action reads “Play” (it was “Start adventure”). The mode chooser keeps “Begin adventure” and “Cancel”.

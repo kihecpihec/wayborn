@@ -27,11 +27,31 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
     await expect(page.getByText(text).first()).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
   // No adventure, so no tab shows the active-adventure banner.
   await expect(page.getByTestId('active-adventure-banner')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('the idle Map shows the level chip; tapping it opens the standing peek, and it hides while recording', async ({ page }) => {
+  await stubGps(page, 'walk');
+  await register(page);
+  const chip = home(page).getByTestId('map-player-chip');
+  await expect(chip).toBeVisible();
+  await expect(chip.getByText(/^LV /)).toBeVisible();
+  const box = (await chip.boundingBox())!;
+  const map = (await page.getByTestId('map-home').boundingBox())!;
+  expect(box.x - map.x).toBeLessThan(40);
+  expect(box.y - map.y).toBeLessThan(120);
+  await chip.click();
+  const peek = page.getByTestId('standing-peek');
+  await expect(peek.getByText('Your standing', { exact: true })).toBeVisible();
+  await expect(peek.getByTestId('standing-peek-frontier')).toBeVisible();
+  await peek.getByRole('button', { name: 'Close', exact: true }).click();
+  await expect(peek).toHaveCount(0);
+  await startAdventure(page);
+  await expect(home(page).getByTestId('map-player-chip')).toHaveCount(0);
 });
 
 test('NAV-05: completed walks accumulate in Activity', async ({ page }) => {
@@ -54,7 +74,7 @@ test('NAV-05: completed walks accumulate in Activity', async ({ page }) => {
   }
   // The Map keeps its Start control.
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('NAV-03: Activity retains the paused walk and totals when returning to Map', async ({ page }) => {

@@ -34,7 +34,7 @@ async function pan(page: Page) {
 
 async function expectNothingRecorded(page: Page) {
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await expect(page.getByTestId('activity-screen').getByText('No adventures yet', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -74,7 +74,7 @@ test('MAP-08: recenter and returning to the Map centre on the player without an 
 test('MAP-10: an undecided permission is asked only from recenter, after an explanation', async ({ page }) => {
   await stubGps(page, 'still');
   await register(page);
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(avatar(page)).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
   await home(page).getByRole('button', { name: 'Recenter the map' }).click();

@@ -79,6 +79,16 @@ Ismar approved the following product rules and trials. Independent review and th
 - **A1–A2 · Daily streak trial.** Five minutes of validated movement qualify a day. Give one server draw per qualifying day with a 10% chance of earning one freeze. Store at most two. Automatically spend one per missed day after timely uploads settle, using only freezes earned before that miss. Preserve the streak without advancing it or earning another draw. Persist each result once across retries. Freezes cannot be purchased. Confirm the day boundary and late-upload window separately. The frozen STREAK rule currently forbids freezes. Review STREAK-01..07 and add draw replay, inventory limit, consecutive misses, late confirmation and account isolation cases.
 - **Review order.** Guild progression and ranks first, then league promotion details, season rewards by rank, streak milestones and scoreboard and league designs. Specific reward amounts and artwork still need review.
 
+### 18 December 2026 · Frontier goes live · D31 working revision 10
+
+Ismar asked for a working scoreboard delivered to beta testers by the `dev` OTA, and chose (in this discussion):
+
+- **Calendar.** Official Season 1 starts **Monday 21 December 2026 00:00 UTC** with **8 rounds of 14 days** (112 days), launched with `season_launch_frontier`. Beta round 2 (21–28 December) is cancelled. As D27 defines, the beta preseason ends and **territory ownership resets** when the first official round starts. Discoveries, XP, coins and cosmetics are kept.
+- **Accounts.** Every existing account and every new sign-up is a `player`. Operators may still reclassify reviewers or test accounts.
+- **Attribution.** The OSM release `osm-si-20261217` (ODbL, data/si) is loaded on the server as a sealed, real release with PostGIS polygons. The expeditions function maps each captured cell centre before it commits. Independent border review remains open and does not block this beta.
+- **Leagues.** A service pass (`frontier_tick`, every 5 minutes) registers rounds, seeds leagues before the start, locks them once active and settles them after release. Trial rule pending review: a lone qualifying guild keeps its tier.
+- **Map.** Restore the idle level chip (portrait, level and XP) at the top left of the Map. Tapping it opens a small standing sheet: the player above with the points needed to pass, your place, and the player below with your lead. The main Map action reads **Play** instead of Start adventure. This reverses those two simplification choices (design/simplicity HANDOFF and COPY rows 05 and 09). No OpenPencil frame exists for the sheet yet; it uses the shared standings components.
+
 ### 18 December 2026 · Frontier frames approved · D31 working revision 9
 
 Ismar approved all 29 [Frontier frames](../../design/scoreboard/README.md) and asked to start implementation. Ismar waived Hanan's independent review for this design pass. Cases SCOREBOARD-06 and 18 stay deferred for a later fix.

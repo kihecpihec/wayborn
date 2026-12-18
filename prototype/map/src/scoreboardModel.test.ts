@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { ordinal, outcomeLine, ownLine, panelState, roundLine, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
+import { nearbyStandings, ordinal, outcomeLine, ownLine, panelState, roundLine, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
 
 const own = (o: Partial<Parameters<typeof ownLine>[0]>) => ({
   name: null, look: null, points: 0, qualified: false, neededCells: 10, published: false, rank: null, place: null, private: false, gap: null, ...o,
@@ -65,5 +65,31 @@ describe("Frontier standings wording (SCOREBOARD, design/scoreboard)", () => {
     assert.equal(outcomeLine(placed(3), placed(3), "Maribor"), null);
     assert.equal(outcomeLine(placed(3), placed(4), "Maribor"), null);
     assert.equal(outcomeLine(own({ neededCells: 8 }), own({ points: 6, neededCells: 4 }), "Maribor"), "4 cells to qualify in Maribor");
+  });
+});
+
+describe("Map standing peek: the players just above and below you", () => {
+  const row = (rank: number, points: number, mine = false) => ({ rank, name: `P${rank}`, look: null, points, mine, profile: !mine });
+  const board = [row(1, 84), row(2, 71), row(3, 66), row(4, 62, true), row(5, 58), row(6, 54)];
+
+  test("a published place shows the rival to pass with the server's gap and the lead over the next one", () => {
+    const near = nearbyStandings(own({ points: 62, qualified: true, published: true, rank: 4, gap: 5 }), board);
+    assert.deepEqual(near, { reference: 4, above: { row: board[2], points: 5 }, below: { row: board[4], points: 4 }, complete: true });
+  });
+
+  test("the leader has nobody above, the last published player nobody below", () => {
+    assert.equal(nearbyStandings(own({ points: 84, qualified: true, published: true, rank: 1, gap: null }), [row(1, 84, true), row(2, 71)]).above, null);
+    const last = nearbyStandings(own({ points: 54, qualified: true, published: true, rank: 6, gap: 5 }), board.map((r) => ({ ...r, mine: r.rank === 6 })));
+    assert.deepEqual([last.above?.row.rank, last.above?.points, last.below, last.complete], [5, 5, null, false]);
+  });
+
+  test("a private place compares with the published rows around it; passing a tie needs one more point", () => {
+    const near = nearbyStandings(own({ points: 66, qualified: true, published: false, place: 3, private: true }), [row(1, 84), row(2, 66), row(4, 58)]);
+    assert.deepEqual([near.above?.row.rank, near.above?.points, near.below?.row.rank, near.below?.points], [2, 1, 4, 8]);
+  });
+
+  test("without a place yet there is nothing to compare, and a cut-off page is not complete", () => {
+    assert.deepEqual(nearbyStandings(own({ points: 3 }), board), { reference: null, above: null, below: null, complete: true });
+    assert.equal(nearbyStandings(own({ points: 62, qualified: true, published: true, rank: 4, gap: 5 }), board.slice(0, 4)).complete, false);
   });
 });

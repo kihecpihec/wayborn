@@ -24,6 +24,7 @@ import {
   CAPTURE_RULES_VERSION,
   evaluateCapture,
 } from "../../../prototype/map/src/rules/capture.ts";
+import { cellToLatLng } from "h3-js";
 
 const base = Deno.env.get("SUPABASE_URL")!;
 const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -50,6 +51,18 @@ const sha = async (text: string) =>
   ]
     .map((b) => b.toString(16).padStart(2, "0"))
     .join("");
+async function mapCells(cells: string[]) {
+  try {
+    const centres = cells.map((cell) => cellToLatLng(cell));
+    await rpc("scoreboard_map_cells", {
+      p_cells: cells,
+      p_lng: centres.map(([, lng]) => lng),
+      p_lat: centres.map(([lat]) => lat),
+    });
+  } catch (error) {
+    console.warn("scoreboard_map_cells failed", error instanceof Failure ? error.code : "error");
+  }
+}
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   const response = await fetch(`${base}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -283,6 +296,9 @@ Deno.serve(async (request: Request) => {
             ...evaluateCapture(commit.mode, samples),
           }
         : null;
+      // Frontier: attribute captured cells to municipalities before scoring sees them. Centres come from the cell ids
+      // here, never from the phone. A backend without boundaries, or a mapping error, never blocks the adventure.
+      if (capture?.cells.length) await mapCells(capture.cells);
       return json(
         await rpc("commit_submission", {
           p_user: user.id,

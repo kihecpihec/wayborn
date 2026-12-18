@@ -8,6 +8,7 @@ import { useMapStyle } from "../settings/MapStyle";
 import { useGuild } from "../guild/GuildProvider";
 import {
   Linking,
+  Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -57,12 +58,15 @@ import {
   MapSheet,
   ModeChooser,
   MapNotice,
+  PlayerChip,
   TextAction,
   color,
   confirmAction,
   haptics,
   useReduceMotion,
 } from "../ui";
+import { faceSprite } from "../avatar/sprites";
+import { useProfileModel } from "../profile/ProfileScreen";
 
 /** What the player was doing, for "Wayborn closed during your …". */
 const OUTING: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };
@@ -136,6 +140,8 @@ export default function MapHome() {
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
   const { look } = useEconomy();
+  // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
+  const profile = useProfileModel();
   const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
   const { mapLayer } = useGuild();
   const { frontier, territory: ground } = walks;
@@ -405,6 +411,7 @@ export default function MapHome() {
   const chromeTop = showHud ? top + 77 + 10 + 34 + 8 : top + 32 + 8;
   // "Reset in 2d 6h": only on the idle Map.
   const showReset = model.mode === "idle" && !choosing && !!season?.endsAt;
+  const showChip = model.mode === "idle" && !choosing && !panel;
 
   return (
     <View testID="map-home" style={styles.home}>
@@ -436,9 +443,30 @@ export default function MapHome() {
       </View>
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
+        {showChip ? (
+          <Pressable
+            testID="map-player-chip"
+            accessibilityRole="button"
+            accessibilityHint="Shows the players just above and below you"
+            hitSlop={6}
+            onPress={() => {
+              haptics.selection();
+              router.push("/standing-peek");
+            }}
+            style={({ pressed }) => [styles.playerChip, pressed && styles.pressed]}
+          >
+            <PlayerChip
+              portrait={faceSprite(look)}
+              level={profile.kind === "ready" ? profile.level : null}
+              confirmedXp={profile.kind === "ready" ? profile.confirmedXp : 0}
+              levelStartXp={profile.kind === "ready" ? profile.levelStartXp : 0}
+              levelEndXp={profile.kind === "ready" ? profile.levelEndXp : 1}
+            />
+          </Pressable>
+        ) : null}
         {showReset && season?.endsAt ? (
           <MapPill
-            style={styles.reset}
+            style={[styles.reset, showChip && styles.resetBeside]}
             label={ground.stale || season.endsAt <= frontier.now
               ? "Refreshing territory"
               : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
@@ -595,8 +623,8 @@ export default function MapHome() {
               />
             ) : (
               <Button
-                label="Start adventure"
-                icon="compass"
+                label="Play"
+                icon="play"
                 disabled={!canStart}
                 onPress={() => {
                   setChosen(null);
@@ -633,6 +661,10 @@ const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: color.background },
   top: { position: "absolute", left: 16, right: 16, gap: 10 },
   reset: { alignSelf: "flex-end", marginTop: 10 },
+  // Beside the level chip: the chip keeps its place top left and the countdown stays top right.
+  resetBeside: { position: "absolute", right: 0, top: 4, marginTop: 0 },
+  playerChip: { alignSelf: "flex-start" },
+  pressed: { opacity: 0.7 },
   chip: { alignSelf: "flex-start" },
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
   // Room between the round buttons and the action for the map's attribution line.

@@ -92,7 +92,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await expect(notice).toHaveAttribute('role', 'alert');
   await expect(notice).toContainText('Location access was not allowed');
   await expect(notice).toContainText('Allow location to start an adventure. The map still works.');
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeEnabled();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
   await expect(page.getByTestId('map-screen')).toBeVisible();
@@ -103,7 +103,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await page.getByRole('tab', { name: 'Guild', exact: true }).click();
   await expect(page.getByTestId('guild-screen').getByText('Create guild').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -143,7 +143,7 @@ test('LIFE-03: waiting on the idle map accrues no time or walk', async ({ page }
   await page.clock.install();
   await register(page);
   await page.clock.runFor(120_000);
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
   await expect(home(page).getByTestId('discovery-estimate')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
@@ -155,7 +155,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   await register(page);
   const probes = () => page.evaluate(() => (window as unknown as { gpsProbes?: number }).gpsProbes);
   // Onboarding explains location; the idle Map shows no permanent explanation.
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(home(page).getByText(/Shows you on the map while/)).toHaveCount(0);
   expect(await probes()).toBeUndefined();
   const tall = async (name: string, scope = home(page)) => {
@@ -164,7 +164,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     return button;
   };
-  await (await tall('Start adventure')).click();
+  await (await tall('Play')).click();
   await (await tall('Begin adventure')).click();
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
@@ -186,7 +186,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   await (await tall('Finish adventure', page.getByTestId('confirm-sheet'))).click();
   await expect(page.getByTestId('adventure-result').getByRole('heading', { name: 'Adventure complete' })).toBeVisible();
   await (await tall('Done', page.getByTestId('adventure-result'))).click();
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
 });
 
 test('STARTUP-01: a returning player opens to the map within 3 s on a slow network', async ({ page }) => {
@@ -204,7 +204,7 @@ test('STARTUP-01: a returning player opens to the map within 3 s on a slow netwo
   });
   const opened = Date.now();
   await page.reload();
-  await expect(home(page).getByRole('button', { name: 'Start adventure', exact: true })).toBeVisible({ timeout: 3000 });
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible({ timeout: 3000 });
   expect(Date.now() - opened).toBeLessThan(3000);
   await expect(page.getByLabel('Email', { exact: true }).filter({ visible: true })).toHaveCount(0);
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);

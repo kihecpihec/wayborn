@@ -15,13 +15,13 @@ export const hudDistance = (page: Page) => mapFigure(page, 'Distance');
 
 /** Opens the mode chooser (M2-02), optionally picks a mode, and presses Begin adventure. */
 export async function chooseMode(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
-  await home(page).getByRole('button', { name: 'Start adventure', exact: true }).click();
+  await home(page).getByRole('button', { name: 'Play', exact: true }).click();
   if (mode) await home(page).getByTestId(`mode-option-${mode.toLowerCase()}`).click();
   await home(page).getByRole('button', { name: 'Begin adventure', exact: true }).click();
 }
 
 /**
- * Presses Start adventure, chooses the mode and accepts the contextual location explanation when it is shown:
+ * Presses Play, chooses the mode and accepts the contextual location explanation when it is shown:
  * the browser's permission stays undecided, but the explanation appears only once per device (ACCESS-04).
  */
 export async function pressStart(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
