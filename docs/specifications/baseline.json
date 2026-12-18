@@ -564,7 +564,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "895b8ddf76bcae4b068982d8c78ca4b65ae0c11513bdc7e92df1b0b4e0e89569",
+      "digest": "c56fc840b8e03b742e5eb5fd17a65c11199558a7767b388f676ea0912d1ad4c1",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",
@@ -580,7 +580,20 @@
         "SCOREBOARD-11",
         "SCOREBOARD-12",
         "SCOREBOARD-13",
-        "SCOREBOARD-14"
+        "SCOREBOARD-14",
+        "SCOREBOARD-15",
+        "SCOREBOARD-16",
+        "SCOREBOARD-17",
+        "SCOREBOARD-18",
+        "SCOREBOARD-19",
+        "SCOREBOARD-20",
+        "SCOREBOARD-21",
+        "SCOREBOARD-22",
+        "SCOREBOARD-23",
+        "SCOREBOARD-24",
+        "SCOREBOARD-25",
+        "SCOREBOARD-26",
+        "SCOREBOARD-27"
       ]
     },
     "LEAGUES": {

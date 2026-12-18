@@ -3562,11 +3562,16 @@
       "status": "planned",
       "goal": "Find the local podium and the next achievable place after a legitimate capture in Slovenia.",
       "rules": [
-        "Planning only. Approval rows S1–S5 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SCOREBOARD. Targets under prototype/map/src unless qualified — competition/{api,types,model}.ts, competition/Frontier.tsx, social/, rules/, competition_claims and competition_tick.",
-        "Apply [scoring and board contract](competition.md) and D02/D13/D15/D25–27. Extend Weekly Frontier with English municipality and Slovenia views. No new tab, home tracking, league dependency, bounty, payout or change to existing board reach.",
-        "Pin a licensed boundary revision per round. Attribute each resolution-11 string by centre once. Filter ineligible transfers before first-player-cell dedup across modes. Apply the D27 curve separately per scope to the union. Rank from ten eligible cells. Keep visibility opt-in separate."
+        "Contract scoreboard-rules-v1 under [D31](../decisions/next.md) working revisions 4–7 (owner answers 17–18 December 2026). Apply the [delivery contract](delivery.md) and [scoring and board contract](competition.md) with D02/D13/D15/D25–27. Independent review, the licensed boundary release, independent H3 fixtures, equal-duration mode evidence and approved OpenPencil frames remain separate gates. Targets — supabase/migrations/<timestamp>_scoreboard.sql, prototype/map/acceptance/scoreboard.suite.ts, prototype/map/src/scoreboard/ and competition/{api,types,model}.ts and Frontier.tsx.",
+        "Rename Weekly Frontier to Frontier under Guild, open without membership. Keep the five tabs and Map simplicity. Add Local and National standings beside the preserved guild and mode boards. No new tab, home tracking, league dependency, bounty, geographic payout or change to existing board reach. League, Guilds sections, pets, billing and Gems stay outside this ID.",
+        "One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.",
+        "Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.",
+        "Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.",
+        "One informed agreement enables separate local and national publication across rounds and seasons until changed in Settings, with no weekly prompt. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.",
+        "Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.",
+        "Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score."
       ],
-      "endResult": "One confirmed adventure updates the appropriate boards exactly once without publishing hidden geography.",
+      "endResult": "One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.",
       "dependencies": [
         "COMPETITION",
         "EVENT",
@@ -3580,7 +3585,7 @@
           "id": "SCOREBOARD-01",
           "given": "150 distinct Maribor Walk cells and 100 disjoint Hoče-Slivnica Cycle cells for one player",
           "when": "the player takes one Maribor cell back running and retries after a lost response",
-          "then": "Maribor has 150 points, Hoče-Slivnica 100 and Slovenia 212 from 250 cells, with no new board reward",
+          "then": "Maribor has 150 points, Hoče-Slivnica 100 and Slovenia 250 from 250 cells, with no new board reward",
           "level": "integration"
         },
         {
@@ -3606,9 +3611,9 @@
         },
         {
           "id": "SCOREBOARD-05",
-          "given": "six consenting unblocked entrants including a leader under fog, plus a blocked rival and an opted-out friend",
+          "given": "six consenting entrants including a leader under fog, plus a published blocked rival and an opted-out friend",
           "when": "query and then revoke the leader’s consent during paging",
-          "then": "no blocked or private identity, geometry or activity time is returned and no stale continuation exposes the leader",
+          "then": "the blocked rival keeps its place without a profile link, no private identity, geometry or activity time is returned and no stale continuation exposes the leader",
           "level": "integration"
         },
         {
@@ -3620,9 +3625,9 @@
         },
         {
           "id": "SCOREBOARD-07",
-          "given": "five consenting visible scores 30,30,20,19,10 with equal tie times for the leaders",
+          "given": "five consenting visible scores 30,30,20,19,10 where both leaders reached 30 at the same server instant in different transactions",
           "when": "the player with 19 opens standings",
-          "then": "ranks are 1,1,3,4,5 and two points guarantee passing 20",
+          "then": "the earlier recorded transaction ranks 1, the others 2,3,4,5 and two points guarantee passing 20",
           "level": "domain"
         },
         {
@@ -3663,8 +3668,8 @@
         {
           "id": "SCOREBOARD-13",
           "given": "five visible consenting entrants in round A and a local-only choice for A",
-          "when": "round B opens and the player submits an old visibility request",
-          "then": "no B publication or carried consent, no national disclosure and the A request cannot change B",
+          "when": "round B opens and the player submits a visibility request from an older revision",
+          "then": "the local-only choice carries into B without a prompt, national stays unpublished and the stale request cannot change it",
           "level": "integration"
         },
         {
@@ -3672,6 +3677,97 @@
           "given": "nine distinct cells in each of two municipalities and a foreign capture",
           "when": "the server projects the same round twice",
           "then": "neither local entry places, Slovenia has 18 points and the foreign claim keeps normal non-geographic treatment",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-15",
+          "given": "a player holding 12 Maribor cells since before round B",
+          "when": "the player recaptures them twice in B and retries both after lost responses",
+          "then": "Maribor and Slovenia gain 12 points once and owner, XP, discovery and transfer history are unchanged by the renewal",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-16",
+          "given": "a Maribor cell the player renewed on foot in B",
+          "when": "a rival takes it and the player retakes it cycling in B",
+          "then": "the player keeps one point for that cell recorded as Walk and the rival gains one",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-17",
+          "given": "A reaches 12 points before B reaches 12",
+          "when": "A recaptures an already scored cell after B reaches 12",
+          "then": "both keep 12 and A ranks above B",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-18",
+          "given": "a qualified player who has not agreed to publication",
+          "when": "they agree once, then the next round and a new season open",
+          "then": "no row is published before agreement and both scopes publish in later rounds without another prompt",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-19",
+          "given": "a published qualifier in both scopes",
+          "when": "they switch national off in Settings and the standings are read again",
+          "then": "the national row disappears at once while points, the private own position and released results remain",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-20",
+          "given": "a first launch with a reliable fix in Slovenia",
+          "when": "the player accepts the suggested country and municipality or chooses another",
+          "then": "those boards open, the choice is remembered per country and no point or discovery is granted",
+          "level": "ui"
+        },
+        {
+          "id": "SCOREBOARD-21",
+          "given": "a player whose selection is Slovenia",
+          "when": "a reliable fix shows another country, an unreliable border fix arrives and the phone goes offline",
+          "then": "only the confirmed mismatch switches the country, Slovenia's municipality stays remembered and no capture moves",
+          "level": "ui"
+        },
+        {
+          "id": "SCOREBOARD-22",
+          "given": "a player in an unsupported country",
+          "when": "they finish onboarding, capture there and browse Slovenia",
+          "then": "no selection is fabricated, the captures score in no Slovenian scope and browsing works without GPS",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-23",
+          "given": "an active beta round under competition-rules-v1 and a registered scoreboard round starting on the next published Monday",
+          "when": "the beta round freezes and releases and the next round starts",
+          "then": "the beta round keeps its curve and rewards with no geographic score and only the registered round scores linearly",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-24",
+          "given": "a registration for a round that started, is not 14 days from Monday 00:00 UTC or uses a fixture boundary",
+          "when": "the service registers it without test controls",
+          "then": "it is refused and existing rounds and ownership are unchanged",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-25",
+          "given": "an adventure recorded offline during round A",
+          "when": "it syncs after A ends while B is active and the response is lost",
+          "then": "its captures score once in B where accepted and never in A",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-26",
+          "given": "two accounts with different selections, agreements and positions",
+          "when": "each reads and changes its own settings, including with another user's identifier",
+          "then": "each sees and changes only its own selection, agreement and position",
+          "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-27",
+          "given": "a published pair where one blocked the other",
+          "when": "either opens the standings and follows the other's row",
+          "then": "both rows stay at their places, no profile opens and no social action is offered",
           "level": "integration"
         }
       ]
