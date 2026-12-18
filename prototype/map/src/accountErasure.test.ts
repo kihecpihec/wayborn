@@ -12,8 +12,8 @@ import {
   confirmationWord,
   readErasureStatus,
 } from "./settings/accountErasure.ts";
-import { syncStorage } from "./syncStorage.ts";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import { syncStorage } from "./storage/syncStorage.ts";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 async function finished(db: ReturnType<typeof openSqlite>["db"], account: string, id: string) {
   const walks = walkStorage(db, account);

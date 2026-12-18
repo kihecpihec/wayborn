@@ -8,10 +8,10 @@ import { openSqlite } from "../acceptance/sqliteFixture";
 import walk from "../fixtures/m2/expedition-walk.json";
 import type { ChunkUpload, CommitRequest, ExpeditionResult, OpenExpedition, ProgressPage, Sample } from "./contracts/expedition.ts";
 import { validateChunk, validateCommitShape, verifyContentHash } from "./contracts/validate.ts";
-import type { StoredSample } from "./expeditionPlan.ts";
-import { syncStorage } from "./syncStorage.ts";
-import { backoffMs, createSyncWorker, TransportError, type SyncTransport } from "./syncWorker.ts";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import type { StoredSample } from "./sync/expeditionPlan.ts";
+import { syncStorage } from "./storage/syncStorage.ts";
+import { backoffMs, createSyncWorker, TransportError, type SyncTransport } from "./sync/syncWorker.ts";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 // These tests use a scripted transport that applies the contract's rules (the same validation, idempotent
 // staging, id_conflict and content-hash checks the server uses). It is a test double: it proves the worker's

@@ -157,6 +157,8 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
 
   // Allow asks for permission only: one probe, no walk.
   await page.getByRole('button', { name: 'Allow location access' }).click();
+  await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
+  await page.getByTestId('onboarding-area-continue').click();
   await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   expect(await probes(page)).toBe(1);
   await expect(tabs(page)).toHaveCount(0);
@@ -185,7 +187,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   // Completion is stored with the account, without any location permission result.
   const users = await admin().auth.admin.listUsers({ perPage: 1000 });
   const user = users.data.users.find((u) => u.email === email)!;
-  expect(user.user_metadata.wayborn_onboarding).toEqual({ version: 1, username: 'done', specialization: 'done', location: 'done', intro: 'done' });
+  expect(user.user_metadata.wayborn_onboarding).toEqual({ version: 1, username: 'done', specialization: 'done', location: 'done', area: 'done', intro: 'done' });
 
   // Another device (fresh storage): signing in opens the Map, not onboarding.
   const other = await browser.newContext();
@@ -209,6 +211,8 @@ test('AUTH-11: onboarding started on one device resumes on another at the first 
   await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
+  await page.getByTestId('onboarding-area-continue').click();
   await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   const other = await browser.newContext();
   try {
@@ -282,6 +286,8 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
+    await page.getByTestId('onboarding-area-continue').click();
     await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -312,7 +318,7 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await skipUsername(page);
   const screen = page.getByTestId('onboarding-specialization');
   await expect(screen.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
-  await expect(screen.getByText('2 / 3')).toBeVisible();
+  await expect(screen.getByText('2 / 4')).toBeVisible();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).toBeChecked();
   await expect(screen.getByRole('button', { name: 'Continue as Walker' })).toBeVisible();
   await screen.getByRole('radio', { name: /^Cyclist/ }).click();
@@ -321,8 +327,11 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(screen.getByRole('radio', { name: /^Walker/ })).not.toBeChecked();
   await screen.getByRole('button', { name: 'Continue as Runner' }).click();
   await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
-  await expect(page.getByText('3 / 3')).toBeVisible();
+  await expect(page.getByText('3 / 4')).toBeVisible();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
+  await expect(page.getByText('4 / 4')).toBeVisible();
+  await page.getByTestId('onboarding-area-continue').click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Start adventure', exact: true }).click();
   await expect(page.getByTestId('mode-option-run')).toBeChecked();

@@ -12,7 +12,7 @@ import type { EmblemId } from "../guild/types";
 import { formatArea } from "../progressDisplay";
 import { useWalkSession } from "../WalkSession";
 import { zoneBlocks } from "../territory/overlay";
-import { focusBounds, requestMapFocus } from "../mapFocus";
+import { focusBounds, requestMapFocus } from "../map/mapFocus";
 import { ago, areaOfCells, inboxSections, inboxText } from "./model";
 import { Notice, OfflineNotice, Portrait } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";

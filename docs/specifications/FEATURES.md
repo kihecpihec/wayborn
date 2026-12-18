@@ -1262,32 +1262,54 @@ Goal: Find the local podium and the next achievable place after a legitimate cap
 
 Rules:
 
-- Planning only. Approval rows S1–S5 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for SCOREBOARD. Targets under prototype/map/src unless qualified — competition/{api,types,model}.ts, competition/Frontier.tsx, social/, rules/, competition_claims and competition_tick.
-- Apply [scoring and board contract](competition.md) and D02/D13/D15/D25–27. Extend Weekly Frontier with English municipality and Slovenia views. No new tab, home tracking, league dependency, bounty, payout or change to existing board reach.
-- Pin a licensed boundary revision per round. Attribute each resolution-11 string by centre once. Filter ineligible transfers before first-player-cell dedup across modes. Apply the D27 curve separately per scope to the union. Rank from ten eligible cells. Keep visibility opt-in separate.
+- Contract scoreboard-rules-v1 under [D31](../decisions/next.md) working revisions 4–7 (owner answers 17–18 December 2026). Apply the [delivery contract](delivery.md) and [scoring and board contract](competition.md) with D02/D13/D15/D25–27. Independent review, the licensed boundary release, independent H3 fixtures, equal-duration mode evidence and approved OpenPencil frames remain separate gates. Targets — supabase/migrations/<timestamp>_scoreboard.sql, prototype/map/acceptance/scoreboard.suite.ts, prototype/map/src/scoreboard/ and competition/{api,types,model}.ts and Frontier.tsx.
+- Rename Weekly Frontier to Frontier under Guild, open without membership. Keep the five tabs and Map simplicity. Add Local and National standings beside the preserved guild and mode boards. No new tab, home tracking, league dependency, bounty, geographic payout or change to existing board reach. League, Guilds sections, pets, billing and Gems stay outside this ID.
+- One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.
+- Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.
+- Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.
+- One informed agreement enables separate local and national publication across rounds and seasons until changed in Settings, with no weekly prompt. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.
+- Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.
+- Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.
+- Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.
 
-End result: One confirmed adventure updates the appropriate boards exactly once without publishing hidden geography.
+End result: One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.
 
 Dependencies: COMPETITION, EVENT, CLAIM, MODE, PRIVACY, FRIENDS.
 
 Acceptance scenarios:
 
-- **SCOREBOARD-01** (integration): Given 150 distinct Maribor Walk cells and 100 disjoint Hoče-Slivnica Cycle cells for one player; when the player takes one Maribor cell back running and retries after a lost response; then Maribor has 150 points, Hoče-Slivnica 100 and Slovenia 212 from 250 cells, with no new board reward.
+- **SCOREBOARD-01** (integration): Given 150 distinct Maribor Walk cells and 100 disjoint Hoče-Slivnica Cycle cells for one player; when the player takes one Maribor cell back running and retries after a lost response; then Maribor has 150 points, Hoče-Slivnica 100 and Slovenia 250 from 250 cells, with no new board reward.
 - **SCOREBOARD-02** (integration): Given two simultaneous commits for the same player and cell separated by another holder; when both are evaluated; then only the first eligible transfer occupies the player slot and mode.
 - **SCOREBOARD-03** (domain): Given a centre on the shared boundary of codes 02 and 01, a foreign centre and an interior centre reassigned in revision B; when round A is replayed after B; then 01 wins the edge, the foreign centre scores nowhere here and the interior keeps its A assignment.
 - **SCOREBOARD-04** (integration): Given a transfer at end minus 1 ms and another at end in contiguous rounds; when the scheduler runs twice late; then only the first enters the old freeze and only the second enters the new round.
-- **SCOREBOARD-05** (integration): Given six consenting unblocked entrants including a leader under fog, plus a blocked rival and an opted-out friend; when query and then revoke the leader’s consent during paging; then no blocked or private identity, geometry or activity time is returned and no stale continuation exposes the leader.
+- **SCOREBOARD-05** (integration): Given six consenting entrants including a leader under fog, plus a published blocked rival and an opted-out friend; when query and then revoke the leader’s consent during paging; then the blocked rival keeps its place without a profile link, no private identity, geometry or activity time is returned and no stale continuation exposes the leader.
 - **SCOREBOARD-06** (integration): Given a reviewer attempts a shared capture before a genuine player, including through an old client; when freeze and release twice; then no reviewer world change, first slot, held count, roster weight, individual or guild points or payout and the real claim still counts.
-- **SCOREBOARD-07** (domain): Given five consenting visible scores 30,30,20,19,10 with equal tie times for the leaders; when the player with 19 opens standings; then ranks are 1,1,3,4,5 and two points guarantee passing 20.
+- **SCOREBOARD-07** (domain): Given five consenting visible scores 30,30,20,19,10 where both leaders reached 30 at the same server instant in different transactions; when the player with 19 opens standings; then the earlier recorded transaction ranks 1, the others 2,3,4,5 and two points guarantee passing 20.
 - **SCOREBOARD-08** (integration): Given four eligible consenting entrants and one more with nine cells; when the fifth reaches ten then is excluded during review; then public rows are suppressed, enabled, then suppressed again with no post-release rewrite.
 - **SCOREBOARD-09** (ui): Given an offline return and a failed refresh during a walk; when reconnect, switch scope and open a permitted profile; then show no stale rival, preserve recording and selection and restore the correct list position on back.
 - **SCOREBOARD-10** (device): Given a signed-in walker on a supported phone using large text and screen reader; when finish offline then sync and inspect both scopes with Reduce Motion; then only confirmation changes rank, podium order and own gap are spoken and no motion is required.
 - **SCOREBOARD-11** (integration): Given a missing mapping partition and a later verified import; when read while incomplete then replay from transfers; then return unavailable then one complete revision without changing ownership or Frontier.
 - **SCOREBOARD-12** (integration): Given an opt-in player removed before release and another flagged after release; when repeat release; then exclude the former from final ranks and retain the latter’s frozen result once.
-- **SCOREBOARD-13** (integration): Given five visible consenting entrants in round A and a local-only choice for A; when round B opens and the player submits an old visibility request; then no B publication or carried consent, no national disclosure and the A request cannot change B.
+- **SCOREBOARD-13** (integration): Given five visible consenting entrants in round A and a local-only choice for A; when round B opens and the player submits a visibility request from an older revision; then the local-only choice carries into B without a prompt, national stays unpublished and the stale request cannot change it.
 - **SCOREBOARD-14** (integration): Given nine distinct cells in each of two municipalities and a foreign capture; when the server projects the same round twice; then neither local entry places, Slovenia has 18 points and the foreign claim keeps normal non-geographic treatment.
+- **SCOREBOARD-15** (integration): Given a player holding 12 Maribor cells since before round B; when the player recaptures them twice in B and retries both after lost responses; then Maribor and Slovenia gain 12 points once and owner, XP, discovery and transfer history are unchanged by the renewal.
+- **SCOREBOARD-16** (integration): Given a Maribor cell the player renewed on foot in B; when a rival takes it and the player retakes it cycling in B; then the player keeps one point for that cell recorded as Walk and the rival gains one.
+- **SCOREBOARD-17** (integration): Given A reaches 12 points before B reaches 12; when A recaptures an already scored cell after B reaches 12; then both keep 12 and A ranks above B.
+- **SCOREBOARD-18** (integration): Given a qualified player who has not agreed to publication; when they agree once, then the next round and a new season open; then no row is published before agreement and both scopes publish in later rounds without another prompt.
+- **SCOREBOARD-19** (integration): Given a published qualifier in both scopes; when they switch national off in Settings and the standings are read again; then the national row disappears at once while points, the private own position and released results remain.
+- **SCOREBOARD-20** (ui): Given a first launch with a reliable fix in Slovenia; when the player accepts the suggested country and municipality or chooses another; then those boards open, the choice is remembered per country and no point or discovery is granted.
+- **SCOREBOARD-21** (ui): Given a player whose selection is Slovenia; when a reliable fix shows another country, an unreliable border fix arrives and the phone goes offline; then only the confirmed mismatch switches the country, Slovenia's municipality stays remembered and no capture moves.
+- **SCOREBOARD-22** (integration): Given a player in an unsupported country; when they finish onboarding, capture there and browse Slovenia; then no selection is fabricated, the captures score in no Slovenian scope and browsing works without GPS.
+- **SCOREBOARD-23** (integration): Given an active beta round under competition-rules-v1 and a registered scoreboard round starting on the next published Monday; when the beta round freezes and releases and the next round starts; then the beta round keeps its curve and rewards with no geographic score and only the registered round scores linearly.
+- **SCOREBOARD-24** (integration): Given a registration for a round that started, is not 14 days from Monday 00:00 UTC or uses a fixture boundary; when the service registers it without test controls; then it is refused and existing rounds and ownership are unchanged.
+- **SCOREBOARD-25** (integration): Given an adventure recorded offline during round A; when it syncs after A ends while B is active and the response is lost; then its captures score once in B where accepted and never in A.
+- **SCOREBOARD-26** (integration): Given two accounts with different selections, agreements and positions; when each reads and changes its own settings, including with another user's identifier; then each sees and changes only its own selection, agreement and position.
+- **SCOREBOARD-27** (integration): Given a published pair where one blocked the other; when either opens the standings and follows the other's row; then both rows stay at their places, no profile opens and no social action is offered.
+- **SCOREBOARD-28** (integration): Given ten walking cells renewed by running and ten new cycling cells; when filter local and national standings; then All 20, Walk 10, Run 0, Cycle 10 with separate privacy thresholds through release.
+- **SCOREBOARD-29** (ui): Given a registered third round of eight; when open Frontier; then show Round 3 of 8 without exposing the fixture sequence.
+- **SCOREBOARD-30** (integration): Given a confirmed expedition contributed to Maribor; when read the result as its owner and as another account; then only the owner can see their current standing for that round.
 
-## LEAGUES: National ranked leagues
+## LEAGUES: National player and guild leagues
 
 Owner: Ismar. Milestone: M12. Status: **planned**.
 
@@ -1295,8 +1317,10 @@ Goal: Give consenting players a fair national peer group even in small towns.
 
 Rules:
 
-- Planning only. Approval rows L1–L3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for LEAGUES. Targets under prototype/map/src unless qualified — competition/, competition_tick and competition_release.
-- Use [league settlement](competition.md) with D27 review. No guild rank change, paid entry, power, Gems or automatic public profile. Show badge with text, group, cutoffs, countdown, review and result in Frontier and own history. Freeze enrollment at the published start, including when grouping awaits the previous review.
+- Frontier under Guild. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.
+- Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.
+- Explicit player enrollment before start. Freeze groups after previous review, using the start snapshot and scores since start. Balance by seeded shuffle within tier, target 30. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.
+- Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.
 
 End result: One reviewed transition per player and round with private history and visible cut lines.
 
@@ -1305,13 +1329,16 @@ Dependencies: SCOREBOARD.
 Acceptance scenarios:
 
 - **LEAGUES-01** (integration): Given 30 active Silver members with unique scores; when release twice; then places 1–6 become Gold, 7–24 stay Silver and 25–30 become Bronze with one history row each.
-- **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then both tied groups stay and no vacancy is backfilled.
-- **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then all retain their tier with no podium award.
+- **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then first attainment then sequence decide the ties, six promote and six demote.
+- **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then two promote, two demote, five active and three inactive members hold.
 - **LEAGUES-04** (integration): Given a Bronze last place, Legend first place and late entrant; when a full round closes; then no tier outside the ladder and no mid-round insertion.
-- **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, five promote and five demote absent ties, no further transition.
-- **LEAGUES-06** (integration): Given a new week starts while the prior week is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
+- **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, six promote and six demote, no further transition.
+- **LEAGUES-06** (integration): Given a new 14-day round starts while the prior round is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
 - **LEAGUES-07** (ui): Given a blocked group peer and a reviewed result; when reopen history after reconnect; then show no peer identity or profile link and one final result.
 - **LEAGUES-08** (integration): Given 31 eligible Bronze entrants at the start snapshot; when another enrolls during review and the grouping worker retries; then the original seats form the same groups of 16 and 15 and the new entrant waits for the following round.
+- **LEAGUES-09** (integration): Given Gold Heron leads four qualifiers in round eight; when review settles once; then Heron promotes to Platinum then starts Silver, independently of player rank.
+- **LEAGUES-10** (integration): Given two roster members claim the same cell and sixteen contribute; when the guild board is read; then count the cell once and sum only the top fifteen contributions.
+- **LEAGUES-11** (integration): Given zero qualifying members; when a round closes; then no one moves.
 
 ## INSPECTION: Revealed owner and equipped item inspection
 

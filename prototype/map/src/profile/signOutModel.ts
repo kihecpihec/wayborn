@@ -1,7 +1,7 @@
 // What the sign-out sheet (SET-08) offers (ISOLATION-03, ISOLATION-04). Signing out never deletes
 // or submits local work: every adventure stays on this device for this account and resumes when
 // the same account signs in again. Pure; no react-native.
-import type { SyncEntry } from "../syncStorage.ts";
+import type { SyncEntry } from "../storage/syncStorage.ts";
 
 export type SignOutInput = {
   /** Account walk store status: "unavailable" where nothing is stored (browser build). */

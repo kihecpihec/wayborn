@@ -7,11 +7,11 @@ import { test } from "node:test";
 import { openSqlite } from "../acceptance/sqliteFixture";
 import walk from "../fixtures/m2/expedition-walk.json";
 import type { ExpeditionResult, Sample } from "./contracts/expedition.ts";
-import type { StoredSample } from "./expeditionPlan.ts";
-import { createSyncController } from "./syncController.ts";
-import { syncStorage } from "./syncStorage.ts";
-import { TransportError, type SyncTransport } from "./syncWorker.ts";
-import { migrateWalkStorage, walkStorage } from "./walkStorage";
+import type { StoredSample } from "./sync/expeditionPlan.ts";
+import { createSyncController } from "./sync/syncController.ts";
+import { syncStorage } from "./storage/syncStorage.ts";
+import { TransportError, type SyncTransport } from "./sync/syncWorker.ts";
+import { migrateWalkStorage, walkStorage } from "./storage/walkStorage";
 
 // The transports here are minimal test doubles: they check the controller's decisions (when to run,
 // when to retry, what to report), not that any real endpoint works.

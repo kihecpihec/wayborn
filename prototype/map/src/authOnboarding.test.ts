@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { describeAuthError } from "./authErrors.ts";
+import { describeAuthError } from "./auth/authErrors.ts";
 import {
   MIN_PASSWORD_LENGTH,
   RESEND_COOLDOWN_SECONDS,
@@ -118,10 +118,11 @@ test("AUTH-11: onboarding resumes at the first unfinished step", () => {
   const chosen = recordStep(named, "specialization");
   assert.equal(nextOnboardingStep(chosen), "location");
   const located = recordStep(chosen, "location");
-  assert.equal(nextOnboardingStep(located), "intro");
+  assert.equal(nextOnboardingStep(located), "area");
+  assert.equal(nextOnboardingStep(recordStep(located, "area")), "intro");
   assert.equal(nextOnboardingStep(recordStep(located, "intro")), null);
   // Stored as JSON text (device copy) or as the account's metadata object.
-  assert.equal(nextOnboardingStep(parseOnboarding(JSON.stringify(located))), "intro");
+  assert.equal(nextOnboardingStep(parseOnboarding(JSON.stringify(located))), "area");
   // Corrupt or unknown data restarts safely.
   assert.equal(nextOnboardingStep(parseOnboarding("{not json")), "username");
   assert.equal(nextOnboardingStep(parseOnboarding({ version: 99, location: "done", intro: "done" })), "username");
@@ -130,7 +131,9 @@ test("AUTH-11: onboarding resumes at the first unfinished step", () => {
 test("SPECIALIZATION-04: a player who got past onboarding before M3 is never sent back to choose", () => {
   // Exactly what an M2 app stored with the account.
   assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
-  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done" })), "intro");
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done" })), "area");
+  // SCOREBOARD-20: a player who already entered the world is never sent back to choose an area.
+  assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
   assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, intro: "done" })), "location");
   // The version stays 1, so an M2 app still reads progress written by M3.
   assert.equal(recordStep(parseOnboarding(null), "specialization").version, 1);
@@ -158,7 +161,7 @@ test("AUTH-11: a new player is asked for a username first; a returning player ne
     steps.push(step);
     state = recordStep(state, step);
   }
-  assert.deepEqual(steps, ["username", "specialization", "location", "intro"]);
+  assert.deepEqual(steps, ["username", "specialization", "location", "area", "intro"]);
   // A player who onboarded earlier is asked on the Map and in Settings instead, never blocked here.
   assert.equal(nextOnboardingStep(parseOnboarding({ version: 1, location: "done", intro: "done" })), null);
 });

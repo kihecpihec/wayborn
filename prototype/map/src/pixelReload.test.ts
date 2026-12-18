@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { mapDocument } from './mapDocument';
+import { mapDocument } from './map/mapDocument';
 test('cached pixel tiles finish after Leaflet registers the returned canvas', async () => {
   const start = mapDocument.indexOf('const S=3,TS=256');
   const end = mapDocument.indexOf('const pixelGrid=', start);

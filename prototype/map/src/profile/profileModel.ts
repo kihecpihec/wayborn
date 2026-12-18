@@ -2,7 +2,7 @@
 // server-confirmed progress cached for this account; adventures waiting to sync are a separate,
 // labelled estimate and never change a confirmed value. Pure; no react-native.
 import type { ExpeditionResult } from "../contracts/expedition.ts";
-import type { SyncEntry, SyncProgress } from "../syncStorage.ts";
+import type { SyncEntry, SyncProgress } from "../storage/syncStorage.ts";
 import {
   ESTIMATED_XP_PER_PLACE,
   formatArea,

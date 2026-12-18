@@ -564,7 +564,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "895b8ddf76bcae4b068982d8c78ca4b65ae0c11513bdc7e92df1b0b4e0e89569",
+      "digest": "b3b59ea437d54a32a60f48648fe8ad5bed6b297b3c8518510eb9680789f848a3",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",
@@ -580,11 +580,27 @@
         "SCOREBOARD-11",
         "SCOREBOARD-12",
         "SCOREBOARD-13",
-        "SCOREBOARD-14"
+        "SCOREBOARD-14",
+        "SCOREBOARD-15",
+        "SCOREBOARD-16",
+        "SCOREBOARD-17",
+        "SCOREBOARD-18",
+        "SCOREBOARD-19",
+        "SCOREBOARD-20",
+        "SCOREBOARD-21",
+        "SCOREBOARD-22",
+        "SCOREBOARD-23",
+        "SCOREBOARD-24",
+        "SCOREBOARD-25",
+        "SCOREBOARD-26",
+        "SCOREBOARD-27",
+        "SCOREBOARD-28",
+        "SCOREBOARD-29",
+        "SCOREBOARD-30"
       ]
     },
     "LEAGUES": {
-      "digest": "f0bea239269e8f9ea112d97415b314af7a5b325a345aee3b32d0d3e9b8f611ba",
+      "digest": "1d4192326fd005b54742daec5c1cd30914527e88cb06c65d9e2b083130fd94b8",
       "status": "planned",
       "scenarios": [
         "LEAGUES-01",
@@ -594,7 +610,10 @@
         "LEAGUES-05",
         "LEAGUES-06",
         "LEAGUES-07",
-        "LEAGUES-08"
+        "LEAGUES-08",
+        "LEAGUES-09",
+        "LEAGUES-10",
+        "LEAGUES-11"
       ]
     },
     "INSPECTION": {

@@ -46,7 +46,7 @@ The existing background task, automatic GPS recovery (D18) and sync infrastructu
 - **The player on the Map (D21).** With permission granted, opening the Map or returning to it centres
   on the pixel avatar, with or without an adventure. Recenter works without an adventure; with an
   undecided permission it explains and asks, with a blocked one it points to Settings. The reading
-  (`src/useIdlePosition.ts`) runs only while the Map is visible in the foreground with no adventure
+  (`src/location/useIdlePosition.ts`) runs only while the Map is visible in the foreground with no adventure
   under way, stays in memory, and has no path to the walk session, storage, fog or XP. Map tiles
   around the player are requested from the map providers, as during an adventure.
 - **Profile** shows the specialization with a Change action that opens the Settings selection.

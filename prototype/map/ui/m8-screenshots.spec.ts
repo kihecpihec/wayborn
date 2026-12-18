@@ -116,7 +116,7 @@ const shot = async (page: Page, name: string) => {
 };
 
 test.use({ deviceScaleFactor: 2 });
-test("Weekly Frontier production navigation and real local round", async ({
+test("Frontier production navigation and real local round", async ({
   page,
 }) => {
   test.skip(
@@ -146,7 +146,7 @@ test("Weekly Frontier production navigation and real local round", async ({
   const open = async () => {
     await page.goto("/");
     await page.getByRole("tab", { name: "Guild", exact: true }).click();
-    await page.getByText("Weekly Frontier", { exact: true }).last().click();
+    await page.getByText("Frontier", { exact: true }).last().click();
     await expect(page.getByTestId("frontier-overview")).toBeVisible();
   };
   const press = async (label: string) =>

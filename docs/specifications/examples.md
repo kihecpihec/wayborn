@@ -2,12 +2,17 @@
 
 Run with `python3 -m doctest docs/specifications/examples.md`. These small independent checks clarify open proposals. They never substitute for the catalog's real-behavior adapters or generate their expected values.
 
-SCOREBOARD-01. The local sum overstates national points. Deduplicate first.
+SCOREBOARD-01. Deduplicate the national union first. Under scoreboard-rules-v1 (D31) points equal cells, so 250 cells give 250. The D27 curve (competition-rules-v1) still gives 212 for the same cells on beta and mode boards.
 
     >>> a, b = set(range(150)), set(range(150, 250))
     >>> n = len(a | b | {0})
-    >>> n, 200 + (n - 200) // 4, len(a) + len(b)
-    (250, 212, 250)
+    >>> n, n, 200 + (n - 200) // 4
+    (250, 250, 212)
+
+SCOREBOARD-07 and 17. Equal points go to the first attainment, so the gap to pass the next place is their points minus mine plus one.
+
+    >>> [30 - 30 + 1, 20 - 19 + 1]
+    [1, 2]
 
 LEAGUES-01 and 05. Removing a player before review can move both cutoffs.
 

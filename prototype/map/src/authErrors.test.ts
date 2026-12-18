@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeAuthError } from "./authErrors";
+import { describeAuthError } from "./auth/authErrors";
 
 // Expected wording is written here, not derived from the implementation.
 const cases: [unknown, RegExp][] = [

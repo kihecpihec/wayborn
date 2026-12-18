@@ -6,10 +6,10 @@
 // saved with the account (AuthSession.completeStep) before the next step appears;
 // finishing the last one makes the root layout open the app.
 import * as Location from "expo-location";
-import { locationUse, safetyLine } from "../locationExplanation";
-import { markLocationExplained } from "../locationExplained";
+import { locationUse, safetyLine } from "../location/locationExplanation";
+import { markLocationExplained } from "../location/locationExplained";
 import { router } from "expo-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SPECIALIZATIONS, defaultModeFor, specializationLabel, type Specialization } from "../activityMode";
 import { saveFirstSpecialization } from "../specialization/storage";
@@ -20,6 +20,12 @@ import { AppText, Button, Icon, ModeArt, ProgressTrack, color, haptics, layout, 
 import { useAuthSession } from "./AuthSession";
 import { entryArt } from "./EntryArt";
 import { EntryScaffold, InlineLink, entryStyles, useHeaderBottom } from "./EntryScaffold";
+import { useAreaHint } from "../scoreboard/useAreaHint";
+import { StandingsArea } from "../scoreboard/StandingsScreens";
+import { AccountProvider } from "../AccountContext";
+import { scoreboardApi } from "../scoreboard/api";
+import { countryName } from "../scoreboard/model";
+import type { StandingsSettings } from "../scoreboard/types";
 
 /** The starter look and scene a new player has before any choice. */
 const STARTER = { head: "gold_cap", outfit: "trail_jacket", pack: "daypack" } as const;
@@ -35,17 +41,17 @@ function useStepAction() {
   return { busy, run };
 }
 
-/** "1 / 3", in the header's trailing corner. */
-function StepCount({ step }: { step: 1 | 2 | 3 }) {
+/** "1 / 4", in the header's trailing corner (design/scoreboard adds step 4, where you play). */
+function StepCount({ step }: { step: 1 | 2 | 3 | 4 }) {
   return (
-    <AppText variant="cardTitle" tone="textSecondary" style={styles.stepCount} accessibilityLabel={`Step ${step} of 3`}>
-      {step} / 3
+    <AppText variant="cardTitle" tone="textSecondary" style={styles.stepCount} accessibilityLabel={`Step ${step} of 4`}>
+      {step} / 4
     </AppText>
   );
 }
 
-function StepBar({ step }: { step: 1 | 2 | 3 }) {
-  return <ProgressTrack value={step} max={3} label={`Step ${step} of 3`} />;
+function StepBar({ step }: { step: 1 | 2 | 3 | 4 }) {
+  return <ProgressTrack value={step} max={4} label={`Step ${step} of 4`} />;
 }
 
 /** ENT-04 Choose username (new players only, D22). The name is what territory shows. */
@@ -158,7 +164,7 @@ export function LocationRoute() {
   const next = async () => {
     await completeStep("location");
     // Replace: the explanation is finished, so swiping back does not return to it.
-    router.replace("/onboarding/intro");
+    router.replace("/onboarding/area");
   };
   const allow = () =>
     run(async () => {
@@ -202,6 +208,131 @@ export function LocationRoute() {
       </View>
     </EntryScaffold>
   );
+}
+
+/**
+ * Where do you play? (SCOREBOARD-20, design/scoreboard S17, S18 and S27). Suggest an area with permission and let the player choose.
+ * The choice only opens the default boards: it never assigns captures or grants progress, and continuing without one is
+ * always possible. Publication needs the separate agreement in Frontier.
+ */
+export function AreaRoute() {
+  const { completeStep, choseSpecialization, accountId } = useAuthSession();
+  const { busy, run } = useStepAction();
+  const settings = useAreaSettings();
+  const [choosing, setChoosing] = useState(false);
+  const hint = useAreaHint(!!settings.value?.supported.length && !choosing && !settings.value.municipality);
+  const suggestion = hint?.code && settings.value?.supported.includes(hint.country) ? hint : null;
+  const [saveError, setSaveError] = useState(false);
+  const next = (accept: boolean) =>
+    run(async () => {
+      if (accept && accountId && suggestion?.code) {
+        const response = await scoreboardApi(accountId).select(suggestion.country, suggestion.code);
+        if (response?.status !== "ok") {
+          setSaveError(true);
+          return;
+        }
+      }
+      await completeStep("area");
+      router.replace("/onboarding/intro");
+    });
+  const supported = settings.value?.supported ?? [];
+  const chosen = settings.value?.municipalityLabel;
+  return (
+    <EntryScaffold
+      backdrop={{ kind: "plain" }}
+      testID="onboarding-area"
+      bottomSpace={19}
+      topRight={choseSpecialization ? <StepCount step={4} /> : undefined}
+    >
+      <View style={[styles.column, styles.stepped]}>
+        {choseSpecialization ? <StepBar step={4} /> : null}
+        {choosing ? (
+          <View style={styles.areaPicker}>
+            {accountId && (
+              <AccountProvider userId={accountId}>
+                <StandingsArea
+                  onDone={() => {
+                    setChoosing(false);
+                    settings.reload();
+                  }}
+                />
+              </AccountProvider>
+            )}
+          </View>
+        ) : (
+          <>
+            <View style={styles.placeMap}>
+              <MapCard aspect={350 / 200} />
+            </View>
+            <View style={[styles.titles, styles.placeTitles]}>
+              <AppText variant="entryTitle" accessibilityRole="header" style={styles.placeTitle}>
+                Where do you play?
+              </AppText>
+              <AppText variant="paragraph">
+                {suggestion
+                  ? "From your location. Points count where you capture territory."
+                  : hint
+                    ? "Standings aren’t available in " + countryName(hint.country) + " yet. You can still browse Slovenia."
+                    : "Choose a country, then a municipality. You don’t need location access."}
+              </AppText>
+            </View>
+            {settings.value === undefined ? null : supported.length ? (
+              <View style={styles.areaRows}>
+                <AreaRow
+                  label="Country"
+                  value={
+                    supported.length === 1
+                      ? countryName(supported[0])
+                      : settings.value?.country
+                        ? countryName(settings.value.country)
+                        : "Choose country"
+                  }
+                  onPress={() => setChoosing(true)}
+                />
+                <AreaRow
+                  label="Municipality"
+                  value={chosen ?? suggestion?.label ?? "Choose municipality"}
+                  onPress={() => setChoosing(true)}
+                  testID="onboarding-area-pick"
+                />
+              </View>
+            ) : (
+              <AppText variant="paragraph" tone="textSecondary">
+                Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings.
+              </AppText>
+            )}
+            <View style={styles.actions}>
+              {saveError && <AppText tone="textDanger">Couldn’t save your area. Try again or choose later.</AppText>}
+              <Button label="Continue" icon="check" onPress={() => next(true)} loading={busy} testID="onboarding-area-continue" />
+              {supported.length > 0 && !chosen && (
+                <InlineLink
+                  label="Choose later"
+                  variant="rewardValue"
+                  tone="textPrimary"
+                  align="center"
+                  disabled={busy}
+                  onPress={() => next(false)}
+                />
+              )}
+            </View>
+          </>
+        )}
+      </View>
+    </EntryScaffold>
+  );
+}
+
+function useAreaSettings() {
+  const account = useAuthSession().accountId;
+  const [value, set] = useState<StandingsSettings | null | undefined>();
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true;
+    if (!account) return;
+    void scoreboardApi(account).settings().then((s) => live && set(s));
+    return () => { live = false; };
+  }, [account, attempt]);
+  return { value, reload: () => setAttempt((n) => n + 1) };
 }
 
 /** ENT-07 Lift the fog (intro page 1 of 2 in M2). */
@@ -280,6 +411,18 @@ function MapCard({ aspect }: { aspect: number }): ReactNode {
   );
 }
 
+function AreaRow({ label, value, onPress, testID }: { label: string; value: string; onPress: () => void; testID?: string }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} testID={testID} onPress={onPress} style={styles.areaRow}>
+      <View style={styles.grow}>
+        <AppText variant="captionStrong" tone="textSecondary">{label}</AppText>
+        <AppText variant="cardTitle">{value}</AppText>
+      </View>
+      <Icon name="chevronRight" size={18} color={color.textSecondary} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   column: { ...entryStyles.body, gap: 20, flexGrow: 1 },
   stepped: { marginTop: 12 },
@@ -304,6 +447,9 @@ const styles = StyleSheet.create({
   markTitle: { fontSize: 30, lineHeight: 38 },
   actions: { marginTop: "auto", gap: 23, alignSelf: "stretch" },
   skip: { marginTop: 12, marginLeft: "auto" },
+  areaPicker: { flex: 1, marginTop: 16 },
+  areaRows: { gap: 12, marginTop: 20 },
+  areaRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: 18, borderRadius: 18, backgroundColor: color.surfaceRaised },
   stepCount: { minWidth: layout.glassButtonSize, textAlign: "right", marginLeft: "auto", marginTop: 14 },
   card: { alignSelf: "center", borderRadius: radius.card, overflow: "hidden", backgroundColor: color.backgroundDeep },
   choice: { flexDirection: "row", alignItems: "center", gap: 19, minHeight: 102, paddingRight: 9 },

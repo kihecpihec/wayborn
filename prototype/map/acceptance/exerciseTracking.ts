@@ -1,8 +1,8 @@
 // LIFE-11..13 (D19) through the production tracker core and access rules, using a fake
 // platform that records which calls were made. Expected values come from the scenarios.
 import assert from "node:assert/strict";
-import { settleAccess } from "../src/locationAccess";
-import { createTracker } from "../src/trackerCore";
+import { settleAccess } from "../src/location/locationAccess";
+import { createTracker } from "../src/location/trackerCore";
 
 function platform(running = false) {
   const calls: string[] = [];

@@ -48,7 +48,7 @@ be swiped back. Finishing onboarding switches to the app group.
 
 | Area | Change |
 | --- | --- |
-| Account entry | `src/entry/EntryScreens.tsx`: the six approved screens unchanged in artwork and layout, now one route each with a small `EntryProvider` that carries the email address and resend timing between screens. Same Supabase calls as before (`src/auth.ts`). |
+| Account entry | `src/entry/EntryScreens.tsx`: the six approved screens unchanged in artwork and layout, now one route each with a small `EntryProvider` that carries the email address and resend timing between screens. Same Supabase calls as before (`src/auth/auth.ts`). |
 | Passwords (D17-2) | 8 characters minimum on the client (`src/entry/authRules.ts`), in `supabase/config.toml` and on the hosted project (`password_min_length` 8, set 8 December 2026). The minimum applies when a password is set; sign-in never checks length, so older shorter passwords keep working (tested). |
 | Resend (D17-3) | 30 s cooldown (`RESEND_COOLDOWN_SECONDS`), the same as the server's minimum interval between emails to one address: local `max_frequency = "30s"`, hosted `smtp_max_frequency` 30. The server enforces it independently (tested), and a wait the server reports overrides the countdown. The rate-limit message says saved walks are kept. |
 | Hosted email codes | The hosted project sent **8-digit** codes (`mailer_otp_length` 8), contradicting D17's 6-digit codes and the app; set to 6 on 8 December 2026, matching `config.toml`. |

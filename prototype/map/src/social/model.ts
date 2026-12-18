@@ -64,7 +64,7 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
   switch (event.kind as InboxKind) {
     case "territory_loss":
       return { title: "Territory changed", detail: formatArea(event.areaM2 ?? 0) };
-    case "guild_result": return {title:"Weekly Frontier results",detail:""};
+    case "guild_result": return {title:"Frontier results",detail:""};
     case "guild_disqualified": return {title:"Competition update",detail:"A moderation decision affected your round."};
     case "territory_reset":
       return { title: "A season ended", detail: "Territory was reset. Discovery stays." };

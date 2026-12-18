@@ -1,4 +1,4 @@
-import { accountRpc as call } from "../accountRpc";
+import { accountRpc as call } from "../auth/accountRpc";
 import type { Specialization } from "../activityMode";
 import type {
   CreateStatus,

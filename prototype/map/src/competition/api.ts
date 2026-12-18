@@ -1,4 +1,4 @@
-import { accountRpc as call } from "../accountRpc";
+import { accountRpc as call } from "../auth/accountRpc";
 import type { Board, BoardView, CompetitionRules, CompetitionState, HistoryRound, MyRound, SeasonView } from "./types";
 
 export function competitionApi(accountId: string) {

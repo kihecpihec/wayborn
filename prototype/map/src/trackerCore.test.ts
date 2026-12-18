@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createTracker } from "./trackerCore.ts";
+import { createTracker } from "./location/trackerCore.ts";
 
 const location = (timestamp: number) => ({ coords: { latitude: 1, longitude: 2, accuracy: 3 }, timestamp });
 

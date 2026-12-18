@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test } from '@playwright/test';
 import { openSqlite } from '../acceptance/sqliteFixture';
-import { migrateWalkStorage, walkStorage } from '../src/walkStorage';
+import { migrateWalkStorage, walkStorage } from '../src/storage/walkStorage';
 import { register, signOutFromProfile } from './accountFixture';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL!;

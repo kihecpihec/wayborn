@@ -4,6 +4,7 @@ import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
 import { socialScenarios, exerciseSocial } from "./exerciseSocial.ts";
 import { guildScenarios, exerciseGuild } from "./exerciseGuild.ts";
 import { competitionScenarios, exerciseCompetition } from "./exerciseCompetition.ts";
+import { exerciseScoreboard, scoreboardScenarios } from "./exerciseScoreboard.ts";
 import { exerciseRetention, retentionScenarios } from "./exerciseRetention.ts";
 import { exerciseProgression, progressionScenarios } from "./exerciseProgression.ts";
 import * as continuity from "./exerciseContinuity.ts";
@@ -32,7 +33,7 @@ import { test } from "node:test";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { runInNewContext } from "node:vm";
-import { foregroundWalk, idleWalk } from "../src/foregroundWalk";
+import { foregroundWalk, idleWalk } from "../src/adventure/foregroundWalk";
 
 type Step = {
   action: "sample" | "pause" | "resume" | "finish" | "elapsed" | "interrupt";
@@ -131,7 +132,7 @@ function exerciseWalk(scenario: Scenario) {
 
 // Execute the same JavaScript used by the iframe and WebView with a controlled clock.
 async function exerciseMapLoading(scenario: Scenario) {
-  const { mapLoadingSource } = await import("../src/mapLoading");
+  const { mapLoadingSource } = await import("../src/map/mapLoading");
   const states: string[] = [];
   let expire: (() => void) | undefined;
   const create = runInNewContext(mapLoadingSource, {
@@ -273,6 +274,7 @@ for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
 // M8: competitions, seasons, resets (database cases in competition.suite.ts, EVENT-06 in competitionModel.test.ts).
 for (const id of competitionScenarios) executable[id] = exerciseCompetition;
+for (const id of scoreboardScenarios) executable[id] = exerciseScoreboard;
 // M9: raw GPS retention (account erasure stays planned until the client side exists).
 for (const id of retentionScenarios) executable[id] = exerciseRetention;
 // M10.1: level rewards, mastery and showcases (progression.suite.ts switches progression on and off itself).

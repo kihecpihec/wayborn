@@ -90,6 +90,8 @@ export default function SignedInLayout() {
                 <Stack.Screen name="guild/[id]" />
                 <Stack.Screen name="frontier" />
                 <Stack.Screen name="frontier-visibility" options={sheetOptions} />
+                <Stack.Screen name="standings-agreement" options={sheetOptions} />
+                <Stack.Screen name="standings-area" />
                 <Stack.Screen name="guild/create" />
                 <Stack.Screen name="guild/edit" />
                 <Stack.Screen name="guild/invite" />

@@ -4,11 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runInNewContext } from "node:vm";
 import { cellToLatLng, latLngToCell } from "h3-js";
-import { createAccountWalkStore } from "../src/accountWalkStore";
+import { createAccountWalkStore } from "../src/storage/accountWalkStore";
 import { discoveryOverlay } from "../src/discovery";
-import { fogLayerSource } from "../src/fogLayer";
-import { syncStorage } from "../src/syncStorage";
-import { migrateWalkStorage, walkStorage } from "../src/walkStorage";
+import { fogLayerSource } from "../src/map/fogLayer";
+import { syncStorage } from "../src/storage/syncStorage";
+import { migrateWalkStorage, walkStorage } from "../src/storage/walkStorage";
 import { openSqlite } from "./sqliteFixture";
 
 type Fog = {
