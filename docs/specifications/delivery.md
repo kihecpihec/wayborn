@@ -4,7 +4,7 @@ Applies to every expansion ID, including deferred proposals when reopened. Read 
 
 ## SCOREBOARD readiness
 
-**First in queue. Blocked for implementation.** First outcome is confirmed adventure → correct local and national position. No dependency on inspection, leagues, parties, pets, billing or an official season.
+**First in queue. Blocked for implementation.** Update 18 December 2026: Ismar approved the [Frontier frames](../../design/scoreboard/README.md) and waived Hanan's review for that design pass ([D31 revision 9](../decisions/next.md)). The inactive UI slice may proceed on top of the scoring slice. Activation and release stay blocked. First outcome is confirmed adventure → correct local and national position. No dependency on inspection, leagues, parties, pets, billing or an official season.
 
 1. Ismar and Hanan answer [S1–S5](../decisions/next.md), including the individual tie discrepancy and beta account policy. Record dataset provenance, geographic privacy consent, owner approvals, current M9 stabilization evidence for affected surfaces and authorization for this slice. No signed dataset or approved new production frames identified.
 2. Hanan supplies independently checked versioned H3 attribution fixtures, border cases and equal-duration mode comparison. Ismar owns the migration, eligibility enforcement, scoring query and OpenPencil handoff. Agree (version,cell) → code/outside/error and the [board response](competition.md) before parallel changes. Verify existing CLAIM, COMPETITION, EVENT, FRIENDS, MODE and PRIVACY paths with real local users. Their planned status requires evidence review.

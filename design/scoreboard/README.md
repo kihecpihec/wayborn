@@ -1,8 +1,8 @@
-# Wayborn · Scoreboard · proposed screens
+# Wayborn · Scoreboard · approved screens
 
 [Edit in OpenPencil](Scoreboard.fig) · [Frame index](screens.json) · [Contract](../../docs/specifications/competition.md#privacy-and-presentation) · [D31](../../docs/decisions/next.md)
 
-**Proposed, 18 December 2026. Not approved for implementation.** These 29 frames cover the SCOREBOARD surfaces that the contract marks as blocked on approved OpenPencil frames. Once the owner approves them, mark each entry in `screens.json` as `Approved` and update the SCOREBOARD readiness in [delivery.md](../../docs/specifications/delivery.md#scoreboard-readiness).
+**Approved by Ismar, 18 December 2026 ([D31 revision 9](../../docs/decisions/next.md)).** These 29 frames cover the SCOREBOARD surfaces that the contract marked as blocked on approved OpenPencil frames. Every entry in `screens.json` is `Approved`. SCOREBOARD frames (S01–S22, S27, S28) are the implementation reference. League and guild-league frames (S23–S26, S29) approve the presentation only: LEAGUES still needs its frozen contract reconciled with seven ranks and eight-round seasons before any code. Approval does not activate a season, change live beta rounds or authorize a release.
 
 The frames follow the approved [Simplicity](../simplicity/README.md) pass: the same native components (status bar, tab bar, glass buttons, segmented control, primary and secondary buttons, recording banner), tokens, Nunito and Pixelify Sans, and existing artwork only (character, portraits, guild emblems, mountain band, onboarding map). No new art was made. Names, numbers, places and dates are examples, not seed data. Lucide icons stand in for SF Symbols and Material Symbols, as in the earlier passes.
 

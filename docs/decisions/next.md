@@ -79,6 +79,13 @@ Ismar approved the following product rules and trials. Independent review and th
 - **A1–A2 · Daily streak trial.** Five minutes of validated movement qualify a day. Give one server draw per qualifying day with a 10% chance of earning one freeze. Store at most two. Automatically spend one per missed day after timely uploads settle, using only freezes earned before that miss. Preserve the streak without advancing it or earning another draw. Persist each result once across retries. Freezes cannot be purchased. Confirm the day boundary and late-upload window separately. The frozen STREAK rule currently forbids freezes. Review STREAK-01..07 and add draw replay, inventory limit, consecutive misses, late confirmation and account isolation cases.
 - **Review order.** Guild progression and ranks first, then league promotion details, season rewards by rank, streak milestones and scoreboard and league designs. Specific reward amounts and artwork still need review.
 
+### 18 December 2026 · Frontier frames approved · D31 working revision 9
+
+Ismar approved all 29 [Frontier frames](../../design/scoreboard/README.md) and asked to start implementation. Ismar waived Hanan's independent review for this design pass. Cases SCOREBOARD-06 and 18 stay deferred for a later fix.
+
+- **Scope.** SCOREBOARD frames S01–S22, S27 and S28 are the reference for the inactive SCOREBOARD UI slice, stacked on the unmerged scoring slice. League and guild-league frames S23–S26 and S29 approve presentation only. LEAGUES reconciliation for seven ranks and eight-round seasons comes before their code.
+- **Boundary.** No season activation, live beta change, hosted data change, deployment or release. Per-mode geographic boards, location-based area suggestion, the country-changed notice and the post-adventure standing need their own contract or data work and are reported as deviations.
+
 ### 18 December 2026 · Frontier design review · D31 working revision 8
 
 Ismar shortened the planned official season to **8 competitions of 14 days**, or **112 days (16 weeks)**, replacing the 12-round calendar. Keep Monday 00:00 UTC boundaries, overlapping review and the existing prospective transition rule. Apply the same season to independent player and guild ladders. Existing beta rounds keep their original rules.
