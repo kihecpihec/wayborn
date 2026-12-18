@@ -22,7 +22,7 @@ Sequence is integration priority, not a calendar or a requirement to activate un
 |---|---|---|
 | M9 continuing | DELETE, RELEASE | Run launch work alongside planning. Verify M9 privacy, old clients, recovery and load for each touched surface. No production shortcut. |
 | M10.1 verify | PROGRESSION, MASTERY, SHOWCASE | Verify grants, upgrade, replay, current appearance privacy and iPhone motion before extending them. |
-| M11 first | SCOREBOARD with BETA_ACCESS in parallel | Existing confirmed transfers and Weekly Frontier → [municipality and national positions](specifications/competition.md). S5 isolation before shared competition. Reproduce tester login separately. |
+| M11 first | SCOREBOARD with BETA_ACCESS in parallel | Confirmed transfers and renewals → [municipality and national positions](specifications/competition.md) in Frontier (renamed). Inactive backend slice and reconciled contract in review (D31, change 0042); dataset, UI frames, S5 capture-path isolation and activation open. Reproduce tester login separately. |
 | M12.1 | LEAGUES | Verified national score → two reviewed rounds, one transition each, sparse cohort protection. |
 | M12.2 | INSPECTION then optional HIGHLIGHTS | Former M10.2 scope. Revealed current owner → permitted gear and personal pin. No league dependency for inspection itself. |
 | M13 | STREAK | Verified moving intervals → private 30-day calendar with delayed repair. Reward schedule separately gated. |

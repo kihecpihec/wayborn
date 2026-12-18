@@ -4,6 +4,7 @@ import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
 import { socialScenarios, exerciseSocial } from "./exerciseSocial.ts";
 import { guildScenarios, exerciseGuild } from "./exerciseGuild.ts";
 import { competitionScenarios, exerciseCompetition } from "./exerciseCompetition.ts";
+import { exerciseScoreboard, scoreboardScenarios } from "./exerciseScoreboard.ts";
 import { exerciseRetention, retentionScenarios } from "./exerciseRetention.ts";
 import { exerciseProgression, progressionScenarios } from "./exerciseProgression.ts";
 import * as continuity from "./exerciseContinuity.ts";
@@ -273,6 +274,7 @@ for (const id of socialScenarios) executable[id] = exerciseSocial;
 for (const id of guildScenarios) executable[id] = exerciseGuild;
 // M8: competitions, seasons, resets (database cases in competition.suite.ts, EVENT-06 in competitionModel.test.ts).
 for (const id of competitionScenarios) executable[id] = exerciseCompetition;
+for (const id of scoreboardScenarios) executable[id] = exerciseScoreboard;
 // M9: raw GPS retention (account erasure stays planned until the client side exists).
 for (const id of retentionScenarios) executable[id] = exerciseRetention;
 // M10.1: level rewards, mastery and showcases (progression.suite.ts switches progression on and off itself).

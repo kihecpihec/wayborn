@@ -1,0 +1,35 @@
+import { verifySuite } from "./verifySuite.ts";
+
+// SCOREBOARD (scoreboard-rules-v1). Integration cases run against the real local Supabase in scoreboard.suite.ts.
+// Not registered yet, and therefore TODO: 06 (reviewer world isolation needs BETA_ACCESS enforcement in the capture
+// path), 18 (season transition), 09, 10, 20 and 21 (UI and device: OpenPencil frames are not approved).
+const cases: Record<string, string> = {
+  "SCOREBOARD-01": "one confirmed adventure with 150 Maribor and 100 Hoče-Slivnica cells|SCOREBOARD-01 a running retake",
+  "SCOREBOARD-02": "SCOREBOARD-02 simultaneous commits",
+  "SCOREBOARD-04": "SCOREBOARD-04 a claim at end minus 1 ms",
+  "SCOREBOARD-05": "SCOREBOARD-05 blocked rivals stay",
+  "SCOREBOARD-07": "SCOREBOARD-07 equal scores at one server instant",
+  "SCOREBOARD-08": "SCOREBOARD-08 four published qualifiers",
+  "SCOREBOARD-11": "SCOREBOARD-11 a missing mapping",
+  "SCOREBOARD-12": "SCOREBOARD-12 a removal before release",
+  "SCOREBOARD-13": "SCOREBOARD-13 a local-only choice",
+  "SCOREBOARD-14": "SCOREBOARD-14 nine cells",
+  "SCOREBOARD-15": "SCOREBOARD-15 renewing ground",
+  "SCOREBOARD-16": "SCOREBOARD-16 a renewed cell",
+  "SCOREBOARD-17": "SCOREBOARD-17 a zero-point repeat",
+  "SCOREBOARD-19": "SCOREBOARD-19 switching national off",
+  "SCOREBOARD-22": "SCOREBOARD-22 an unsupported country",
+  "SCOREBOARD-23": "SCOREBOARD-23 a beta round keeps its curve",
+  "SCOREBOARD-24": "SCOREBOARD-24 registration without test controls",
+  "SCOREBOARD-25": "SCOREBOARD-25 an adventure recorded offline",
+  "SCOREBOARD-26": "SCOREBOARD-26 each account",
+  "SCOREBOARD-27": "SCOREBOARD-27 a blocked pair",
+};
+// Pure attribution rules run in the unit file.
+const unitCases: Record<string, string> = { "SCOREBOARD-03": "SCOREBOARD-03 the lower code wins a shared edge" };
+export const scoreboardScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
+
+export function exerciseScoreboard({ id }: { id: string }) {
+  if (id in unitCases) return verifySuite("src/scoreboard.test.ts", id, unitCases[id]);
+  return verifySuite("acceptance/scoreboard.suite.ts", id, cases[id]);
+}

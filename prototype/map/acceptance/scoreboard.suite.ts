@@ -1,0 +1,599 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { randomBytes, randomUUID } from "node:crypto";
+import { after, before, describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { gridDisk, latLngToCell } from "h3-js";
+
+// SCOREBOARD (D31, scoreboard-rules-v1) against the real local Supabase: authenticated RPCs, RLS, the capture path,
+// the competition lifecycle and the projection triggers. Expected values are written out from the reviewed scenarios
+// in docs/specifications/features.json, never derived from the functions under test.
+//
+// The boundary release here is a SYNTHETIC fixture (`fixture: true`): cells far from Slovenia are assigned to
+// municipality codes by hand. It tests attribution plumbing only. Real Slovenian attribution needs the licensed
+// release and Hanan's independent H3 fixtures (delivery.md, SCOREBOARD readiness). Fixture releases are refused
+// anywhere database test controls are off, so they can never attach to a live round.
+
+const root = fileURLToPath(new URL("../../..", import.meta.url));
+function backendStatus() {
+  try {
+    return JSON.parse(execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  } catch {
+    throw new Error("The local Supabase backend is not running. Start it with: npx supabase start (see README).");
+  }
+}
+const status = backendStatus();
+const url: string = status.API_URL;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
+const admin = createClient(url, status.SERVICE_ROLE_KEY, options);
+const sql = (text: string) =>
+  execFileSync("psql", ["-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", status.DB_URL, "-c", text], { encoding: "utf8" }).trim();
+sql("insert into competition_settings values ('test_controls', 'on') on conflict do nothing");
+
+const MARIBOR = "070";
+const HOCE = "160";
+const OTHER = "001";
+const release = `fixture-si-${randomBytes(4).toString("hex")}`;
+before(() => {
+  sql(`insert into boundary_releases (version, country, digest, source, licence, attribution, algorithm, fixture)
+       values ('${release}', 'SI', '${randomBytes(32).toString("hex")}', 'synthetic acceptance fixture', 'test only',
+               'Synthetic fixture', 'h3-r11-centre-inclusive-lower-code-v1', true)`);
+  sql(`insert into municipalities values ('${release}', '${MARIBOR}', 'Maribor'), ('${release}', '${HOCE}', 'Hoče - Slivnica'),
+       ('${release}', '${OTHER}', 'Ajdovščina')`);
+  sql(`update boundary_releases set sealed_at = now() where version = '${release}'`);
+});
+
+// Cells far from any real municipality, attributed by hand (materialized into the sealed release, insert only).
+const pool = gridDisk(latLngToCell(-41, -125, 11), 45).sort();
+let next = 0;
+const take = (count: number) => {
+  assert.ok(next + count <= pool.length, "cell pool exhausted");
+  return pool.slice(next, (next += count));
+};
+function attribute(cells: string[], code: string | null) {
+  const values = cells.map((c) => `('${release}', '${c}', ${code ? `'${code}'` : "null"}, ${code ? "false" : "true"})`).join(",");
+  sql(`insert into cell_regions (version, cell, code, outside) values ${values}`);
+}
+const cellsIn = (count: number, code: string | null) => {
+  const cells = take(count);
+  attribute(cells, code);
+  return cells;
+};
+
+type Result = Record<string, any>;
+type Player = { id: string; name: string; client: SupabaseClient };
+const created: string[] = [];
+const rounds: string[] = [];
+async function rpc(client: SupabaseClient, name: string, args?: Record<string, unknown>): Promise<Result> {
+  const { data, error } = await client.rpc(name, args);
+  assert.ifError(error);
+  return data as Result;
+}
+async function player(cls: string | null = "player", agree = true): Promise<Player> {
+  const email = `${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  assert.ifError(error);
+  created.push(data.user!.id);
+  const client = createClient(url, status.PUBLISHABLE_KEY, options);
+  assert.ifError((await client.auth.signInWithPassword({ email, password })).error);
+  const name = `S${randomUUID().replace(/-/g, "").slice(0, 10)}`;
+  assert.equal((await client.rpc("set_display_name", { p_name: name })).data.status, "ok");
+  if (cls) assert.equal((await rpc(admin, "account_class_set", { p_user: data.user!.id, p_class: cls })).status, "ok");
+  if (agree) assert.equal((await rpc(client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" })).status, "ok");
+  return { id: data.user!.id, name, client };
+}
+const many = (count: number) => Promise.all(Array.from({ length: count }, () => player()));
+after(async () => {
+  for (const id of rounds) await admin.from("competitions").delete().eq("id", id);
+  for (const id of created) await admin.auth.admin.deleteUser(id);
+});
+
+type Adventure = { id: string; at: number; mode: string; cells: string[]; user: string };
+let clock = Date.now() - 3_000_000;
+function payload(a: Adventure) {
+  return {
+    p_user: a.user, p_id: a.id, p_content_hash: "d".repeat(64), p_mode: a.mode, p_rules_version: `h3-${a.mode}-segments-v1`,
+    p_started_at: a.at - 1_800_000, p_finished_at: a.at, p_distance_m: 900, p_accepted_samples: 12, p_rejected_samples: {},
+    p_cells: [], p_received_at: null,
+    p_capture: { rules: "capture-rules-v2", claimedAt: a.at, cells: a.cells, loops: 1, rejected: {} },
+  };
+}
+async function capture(p: Player, cells: string[], mode: "walk" | "run" | "cycle" = "walk", at?: number) {
+  const a: Adventure = { id: randomUUID(), at: at ?? (clock += 5_000), mode, cells, user: p.id };
+  const result = await rpc(admin, "finalize_expedition", payload(a));
+  return { ...a, result };
+}
+// The phone never saw the first response and sends the same expedition again.
+const retry = (a: Adventure) => rpc(admin, "finalize_expedition", payload(a));
+
+let roundNumber = 20_000 + Math.floor(Math.random() * 50_000);
+async function round(window: { from: number; to: number; at?: number } = { from: 0, to: 3_600_000 }, register = true) {
+  const base = window.at ?? Date.now();
+  const startsAt = new Date(base + window.from).toISOString();
+  const endsAt = new Date(base + window.to).toISOString();
+  const last = (await admin.from("competitions").select("round").eq("season_id", 1).order("round", { ascending: false }).limit(1).maybeSingle()).data?.round ?? 0;
+  roundNumber = Math.max(roundNumber, last + 1);
+  const { data, error } = await admin.from("competitions").insert({ season_id: 1, round: roundNumber++, starts_at: startsAt, ends_at: endsAt }).select("id").single();
+  assert.ifError(error);
+  rounds.push(data!.id);
+  if (register) assert.equal((await rpc(admin, "scoreboard_register_round", { p_competition: data!.id, p_boundary: release })).status, "registered");
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  return { id: data!.id as string, startsAt: new Date(startsAt).getTime(), endsAt: new Date(endsAt).getTime() };
+}
+type Round = Awaited<ReturnType<typeof round>>;
+const tick = (id: string, at: number = Date.now()) => rpc(admin, "competition_tick", { p_now: new Date(at).toISOString(), p_competition: id });
+const start = async (c: Round) => assert.equal((await tick(c.id)).started, 1);
+const freeze = (c: Round) => tick(c.id, c.endsAt + 1_000);
+const release_ = (c: Round) => tick(c.id, c.endsAt + 1_000 + 24 * 3_600_000 + 1_000);
+const view = (p: Player, c: Round, scope: string, extra: Record<string, unknown> = {}) =>
+  rpc(p.client, "scoreboard_view", { p_competition: c.id, p_scope: scope, ...extra });
+const points = async (p: Player, c: Round, scope: string) => (await view(p, c, scope)).own.points as number;
+const settings = (p: Player) => rpc(p.client, "scoreboard_settings");
+async function rows(viewer: Player, c: Round, scope: string) {
+  const out: Result[] = [];
+  let cursor: string | null = null;
+  do {
+    const page: Result = await view(viewer, c, scope, { p_cursor: cursor, p_limit: 25 });
+    assert.equal(page.status, "ok", JSON.stringify(page));
+    out.push(...page.rows);
+    cursor = page.next;
+  } while (cursor);
+  return out;
+}
+
+describe("first integration slice", () => {
+  test("one confirmed adventure with 150 Maribor and 100 Hoče-Slivnica cells scores 150, 100 and 250, and a lost-response retry changes nothing", async () => {
+    const p = await player();
+    const c = await round();
+    await start(c);
+    const maribor = cellsIn(150, MARIBOR);
+    const hoce = cellsIn(100, HOCE);
+    const adventure = await capture(p, [...maribor, ...hoce]);
+    assert.equal(adventure.result.capture.takenCells, 250);
+    const expected = { [MARIBOR]: 150, [HOCE]: 100, SI: 250 };
+    for (const [scope, value] of Object.entries(expected)) assert.equal(await points(p, c, scope), value, scope);
+    const xp = (await admin.from("progress").select("xp").eq("user_id", p.id).single()).data!.xp;
+    const again = await retry(adventure);
+    assert.deepEqual(again, adventure.result, "the retry returns the saved result");
+    for (const [scope, value] of Object.entries(expected)) assert.equal(await points(p, c, scope), value, `${scope} after retry`);
+    assert.equal((await admin.from("progress").select("xp").eq("user_id", p.id).single()).data!.xp, xp, "no XP from the retry");
+    const evidence = (await admin.from("capture_renewals").select("id").eq("owner_id", p.id)).data!.length;
+    assert.equal(evidence, 0, "a retry is not a renewal");
+  });
+
+  test("SCOREBOARD-01 a running retake and a retry leave 150, 100 and 250 without a new board reward", async () => {
+    const [p, rival] = await many(2);
+    const c = await round();
+    await start(c);
+    const maribor = cellsIn(150, MARIBOR);
+    const hoce = cellsIn(100, HOCE);
+    await capture(p, maribor, "walk");
+    await capture(p, hoce, "cycle");
+    await capture(rival, [maribor[0]], "walk");
+    const retake = await capture(p, [maribor[0]], "run");
+    assert.equal(retake.result.capture.takenCells, 1, "the cell really changed owner back");
+    await retry(retake);
+    assert.equal(await points(p, c, MARIBOR), 150);
+    assert.equal(await points(p, c, HOCE), 100);
+    assert.equal(await points(p, c, "SI"), 250, "national union, linear");
+    const mine = await rpc(p.client, "competition_mine", { p_competition: c.id });
+    assert.equal(mine.mine.boards.run?.cells ?? 0, 0, "the Run board gains nothing from an already scored cell");
+    assert.equal(await points(rival, c, MARIBOR), 1);
+  });
+});
+
+describe("scoring evidence", () => {
+  test("SCOREBOARD-02 simultaneous commits around another holder give one slot to the first evidence", async () => {
+    const [p, other] = await many(2);
+    const c = await round();
+    await start(c);
+    const [cell] = cellsIn(1, MARIBOR);
+    await Promise.all([capture(p, [cell], "walk"), capture(other, [cell], "walk"), capture(p, [cell], "run")]);
+    assert.equal(await points(p, c, MARIBOR), 1, "one point however the commits interleaved");
+    const first = sql(`select mode from (select mode, at, id from capture_transfers where to_owner = '${p.id}' and cell = '${cell}'
+                       union all select mode, at, id from capture_renewals where owner_id = '${p.id}' and cell = '${cell}') e
+                       order by at, id limit 1`);
+    const slot = sql(`select mode from scoreboard_first_claims('${c.id}') where user_id = '${p.id}' and cell = '${cell}'`);
+    assert.equal(slot, first, "the slot and mode belong to the earliest recorded evidence");
+  });
+
+  test("SCOREBOARD-04 a claim at end minus 1 ms stays in the old round and one at the end enters the next, through late ticks", async () => {
+    const p = await player();
+    const a = await round({ from: 0, to: 3_600_000 });
+    const b = await round({ from: 0, to: 3_600_000, at: a.endsAt });
+    await start(a);
+    const [early, edge] = cellsIn(2, MARIBOR);
+    await capture(p, [early]);
+    await capture(p, [edge]);
+    sql(`update capture_transfers set at = '${new Date(a.endsAt - 1).toISOString()}' where to_owner = '${p.id}' and cell = '${early}'`);
+    sql(`update capture_transfers set at = '${new Date(a.endsAt).toISOString()}' where to_owner = '${p.id}' and cell = '${edge}'`);
+    for (let i = 0; i < 2; i++) {
+      await tick(a.id, a.endsAt + 600_000);
+      await tick(b.id, a.endsAt + 600_000);
+    }
+    const old = await view(p, a, "SI");
+    assert.equal(old.phase, "review");
+    assert.equal(old.own.points, 1, "only the end-minus-1-ms claim is frozen in the old round");
+    assert.equal(await points(p, b, "SI"), 1, "only the claim at the end enters the new round");
+    assert.equal(sql(`select count(*) from scoreboard_scores where competition_id = '${a.id}' and user_id = '${p.id}'`), "2", "one frozen row per scope");
+  });
+
+  test("SCOREBOARD-14 nine cells in each of two municipalities and a foreign claim give no local place and 18 national points", async () => {
+    const p = await player();
+    const c = await round();
+    await start(c);
+    const foreign = cellsIn(1, null);
+    await capture(p, [...cellsIn(9, MARIBOR), ...cellsIn(9, HOCE), ...foreign]);
+    for (const scope of [MARIBOR, HOCE]) {
+      const own = (await view(p, c, scope)).own;
+      assert.equal(own.points, 9);
+      assert.equal(own.qualified, false);
+      assert.equal(own.neededCells, 1);
+      assert.equal(own.rank, null);
+    }
+    assert.equal(await points(p, c, "SI"), 18);
+    assert.equal((await rpc(p.client, "competition_mine", { p_competition: c.id })).mine.cells, 19, "the foreign claim keeps its normal Frontier treatment");
+    await freeze(c);
+    assert.equal((await rpc(admin, "scoreboard_project", { p_competition: c.id })).status, "projected");
+    assert.equal(await points(p, c, "SI"), 18, "projecting twice gives the same national points");
+    assert.equal(await points(p, c, MARIBOR), 9);
+  });
+
+  test("SCOREBOARD-11 a missing mapping is unavailable, then one replay after the import projects once without touching ownership or Frontier", async () => {
+    const p = await player();
+    const c = await round();
+    await start(c);
+    const mapped = cellsIn(10, MARIBOR);
+    const missing = take(2);
+    await capture(p, [...mapped, ...missing]);
+    assert.equal((await view(p, c, MARIBOR)).status, "unavailable", "no partial board while coverage is missing");
+    await freeze(c);
+    assert.equal((await view(p, c, "SI")).status, "unavailable");
+    const frontier = await rpc(p.client, "competition_mine", { p_competition: c.id });
+    const owners = sql(`select string_agg(cell || owner_id, ',' order by cell) from territory where cell in (${[...mapped, ...missing].map((x) => `'${x}'`).join(",")})`);
+    attribute(missing, HOCE);
+    const first = await rpc(admin, "scoreboard_project", { p_competition: c.id });
+    const second = await rpc(admin, "scoreboard_project", { p_competition: c.id });
+    assert.equal(first.status, "projected");
+    assert.deepEqual(second, first, "a replay of a projected round changes nothing");
+    assert.equal(await points(p, c, "SI"), 12);
+    assert.equal(await points(p, c, HOCE), 2);
+    assert.deepEqual(await rpc(p.client, "competition_mine", { p_competition: c.id }), frontier, "Frontier unchanged");
+    assert.equal(sql(`select string_agg(cell || owner_id, ',' order by cell) from territory where cell in (${[...mapped, ...missing].map((x) => `'${x}'`).join(",")})`), owners);
+  });
+
+  test("SCOREBOARD-25 an adventure recorded offline in round A and synced during B scores once in B and never in A", async () => {
+    const p = await player();
+    const a = await round({ from: -60_000, to: 2_000 });
+    const recordedAt = Date.now() - 1_000;
+    await tick(a.id, Date.now());
+    await new Promise((resolve) => setTimeout(resolve, 2_500));
+    const b = await round({ from: -1_000, to: 3_600_000 });
+    await start(b);
+    await tick(a.id, a.endsAt + 1_000);
+    const offline = await capture(p, cellsIn(10, MARIBOR), "walk", recordedAt);
+    await retry(offline);
+    assert.equal((await view(p, a, MARIBOR)).own.points, 0, "receipt decides: nothing is backdated into A");
+    assert.equal(await points(p, b, MARIBOR), 10, "scored once in the round current at receipt");
+  });
+});
+
+describe("renewal", () => {
+  test("SCOREBOARD-15 renewing ground held since before the round scores once and changes no owner, XP, discovery or transfer", async () => {
+    const p = await player();
+    const held = cellsIn(12, MARIBOR);
+    await capture(p, held);
+    const c = await round();
+    await start(c);
+    const state = async () => ({
+      xp: (await admin.from("progress").select("xp, discovered_cells").eq("user_id", p.id).single()).data,
+      owners: sql(`select count(*) from territory where owner_id = '${p.id}' and cell in (${held.map((x) => `'${x}'`).join(",")})`),
+      transfers: sql(`select count(*) from capture_transfers where cell in (${held.map((x) => `'${x}'`).join(",")})`),
+    });
+    const before = await state();
+    const first = await capture(p, held);
+    const second = await capture(p, held);
+    await retry(first);
+    await retry(second);
+    assert.equal(first.result.capture.takenCells, 0, "a renewal takes nothing");
+    assert.equal(first.result.capture.xp, 0, "a renewal pays no capture XP");
+    assert.equal(await points(p, c, MARIBOR), 12);
+    assert.equal(await points(p, c, "SI"), 12);
+    assert.deepEqual(await state(), before, "owner, XP, discovery and transfer history unchanged");
+  });
+
+  test("SCOREBOARD-16 a renewed cell lost and retaken in another mode keeps one point and its first mode", async () => {
+    const [p, rival] = await many(2);
+    const [cell] = cellsIn(1, MARIBOR);
+    await capture(p, [cell], "walk");
+    const c = await round();
+    await start(c);
+    await capture(p, [cell], "walk");
+    await capture(rival, [cell], "run");
+    await capture(p, [cell], "cycle");
+    assert.equal(await points(p, c, MARIBOR), 1);
+    assert.equal(await points(rival, c, MARIBOR), 1);
+    assert.equal(sql(`select mode from scoreboard_first_claims('${c.id}') where user_id = '${p.id}'`), "walk");
+  });
+
+  test("SCOREBOARD-17 a zero-point repeat after a rival equals the score keeps the earlier attainment first", async () => {
+    const [a, b, ...fillers] = await many(5);
+    const c = await round();
+    await start(c);
+    const aCells = cellsIn(12, MARIBOR);
+    await capture(a, aCells);
+    await capture(b, cellsIn(12, MARIBOR));
+    for (const f of fillers) await capture(f, cellsIn(10, MARIBOR));
+    await capture(a, [aCells[0]]);
+    const board = await view(a, c, MARIBOR);
+    assert.equal(board.suppressed, false);
+    assert.deepEqual(board.rows.slice(0, 2).map((r: Result) => [r.name, r.points, r.rank]), [[a.name, 12, 1], [b.name, 12, 2]]);
+    assert.equal((await view(b, c, MARIBOR)).own.gap, 1, "one more point passes the earlier holder of 12");
+  });
+
+  test("reviewer and unclassified captures never take a first slot, qualify or rank", async () => {
+    const reviewer = await player("reviewer");
+    const unknown = await player(null);
+    const genuine = await player();
+    const c = await round();
+    await start(c);
+    const cells = cellsIn(10, MARIBOR);
+    await capture(reviewer, cells);
+    await capture(unknown, cellsIn(10, MARIBOR));
+    await capture(genuine, cells);
+    assert.equal(await points(reviewer, c, MARIBOR), 0);
+    assert.equal(await points(unknown, c, MARIBOR), 0);
+    assert.equal(await points(genuine, c, MARIBOR), 10, "the genuine claim still counts");
+  });
+});
+
+describe("ranks and publication", () => {
+  test("SCOREBOARD-07 equal scores at one server instant rank by recorded transaction and two points pass 20", async () => {
+    const [l1, l2, p20, p19, p10] = await many(5);
+    const c = await round();
+    await start(c);
+    for (const [p, n] of [[l1, 30], [l2, 30], [p20, 20], [p19, 19], [p10, 10]] as const) await capture(p, cellsIn(n, MARIBOR));
+    const instant = new Date(c.startsAt + 1).toISOString();
+    sql(`update capture_transfers set at = '${instant}' where to_owner in ('${l1.id}', '${l2.id}') and at >= '${new Date(c.startsAt).toISOString()}'`);
+    const board = await view(p19, c, MARIBOR);
+    assert.equal(board.suppressed, false);
+    assert.deepEqual(board.rows.map((r: Result) => [r.name, r.rank]), [[l1.name, 1], [l2.name, 2], [p20.name, 3], [p19.name, 4], [p10.name, 5]]);
+    assert.deepEqual(board.podium.map((r: Result) => r.rank), [1, 2, 3]);
+    assert.equal(board.own.rank, 4);
+    assert.equal(board.own.gap, 2);
+  });
+
+  test("SCOREBOARD-05 blocked rivals stay without a profile, opted-out friends and revoked leaders never leak through a cursor", async () => {
+    const viewer = await player();
+    const entrants = await many(6);
+    const [blocked, friend] = await many(2);
+    const c = await round();
+    await start(c);
+    for (const [i, e] of entrants.entries()) await capture(e, cellsIn(i === 0 ? 20 : 10 + i, MARIBOR));
+    await capture(blocked, cellsIn(13, MARIBOR));
+    await capture(friend, cellsIn(11, MARIBOR));
+    const sent = await rpc(viewer.client, "friend_request", { p_name: friend.name });
+    assert.equal((await rpc(friend.client, "friend_respond", { p_friendship: sent.friendshipId, p_accept: true })).status, "friends");
+    const fs = await settings(friend);
+    assert.equal((await rpc(friend.client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: fs.revision })).status, "ok");
+    assert.equal((await rpc(viewer.client, "player_block", { p_name: blocked.name })).status, "ok");
+
+    const page = await view(viewer, c, MARIBOR, { p_limit: 3 });
+    assert.equal(page.rows?.[0]?.name, entrants[0].name, `the leader under fog is on the first page: ${JSON.stringify(page)}`);
+    const all = await rows(viewer, c, MARIBOR);
+    assert.equal(all.length, 7, `six entrants and the blocked rival are published: ${JSON.stringify(all)}`);
+    const rival = all.find((r) => r.name === blocked.name)!;
+    assert.equal(rival.profile, false, "no profile link across a block");
+    assert.equal(all.some((r) => r.name === friend.name), false, "an opted-out friend is not published");
+    for (const r of all) assert.deepEqual(Object.keys(r).sort(), ["look", "mine", "name", "points", "profile", "rank"]);
+    assert.doesNotMatch(JSON.stringify(page), /8b[0-9a-f]{13}|capturedAt|"at"|latitude|longitude/, "no geometry, cells or activity times");
+
+    const ls = await settings(entrants[0]);
+    assert.equal((await rpc(entrants[0].client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: ls.revision })).status, "ok");
+    const continued = await view(viewer, c, MARIBOR, { p_cursor: page.next, p_limit: 3 });
+    assert.equal(continued.status, "stale", `the old continuation is refused: ${JSON.stringify(continued)}`);
+    const fresh = await rows(viewer, c, MARIBOR);
+    assert.equal(fresh.some((r) => r.name === entrants[0].name), false, "the revoked leader is gone");
+    assert.equal((await view(viewer, c, MARIBOR, { p_cursor: `3.${"0".repeat(64)}` })).status, "stale", "a forged cursor is refused");
+  });
+
+  test("SCOREBOARD-08 four published qualifiers and one at nine cells: suppressed, enabled, suppressed again without a post-release rewrite", async () => {
+    const qualifiers = await many(4);
+    const fifth = await player();
+    const c = await round();
+    await start(c);
+    for (const q of qualifiers) await capture(q, cellsIn(15, MARIBOR));
+    await capture(fifth, cellsIn(9, MARIBOR));
+    const sparse = await view(qualifiers[0], c, MARIBOR);
+    assert.equal(sparse.suppressed, true);
+    assert.deepEqual([sparse.rows, sparse.podium, sparse.own.rank, sparse.own.gap, sparse.total], [[], [], null, null, null]);
+    assert.equal(sparse.own.points, 15, "own points stay available");
+    await capture(fifth, cellsIn(1, MARIBOR));
+    assert.equal((await view(qualifiers[0], c, MARIBOR)).rows.length, 5);
+    await freeze(c);
+    assert.equal((await rpc(admin, "competition_disqualify", { p_competition: c.id, p_kind: "user", p_user: fifth.id, p_guild: null, p_reason: "other" })).status, "recorded");
+    assert.equal((await view(qualifiers[0], c, MARIBOR)).suppressed, true, "an exclusion during review suppresses again");
+    await release_(c);
+    const released = await view(qualifiers[0], c, MARIBOR);
+    assert.deepEqual([released.own.points, released.own.rank], [15, null]);
+    const results = sql(`select string_agg(user_id || ':' || coalesce(rank::text, '-'), ',' order by user_id) from scoreboard_results where competition_id = '${c.id}'`);
+    await release_(c);
+    assert.equal(sql(`select string_agg(user_id || ':' || coalesce(rank::text, '-'), ',' order by user_id) from scoreboard_results where competition_id = '${c.id}'`), results, "no rewrite");
+  });
+
+  test("SCOREBOARD-12 a removal before release leaves the ranks, a flag after release keeps its frozen result once", async () => {
+    const players = await many(7);
+    const [removed, flagged] = players;
+    const c = await round();
+    await start(c);
+    for (const [i, p] of players.entries()) await capture(p, cellsIn(20 - i, MARIBOR));
+    await freeze(c);
+    await rpc(admin, "competition_disqualify", { p_competition: c.id, p_kind: "user", p_user: removed.id, p_guild: null, p_reason: "cheating" });
+    await release_(c);
+    await rpc(admin, "competition_disqualify", { p_competition: c.id, p_kind: "user", p_user: flagged.id, p_guild: null, p_reason: "cheating" });
+    await release_(c);
+    assert.equal((await view(removed, c, MARIBOR)).own.rank, null, "excluded from final ranks");
+    assert.equal(sql(`select count(*) from scoreboard_results where competition_id = '${c.id}' and user_id = '${removed.id}'`), "0");
+    const own = (await view(flagged, c, MARIBOR)).own;
+    assert.deepEqual([own.points, own.rank], [19, 1], "the flagged player's frozen result survives once");
+    assert.equal(sql(`select count(*) from scoreboard_results where competition_id = '${c.id}' and user_id = '${flagged.id}' and scope = '${MARIBOR}'`), "1");
+  });
+
+  test("SCOREBOARD-13 a local-only choice carries into the next round and an older request cannot change it", async () => {
+    const [p, ...others] = await many(5);
+    const a = await round();
+    await start(a);
+    const s = await settings(p);
+    const chosen = await rpc(p.client, "scoreboard_visibility_set", { p_local: true, p_national: false, p_revision: s.revision });
+    assert.equal(chosen.status, "ok");
+    await freeze(a);
+    const b = await round();
+    await start(b);
+    for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
+    const stale = await rpc(p.client, "scoreboard_visibility_set", { p_local: true, p_national: true, p_revision: s.revision });
+    assert.equal(stale.status, "stale");
+    assert.deepEqual([stale.local, stale.national], [true, false]);
+    assert.equal((await rows(others[0], b, MARIBOR)).some((r) => r.name === p.name), true, "local publication carried over");
+    assert.equal((await rows(others[0], b, "SI")).some((r) => r.name === p.name), false, "no national disclosure");
+  });
+
+  test("SCOREBOARD-19 switching national off hides the row at once and keeps points, private place and released results", async () => {
+    const [p, ...others] = await many(6);
+    const a = await round();
+    await start(a);
+    for (const [i, q] of [p, ...others].entries()) await capture(q, cellsIn(10 + i, MARIBOR));
+    await freeze(a);
+    await release_(a);
+    const releasedBefore = (await view(p, a, "SI")).own;
+    const b = await round();
+    await start(b);
+    for (const [i, q] of [p, ...others].entries()) await capture(q, cellsIn(20 - i, MARIBOR));
+    assert.equal((await view(p, b, "SI")).own.rank, 1);
+    const s = await settings(p);
+    assert.equal((await rpc(p.client, "scoreboard_visibility_set", { p_local: true, p_national: false, p_revision: s.revision })).status, "ok");
+    assert.equal((await rows(others[0], b, "SI")).some((r) => r.name === p.name), false);
+    const own = (await view(p, b, "SI")).own;
+    assert.deepEqual([own.points, own.published, own.rank, own.place, own.private], [20, false, null, 1, true]);
+    assert.equal((await rows(others[0], b, MARIBOR)).some((r) => r.name === p.name), true, "local stays published");
+    assert.deepEqual((await view(p, a, "SI")).own, releasedBefore, "released results unchanged");
+  });
+
+  test("SCOREBOARD-27 a blocked pair stays published at unchanged places without profiles or social actions", async () => {
+    const [a, b, ...others] = await many(5);
+    const c = await round();
+    await start(c);
+    for (const [i, q] of [a, b, ...others].entries()) await capture(q, cellsIn(20 - i, MARIBOR));
+    const before = (await rows(others[0], c, MARIBOR)).map((r) => [r.name, r.rank]);
+    assert.equal((await rpc(a.client, "player_block", { p_name: b.name })).status, "ok");
+    for (const [viewer, other] of [[a, b], [b, a]]) {
+      const list = await rows(viewer, c, MARIBOR);
+      assert.deepEqual(list.map((r) => [r.name, r.rank]), before, "same places for everyone");
+      assert.equal(list.find((r) => r.name === other.name)!.profile, false);
+      assert.equal((await rpc(viewer.client, "player_profile", { p_name: other.name })).status, "not_found", "no profile across the block");
+    }
+    assert.equal((await rows(others[0], c, MARIBOR)).find((r) => r.name === b.name)!.profile, true, "others keep the profile link");
+  });
+
+  test("SCOREBOARD-26 each account reads and changes only its own selection, agreement and position", async () => {
+    const one = await player();
+    const two = await player("player", false);
+    const c = await round();
+    await start(c);
+    await capture(one, cellsIn(11, MARIBOR));
+    await capture(two, cellsIn(12, HOCE));
+    assert.equal((await rpc(one.client, "scoreboard_select", { p_country: "SI", p_code: MARIBOR })).status, "ok");
+    assert.equal((await rpc(two.client, "scoreboard_select", { p_country: "SI", p_code: HOCE })).status, "ok");
+    const [s1, s2] = [await settings(one), await settings(two)];
+    assert.deepEqual([s1.municipality, s1.agreed], [MARIBOR, true]);
+    assert.deepEqual([s2.municipality, s2.agreed], [HOCE, false]);
+    assert.equal((await view(one, c, "SI")).own.points, 11);
+    assert.equal((await view(two, c, "SI")).own.points, 12);
+    assert.equal((await view(one, { id: c.id } as Round, undefined as unknown as string, {})).scope.code, MARIBOR, "default scope is the remembered municipality");
+    const spoof = await one.client.rpc("scoreboard_select", { p_country: "SI", p_code: OTHER, p_user: two.id });
+    assert.ok(spoof.error, "no client-supplied identity is accepted");
+    assert.equal((await settings(two)).municipality, HOCE);
+    const direct = await one.client.from("scoreboard_visibility").select("*");
+    assert.ok(direct.error || direct.data!.length === 0, "no direct table access");
+    const anon = createClient(url, status.PUBLISHABLE_KEY, options);
+    assert.ok((await anon.rpc("scoreboard_view", {})).error, "anonymous callers are refused");
+  });
+});
+
+describe("selection, agreement and transition", () => {
+  test("SCOREBOARD-22 an unsupported country fabricates no selection, scores nowhere in Slovenia and Slovenia can still be browsed", async () => {
+    const p = await player();
+    const c = await round();
+    await start(c);
+    const unsupported = await rpc(p.client, "scoreboard_select", { p_country: "DE", p_code: null });
+    assert.equal(unsupported.status, "unsupported");
+    assert.equal(unsupported.country, null);
+    await capture(p, cellsIn(10, null));
+    assert.equal(await points(p, c, "SI"), 0);
+    const regions = await rpc(p.client, "scoreboard_regions", { p_country: "SI", p_query: "mar" });
+    assert.deepEqual(regions.regions, [{ code: MARIBOR, label: "Maribor" }]);
+    assert.equal((await rpc(p.client, "scoreboard_select", { p_country: "SI", p_code: "999" })).status, "invalid");
+    assert.equal((await settings(p)).country, null);
+  });
+
+  test("SCOREBOARD-23 a beta round keeps its curve and rewards without geography while the registered round scores linearly", async () => {
+    const p = await player();
+    const beta = await round(undefined, false);
+    await start(beta);
+    await capture(p, cellsIn(250, MARIBOR));
+    const betaBoard = await rpc(p.client, "competition_mine", { p_competition: beta.id });
+    assert.equal(betaBoard.mine.points, 212, "competition-rules-v1 keeps 200 + 50/4");
+    assert.equal((await rpc(p.client, "scoreboard_view", { p_competition: beta.id, p_scope: "SI" })).status, "no_round");
+    await freeze(beta);
+    await release_(beta);
+    assert.equal(sql(`select count(*) from scoreboard_scores where competition_id = '${beta.id}'`), "0");
+    const rewarded = sql(`select count(*) from competition_rewards where competition_id = '${beta.id}' and user_id = '${p.id}'`);
+    assert.ok(Number(rewarded) >= 1, "the beta round still pays under its original rules");
+    const next = await round();
+    await start(next);
+    await capture(p, cellsIn(250, MARIBOR));
+    assert.equal(await points(p, next, "SI"), 250);
+  });
+
+  test("SCOREBOARD-24 registration without test controls refuses started, non-14-day and fixture rounds and changes nothing", async () => {
+    const c = await round(undefined, false);
+    const monday = sql(`select to_char(date_trunc('week', now() at time zone 'UTC') + interval '14 days', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')`);
+    const live = `live-si-${randomBytes(4).toString("hex")}`;
+    const attempt = (body: string) => sql(`begin; delete from competition_settings where key = 'test_controls';
+      insert into boundary_releases (version, country, digest, source, licence, attribution, algorithm, sealed_at)
+        values ('${live}', 'SI', '${randomBytes(32).toString("hex")}', 'rehearsal', 'rehearsal', 'Rehearsal', 'h3-r11-centre-inclusive-lower-code-v1', now());
+      ${body}; rollback;`).split("\n").filter(Boolean).pop();
+    assert.match(attempt(`update competitions set starts_at = now() - interval '1 minute' where id = '${c.id}';
+      select scoreboard_register_round('${c.id}', '${live}')->>'status'`)!, /started/);
+    assert.match(attempt(`update competitions set starts_at = '${monday}', ends_at = '${monday}'::timestamptz + interval '7 days' where id = '${c.id}';
+      select scoreboard_register_round('${c.id}', '${live}')->>'status'`)!, /invalid_calendar/);
+    assert.match(attempt(`update competitions set starts_at = '${monday}', ends_at = '${monday}'::timestamptz + interval '14 days' where id = '${c.id}';
+      select scoreboard_register_round('${c.id}', '${release}')->>'status'`)!, /fixture_boundary/);
+    assert.match(attempt(`update competitions set starts_at = '${monday}', ends_at = '${monday}'::timestamptz + interval '14 days' where id = '${c.id}';
+      select scoreboard_register_round('${c.id}', '${live}')->>'status'`)!, /registered/, "a future Monday 14-day round on a sealed licensed release registers");
+    assert.equal(sql(`select count(*) from scoreboard_rounds where competition_id = '${c.id}'`), "0", "every attempt rolled back");
+    assert.equal(sql(`select value from competition_settings where key = 'test_controls'`), "on");
+  });
+
+  test("agreement is required once, retries keep choices and the outdated disclosure is refused", async () => {
+    const p = await player("player", false);
+    const others = await many(5);
+    const c = await round();
+    await start(c);
+    for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
+    assert.equal((await rpc(p.client, "scoreboard_visibility_set", { p_local: true, p_national: true, p_revision: 0 })).status, "agreement_required");
+    assert.equal((await rows(others[0], c, MARIBOR)).some((r) => r.name === p.name), false, "nothing is published before agreement");
+    assert.equal((await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v0" })).status, "outdated");
+    const agreed = await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" });
+    assert.deepEqual([agreed.agreed, agreed.local, agreed.national], [true, true, true]);
+    await rpc(p.client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: agreed.revision });
+    const again = await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" });
+    assert.equal(again.local, false, "a repeated agreement never resets a later choice");
+    assert.equal((await rows(others[0], c, "SI")).some((r) => r.name === p.name), true);
+    const next = await round();
+    await start(next);
+    for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
+    assert.equal((await rows(others[0], next, "SI")).some((r) => r.name === p.name), true, "no new prompt in the next round");
+  });
+});
