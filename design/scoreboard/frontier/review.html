@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayborn · Frontier design review</title>
+<style>
+*{box-sizing:border-box}
+body{background:#0b0c19;padding:20px 10px;margin:0;color:var(--foreground,#f9faff);font:14px var(--font-sans,system-ui)}
+main{max-width:814px;margin:auto}
+nav,header,section,figure{display:flex;gap:8px;align-items:center}
+nav{flex-wrap:wrap;margin:0 0 14px}
+button,select{font:inherit;border:1px solid var(--border,#404357);background:var(--secondary,#202237);color:inherit;border-radius:10px;padding:9px 12px;cursor:pointer}
+button[aria-pressed=true]{background:#ceff52;color:#121424;border-color:transparent}
+select{min-width:0;flex:1}
+header{margin-bottom:14px}
+section{justify-content:center;align-items:flex-start;gap:16px}
+figure{margin:0;flex:1;max-width:390px;flex-direction:column;min-width:0}
+img{width:100%;height:auto;border-radius:5%;display:block;aspect-ratio:390/844}
+figcaption{font-size:12px;letter-spacing:1px;font-weight:700;text-transform:uppercase;align-self:flex-start;opacity:.8}
+[hidden]{display:none}
+button:focus-visible,select:focus-visible{outline:3px solid #aa86fa}
+@media(max-width:530px){section{gap:7px}button,select{padding:9px;font-size:13px}nav{gap:6px}figcaption{font-size:10px}}
+</style>
+<main>
+<nav aria-label="Featured screens"></nav>
+<header>
+<button id="prev" aria-label="Previous frame">←</button>
+<select aria-label="All frames"></select>
+<button id="next" aria-label="Next frame">→</button>
+<button id="compare" aria-pressed="true">Compare</button>
+</header>
+<section aria-live="polite">
+<figure><figcaption>Approved</figcaption><img id="old" alt=""></figure>
+<figure><figcaption>Concept</figcaption><img id="concept" alt=""></figure>
+</section>
+</main>
+<script>
+const frames={
+  "S01": [
+    "Maribor · One place off the podium",
+    "review/S01.png",
+    "../review/S01.png"
+  ],
+  "S02": [
+    "Slovenia · Around you",
+    "review/S02.png",
+    "../review/S02.png"
+  ],
+  "S30": [
+    "Map · Your nearest rivals",
+    "review/S30.png",
+    null
+  ],
+  "S22": [
+    "Walk · Confirmed local result",
+    "review/S22.png",
+    "../review/S22.png"
+  ],
+  "S33": [
+    "Maribor · On the podium",
+    "review/S33.png",
+    null
+  ],
+  "S34": [
+    "Maribor · Leading",
+    "review/S34.png",
+    null
+  ],
+  "S35": [
+    "Maribor · Tied on points",
+    "review/S35.png",
+    null
+  ],
+  "S36": [
+    "Maribor · Before agreement",
+    "review/S36.png",
+    null
+  ],
+  "S23": [
+    "Silver · Player race",
+    "review/S23.png",
+    "../review/S23.png"
+  ],
+  "S03": [
+    "Gold · Guild race",
+    "review/S03.png",
+    "../review/S03.png"
+  ],
+  "S24": [
+    "Guild ranks · Promotion and relegation",
+    "review/S24.png",
+    "../review/S24.png"
+  ],
+  "S29": [
+    "Your contribution · Guild total",
+    "review/S29.png",
+    "../review/S29.png"
+  ],
+  "S25": [
+    "Season final · Heron promoted",
+    "review/S25.png",
+    "../review/S25.png"
+  ],
+  "S26": [
+    "Guild league · No membership",
+    "review/S26.png",
+    "../review/S26.png"
+  ],
+  "S04": [
+    "Activity selector",
+    "review/S04.png",
+    "../review/S04.png"
+  ],
+  "S05": [
+    "Four cells to qualify",
+    "review/S05.png",
+    "../review/S05.png"
+  ],
+  "S07": [
+    "Private place",
+    "review/S07.png",
+    "../review/S07.png"
+  ],
+  "S10": [
+    "Review · Provisional place",
+    "review/S10.png",
+    "../review/S10.png"
+  ],
+  "S06": [
+    "Waiting for more players",
+    "review/S06.png",
+    "../review/S06.png"
+  ],
+  "S08": [
+    "Can’t refresh standings",
+    "review/S08.png",
+    "../review/S08.png"
+  ],
+  "S09": [
+    "Updating standings",
+    "review/S09.png",
+    "../review/S09.png"
+  ],
+  "S12": [
+    "The round starts Monday",
+    "review/S12.png",
+    "../review/S12.png"
+  ],
+  "S28": [
+    "Round cancelled",
+    "review/S28.png",
+    "../review/S28.png"
+  ],
+  "S11": [
+    "Round finished · Your result",
+    "review/S11.png",
+    "../review/S11.png"
+  ],
+  "S31": [
+    "Loading · Fresh read",
+    "review/S31.png",
+    null
+  ],
+  "S32": [
+    "Map · Failed refresh",
+    "review/S32.png",
+    null
+  ],
+  "S20": [
+    "Guild · Member",
+    "review/S20.png",
+    "../review/S20.png"
+  ],
+  "S21": [
+    "Guild · Discover",
+    "review/S21.png",
+    "../review/S21.png"
+  ],
+  "S13": [
+    "Agreement · Standings visibility",
+    "review/S13.png",
+    "../review/S13.png"
+  ],
+  "S15": [
+    "Settings · Local only",
+    "review/S15.png",
+    "../review/S15.png"
+  ],
+  "S16": [
+    "Standings · Visibility and default area",
+    "review/S16.png",
+    "../review/S16.png"
+  ],
+  "S14": [
+    "Choose a municipality",
+    "review/S14.png",
+    "../review/S14.png"
+  ],
+  "S17": [
+    "Suggested area",
+    "review/S17.png",
+    "../review/S17.png"
+  ],
+  "S27": [
+    "Manual selection",
+    "review/S27.png",
+    "../review/S27.png"
+  ],
+  "S18": [
+    "Unsupported country",
+    "review/S18.png",
+    "../review/S18.png"
+  ],
+  "S19": [
+    "Travel · Unsupported area",
+    "review/S19.png",
+    "../review/S19.png"
+  ]
+}
+const featured={S01:'Local',S30:'Map',S35:'Tie',S22:'Result',S33:'Podium',S34:'Lead',S02:'National',S23:'League',S03:'Guilds'}
+const ids=Object.keys(frames),$=selector=>document.querySelector(selector)
+const select=$('select'),compare=$('#compare'),old=$('#old'),concept=$('#concept')
+let comparing=window.innerWidth>530
+for (const [id,label] of Object.entries(featured)){
+  const button=document.createElement('button')
+  button.textContent=label
+  button.dataset.id=id
+  button.onclick=()=>show(id)
+  $('nav').append(button)
+}
+for (const [id,frame] of Object.entries(frames)){
+  select.add(new Option(id+'  /  '+frame[0],id))
+}
+function show(id){
+  const [name,src,before]=frames[id]
+  select.value=id
+  concept.src=src
+  concept.alt=name+' concept'
+  old.parentElement.hidden=!before||!comparing
+  compare.hidden=!before
+  compare.setAttribute('aria-pressed',String(comparing))
+  if (before && comparing){
+    old.src=before
+    old.alt=name+' approved design'
+  }
+  for(const button of $('nav').children)button.setAttribute('aria-pressed',String(button.dataset.id===id))
+}
+function step(n){show(ids[(select.selectedIndex+n+ids.length)%ids.length])}
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+select.onchange=()=>show(select.value)
+compare.onclick=()=>{comparing=!comparing;show(select.value)}
+document.onkeydown=e=>{
+  if(e.target===select)return
+  if(e.key==='ArrowRight')step(1)
+  if(e.key==='ArrowLeft')step(-1)
+}
+show(ids.includes(location.hash.slice(1))?location.hash.slice(1):'S01')
+</script>
+</html>
