@@ -147,8 +147,9 @@ export function CustomizeScreen() {
     return (
       <PushedScreen title="Appearance not saved" testID="customize-screen" onBack={() => setError(null)}>
         <SceneShowcase bleed look={preview} backdrop={shownScene} containerStyle={styles.failedScene} />
-        <View style={styles.failedNotice} accessibilityRole="alert">
+        <View style={styles.failedNotice}>
           <InfoNotice
+            alert
             icon="cloudOff"
             iconColor={color.textSecondary}
             minHeight={82}

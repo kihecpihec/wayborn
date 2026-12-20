@@ -727,8 +727,8 @@ function Verify({
           </AppText>
           <View style={[styles.sentTo, styles.failedSentTo]}>{sentTo}</View>
           <View style={styles.failedCode}>{field}</View>
-          <View style={styles.failedNotice} accessibilityRole="alert" accessibilityLiveRegion="polite">
-            <InfoNotice icon="alert" iconColor={color.danger} text={notice.text} minHeight={78} />
+          <View style={styles.failedNotice}>
+            <InfoNotice alert icon="alert" iconColor={color.danger} text={notice.text} minHeight={78} />
           </View>
           <View style={[styles.resend, styles.failedResend]}>{resend}</View>
           {submit(styles.failedVerify)}

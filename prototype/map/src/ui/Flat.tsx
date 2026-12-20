@@ -181,17 +181,25 @@ export function ArtRow({ art, note, ...row }: Omit<FlatRowProps, "leading" | "tr
  * A rounded note with a leading icon (design/journeys 06 "Saved on this device…", 43 "Friends can see…"):
  * 354 pt wide on a 390 pt screen, Inter SemiBold 14 beside a 20 pt icon.
  */
-export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, testID }: {
+export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, alert, testID }: {
   icon: IconName;
   iconColor?: string;
   text: string;
   minHeight?: number;
+  /** Announces the text as an alert. Only the text carries the role: on web the icon is a glyph that must not join it. */
+  alert?: boolean;
   testID?: string;
 }) {
   return (
-    <View style={[styles.notice, minHeight ? { minHeight } : null]} testID={testID} accessible accessibilityLabel={text}>
+    <View style={[styles.notice, minHeight ? { minHeight } : null]} testID={testID} accessible={!alert} accessibilityLabel={alert ? undefined : text}>
       <Icon name={icon} size={20} color={iconColor} />
-      <AppText variant="rowDetail" tone="textPrimary" style={styles.noticeText}>
+      <AppText
+        variant="rowDetail"
+        tone="textPrimary"
+        style={styles.noticeText}
+        accessibilityRole={alert ? "alert" : undefined}
+        accessibilityLiveRegion={alert ? "polite" : undefined}
+      >
         {text}
       </AppText>
     </View>
