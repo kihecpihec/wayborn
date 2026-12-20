@@ -145,6 +145,14 @@ Prepared for review on the SCOREBOARD branch. Product authority is D31 revisions
 
 Ismar confirmed seven ranks and eight 14-day competitions for the two ladders, location suggestions at onboarding, the travel notice, confirmed adventure standing and All activities, Walk, Run and Cycle filters. The sequence is Bronze, Silver, Gold, Platinum, Diamond, Master and Legend. This supersedes 12-round and ten-tier planning for these boards. See [change 0043](../specifications/changes/0043-frontier-leagues.json) and [evidence](../testing/scoreboard.md). D31 revision 9 design approval is recorded on the design branch at 91a8978. No live season or reinterpretation of D27 rewards follows from these changes.
 
+### 20 December 2026 · League on profiles and single shared stories
+
+Ismar approved building the Journeys frames S16, L01, L02 and J08 together with the contracts they need. See [change 0044](../specifications/changes/0044-league-profile-and-single-story.json).
+
+- **League on profiles (LEAGUES-12, LEAGUES-13).** Each player chooses who sees their current player league on their profile: Only me (the default for every player, new and existing), Friends or Everyone, in Settings › Standings. A profile shows only the current confirmed player tier: the seat while a round runs, the reviewed result after release. It never shows the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship, and Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows nothing, never Bronze. The choice never changes standings or enrollment. This is a separate opt-in field, not a HIGHLIGHTS or SHOWCASE item, and it publishes nothing until the player chooses.
+- **Single shared story (FEED-12).** An inbox "shared an adventure" item opens Activity › Friends on that story. The server returns the card only under the feed's own rules (still shared with Friends, still friends, not blocked). Otherwise the app shows "Summary unavailable" without saying which condition failed.
+- **Migration and rollback.** Additive migration `202612250001_league_profile_and_story.sql`: one audience column defaulting to Only me, a setter, a profile league read and a single-story read. Rollback: drop the three functions and the column. No other data changes.
+
 ### Remaining contract work
 
 - **Scoring and evidence.** D27 currently uses only ownership transfers and a curve after 200 cells. Define authoritative renewal evidence for same-owner captures. Test guild deduplication across members and the best-15 cutoff in COMPETITION-06, 07 and 13. SCOREBOARD-01 (212 → 250), renewal without a transfer, loss and retake and concurrent retries are prepared in change 0042 for review; season reset remains open (SCOREBOARD-18). Review CLAIM, EVENT, COMPETITION and LEAGUES consumers before switching versions.

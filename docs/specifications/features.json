@@ -2715,7 +2715,8 @@
         "Audience is Private or Friends. Until the audience is verified, show neither as confirmed. Expire cached cards after at most five minutes even if a refresh fails. A public audience is not offered in M6 (D25).",
         "Enforce audience on cards, media and pagination, not only UI.",
         "Show historical zone snapshots; no live tracking or raw route endpoints.",
-        "Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition."
+        "Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition.",
+        "A single shared story (20 December 2026 follow-up): an inbox \"shared an adventure\" opens Activity › Friends on that story. The server returns the card only when the feed would (still shared with Friends, still friends, not blocked); otherwise it says the summary is unavailable without saying why."
       ],
       "endResult": "A paginated own/friends feed with safe sharing and revocation.",
       "dependencies": [
@@ -2799,6 +2800,13 @@
           "when": "open Settings, then Activity sharing, choose Private, leave and return",
           "then": "the row shows Friends at first, the screen says what Friends shares and that earlier adventures are unchanged, and the Private choice is kept on return",
           "level": "ui"
+        },
+        {
+          "id": "FEED-12",
+          "given": "A friend's shared adventure opened from the inbox",
+          "when": "the author makes it private, the friendship ends or either player blocks the other",
+          "then": "the single-story read returns unavailable without the reason, and the app shows Summary unavailable with Back to friends instead of any part of the card",
+          "level": "integration"
         }
       ]
     },
@@ -3805,7 +3813,8 @@
         "Frontier under Guild. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.",
         "Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.",
         "Explicit player enrollment before start. Freeze groups after previous review, using the start snapshot and scores since start. Balance by seeded shuffle within tier, target 30. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.",
-        "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred."
+        "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.",
+        "Profile league audience (20 December 2026 follow-up): Only me by default for every player, Friends or Everyone by the player's own choice in Settings › Standings. A profile shows only the player's current confirmed player-league tier (the seat while a round runs, the reviewed result after release), never the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship; Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows no badge, never Bronze. The choice never changes standings or enrollment."
       ],
       "endResult": "One reviewed transition per player and round with private history and visible cut lines.",
       "dependencies": [
@@ -3887,6 +3896,20 @@
           "given": "zero qualifying members",
           "when": "a round closes",
           "then": "no one moves",
+          "level": "integration"
+        },
+        {
+          "id": "LEAGUES-12",
+          "given": "A seated Silver player who chooses Friends for their league",
+          "when": "a friend, a stranger and a blocked friend open the profile, then the player chooses Only me",
+          "then": "only the friend sees Silver and nothing else about the league; the stranger and the blocked friend see no league; after Only me the friend sees none at the next read",
+          "level": "integration"
+        },
+        {
+          "id": "LEAGUES-13",
+          "given": "A player who never chose and a player who chose Everyone without a seat this round",
+          "when": "any signed-in player opens either profile",
+          "then": "neither shows a league badge; nothing defaults to Bronze and the second player's choice is kept for later rounds",
           "level": "integration"
         }
       ]

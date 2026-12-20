@@ -1,0 +1,20 @@
+{
+ "changes": [
+  {
+   "feature": "LEAGUES",
+   "before": "1d4192326fd005b54742daec5c1cd30914527e88cb06c65d9e2b083130fd94b8",
+   "after": "ab4df3c21a614624d4e587f319c299184bae378b6497aac41a8e13ecfb2ae0d4",
+   "rationale": "Ismar, 20 December 2026: approved implementing the Journeys frames S16, L01, L02 and J08 with the contracts they need (decision register, 20 December 2026 follow-up).",
+   "impact": "Profile league audience: Only me by default, Friends or Everyone by choice; the current confirmed player tier only; blocks hide it both ways. Adds LEAGUES-12 and LEAGUES-13; retains 01–11 unchanged.",
+   "review": "Review the audience definitions, block symmetry, the never-Bronze rule and that nothing about the group, points, place, municipality or movement is published. Planned status retained."
+  },
+  {
+   "feature": "FEED",
+   "before": "36a9181da1c2cdc4fe0ef521995999e46c0562e6534d5ea5f769c27bbb3d6278",
+   "after": "db76855b7d889564ad65d44cc9b9f5bd40dd606fe8f0916576311154b85232bb",
+   "rationale": "Ismar, 20 December 2026: approved implementing the Journeys frames S16, L01, L02 and J08 with the contracts they need (decision register, 20 December 2026 follow-up).",
+   "impact": "A single shared story read for inbox links, with the feed's visibility rules and an unexplained unavailable result. Adds FEED-12; retains 01–11 unchanged.",
+   "review": "Review that the single read cannot reveal more than the feed and never says which condition failed. Planned status retained."
+  }
+ ]
+}

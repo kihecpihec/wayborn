@@ -417,7 +417,7 @@
       ]
     },
     "FEED": {
-      "digest": "36a9181da1c2cdc4fe0ef521995999e46c0562e6534d5ea5f769c27bbb3d6278",
+      "digest": "db76855b7d889564ad65d44cc9b9f5bd40dd606fe8f0916576311154b85232bb",
       "status": "planned",
       "scenarios": [
         "FEED-01",
@@ -430,7 +430,8 @@
         "FEED-08",
         "FEED-09",
         "FEED-10",
-        "FEED-11"
+        "FEED-11",
+        "FEED-12"
       ]
     },
     "NOTIFY": {
@@ -600,7 +601,7 @@
       ]
     },
     "LEAGUES": {
-      "digest": "1d4192326fd005b54742daec5c1cd30914527e88cb06c65d9e2b083130fd94b8",
+      "digest": "ab4df3c21a614624d4e587f319c299184bae378b6497aac41a8e13ecfb2ae0d4",
       "status": "planned",
       "scenarios": [
         "LEAGUES-01",
@@ -613,7 +614,9 @@
         "LEAGUES-08",
         "LEAGUES-09",
         "LEAGUES-10",
-        "LEAGUES-11"
+        "LEAGUES-11",
+        "LEAGUES-12",
+        "LEAGUES-13"
       ]
     },
     "INSPECTION": {
