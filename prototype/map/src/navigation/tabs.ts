@@ -39,6 +39,15 @@ export function supportsTabBarAccessory(iosMajor: number | null): boolean {
 }
 
 /**
+ * iOS 26+ draws the tab bar as Liquid Glass, which turns light or dark with the
+ * content behind it, so tab colours must adapt. Older iOS and Android keep the
+ * navy bar the Journeys tints were drawn for.
+ */
+export function usesLiquidGlass(iosMajor: number | null): boolean {
+  return iosMajor !== null && iosMajor >= 26;
+}
+
+/**
  * SF Symbol for a tab. `shoeprints.fill` (Activity) needs iOS 17; the app supports
  * iOS 16.4 (Expo SDK 58), where the closest available symbol is `figure.walk`.
  */
