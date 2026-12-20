@@ -1,7 +1,7 @@
-// Goal collected (design/simplicity 69): only the server's confirmed values. A claim that crosses a
+// Goal collected (design/journeys 69): only the server's confirmed values. A claim that crosses a
 // level shows the level rewards apart from the goal's own (M10.1 R08).
 import { useEffect } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
@@ -9,12 +9,14 @@ import { itemIcon } from "../avatar/sprites";
 import { buildReceipt } from "../progression/model";
 import { Group, RewardRow } from "../progression/parts";
 import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
-import { SceneShowcase } from "../showcase/SceneShowcase";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { levelBounds } from "../progressDisplay";
-import { AppText, Button, GlassRoundButton, ScreenBackground, XpBar, layout } from "../ui";
+import { AppText, Button, Coin, LandscapeHero, ProgressTrack, ScreenBackground, color, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { grouped } from "./model";
+
+const burst = require("../../assets/ui/goals/burst.png");
 
 export function CollectedScreen() {
   const router = useRouter();
@@ -42,26 +44,27 @@ export function CollectedScreen() {
   const done = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
   const remaining = `${grouped(Math.max(0, bounds.end - total))} XP to level ${level + 1}`;
 
+  // design/journeys 69: the coin bursting in the landscape, what the claim paid, progress to the next level, Done.
   return (
     <ScreenBackground>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safe} testID="collected-screen">
-        <View style={styles.top}>
-          <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={done} />
-        </View>
         <ScrollView contentContainerStyle={styles.content}>
-          <AppText variant="title" tone="textAccent" accessibilityRole="header" align="center">Goal collected</AppText>
-          <SceneShowcase bleed containerStyle={styles.scene} look={economy.look} backdrop={economy.backdrop} />
+          <LandscapeHero source={BACKDROP_STILLS.bloom} height={295} fadeTop={112} fadeBottom={147.5} style={styles.landscape}>
+            <Image source={burst} resizeMode="contain" style={[styles.burst, pixelated]} accessibilityIgnoresInvertColors />
+            <View style={[styles.coin]}><Coin size={94} /></View>
+          </LandscapeHero>
+          <AppText variant="collectedTitle" tone="textAccent" accessibilityRole="header" align="center" style={styles.title}>Goal collected</AppText>
           <View style={styles.totals} accessible accessibilityLabel={`${params.title ?? "Goal"}: ${xp} XP and ${coins} coins collected`}>
-            <AppText variant="rewardTotal" tone="textAccent" align="center">{`+${grouped(xp)} XP    +${grouped(coins)} coins`}</AppText>
+            <AppText variant="collectedFigure">{`+${grouped(xp)} XP`}</AppText>
+            <View style={styles.totalRule} />
+            <AppText variant="collectedFigure">{`+${grouped(coins)} coins`}</AppText>
           </View>
-          <XpBar
-            levelStartXp={bounds.start}
-            levelEndXp={bounds.end}
-            confirmedXp={total}
-            accessibilityLabel={`Level ${level}, ${grouped(total)} of ${grouped(bounds.end)} XP`}
-          />
-          <AppText variant="cardTitle" tone="textSecondary" align="center" style={styles.remaining}>{remaining}</AppText>
+          <View style={styles.track}>
+            <ProgressTrack value={total - bounds.start} max={bounds.end - bounds.start} height={7}
+              label={`Level ${level}, ${grouped(total)} of ${grouped(bounds.end)} XP`} />
+          </View>
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.remaining}>{remaining}</AppText>
           {crossed.length ? (
             <Group testID="collected-level-reward">
               {crossed.map((n, i) => (
@@ -83,12 +86,20 @@ export function CollectedScreen() {
   );
 }
 
+const pixelated = { imageRendering: "pixelated" } as object;
+
+// design/journeys 69, from the top of the safe area: landscape at 57 (burst 7 and coin 80 into it), title 375, the
+// paid figures 438, the level track 526 and its line 542, Done 685.
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  top: { alignItems: "flex-end", paddingHorizontal: layout.screenMargin, paddingTop: 8 },
-  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 4, paddingBottom: 17 },
-  scene: { marginTop: 46 },
-  totals: { marginTop: 48, marginBottom: 73 },
-  remaining: { marginTop: 22, marginBottom: 24 },
-  action: { marginTop: "auto" },
+  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 57, paddingBottom: 19 },
+  landscape: {},
+  burst: { position: "absolute", top: 7, alignSelf: "center", width: 246, height: 246 },
+  coin: { position: "absolute", top: 80, alignSelf: "center", ...pixelated },
+  title: { marginTop: 23 },
+  totals: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 14 },
+  totalRule: { width: 1, height: 20, marginLeft: 10, marginRight: 10, backgroundColor: color.textPrimary, opacity: 0.52 },
+  track: { marginTop: 43, marginHorizontal: 2 },
+  remaining: { marginTop: 9, lineHeight: 35, marginBottom: 12 },
+  action: { marginTop: "auto", paddingTop: 12 },
 });

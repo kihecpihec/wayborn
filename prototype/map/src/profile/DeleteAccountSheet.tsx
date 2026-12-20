@@ -1,9 +1,9 @@
-// Delete account (SET-09, design/simplicity 39), a full-height sheet over Account. Deletion is permanent: the server erases the account
+// Delete account (SET-09, design/journeys 39), a full screen over Account. Deletion is permanent: the server erases the account
 // (account_erase, D29), then this device removes what it stored for that account and signs out. Not offered
 // while an adventure is under way. The typed confirmation and the missing re-authentication step are
 // proposals in the design, kept as designed.
 import { useState } from "react";
-import { Platform, StyleSheet, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { accountRpc } from "../auth/accountRpc";
@@ -14,9 +14,13 @@ import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useOnline } from "../useOnline";
 import { sharedWalkDatabase } from "../adventure/useAccountWalks";
 import { useWalkSession } from "../WalkSession";
-import { AppText, Button, GlassRoundButton, Icon, Rule, TextAction, TextField, color } from "../ui";
-import { SheetFrame } from "../economy/SheetFrame";
+import { AppText, Button, InfoNotice, TextField, color } from "../ui";
+import { PushedScreen } from "../navigation/TabScreen";
+import { useEconomy } from "../economy/EconomyProvider";
+import { largeSprite } from "../avatar/sprites";
+import { outingLabel } from "../activityMode";
 import { signOutModel } from "./signOutModel";
+import { AdventureFirst } from "./SignOutSheet";
 
 const CONFIRM = "delete my account";
 
@@ -31,6 +35,7 @@ export function DeleteAccountSheet() {
   const online = useOnline();
   const { walks, session } = useWalkSession();
   const { displayName } = useTerritoryProfile();
+  const { look } = useEconomy();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -62,90 +67,80 @@ export function DeleteAccountSheet() {
     await signOutOnRequest().catch(() => undefined);
   }
 
+  const matches = confirmationMatches(typed, word);
+  if (model.kind === "adventure")
+    return (
+      <PushedScreen title="Adventure in progress" testID="delete-account-sheet" onBack={close}>
+        <AdventureFirst sprite={largeSprite(look)} outing={outingLabel(session.mode ?? "walk")} onCancel={close}
+          onGoToMap={() => {
+            close();
+            router.navigate("/");
+          }} />
+      </PushedScreen>
+    );
   return (
-    <SheetFrame testID="delete-account-sheet" scroll>
-      <View style={styles.head}>
-        <AppText variant="pushedTitle" accessibilityRole="header" style={styles.grow}>
-          {model.kind === "adventure" ? "Finish your adventure first" : "Delete account?"}
+    <PushedScreen title="Delete account?" testID="delete-account-sheet" onBack={busy ? () => undefined : close}>
+      <AppText variant="setupStep" tone="textDanger" style={styles.kicker}>PERMANENT DELETION</AppText>
+      <View style={styles.losses}>
+        <AppText variant="explanation" style={styles.lines}>
+          You’ll lose your adventures, discoveries, coins, cosmetics, level, friends and guild membership. Your territory will be released.
         </AppText>
-        <GlassRoundButton icon="close" accessibilityLabel="Close" disabled={busy} onPress={close} />
       </View>
-      {model.kind === "adventure" ? (
-        <>
-          <AppText variant="body" tone="textSecondary">{model.body}</AppText>
-          <Button label="Go to the Map" icon="map" onPress={() => { close(); router.navigate("/"); }} />
-        </>
-      ) : (
-        <>
-          <AppText variant="statusHeading" tone="textDanger">This cannot be undone.</AppText>
-          <AppText variant="paragraph" style={styles.losses}>
-            You’ll lose your routes, adventures, discoveries, coins, cosmetics, level, friends and guild membership. Your territory will be released.
-          </AppText>
-          <Rule style={styles.rule} />
-          {unsynced > 0 && (
-            <View style={styles.unsynced} testID="delete-unsynced">
-              <View style={styles.unsyncedHead}>
-                <Icon name="cloudOff" size={21} color={color.accent} />
-                <AppText variant="listTitle" tone="textAccent">
-                  {`${unsynced} unsynced ${unsynced === 1 ? "adventure" : "adventures"}`}
-                </AppText>
-              </View>
-              <AppText variant="paragraph" tone="textSecondary">
-                {`${unsynced === 1 ? "It" : "They"} will be deleted from this device too.`}
-              </AppText>
-            </View>
-          )}
-          <AppText variant="rowValue" tone="textSecondary" style={unsynced > 0 ? styles.backups : undefined}>
-            Erased data may remain in backups for up to 30 days. It won’t be used for anything else.
-          </AppText>
-          <View style={styles.confirm}>
-            <AppText variant="listTitle">{`Type ${word} to confirm`}</AppText>
-            <TextField
-              hideLabel
-              label={`Type ${word} to confirm`}
-              value={typed}
-              onChangeText={setTyped}
-              valid={confirmationMatches(typed, word)}
-              editable={!busy}
-              autoCapitalize="none"
-              autoCorrect={false}
-              testID="delete-confirm-field"
-            />
-          </View>
-          <View style={styles.erase}>
-            <Button
-              variant="destructive"
-              label="Delete account"
-              loading={busy}
-              disabled={!confirmationMatches(typed, word)}
-              onPress={() => void erase()}
-              testID="confirm-delete-account"
-            />
-          </View>
-        </>
+      {unsynced > 0 && (
+        <View style={styles.unsynced}>
+          <InfoNotice testID="delete-unsynced" icon="warning" iconColor={color.danger} minHeight={78}
+            text={unsynced === 1 ? "One unsynced adventure will also be deleted from this device." : `${unsynced} unsynced adventures will also be deleted from this device.`} />
+        </View>
       )}
+      <View style={styles.backups}>
+        <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+          Erased data may remain in backups for up to 30 days. It won’t be used for anything else.
+        </AppText>
+      </View>
+      <View style={styles.confirm}>
+        <TextField
+          label={`Type ${word} to confirm`}
+          value={typed}
+          onChangeText={setTyped}
+          valid={matches}
+          editable={!busy}
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="delete-confirm-field"
+        />
+      </View>
+      <View style={styles.erase}>
+        <Button
+          variant="destructive"
+          waiting
+          label="Delete account"
+          loading={busy}
+          disabled={!matches}
+          onPress={() => void erase()}
+          testID="confirm-delete-account"
+        />
+      </View>
       {!!error && (
         <AppText accessibilityRole="alert" tone="textDanger" align="center">
           {error}
         </AppText>
       )}
-      <View style={styles.cancel}>
-        <TextAction large label="Cancel" tone="textPrimary" disabled={busy} onPress={close} />
-      </View>
-    </SheetFrame>
+      <Pressable accessibilityRole="button" disabled={busy} onPress={close} hitSlop={8} style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+        <AppText variant="textAction" align="center">Cancel</AppText>
+      </Pressable>
+    </PushedScreen>
   );
 }
 
+// design/journeys 39 (screen y; the body starts at 111, 10 apart).
 const styles = StyleSheet.create({
-  // Spacing from the approved frame 39; the sheet adds 12 between blocks.
-  head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 30 },
-  grow: { flex: 1 },
-  losses: { marginTop: 20 },
-  rule: { marginTop: 32, marginBottom: 23 },
-  unsynced: { gap: 19 },
-  unsyncedHead: { flexDirection: "row", alignItems: "center", gap: 16 },
-  backups: { marginTop: 30 },
-  confirm: { gap: 21, marginTop: 49 },
-  erase: { marginTop: 33 },
-  cancel: { alignItems: "center", paddingTop: 14, paddingBottom: 7 },
+  kicker: { marginTop: 17, marginLeft: 3, lineHeight: 18 },
+  losses: { marginTop: 19, minHeight: 108, justifyContent: "center" },
+  lines: { lineHeight: 18, marginLeft: 2 },
+  unsynced: { marginTop: 23 },
+  backups: { marginTop: 15, minHeight: 86, justifyContent: "center" },
+  confirm: { marginTop: 23 },
+  erase: { marginTop: 36 },
+  cancel: { marginTop: 12, minHeight: 44, justifyContent: "center" },
+  pressed: { opacity: 0.82 },
 });

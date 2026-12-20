@@ -6,18 +6,31 @@ import { color, radius } from "../ui";
 import { zoneBlocks } from "./overlay";
 
 const COLUMNS = 32;
+const CARD_COLUMNS = 28;
 const ROWS = 12;
 
-export function ZoneImage({ cells, label, compact = false }: { cells: readonly string[]; label: string; compact?: boolean }) {
-  const rows = useMemo(() => zoneBlocks(cells, COLUMNS, ROWS), [cells]);
-  return <SilhouetteImage rows={rows} label={label} compact={compact} testID="zone-image" />;
+/**
+ * `card`: the 350 × 151 silhouette at the top of a confirmed adventure (design/journeys 29),
+ * 28 × 12 square blocks of about 12.5 pt.
+ */
+export function ZoneImage({ cells, label, compact = false, card = false, grid, height, testID = "zone-image" }: {
+  cells: readonly string[]; label: string; compact?: boolean; card?: boolean;
+  /** A card with its own block grid and height (design/journeys J05: 24 × 14 blocks in 350 × 200). */
+  grid?: { columns: number; rows: number }; height?: number; testID?: string;
+}) {
+  const columns = grid?.columns ?? (card ? CARD_COLUMNS : COLUMNS);
+  const count = grid?.rows ?? ROWS;
+  const rows = useMemo(() => zoneBlocks(cells, columns, count), [cells, columns, count]);
+  return <SilhouetteImage rows={rows} label={label} compact={compact} card={card} height={height} testID={testID} />;
 }
 
-export function SilhouetteImage({ rows, label, compact, testID = "silhouette-image" }: {
-  rows: readonly (readonly boolean[])[]; label: string; compact?: boolean; testID?: string;
+export function SilhouetteImage({ rows, label, compact, card, height, testID = "silhouette-image" }: {
+  rows: readonly (readonly boolean[])[]; label: string; compact?: boolean; card?: boolean;
+  /** A card's height when it differs from the result card's 151 (design/journeys 33: 143). */
+  height?: number; testID?: string;
 }) {
   return (
-    <View style={[styles.image, compact && styles.compact]} accessible accessibilityRole="image" accessibilityLabel={label} testID={testID}>
+    <View style={[styles.image, compact && styles.compact, card && styles.card, card && height ? { height } : null]} accessible accessibilityRole="image" accessibilityLabel={label} testID={testID}>
       {rows.map((row, y) => {
         const runs = [];
         for (let start = 0; start < row.length;) {
@@ -35,6 +48,7 @@ export function SilhouetteImage({ rows, label, compact, testID = "silhouette-ima
 const styles = StyleSheet.create({
   image: { aspectRatio: COLUMNS / ROWS, borderRadius: radius.tile, overflow: "hidden", backgroundColor: color.backgroundDeep },
   compact: { width: "52%", alignSelf: "center" },
+  card: { aspectRatio: undefined, height: 151, borderRadius: 17 },
   row: { flex: 1, flexDirection: "row" },
   filled: { backgroundColor: color.success },
 });

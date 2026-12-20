@@ -1,8 +1,49 @@
 import React from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
-import { GlassRoundButton } from "./Button";
-import { layout } from "./tokens";
+import { haptics } from "./haptics";
+import { Icon } from "./Icon";
+import type { IconName } from "./icons";
+import { color, layout } from "./tokens";
+
+/**
+ * A plain header control (design/journeys): a 22 pt icon in a 44 pt target, no
+ * surface. Used for the trailing "More", refresh and info actions of pushed screens.
+ */
+export function HeaderIconButton({
+  icon,
+  accessibilityLabel,
+  onPress,
+  testID,
+  size = 22,
+}: {
+  icon: IconName;
+  accessibilityLabel: string;
+  onPress: () => void;
+  testID?: string;
+  size?: number;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={2}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}
+      style={({ pressed }) => [headerStyles.icon, pressed && headerStyles.pressed]}
+    >
+      <Icon name={icon} size={size} color={color.textPrimary} />
+    </Pressable>
+  );
+}
+
+const headerStyles = StyleSheet.create({
+  icon: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center" },
+  pressed: { opacity: 0.6 },
+});
 
 /** Tab root title, e.g. "Goals": Pixelify, with trailing controls and an optional line below. */
 export function LargeTitleHeader({
@@ -37,38 +78,43 @@ export function LargeTitleHeader({
 }
 
 /**
- * Pushed-screen header, e.g. SET-01: glass back button and a Pixelify 24 title.
- * Native stack headers replace this when native navigation lands (plan step 3);
- * it stays for screens over artwork (auth) where the system header is hidden.
+ * Pushed-screen header (design/journeys, 111 frames): a plain 25 pt back chevron
+ * centred at x 28.5, an Inter ExtraBold 23 title from x 53, and an optional trailing
+ * control whose 22 pt icon is centred at x 355. The row is 48 pt tall, centred 24 pt
+ * below the safe area (y 76 in a 390 × 844 frame).
  */
 export function NavHeader({
   title,
   onBack,
   backLabel = "Back",
   accessory,
+  wordmark = false,
 }: {
-  /** Trailing control, e.g. the coin balance on the Shop (COS-03). */
+  /** Trailing control, e.g. "More" or the coin balance on the Shop (COS-03). */
   accessory?: React.ReactNode;
   title?: string;
+  /** design/journeys S01: the title set as the Black Italic "FRONTIER" wordmark. */
+  wordmark?: boolean;
   onBack?: () => void;
   backLabel?: string;
 }) {
   return (
-    <View style={styles.nav}>
+    <View style={[styles.nav, !onBack && styles.navNoBack]}>
       {onBack && (
-        <GlassRoundButton
-          icon="back"
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel={backLabel}
-          onPress={onBack}
-        />
+          onPress={() => {
+            haptics.selection();
+            onBack();
+          }}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+        >
+          <Icon name="back" size={25} color={color.textPrimary} />
+        </Pressable>
       )}
       {title && (
-        <AppText
-          variant="pushedTitle"
-          accessibilityRole="header"
-          numberOfLines={1}
-          style={styles.navTitle}
-        >
+        <AppText variant={wordmark ? "frontierWordmark" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={[styles.navTitle, wordmark && styles.wordmark]}>
           {title}
         </AppText>
       )}
@@ -108,11 +154,16 @@ const styles = StyleSheet.create({
   nav: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
     minHeight: layout.minTouchTarget,
-    paddingHorizontal: layout.screenMargin,
+    paddingLeft: 6.5,
+    paddingRight: 13,
   },
+  navNoBack: { paddingLeft: layout.screenMargin },
+  back: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center", marginRight: 2.5 },
+  pressed: { opacity: 0.6 },
   navTitle: { flexShrink: 1 },
-  accessory: { marginLeft: "auto" },
+  // S01: the italic wordmark starts 2 pt before a plain title.
+  wordmark: { marginLeft: -2 },
+  accessory: { marginLeft: "auto", flexDirection: "row", alignItems: "center" },
   label: { paddingHorizontal: 16 },
 });

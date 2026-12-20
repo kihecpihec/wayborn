@@ -1,4 +1,4 @@
-// Onboarding after sign-in (AUTH-11, design/simplicity 41 to 44 and 61): name (step 1),
+// Onboarding after sign-in (AUTH-11, design/journeys 41 to 44 and 61): name (step 1),
 // specialization (new players only, step 2), location (step 3), then the two-page intro.
 // See onboardingState.ts.
 //
@@ -10,16 +10,18 @@ import { locationUse, safetyLine } from "../location/locationExplanation";
 import { markLocationExplained } from "../location/locationExplained";
 import { router } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
-import { SPECIALIZATIONS, defaultModeFor, specializationLabel, type Specialization } from "../activityMode";
+import { Image, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import { specializationLabel, type Specialization } from "../activityMode";
 import { saveFirstSpecialization } from "../specialization/storage";
+import { TRAVEL_CHOICES } from "../specialization/choices";
 import { DisplayNameForm } from "../territory/DisplayNameForm";
 import { saveDisplayName } from "../territory/profileStorage";
 import { SceneShowcase } from "../showcase/SceneShowcase";
-import { AppText, Button, Icon, ModeArt, ProgressTrack, color, haptics, layout, radius } from "../ui";
+import { AppText, Button, ChoiceRows, FlatRow, Icon, InfoNotice, LandscapeHero, color, layout, radius } from "../ui";
 import { useAuthSession } from "./AuthSession";
 import { entryArt } from "./EntryArt";
-import { EntryScaffold, InlineLink, entryStyles, useHeaderBottom } from "./EntryScaffold";
+import { EntryScaffold, FooterAction, InlineLink, SetupHeader, entryStyles } from "./EntryScaffold";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { useAreaHint } from "../scoreboard/useAreaHint";
 import { StandingsArea } from "../scoreboard/StandingsScreens";
 import { AccountProvider } from "../AccountContext";
@@ -41,20 +43,9 @@ function useStepAction() {
   return { busy, run };
 }
 
-/** "1 / 4", in the header's trailing corner (design/scoreboard adds step 4, where you play). */
-function StepCount({ step }: { step: 1 | 2 | 3 | 4 }) {
-  return (
-    <AppText variant="cardTitle" tone="textSecondary" style={styles.stepCount} accessibilityLabel={`Step ${step} of 4`}>
-      {step} / 4
-    </AppText>
-  );
-}
 
-function StepBar({ step }: { step: 1 | 2 | 3 | 4 }) {
-  return <ProgressTrack value={step} max={4} label={`Step ${step} of 4`} />;
-}
 
-/** ENT-04 Choose username (new players only, D22). The name is what territory shows. */
+/** ENT-04 Choose username (new players only, D22), design/journeys 41. The name is what territory shows. */
 export function UsernameRoute() {
   const { accountId, completeStep } = useAuthSession();
   const { busy, run } = useStepAction();
@@ -63,36 +54,34 @@ export function UsernameRoute() {
     router.replace("/onboarding/specialization");
   };
   return (
-    <EntryScaffold backdrop={{ kind: "plain" }} testID="onboarding-username" topRight={<StepCount step={1} />} bottomSpace={18}>
-      <View style={[styles.column, styles.stepped]}>
-        <StepBar step={1} />
-        <SceneShowcase containerStyle={styles.nameScene} look={STARTER} backdrop="sunward" />
-        <View style={[styles.titles, styles.nameTitles]}>
-          <AppText variant="entryTitle" accessibilityRole="header" style={styles.nameTitle}>
-            Choose a name
-          </AppText>
-          <AppText variant="entrySubtitle" tone="textSecondary">
-            Players who reveal your territory see this name.
-          </AppText>
-        </View>
+    // Placed from the top; the small bottom space keeps it fixed under a 59 pt status bar too.
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-username" bottomSpace={4}>
+      <View style={styles.page}>
+        <SetupHeader step={1} />
+        <SceneShowcase bleed cell={6} containerStyle={styles.nameScene} look={STARTER} backdrop="sunward" />
+        <AppText variant="setupTitle" align="center" accessibilityRole="header" style={styles.nameTitle}>
+          Choose a name
+        </AppText>
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.nameLine}>
+          Players who reveal your territory can see your name.
+        </AppText>
         <View style={styles.nameForm}>
           <DisplayNameForm
             pinned
-            icon="check"
             confirmLabel="Save name"
             save={(name) => (accountId ? saveDisplayName(accountId, name) : Promise.resolve({ status: "offline" as const }))}
             onSaved={() => run(next)}
           />
         </View>
-        <View style={styles.later}>
-          <InlineLink label="Choose a name later" variant="cardTitle" tone="textPrimary" align="center" disabled={busy} onPress={() => run(next)} />
-        </View>
+        <FooterAction label="Choose later" disabled={busy} onPress={() => run(next)} style={styles.nameLater} />
       </View>
     </EntryScaffold>
   );
 }
 
-/** ENT-05 Choose specialization (new players only). */
+/** Travel rows of design/journeys 42: the specialization's icon, its name and a check on the chosen one. */
+
+/** ENT-05 Choose specialization (new players only), design/journeys 42. */
 export function SpecializationRoute() {
   const { accountId, completeStep } = useAuthSession();
   const { busy, run } = useStepAction();
@@ -107,57 +96,31 @@ export function SpecializationRoute() {
       await finish();
     });
   return (
-    <EntryScaffold backdrop={{ kind: "plain" }} testID="onboarding-specialization" topRight={<StepCount step={2} />} bottomSpace={18}>
-      <View style={[styles.column, styles.stepped]}>
-        <StepBar step={2} />
-        <View style={[styles.titles, styles.travel]}>
-          <AppText variant="entryTitle" accessibilityRole="header" style={styles.travelTitle}>
-            How do you travel?
-          </AppText>
-          <AppText variant="entrySubtitle" tone="textSecondary">
-            Your default for new adventures.
-          </AppText>
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-specialization" bottomSpace={15}>
+      <View style={styles.page}>
+        <SetupHeader step={2} />
+        <LandscapeHero source={BACKDROP_STILLS.harvest} height={193} fadeTop={73.3} fadeBottom={96.5} style={styles.travelArt}>
+          <Image source={entryArt.character} resizeMode="stretch" style={[styles.travelFigure, { imageRendering: "pixelated" } as object]} />
+        </LandscapeHero>
+        <AppText variant="choiceHeading" align="center" accessibilityRole="header" style={styles.travelTitle}>
+          How do you travel?
+        </AppText>
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.travelLine}>
+          Your default for new adventures.
+        </AppText>
+        <View style={styles.travelRows}>
+          <ChoiceRows options={TRAVEL_CHOICES} value={chosen} onChange={setChosen} disabled={busy} />
         </View>
-        <View accessibilityRole="radiogroup">
-          {SPECIALIZATIONS.map((value) => {
-            const active = value === chosen;
-            return (
-              <Pressable
-                key={value}
-                accessibilityRole="radio"
-                aria-checked={active}
-                accessibilityState={{ checked: active }}
-                accessibilityLabel={specializationLabel(value)}
-                disabled={busy}
-                onPress={() => {
-                  haptics.selection();
-                  setChosen(value);
-                }}
-                style={({ pressed }) => [styles.choice, pressed && styles.pressed]}
-              >
-                <View style={styles.choiceArt}>
-                  <ModeArt mode={defaultModeFor(value)} size={58} />
-                </View>
-                <AppText variant="subheading" style={styles.grow}>
-                  {specializationLabel(value)}
-                </AppText>
-                <View style={[styles.radio, active && styles.radioActive]}>
-                  {active && <Icon name="check" size={14} color={color.accent} />}
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={styles.actions}>
-          <Button label={`Continue as ${specializationLabel(chosen)}`} icon="arrowRight" onPress={keep} loading={busy} />
-          <InlineLink label="Use Walker for now" variant="cardTitle" tone="textSecondary" align="center" disabled={busy} onPress={() => run(finish)} />
+        <View style={styles.travelActions}>
+          <Button label={`Continue as ${specializationLabel(chosen)}`} onPress={keep} loading={busy} />
+          <FooterAction label="Use Walker for now" disabled={busy} onPress={() => run(finish)} style={styles.footerGap} />
         </View>
       </View>
     </EntryScaffold>
   );
 }
 
-/** ENT-06 Location permissions. */
+/** ENT-06 Location permissions, design/journeys 43. */
 export function LocationRoute() {
   const { completeStep, choseSpecialization } = useAuthSession();
   const { busy, run } = useStepAction();
@@ -179,31 +142,23 @@ export function LocationRoute() {
       await next();
     });
   return (
-    <EntryScaffold
-      backdrop={{ kind: "plain" }}
-      testID="onboarding-location"
-      bottomSpace={19}
-      topRight={choseSpecialization ? <StepCount step={3} /> : undefined}
-    >
-      <View style={[styles.column, styles.stepped]}>
-        {choseSpecialization ? <StepBar step={3} /> : null}
-        <View style={styles.placeMap}>
-          <MapCard aspect={350 / 233} />
-        </View>
-        <View style={[styles.titles, styles.placeTitles]}>
-          <AppText variant="entryTitle" accessibilityRole="header" style={styles.placeTitle}>
-            {locationUse.title}
-          </AppText>
-          <AppText variant="paragraph">
-            Only adventures record your route, even with the screen locked. Your route stays private.
-          </AppText>
-        </View>
-        <AppText variant="paragraph" tone="textSecondary" style={styles.sharing}>
-          Friends see summaries and zone shapes by default. Change sharing in Settings.
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-location" bottomSpace={12}>
+      <View style={styles.page}>
+        {/* A player who onboarded before M3 has no specialization step, so no step count. */}
+        {choseSpecialization ? <SetupHeader step={3} /> : <View style={styles.setupSpace} />}
+        <MapCard aspect={350 / 245} style={styles.placeCard} />
+        <AppText variant="promptTitle" align="center" accessibilityRole="header" style={styles.placeTitle}>
+          {locationUse.title}
         </AppText>
-        <View style={styles.actions}>
-          <Button label="Allow location access" icon="location" onPress={allow} loading={busy} />
-          <InlineLink label="Not now" variant="rewardValue" tone="textPrimary" align="center" disabled={busy} onPress={() => run(next)} />
+        <AppText variant="explanation" tone="textSecondary" style={styles.placeLine}>
+          Only adventures record your route, even with the screen locked. Your route stays private.
+        </AppText>
+        <View style={styles.notice}>
+          <InfoNotice icon="friends" iconColor={color.success} minHeight={78} text="Friends can see summaries and zone shapes by default. Change this in Settings." />
+        </View>
+        <View style={styles.placeActions}>
+          <Button label="Allow location access" icon="locate" onPress={allow} loading={busy} />
+          <FooterAction label="Not now" disabled={busy} onPress={() => run(next)} style={styles.notNow} />
         </View>
       </View>
     </EntryScaffold>
@@ -237,16 +192,13 @@ export function AreaRoute() {
     });
   const supported = settings.value?.supported ?? [];
   const chosen = settings.value?.municipalityLabel;
-  return (
-    <EntryScaffold
-      backdrop={{ kind: "plain" }}
-      testID="onboarding-area"
-      bottomSpace={19}
-      topRight={choseSpecialization ? <StepCount step={4} /> : undefined}
-    >
-      <View style={[styles.column, styles.stepped]}>
-        {choseSpecialization ? <StepBar step={4} /> : null}
-        {choosing ? (
+  // S18: the location is in a country without standings yet.
+  const abroad = hint && !settings.value?.supported.includes(hint.country) ? hint : null;
+  const home = supported.length === 1 ? countryName(supported[0]) : settings.value?.country ? countryName(settings.value.country) : null;
+  if (choosing)
+    return (
+      <EntryScaffold backdrop={{ kind: "plain" }} testID="onboarding-area" bottomSpace={19}>
+        <View style={[styles.column, styles.stepped]}>
           <View style={styles.areaPicker}>
             {accountId && (
               <AccountProvider userId={accountId}>
@@ -259,64 +211,62 @@ export function AreaRoute() {
               </AccountProvider>
             )}
           </View>
-        ) : (
-          <>
-            <View style={styles.placeMap}>
-              <MapCard aspect={350 / 200} />
-            </View>
-            <View style={[styles.titles, styles.placeTitles]}>
-              <AppText variant="entryTitle" accessibilityRole="header" style={styles.placeTitle}>
-                Where do you play?
-              </AppText>
-              <AppText variant="paragraph">
-                {suggestion
-                  ? "From your location. Points count where you capture territory."
-                  : hint
-                    ? "Standings aren’t available in " + countryName(hint.country) + " yet. You can still browse Slovenia."
-                    : "Choose a country, then a municipality. You don’t need location access."}
-              </AppText>
-            </View>
-            {settings.value === undefined ? null : supported.length ? (
-              <View style={styles.areaRows}>
-                <AreaRow
-                  label="Country"
-                  value={
-                    supported.length === 1
-                      ? countryName(supported[0])
-                      : settings.value?.country
-                        ? countryName(settings.value.country)
-                        : "Choose country"
-                  }
-                  onPress={() => setChoosing(true)}
-                />
-                <AreaRow
-                  label="Municipality"
-                  value={chosen ?? suggestion?.label ?? "Choose municipality"}
-                  onPress={() => setChoosing(true)}
-                  testID="onboarding-area-pick"
-                />
-              </View>
-            ) : (
-              <AppText variant="paragraph" tone="textSecondary">
-                Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings.
-              </AppText>
+        </View>
+      </EntryScaffold>
+    );
+  // design/journeys S17, S27, S18: the step at 68, the explorer in Sunward at 128, the title at 369, the line at 421,
+  // the rows from 510, the suggestion under them, Continue at 698 and Choose later at 762.
+  return (
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-area" bottomSpace={12}>
+      <View style={styles.page}>
+        {choseSpecialization ? <SetupHeader step={4} /> : <View style={styles.setupSpace} />}
+        <LandscapeHero source={BACKDROP_STILLS.sunward} height={250} fadeTop={95} fadeBottom={125} style={styles.areaArt}>
+          <Image source={entryArt.character} resizeMode="stretch" style={[styles.areaFigure, { imageRendering: "pixelated" } as object]} />
+        </LandscapeHero>
+        <AppText variant="setupTitle" accessibilityRole="header" style={styles.areaTitle}>
+          Where do you play?
+        </AppText>
+        <View style={styles.areaLine}>
+          <AppText variant="explanation" tone="textSecondary">
+            {suggestion || abroad
+              ? "Choose which standings open first. You score where you capture territory."
+              : "Choose a country, then a municipality. You can do this without sharing your location."}
+          </AppText>
+        </View>
+        {settings.value === undefined ? null : supported.length ? (
+          <View style={styles.areaRows}>
+            <FlatRow ruled height={61} icon="globe" title="Country" value={abroad ? countryName(abroad.country) : (home ?? "Choose country")}
+              onPress={() => setChoosing(true)} testID="onboarding-area-country" />
+            {abroad ? null : (
+              <FlatRow ruled height={61} icon="location" title="Municipality" value={chosen ?? suggestion?.label ?? "Choose"}
+                onPress={() => setChoosing(true)} testID="onboarding-area-pick" accessibilityLabel={`Municipality, ${chosen ?? suggestion?.label ?? "not chosen"}`} />
             )}
-            <View style={styles.actions}>
-              {saveError && <AppText tone="textDanger">Couldn’t save your area. Try again or choose later.</AppText>}
-              <Button label="Continue" icon="check" onPress={() => next(true)} loading={busy} testID="onboarding-area-continue" />
-              {supported.length > 0 && !chosen && (
-                <InlineLink
-                  label="Choose later"
-                  variant="rewardValue"
-                  tone="textPrimary"
-                  align="center"
-                  disabled={busy}
-                  onPress={() => next(false)}
-                />
-              )}
-            </View>
-          </>
+            {(suggestion && !chosen) || abroad ? (
+              <View style={abroad ? styles.suggestedAbroad : styles.suggested}>
+                <Icon name="locate" size={17} color={color.success} />
+                <AppText variant="suggested" tone="textSuccess">Suggested from your location</AppText>
+              </View>
+            ) : null}
+            {abroad ? (
+              <View style={styles.abroadNote}>
+                <AppText variant="explanation" tone="textSecondary">
+                  {`${countryName(abroad.country)} has no standings yet. You can still explore, capture and browse ${countryName(supported[0])}.`}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
+        ) : (
+          <AppText variant="explanation" tone="textSecondary" style={styles.areaRows}>
+            Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings.
+          </AppText>
         )}
+        <View style={styles.areaActions}>
+          {saveError && <AppText tone="textDanger" style={styles.saveError}>Couldn’t save your area. Try again or choose later.</AppText>}
+          <Button label="Continue" onPress={() => next(true)} loading={busy} testID="onboarding-area-continue" />
+          {supported.length > 0 && !chosen ? (
+            <FooterAction label="Choose later" disabled={busy} onPress={() => next(false)} style={styles.chooseLater} />
+          ) : null}
+        </View>
       </View>
     </EntryScaffold>
   );
@@ -335,34 +285,20 @@ function useAreaSettings() {
   return { value, reload: () => setAttempt((n) => n + 1) };
 }
 
-/** ENT-07 Lift the fog (intro page 1 of 2 in M2). */
+/** ENT-07 Lift the fog (intro page 1 of 2), design/journeys 61. */
 export function IntroRoute() {
   const { completeStep } = useAuthSession();
   const { busy, run } = useStepAction();
   // Skipping finishes onboarding; the root layout then opens the app.
   const skip = () => run(() => completeStep("intro"));
   return (
-    <EntryScaffold
-      backdrop={{ kind: "plain" }}
-      testID="onboarding-intro-fog"
-      bottomSpace={18}
-      topRight={(
-        <View style={styles.skip}>
-          <InlineLink label="Skip" variant="cardTitle" onPress={skip} disabled={busy} accessibilityLabel="Skip intro" />
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-intro-fog" bottomSpace={18}>
+      <View style={styles.page}>
+        <View style={styles.introTop}>
+          <InlineLink label="Skip" variant="rewardTitle" onPress={skip} disabled={busy} accessibilityLabel="Skip intro" />
         </View>
-      )}
-    >
-      <View style={[styles.column, styles.fog]}>
-        <MapCard aspect={350 / 260} />
-        <View style={[styles.centred, styles.fogWords]}>
-          <AppText variant="heroTitle" accessibilityRole="header" align="center" style={styles.fogTitle}>
-            Lift the fog
-          </AppText>
-          <AppText variant="rewardValue" tone="textSecondary" align="center">
-            {"Walk, run or cycle to reveal the map.\nYour discoveries stay visible."}
-          </AppText>
-        </View>
-        <View style={styles.actions}>
+        <IntroBody art={entryArt.introFog} title="Lift the fog" line="Walk, run or cycle to reveal the world. The places you discover stay visible." />
+        <View style={styles.introActions}>
           <Button label="Next" icon="arrowRight" onPress={() => router.push("/onboarding/world")} disabled={busy} />
         </View>
       </View>
@@ -370,29 +306,19 @@ export function IntroRoute() {
   );
 }
 
-/** ENT-11 Your world awaits (intro page 2 of 2 in M2). Swipe back returns to page 1. */
+/** ENT-11 Make your mark (intro page 2 of 2), design/journeys 44. Swipe back returns to page 1. */
 export function WorldRoute() {
   const { completeStep } = useAuthSession();
   const { busy, run } = useStepAction();
-  const { height } = useWindowDimensions();
-  const headerBottom = useHeaderBottom();
   return (
-    <EntryScaffold backdrop={{ kind: "plain" }} testID="onboarding-intro-world" bottomSpace={31}>
-      <View style={[styles.column, { marginTop: Math.max(0, Math.min(101, height * 0.12) - headerBottom) }]}>
-        <SceneShowcase bleed look={STARTER} backdrop="sunward" />
-        <View style={[styles.centred, styles.markWords]}>
-          <AppText variant="entryTitle" align="center" accessibilityRole="header" style={styles.markTitle}>
-            Make your mark
-          </AppText>
-          <AppText variant="cardTitle" align="center">
-            Close a loop to claim territory. Ownership can change. Discoveries stay yours.
-          </AppText>
-        </View>
-        <View style={styles.safety} accessible accessibilityLabel={safetyLine}>
-          <Icon name="shield" size={21} color={color.accent} />
-          <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>{safetyLine}</AppText>
-        </View>
-        <View style={styles.actions}>
+    <EntryScaffold backdrop={{ kind: "plain" }} bare testID="onboarding-intro-world" bottomSpace={18}>
+      <View style={styles.page}>
+        <View style={styles.introTop} />
+        <IntroBody art={entryArt.introCapture} title="Make your mark" line="Close a loop to claim territory. Ownership can change. Discoveries stay yours." />
+        <AppText variant="introNote" tone="textSecondary" align="center" style={styles.safety}>
+          {safetyLine}
+        </AppText>
+        <View style={styles.introActions}>
           <Button label="Enter the world" icon="compass" onPress={() => run(() => completeStep("intro"))} loading={busy} />
         </View>
       </View>
@@ -400,63 +326,87 @@ export function WorldRoute() {
   );
 }
 
-/** Rounded illustration card: the onboarding map art (intro-fog.png, cover). */
-function MapCard({ aspect }: { aspect: number }): ReactNode {
+/** The intro pages' full-width art (390 × 328 at 126, fading at both ends), title and sentence. */
+function IntroBody({ art, title, line }: { art: ImageSourcePropType; title: string; line: string }) {
+  return (
+    <>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <LandscapeHero source={art} height={328} fadeTop={55} fadeBottom={88} style={styles.introArt} />
+      </View>
+      <AppText variant="introTitle" align="center" accessibilityRole="header" style={styles.introTitle}>
+        {title}
+      </AppText>
+      <AppText variant="introLine" align="center" style={styles.introLine}>
+        {line}
+      </AppText>
+    </>
+  );
+}
+
+/** Rounded illustration card: the onboarding map art (intro-fog.png, cover), 350 pt wide at 390. */
+function MapCard({ aspect, style }: { aspect: number; style?: object }): ReactNode {
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(width, 430) - layout.screenMargin * 2;
   return (
-    <View style={[styles.card, { width: cardWidth, height: cardWidth / aspect }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={entryArt.introFog} resizeMode="cover" style={{ width: cardWidth, height: cardWidth / aspect }} />
+    <View style={[styles.card, { width: cardWidth, height: cardWidth / aspect }, style]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={entryArt.introFog} resizeMode="cover" style={[{ width: cardWidth, height: cardWidth / aspect }, { imageRendering: "pixelated" } as object]} />
     </View>
   );
 }
 
-function AreaRow({ label, value, onPress, testID }: { label: string; value: string; onPress: () => void; testID?: string }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} testID={testID} onPress={onPress} style={styles.areaRow}>
-      <View style={styles.grow}>
-        <AppText variant="captionStrong" tone="textSecondary">{label}</AppText>
-        <AppText variant="cardTitle">{value}</AppText>
-      </View>
-      <Icon name="chevronRight" size={18} color={color.textSecondary} />
-    </Pressable>
-  );
-}
 
+// Positions from the 390 × 844 frames of design/journeys page 05, measured from the bottom of the
+// frame's 48 pt status area: the setup label at 68, its segments at 98. Actions sit at the bottom
+// (their frame position on an iPhone 14); the space above them shrinks first on smaller screens.
 const styles = StyleSheet.create({
+  page: { ...entryStyles.body, gap: 0, flexGrow: 1 },
+  setupSpace: { height: 55 },
+  footerGap: { marginTop: 16 },
+  // 41: scene at 133, title at 405, line at 454 (57 pt box), field label at 533, "Choose later" at 751.
+  nameScene: { marginTop: 30 },
+  nameTitle: { marginTop: 28.2, lineHeight: 45 },
+  nameLine: { marginTop: 4, lineHeight: 18, paddingVertical: 10.5, paddingHorizontal: 2 },
+  nameForm: { marginTop: 22 },
+  nameLater: { marginTop: 14 },
+  // 42: harvest at 123 (193 tall), the explorer at 188, title at 322, line at 371, rows at 438, 505, 572,
+  // the button at 681 and "Use Walker for now" at 751.
+  travelArt: { marginTop: 20 },
+  travelFigure: { position: "absolute", top: 65, left: "50%", marginLeft: -41.3, width: 82.6, height: 102 },
+  travelTitle: { marginTop: 6, lineHeight: 44 },
+  travelLine: { marginTop: 5, lineHeight: 32 },
+  travelRows: { marginTop: 35 },
+  travelActions: { marginTop: "auto", paddingTop: 24 },
+  // 43: card at 132, title at 409, explanation at 471 (75 pt box), notice at 566, button at 687, "Not now" at 754.
+  placeCard: { marginTop: 29, borderRadius: 18 },
+  placeTitle: { marginTop: 32, lineHeight: 40 },
+  placeLine: { marginTop: 22, lineHeight: 18, paddingVertical: 19.5, paddingHorizontal: 2 },
+  notice: { marginTop: 20 },
+  placeActions: { marginTop: "auto", paddingTop: 24 },
+  notNow: { marginTop: 13 },
+  // 61, 44: Skip at 61, art at 126 (328 tall), title at 480, sentence at 546 (79 pt box), the safety line at 637
+  // (60 pt box) and the button at 738.
+  introTop: { marginTop: 13, height: 44, alignItems: "flex-end", justifyContent: "center", marginRight: 2 },
+  introArt: { marginTop: 21 },
+  introTitle: { marginTop: 26, lineHeight: 48 },
+  introLine: { marginTop: 18, lineHeight: 21, paddingVertical: 18.5 },
+  safety: { marginTop: 12, lineHeight: 17, paddingVertical: 13, paddingHorizontal: 2 },
+  introActions: { marginTop: "auto", paddingTop: 24 },
+  // S17, S27, S18 (Where do you play?).
   column: { ...entryStyles.body, gap: 20, flexGrow: 1 },
   stepped: { marginTop: 12 },
-  fog: { marginTop: 48, gap: 40 },
-  titles: { gap: 12 },
-  // Spacing and title sizes from the approved frames 41 to 44 and 61.
-  nameScene: { marginTop: 5 },
-  nameTitles: { marginTop: 12, gap: 15 },
-  nameTitle: { fontSize: 27, lineHeight: 35 },
-  nameForm: { flexGrow: 1, marginTop: 23 },
-  later: { marginTop: 3 },
-  travel: { marginTop: 36, marginBottom: 10, gap: 20 },
-  travelTitle: { fontSize: 29, lineHeight: 37 },
-  placeMap: { marginTop: 9 },
-  placeTitles: { marginTop: 2, gap: 27 },
-  placeTitle: { fontSize: 25, lineHeight: 32 },
-  sharing: { marginTop: 27 },
-  centred: { gap: 24, paddingTop: 16, alignItems: "center" },
-  fogWords: { paddingTop: 22, gap: 42 },
-  fogTitle: { fontSize: 31, lineHeight: 40 },
-  markWords: { paddingTop: 32, gap: 34 },
-  markTitle: { fontSize: 30, lineHeight: 38 },
-  actions: { marginTop: "auto", gap: 23, alignSelf: "stretch" },
-  skip: { marginTop: 12, marginLeft: "auto" },
   areaPicker: { flex: 1, marginTop: 16 },
-  areaRows: { gap: 12, marginTop: 20 },
-  areaRow: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingHorizontal: 18, borderRadius: 18, backgroundColor: color.surfaceRaised },
-  stepCount: { minWidth: layout.glassButtonSize, textAlign: "right", marginLeft: "auto", marginTop: 14 },
+  areaArt: { marginTop: 25 },
+  areaFigure: { position: "absolute", top: 73, left: "50%", marginLeft: -49.8, width: 99.6, height: 123 },
+  areaTitle: { marginTop: -9, height: 45, lineHeight: 45 },
+  areaLine: { marginTop: 7, minHeight: 71, marginHorizontal: 2, justifyContent: "center" },
+  areaRows: { marginTop: 18 },
+  suggested: { marginTop: 11, height: 28, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 4 },
+  suggestedAbroad: { marginTop: 6, height: 28, flexDirection: "row", alignItems: "center", gap: 10, paddingLeft: 4 },
+  abroadNote: { marginTop: 7, minHeight: 74, marginHorizontal: 2, justifyContent: "center" },
+  areaActions: { marginTop: "auto", paddingTop: 24 },
+  saveError: { marginBottom: 12 },
+  chooseLater: { marginTop: 10 },
   card: { alignSelf: "center", borderRadius: radius.card, overflow: "hidden", backgroundColor: color.backgroundDeep },
-  choice: { flexDirection: "row", alignItems: "center", gap: 19, minHeight: 102, paddingRight: 9 },
-  choiceArt: { width: 72, alignItems: "center", marginLeft: -2, marginRight: 2 },
   grow: { flex: 1 },
   pressed: { opacity: 0.82 },
-  radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: color.textSecondary, alignItems: "center", justifyContent: "center" },
-  radioActive: { borderColor: color.accent },
-  safety: { flexDirection: "row", alignItems: "flex-start", gap: 14, paddingTop: 56, paddingHorizontal: 2 },
 });

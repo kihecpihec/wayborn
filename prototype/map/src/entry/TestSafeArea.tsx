@@ -16,3 +16,13 @@ export function TestSafeArea({ children }: { children: ReactNode }) {
   if (!insets) return <>{children}</>;
   return <SafeAreaInsetsContext.Provider value={insets}>{children}</SafeAreaInsetsContext.Provider>;
 }
+
+/**
+ * Development web builds only: the saved session is read synchronously on the web, so
+ * the startup screen (A00) is gone before a browser test can see it. Tests set
+ * `window.__waybornHoldStartup` to keep it for a design comparison. Phones and release
+ * builds never read it.
+ */
+export function testHoldsStartup() {
+  return __DEV__ && Platform.OS === "web" && !!(globalThis as { __waybornHoldStartup?: boolean }).__waybornHoldStartup;
+}

@@ -2,7 +2,7 @@
 // The map fills the screen; native glass chrome floats above it. Recording state lives in
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { countdownText } from "../competition/model";
 import { useMapStyle } from "../settings/MapStyle";
 import { useGuild } from "../guild/GuildProvider";
@@ -15,51 +15,47 @@ import {
   type LayoutChangeEvent,
   type StyleProp,
   type TextStyle,
+  type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
+import type { TilesState } from "./mapMessages";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { useEconomy } from "../economy/EconomyProvider";
 import { contextualLocationRequest } from "../location/locationExplanation";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
-import { cellsArea, territoryDetail, territoryOverlay } from "../territory/overlay";
-import { FirstCaptureSheet, TerritoryPanel } from "../territory/CaptureSheets";
+import { cellsArea, territoryOverlay } from "../territory/overlay";
+import { FirstCaptureSheet } from "../territory/CaptureSheets";
 import { CLOSE_HINT_M } from "../territory/preview";
 import { explanationNeeded } from "../location/locationAccess";
 import { markLocationExplained, wasLocationExplained } from "../location/locationExplained";
 import { useWalkSession } from "../WalkSession";
 import { useSpecialization } from "../specialization/SpecializationProvider";
-import { modeLabel, modeStat, type ActivityMode } from "../activityMode";
+import { modeLabel, modeStat, outingLabel, type ActivityMode } from "../activityMode";
 import { useSync } from "../SyncProvider";
 import { discoveryBoundaries } from "../discovery.ts";
-import { mapScreen, hudStatusLabel, PAUSE_NOTE } from "./mapScreen";
+import { mapScreen, PAUSE_NOTE, recordingGuidance, type RecordingGuidance } from "./mapScreen";
 import { shownPosition } from "../location/idlePosition";
 import { useIdlePosition } from "../location/useIdlePosition";
 import { useOnline } from "../useOnline";
 import { useStoredAdventures } from "../adventure/useStoredAdventure";
-import {
-  ESTIMATED_XP_PER_PLACE,
-  formatActiveTime,
-  formatArea,
-  formatDistance,
-  summaryDistance,
-} from "../progressDisplay";
+import { formatActiveTime, formatDistance, summaryDistance } from "../progressDisplay";
 import {
   AppText,
   Button,
-  DiscoveryEstimateChip,
   Figures,
-  GlassRoundButton,
-  GpsStatusChip,
+  Icon,
+  MapCountdownPill,
+  MapRoundButton,
+  DecisionSheet,
   MapHud,
-  MapPill,
+  MODE_ICON,
   MapSheet,
   ModeChooser,
-  MapNotice,
   PlayerChip,
-  TextAction,
+  SheetStatusLine,
   color,
   confirmAction,
   haptics,
@@ -68,8 +64,15 @@ import {
 import { faceSprite } from "../avatar/sprites";
 import { useProfileModel } from "../profile/ProfileScreen";
 
+/** Keeps the guidance test IDs the capture and discovery checks rely on. */
+const GUIDANCE_ID: Record<RecordingGuidance["kind"], string> = {
+  "close-loop": "close-loop",
+  capture: "capture-estimate",
+  places: "discovery-estimate",
+};
+const tabular = { fontVariant: ["tabular-nums" as const] };
+
 /** What the player was doing, for "Wayborn closed during your …". */
-const OUTING: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };
 
 /** Re-renders every second while `on` (paused time on M2-04). */
 function useNow(on: boolean) {
@@ -94,6 +97,9 @@ export default function MapHome() {
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
   const [controlsHeight, setControlsHeight] = useState(0);
   const [lowerHeight, setLowerHeight] = useState(0);
+  // The basemap's state from the map document; "unavailable" opens the M05 sheet.
+  const [tiles, setTiles] = useState<TilesState>("loading");
+  const [retryTiles, setRetryTiles] = useState(0);
   const [busy, setBusy] = useState(false);
   // Mode selection (M2-02): open before an adventure starts; the choice lasts for that adventure only.
   const { defaultMode } = useSpecialization();
@@ -136,13 +142,13 @@ export default function MapHome() {
     hasFix: track.position !== null,
     signal: signal.state,
     signalAlert: signal.alert,
+    outing: outingLabel(sessionMode),
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
   const { look } = useEconomy();
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
-  const [selected, setSelected] = useState<{ name: string; mine: boolean } | null>(null);
   const { mapLayer } = useGuild();
   const { frontier, territory: ground } = walks;
   const { season } = frontier;
@@ -150,7 +156,13 @@ export default function MapHome() {
     () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null),
     [ground, look, guildLayer, mapLayer],
   );
-  const detail = selected && territoryDetail(ground.cells, selected);
+  // T01–T04: tapping revealed, occupied ground opens its owner's profile; your own ground opens
+  // "Your territory". Only while idle, as the in-map detail was: a recording keeps the map.
+  const openTerritory = (owner: { name: string; mine: boolean }) => {
+    if (model.mode !== "idle" || choosing) return;
+    if (owner.mine) router.push("/territory");
+    else router.push({ pathname: "/players/[name]", params: { name: owner.name, from: "territory" } });
+  };
   // D21: the player is shown without an adventure too. Display only.
   const idle = useIdlePosition(model.mode);
   // The mode shown for the adventure on screen: the live one, or the interrupted draft being recovered.
@@ -202,6 +214,7 @@ export default function MapHome() {
   const distance = formatDistance(meters);
   const rate = modeStat(shownMode, meters, seconds);
   const activeTime = formatActiveTime(seconds);
+  const rateName = shownMode === "cycle" ? "Speed" : "Pace";
 
   // The pending capture of the adventure on screen (D22).
   const underway = model.mode === "recording" || model.mode === "paused" || model.mode === "interrupted";
@@ -211,7 +224,6 @@ export default function MapHome() {
     () => (underway ? { loops: capturePreview.loops, start: loopStart?.start ?? null } : undefined),
     [underway, capturePreview.loops, loopStart?.start],
   );
-  const capturedArea = underway && capturePreview.cells.size ? formatArea(cellsArea(capturePreview.cells)) : null;
 
   const sessionPlaces = [...discovery.cells].filter(
     (c) => !walks.confirmed.has(c),
@@ -226,7 +238,7 @@ export default function MapHome() {
     if (!saveError) {
       const confirmed = await confirmAction({
         title: "Finish adventure?",
-        message: `${modeLabel(shownMode)} · ${summaryDistance(meters)} · ${activeTime} active\n${walks.status === "unavailable" ? "It stays in this browser session only." : "Saved on this device first, then synced when online."} You can’t resume after this.`,
+        message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${activeTime}\n${walks.status === "unavailable" ? "It stays in this browser session only." : "Saved here first, then synced when online."} You can’t resume after this.`,
         confirmLabel: "Finish adventure",
         cancelLabel: "Cancel",
       });
@@ -243,11 +255,11 @@ export default function MapHome() {
     if (!draft) return;
     if (action === "discard") {
       const confirmed = await confirmAction({
-        title: "Discard this adventure?",
-        message:
-          "Its recorded trail and pending places are deleted from this device. This can't be undone.",
+        // design/journeys M09
+        title: "Discard adventure?",
+        message: `Your unsaved ${outingLabel(shownMode)} and its progress will be permanently removed from this device.`,
         confirmLabel: "Discard adventure",
-        cancelLabel: "Keep it",
+        cancelLabel: `Keep ${outingLabel(shownMode)}`,
         destructive: true,
       });
       if (!confirmed) return;
@@ -262,12 +274,19 @@ export default function MapHome() {
     }
   }
 
+  function openChooser() {
+    setChosen(null);
+    setChoosing(true);
+  }
+
   function onNoticeAction(
     id: NonNullable<NonNullable<typeof model.notice>["action"]>["id"],
   ) {
     if (id === "settings") void Linking.openSettings();
     else if (id === "retry-storage") void walks.retry();
     else if (id === "retry-save") void finishAdventure();
+    else if (id === "play") openChooser();
+    else if (id === "cancel-search") dispatch({ type: "cancel" });
     else {
       setRetryingDiscovery(true);
       void walks.refresh().finally(() => setRetryingDiscovery(false));
@@ -285,8 +304,6 @@ export default function MapHome() {
   const onControlsLayout = (e: LayoutChangeEvent) =>
     setControlsHeight(e.nativeEvent.layout.height);
 
-  const placesLabel = `${sessionPlaces} new ${sessionPlaces === 1 ? "place" : "places"}  ·  ≈ +${sessionPlaces * ESTIMATED_XP_PER_PLACE} XP pending`;
-  const showGuidance = !model.notice && (!model.gps || model.gps.state === "good");
   const showToast =
     (model.mode === "recording" ||
       model.mode === "paused" ||
@@ -300,25 +317,33 @@ export default function MapHome() {
       icon="flag"
       variant="secondary"
       loading={saving}
-      compact
       onPress={() => void finishAdventure()}
       style={styles.finish}
     />
   );
-  const resumeRow = (
-    <View style={styles.row}>
-      <Button style={styles.grow} label="Resume" icon="play" onPress={() => start()} disabled={!canStart} />
+  // design/journeys 10 and 46: the gold action 213 pt wide and Finish 129 pt, 10 pt apart, at y 673.
+  const actionRow = (primary: ReactNode, style?: StyleProp<ViewStyle>) => (
+    <View style={[styles.row, style]}>
+      {primary}
       {finishButton}
     </View>
   );
-  const sheetTitle = (title: string, tone: "textAccent" | "textPrimary" = "textPrimary") => (
-    <AppText variant={tone === "textAccent" ? "stat" : "sheetTitle"} tone={tone} align="center" accessibilityRole="header"
-      numberOfLines={1} adjustsFontSizeToFit style={tone === "textAccent" ? styles.pausedTitle : styles.stoppedTitle}>
-      {title}
-    </AppText>
+  const resumeButton = <Button style={styles.grow} label="Resume" icon="play" onPress={() => start()} disabled={!canStart} />;
+  // design/journeys 46: "Paused" with the paused time on the right, then the note.
+  const stoppedHead = (title: string, aside?: string) => (
+    <View style={styles.stoppedHead}>
+      <AppText variant="levelTitle" accessibilityRole="header" numberOfLines={1} style={styles.stoppedTitle}>
+        {title}
+      </AppText>
+      {aside ? (
+        <AppText variant="sheetStatus" tone="textAccent" style={[styles.stoppedAside, tabular]} accessibilityLabel={`Paused for ${aside}`}>
+          {aside}
+        </AppText>
+      ) : null}
+    </View>
   );
   const sheetNote = (text: string, style?: StyleProp<TextStyle>) => (
-    <AppText variant="cardTitle" tone="textSecondary" align="center" style={style}>
+    <AppText variant="explanation" tone="textSecondary" style={[styles.note, style]}>
       {text}
     </AppText>
   );
@@ -327,52 +352,41 @@ export default function MapHome() {
     switch (model.mode) {
       case "paused":
         return (
-          <MapSheet testID="adventure-paused" bottom={bottomPad}>
-            {sheetTitle("Paused", "textAccent")}
-            <View style={styles.pausedFigures}>
-              <Figures
-                items={[
-                  { value: summaryDistance(meters), label: "Distance" },
-                  { value: activeTime, label: "Active time" },
-                  { value: formatActiveTime(heldMs / 1000).padStart(5, "0"), label: "Paused" },
-                ]}
-              />
+          <MapSheet testID="adventure-paused" bottom={bottomPad} gap={0}>
+            {stoppedHead("Paused", formatActiveTime(heldMs / 1000).padStart(5, "0"))}
+            <View style={styles.stoppedBody}>
+              {sheetNote(PAUSE_NOTE)}
+              {walks.status === "ready" ? null : sheetNote("This browser keeps your trail for this session only.")}
             </View>
-            {sheetNote(PAUSE_NOTE, styles.pausedNote)}
-            {walks.status === "ready" ? null : sheetNote("This browser keeps your trail for this session only.")}
-            <View style={styles.pausedActions}>{resumeRow}</View>
+            {actionRow(resumeButton, styles.stoppedActions)}
           </MapSheet>
         );
       case "interrupted":
         if (model.notice) return null;
         return (
-          <MapSheet testID="adventure-interrupted" bottom={bottomPad}>
-            {sheetTitle("Adventure interrupted")}
-            {sheetNote(
-              notice === "background"
-                ? "Wayborn went into the background, so recording stopped."
-                : "Recording stopped at your last accepted point.",
-              styles.stoppedNote,
-            )}
-            <View style={styles.stoppedFigures}>
-              <Figures
-                items={[
-                  { value: summaryDistance(meters), label: "Distance" },
-                  { value: activeTime, label: "Active time" },
-                  { value: formatActiveTime(heldMs / 1000), label: "Stopped" },
-                ]}
-              />
+          <MapSheet testID="adventure-interrupted" bottom={bottomPad} gap={0}>
+            {stoppedHead("Recording interrupted")}
+            <View style={styles.stoppedBody}>
+              {sheetNote(
+                notice === "background"
+                  ? "Wayborn went into the background, so recording stopped. Time away never counts."
+                  : "Recording stopped at your last accepted point. Time away never counts.",
+              )}
             </View>
-            {sheetNote("Time away never counts.")}
-            {resumeRow}
+            {actionRow(resumeButton, styles.stoppedActions)}
           </MapSheet>
         );
       case "recovery":
+        // design/journeys 12: the restored draft, finished and saved or discarded.
         return (
-          <MapSheet testID="adventure-recovery" bottom={bottomPad}>
-            {sheetTitle("Adventure interrupted")}
-            {sheetNote(`Wayborn closed during your ${OUTING[shownMode]}.`, styles.stoppedNote)}
-            <View style={styles.stoppedFigures}>
+          <MapSheet testID="adventure-recovery" bottom={bottomPad} gap={0}>
+            <AppText variant="unavailableTitle" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.recoveryTitle}>
+              {`${modeLabel(shownMode)} interrupted`}
+            </AppText>
+            <AppText variant="explanation" tone="textSecondary" align="center" style={styles.recoveryNote}>
+              {`Wayborn closed during your ${outingLabel(shownMode)}.`}
+            </AppText>
+            <View style={styles.recoveryFigures}>
               <Figures
                 items={[
                   { value: summaryDistance(meters), label: "Recorded" },
@@ -380,24 +394,27 @@ export default function MapHome() {
                 ]}
               />
             </View>
-            <View style={styles.save}>
-              <Button
-                label="Finish and save"
-                icon="check"
-                loading={busy}
-                disabled={walks.busy}
-                onPress={() => void settleDraft("recover")}
-              />
-            </View>
-            <View style={styles.discard}>
-              <TextAction
-                large
-                label="Discard adventure…"
-                tone="textDanger"
-                disabled={busy || walks.busy}
-                onPress={() => void settleDraft("discard")}
-              />
-            </View>
+            <Button
+              label="Finish and save"
+              icon="check"
+              loading={busy}
+              disabled={walks.busy}
+              onPress={() => void settleDraft("recover")}
+              style={styles.save}
+            />
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy || walks.busy}
+              onPress={() => {
+                haptics.selection();
+                void settleDraft("discard");
+              }}
+              style={({ pressed }) => [styles.discard, pressed && styles.pressed, (busy || walks.busy) && styles.disabled]}
+            >
+              <AppText variant="rowTitle" tone="textDanger" align="center" chrome>
+                Discard adventure…
+              </AppText>
+            </Pressable>
           </MapSheet>
         );
       default:
@@ -405,13 +422,109 @@ export default function MapHome() {
     }
   })();
 
-  const idleControls = (model.mode === "idle" || model.mode === "finished") && !(model.mode === "idle" && detail);
-  // The HUD belongs to a live adventure; a sheet shows its own figures.
-  const showHud = model.top === "hud" && !panel;
-  const chromeTop = showHud ? top + 77 + 10 + 34 + 8 : top + 32 + 8;
+  // Weak or lost GPS is said on the recording and searching sheets themselves (design/journeys 11, M01).
+  const sheetNotice =
+    model.mode === "recording" && (model.notice?.kind === "weak-gps" || model.notice?.kind === "gps-lost")
+      ? model.notice
+      : null;
+  const guidance = recordingGuidance({
+    openLoop: loopStart,
+    capturedM2: underway && capturePreview.cells.size ? cellsArea(capturePreview.cells) : 0,
+    places: showToast ? sessionPlaces : 0,
+    outing: outingLabel(shownMode),
+  });
+  // M15, M16: a run or ride with good GPS shows its pace or speed; a loop to close and signal
+  // messages keep the walking layout (10, M02).
+  const rateSheet = shownMode !== "walk" && model.gps?.state === "good" && !sheetNotice && (!guidance || guidance.kind === "places");
+
+  const idleControls = model.mode === "idle" || model.mode === "finished";
+  const playButton = (style?: StyleProp<ViewStyle>) => (
+    <Button label="Play" icon="play" disabled={!canStart} onPress={openChooser} style={style} />
+  );
+  const pauseButton = <Button style={styles.grow} label="Pause" icon="pause" onPress={() => dispatch({ type: "pause" })} />;
+  // A decision replaces the Play button or the adventure's controls (design/journeys M04 to M08,
+  // E01 to E04). Weak or lost GPS while recording stays on the recording sheet (11, M01).
+  const decision = ((): { title: string; body: string; testID: string; actions: ReactNode } | null => {
+    const n = model.notice;
+    if (n && !sheetNotice && model.mode !== "recovery" && (model.mode !== "paused" || n.action?.id === "retry-save")) {
+      const action = n.action;
+      const label = action?.id === "retry-discovery" && retryingDiscovery ? "Retrying…" : action?.label;
+      const primary = (style?: StyleProp<ViewStyle>) =>
+        !action || action.id === "play"
+          ? playButton(style)
+          : <Button label={label!} onPress={() => onNoticeAction(action.id)} style={style} />;
+      const actions =
+        action?.id === "retry-save" || action?.id === "cancel-search" || idleControls
+          ? primary()
+          : model.mode === "recording"
+            ? actionRow(pauseButton)
+            : model.mode === "interrupted"
+              ? actionRow(action?.id === "settings" ? primary(styles.grow) : resumeButton)
+              : primary();
+      return { title: n.title, body: n.body, testID: "map-notice", actions };
+    }
+    if (tiles === "unavailable" && !n && (model.mode === "recording" || (idleControls && !choosing)))
+      // M05: recording carries on without the basemap.
+      return model.mode === "recording"
+        ? {
+            title: "Map unavailable",
+            body: `Your ${outingLabel(shownMode)} is still recording. Map tiles need a connection.`,
+            testID: "map-unavailable",
+            actions: actionRow(pauseButton),
+          }
+        : {
+            title: "Map unavailable",
+            body: "Map tiles need a connection. You can still start an adventure.",
+            testID: "map-unavailable",
+            actions: (
+              <View style={styles.nameRow}>
+                <Button variant="secondary" label="Try again" onPress={() => setRetryTiles((n) => n + 1)} style={styles.nameButton} />
+                {playButton(styles.namePlay)}
+              </View>
+            ),
+          };
+    if (model.mode === "recording" && capturePreview.oversized && !n)
+      // Said while recording, so no effort is lost without the player knowing (D22).
+      return {
+        title: "Loop too large",
+        body: "Try smaller loops under 4 km². Stay on safe paths.",
+        testID: "capture-too-large",
+        actions: actionRow(pauseButton),
+      };
+    if (model.mode === "idle" && !choosing && displayName === null)
+      // M07: exploring works without a name; capture needs one.
+      return {
+        title: "Choose a name to capture",
+        body: "You can start exploring now. Choose a public name to claim territory.",
+        testID: "choose-name",
+        actions: (
+          <View style={styles.nameRow}>
+            <Button variant="secondary" label="Choose a name" onPress={() => router.push("/username")} style={styles.nameButton} />
+            {playButton(styles.namePlay)}
+          </View>
+        ),
+      };
+    return null;
+  })();
+  // The HUD stays over a live, paused or interrupted adventure (design/journeys 10, 46); a restored
+  // draft shows its own figures (12).
+  const showHud = model.top === "hud" && model.mode !== "recovery";
+  const chromeTop = showHud ? top + 10 + 78 + 8 : top + 32 + 8;
+  // A sheet covers the lower map while choosing, searching, recording, paused or recovering.
+  // design/journeys M17: before any adventure, the idle Map says what Play does.
+  const firstMap = model.mode === "idle" && !choosing && !decision && walks.status === "ready"
+    && walks.confirmed.size === 0 && walks.entries.length === 0;
+  const sheetUp =
+    !!decision || firstMap || (choosing && idleControls) || model.mode === "searching" || model.mode === "recording" || !!panel;
+  // The map buttons sit above the Play button and the searching and recording sheets only (05, 45, 10).
+  // A decision sheet stands alone over the map (M04 to M06): no map buttons, level chip or countdown.
+  // The name prompt (M07) only invites: recenter, map style and the level chip stay usable there.
+  const blocking = !!decision && decision.testID !== "choose-name";
+  const showSide =
+    !blocking && ((idleControls && !choosing) || model.mode === "searching" || model.mode === "recording");
   // "Reset in 2d 6h": only on the idle Map.
-  const showReset = model.mode === "idle" && !choosing && !!season?.endsAt;
-  const showChip = model.mode === "idle" && !choosing && !panel;
+  const showReset = model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
+  const showChip = model.mode === "idle" && !choosing && !panel && !blocking;
 
   return (
     <View testID="map-home" style={styles.home}>
@@ -429,7 +542,10 @@ export default function MapHome() {
           insets={{
             top: chromeTop,
             bottom: Math.max(controlsHeight + 8, sheetCover),
-            attribution: lowerHeight + bottomPad + 8,
+            // 05: the attribution bar ends 43 pt above the action.
+            // 05: 43 pt above the action. 09 to 12: 10 pt above the sheet, whose negative margin
+            // cancels `bottomPad`.
+            attribution: lowerHeight + bottomPad + (sheetUp ? 10 : 43),
           }}
           recenter={recenter + idle.openings}
           focus={focus}
@@ -437,10 +553,16 @@ export default function MapHome() {
           discovery={overlay}
           territory={territory}
           capture={captureMarks}
-          onTerritoryPress={setSelected}
+          onTerritoryPress={openTerritory}
+          onTilesChange={setTiles}
+          retryTiles={retryTiles}
           reduceMotion={reduceMotion}
         />
       </View>
+
+      {/* design/journeys 05: a navy band under the status bar and a fade into navy above the tabs. */}
+      <View pointerEvents="none" style={[styles.statusBand, { height: insets.top }]} />
+      <View pointerEvents="none" style={styles.fade} />
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {showChip ? (
@@ -465,40 +587,28 @@ export default function MapHome() {
           </Pressable>
         ) : null}
         {showReset && season?.endsAt ? (
-          <MapPill
-            style={[styles.reset, showChip && styles.resetBeside]}
-            label={ground.stale || season.endsAt <= frontier.now
-              ? "Refreshing territory"
-              : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
-            accessibilityHint="Opens the season"
-            onPress={() => router.push({ pathname: "/frontier", params: { page: "season" } })}
-          />
+          <View style={[styles.reset, showChip && styles.resetBeside]}>
+            <MapCountdownPill
+              label={ground.stale || season.endsAt <= frontier.now
+                ? "Refreshing territory"
+                : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
+              accessibilityHint="Opens the season"
+              onPress={() => router.push({ pathname: "/frontier", params: { page: "season" } })}
+            />
+          </View>
         ) : null}
         {showHud ? (
           <>
-            <MapHud
-              testID="map-hud"
-              distance={distance}
-              activeTime={activeTime}
-              status={model.hudStatus}
-              statusLabel={hudStatusLabel(model.hudStatus, shownMode)}
-              activityIcon={shownMode}
-            />
-            {rate && (
-              <MapPill testID="mode-rate" label={`${rate.label} ${rate.value}`} style={styles.chip} />
-            )}
-            {showGuidance && capturedArea && (
-              <DiscoveryEstimateChip testID="capture-estimate" label={loopStart ? `${Math.round(loopStart.distanceM)} m to close  ·  Capture ≈ ${capturedArea}` : `Capture ≈ ${capturedArea}`} />
-            )}
-            {showGuidance && !capturedArea && loopStart && (
-              <DiscoveryEstimateChip testID="close-loop" label={`${Math.round(loopStart.distanceM)} m to close the loop`} />
-            )}
-            {showGuidance && !loopStart && !capturedArea && showToast && (
-              <DiscoveryEstimateChip
-                testID="discovery-estimate"
-                label={placesLabel}
+            <View style={styles.hud}>
+              <MapHud
+                testID="map-hud"
+                distance={distance}
+                activeTime={activeTime}
+                status="walk"
+                statusLabel={modeLabel(shownMode)}
+                activityIcon={MODE_ICON[shownMode]}
               />
-            )}
+            </View>
           </>
         ) : null}
       </View>
@@ -508,8 +618,8 @@ export default function MapHome() {
         pointerEvents="box-none"
         onLayout={onControlsLayout}
       >
-        <View style={styles.side} pointerEvents="box-none">
-          <GlassRoundButton
+        <View style={[styles.side, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]} pointerEvents={showSide ? "box-none" : "none"}>
+          <MapRoundButton
             icon="layers"
             accessibilityLabel={
               pixel
@@ -522,7 +632,7 @@ export default function MapHome() {
               setMapStyle(pixel ? "standard" : "pixel");
             }}
           />
-          <GlassRoundButton
+          <MapRoundButton
             icon="locate"
             accessibilityLabel={
               point ? "Recenter on your position" : "Recenter the map"
@@ -541,73 +651,13 @@ export default function MapHome() {
           pointerEvents="box-none"
           onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
         >
-          {model.mode === "recording" && model.gps && !model.notice && (
-            <View style={styles.status}>
-              <GpsStatusChip
-                testID="gps-status"
-                state={model.gps.state}
-                label={model.gps.label}
-              />
-            </View>
-          )}
-          {model.mode === "searching" && !model.notice && model.gps && (
-            <View style={styles.searching}>
-              <MapNotice
-                testID="gps-status"
-                kind="gps-lost"
-                icon="locate"
-                title="Finding GPS"
-                body={model.gps.label}
-              />
-            </View>
-          )}
-          {model.notice &&
-            model.mode !== "paused" &&
-            model.mode !== "recovery" && (
-              <View style={styles.notice}>
-                <MapNotice
-                  testID="map-notice"
-                  kind={model.notice.kind}
-                  title={model.notice.title}
-                  body={model.notice.body}
-                  urgent={model.mode === "recording" && (model.notice.kind === "weak-gps" || model.notice.kind === "gps-lost")}
-                  action={
-                    model.notice.action && {
-                      label:
-                        model.notice.action.id === "retry-discovery" &&
-                        retryingDiscovery
-                          ? "Retrying…"
-                          : model.notice.action.label,
-                      onPress: () => onNoticeAction(model.notice!.action!.id),
-                    }
-                  }
-                />
-              </View>
-            )}
-          {/* Said while recording, so no effort is lost without the player knowing (D22). */}
-          {underway && capturePreview.oversized && !model.notice && model.mode !== "paused" && (
-            <MapNotice
-              testID="capture-too-large"
-              // The page 03 "split" notice: the way out is to split the area.
-              kind="sample-cap"
-              title="Loop too large"
-              body="Try smaller loops under 4 km². Stay on safe paths."
-            />
-          )}
-          {model.mode === "idle" && !choosing && detail && (
-            <TerritoryPanel detail={detail} onClose={() => setSelected(null)} />
-          )}
-          {model.mode === "idle" && !choosing && !detail && displayName === null && (
-            <Button
-              variant="secondary"
-              label="Choose a username to capture"
-              icon="flag"
-              style={styles.darkCapsule}
-              onPress={() => router.push("/username")}
-            />
-          )}
+          {decision ? (
+            <DecisionSheet testID={decision.testID} title={decision.title} body={decision.body} bottom={bottomPad}>
+              {decision.actions}
+            </DecisionSheet>
+          ) : null}
           {idleControls &&
-            (choosing ? (
+            (choosing && !decision ? (
               <ModeChooser
                 testID="mode-chooser"
                 bottom={bottomPad}
@@ -621,33 +671,93 @@ export default function MapHome() {
                 }}
                 disabled={!canStart}
               />
+            ) : decision ? null : firstMap ? (
+              <View testID="first-map" style={[styles.firstMap, { marginBottom: -bottomPad, paddingBottom: bottomPad + 2 }]}>
+                <AppText variant="firstMapTitle" align="center" accessibilityRole="header" style={styles.firstMapTitle}>
+                  Move to lift the fog
+                </AppText>
+                <AppText variant="firstMapLine" tone="textSecondary" align="center" style={styles.firstMapLine}>
+                  Places you discover stay visible.
+                </AppText>
+                {playButton(styles.firstMapPlay)}
+              </View>
             ) : (
-              <Button
-                label="Play"
-                icon="play"
-                disabled={!canStart}
-                onPress={() => {
-                  setChosen(null);
-                  setChoosing(true);
-                }}
-              />
+              playButton()
             ))}
-          {model.mode === "searching" && (
-            <Button
-              variant="secondary"
-              label="Cancel GPS search"
-              style={styles.cancelSearch}
-              onPress={() => dispatch({ type: "cancel" })}
-            />
+          {model.mode === "searching" && !decision && (
+            // design/journeys 45: the locate icon beside "Finding GPS", then the cancel action.
+            <MapSheet testID="gps-search" bottom={bottomPad} gap={0}>
+              <View style={styles.search} testID="gps-status" accessible accessibilityRole="text">
+                <View style={styles.searchIcon}>
+                  <Icon name="locate" size={29} color={color.info} />
+                </View>
+                <View style={styles.searchText}>
+                  <AppText variant="statusHeading" numberOfLines={1} style={styles.searchTitle}>
+                    Finding GPS
+                  </AppText>
+                  <AppText variant="explanation" tone="textSecondary" style={styles.searchBody}>
+                    {model.gps?.label ?? "Recording hasn’t started."}
+                  </AppText>
+                </View>
+              </View>
+              <Button
+                variant="secondary"
+                label="Cancel GPS search"
+                style={[styles.sheetAction, styles.searchCancel]}
+                onPress={() => dispatch({ type: "cancel" })}
+              />
+            </MapSheet>
           )}
-          {model.mode === "recording" && (
-            <View style={styles.row}>
-              <Button style={styles.grow} label="Pause" icon="pause" onPress={() => dispatch({ type: "pause" })} />
-              {finishButton}
-            </View>
+          {model.mode === "recording" && !decision && (
+            // design/journeys 10, 11, M01, M02: the GPS line, then the weak-signal message or the
+            // loop guidance, then Pause and Finish.
+            <MapSheet testID="adventure-recording" bottom={bottomPad} gap={0}>
+              {rateSheet ? (
+                // design/journeys M15, M16: a run or ride with good GPS leads with its pace or speed.
+                <>
+                  <AppText variant="sectionLabel" tone="textSuccess" testID="gps-status" numberOfLines={1}
+                    accessibilityLabel={model.gps?.label} style={styles.rateKicker}>
+                    {"Recording   /   GPS good"}
+                  </AppText>
+                  <View style={styles.rateRow} testID="mode-rate" accessible accessibilityRole="text"
+                    accessibilityLabel={`${rateName}, ${rate ? rate.value : "not yet"}`}>
+                    <AppText variant="recordingRate">{rateName}</AppText>
+                    <View style={styles.rateRule} />
+                    <AppText variant="recordingRate" style={tabular}>{rate ? rate.value.replace(" /km", " / km") : "—"}</AppText>
+                  </View>
+                </>
+              ) : (
+              <>
+              <SheetStatusLine
+                testID="gps-status"
+                tone={model.gps?.state === "good" && !sheetNotice ? "good" : "warning"}
+                label={sheetNotice?.title ?? model.gps?.label ?? ""}
+              />
+              {sheetNotice ? (
+                <View style={styles.message} testID="map-notice">
+                  <AppText variant="sheetMessage" style={styles.messageText}>
+                    {sheetNotice.body}
+                  </AppText>
+                </View>
+              ) : guidance ? (
+                <View testID={GUIDANCE_ID[guidance.kind]} accessible accessibilityLabel={`${guidance.headline}. ${guidance.detail}`}>
+                  <AppText variant="statusHeading" numberOfLines={1} adjustsFontSizeToFit style={styles.guideHeadline}>
+                    {guidance.headline}
+                  </AppText>
+                  <AppText variant="rowDetail" tone="textSecondary" numberOfLines={1} style={styles.guideDetail}>
+                    {guidance.detail}
+                  </AppText>
+                </View>
+              ) : null}
+              </>
+              )}
+              {actionRow(
+                pauseButton,
+                rateSheet ? styles.rateActions : sheetNotice || guidance ? styles.recordingActions : styles.recordingActionsAlone,
+              )}
+            </MapSheet>
           )}
-          {model.mode === "interrupted" && model.notice && resumeRow}
-          {panel}
+          {decision && model.mode !== "paused" ? null : panel}
         </View>
       </View>
       {needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
@@ -659,34 +769,84 @@ export default function MapHome() {
 
 const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: color.background },
+  statusBand: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: color.background },
+  // Frame y 633 to 744: clear to navy, ending where the tab bar begins.
+  fade: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: 114,
+    backgroundImage: `linear-gradient(180deg, ${color.background}00, ${color.background})`,
+  },
   top: { position: "absolute", left: 16, right: 16, gap: 10 },
-  reset: { alignSelf: "flex-end", marginTop: 10 },
+  // design/journeys 05: the chip at 14 pt and the countdown at 16 pt below the safe area, 16 and 17 pt in.
+  reset: { alignSelf: "flex-end", marginTop: 12, marginRight: -1 },
   // Beside the level chip: the chip keeps its place top left and the countdown stays top right.
-  resetBeside: { position: "absolute", right: 0, top: 4, marginTop: 0 },
-  playerChip: { alignSelf: "flex-start" },
+  resetBeside: { position: "absolute", right: -1, top: 12, marginTop: 0 },
+  playerChip: { alignSelf: "flex-start", marginTop: 10 },
   pressed: { opacity: 0.7 },
-  chip: { alignSelf: "flex-start" },
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
-  // Room between the round buttons and the action for the map's attribution line.
-  side: { alignSelf: "flex-end", gap: 10, marginBottom: 38 },
+  // 05: two 46 pt buttons 6 pt apart, 17 pt from the edge, 85 pt above the action; the
+  // attribution bar sits between them.
+  side: { alignSelf: "flex-end", gap: 6, marginRight: -3, marginBottom: 73 },
   lower: { gap: 12 },
   // The dark capsules of the Map read over pale fog.
   darkCapsule: { backgroundColor: color.surfacePanel },
-  row: { flexDirection: "row", gap: 13 },
+  row: { flexDirection: "row", gap: 10, marginHorizontal: -1 },
   grow: { flex: 1 },
-  finish: { minWidth: 115, paddingHorizontal: 14, backgroundColor: color.backgroundDeep },
-  // Spacing from the approved frames 10, 11, 12, 45 and 46; the sheets add 16 between blocks.
-  status: { marginBottom: 5 },
+  finish: { width: 129, paddingHorizontal: 14, backgroundColor: color.surfaceSheetAction },
   notice: { marginHorizontal: -4, marginBottom: 2 },
-  searching: { marginHorizontal: -4, marginBottom: 8 },
-  cancelSearch: { backgroundColor: color.surfaceSheet },
-  pausedTitle: { marginTop: 3 },
-  pausedFigures: { marginTop: 12 },
-  pausedNote: { marginTop: 23 },
-  pausedActions: { marginTop: 39 },
-  stoppedTitle: { marginTop: 5 },
-  stoppedNote: { marginTop: -5 },
-  stoppedFigures: { marginTop: 15 },
-  save: { marginTop: 11 },
-  discard: { alignItems: "center", marginTop: 9, paddingBottom: 4 },
+  sheetAction: { backgroundColor: color.surfaceSheetAction },
+  // M07: "Choose a name" 168 pt and Play 178 pt, 8 pt apart, from x 18 at y 672.
+  nameRow: { flexDirection: "row", gap: 8, marginHorizontal: -2, marginTop: -1 },
+  nameButton: { width: 168, paddingHorizontal: 12 },
+  namePlay: { flex: 1 },
+  hidden: { display: "none" },
+  disabled: { opacity: 0.45 },
+  // design/journeys 10: the HUD card 12 pt under the safe area.
+  hud: { marginTop: 10 },
+  // 45, 10: the map buttons end 43 pt above the sheet; the attribution bar sits between.
+  sideOverSheet: { marginBottom: 31 },
+  // M17: a navy band from 598 under the attribution, the title at 609, the line at 637 and Play at 671.
+  sideOverFirst: { marginBottom: 37 },
+  firstMap: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 11, backgroundColor: color.background },
+  firstMapTitle: { height: 26, lineHeight: 26 },
+  firstMapLine: { marginTop: 2, height: 20, lineHeight: 20 },
+  firstMapPlay: { marginTop: 14 },
+  // 45, from the handle (575): the icon at 594, "Finding GPS" 583 to 615, the line 618 to 644, the
+  // button at 673. Single lines keep a natural line height and are centred in their frame box.
+  search: { flexDirection: "row", paddingLeft: 3 },
+  searchIcon: { width: 29, height: 29, marginTop: 19 },
+  searchText: { flex: 1, marginLeft: 17 },
+  searchTitle: { marginTop: 8, height: 32, lineHeight: 32 },
+  searchBody: { marginTop: 7, marginBottom: 4, lineHeight: 18 },
+  searchCancel: { marginTop: 29 },
+  // 10 and M02, from the status line (608): the headline 613 to 642, the detail 643 to 665, the
+  // buttons at 673. 11 and M01: the message centred in 611 to 666.
+  guideHeadline: { marginTop: 5, height: 29, lineHeight: 29 },
+  guideDetail: { marginTop: 1, height: 22, lineHeight: 22 },
+  message: { marginTop: 3, marginBottom: -1, minHeight: 55, justifyContent: "center" },
+  messageText: { lineHeight: 19 },
+  recordingActions: { marginTop: 8 },
+  recordingActionsAlone: { marginTop: 16 },
+  // M15, M16: the kicker at 590, the rate at 620 (35 pt line), Pause and Finish at 673.
+  rateKicker: { marginTop: 7, height: 18, lineHeight: 18 },
+  rateRow: { marginTop: 12, height: 35, flexDirection: "row", alignItems: "center", gap: 10 },
+  rateRule: { width: 1, height: 22, backgroundColor: color.textPrimary, opacity: 0.52 },
+  rateActions: { marginTop: 18 },
+  // 46, from the handle (497): "Paused" 522 to 551, the note centred in 560 to 636, the buttons at 673.
+  stoppedHead: { flexDirection: "row", alignItems: "center", height: 29, marginTop: 25, paddingHorizontal: 2 },
+  stoppedTitle: { flex: 1, lineHeight: 29 },
+  stoppedAside: { lineHeight: 29 },
+  stoppedBody: { marginTop: 9, minHeight: 76, justifyContent: "center", paddingHorizontal: 2, gap: 8 },
+  note: { lineHeight: 18 },
+  stoppedActions: { marginTop: 37 },
+  // 12, from the handle (414): the title 433 to 475, the line 481 to 510, the figures 525 to 592,
+  // the button at 606 and the discard action 675 to 719.
+  recoveryTitle: { marginTop: 19, height: 42, lineHeight: 42, marginHorizontal: -4 },
+  recoveryNote: { marginTop: 11.5, marginBottom: 5.5, lineHeight: 18 },
+  recoveryFigures: { marginTop: 15, marginHorizontal: -4, minHeight: 67 },
+  save: { marginTop: 14 },
+  discard: { minHeight: 44, marginTop: 15, marginBottom: 8, justifyContent: "center" },
 });

@@ -1,10 +1,13 @@
-// Invite a friend (the "Invite a friend" button of GLD-07). Only friends can be invited (D26 point 1); the list comes from
-// the M6 friends API and each row shows what happened to the last invitation.
+// Invite a friend (design/journeys U06, the "Invite a friend" action of GLD-07). Only friends can be invited (D26 point 1);
+// the list comes from the M6 friends API and each row shows whether an invitation is waiting.
 import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, ListGroup, haptics } from "../ui";
-import { Notice, OfflineNotice, PlayerRow } from "../social/parts";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { AppText, BlockHead, FlatRow, LandscapeHero, confirmAction, haptics } from "../ui";
+import { Notice, OfflineNotice, PlayerPortrait } from "../social/parts";
+import { Emblem } from "./parts";
 import { useLoad, useSocial } from "../social/SocialProvider";
 import { useGuild } from "./GuildProvider";
 import { OFFLINE_NOTE } from "./model";
@@ -36,34 +39,62 @@ export function InviteScreen() {
     load();
   };
   const data = friends.data;
+  const guild = state?.guild;
+  const withdraw = async (name: string) => {
+    const yes = await confirmAction({ title: `Withdraw invitation?`, message: `${name} won’t be able to join ${guild?.name ?? "your guild"} with it.`, confirmLabel: "Withdraw", cancelLabel: "Keep", destructive: true });
+    if (yes) await cancel(name);
+  };
   return (
     <PushedScreen title="Invite a friend" testID="guild-invite-screen" onBack={() => router.back()}>
+      {guild ? (
+        <LandscapeHero source={BACKDROP_STILLS.harvest} height={189} fadeTop={71.8} fadeBottom={94.5} style={styles.hero}>
+          <View style={styles.crest}>
+            <Emblem id={guild.emblem} width={(74 * 16) / 19} label={`${guild.name} emblem`} />
+          </View>
+          <AppText variant="honorName" align="center" accessibilityRole="header" style={styles.title}>{`Invite to ${guild.name}`}</AppText>
+        </LandscapeHero>
+      ) : null}
       {friends.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void friends.reload()} /> : null}
       {friends.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note}</AppText> : null}
       {state && !state.guild ? <Notice title="No guild" body="Join or start a guild first." /> : null}
       {data && data.friends.length === 0 ? <Notice title="No friends yet" body="Invitations go to friends. Find players by their display name first." action={{ label: "Find players", icon: "search", onPress: () => router.push("/find") }} /> : null}
       {data && data.friends.length > 0 ? (
-        <ListGroup>
-          {data.friends.map((friend) => (
-            <PlayerRow
-              key={friend.friendshipId}
-              testID={`invite-${friend.name}`}
-              name={friend.name}
-              look={friend.look}
-              detail={invited.has(friend.name) ? "Invitation sent" : undefined}
-              trailing={
-                invited.has(friend.name) ? (
-                  <Button variant="secondary" label="Withdraw" onPress={() => void cancel(friend.name)} />
-                ) : (
-                  <Button variant="primary" label="Invite" icon="personAdd" onPress={() => void invite(friend.name)} />
-                )
-              }
-            />
-          ))}
-        </ListGroup>
+        <View style={styles.friends}>
+          <BlockHead title="Friends" />
+          <View style={styles.rows}>
+            {data.friends.map((friend) => {
+              const sent = invited.has(friend.name);
+              return (
+                <FlatRow
+                  key={friend.friendshipId}
+                  testID={`invite-${friend.name}`}
+                  ruled
+                  small
+                  height={84}
+                  chevron={false}
+                  leading={<PlayerPortrait look={friend.look} />}
+                  title={friend.name}
+                  accessibilityLabel={sent ? `${friend.name}, invited. Withdraw invitation` : `Invite ${friend.name}`}
+                  trailing={<AppText variant="headNote" tone={sent ? "textSecondary" : "textAccent"} style={styles.action}>{sent ? "Invited" : "Invite"}</AppText>}
+                  onPress={() => void (sent ? withdraw(friend.name) : invite(friend.name))}
+                />
+              );
+            })}
+          </View>
+        </View>
       ) : null}
-      <AppText variant="caption" tone="textSecondary">Your friend sees the invitation in their inbox and in Guild, and chooses whether to join. They can only join one guild.</AppText>
     </PushedScreen>
   );
 }
+
+// design/journeys U06 (screen y): the landscape 108 to 297 with the crest 23 into it and the title at 219, "Friends" 315,
+// rows from 354 (84 tall) with Invite or Invited on the right.
+const styles = StyleSheet.create({
+  hero: { marginTop: -3 },
+  crest: { position: "absolute", top: 23, alignSelf: "center" },
+  title: { position: "absolute", top: 111, left: -4, right: -4 },
+  friends: { marginTop: 4 },
+  rows: { marginTop: 9 },
+  action: { marginRight: 1 },
+});

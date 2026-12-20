@@ -44,7 +44,7 @@ export function timeLeft(end: number, serverNow: number): string {
   return h > 0 ? `${h}h ${m}m` : `${m}m`;
 }
 
-/** "3.0 / 3 km", "62%", "12 / 20", "3 / 5 days". Progress never reads past the target. */
+/** "3.0 / 3 km", "62%", "12 / 20", "3 / 5". Progress never reads past the target. */
 export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">): string {
   const done = Math.min(goal.progress, goal.target);
   // The shared distance goal counts walking, running and cycling in walking-equivalent metres (D23): a percentage is the
@@ -54,7 +54,7 @@ export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">
     // Rounded down, so an unfinished goal never reads as reached.
     return `${(Math.floor(done / 100) / 10).toFixed(1)} / ${formatTargetKm(goal.target)} km`;
   }
-  return `${grouped(done)} / ${grouped(goal.target)}${goal.metric === "active_days" ? " days" : ""}`;
+  return `${grouped(done)} / ${grouped(goal.target)}`;
 }
 const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
 export { formatDistance };
@@ -100,9 +100,18 @@ export function goalHeading(goal: Pick<Goal, "metric" | "target" | "title" | "su
   if (goal.metric === "effort_distance")
     return { title: `Walk ${km(goal.target)} km`, detail: `or run ${km(goal.target / EFFORT.run)} km or cycle ${km(goal.target / EFFORT.cycle)} km` };
   if (goal.metric === "effort_places") return { title: full ? `Explore ${grouped(goal.target)} places` : "Explore places", detail: null };
-  if (goal.metric === "captures" && goal.target === 1) return { title: "Capture in a loop", detail: null };
+  if (goal.metric === "captures" && goal.target === 1) return { title: "Close a loop", detail: null };
   if (goal.metric === "captures" || goal.metric === "active_days") return { title: goal.title, detail: null };
   return { title: goal.title, detail: goal.subtitle };
+}
+
+/**
+ * A goal's name in Completed goals (design/journeys 50): the short task where it reads better ("Explore places",
+ * "Close a loop"); the shared distance goal keeps its own name, "Daily distance", since its target varies by mode.
+ */
+export function historyTitle(entry: { title: string }, goal: Pick<Goal, "metric" | "target" | "title" | "subtitle"> | undefined): string {
+  if (!goal || goal.metric === "effort_distance") return entry.title;
+  return goalHeading({ ...goal, title: entry.title }).title;
 }
 
 /**

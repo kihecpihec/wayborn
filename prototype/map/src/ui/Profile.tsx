@@ -3,7 +3,7 @@
 import React from "react";
 import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AppText } from "./AppText";
-import { AvatarPortrait, AvatarWorldPresence } from "./Avatar";
+import { AvatarPortrait } from "./Avatar";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { color, radius } from "./tokens";
@@ -12,8 +12,9 @@ import { color, radius } from "./tokens";
 const art = {
   stage: require("../../assets/ui/profile-stage.png"),
   character: require("../../assets/ui/char-default.png"),
-  pixelPreview: require("../../assets/ui/map-style-pixel.png"),
-  standardPreview: require("../../assets/ui/map-style-standard.png"),
+  // design/journeys K03 "phone-z18" and "hero-z18", copied unchanged from design/assets.
+  pixelPreview: require("../../assets/ui/map-style-pixel-z18.png"),
+  standardPreview: require("../../assets/ui/map-style-standard-z18.png"),
 };
 
 export type HeroStat = { value: string; label: string; accessibilityLabel?: string };
@@ -108,7 +109,7 @@ export function IdentityCard({
   );
 }
 
-/** SET-04 map style card (pcf7x, I0HHlX): preview with the world avatar, name and a radio mark. */
+/** Map style card (design/journeys K03): the style's map art, its name and a gold check when chosen. */
 export function MapStyleOption({
   kind,
   label,
@@ -125,30 +126,23 @@ export function MapStyleOption({
       accessibilityRole="radio"
       accessibilityLabel={`${label} map`}
       aria-checked={selected}
+      accessibilityState={{ checked: selected }}
       onPress={onPress}
       style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && styles.pressed]}
     >
       <View style={styles.preview}>
+        {/* Centred and cropped to fill 158 × 114, as drawn (the art keeps its aspect). */}
         <Image
           source={kind === "pixel" ? art.pixelPreview : art.standardPreview}
-          resizeMode="cover"
-          style={StyleSheet.absoluteFill}
+          resizeMode="stretch"
+          style={[kind === "pixel" ? styles.pixelArt : styles.standardArt, { imageRendering: "pixelated" } as object]}
         />
-        <View style={styles.previewAvatar}>
-          <AvatarWorldPresence decorative />
-        </View>
       </View>
       <View style={styles.optionFoot}>
-        <AppText variant="rowLabel" tone={selected ? "textAccent" : "textPrimary"} style={styles.grow}>
+        <AppText variant="rowLabel" style={styles.grow}>
           {label}
         </AppText>
-        {selected ? (
-          <View style={styles.check}>
-            <Icon name="check" size={14} color={color.textOnGold} weight="bold" />
-          </View>
-        ) : (
-          <View style={styles.radio} />
-        )}
+        {selected ? <Icon name="confirmed" size={20} color={color.accent} /> : null}
       </View>
     </Pressable>
   );
@@ -217,29 +211,15 @@ const styles = StyleSheet.create({
   },
   identityText: { flex: 1, gap: 4 },
   pressed: { opacity: 0.82 },
-  option: {
-    flex: 1,
-    padding: 10,
-    gap: 12,
-    borderRadius: radius.card,
-    backgroundColor: color.surfaceRaised,
-    borderWidth: 1,
-    borderColor: color.strokeSheet,
-  },
-  optionSelected: { borderWidth: 2.5, borderColor: color.accent, padding: 8.5 },
-  preview: { height: 130, borderRadius: 14, overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  previewAvatar: { marginTop: 6 },
-  optionFoot: { flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingBottom: 6 },
+  // design/journeys K03: a 170 × 174 card, the art 158 × 114 inset 6, the name in a 50 pt line from 122.
+  option: { flex: 1, height: 174, padding: 6, borderRadius: 16, backgroundColor: color.surfaceRaised },
+  optionSelected: { backgroundColor: color.surfaceSelected },
+  preview: { height: 114, borderRadius: 12, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  // phone-z18 is 128 × 248 and hero-z18 600 × 560: both fill the card's 158 pt width.
+  pixelArt: { width: 158, height: 306.1 },
+  standardArt: { width: 158, height: 147.5 },
+  optionFoot: { flexDirection: "row", alignItems: "center", height: 50, marginTop: 2, paddingLeft: 10, paddingRight: 13 },
   grow: { flex: 1 },
-  check: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: color.accent,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: "#ffffff4d" },
   notice: {
     flexDirection: "row",
     gap: 12,

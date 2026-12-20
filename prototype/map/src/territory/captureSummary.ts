@@ -12,6 +12,8 @@ export type CaptureLine = {
   detail: string;
   /** Capture XP (confirmed, or the estimate while pending). */
   xp: number;
+  /** Area newly taken, when there is any: the "Captured" figure (design/journeys 29). */
+  areaM2?: number;
 };
 
 const mineOf = (territory: readonly TerritoryCell[]) =>
@@ -42,10 +44,12 @@ export function pendingCaptureLine(
     return { headline: "No ground captured", detail: reason ?? "Close a loop to capture.", xp: 0 };
   const taken = estimatedTaken(capture.cells, territory);
   if (!taken.length) return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: 0 };
+  const areaM2 = cellsArea(taken);
   return {
-    headline: `${formatArea(cellsArea(taken))} captured`,
+    headline: `${formatArea(areaM2)} captured`,
     detail: reason ?? "Capture pending",
     xp: taken.length * ESTIMATED_XP_PER_CAPTURED_CELL,
+    areaM2,
   };
 }
 
@@ -72,7 +76,7 @@ export function confirmedCaptureLine(capture: CaptureResult, cells: readonly str
   const shared = capture.fromRivals.length && !from.includes("taken")
     ? `Includes ground from ${capture.fromRivals.map((r) => r.name).join(", ")}`
     : "Interior revealed";
-  return { headline: `${formatArea(areaM2)}${from}`, detail: reason ?? shared, xp: capture.xp };
+  return { headline: `${formatArea(areaM2)}${from}`, detail: reason ?? shared, xp: capture.xp, areaM2 };
 }
 
 /** Active time excludes pauses and gaps; elapsed is start to finish. Both are labelled (ACTIVITY-01). */

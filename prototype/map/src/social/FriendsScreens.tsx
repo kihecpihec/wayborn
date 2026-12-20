@@ -1,18 +1,16 @@
-// Friends (SOC-03), Find players and requests (SOC-04) and the public player profile (SOC-14), laid out as
-// design/simplicity 34 and 36.
+// Friends (SOC-03) and Find players and requests (SOC-04), laid out as design/simplicity 34. The player
+// profile (SOC-14) is in PlayerProfile.tsx.
 import React, { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, Chip, Figures, FlatRow, ListGroup, RaisedSurface, Rule, Segmented, TextAction, TextField, confirmAction, haptics } from "../ui";
-import { SceneShowcase } from "../showcase/SceneShowcase";
-import { normalizeAvatar } from "../avatar/appearance";
-import { modeLabel } from "../activityMode";
-import { ago, cardStats } from "./model";
-import { ActionMenu, Notice, OfflineNotice, PlayerRow } from "./parts";
-import { useCardSession, useLoad, useSocial } from "./SocialProvider";
+import { AppText, BlockHead, Button, FlatRow, LandscapeHero, LandscapeState, Segmented, TextAction, TextField, haptics } from "../ui";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { ago } from "./model";
+import { ActionMenu, Notice, OfflineNotice, PlayerPortrait, confirmRemoveFriend } from "./parts";
+import { useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
-import type { Card, SearchHit, RequestStatus } from "./types";
+import type { SearchHit, RequestStatus } from "./types";
 
 const requestMessage: Record<RequestStatus, string> = {
   requested: "Request sent.",
@@ -30,70 +28,125 @@ export function FriendsScreen() {
   const safety = useSafety(() => void view.reset());
   const [note, setNote] = useState("");
   const data = view.data;
-  const remove = async (id: string, name: string) => {
-    const ok = await confirmAction({ title: `Remove ${name}?`, message: "You will stop seeing each other's shared activity.", confirmLabel: "Remove friend", cancelLabel: "Keep", destructive: true });
+  const respond = async (id: string, accept: boolean) => {
+    const result = await api.respond(id, accept);
+    setNote(result ? (result.status === "friends" ? "You are friends." : result.status === "declined" ? "Request declined." : result.status === "friend_limit" ? requestMessage.friend_limit : "That request is no longer open.") : "Can't reach Wayborn. Nothing changed.");
+    void view.reload();
+  };
+  const remove = async (id: string) => {
+    const ok = await confirmRemoveFriend();
     if (!ok) return;
     setNote((await api.remove(id))?.status === "ok" ? "" : "Can't reach Wayborn. Nothing changed.");
     void view.reload();
   };
+  // design/journeys E06: nobody yet, no requests either.
+  const alone = !!data && data.friends.length === 0 && data.incoming.length === 0 && data.outgoing.length === 0;
   return (
     <PushedScreen
       title="Friends"
       testID="friends-screen"
       onBack={() => router.back()}
-      accessory={<TextAction testID="find-players" label="Find players" onPress={() => router.push("/find")} />}
+      accessory={
+        alone ? undefined : (
+          <View style={styles.headerAction}>
+            <TextAction testID="find-players" label="Find players" onPress={() => router.push("/find")} />
+          </View>
+        )
+      }
     >
       {view.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void view.reload()} /> : null}
       {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {safety.message || note ? (
         <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message || note}</AppText>
       ) : null}
-      {data ? (
-        <>
-          {data.friends.length === 0 ? (
-            <Notice title="No friends yet" body="Find players by their display name. Friends see only the captures you choose to share." />
-          ) : (
-            <View style={styles.people}>
-              {data.friends.map((friend) => (
-                <PlayerRow
-                  flat
-                  key={friend.friendshipId}
-                  testID={`friend-${friend.name}`}
-                  name={friend.name}
-                  look={friend.look}
-                  onPress={() => router.push({ pathname: "/players/[name]", params: { name: friend.name } })}
-                  trailing={
-                    <ActionMenu
-                      label={`More for ${friend.name}`}
-                      items={[
-                        { label: "View profile", icon: "person", onPress: () => router.push({ pathname: "/players/[name]", params: { name: friend.name } }) },
-                        { label: "Remove friend", icon: "personRemove", onPress: () => void remove(friend.friendshipId, friend.name) },
-                        { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(friend.name) },
-                        { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(friend.name) },
-                      ]}
-                    />
-                  }
-                />
+      {alone ? (
+        <LandscapeState
+          style={styles.alone}
+          source={BACKDROP_STILLS.beacon}
+          icon="friends"
+          title="No friends yet"
+          line="Find players by display name to share your adventures."
+          action={<Button testID="find-players" variant="tonal" label="Find players" onPress={() => router.push("/find")} />}
+        />
+      ) : data ? (
+        // design/journeys 34: incoming requests first, each with Accept and Decline, then the friends.
+        <View style={styles.page}>
+          {data.incoming.length > 0 || data.outgoing.length > 0 ? (
+            <View testID="friend-requests">
+              {/* The count opens all requests, received and sent (J07). */}
+              <BlockHead
+                title="Requests"
+                action={data.incoming.length > 0 ? `${data.incoming.length} new` : `${data.outgoing.length} sent`}
+                onAction={() => router.push({ pathname: "/find", params: { view: "requests" } })}
+              />
+              {data.incoming.map((request) => (
+                <View key={request.friendshipId} style={styles.request} testID={`request-${request.name}`}>
+                  <FlatRow
+                    ruled
+                    small
+                    height={72}
+                    leading={<PlayerPortrait look={request.look} />}
+                    title={request.name}
+                    detail="Friend request"
+                    accessibilityLabel={`${request.name}, friend request, ${ago(request.at)}`}
+                    onPress={() => router.push({ pathname: "/players/[name]", params: { name: request.name } })}
+                  />
+                  <View style={styles.actions}>
+                    <Button label="Accept" onPress={() => void respond(request.friendshipId, true)} style={styles.grow} />
+                    <Button variant="secondary" label="Decline" onPress={() => void respond(request.friendshipId, false)} style={styles.grow} />
+                  </View>
+                </View>
               ))}
             </View>
-          )}
-          <Rule style={styles.requestsRule} />
-          <FlatRow
-            testID="friend-requests"
-            icon="personAdd"
-            title="Requests"
-            value={data.incoming.length > 0 ? `${data.incoming.length} new` : undefined}
-            valueTone="textAccent"
-            onPress={() => router.push("/find")}
-          />
-        </>
+          ) : null}
+          <View style={data.incoming.length > 0 ? styles.friendsAfterRequests : data.outgoing.length > 0 ? styles.friendsAfterSent : undefined}>
+            <BlockHead title="Friends" note={data.friends.length > 0 ? String(data.friends.length) : undefined} />
+            {data.friends.length === 0 ? (
+              <Notice title="No friends yet" body="Find players by their display name. Friends see only the captures you choose to share." />
+            ) : (
+              <View style={styles.people}>
+                {data.friends.map((friend) => (
+                  // The row and its more button are siblings: a button never sits inside another button.
+                  <View key={friend.friendshipId} testID={`friend-${friend.name}`}>
+                    <FlatRow
+                      ruled
+                      small
+                      height={83}
+                      chevron={false}
+                      leading={<PlayerPortrait look={friend.look} />}
+                      title={friend.name}
+                      onPress={() => router.push({ pathname: "/players/[name]", params: { name: friend.name } })}
+                    />
+                    <View style={styles.more}>
+                      <ActionMenu
+                        label={`More for ${friend.name}`}
+                        title={friend.name}
+                        items={[
+                          { label: "Remove friend", icon: "personRemove", onPress: () => void remove(friend.friendshipId) },
+                          { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(friend.name, true) },
+                          { label: "Report", icon: "flag", onPress: () => safety.report(friend.name, friend.look) },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </View>
+        </View>
       ) : null}
       {safety.picker}
     </PushedScreen>
   );
 }
 
+/** Find players (design/journeys J01), or the requests view of the same route (J07, `?view=requests`). */
 export function FindPlayersScreen() {
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  return view === "requests" ? <FriendRequestsScreen /> : <SearchPlayersScreen />;
+}
+
+function SearchPlayersScreen() {
   const router = useRouter();
   const { api } = useSocial();
   const [attempt, retry] = React.useReducer(n => n + 1, 0);
@@ -101,9 +154,7 @@ export function FindPlayersScreen() {
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [offline, setOffline] = useState(false);
   const [note, setNote] = useState("");
-  const [tab, setTab] = useState<"incoming" | "sent">("incoming");
   const view = useLoad(() => api.friends(), "friends");
-  const safety = useSafety(() => void view.reset());
 
   const searchable = /^[A-Za-z0-9_]{2,20}$/.test(query);
   useEffect(() => {
@@ -130,213 +181,201 @@ export function FindPlayersScreen() {
       void view.reload();
     }
   };
+  const respond = async (id: string, name: string) => {
+    const result = await api.respond(id, true);
+    setNote(result ? (result.status === "friends" ? "You are friends." : result.status === "friend_limit" ? requestMessage.friend_limit : "That request is no longer open.") : "Can't reach Wayborn. Nothing changed.");
+    if (result?.status === "friends") setHits((current) => current?.map((h) => (h.name === name ? { ...h, relation: "friend" } : h)) ?? null);
+    void view.reload();
+  };
+  const results = searchable && hits && !offline ? hits : null;
+  return (
+    <PushedScreen title="Find players" testID="find-screen" onBack={() => router.back()}>
+      <View style={styles.search}>
+        <TextField
+          testID="find-input"
+          label="Search by display name"
+          hideLabel
+          leadingIcon="search"
+          placeholder="Display name"
+          value={query}
+          onChangeText={(text) => { setHits(null); setNote(""); setOffline(false); setQuery(text); }}
+          autoCapitalize="none"
+          autoCorrect={false}
+          maxLength={20}
+          returnKeyType="search"
+        />
+      </View>
+      {searchable && offline ? <OfflineNotice what="search results" retry={retry} /> : null}
+      {results && results.length > 0 ? (
+        <View style={styles.players}>
+          <BlockHead title="Players" />
+          <View style={styles.playerRows}>
+            {results.map((hit) => (
+              // The row and its action are siblings: a button never sits inside another button.
+              <View key={hit.name} testID={`hit-${hit.name}`}>
+                <FlatRow
+                  ruled
+                  small
+                  height={77}
+                  chevron={false}
+                  leading={<PlayerPortrait look={hit.look} />}
+                  title={hit.name}
+                  onPress={() => router.push({ pathname: "/players/[name]", params: { name: hit.name } })}
+                />
+                <View style={styles.relation}>
+                  {hit.relation === "friend" ? (
+                    <AppText variant="headNote" tone="textSecondary">Friends</AppText>
+                  ) : hit.relation === "requested" ? (
+                    <AppText variant="headNote" tone="textSecondary">Requested</AppText>
+                  ) : hit.relation === "incoming" ? (
+                    <TextAction compact label="Accept" accessibilityLabel={`Accept ${hit.name}`} onPress={() => hit.friendshipId && void respond(hit.friendshipId, hit.name)} />
+                  ) : (
+                    <TextAction compact label="Add" accessibilityLabel={`Add ${hit.name}`} onPress={() => void ask(hit.name)} />
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+      {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" style={styles.note}>{note}</AppText> : null}
+      {/* design/journeys J01: the beacon landscape and one line under the results. */}
+      <View style={results && results.length > 0 ? styles.hintAfterRows : styles.hintAfterSearch}>
+        <LandscapeHero source={BACKDROP_STILLS.beacon} height={209} fadeTop={79.4} fadeBottom={104.5} />
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.hint} accessibilityLiveRegion="polite">
+          {results && results.length === 0 ? "No players found." : "Search by display name."}
+        </AppText>
+      </View>
+    </PushedScreen>
+  );
+}
+
+/** Friend requests (design/journeys J07): received and sent, each with its answer. */
+function FriendRequestsScreen() {
+  const router = useRouter();
+  const { api } = useSocial();
+  const [note, setNote] = useState("");
+  const [tab, setTab] = useState<"incoming" | "sent">("incoming");
+  const view = useLoad(() => api.friends(), "friends");
+  const safety = useSafety(() => void view.reset());
   const respond = async (id: string, accept: boolean) => {
     const result = await api.respond(id, accept);
     setNote(result ? (result.status === "friends" ? "You are friends." : result.status === "declined" ? "Request declined." : result.status === "friend_limit" ? requestMessage.friend_limit : "That request is no longer open.") : "Can't reach Wayborn. Nothing changed.");
     void view.reload();
   };
+  const cancel = async (id: string) => {
+    setNote((await api.cancel(id))?.status === "ok" ? "Request cancelled." : "Can't reach Wayborn. Nothing changed.");
+    void view.reload();
+  };
   const incoming = view.data?.incoming ?? [];
   const sent = view.data?.outgoing ?? [];
   const list = tab === "incoming" ? incoming : sent;
+  const hint = !view.data
+    ? null
+    : list.length === 0
+      ? tab === "incoming" ? "No requests waiting." : "No requests sent."
+      : tab === "sent"
+        ? `When ${list.length === 1 ? list[0].name : "they"} ${list.length === 1 ? "accepts" : "accept"}, you’ll find them in Friends.`
+        : "Pending requests can’t see your friend-only activity.";
   return (
-    <PushedScreen title="Find players" testID="find-screen" onBack={() => router.back()}>
-      <TextField
-        testID="find-input"
-        label="Search by display name"
-        value={query}
-        onChangeText={(text) => { setHits(null); setNote(""); setOffline(false); setQuery(text); }}
-        autoCapitalize="none"
-        autoCorrect={false}
-        maxLength={20}
-        returnKeyType="search"
-      />
-
-      {searchable && offline ? <OfflineNotice what="search results" retry={retry} /> : null}
-      {searchable && hits && !offline ? (
-        hits.length === 0 ? (
-          <AppText tone="textSecondary">No players found.</AppText>
-        ) : (
-          <ListGroup>
-            {hits.map((hit) => (
-              <PlayerRow
-                key={hit.name}
-                testID={`hit-${hit.name}`}
-                name={hit.name}
-                look={hit.look}
-                onPress={() => router.push({ pathname: "/players/[name]", params: { name: hit.name } })}
-                trailing={
-                  hit.relation === "friend" ? (
-                    <Chip label="Friends" icon="check" surface="outline" />
-                  ) : hit.relation === "requested" ? (
-                    <Chip label="Requested" icon="clock" surface="outline" />
-                  ) : hit.relation === "incoming" ? (
-                    <Button variant="primary" label="Accept" onPress={() => hit.friendshipId && void respond(hit.friendshipId, true)} />
-                  ) : (
-                    <Button variant="primary" label="Add" icon="personAdd" onPress={() => void ask(hit.name)} />
-                  )
-                }
-              />
-            ))}
-          </ListGroup>
-        )
-      ) : null}
-      {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note}</AppText> : null}
-      {safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message}</AppText> : null}
-      <Segmented
-        label="Requests"
-        value={tab}
-        onChange={setTab}
-        options={[
-          { value: "incoming", label: `Incoming · ${incoming.length}` },
-          { value: "sent", label: `Sent · ${sent.length}` },
-        ]}
-      />
-      {view.status === "offline" && !view.data ? <OfflineNotice what="your requests" retry={() => void view.reload()} /> : null}
-      {view.data && list.length === 0 ? <AppText tone="textSecondary">{tab === "incoming" ? "No requests waiting." : "No requests sent."}</AppText> : null}
-      {list.map((request) => (
-        <RaisedSurface key={request.friendshipId} style={styles.request} testID={`request-${request.name}`}>
-          <PlayerRow
-            name={request.name}
-            look={request.look}
-            detail={ago(request.at)}
-            trailing={
-              tab === "incoming" ? (
-                <ActionMenu
-                  label={`More for ${request.name}`}
-                  items={[
-                    { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(request.name) },
-                    { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(request.name) },
-                  ]}
-                />
-              ) : undefined
-            }
-          />
-          {tab === "incoming" ? (
-            <View style={styles.actions}>
-              <View style={styles.grow}><Button label="Accept" onPress={() => void respond(request.friendshipId, true)} /></View>
-              <View style={styles.grow}><Button variant="secondary" label="Decline" onPress={() => void respond(request.friendshipId, false)} /></View>
-            </View>
-          ) : (
-            <Button variant="secondary" label="Cancel request" onPress={async () => { setNote((await api.cancel(request.friendshipId))?.status === "ok" ? "Request cancelled." : "Can't reach Wayborn. Nothing changed."); void view.reload(); }} />
-          )}
-        </RaisedSurface>
-      ))}
-      <AppText variant="caption" tone="textSecondary">Pending requests can&apos;t see your friend-only activity. Block or report from the more menu.</AppText>
-      {safety.picker}
-    </PushedScreen>
-  );
-}
-
-export function PlayerProfileScreen({ name }: { name: string }) {
-  const session = useCardSession();
-  return session === null ? null : <PlayerProfile name={name} key={`${name}:${session}`} />;
-}
-
-function PlayerProfile({ name }: { name: string }) {
-  const router = useRouter();
-  const { api } = useSocial();
-  const view = useLoad(() => api.profile(name), name);
-  const safety = useSafety(() => router.back());
-  const [notice, setNotice] = useState("");
-  const profile = view.data;
-  const ok = profile && profile.status === "ok" ? profile : null;
-  const friend = ok?.relation === "friend";
-  const relation = !ok ? "" : ok.relation === "friend" ? "Friends" : ok.relation === "requested" ? "Requested" : ok.relation === "incoming" ? "Wants to be friends" : "Not friends";
-  return (
-    <PushedScreen
-      title={ok?.name ?? name}
-      testID="player-screen"
-      onBack={() => router.back()}
-      accessory={ok ? (
-        <ActionMenu
-          label={`More for ${ok.name}`}
-          items={[
-            ...(ok.relation === "friend" && ok.friendshipId
-              ? [{ label: "Remove friend", icon: "personRemove" as const, onPress: async () => { if ((await api.remove(ok.friendshipId!))?.status === "ok") router.back();
-                else setNotice("Couldn’t remove this friend. Check your connection and try again."); } }]
-              : []),
-            { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(ok.name) },
-            { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(ok.name) },
+    <PushedScreen title="Friend requests" testID="requests-screen" onBack={() => router.back()}>
+      <View style={styles.views}>
+        <Segmented
+          label="Requests"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "incoming", label: "Received" },
+            { value: "sent", label: "Sent" },
           ]}
         />
-      ) : undefined}
-    >
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
-      {view.status === "offline" && !profile ? <OfflineNotice what="this profile" retry={() => void view.reload()} /> : null}
-      {notice ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText> : null}
-      {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
-      {ok ? (
-        <>
-          <SceneShowcase bleed containerStyle={styles.scene} look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} />
-          <View style={styles.relation}>
-            <AppText variant="listTitle" tone={friend ? "textSuccess" : "textSecondary"}>{relation}</AppText>
-            {ok.guild ? (
-              <>
-                <AppText variant="listTitle" tone="textSecondary">·</AppText>
-                <Pressable testID="profile-guild" accessibilityRole="button" accessibilityLabel={`Guild ${ok.guild.name}`} hitSlop={12} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: ok.guild!.id } })}>
-                  <AppText variant="listTitle" tone={friend ? "textSuccess" : "textPrimary"}>{ok.guild.name}</AppText>
-                </Pressable>
-              </>
-            ) : null}
-          </View>
-          {friend ? (
-            <>
-              <View style={styles.figures}>
-                <Figures
-                  items={[
-                    { value: String(ok.level ?? 1), label: "Level" },
-                    { value: String(ok.since ?? "—"), label: "Since" },
-                    { value: String(ok.sharedCount ?? 0), label: "Shared" },
-                  ]}
-                />
-              </View>
-              <Rule style={styles.sharedRule} />
-              <View style={styles.sharedHead}>
-                <BlockHead title="Shared with friends" />
-              </View>
-              <View style={styles.shared}>
-                {(ok.cards ?? []).length === 0 ? <AppText tone="textSecondary">Nothing shared yet.</AppText> : (ok.cards ?? []).map((card) => <SharedRow key={card.id} card={card} />)}
-              </View>
-            </>
-          ) : (
-            <Notice title="Friends see more" body="Level, shared adventures and more appear once you are friends." />
-          )}
-          {ok.relation === "none" ? <Button label="Add friend" icon="personAdd" onPress={async () => { await api.request(ok.name); void view.reload(); }} /> : null}
-          {ok.relation === "incoming" && ok.friendshipId ? <Button label="Accept request" onPress={async () => { await api.respond(ok.friendshipId!, true); void view.reload(); }} /> : null}
-          <AppText variant="rowValue" tone="textSecondary" style={styles.privacy}>Routes and live location stay private.</AppText>
-        </>
+      </View>
+      {view.status === "offline" && !view.data ? <OfflineNotice what="your requests" retry={() => void view.reload()} /> : null}
+      {list.length > 0 ? (
+        <View style={styles.pending}>
+          <BlockHead title="Pending" note={String(list.length)} />
+          {list.map((request) => (
+            <View key={request.friendshipId} style={styles.pendingRequest} testID={`request-${request.name}`}>
+              <FlatRow
+                ruled
+                small
+                height={78}
+                chevron={false}
+                leading={<PlayerPortrait look={request.look} />}
+                title={request.name}
+                detail={tab === "sent" ? "Waiting for a response" : "Friend request"}
+                accessibilityLabel={`${request.name}, ${tab === "sent" ? "waiting for a response" : "friend request"}, ${ago(request.at)}`}
+                onPress={() => router.push({ pathname: "/players/[name]", params: { name: request.name } })}
+              />
+              {tab === "incoming" ? (
+                <>
+                  <View style={styles.actions}>
+                    <Button label="Accept" onPress={() => void respond(request.friendshipId, true)} style={styles.grow} />
+                    <Button variant="secondary" label="Decline" onPress={() => void respond(request.friendshipId, false)} style={styles.grow} />
+                  </View>
+                  <View style={styles.requestMore}>
+                    <ActionMenu
+                      label={`More for ${request.name}`}
+                      title={request.name}
+                      items={[
+                        { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(request.name) },
+                        { label: "Report", icon: "flag", onPress: () => safety.report(request.name, request.look) },
+                      ]}
+                    />
+                  </View>
+                </>
+              ) : (
+                <Button variant="secondary" label="Cancel request" onPress={() => void cancel(request.friendshipId)} style={styles.cancel} />
+              )}
+            </View>
+          ))}
+        </View>
       ) : null}
-      {safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message}</AppText> : null}
+      {note || safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" style={styles.note}>{safety.message || note}</AppText> : null}
+      {hint ? (
+        <View style={list.length > 0 ? styles.requestsHint : styles.hintAfterSearch}>
+          <LandscapeHero source={BACKDROP_STILLS.beacon} height={220} fadeTop={83.6} fadeBottom={110} />
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.requestsHintText}>
+            {hint}
+          </AppText>
+        </View>
+      ) : null}
       {safety.picker}
     </PushedScreen>
   );
 }
-/** One shared adventure on a friend's profile: the summary only; the shape is in the feed. */
-function SharedRow({ card }: { card: Card }) {
-  const stats = cardStats(card);
-  return (
-    <FlatRow
-      testID="friend-card"
-      icon={card.mode}
-      height={72}
-      title={modeLabel(card.mode)}
-      detail={[stats.area ?? stats.distance, stats.duration, stats.places].filter(Boolean).join("  ·  ")}
-      accessibilityHint={`Shared ${ago(card.sharedAt)}`}
-    />
-  );
-}
+
 const styles = StyleSheet.create({
-  request: { padding: 14, gap: 10 },
-  actions: { flexDirection: "row", gap: 10 },
+  alone: { marginTop: 74 },
+  request: { marginTop: 15 },
+  actions: { flexDirection: "row", gap: 12, marginTop: 19 },
   grow: { flex: 1 },
-  // Spacing from the approved frames 34 and 36.
-  people: { marginTop: 14 },
-  requestsRule: { marginTop: 23, marginBottom: 11 },
-  scene: { marginTop: 7 },
-  relation: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 14, paddingBottom: 12 },
-  figures: { marginTop: 17 },
-  sharedRule: { marginTop: 30 },
-  sharedHead: { marginTop: 17 },
-  shared: { marginTop: 9 },
-  privacy: { marginTop: "auto", paddingTop: 24, paddingBottom: 9 },
+  // design/journeys 34: "Requests" 25 below the header, its row 16 below; the buttons 19 under the row; "Friends"
+  // 52 under the buttons, its rows 23 below. The more button's dots end 16 before the row.
+  page: { marginTop: 23 },
+  friendsAfterRequests: { marginTop: 50 },
+  friendsAfterSent: { marginTop: 24 },
+  people: { marginTop: 21 },
+  more: { position: "absolute", right: 5, top: 17.5 },
+  // design/journeys J01: the search 16 under the header; "Players" 43 under it, rows 9 below; the landscape 48
+  // under the rows and the hint 4 under the landscape.
+  search: { marginTop: 16, marginHorizontal: -1 },
+  players: { marginTop: 31 },
+  playerRows: { marginTop: 7 },
+  relation: { position: "absolute", right: 1, top: 0, bottom: 0, justifyContent: "center" },
+  hintAfterRows: { marginTop: 38 },
+  hintAfterSearch: { marginTop: 40 },
+  hint: { marginTop: 4, lineHeight: 37 },
+  note: { marginTop: 8 },
+  // design/journeys J07: the switch at the header's foot; "Pending" 32 below it, a row 17 under the heading, the
+  // answer 21 under the row; the landscape 53 under the answer, the hint 17 under the landscape.
+  views: { marginTop: 0, marginHorizontal: -2 },
+  pending: { marginTop: 20 },
+  pendingRequest: { marginTop: 16 },
+  cancel: { marginTop: 21 },
+  requestMore: { position: "absolute", right: 30, top: 17 },
+  requestsHint: { marginTop: 43 },
+  requestsHintText: { marginTop: 17, lineHeight: 55, paddingHorizontal: 2 },
+  // The header's text action ends 25 from the screen edge.
+  headerAction: { marginRight: 12 },
 });

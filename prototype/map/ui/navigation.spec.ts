@@ -7,7 +7,12 @@ import { finishFromMap, home, mapFigure, pressStart, startAdventure } from './ad
 // to one screen: a tab's own banner, or the Map screen.
 const screen = (page: Page, title: string) => page.getByTestId(title === 'Map' ? 'map-home' : `${title.toLowerCase()}-screen`);
 const banner = (page: Page, title: string) => screen(page, title).getByTestId('active-adventure-banner');
-const bannerDetail = async (page: Page, title: string) => (await banner(page, title).innerText()).match(/\d+:\d\d · \d+\.\d\d km/)?.[0] ?? '';
+// The banner draws "2.10 km | 24:08" (design/journeys 58); its label carries both, read here as "24:08 · 2.10 km".
+const bannerDetail = async (page: Page, title: string) => {
+  const label = (await banner(page, title).locator('[aria-label*=" km · "]').first().getAttribute('aria-label')) ?? '';
+  const [, km, time] = label.match(/(\d+\.\d\d km) · (\d+:\d\d)/) ?? [];
+  return km ? `${time} · ${km}` : '';
+};
 const nonMapTabs = ['Activity', 'Guild', 'Goals', 'Profile'];
 // M7: without a guild the Guild tab's heading is "Guilds".
 const heading = (title: string) => (title === 'Guild' ? 'Guilds' : title);
@@ -39,7 +44,7 @@ test('the idle Map shows the level chip; tapping it opens the standing peek, and
   await register(page);
   const chip = home(page).getByTestId('map-player-chip');
   await expect(chip).toBeVisible();
-  await expect(chip.getByText(/^LV /)).toBeVisible();
+  await expect(chip.getByText(/^Lv\. /)).toBeVisible();
   const box = (await chip.boundingBox())!;
   const map = (await page.getByTestId('map-home').boundingBox())!;
   expect(box.x - map.x).toBeLessThan(40);
@@ -87,7 +92,7 @@ test('NAV-03: Activity retains the paused walk and totals when returning to Map'
   const totals = await hudTotals(page);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   // The current session is shown on Activity by its banner.
-  await expect(banner(page, 'Activity').getByText('Paused · Walk', { exact: true })).toBeVisible();
+  await expect(banner(page, 'Activity').getByLabel(/^Paused · Walk, /)).toBeVisible();
   const [km, time] = totals.split('|');
   expect(await bannerDetail(page, 'Activity')).toBe(`${time} · ${km}`);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -115,7 +120,7 @@ test('NAV-01: cancelling the finish confirmation restores the paused walk and it
   await expect(pausePanel(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   expect(await hudTotals(page)).toBe(totals);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(banner(page, 'Activity').getByText('Paused · Walk', { exact: true })).toBeVisible();
+  await expect(banner(page, 'Activity').getByLabel(/^Paused · Walk, /)).toBeVisible();
   await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
 });
 
@@ -129,7 +134,7 @@ test('NAV-01: cancelling the finish confirmation keeps an active walk recording'
   await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(sheet).toHaveCount(0);
   // Still recording: the walk was neither paused nor finished by opening and cancelling.
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
@@ -141,7 +146,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   await stubGps(page, 'stream');
   await register(page);
   await pressStart(page);
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   // The Map shows its own controls, never the banner.
   await expect(banner(page, 'Map')).toHaveCount(0);
   let previous = 0;
@@ -149,7 +154,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
     await expect(banner(page, title)).toBeVisible();
-    await expect(banner(page, title).getByText('Recording · Walk', { exact: true })).toBeVisible();
+    await expect(banner(page, title).getByLabel(/^Recording · Walk, /)).toBeVisible();
     // While this tab is open the clock keeps running and new samples keep being
     // accepted. Each is awaited on its own: a clock tick can land before a reading.
     const first = await bannerDetail(page, title);
@@ -164,7 +169,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   // Same adventure, still recording: never paused, finished or saved by a tab switch.
   await expect(home(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(banner(page, 'Map')).toHaveCount(0);
   const distance = async () => Number.parseFloat((await hudTotals(page)).split('|')[0]);
   const before = await distance();
@@ -185,7 +190,7 @@ test('NAV-07: a paused adventure stays paused with unchanged totals across tabs 
   for (const title of nonMapTabs) {
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
-    await expect(banner(page, title).getByText('Paused · Walk', { exact: true })).toBeVisible();
+    await expect(banner(page, title).getByLabel(/^Paused · Walk, /)).toBeVisible();
     const detail = await bannerDetail(page, title);
     expect(detail).toMatch(/^\d+:\d\d · 0\.01 km$/);
     if (paused) expect(detail).toBe(paused);
@@ -201,6 +206,6 @@ test('NAV-07: a paused adventure stays paused with unchanged totals across tabs 
   expect(await hudTotals(page)).toBe(totals);
   await expect(banner(page, 'Map')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(banner(page, 'Activity').getByText('Paused · Walk', { exact: true })).toBeVisible();
+  await expect(banner(page, 'Activity').getByLabel(/^Paused · Walk, /)).toBeVisible();
   await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
 });

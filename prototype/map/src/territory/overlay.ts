@@ -63,22 +63,6 @@ export const cellsArea = (cells: Iterable<string>) => {
   return total;
 };
 
-export type TerritoryDetail = {
-  name: string;
-  mine: boolean;
-  /** Only the area inside the viewer's revealed map; a rival's full size is never known. */
-  areaM2: number;
-  /** Latest capture among the player's own cells; never set for rivals. */
-  since: number | null;
-};
-
-export function territoryDetail(cells: readonly TerritoryCell[], owner: { name: string; mine: boolean }): TerritoryDetail | null {
-  const held = cells.filter(([, name, mine]) => (owner.mine ? mine : !mine && name === owner.name));
-  if (!held.length) return null;
-  const since = owner.mine ? Math.max(...held.map(([, , , at]) => at ?? 0)) : 0;
-  return { name: held[0][1], mine: owner.mine, areaM2: cellsArea(held.map(([cell]) => cell)), since: since || null };
-}
-
 /**
  * The cell union as a grid of square blocks (rows of booleans, north first), keeping its shape's
  * proportions. A block is filled when its centre lies inside a cell.

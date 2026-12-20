@@ -1,9 +1,9 @@
-// What a journal row calls an adventure (design/simplicity 06). Pure; no react-native.
-import { modeLabel, type ActivityMode } from "./activityMode";
+// What a journal row calls an adventure (design/journeys 06). Pure; no react-native.
+import type { ActivityMode } from "./activityMode";
 
 const noun: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };
 
-/** "Morning walk" today, "Tuesday · Run" this week, "6 Dec · Walk" before that. */
+/** "Morning walk" today, "Tuesday run" this week, "6 Dec walk" before that. */
 export function journalTitle(mode: ActivityMode, at: number, now = Date.now()) {
   const date = new Date(at);
   if (date.toDateString() === new Date(now).toDateString()) {
@@ -15,5 +15,5 @@ export function journalTitle(mode: ActivityMode, at: number, now = Date.now()) {
   week.setHours(0, 0, 0, 0);
   week.setDate(week.getDate() - 6);
   const day = date.toLocaleDateString("en-GB", at >= week.getTime() ? { weekday: "long" } : { day: "numeric", month: "short" });
-  return `${day}  ·  ${modeLabel(mode)}`;
+  return `${day} ${noun[mode]}`;
 }

@@ -4,7 +4,7 @@ import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, CoinAmount, CoinBalance, Segmented, haptics } from "../ui";
+import { AppText, Coin, CoinBalance, Segmented, color, haptics } from "../ui";
 import { FILTERS, type Filter } from "./CollectionScreen";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, grouped, shortfall } from "./model";
@@ -40,16 +40,21 @@ export function ShopScreen() {
         }}
         style={({ pressed }) => [styles.card, pressed && styles.pressed]}
       >
-        <Image source={itemIcon(item.id)} resizeMode="contain" style={styles.icon} accessibilityIgnoresInvertColors />
-        <AppText variant="cardTitle" align="center" numberOfLines={2} style={styles.name}>{item.name}</AppText>
+        <View style={styles.tile}>
+          <Image source={itemIcon(item.id)} resizeMode="contain" style={[styles.icon, pixelated]} accessibilityIgnoresInvertColors />
+        </View>
+        <AppText variant="headNote" align="center" numberOfLines={1} style={styles.name}>{item.name}</AppText>
         <View style={styles.price}>
           {owned ? (
-            <AppText variant="link" tone="textSuccess">Owned</AppText>
+            <AppText variant="balanceValue" tone="textSuccess" style={styles.priceText}>Owned</AppText>
           ) : (
-            <CoinAmount amount={price} muted={short > 0} />
+            <>
+              <Coin size={18} />
+              <AppText variant="balanceValue" tone={short ? "textTertiary" : "textAccent"} style={styles.priceText}>{grouped(price)}</AppText>
+            </>
           )}
         </View>
-        {short > 0 ? <AppText variant="captionStrong" tone="textDanger">{`${grouped(short)} more`}</AppText> : null}
+        {short > 0 ? <AppText variant="captionStrong" tone="textDanger" align="center">{`${grouped(short)} more`}</AppText> : null}
       </Pressable>
     );
   };
@@ -59,9 +64,15 @@ export function ShopScreen() {
       title="Shop"
       testID="shop-screen"
       onBack={() => router.back()}
-      accessory={<CoinBalance balance={economy.balance} onPress={() => router.push("/profile/wallet")} />}
+      accessory={
+        // design/journeys 27 places the balance 71 pt from the right edge.
+        <View style={styles.balance}>
+          <CoinBalance balance={economy.balance} onPress={() => router.push("/profile/wallet")} />
+        </View>
+      }
     >
-      <Image source={awning} resizeMode="stretch" style={styles.awning} accessibilityElementsHidden />
+      {/* design/journeys 27 fills the 58 pt band with the awning, cropped top and bottom. */}
+      <Image source={awning} resizeMode="cover" style={[styles.awning, pixelated]} accessibilityElementsHidden />
       {!economy.state ? (
         <OfflineNotice what="the shop" />
       ) : (
@@ -76,14 +87,20 @@ export function ShopScreen() {
   );
 }
 
+const pixelated = { imageRendering: "pixelated" } as object;
+
+// design/journeys 27 (screen y): the awning at 108 (58 tall, full width), the switch 183, cards from 259: 110 × 134
+// with 96 pt art 16 in, the name 8 under the card and the price under it, 10 apart and 15 between rows.
 const styles = StyleSheet.create({
-  // Spacing from the approved frame 27.
-  awning: { width: "100%", height: 68, borderTopLeftRadius: 14, borderTopRightRadius: 14 },
-  filters: { marginTop: 6 },
-  grid: { flexDirection: "row", flexWrap: "wrap", rowGap: 15, marginTop: 11 },
-  card: { width: "50%", alignItems: "center", paddingHorizontal: 8 },
+  balance: { marginRight: 53 },
+  awning: { marginHorizontal: -20, width: 390, height: 58, marginTop: -3 },
+  filters: { marginTop: 5 },
+  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 15, marginTop: 22 },
+  card: { width: 110, alignItems: "center" },
+  tile: { width: 110, height: 134, borderRadius: 17, backgroundColor: color.surfaceRaised, alignItems: "center", paddingTop: 16 },
   pressed: { opacity: 0.82 },
-  icon: { width: 98, height: 98 },
-  name: { marginTop: -4 },
-  price: { marginTop: 7, alignItems: "center" },
+  icon: { width: 96, height: 96 },
+  name: { marginTop: 8, lineHeight: 23 },
+  price: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 3, height: 28 },
+  priceText: { lineHeight: 28 },
 });

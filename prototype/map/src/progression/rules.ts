@@ -78,7 +78,7 @@ export function stepName(path: Path, days: number): string {
 
 export const PATH_RULES: Record<Path, { today: string; short: string; unit: string; target: number; action: string; rule: string }> = {
   loopkeeper: { today: "Close one confirmed loop", short: "Close a loop", unit: "loop", target: 1, action: "Close a valid loop", rule: "Close a valid loop. Already held or protected ground counts." },
-  pathfinder: { today: "Reach 20 places", short: "Visit 20 places", unit: "places", target: 20, action: "Visit 20 places", rule: "20 credits. One new place or five revisits on the same day earn one." },
+  pathfinder: { today: "Reach 20 places", short: "Explore 20 places", unit: "places", target: 20, action: "Explore 20 places", rule: "Earn 20 credits. One new place or five revisits on the same day earn one credit." },
   wayfarer: { today: "Cover 3 km of walking effort", short: "Cover 3 km", unit: "m", target: 3000, action: "Walk 3 km or equivalent", rule: "Walk 3 km, run 4 km or cycle 10 km. Mixed activities add up proportionally." },
 };
 export const TRIAL_DISTANCE: Record<"walk" | "run" | "cycle", number> = { walk: 3000, run: 4000, cycle: 10000 };

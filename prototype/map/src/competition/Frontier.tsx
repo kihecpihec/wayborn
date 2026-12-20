@@ -1,61 +1,40 @@
-import { useCallback, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  StyleSheet,
-  Switch,
-  View,
-} from "react-native";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
-import { SheetFrame } from "../economy/SheetFrame";
 import { useEconomy } from "../economy/EconomyProvider";
 import { miniSprite, itemIcon } from "../avatar/sprites";
 import {
   AppText as T,
+  ArtRow,
   BlockHead,
   Button,
-  Card,
-  Capsule,
-  CoinAmount,
-  Coin,
   FlatRow,
-  GlassRoundButton,
-  ListGroup,
-  ListRow,
-  RaisedSurface,
-  Rule,
+  HeaderIconButton,
+  Icon,
+  InfoNotice,
+  FactRow,
+  MetaLine,
   Segmented,
+  SwitchRow,
+  TextBlocks,
   color,
-  radius,
   useReduceMotion,
 } from "../ui";
 import { competitionApi } from "./api";
 import { countdownText, raceGap, roundPhase } from "./model";
 import type { Board, Round, HistoryRound, BoardView, MyRound } from "./types";
-import {
-  Scene,
-  Countdown,
-  Podium,
-  RankList,
-  Sprite,
-  LinkRow,
-  Glints,
-  Rise,
-  row,
-  center,
-  points,
-  type Entry,
-} from "./pieces";
+import { Countdown, Glints, Rise, RankRow, ContributionRow, SeasonHero, center, points, type Entry } from "./pieces";
 import { Emblem } from "../guild/parts";
 import { items } from "./art";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import { entryArt } from "../entry/EntryArt";
-import { LeaguePanel, leagueRead } from "../scoreboard/LeaguePanel";
+import { SceneShowcase } from "../showcase/SceneShowcase";
+import { GuildContribution, LeaguePanel, leagueRead } from "../scoreboard/LeaguePanel";
+import { LeagueLadder } from "../scoreboard/LeagueLadder";
 import { StandingsPanel } from "../scoreboard/StandingsPanel";
+import { SectionTabs } from "../scoreboard/StandingsPieces";
 import { scoreboardApi } from "../scoreboard/api";
+import { ordinal } from "../scoreboard/model";
 
 type Section = "local" | "national" | "league" | "guilds";
 const SECTIONS: readonly { value: Section; label: string }[] = [
@@ -92,20 +71,21 @@ const date = (ms: number) =>
     minute: "2-digit",
     timeZoneName: "short",
   });
-const modeName = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 const title = (r: Round) =>
   r.season + " · Round " + r.round + (r.rounds ? " of " + r.rounds : "");
 const names = {
   overview: "Frontier",
   board: "Frontier",
   members: "Contributions",
-  rules: "Rules",
+  rules: "Competition rules",
   history: "Season history",
   season: "Season",
   results: "Round results",
   reward: "Your rewards",
   gear: "Seasonal gear",
   reset: "Season change",
+  leagues: "Leagues",
+  contribution: "Your contribution",
 };
 type Page = keyof typeof names;
 type Api = ReturnType<typeof competitionApi>;
@@ -140,11 +120,11 @@ function useRead<T>(fetcher: () => Promise<T | null>) {
 }
 function Waiting({ failed, reload }: { failed: boolean; reload: () => void }) {
   return failed ? (
-    <Card>
-      <T variant="cardTitle">Frontier unavailable</T>
-      <T>Check your connection and try again.</T>
+    <View style={styles.waiting}>
+      <T variant="blockHeading" align="center">Frontier unavailable</T>
+      <T variant="explanation" tone="textSecondary" align="center">Check your connection and try again.</T>
       <Button label="Try again" onPress={reload} />
-    </Card>
+    </View>
   ) : (
     <View style={[center, { padding: 40, gap: 12 }]}>
       <ActivityIndicator color={color.accent} />
@@ -152,46 +132,34 @@ function Waiting({ failed, reload }: { failed: boolean; reload: () => void }) {
     </View>
   );
 }
+/** A short state in the screen's own words (no card): an ExtraBold 18 head over Medium 15 text. */
 function Note({ heading, body }: { heading: string; body: string }) {
   return (
-    <Card>
-      <T variant="cardTitle">{heading}</T>
-      <T tone="textSecondary">{body}</T>
-    </Card>
+    <View style={styles.note}>
+      <T variant="blockHeading">{heading}</T>
+      <T variant="explanation" tone="textSecondary">{body}</T>
+    </View>
   );
 }
+const pointWords = (n: number) => n.toLocaleString("en") + (n === 1 ? " point" : " points");
 function places(rows: NonNullable<BoardView["rows"]>): Entry[] {
   return rows.map((r) => ({ ...r, score: r.points }));
 }
-function Standings({
-  entries,
-  night = false,
-  compact = false,
-}: {
-  entries: Entry[];
-  night?: boolean;
-  compact?: boolean;
-}) {
-  const still = useReduceMotion();
+/** Every confirmed, visible place as a ruled row (design/journeys F05 to F07). */
+function Standings({ entries }: { entries: Entry[] }) {
   const scored = entries.filter((e) => e.score > 0);
   if (!scored.length)
     return (
-      <Note
-        heading="No scores to show"
-        body="Only confirmed, visible scores appear here."
-      />
+      <T variant="explanation" tone="textSecondary">
+        No scores to show. Only confirmed, visible scores appear here.
+      </T>
     );
-  if (
-    compact ||
-    scored.length < 3 ||
-    scored.slice(0, 4).some((e, i) => e.rank !== i + 1)
-  )
-    return <RankList entries={scored} />;
   return (
-    <>
-      <Podium entries={scored} still={still} night={night} />
-      {scored.length > 3 && <RankList entries={scored.slice(3)} offset={3} />}
-    </>
+    <View>
+      {scored.map((entry, i) => (
+        <RankRow key={entry.rank + ":" + entry.name} entry={entry} place={i + 1} />
+      ))}
+    </View>
   );
 }
 function Choices({
@@ -212,37 +180,29 @@ function Choices({
     />
   );
 }
-/** The two labels over the season art: release status and time. */
-function Pill({ label, tone = "textPrimary" }: { label: string; tone?: "textPrimary" | "textAccent" }) {
-  return (
-    <View style={styles.pill}>
-      <T variant="linkSmall" tone={tone}>{label}</T>
-    </View>
-  );
-}
-function Deadline({ duration, before, after }: { duration: number; before?: string; after?: string }) {
+/** "Beta preseason | Round 1 | 59m left": the race's facts, the time counting down while the screen is open. */
+function RaceMeta({ items, duration, before, after }: { items: string[]; duration?: number; before?: string; after?: string }) {
   const [start] = useState(Date.now);
-  const [left, update] = useState(duration);
+  const [left, update] = useState(duration ?? 0);
   useFocusEffect(
     useCallback(() => {
-      const timer = setInterval(
-        () => update(duration - (Date.now() - start)),
-        10000,
-      );
+      if (duration === undefined) return;
+      const timer = setInterval(() => update(duration - (Date.now() - start)), 10000);
       return () => clearInterval(timer);
     }, [duration, start]),
   );
-  return (
-    <Pill
-      label={
-        left <= 0
-          ? "Updating"
-          : (before ?? "") + (left < 60000 ? "<1m" : countdownText(left)) + (after ?? "")
-      }
-    />
-  );
+  const time =
+    duration === undefined ? null : left <= 0 ? "Updating" : (before ?? "") + (left < 60000 ? "<1m" : countdownText(left)) + (after ?? "");
+  return <MetaLine items={[...items, ...(time ? [time] : [])]} style={styles.raceMeta} />;
 }
-
+/** "2d 6h" (design/journeys F01): the two largest units, unpadded. */
+function resetText(ms: number) {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  const d = Math.floor(minutes / 1440),
+    h = Math.floor((minutes % 1440) / 60),
+    m = minutes % 60;
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
+}
 export function FrontierScreen() {
   const { page, id, season, mode, section: sectionParam, area } = useLocalSearchParams<{
     page?: Page;
@@ -259,6 +219,7 @@ export function FrontierScreen() {
   const hasLeague = !!playerLeague.value && playerLeague.value.status !== "disabled";
   const sections = hasLeague ? SECTIONS : SECTIONS.filter(s => s.value !== "league");
   const [picked, pick] = useState<Section | undefined>();
+  const [refresh, setRefresh] = useState(0);
   const section: Section | undefined =
     standings === undefined
       ? undefined
@@ -310,95 +271,80 @@ export function FrontierScreen() {
     : upcoming.length
       ? "Upcoming"
       : "Between rounds";
-  const seasonLine = [active?.name, roundName].filter(Boolean).join("  ·  ");
+  const meta = (
+    <RaceMeta
+      key={data?.now}
+      items={[active?.name, roundName].filter((v): v is string => !!v)}
+      duration={deadline && data ? (countdown?.msLeft ?? deadline - data.now) : undefined}
+      before={countdown?.phase === "running" ? undefined : countdown?.phase === "upcoming" ? "Starts in " : "Reset in "}
+      after={countdown?.phase === "running" ? " left" : undefined}
+    />
+  );
+  // design/journeys 52: the season's links follow the race's own rows without a gap.
+  const links = (
+    <>
+      {latest && (
+        <FlatRow
+          ruled
+          height={56}
+          icon="star"
+          title={
+            latest.status === "final"
+              ? "Under review"
+              : latest.status === "cancelled"
+                ? "Round cancelled"
+                : "Round results"
+          }
+          onPress={() => go("results", latest.id)}
+        />
+      )}
+      <FlatRow ruled height={56} icon="gift" title="Rules and rewards" onPress={() => go("rules")} />
+      <FlatRow ruled height={56} icon="history" title="Season history" onPress={() => go("history")} />
+      {active?.kind === "official" && (
+        <FlatRow ruled height={56} icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, active.number!)} />
+      )}
+    </>
+  );
   const overview = (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel={active?.name ?? "Season"} onPress={() => go("season")} style={[styles.scene, styles.overviewScene]}>
-        <Image source={entryArt.mountains} resizeMode="cover" style={[styles.sceneArt, { imageRendering: "pixelated" } as object]} />
-        <View style={styles.pills}>
-          <Pill tone="textAccent" label={active?.kind === "official" ? "Official" : "Beta"} />
-          {deadline && data ? (
-            <Deadline
-              key={data.now}
-              duration={countdown?.msLeft ?? deadline - data.now}
-              before={countdown?.phase === "running" ? undefined : countdown?.phase === "upcoming" ? "Starts in " : "Reset in "}
-              after={countdown?.phase === "running" ? " left" : undefined}
-            />
-          ) : null}
-        </View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={active?.name ?? "Season"}
+        accessibilityHint="Opens the season"
+        onPress={() => go("season")}
+        style={({ pressed }) => [styles.overviewScene, pressed && styles.pressed]}
+      >
+        <SeasonHero />
       </Pressable>
       {current ? (
-        <RoundPanel
-          key={current.id}
-          api={api}
-          id={current.id}
-          page="overview"
-          go={go}
-          mode="guild"
-          season={seasonLine}
-        />
+        <RoundPanel key={current.id} api={api} id={current.id} page="overview" go={go} mode="guild" meta={meta} links={links} />
       ) : (
         <>
-          <BlockHead title="Guild race" />
-          <T variant="rowValue" tone="textSecondary">{seasonLine}</T>
-          <Note
-            heading={upcoming.length ? "Get ready" : "No active round"}
-            body={
-              upcoming.length
-                ? "Join a guild before the roster locks or compete individually."
-                : "The next round hasn’t been scheduled yet."
-            }
-          />
+          <View style={styles.raceHead}>
+            <BlockHead title="Guild race" />
+            {meta}
+          </View>
+          <T variant="explanation" tone="textSecondary">
+            {upcoming.length
+              ? "Join a guild before the roster locks or compete individually."
+              : "The next round hasn’t been scheduled yet."}
+          </T>
+          {upcoming.map((r) => (
+            <View key={r.id} style={styles.upcoming}>
+              <BlockHead title={title(r)} />
+              <T variant="explanation" tone="textSecondary">Starts {date(r.startsAt)}</T>
+              <Countdown seconds={Math.floor(roundPhase(r, data!.now).msLeft / 1000)} />
+            </View>
+          ))}
+          <View>{links}</View>
         </>
       )}
-      {upcoming.map((r) => (
-        <View key={r.id} style={styles.upcoming}>
-          <BlockHead title={title(r)} />
-          <T variant="rowValue" tone="textSecondary">Starts {date(r.startsAt)}</T>
-          <Countdown
-            seconds={Math.floor(roundPhase(r, data!.now).msLeft / 1000)}
-          />
-        </View>
-      ))}
-      <View style={current ? styles.moreLinks : undefined}>
-        {latest && (
-          <FlatRow
-            icon="star"
-            title={
-              latest.status === "final"
-                ? "Under review"
-                : latest.status === "cancelled"
-                  ? "Round cancelled"
-                  : "Round results"
-            }
-            detail={title(latest)}
-            height={54}
-            onPress={() => go("results", latest.id)}
-          />
-        )}
-        <FlatRow icon="gift" title="Rules and rewards" height={54} onPress={() => go("rules")} />
-        <FlatRow icon="history" title="Season history" height={54} onPress={() => go("history")} />
-        {active?.kind === "official" && (
-          <FlatRow
-            leading={
-              <Image
-                source={itemIcon("s" + active.number + "_cap")}
-                resizeMode="contain"
-                style={styles.gear}
-              />
-            }
-            title="Seasonal gear"
-            detail="Preview the three unlocks"
-            onPress={() => go("gear", undefined, active.number!)}
-          />
-        )}
-      </View>
     </>
   );
   function renderSection() {
     if (!section) return null;
     if (section === "local" || section === "national") {
-      return <StandingsPanel key={section + (area ?? "")} scope={section} area={section === "local" ? area : undefined} />;
+      return <StandingsPanel key={section + (area ?? "") + refresh} scope={section} area={section === "local" ? area : undefined} onScope={pick} />;
     }
     const guild = section === "guilds";
     const league = guild ? guildLeague : playerLeague;
@@ -406,48 +352,92 @@ export function FrontierScreen() {
     if (!league.value) return <Waiting failed={league.value === null} reload={league.reload} />;
     return <LeaguePanel key={section} guild={guild} data={league.value} reload={league.reload} />;
   }
+  const rulesTitle =
+    sectionParam === "guilds" ? "Guild league rules" : sectionParam === "league" ? "League rules" : sectionParam === "local" || sectionParam === "national" ? "Standings rules" : names.rules;
+  const boardTitle = boardMode === "guild" ? "Guild standings" : "Individual standings";
   return (
     <PushedScreen
-      title={names[view]}
+      title={view === "rules" ? rulesTitle : view === "board" ? boardTitle : names[view]}
       testID={"frontier-" + view}
       onBack={() => router.back()}
+      wordmark={(view === "overview" && !!standings) || view === "contribution" || view === "leagues"}
       accessory={
-        <GlassRoundButton
-          icon="retry"
-          accessibilityLabel="Refresh Frontier"
-          onPress={() => {
-            read.reload();
-            playerLeague.reload();
-            guildLeague.reload();
-          }}
-        />
+        view === "leagues" ? (
+          // F15/S24: the rules of the ladder shown.
+          <HeaderIconButton icon="info" accessibilityLabel="Rules"
+            onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: sectionParam === "guilds" ? "guilds" : "league" } })} />
+        ) : view !== "overview" ? undefined : standings ? (
+          // design/journeys S01: refresh and the rules of the open section, 55 pt apart.
+          <View style={styles.headerActions}>
+            <HeaderIconButton
+              icon="retry"
+              size={19}
+              accessibilityLabel="Refresh Frontier"
+              onPress={() => {
+                read.reload();
+                playerLeague.reload();
+                guildLeague.reload();
+                setRefresh((n) => n + 1);
+              }}
+            />
+            <HeaderIconButton
+              icon="info"
+              size={21}
+              accessibilityLabel="Rules"
+              onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: section ?? "local" } })}
+            />
+          </View>
+        ) : (
+          // design/journeys 52: the guild race explains itself from the header.
+          <HeaderIconButton icon="info" accessibilityLabel="Rules and rewards" onPress={() => go("rules")} />
+        )
       }
     >
       {!data ? (
         <Waiting failed={data === null} reload={read.reload} />
       ) : view === "overview" ? (
         <>
-          {standings && <Segmented label="Frontier sections" options={sections} value={section ?? "local"} onChange={pick} />}
+          {standings && <SectionTabs options={sections} value={section ?? "local"} onChange={pick} />}
           {renderSection()}
         </>
       ) : view === "rules" ? (
         sectionParam === "guilds" || sectionParam === "league" ? (
           <LeagueRules guild={sectionParam === "guilds"} />
+        ) : sectionParam === "local" || sectionParam === "national" ? (
+          <StandingsRules />
         ) : (
           <Rules api={api} round={current} />
         )
+      ) : view === "contribution" ? (
+        guildLeague.value?.status === "ok" ? (
+          <GuildContribution data={guildLeague.value} />
+        ) : guildLeague.value ? (
+          <T variant="explanation" tone="textSecondary" align="center">Your guild has no race this round.</T>
+        ) : (
+          <Waiting failed={guildLeague.value === null} reload={guildLeague.reload} />
+        )
+      ) : view === "leagues" ? (
+        <LeagueLadder
+          player={playerLeague.value}
+          guild={guildLeague.value}
+          initial={sectionParam === "guilds" ? "guild" : "player"}
+        />
       ) : view === "history" ? (
-        <History api={api} go={go} />
+        <History api={api} go={go} gear={active?.kind === "official" ? (active.number ?? undefined) : undefined} />
       ) : view === "gear" ? (
-        <Gear number={Number(season) || active?.number || 1} />
+        <Gear number={Number(season) || active?.number || 1} name={active?.kind === "official" && (!season || Number(season) === active.number) ? active.name : undefined} />
       ) : view === "reset" ? (
         <>
-          <Scene night height={190} />
-          <Note
-            heading="Ownership cleared"
-            body="Your discoveries, XP, level, coins, cosmetics and adventure history stay with you."
-          />
-          <Button label="See the new season" onPress={() => go("season")} />
+          <SeasonHero night style={styles.resetScene} />
+          <T variant="resultTitle" align="center" style={styles.resetTitle}>
+            Ownership cleared
+          </T>
+          <T variant="explanation" tone="textSecondary" align="center" style={styles.resetBody}>
+            You keep your discoveries, XP, level, coins, cosmetics and adventure history.
+          </T>
+          <View style={styles.resetAction}>
+            <Button label="See the new season" icon="flag" onPress={() => go("season")} />
+          </View>
         </>
       ) : view === "season" ? (
         <Season
@@ -486,24 +476,21 @@ function RoundPanel({
   page,
   go,
   mode,
-  season,
+  meta,
+  links,
 }: {
   api: Api;
   id: string;
   page: Page;
   go: Go;
   mode: Board;
-  /** Overview only: "Preseason · Round 1". */
-  season?: string;
+  /** Overview only: "Beta preseason | Round 1 | 59m left". */
+  meta?: ReactNode;
+  /** Overview only: the season's links, continuing the race's rows. */
+  links?: ReactNode;
 }) {
   const router = useRouter();
   const board = mode;
-  const { value: visibility } = useRead(
-    useCallback(
-      () => (mode === "guild" ? Promise.resolve(null) : api.visibility()),
-      [api, mode],
-    ),
-  );
   const set = (next: Board) => router.setParams({ mode: next });
   const { value, reload } = useRead(
     useCallback(async () => {
@@ -531,267 +518,168 @@ function RoundPanel({
     round.status === "released" && mine.competition.status === "released";
   const crest = entries.find((row) => row.mine)?.emblem;
   const member = guild?.contributions?.find((m) => m.mine);
-  const contribution = (
-    <RaisedSurface>
-      <LinkRow
-        title="Your contribution"
-        leading={
-          member?.look ? (
-            <Sprite entry={{ ...member, score: member.points }} size={40} />
-          ) : undefined
-        }
-        icon="shield"
-        detail={
-          member?.counted
-            ? points(member.points) + " counted for " + guild?.name
-            : member?.points
-              ? points(member.points) + " · Outside the top 15"
-              : member
-                ? "No qualifying claims yet"
-                : "Individual · " + mine.mine.cells + " places claimed"
-        }
-        onPress={() => go("members", id)}
-      />
-    </RaisedSurface>
-  );
   if (page === "overview") {
     const leaders = entries.filter((entry) => entry.score > 0).slice(0, 3);
     // The viewer's guild below the top three still shows its place.
-    const outside = guild && !leaders.some((entry) => entry.mine);
+    const own = guild && !leaders.some((entry) => entry.mine) ? entries.find((entry) => entry.mine) : undefined;
     return (
       <>
         <View style={styles.raceHead}>
-          <BlockHead large title="Guild race" action="Standings" onAction={() => go("board", id)} />
-          <T variant="rowDetail" tone="textSecondary">{season}</T>
+          <BlockHead title="Guild race" action="Standings" onAction={() => go("board", id)} />
+          {meta}
         </View>
         {leaders.length === 0 ? (
-          <T tone="textSecondary">No scores to show. Only confirmed, visible scores appear here.</T>
+          <T variant="explanation" tone="textSecondary">No scores to show. Only confirmed, visible scores appear here.</T>
         ) : (
           <View style={styles.racers}>
-            {leaders.map((entry) => <RaceRow key={entry.name} entry={entry} note={entry.mine ? raceGap(entries) : null} />)}
+            {leaders.map((entry, i) => (
+              <RankRow key={entry.name} entry={entry} place={i + 1} note={entry.mine ? raceGap(entries) : null} />
+            ))}
+            {own ? <RankRow entry={own} place={own.rank ?? 0} /> : null}
           </View>
         )}
-        {outside ? (
-          <T align="center" tone="textSecondary">
-            {guild.name} · {guild.rank ? "#" + guild.rank : "Unranked"} ·{" "}
-            {points(guild.points ?? 0)}
-          </T>
-        ) : null}
-        <Rule style={styles.raceRule} />
-        <View>
+        <View style={styles.raceLinks}>
           <FlatRow
+            ruled
+            height={56}
             icon="shield"
             title="Your contribution"
-            detail={member && !member.counted && member.points ? "Outside the top 15" : undefined}
-            height={54}
+            status={member && !member.counted && member.points ? { label: "Outside top 15", tone: "textSecondary" } : undefined}
             onPress={() => go("members", id)}
           />
-          <FlatRow icon="walk" title="Individual standings" height={54} onPress={() => go("board", id, undefined, "walk")} />
+          <FlatRow ruled height={56} icon="walk" title="Individual standings" onPress={() => go("board", id, undefined, "walk")} />
+          {links}
         </View>
       </>
     );
   }
-  if (page === "members")
+  if (page === "members") {
+    const counted = !member
+      ? null
+      : member.counted
+        ? `Your ${pointWords(member.points)} count toward the guild total.`
+        : member.points
+          ? `Your ${pointWords(member.points)} are outside the top 15. You can still earn rewards.`
+          : "You have no qualifying claims yet.";
     return (
       <>
-        <T variant="goalLevel">{title(round)}</T>
+        <T variant="setupStep" tone="textAccent" style={styles.kicker}>
+          {`${round.season}   /   Round ${round.round}`.toUpperCase()}
+        </T>
         {guild ? (
           <>
-            <Card style={{ gap: 14 }}>
-              <View style={row}>
-                {crest && <Emblem id={crest} width={52} label={guild.name} />}
-                <View style={{ flex: 1 }}>
-                  <T variant="goalLevel">{guild.name}</T>
-                  <T tone="textSecondary">
-                    {guild.rank ? "Rank #" + guild.rank : "Unranked"}
-                  </T>
-                </View>
-                <T variant="goalLevel" tone="textAccent">
-                  {points(guild.points ?? 0)}
-                </T>
-              </View>
-              {member && (
-                <View
-                  style={[
-                    row,
-                    {
-                      borderTopWidth: 1,
-                      borderColor: color.strokeGlass,
-                      paddingTop: 12,
-                    },
-                  ]}
-                >
-                  <View style={{ flex: 1 }}>
-                    <T variant="cardTitle">Your contribution</T>
-                    <T tone="textSecondary">
-                      {member.counted
-                        ? "Counted toward the guild total"
-                        : member.points
-                          ? "Outside the top 15"
-                          : "No qualifying claims yet"}
-                    </T>
-                  </View>
-                  <T variant="goalLevel" tone="textSuccess">
-                    {points(member.points)}
-                  </T>
-                </View>
-              )}
-            </Card>
-            <T variant="caption" tone="textSecondary">
-              Roster locked {date(round.startsAt)}. Your points stay with your
-              starting guild.
-            </T>
-            <T variant="goalLevel">Member contributions</T>
-            <RankList
-              entries={(guild.contributions ?? []).map((m) => ({
-                name: m.name,
-                score: m.points,
-                look: m.look,
-                mine: m.mine,
-                detail:
-                  (Object.entries(m.modes)
-                    .map(([k, v]) => modeName(k) + " · " + v)
-                    .join(" · ") || "No claims yet") +
-                  (m.counted || !m.points ? "" : " · Outside top 15"),
-              }))}
+            <View style={styles.crest}>{crest ? <Emblem id={crest} width={81} label={guild.name} /> : null}</View>
+            <MetaLine
+              center
+              variant="guildTotal"
+              tone="textPrimary"
+              ruleHeight={26}
+              items={[guild.name, guild.rank ? points(guild.points ?? 0) : "Unranked · " + points(guild.points ?? 0)]}
+              style={styles.guildTotal}
             />
-            <T variant="caption" tone="textSecondary">
-              The top 15 scores count. Other members can still earn rewards.
-            </T>
+            {counted ? (
+              <View style={styles.countNotice}>
+                <InfoNotice icon="shieldCheck" iconColor={color.success} text={counted} minHeight={65} />
+              </View>
+            ) : null}
+            <View style={styles.contributions}>
+              {(guild.contributions ?? []).map((m) => (
+                <ContributionRow key={m.name} name={m.name} look={m.look} score={m.points} mine={m.mine} />
+              ))}
+            </View>
           </>
         ) : (
-          <Note
-            heading={
-              mine.rostered ? "Roster access ended" : "Playing individually"
-            }
-            body="Only current members who started the round with this guild can see contributions. Individual scores still count."
-          />
-        )}
-        <T variant="goalLevel">Your activity</T>
-        <ListGroup>
-          {Object.entries(mine.mine.boards).map(([k, v]) => (
-            <ListRow
-              key={k}
-              label={
-                modeName(k) +
-                " · " +
-                v.cells +
-                (v.cells === 1 ? " place" : " places")
+          <View style={styles.countNotice}>
+            <InfoNotice
+              icon="shield"
+              iconColor={color.textSecondary}
+              minHeight={65}
+              text={
+                (mine.rostered ? "Roster access ended. " : "Playing individually. ") +
+                "Only members who started the round with this guild see contributions. Individual scores still count."
               }
-              value={points(v.points)}
             />
-          ))}
-        </ListGroup>
-        {Object.keys(mine.mine.boards).length !== 1 && (
-          <T>{mine.mine.cells} qualifying places</T>
+          </View>
         )}
-        <ListGroup>
-          <ListRow
-            label="How scoring works"
-            icon="info"
-            onPress={() => go("rules")}
-          />
-        </ListGroup>
       </>
     );
+  }
   if (page === "reward")
     return released ? (
       <Rewards mine={mine} go={go} />
     ) : (
-      <T>Rewards have not been released.</T>
+      <T variant="explanation" tone="textSecondary">Rewards have not been released.</T>
     );
+  const status = released
+    ? { label: "Final", tone: "textSecondary" as const }
+    : standings.inReview
+      ? { label: "Under review", tone: "textAccent" as const }
+      : { label: "Live", tone: "textSuccess" as const };
+  const showHero = !individual && !released && !standings.inReview;
   return (
     <>
-      <View style={[row, { justifyContent: "space-between" }]}>
-        <T style={{ flex: 1 }} variant="status">
-          {title(round)}
+      <View style={styles.boardHead}>
+        <MetaLine variant="blockHeading" tone="textPrimary" ruleHeight={18} items={[round.season, "Round " + round.round]} style={styles.grow} />
+        <T variant="headNote" tone={status.tone}>
+          {status.label}
         </T>
-        <Capsule
-          label={
-            released ? "Final" : standings.inReview ? "Under review" : "Live"
-          }
-          icon="flag"
+      </View>
+      <View style={styles.boardChoices}>
+        <Choices
+          labels={["Guilds", "Individual"]}
+          value={individual ? "Individual" : "Guilds"}
+          change={(v) => set(v === "Guilds" ? "guild" : "walk")}
         />
       </View>
-      <Choices
-        labels={["Guilds", "Individual"]}
-        value={individual ? "Individual" : "Guilds"}
-        change={(v) => set(v === "Guilds" ? "guild" : "walk")}
-      />
       {individual && (
-        <Choices
-          labels={["Walk", "Run", "Cycle"]}
-          value={board[0].toUpperCase() + board.slice(1)}
-          change={(v) => set(v.toLowerCase() as Board)}
-        />
+        <View style={styles.modeChoices}>
+          <Choices
+            labels={["Walk", "Run", "Cycle"]}
+            value={board[0].toUpperCase() + board.slice(1)}
+            change={(v) => set(v.toLowerCase() as Board)}
+          />
+        </View>
       )}
       {standings.inReview && (
-        <Card style={{ gap: 4 }}>
-          <T variant="cardTitle" tone="textAccent">
-            Rankings may change
-          </T>
-          <T tone="textSecondary">Scoring is closed. Rewards are on hold.</T>
-          {round.releaseAt && (
-            <T variant="rowLabel">Review ends · {date(round.releaseAt)}</T>
-          )}
-        </Card>
+        <View style={styles.review}>
+          <InfoNotice
+            icon="timer"
+            minHeight={65}
+            text={
+              "Rankings may change. Scoring is closed and rewards are on hold." +
+              (round.releaseAt ? " Review ends " + date(round.releaseAt) + "." : "")
+            }
+          />
+        </View>
       )}
       {released &&
         (mine.rewards.length ? (
-          <Button label="Reveal rewards" onPress={() => go("reward", id)} />
+          <View style={styles.reveal}>
+            <Button label="Reveal rewards" icon="gift" onPress={() => go("reward", id)} />
+          </View>
         ) : (
-          <T>No rewards for this round.</T>
+          <T variant="explanation" tone="textSecondary" style={styles.reveal}>
+            No rewards for this round.
+          </T>
         ))}
-      <Standings entries={entries} night={round.status !== "active"} />
-      {standings.myRank && (
-        <T align="center" tone="textSuccess">
-          {individual ? "Your rank" : "Your guild"} · #{standings.myRank}
-        </T>
-      )}
-      {individual ? (
-        <RaisedSurface>
-          <LinkRow
-            icon="show"
-            title="Who can see your ranking"
-            detail={
-              visibility?.publicBoards === true
-                ? "Global"
-                : visibility
-                  ? "Friends & guild"
-                  : undefined
-            }
-            onPress={() => router.push("/frontier-visibility")}
-          />
-        </RaisedSurface>
-      ) : (
-        contribution
-      )}
-      <Button
-        variant="secondary"
-        label="Competition rules"
-        onPress={() => go("rules")}
-      />
+      {showHero && <SeasonHero style={styles.boardScene} />}
+      <View style={showHero ? styles.heroRows : released ? styles.revealRows : styles.boardRows}>
+        <Standings entries={entries} />
+      </View>
+      <View style={styles.boardLinks}>
+        {individual ? (
+          <FlatRow ruled height={56} icon="show" title="Ranking visibility" onPress={() => router.push("/frontier-visibility")} />
+        ) : (
+          <FlatRow ruled height={56} icon="shield" title="Your contribution" onPress={() => go("members", id)} />
+        )}
+        <View style={styles.boardRule}>
+          <FlatRow ruled height={56} icon="rules" title="Competition rules" onPress={() => go("rules")} />
+        </View>
+      </View>
     </>
   );
 }
-/** One guild in the race: emblem, name and points; the viewer's in green. */
-function RaceRow({ entry, note }: { entry: Entry; note: string | null }) {
-  // The gap to the guild above is read out; the figures already show it.
-  const label = [entry.rank ? "#" + entry.rank : null, entry.name, entry.mine ? "you" : null, points(entry.score), note].filter(Boolean).join(", ");
-  return (
-    <View style={styles.race} accessible accessibilityLabel={label}>
-      <View style={styles.raceArt}>
-        <Sprite entry={entry} size={38} />
-      </View>
-      <T variant="pairValue" style={styles.grow}>
-        {entry.name}
-        {entry.mine ? "  ·  You" : ""}
-      </T>
-      <T variant="pairValue" tone={entry.mine ? "textSuccess" : "textPrimary"}>{points(entry.score)}</T>
-    </View>
-  );
-}
-function History({ api, go }: { api: Api; go: Go }) {
+function History({ api, go, gear }: { api: Api; go: Go; gear?: number }) {
   const [offset, set] = useState(0);
   const { value, reload } = useRead(
     useCallback(() => api.history(offset), [api, offset]),
@@ -799,39 +687,63 @@ function History({ api, go }: { api: Api; go: Go }) {
   if (!value) return <Waiting failed={value === null} reload={reload} />;
   return (
     <>
+      <SeasonHero night style={styles.historyScene} />
       {!value.rounds.length && (
         <Note
           heading={offset ? "End of history" : "No results yet"}
           body="Your released rounds appear here after review."
         />
       )}
-      {value.rounds.map((r: HistoryRound, index) => (
-        <RaisedSurface key={r.id}>
-          {value.rounds[index - 1]?.seasonId !== r.seasonId && (
-            <ListRow
-              label="View season standings"
-              value={r.season}
-              onPress={() => go("season", undefined, r.seasonId)}
-            />
-          )}
-          <LinkRow
-            title={`Round ${r.round}`}
-            detail={[
-              r.beta ? "Beta" : "Official",
-              r.guild?.name,
-              r.flagged ? "Under moderation" : null,
-              ...r.boards.map((b) => modeName(b.board) + " #" + b.rank),
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-            extra={<CoinAmount amount={r.coins} />}
-            onPress={() => go("results", r.id)}
-          />
-        </RaisedSurface>
-      ))}
-      {offset > 0 && <Button label="Newer" onPress={() => set(offset - 20)} />}
+      <View style={styles.historyRows}>
+        {value.rounds.map((r: HistoryRound, index) => {
+          const head = !r.beta && value.rounds[index - 1]?.seasonId !== r.seasonId;
+          const last = !!r.rounds && r.round === r.rounds;
+          return (
+            <View key={r.id}>
+              {head && (
+                // design/journeys F04: the season's name opens its standings.
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.season}, season standings`}
+                  onPress={() => go("season", undefined, r.seasonId)}
+                  style={({ pressed }) => [index ? styles.seasonHeadNext : styles.seasonHead, pressed && styles.pressed]}
+                >
+                  <BlockHead title={r.season} note={r.seasonNumber ? "Season " + r.seasonNumber : undefined} noteTone="textAccent" />
+                </Pressable>
+              )}
+              <FlatRow
+                ruled
+                small
+                height={80}
+                icon={last ? "flag" : "award"}
+                iconSize={24}
+                title={r.beta ? r.season : "Round " + r.round}
+                detail={[
+                  r.beta ? "Beta" : "Official",
+                  r.beta ? "Round " + r.round : r.guild?.name,
+                  r.flagged ? "Under moderation" : null,
+                ].filter((part): part is string => !!part)}
+                status={
+                  r.coins
+                    ? { label: r.coins.toLocaleString("en") + " coins", tone: "textSecondary" }
+                    : last
+                      ? { label: "Final", tone: "textAccent" }
+                      : undefined
+                }
+                onPress={() => go("results", r.id)}
+              />
+            </View>
+          );
+        })}
+      </View>
+      {gear ? (
+        <View style={styles.historyGear}>
+          <FlatRow ruled height={56} icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, gear)} />
+        </View>
+      ) : null}
+      {offset > 0 && <Button variant="secondary" label="Newer" onPress={() => set(offset - 20)} />}
       {value.rounds.length === 20 && (
-        <Button label="Older" onPress={() => set(offset + 20)} />
+        <Button variant="secondary" label="Older" onPress={() => set(offset + 20)} />
       )}
     </>
   );
@@ -857,48 +769,59 @@ function Season({
     ...r,
     score: r.points,
   }));
-  const remaining = s.endsAt ? Math.floor((s.endsAt - now) / 1000) : 0;
+  const remaining = s.endsAt ? s.endsAt - now : 0;
   return (
     <>
-      <Scene height={175} night={value.final} />
-      <T variant="profileName">{s.name}</T>
+      <SeasonHero night={value.final} style={styles.seasonScene} />
+      <T variant="introTitle" align="center" style={styles.seasonName}>
+        {s.name}
+      </T>
       {s.open ? (
-        <Note
-          heading="Beta preseason"
-          body="There’s no scheduled reset. Beta rounds award coins only."
-        />
+        <T variant="explanation" tone="textSecondary" align="center" style={styles.seasonState}>
+          Beta preseason. There’s no scheduled reset. Beta rounds award coins only.
+        </T>
       ) : remaining > 0 ? (
-        <Card>
-          <T align="center">Ownership resets in</T>
-          <Countdown seconds={remaining} />
-          <T align="center">{date(s.endsAt!)}</T>
-        </Card>
+        <View style={styles.seasonState} accessible accessibilityLabel={"Ownership resets in " + resetText(remaining) + ", " + date(s.endsAt!)}>
+          <T variant="explanation" tone="textSecondary" align="center" style={styles.resetLabel}>
+            Ownership resets in
+          </T>
+          <T variant="seasonCountdown" tone="textAccent" align="center" style={styles.resetValue}>
+            {resetText(remaining)}
+          </T>
+        </View>
       ) : (
-        <T>
+        <T variant="explanation" tone="textSecondary" align="center" style={styles.seasonState}>
           {value.final ? "Final standings" : "Season ended · Results in review"}
         </T>
       )}
-      <Note
-        heading="Discovery stays"
-        body="Ownership and competition scores start over. Your discoveries, XP, coins, cosmetics and history carry over."
-      />
-      <Standings entries={entries} night={value.final} />
-      {value.flagged && <T>Results include a moderation decision.</T>}
-      {value.rewards?.length ? <RewardRows rewards={value.rewards} /> : null}
-      {s.kind === "official" && (
-        <Button
-          label="Seasonal gear"
-          onPress={() => go("gear", undefined, s.number!)}
+      <View style={styles.discovery}>
+        <TextBlocks
+          blocks={[
+            {
+              title: "Discovery stays",
+              body: "Ownership and scores start over. Your discoveries, XP, coins, cosmetics and adventure history carry over.",
+            },
+          ]}
         />
-      )}
-      <Button
-        variant="secondary"
-        label="Season history"
-        onPress={() => go("history")}
-      />
+      </View>
+      {entries.some((e) => e.score > 0) && <Standings entries={entries} />}
+      {value.flagged && <T variant="explanation" tone="textSecondary">Results include a moderation decision.</T>}
+      {value.rewards?.length ? <RewardRows rewards={value.rewards} /> : null}
+      <View style={styles.seasonLinks}>
+        {s.kind === "official" && (
+          <FlatRow ruled height={56} icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, s.number!)} />
+        )}
+        <FlatRow ruled height={56} icon="history" title="Season history" onPress={() => go("history")} />
+      </View>
     </>
   );
 }
+const REWARD_NAMES: Record<string, string> = {
+  board: "Best individual reward",
+  season_coins: "Season champion",
+  participation: "Participation",
+};
+/** "Guild placement | 2nd    +60 coins" (design/journeys F09), then any unlocked season gear. */
 function RewardRows({
   rewards,
   guild,
@@ -912,56 +835,36 @@ function RewardRows({
   return (
     <>
       {payouts.length > 0 && (
-        <ListGroup>
-          {payouts.map((r) => (
-            <ListRow
-              key={r.kind}
-              icon={
-                r.kind === "guild"
-                  ? "shield"
-                  : r.kind === "board"
-                    ? "flag"
-                    : "star"
-              }
-              label={
-                r.kind === "guild"
-                  ? guild?.rank
-                    ? guild.name + " · #" + guild.rank
-                    : "Guild reward"
-                  : r.kind === "board"
-                    ? "Best individual reward"
-                    : r.kind === "season_coins"
-                      ? "Season champion"
-                      : "Participation"
-              }
-              value={"+" + r.coins + " coins"}
-            />
-          ))}
-        </ListGroup>
+        <View>
+          {payouts.map((r) => {
+            const parts =
+              r.kind === "guild"
+                ? ["Guild placement", ...(guild?.rank ? [ordinal(guild.rank)] : [])]
+                : [REWARD_NAMES[r.kind] ?? "Round reward"];
+            const amount = "+" + r.coins.toLocaleString("en") + " coins";
+            return (
+              <View key={r.kind} style={styles.payout} accessible accessibilityLabel={[...parts, amount].join(", ")}>
+                <MetaLine variant="rowValue" items={parts} style={styles.grow} />
+                <T variant="cutoffValue" tone="textAccent">
+                  {amount}
+                </T>
+              </View>
+            );
+          })}
+        </View>
       )}
       {unlocks.length > 0 && (
-        <>
-          <T variant="goalLevel">Season unlocks</T>
-          <ListGroup>
-            {unlocks.map((id) => (
-              <LinkRow
-                key={id}
-                title={
-                  items[id.endsWith("cap") ? 0 : id.endsWith("pennant") ? 1 : 2]
-                }
-                detail="In your collection"
-                leading={
-                  <Image
-                    source={itemIcon(id)}
-                    resizeMode="contain"
-                    style={{ width: 48, height: 44 }}
-                  />
-                }
-                onPress={() => router.push("/item/" + id)}
-              />
-            ))}
-          </ListGroup>
-        </>
+        <View>
+          {unlocks.map((id) => (
+            <ArtRow
+              key={id}
+              art={itemIcon(id)}
+              title={items[id.endsWith("cap") ? 0 : id.endsWith("pennant") ? 1 : 2]}
+              detail="In your collection"
+              onPress={() => router.push("/item/" + id)}
+            />
+          ))}
+        </View>
       )}
     </>
   );
@@ -974,274 +877,288 @@ function Rewards({ mine, go }: { mine: MyRound; go: Go }) {
       void refresh();
     }, [refresh]),
   );
-  const total = mine.rewards.reduce((n, r) => n + r.coins, 0);
   const worn = { ...look };
   for (const { item } of mine.rewards)
     if (item) worn[item.endsWith("pennant") ? "pack" : "head"] = item;
   return (
     <>
-      {mine.competition.seasonKind === "beta" && (
-        <T variant="overline">Beta preseason</T>
-      )}
-      <T variant="sectionHeader" tone="textSecondary" align="center">
-        {title(mine.competition)}
-      </T>
-      <Stage look={worn} still={still} />
+      <View style={styles.rewardStage}>
+        <Stage look={worn} still={still} />
+      </View>
       <Rise still={still} delay={320}>
-        <View style={center}>
-          <T variant="overline" tone="textSuccess">
-            {mine.rewards.some((reward) => reward.item)
-              ? total
-                ? "Added to your wallet and collection"
-                : "Added to your collection"
-              : "Added to your wallet"}
-          </T>
-          {total > 0 && (
-            <View style={row}>
-              <Coin size={36} />
-              <T variant="totalReward" tone="textAccent">
-                {"+" + total.toLocaleString("en") + " coins"}
-              </T>
-            </View>
-          )}
-        </View>
+        <T variant="roundRewards" align="center" style={styles.rewardsTitle}>
+          Round rewards
+        </T>
+        <MetaLine center items={[mine.competition.season, "Round " + mine.competition.round]} style={styles.rewardsMeta} />
       </Rise>
-      <RewardRows rewards={mine.rewards} guild={mine.guild} />
-      <Button label="Season history" onPress={() => go("history")} />
+      <View style={styles.payouts}>
+        <RewardRows rewards={mine.rewards} guild={mine.guild} />
+      </View>
+      <View style={styles.rewardsAction}>
+        <Button label="Season history" icon="history" onPress={() => go("history")} />
+      </View>
     </>
   );
 }
-function Stage({
-  look,
-  still,
-}: {
-  look: ReturnType<typeof useEconomy>["look"];
-  still: boolean;
-}) {
+/** The full-width equipped scene (design/journeys F03, F09). */
+function Stage({ look, still, cell, footInset }: { look: ReturnType<typeof useEconomy>["look"]; still: boolean; cell?: number; footInset?: number }) {
   const { backdrop } = useEconomy();
   return (
     <Rise still={still}>
-      <CharacterShowcase look={look} backdrop={backdrop} height={260} footInset={34} cell={190 / 26} still={still}>
+      <SceneShowcase bleed look={look} backdrop={backdrop} still={still} cell={cell} footInset={footInset}>
         <Glints still={still} />
-      </CharacterShowcase>
+      </SceneShowcase>
     </Rise>
   );
 }
-function Gear({ number }: { number: number }) {
+const GEAR_RULES = [
+  "Claim 10 qualifying places in each of two rounds.",
+  "Claim 10 places for the same guild in each of two rounds. It must finish in the season’s top three.",
+  "Claim 10 places for the season champion in each of two rounds.",
+];
+/** design/journeys F03: the three unlocks, one previewed on the character and on the map. */
+function Gear({ number, name }: { number: number; name?: string }) {
   const { look, owned } = useEconomy();
   const [index, set] = useState(0);
   const still = useReduceMotion();
   const ids = ["cap", "pennant", "laurel"].map((k) => "s" + number + "_" + k);
   const preview = { ...look, [index === 1 ? "pack" : "head"]: ids[index] };
-  const router = useRouter();
   return (
     <>
-      <T variant="overline" tone="textAccent">
-        Season {number} · Exclusive
+      <T variant="setupStep" tone="textAccent" style={styles.gearKicker}>
+        {`${name ?? "Season " + number}   /   Preview`.toUpperCase()}
       </T>
-      <Stage key={index} look={preview} still={still} />
-      <View style={row}>
-        <Image source={miniSprite(preview)} style={{ width: 33, height: 38 }} />
-        <T>On the map · Preview only</T>
+      <View style={styles.gearStage}>
+        <Stage key={index} look={preview} still={still} footInset={35} cell={6.5} />
       </View>
-      <ListGroup>
-        {items.map((name, i) => (
-          <LinkRow
-            key={name}
-            title={name}
-            leading={
-              <Image
-                source={itemIcon(ids[i])}
-                resizeMode="contain"
-                style={{ width: 48, height: 44 }}
-              />
-            }
-            detail={owned.has(ids[i]) ? "Owned" : i === 1 ? "Pack" : "Headwear"}
+      <View style={styles.gearMap} accessible accessibilityLabel="On the map, preview only">
+        <Image source={miniSprite(preview)} resizeMode="stretch" style={[styles.gearMini, { imageRendering: "pixelated" } as object]} />
+        <MetaLine variant="rowValue" items={["On the map", "Preview only"]} />
+      </View>
+      <View style={styles.gearRows} accessibilityRole="radiogroup" accessibilityLabel="Seasonal gear">
+        {items.map((label, i) => (
+          <Pressable
+            key={label}
+            accessibilityRole="radio"
+            accessibilityLabel={label + (owned.has(ids[i]) ? ", owned" : "")}
+            accessibilityHint={GEAR_RULES[i]}
+            accessibilityState={{ checked: i === index }}
+            aria-checked={i === index}
             onPress={() => set(i)}
-          />
+            style={({ pressed }) => [styles.gearRow, pressed && styles.pressed]}
+          >
+            <Image source={itemIcon(ids[i])} resizeMode="contain" style={[styles.gearArt, { imageRendering: "pixelated" } as object]} />
+            <T variant="rowLabel" style={styles.grow}>
+              {label}
+            </T>
+            {i === index ? <Icon name="check" size={22} color={color.accent} /> : null}
+          </Pressable>
         ))}
-      </ListGroup>
-      <Note
-        heading={items[index]}
-        body={
-          [
-            "Claim 10 qualifying places in each of two rounds.",
-            "Claim 10 places for the same guild in each of two rounds. It must finish in the season’s top three.",
-            "Claim 10 places for the season champion in each of two rounds.",
-          ][index]
-        }
-      />
-      {index > 0 && (
-        <T variant="caption" tone="textSecondary">
-          At least two guilds must score in the season.
-        </T>
-      )}
-      {owned.has(ids[index]) && (
-        <Button
-          label="View in collection"
-          onPress={() => router.push("/item/" + ids[index])}
-        />
-      )}
+      </View>
     </>
   );
 }
 function LeagueRules({ guild }: { guild: boolean }) {
   return (
-    <>
-      <Note
-        heading={guild ? "Guild scoring" : "How to qualify"}
-        body={
+    <View style={styles.rules}>
+      <TextBlocks
+        blocks={
           guild
-            ? "The top 15 contributions on your round roster count. Each territory goes to the first guildmate to claim or renew it."
-            : "Claim 10 different territories in the country to qualify. If you finish below 10, you keep your rank for the round."
+            ? [
+                { title: "Your roster", body: "The roster locks when the round begins. Player and guild ranks move independently." },
+                {
+                  title: "One territory per guild",
+                  body: "The first guildmate to claim or renew each territory earns its point. The 15 highest contributions make up the guild total.",
+                },
+                { title: "After review", body: "Qualifying guilds at the top and bottom can move one tier. Other guilds stay put." },
+                { title: "Next season", body: "After eight rounds, guilds start two ranks below their final rank. Bronze is the lowest rank." },
+              ]
+            : [
+                { title: "How to qualify", body: "Claim 10 different territories in the country. Finish below 10 and you keep your rank." },
+                {
+                  title: "One territory, one point",
+                  body: "Captures and confirmed renewals count once across all activities. The first to reach a tied score wins.",
+                },
+                { title: "Eight rounds per season", body: "Each round lasts 14 days. The top and bottom groups can move one rank after review." },
+                {
+                  title: "Next season",
+                  body: "Start two ranks below your final rank, down to Bronze. Your best rank stays on record. There are no league rewards yet.",
+                },
+              ]
         }
       />
-      <Note
-        heading="One territory, one point"
-        body="Captures and confirmed renewals count once across all activities each round. In a tie, whoever reached the score first wins."
+    </View>
+  );
+}
+/** design/journeys F12: how Local and National standings count. */
+function StandingsRules() {
+  return (
+    <View style={styles.rules}>
+      <TextBlocks
+        blocks={[
+          {
+            title: "Where points count",
+            body: "Each territory counts where you capture it. A first capture or renewal scores once per round across all activities.",
+          },
+          {
+            title: "When you place",
+            body: "Reach 10 points in a region. Places appear when at least five qualified players share their standings.",
+          },
+          {
+            title: "Passing a rival",
+            body: "First to reach a tied score stays ahead. At 62 points, you need 5 more to pass a player on 66.",
+          },
+          {
+            title: "After the round",
+            body: "Rounds last 14 days. Places stay provisional for 24 hours of review. Only your own final result appears here.",
+          },
+        ]}
       />
-      <Note
-        heading="Eight rounds per season"
-        body="Each round starts on Monday at 00:00 UTC and lasts 14 days. After review, the top and bottom groups can move one rank."
-      />
-      <Note
-        heading="Next season"
-        body="Start two ranks below your final reviewed rank, down to Bronze. Your best rank stays on record. No league rewards are available yet."
-      />
-    </>
+    </View>
   );
 }
 
+const DAY_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const dayWord = (days: number) => DAY_WORDS[days] ?? String(days);
+
+/** A heading and its explanation, centred in the frame's text box (design/journeys F16 to F18). */
+function RuleText({ title, body, box, gap, style }: { title?: string; body: string; box: number; gap?: number; style?: object }) {
+  return (
+    <View style={style}>
+      {title ? (
+        <T variant="blockHeading" accessibilityRole="header" style={styles.ruleTitle}>
+          {title}
+        </T>
+      ) : null}
+      <View style={[styles.ruleBody, { minHeight: box, marginTop: title ? gap : 0 }]}>
+        <T variant="explanation" tone="textSecondary" style={styles.ruleLines}>
+          {body}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+/** design/journeys F16 to F18: the competition's scoring, schedule and rewards, from the server's rules. */
 function Rules({ api, round }: { api: Api; round?: Round | null }) {
   const { value: r, reload } = useRead(useCallback(() => api.rules(), [api]));
   const [tab, set] = useState("Scoring");
-  const [expanded, expand] = useState(false);
   if (!r) return <Waiting failed={r === null} reload={reload} />;
   const s = r.scoring,
     w = r.rewards;
+  const official = round?.seasonKind === "official";
+  const weekday = r.rounds.startsAt.split(" ")[0] ?? "";
   return (
     <>
-      <Choices
-        labels={["Scoring", "Schedule", "Rewards"]}
-        value={tab}
-        change={set}
-      />
-      {tab === "Scoring" ? (
-        <>
-          <Note
-            heading="How to score"
-            body="Close a loop on unowned or rival ground. Each place scores once per player and guild per round. Guildmates keep their ground."
-          />
-          <ListGroup>
-            <ListRow
-              label={`First ${s.fullPointCells} places`}
-              value="1 point each"
+      <Choices labels={["Scoring", "Schedule", "Rewards"]} value={tab} change={set} />
+      <View style={styles.rulesTabs} testID={`rules-${tab.toLowerCase()}`}>
+        <T variant="setupStep" tone="textAccent" style={styles.rulesKicker}>
+          {(round?.season ?? "Competition").toUpperCase()}
+        </T>
+        {tab === "Scoring" ? (
+          <>
+            <RuleText
+              style={styles.scoreHow}
+              title="How to score"
+              gap={16}
+              box={88}
+              body="Close a loop on unowned or rival ground. Each place scores once per player and guild per round."
             />
-            <ListRow
-              label="After that"
-              value={`1 point per ${s.cellsPerExtraPoint} places`}
+            <View style={styles.scoreRows}>
+              <FactRow label={`First ${s.fullPointCells} places`} value="1 point each" />
+              <FactRow label={`After ${s.fullPointCells}`} value={`1 per ${s.cellsPerExtraPoint} places`} />
+            </View>
+            <RuleText
+              style={styles.scoreGuild}
+              title="Guild score"
+              gap={10}
+              box={64}
+              body={`The ${s.countedMembers} highest contributions count. Losing land won’t take those points away.`}
             />
-          </ListGroup>
-          <T>
-            Example · {s.fullPointCells + 12 * s.cellsPerExtraPoint} places earn{" "}
-            {s.fullPointCells + 12} points.
-          </T>
-          <Note
-            heading="Guild score"
-            body={`Your guild’s ${s.countedMembers} highest member scores count. Losing land or switching guilds won’t move those points.`}
-          />
-          <Note
-            heading="Individual score"
-            body={`Your first claim sets the activity. Claim ${s.minimumCells} places in one activity to rank in Walk, Run or Cycle.`}
-          />
-          <ListGroup>
-            <ListRow
-              label="Ties and visibility"
-              value={expanded ? "Hide" : "Show"}
-              onPress={() => expand(!expanded)}
+            <RuleText
+              style={styles.scoreIndividual}
+              title="Individual score"
+              gap={11}
+              box={67}
+              body={`Your first claim sets the activity. Claim ${s.minimumCells} places in one mode to rank in that mode.`}
             />
-          </ListGroup>
-          {expanded && (
-            <>
-              <Note heading="Ties" body={r.ties} />
-              <T>{r.visibility}</T>
-            </>
-          )}
-        </>
-      ) : tab === "Schedule" ? (
-        <>
-          {round && (
-            <ListGroup>
-              <ListRow label="Starts" value={date(round.startsAt)} />
-              <ListRow label="Scoring ends" value={date(round.endsAt)} />
-              {round.releaseAt && (
-                <ListRow label="Review ends" value={date(round.releaseAt)} />
-              )}
-            </ListGroup>
-          )}
-          <Note
-            heading={r.rounds.startsAt}
-            body={`Official seasons normally last ${r.rounds.officialSeasonRounds} weeks. Rosters lock at the start with at least ${s.minimumRoster} members. Switching guilds never transfers points.`}
-          />
-          <Note
-            heading="Sync before closing"
-            body="Only confirmed claims received by the server before closing count. Late uploads still reveal land but can’t claim a new season from an old adventure."
-          />
-          <T>{r.beta}</T>
-        </>
-      ) : (
-        <>
-          <T variant="goalLevel">Weekly rewards</T>
-          <T>
-            Claim {s.minimumCells} qualifying places across activities for
-            participation. Claim {s.minimumCells} for your starting guild to
-            earn its placing reward, even outside the top {s.countedMembers}.
-          </T>
-          <ListGroup>
-            <View style={[row, { padding: 14 }]}>
-              {["Place", "Guild", "Individual"].map((label) => (
-                <T
-                  key={label}
-                  variant="status"
-                  tone="textSecondary"
-                  style={{ flex: 1 }}
+          </>
+        ) : tab === "Schedule" ? (
+          <>
+            <T variant="blockHeading" accessibilityRole="header" style={[styles.ruleTitle, styles.scheduleTitle]}>
+              {dayWord(r.rounds.lengthDays)} days per round
+            </T>
+            <View style={styles.scheduleRows}>
+              <FactRow label="Starts" value={r.rounds.startsAt.replace(weekday, weekday.slice(0, 3))} />
+              <FactRow label="Scoring ends" value={r.rounds.lengthDays === 7 ? `Next ${weekday}` : `After ${r.rounds.lengthDays} days`} />
+              <FactRow label="Review" value={`${r.reviewHours} hours`} />
+            </View>
+            <RuleText
+              style={styles.scheduleSync}
+              title="Sync before closing"
+              gap={10}
+              box={86}
+              body="Only confirmed claims received before closing count. Switching guilds won’t transfer points."
+            />
+            <View style={styles.scheduleNotice}>
+              <InfoNotice
+                icon="calendar"
+                iconColor={color.info}
+                minHeight={83}
+                text={
+                  official
+                    ? `Official seasons normally last ${r.rounds.officialSeasonRounds} weeks. Rosters lock at the start with at least ${s.minimumRoster} members.`
+                    : "Beta rounds award coins only. There’s no scheduled ownership reset."
+                }
+              />
+            </View>
+          </>
+        ) : (
+          <>
+            <RuleText
+              style={styles.rewardsIntro}
+              title="Weekly rewards"
+              gap={15}
+              box={69}
+              body="Guild or participation coins combine with your best individual reward."
+            />
+            <View style={styles.rewardHead} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <T variant="setupStep" tone="textSecondary" style={styles.rewardPlace}>PLACE</T>
+              <T variant="setupStep" tone="textSecondary" style={styles.rewardGuildHead}>GUILD</T>
+              <T variant="setupStep" tone="textSecondary" align="right" style={styles.rewardBoardHead}>INDIVIDUAL</T>
+            </View>
+            <View style={styles.rewardRows}>
+              {w.guildCoins.map((coins, i) => (
+                <View
+                  key={i}
+                  style={styles.rewardRow}
+                  accessible
+                  accessibilityLabel={`${ordinal(i + 1)} place: guild ${coins} coins, individual ${w.boardCoins[i]} coins`}
                 >
-                  {label}
-                </T>
+                  <T variant="rewardValue" style={styles.rewardPlace}>{ordinal(i + 1)}</T>
+                  <T variant="rewardValue" tone="textAccent" style={styles.rewardGuild}>{coins}</T>
+                  <T variant="rewardValue" tone="textAccent" align="right" style={styles.rewardBoard}>{w.boardCoins[i]}</T>
+                  <View style={styles.rewardRule} />
+                </View>
               ))}
             </View>
-            {w.guildCoins.map((coins, i) => (
-              <View key={i} style={[row, { padding: 14 }]}>
-                <T variant="coinValue" style={{ flex: 1 }}>
-                  {["1st", "2nd", "3rd"][i]}
-                </T>
-                {[coins, w.boardCoins[i]].map((amount, k) => (
-                  <View key={k} style={{ flex: 1 }}>
-                    <CoinAmount size={20} amount={amount} />
-                  </View>
-                ))}
-              </View>
-            ))}
-            <View style={[row, { padding: 14 }]}>
-              <T variant="rowLabel" style={{ flex: 1 }}>
-                Participation
-              </T>
-              <CoinAmount size={20} amount={w.participationCoins} />
+            <View style={styles.rewardParticipation}>
+              <FactRow label="Participation" value={`${w.participationCoins} coins`} valueTone="textAccent" />
             </View>
-          </ListGroup>
-          <T>
-            Earn guild or participation coins, plus your best individual reward.
-            Rewards follow a {r.reviewHours}-hour review.
-          </T>
-          {round?.seasonKind !== "official" && (
-            <Note heading="Beta preseason" body="Round coins only." />
-          )}
-          <Note
-            heading="Official seasons"
-            body={`A guild podium needs two scoring guilds. Qualify in ${w.seasonItemRounds} released rounds for gear. Qualifying champion members earn ${w.championCoins} coins.`}
-          />
-        </>
-      )}
+            <RuleText
+              style={styles.rewardsNote}
+              box={71}
+              body={`Claim ${s.minimumCells} qualifying places across activities for participation. Results follow review.`}
+            />
+            {official ? (
+              <RuleText
+                body={`A guild podium needs two scoring guilds. Qualify in ${w.seasonItemRounds} released rounds for gear. Qualifying champion members earn ${w.championCoins} coins.`}
+                box={0}
+              />
+            ) : null}
+          </>
+        )}
+      </View>
     </>
   );
 }
@@ -1249,28 +1166,30 @@ export function Visibility() {
   const api = useApi(),
     router = useRouter();
   const { value, reload } = useRead(useCallback(() => api.visibility(), [api]));
+  const { value: state } = useRead(useCallback(() => api.state(), [api]));
   const [busy, set] = useState(false),
     [error, fail] = useState(false);
+  const beta = state?.season?.kind === "beta";
   return (
-    <SheetFrame testID="frontier-visibility">
-      <T variant="title">Ranking visibility</T>
-      <Note
-        heading="Friends and guildmates"
-        body="They can see your name and individual scores."
-      />
+    <PushedScreen title="Ranking visibility" testID="frontier-visibility" onBack={() => router.back()}>
+      <T variant="setupStep" tone="textAccent" style={styles.visibilityKicker}>
+        {((beta ? "Beta   /   " : "") + "Individual boards").toUpperCase()}
+      </T>
+      <T variant="blockHeading" accessibilityRole="header" style={styles.visibilityHead}>
+        Friends and guildmates
+      </T>
+      <T variant="explanation" tone="textSecondary" style={styles.visibilityBody}>
+        They can see your name and individual scores.
+      </T>
       {value ? (
-        <Card style={row}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <T variant="cardTitle">Show on global boards</T>
-            <T variant="subtitle" tone="textSecondary">
-              Allow other Wayborn players to see your ranking.
-            </T>
-          </View>
-          <Switch
-            accessibilityLabel="Show on global boards"
+        <View style={styles.visibilitySwitch}>
+          <SwitchRow
+            testID="frontier-public-boards"
+            title="Show on global boards"
+            detail="Other players can see your rank"
             value={value.publicBoards}
             disabled={busy}
-            onValueChange={async (next) => {
+            onChange={async (next) => {
               set(true);
               const result = await api.setVisibility(next);
               set(false);
@@ -1278,33 +1197,120 @@ export function Visibility() {
               if (result) reload();
             }}
           />
-        </Card>
+        </View>
       ) : (
         <Waiting failed={value === null} reload={reload} />
       )}
-      <T>Blocked players stay hidden. Your route and location stay private.</T>
+      <View style={styles.visibilityNotice}>
+        <InfoNotice icon="lock" iconColor={color.textPrimary} minHeight={82} text="Blocked players stay hidden. Your route and location stay private." />
+      </View>
       {error && (
-        <T tone="textDanger">Couldn’t confirm the change. Try again.</T>
+        <T variant="explanation" tone="textDanger">Couldn’t confirm the change. Try again.</T>
       )}
-      <Button label="Done" onPress={() => router.back()} />
-    </SheetFrame>
+      <View style={styles.visibilityDone}>
+        <Button label="Done" onPress={() => router.back()} />
+      </View>
+    </PushedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  scene: { height: 152, borderRadius: radius.card, overflow: "hidden", backgroundColor: color.backgroundDeep },
-  sceneArt: { position: "absolute", left: 0, bottom: 0, width: "100%", height: "100%" },
-  pills: { flexDirection: "row", justifyContent: "space-between", padding: 13 },
-  pill: { height: 32, paddingHorizontal: 18, borderRadius: 16, justifyContent: "center", backgroundColor: color.backgroundDeep },
-  upcoming: { gap: 8 },
-  gear: { width: 26, height: 26 },
-  race: { flexDirection: "row", alignItems: "center", gap: 20, minHeight: 60 },
-  // Spacing from the approved frame 52; the screen adds 10 between blocks.
-  raceHead: { marginTop: 15, gap: 3 },
-  racers: { marginTop: 9 },
-  raceRule: { marginTop: 7 },
-  moreLinks: { marginTop: -10 },
-  overviewScene: { marginTop: 9 },
-  raceArt: { width: 38, alignItems: "center" },
+  headerActions: { flexDirection: "row", alignItems: "center", gap: 11, marginRight: -2.5 },
+  // design/journeys F16 to F18: the kicker 35 pt under the switch (less the screen's 10 pt gap), then each block
+  // at its frame position.
+  rulesTabs: { marginTop: 25 },
+  rulesKicker: { paddingHorizontal: 2 },
+  ruleTitle: { lineHeight: 29, paddingHorizontal: 2 },
+  ruleBody: { justifyContent: "center", paddingHorizontal: 2 },
+  ruleLines: { lineHeight: 18 },
+  scoreHow: { marginTop: 24 },
+  scoreRows: { marginTop: 18 },
+  scoreGuild: { marginTop: 39 },
+  scoreIndividual: { marginTop: 24 },
+  scheduleTitle: { marginTop: 29 },
+  scheduleRows: { marginTop: 30 },
+  scheduleSync: { marginTop: 51 },
+  scheduleNotice: { marginTop: 44 },
+  rewardsIntro: { marginTop: 29 },
+  rewardHead: { flexDirection: "row", alignItems: "center", marginTop: 46 },
+  rewardPlace: { width: 126, paddingLeft: 3 },
+  rewardGuildHead: { flex: 1, marginLeft: 2 },
+  rewardBoardHead: { paddingRight: 4 },
+  rewardRows: { marginTop: 20 },
+  rewardRow: { flexDirection: "row", alignItems: "center", height: 55 },
+  rewardGuild: { flex: 1, marginLeft: 3, lineHeight: 55 },
+  rewardBoard: { paddingRight: 7, lineHeight: 55 },
+  rewardRule: { position: "absolute", left: 0, right: 0, bottom: 1, height: 1, backgroundColor: color.separator },
+  rewardParticipation: { marginTop: 7 },
+  rewardsNote: { marginTop: 28 },
+  waiting: { gap: 12, paddingTop: 24 },
+  note: { gap: 10 },
+  pressed: { opacity: 0.82 },
   grow: { flex: 1 },
+  upcoming: { gap: 8 },
+  // design/journeys 52: the scene at 114, "Guild race" at 312, the facts at 350, the first place at 400.
+  overviewScene: { marginTop: 3 },
+  raceHead: { marginTop: 11, gap: 0 },
+  raceMeta: { minHeight: 29, marginTop: 13 },
+  racers: { marginTop: 6 },
+  raceLinks: { marginTop: 2 },
+  // design/journeys F05 to F07.
+  boardHead: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 29, marginTop: 12 },
+  boardChoices: { marginTop: 22, marginHorizontal: -2 },
+  modeChoices: { marginTop: 4, marginHorizontal: -2 },
+  review: { marginTop: 21 },
+  reveal: { marginTop: 21 },
+  boardScene: { marginTop: 19 },
+  heroRows: { marginTop: 15 },
+  revealRows: { marginTop: 34 },
+  boardRows: { marginTop: 61 },
+  boardLinks: { marginTop: "auto", paddingTop: 20, marginBottom: -6 },
+  boardRule: { marginTop: 7 },
+  // design/journeys F08.
+  kicker: { marginTop: 23, paddingHorizontal: 2 },
+  crest: { alignItems: "center", marginTop: 30 },
+  guildTotal: { marginTop: 4 },
+  countNotice: { marginTop: 25 },
+  contributions: { marginTop: 24 },
+  // design/journeys F04.
+  historyScene: { marginTop: 6 },
+  historyRows: { marginTop: 93 },
+  historyGear: { marginTop: 64 },
+  seasonHead: { marginTop: -65, marginBottom: 35 },
+  seasonHeadNext: { marginTop: 24, marginBottom: 14 },
+  // design/journeys F01.
+  seasonScene: { marginTop: 3 },
+  seasonName: { marginTop: 24 },
+  seasonState: { marginTop: 20 },
+  resetLabel: { lineHeight: 34 },
+  resetValue: { marginTop: 6 },
+  discovery: { marginTop: 42 },
+  seasonLinks: { marginTop: "auto", marginBottom: -19 },
+  // design/journeys F02.
+  resetScene: { marginTop: 55 },
+  resetTitle: { marginTop: 62 },
+  resetBody: { marginTop: 47, paddingHorizontal: 2, lineHeight: 18 },
+  resetAction: { marginTop: "auto", marginBottom: 28 },
+  // design/journeys F03, F09: a full-width scene.
+  gearKicker: { marginTop: 16, paddingHorizontal: 1 },
+  gearStage: { marginTop: 17 },
+  gearMap: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 4, paddingHorizontal: 2, minHeight: 52 },
+  gearMini: { width: 42, height: 49 },
+  gearRows: { marginTop: 18 },
+  gearRow: { flexDirection: "row", alignItems: "center", gap: 18, height: 78, paddingLeft: 3, paddingRight: 12, borderBottomWidth: 1, borderBottomColor: color.separator },
+  gearArt: { width: 53, height: 53 },
+  rewardStage: { marginTop: 38 },
+  rewardsTitle: { marginTop: 41 },
+  rewardsMeta: { marginTop: 23, minHeight: 40 },
+  payouts: { marginTop: 23 },
+  payout: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: color.separator },
+  rewardsAction: { marginTop: "auto", marginBottom: 19 },
+  rules: { marginTop: 26 },
+  // design/journeys F10.
+  visibilityKicker: { marginTop: 33, paddingHorizontal: 2 },
+  visibilityHead: { marginTop: 36, paddingHorizontal: 2, lineHeight: 29 },
+  visibilityBody: { marginTop: 27, paddingHorizontal: 2 },
+  visibilitySwitch: { marginTop: 67 },
+  visibilityNotice: { marginTop: 37 },
+  visibilityDone: { marginTop: "auto" },
 });

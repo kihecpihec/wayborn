@@ -1,4 +1,4 @@
-import { Text, type TextProps } from "react-native";
+import { Platform, Text, type TextProps } from "react-native";
 import { color as colors, type ColorRole } from "./tokens";
 import {
   assertDisplaySafe,
@@ -15,6 +15,10 @@ export type AppTextProps = TextProps & {
   chrome?: boolean;
   align?: "left" | "center" | "right";
 };
+
+// A single line on the web is "nowrap", which collapses the designs' spaced separators ("PINNED   /   LOOPKEEPER");
+// native text keeps every space already.
+const keepSpaces = { whiteSpace: "pre" } as object;
 
 /** The only text primitive for design-system UI. */
 export function AppText({
@@ -38,6 +42,7 @@ export function AppText({
         typography[variant],
         { color: colors[tone] },
         align && { textAlign: align },
+        rest.numberOfLines === 1 && Platform.OS === "web" && keepSpaces,
         style,
       ]}
     >

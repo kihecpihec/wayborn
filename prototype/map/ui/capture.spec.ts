@@ -8,7 +8,7 @@ import { stubGps } from './gps';
 async function registerNamed(page: Page) {
   await registerOnly(page);
   const name = `P${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
-  await page.getByLabel('Username', { exact: true }).fill(name);
+  await page.getByLabel('Player name', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Save name', exact: true }).click();
   // The username step is done; the rest of onboarding is skipped as usual.
   await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
@@ -23,13 +23,13 @@ async function registerNamed(page: Page) {
 test('CAPTURE-06: closing a loop previews it, explains ownership once and shows a pending capture', async ({ page }) => {
   await stubGps(page, 'loop');
   const name = await registerNamed(page);
-  await expect(home(page).getByRole('button', { name: 'Choose a username to capture' })).toHaveCount(0);
+  await expect(home(page).getByRole('button', { name: 'Choose a name', exact: true })).toHaveCount(0);
   await pressStart(page);
   const sheet = page.getByTestId('first-capture');
   await expect(sheet).toContainText(`under your username ${name}`, { timeout: 30000 });
   await sheet.getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(home(page).getByTestId('capture-estimate')).toContainText(/Capture ≈ [0-9.,]+ (ha|m²)/);
+  await expect(home(page).getByTestId('capture-estimate')).toContainText(/Estimated capture of [0-9.,]+ (ha|m²)/);
   await expect.poll(() => map(page).locator('body').evaluate(() => (window as unknown as { wbTerritory: { loops(): number } }).wbTerritory.loops())).toBe(1);
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
@@ -61,7 +61,7 @@ test('CAPTURE-07: a player without a username is offered one on the Map and reco
   await stubGps(page, 'loop');
   await registerOnly(page);
   await finishOnboarding(page);
-  await expect(home(page).getByRole('button', { name: 'Choose a username to capture' })).toBeVisible();
+  await expect(home(page).getByRole('button', { name: 'Choose a name', exact: true })).toBeVisible();
   await pressStart(page);
   await expect(home(page).getByTestId('map-hud').getByText(/^0\.[3-9]\d km$/)).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('first-capture')).toHaveCount(0);

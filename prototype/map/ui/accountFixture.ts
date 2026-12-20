@@ -34,7 +34,7 @@ export async function registerOnly(page: Page) {
   const password = randomUUID();
   await page.goto("/");
   await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Begin your story" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
   await page.getByLabel("Email", { exact: true }).filter({ visible: true }).last().fill(email);
   await page.getByLabel("Password", { exact: true }).filter({ visible: true }).last().fill(password);
   await page
@@ -56,9 +56,9 @@ export async function finishOnboarding(page: Page) {
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
 }
 
-/** ENT-04 "Choose a name later". */
+/** ENT-04 "Choose later" (design/journeys 41). */
 export async function skipUsername(page: Page) {
-  await page.getByRole("button", { name: "Choose a name later", exact: true }).click();
+  await page.getByRole("button", { name: "Choose later", exact: true }).click();
 }
 
 /** ENT-05 "Use Walker for now": the player starts as Walker. */
@@ -69,7 +69,7 @@ export async function skipSpecialization(page: Page) {
 /** Signs in with email and password from wherever account entry opened. */
 export async function signIn(page: Page, email: string, password: string) {
   const fromWelcome = page.getByRole("button", { name: "Sign in with email", exact: true });
-  const signInTitle = page.getByRole("heading", { name: "Welcome back" });
+  const signInTitle = page.getByRole("heading", { name: "Sign in", exact: true });
   // Entry opens on Welcome for a new device and on Sign in after a sign-out.
   await expect(fromWelcome.or(signInTitle).first()).toBeVisible();
   if (await fromWelcome.isVisible()) await fromWelcome.click();

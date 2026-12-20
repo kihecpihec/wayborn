@@ -32,7 +32,7 @@ test('DELETE-01: deletion needs the typed word, can be cancelled, keeps the acco
   await page.unroute('**/rest/v1/rpc/account_erase');
 
   await confirm.click();
-  await expect(page.getByRole('heading', { name: /Welcome back|Sign in/ }).or(page.getByRole('button', { name: 'Create account', exact: true })).first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true }).or(page.getByRole('button', { name: 'Create account', exact: true })).first()).toBeVisible();
   const leftovers = await page.evaluate(() => Object.keys(localStorage).filter((key) => /^wayborn\.(economy|map-style|guild-layer|specialization|onboarding|capture-explained|display-name|push)\./.test(key)));
   expect(leftovers).toEqual([]);
   // The account no longer exists.

@@ -19,7 +19,7 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
   expect(error).toBeNull();
 
   await pressStart(page);
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await page.getByTestId('open-inbox').filter({ visible: true }).click();
   const inbox = page.getByTestId('inbox-screen');
@@ -33,7 +33,7 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
   await expect(loss.getByTestId('loss-shape')).toBeVisible();
   // The adventure was neither paused, finished nor discarded by following the alert.
   const banner = loss.getByTestId('active-adventure-banner');
-  await expect(banner.getByText('Recording · Walk', { exact: true })).toBeVisible();
+  await expect(banner.getByLabel(/^Recording · Walk, /)).toBeVisible();
   const first = (await banner.innerText()).match(/\d+:\d\d/)![0];
   await expect.poll(async () => (await banner.innerText()).match(/\d+:\d\d/)![0], { timeout: 5000 }).not.toBe(first);
 });
@@ -52,7 +52,10 @@ test('M6 screens: friends, find, feed, notifications and blocked players render'
   await page.getByRole('button', { name: 'Find players', exact: true }).click();
   await page.getByLabel('Search by display name').filter({ visible: true }).fill('zz_nobody');
   await expect(page.getByText('No players found.')).toBeVisible();
+  // Requests have their own view of the same route (design/journeys J07).
+  await page.goto('/find?view=requests');
   await expect(page.getByText('No requests waiting.')).toBeVisible();
+  await page.goBack();
   await page.goBack();
   await page.goBack();
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
@@ -150,8 +153,8 @@ test('FEED-11: Activity sharing defaults to Friends for a new player and a chang
   await page.getByTestId('settings-sharing').click();
   const screen = page.getByTestId('sharing-screen');
   await expect(screen.getByTestId('sharing-friends')).toBeChecked();
-  await expect(screen.getByText('Routes and location stay private.', { exact: true })).toBeVisible();
-  await expect(screen.getByText('Past adventures keep their settings.', { exact: false })).toBeVisible();
+  // design/journeys 63: routes stay private and earlier adventures keep their own settings.
+  await expect(screen.getByText('Routes and live locations stay private. Earlier adventures keep their settings.', { exact: true })).toBeVisible();
   await screen.getByTestId('sharing-private').click();
   await expect(screen.getByTestId('sharing-private')).toBeChecked();
   await expect(screen.getByText('New adventures are visible only to you.', { exact: false })).toBeVisible();
@@ -262,8 +265,13 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await expect(sheet.getByTestId('result-capture')).toContainText('+70 XP');
   await expect(sheet.getByTestId('result-total')).toContainText('+110 XP');
   await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
+  // The row opens "Share this walk" with Friends and Private (design/journeys E12).
   await sheet.getByText('Shared with friends').click();
-  await expect(sheet.getByRole('button', { name: 'Stop sharing' })).toBeVisible();
+  const share = page.getByTestId('share-sheet');
+  await expect(share.getByText('Share this walk')).toBeVisible();
+  await expect(share.getByRole('menuitem', { name: 'Private' })).toBeVisible();
+  await share.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(share).toBeHidden();
   for (const [width, height] of [
     [390, 844],
     [375, 667],
@@ -280,12 +288,14 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await page.route('**/rpc/capture_audience_get', (route) =>
     route.fulfill({ status: 400, json: { message: 'offline' } }),
   );
-  await sheet.getByRole('button', { name: 'Stop sharing' }).click();
+  await sheet.getByText('Shared with friends').click();
+  await share.getByRole('menuitem', { name: 'Private' }).click();
   await expect(sheet.getByRole('button', { name: 'Retry sharing check' })).toBeVisible();
   await expect(sheet.getByText('Shared with friends')).toHaveCount(0);
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
   await page.goto('/adventure/unknown');
-  await expect(page.getByText('Adventure unavailable')).toBeVisible();
+  await expect(page.getByText('Recovery unavailable')).toBeVisible();
+  await expect(page.getByText('Can’t open this adventure')).toBeVisible();
   await expect(page.getByText('Adventure complete')).toHaveCount(0);
 });
 
@@ -317,7 +327,8 @@ test('FRIENDS-02: an unsuccessful block leaves the profile open and authorizatio
   await expect(page.getByTestId('friend-card')).toBeVisible();
   await page.getByRole('button', { name: 'More for Forest' }).click();
   await page.getByRole('menuitem', { name: 'Block' }).click();
-  await page.getByRole('button', { name: 'Block', exact: true }).click();
+  // design/journeys J04: the confirmation reads "Block player".
+  await page.getByRole('button', { name: 'Block player', exact: true }).click();
   await expect(page.getByText('Player unavailable. Nothing was blocked.')).toBeVisible();
   await expect(page.getByTestId('friend-card')).toBeVisible();
   await page.clock.fastForward(300_001);

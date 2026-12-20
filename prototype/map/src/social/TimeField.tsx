@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Platform, View } from "react-native";
 import DateTimePicker, { type DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { PairRow } from "../ui";
+import { FactRow } from "../ui";
 import { minutesToClock } from "./model";
 
 const toDate = (minutes: number) => {
@@ -30,7 +30,7 @@ export function TimeField({ label, minutes, onChange, testID }: { label: string;
   };
   return (
     <View testID={testID}>
-      <PairRow label={label} value={minutesToClock(open && ios ? draft : minutes)} onPress={toggle} accessibilityHint={open ? "Closes the time picker" : "Opens the time picker"} />
+      <FactRow role="button" label={label} value={minutesToClock(open && ios ? draft : minutes)} onPress={toggle} accessibilityHint={open ? "Closes the time picker" : "Opens the time picker"} />
       {open ? (
         <DateTimePicker value={toDate(ios ? draft : minutes)} mode="time" display={ios ? "spinner" : "default"} is24Hour minuteInterval={1} onChange={change} accessibilityLabel={`${label} time`} />
       ) : null}

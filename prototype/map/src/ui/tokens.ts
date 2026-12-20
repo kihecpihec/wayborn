@@ -78,55 +78,95 @@ export const fontFamilyTokens = {
 } as const;
 
 /**
+ * The approved Journeys palette (design/journeys/Wayborn.fig), read from the fills and
+ * strokes used across its 221 frames. Semantic roles below take their values from it.
+ */
+export const journeys = {
+  background: "#101d34",
+  surface: "#1d304d",
+  rule: "#324764",
+  raised: "#3b5272",
+  deep: "#0a1427",
+  text: "#f9faff",
+  textSecondary: "#b8c9dd",
+  gold: "#ffce51",
+  onAccent: "#141821",
+  mint: "#88edc0",
+  danger: "#ff9c98",
+  info: "#9bc9ff",
+  portraitWell: "#51472b", // map chip portrait (05)
+  portraitWellPlayer: "#3c3b64", // other players' round portraits (design/journeys 33, 34, 35)
+  silver: "#c6deff", // second place: plinth edge, medal and points (design/journeys S01)
+  bronze: "#ffa579", // third place (design/journeys S01)
+  lavender: "#bca8ff", // a provisional or waiting place and the standings state symbols (design/journeys S06, S10, S08)
+  mapControl: "#101d34f0", // round map buttons, 94% (05)
+  mapPill: "#101d34f2", // season countdown pill, 95% (05)
+  scrim: "#0a1427c4", // behind a confirmation, deep at 77% (70, M09)
+  dangerFill: "#a63949", // destructive confirm button (M09)
+  actionSheet: "#182944", // action sheets (U07, U08)
+  actionSheetScrim: "#0a14279e", // behind an action sheet, deep at 62% (U07, U08)
+  dragHandle: "#67697e", // an action sheet's handle (U07, U08)
+  switchOff: "#51546b", // an off switch's track (62 "Guild news")
+} as const;
+
+/**
  * Semantic colour roles for the dark native chrome ("Native experience. Pixelated
  * world."). Values come from the page 03 component boards.
  */
 export const color = {
   // Surfaces
-  background: palette.ink,
+  background: journeys.background,
   backgroundGlow: "#22396a",
-  backgroundDeep: palette.abyss, // story card backing (ENT-06, ENT-07)
-  surfaceRaised: "#ffffff12",
-  surfaceCard: "#1d3254",
-  surfaceGlass: "#12203ab8",
-  surfacePanel: "#12203aeb",
+  backgroundDeep: journeys.deep, // story card backing (ENT-06, ENT-07)
+  surfaceRaised: journeys.surface,
+  /** The chosen row of a single choice (design/journeys 42 "Walker"). */
+  surfaceSelected: journeys.rule,
+  /** The selected pill of a segmented control (design/journeys 06 "Journal / Friends"). */
+  surfaceSelectedPill: journeys.raised,
+  surfaceCard: journeys.surface,
+  surfaceGlass: "#101d34b8",
+  surfacePanel: "#101d34eb",
   /**
    * The design draws sheets and floating panels at #16243ef7 over a 30 pt backdrop
    * blur. Without a blur view the 3% translucency only lets content ghost through,
    * so the app uses the opaque base until a blur or glass material is adopted.
    */
-  surfaceSheet: palette.ink,
-  surfaceSecondaryAction: "#ffffff1f",
+  surfaceSheet: journeys.background,
+  surfaceSecondaryAction: journeys.surface,
+  /** Secondary actions and the selected option on a map sheet (design/journeys 09, 10, 45, 46). */
+  surfaceSheetAction: journeys.rule,
   // Strokes and separators
-  strokeGlass: "#ffffff33",
-  strokeCard: "#ffffff1a",
-  strokeSheet: "#ffffff1f",
-  strokeField: "#ffffff2e",
-  separator: "#ffffff14",
+  strokeGlass: journeys.raised,
+  strokeCard: journeys.rule,
+  strokeSheet: journeys.rule,
+  strokeField: journeys.raised,
+  separator: journeys.rule,
   // Text on dark surfaces
-  textPrimary: "#ffffff",
-  textSecondary: palette.mist,
+  textPrimary: journeys.text,
+  textSecondary: journeys.textSecondary,
   textTertiary: "#8ea3c6",
-  textOnGold: palette.ink,
-  textOnGreen: palette.ink,
-  textAccent: palette.gold,
-  textDanger: palette.rivalSoft,
-  textSuccess: palette.green,
+  textOnGold: journeys.onAccent,
+  textOnGreen: journeys.onAccent,
+  textAccent: journeys.gold,
+  textDanger: journeys.danger,
+  textSuccess: journeys.mint,
+  textInfo: journeys.info, // privacy and map notices (T01 lock, T04 map)
   // Actions and accents
-  actionPrimary: palette.gold,
-  accent: palette.gold,
-  accentTint: "#ffcc4329",
+  actionPrimary: journeys.gold,
+  accent: journeys.gold,
+  accentTint: "#ffce5129",
   accentEstimate: "#ffcc4366",
   dangerTint: "#dd5f4733",
-  successTint: "#69d7a02e", // ENT-17/18 "Your adventures are safe" tile
+  successTint: "#88edc02e", // ENT-17/18 "Your adventures are safe" tile
   stageRingOuter: "#ffcc4344", // ENT-11 entry glow (dashed)
   stageRingInner: "#ffcc4388",
   locationPulse: "#ffcc4366", // ENT-06 dashed pulse under the avatar
-  success: palette.green,
-  danger: palette.rivalSoft,
+  success: journeys.mint,
+  info: journeys.info,
+  danger: journeys.danger,
   // Progress
-  progressTrack: "#ffffff24",
-  progressTrackCompact: "#ffffff33",
+  progressTrack: journeys.rule,
+  progressTrackCompact: journeys.rule,
   // Indicators
   indicatorInactive: "#ffffff33",
   dotInactive: "#ffffff40",
@@ -143,7 +183,7 @@ export const color = {
   // Shadows
   shadowGlass: "#0a122459",
   shadowSheet: "#0a122466",
-  shadowGold: "#ffcc4366",
+  shadowGold: "#ffce5166",
   // Google brand (Google's approved colours; never recolour)
   googleSurface: "#ffffff",
   googleStroke: "#747775",
@@ -154,6 +194,7 @@ export type ColorRole = keyof typeof color;
 
 export const radius = {
   sheet: 34,
+  button: 17,
   panel: 28,
   rewardCard: 24,
   card: 22,
@@ -177,7 +218,8 @@ export const layout = {
    * Use the stricter token value.
    */
   minTouchTarget: tokenNumbers.targetMin,
-  buttonHeight: 56,
+  /** Journeys buttons: 54 pt, radius 17 (design/journeys, 100+ instances). */
+  buttonHeight: 54,
   chipHeight: 32,
   fieldHeight: 54,
   glassButtonSize: 44,

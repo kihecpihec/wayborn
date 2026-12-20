@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
-import { AppText as T, AvatarPortrait, Icon, color as c, palette, radius, ListGroup, type IconName } from "../ui";
+import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, type IconName } from "../ui";
+import { PlayerPortrait } from "../social/parts";
 import { Emblem } from "../guild/parts";
 import { composedLargeUri, faceUri } from "../avatar/spriteUris";
 import { dawn, dusk, crown } from "./art";
@@ -75,6 +76,79 @@ export function Scene({
       <Image source={{ uri: night ? dusk : dawn }} resizeMode="stretch" style={StyleSheet.absoluteFill} />
       {children}
     </View>
+  );
+}
+/** The season's landscape card (design/journeys F01, F02, F04, 52, F05, F14): 354 × 173, 19 pt corners. */
+export function SeasonHero({ night = false, style }: { night?: boolean; style?: object }) {
+  const [width, setWidth] = useState(354);
+  // The 160 × 96 art fills the width and is cropped top and bottom, as in the frames.
+  const height = (width * 96) / 160;
+  return (
+    <View
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+      style={[{ height: 173, marginHorizontal: -2, overflow: "hidden", borderRadius: 19, backgroundColor: c.backgroundDeep }, style]}
+    >
+      <Image
+        source={{ uri: night ? dusk : dawn }}
+        resizeMode="stretch"
+        style={[{ position: "absolute", left: 0, width, height, top: (173 - height) / 2 }, { imageRendering: "pixelated" } as object]}
+        accessibilityIgnoresInvertColors
+      />
+    </View>
+  );
+}
+/**
+ * A place in a race (design/journeys 52, F05 to F07): the rank in a 44 pt column, a 38 pt crest or 36 pt portrait,
+ * the name over "Your guild" or "You" in mint, and the points, ruled from the name.
+ */
+export function RankRow({ entry, place, note }: { entry: Entry; place: number; note?: string | null }) {
+  const sub = entry.mine ? (entry.emblem ? "Your guild" : "You") : null;
+  const label = [entry.rank ? "#" + entry.rank : null, entry.name, sub, points(entry.score), note].filter(Boolean).join(", ");
+  return (
+    <View style={styles.rank} accessible accessibilityLabel={label}>
+      <T variant="pairValue" tone="textSecondary" align="center" style={styles.rankNumber}>
+        {entry.rank ?? place}
+      </T>
+      <View style={styles.rankArt}>
+        {entry.emblem ? (
+          <Emblem id={entry.emblem} width={32} />
+        ) : (
+          <PlayerPortrait look={entry.look ?? null} size={36} well={entry.mine ? journeys.portraitWell : undefined} />
+        )}
+      </View>
+      <View style={styles.rankText}>
+        <T variant="rowLabel" numberOfLines={1} style={styles.rankName}>
+          {entry.name}
+        </T>
+        {sub ? (
+          <T variant="rowNote" tone="textSuccess" style={styles.rankSub}>
+            {sub}
+          </T>
+        ) : null}
+      </View>
+      <T variant="cutoffValue" style={styles.rankPoints}>
+        {points(entry.score)}
+      </T>
+      <View style={styles.rankRule} />
+    </View>
+  );
+}
+/** A member's share of the guild total (design/journeys F08): 42 pt portrait, name and points in a 74 pt row. */
+export function ContributionRow({ name, look, score, mine }: { name: string; look: object | null | undefined; score: number; mine: boolean }) {
+  return (
+    <FlatRow
+      ruled
+      small
+      height={74}
+      title={name}
+      accessibilityLabel={[name, mine ? "You" : null, points(score)].filter(Boolean).join(", ")}
+      leading={<PlayerPortrait look={look ?? null} well={mine ? journeys.portraitWell : undefined} />}
+      trailing={
+        <T variant="headNote" tone={mine ? "textSuccess" : "textPrimary"} style={styles.contributionPoints}>
+          {points(score)}
+        </T>
+      }
+    />
   );
 }
 export function Sprite({ entry, size = 32, full = false }: { entry: Entry; size?: number; full?: boolean }) {
@@ -294,3 +368,15 @@ export function Glints({ still }: { still: boolean }) {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  rank: { flexDirection: "row", alignItems: "center", height: 60, marginHorizontal: -4 },
+  rankNumber: { width: 44 },
+  rankArt: { width: 38, height: 38, marginLeft: 10, alignItems: "center", justifyContent: "center" },
+  rankText: { flex: 1, marginLeft: 14, justifyContent: "center" },
+  rankName: { lineHeight: 24 },
+  rankSub: { marginTop: -2 },
+  rankPoints: { marginLeft: 8, marginRight: 27, textAlign: "right" },
+  rankRule: { position: "absolute", left: 106, right: 0, bottom: 0, height: 1, backgroundColor: c.separator },
+  contributionPoints: { marginRight: 1 },
+});

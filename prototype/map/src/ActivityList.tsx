@@ -1,10 +1,10 @@
-// Activity (design/simplicity 06, 57, 33): the private journal of finished adventures, newest
+// Activity (design/journeys 06, 57, 33): the private journal of finished adventures, newest
 // first in Today and Earlier, and the friends feed. A row opens the same result sheet as the
 // Map (NAV-02), which holds the full breakdown. The active adventure is not listed here; the
 // banner above the tab bar shows it (NAV-03, NAV-06).
 import React from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { TabScreen } from "./navigation/TabScreen";
 import { useSync } from "./SyncProvider";
 import { syncChip, type SyncChip } from "./sync/syncCopy";
@@ -16,19 +16,19 @@ import { journalTitle } from "./journalTitle";
 import { summaryDistance, summaryDuration } from "./progressDisplay";
 import {
   AppText,
-  BlockHead,
   Button,
   FlatRow,
-  GlassRoundButton,
+  HeaderIconButton,
   Icon,
+  InfoNotice,
+  LandscapeState,
   MapNotice,
   ModeArt,
-  Rule,
   Segmented,
+  TextAction,
   color,
-  haptics,
-  modeArt,
 } from "./ui";
+import { BACKDROP_STILLS } from "./showcase/sources.generated";
 import { FriendsFeed } from "./social/FriendsFeed";
 import { useSocial } from "./social/SocialProvider";
 
@@ -42,8 +42,10 @@ function journalStatus(state: string, xp: number | null, sync: SyncChip, capture
   if (xp !== null) return { label: `+${xp} XP`, tone: "textSuccess" };
   if (state === "rejected") return { label: "Not accepted", tone: "textDanger" };
   // A closed loop that still waits for the server stays visible as pending (CAPTURE-06).
-  if (sync.state === "waiting" || sync.state === "offline") return { label: captured ? "Capture pending" : "Waiting to sync", tone: "textAccent" };
-  return { label: sync.label, tone: "textAccent" };
+  if (sync.state === "waiting" || sync.state === "offline" || sync.state === "retrying") return { label: captured ? "Capture pending" : "Pending", tone: "textAccent" };
+  // A journal row has room for a short status (design/journeys 06); the sync card keeps the full sentence.
+  const short: Partial<Record<SyncChip["state"], string>> = { uploading: "Syncing", clock: "Check time", signin: "Sign in again" };
+  return { label: short[sync.state] ?? sync.label, tone: "textAccent" };
 }
 
 type Entry = {
@@ -54,12 +56,23 @@ type Entry = {
   meters: number | null;
   milliseconds: number | null;
   status: Status;
+  /** Still waiting for the server (not confirmed or refused). */
+  pending: boolean;
 };
 
 export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const router = useRouter();
   const social = useSocial();
   const [tab, setTab] = React.useState<"journal" | "friends">("journal");
+  // FEED-12: an inbox link opens Friends on one story; "Back to friends" clears it.
+  const params = useLocalSearchParams<{ view?: string; story?: string }>();
+  const link = params.view === "friends" ? (params.story ?? "") : null;
+  const [followed, setFollowed] = React.useState<string | null>(null);
+  if (link !== followed) {
+    setFollowed(link);
+    if (link !== null) setTab("friends");
+  }
+  const story = tab === "friends" && typeof params.story === "string" && params.story ? params.story : undefined;
   const { walks, session, lastFinished, finishedAt, saveError, saving, finish, activeWalkId, capturePreview } = useWalkSession();
   const sync = useSync();
   const online = useOnline();
@@ -96,6 +109,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             lastFinished?.number === walk.number && session.phase === "finished" && capturePreview.cells.size
               ? { label: "Capture pending · this browser only", tone: "textAccent" }
               : { label: "Not synced · this browser only", tone: "textSecondary" },
+          pending: false,
         }))
       : recent.map((entry) => {
           const summary = stored[entry.id]?.summary ?? null;
@@ -116,6 +130,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
               syncChip(entry, { available, online, formatTime: time }),
               Boolean(stored[entry.id]?.capture?.cells.length),
             ),
+            pending: !confirmed && entry.state.state !== "rejected",
           };
         });
   entries.sort((a, b) => b.at - a.at);
@@ -125,50 +140,76 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
   const empty = walks.status !== "loading" && walks.status !== "failed" && !walks.refreshFailed && entries.length === 0;
   const scope = walks.status === "unavailable" ? "This browser session only" : "Private journal";
 
+  const pendingIn = (list: Entry[]) => list.some((e) => e.pending);
+  const syncAction = available && waiting > 0 ? (
+    <TextAction
+      compact
+      testID="sync-now"
+      label={syncing ? "Syncing…" : "Sync now"}
+      accessibilityLabel={`${syncing ? "Syncing" : "Sync now"}, ${waiting} pending`}
+      disabled={syncing}
+      onPress={() => sync.trigger("manual")}
+    />
+  ) : null;
+  // The notice follows the first block with an adventure that waits for the server (design/journeys 06).
+  const noticeAfter = pendingIn(today) ? "today" : pendingIn(earlier) ? "earlier" : null;
+
   const renderEntry = (entry: Entry) => {
+    const title = journalTitle(entry.mode, entry.at);
     const figures = [
       entry.meters === null ? null : summaryDistance(entry.meters),
       entry.milliseconds === null ? null : summaryDuration(entry.milliseconds),
-    ].filter(Boolean).join("   ·   ");
-    const title = journalTitle(entry.mode, entry.at);
+    ].filter((part): part is string => part !== null);
     return (
-      <Pressable
+      <FlatRow
         key={entry.key}
         testID="adventure-card"
-        accessibilityRole="button"
-        accessibilityLabel={[title, figures, entry.status.label].filter(Boolean).join(", ")}
-        onPress={() => {
-          haptics.selection();
-          onOpen(entry.id);
-        }}
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      >
-        <View style={styles.art}>
-          <ModeArt mode={entry.mode} size={60} />
-        </View>
-        <View style={styles.text}>
-          <AppText variant="listTitle">{title}</AppText>
-          {figures ? <AppText variant="pairValue">{figures}</AppText> : null}
-          <AppText variant="rowDetail" tone={entry.status.tone} style={styles.status}>{entry.status.label}</AppText>
-        </View>
-        <Icon name="chevronRight" size={18} color={color.textSecondary} />
-      </Pressable>
+        ruled
+        small
+        height={76}
+        leading={<ModeArt mode={entry.mode} size={44} />}
+        title={title}
+        detail={figures.length ? figures : undefined}
+        status={entry.status}
+        accessibilityLabel={[title, ...figures, entry.status.label].join(", ")}
+        onPress={() => onOpen(entry.id)}
+      />
     );
   };
+
+  const block = (name: "today" | "earlier", title: string, list: Entry[], first: boolean) =>
+    list.length ? (
+      <View style={first ? styles.firstBlock : styles.laterBlock}>
+        <View style={styles.head}>
+          <AppText variant="blockHeading" accessibilityRole="header" style={styles.grow}>
+            {title}
+          </AppText>
+          {first ? syncAction : null}
+        </View>
+        <View style={name === "today" ? styles.todayRows : styles.earlierRows}>{list.map(renderEntry)}</View>
+        {noticeAfter === name ? (
+          <View style={styles.notice}>
+            <InfoNotice icon="cloudUpload" text="Saved on this device. Rewards appear after sync." minHeight={65} />
+          </View>
+        ) : null}
+      </View>
+    ) : null;
 
   return (
     <TabScreen
       title="Activity"
       headerAccessory={
         <View style={styles.accessory}>
-          <GlassRoundButton
-            testID="open-inbox"
-            icon="bell"
-            accessibilityLabel={social.unread > 0 ? `Inbox, ${social.unread} unread` : "Inbox"}
-            onPress={() => router.push("/inbox")}
-          />
-          {social.unread > 0 ? <View style={styles.unread} pointerEvents="none" /> : null}
-          <GlassRoundButton testID="open-friends" icon="friends" accessibilityLabel="Friends" onPress={() => router.push("/friends")} />
+          <HeaderIconButton testID="open-friends" icon="friends" accessibilityLabel="Friends" onPress={() => router.push("/friends")} />
+          <View>
+            <HeaderIconButton
+              testID="open-inbox"
+              icon="bell"
+              accessibilityLabel={social.unread > 0 ? `Inbox, ${social.unread} unread` : "Inbox"}
+              onPress={() => router.push("/inbox")}
+            />
+            {social.unread > 0 ? <View style={styles.unread} pointerEvents="none" /> : null}
+          </View>
         </View>
       }
     >
@@ -184,9 +225,9 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         />
       </View>
       {tab === "friends" ? (
-        <FriendsFeed />
+        <FriendsFeed story={story} onCloseStory={() => router.setParams({ story: undefined, view: undefined })} />
       ) : (
-        <>
+        <View>
           {saveError !== "" && session.phase !== "finished" && (
             <MapNotice
               kind="storage"
@@ -235,67 +276,47 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             </AppText>
           )}
           {empty && (
-            <View style={styles.empty}>
-              <Image source={modeArt.walk} style={styles.emptyArt} resizeMode="contain" accessibilityIgnoresInvertColors />
-              <AppText variant="pushedTitle" align="center" accessibilityRole="header" style={styles.emptyTitle}>
-                No adventures yet
-              </AppText>
-              <Button variant="secondary" label="Go to Map" onPress={() => router.navigate("/")} style={styles.emptyAction} />
-            </View>
+            // design/journeys 57: the beacon landscape with a footprints mark, then the way to the Map.
+            <LandscapeState
+              style={styles.empty}
+              source={BACKDROP_STILLS.beacon}
+              icon="walk"
+              title="No adventures yet"
+              line="Start on the map. Every saved adventure will appear here."
+              lineBox={66}
+              action={<Button variant="tonal" label="Go to Map" onPress={() => router.navigate("/")} />}
+            />
           )}
-          {today.length > 0 && (
-            <View style={[styles.head, styles.firstHead]}>
-              <BlockHead title="Today" note={scope} />
-            </View>
-          )}
-          {today.map(renderEntry)}
-          {today.length > 0 && earlier.length > 0 && <Rule style={styles.dayRule} />}
-          {earlier.length > 0 && (
-            <View style={[styles.head, today.length ? styles.laterHead : styles.firstHead]}>
-              <BlockHead title="Earlier" note={today.length ? undefined : scope} />
-            </View>
-          )}
-          {earlier.map(renderEntry)}
+          {block("today", "Today", today, true)}
+          {block("earlier", "Earlier", earlier, today.length === 0)}
           {offset > 0 && <Button variant="secondary" label="Show newer" onPress={() => setOffset(n => Math.max(0, n - 20))} />}
           {end > 20 && <Button variant="secondary" label="Show older" onPress={() => setOffset(walks.entries.length - end + 20)} />}
-          {available && waiting > 0 && (
-            <View style={styles.sync}>
-            <FlatRow
-              testID="sync-now"
-              icon="uploading"
-              title={syncing ? "Syncing…" : "Sync now"}
-              value={`${waiting} pending`}
-              valueTone="textAccent"
-              chevron={false}
-              disabled={syncing}
-              accessibilityLabel={`${syncing ? "Syncing" : "Sync now"}, ${waiting} pending`}
-              onPress={() => sync.trigger("manual")}
-            />
+          {entries.length > 0 ? (
+            <View style={styles.scope}>
+              <Icon name="lock" size={15} color={color.textSecondary} />
+              <AppText variant="explanation" tone="textSecondary" style={styles.scopeText}>{scope}</AppText>
             </View>
-          )}
-        </>
+          ) : null}
+        </View>
       )}
     </TabScreen>
   );
 }
 
+// Positions from the 390 × 844 frames of design/journeys 06 and 57: the views at 113, Today at 189,
+// rows of 76 pt from 231, the notice at 324, Earlier at 419 and the private line at 697.
 const styles = StyleSheet.create({
-  accessory: { flexDirection: "row", gap: 10 },
-  unread: { position: "absolute", left: 34, top: 2, width: 12, height: 12, borderRadius: 6, backgroundColor: color.accent },
-  // Spacing from the approved frames 06 and 57; the screen adds 12 between blocks.
-  views: { marginTop: 2 },
-  head: { marginBottom: -6 },
-  firstHead: { marginTop: 15 },
-  laterHead: { marginTop: 11 },
-  dayRule: { marginTop: 5 },
-  sync: { marginTop: 39 },
-  row: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 12, minHeight: 98 },
-  pressed: { opacity: 0.82 },
-  art: { width: 80, alignItems: "center" },
-  text: { flex: 1, gap: 5 },
-  status: { marginTop: 2 },
-  empty: { alignItems: "center", marginTop: 98, paddingBottom: 24 },
-  emptyArt: { width: 126, height: 126 },
-  emptyTitle: { marginTop: 40 },
-  emptyAction: { alignSelf: "stretch", marginTop: 73, minHeight: 52 },
+  accessory: { flexDirection: "row", gap: 9, marginRight: -7 },
+  unread: { position: "absolute", right: 9, top: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
+  views: { marginHorizontal: -2 },
+  grow: { flex: 1 },
+  firstBlock: { marginTop: 20 },
+  laterBlock: { marginTop: 30 },
+  head: { flexDirection: "row", alignItems: "center", minHeight: 29, paddingHorizontal: 2 },
+  todayRows: { marginTop: 13 },
+  earlierRows: { marginTop: 9 },
+  notice: { marginTop: 17 },
+  scope: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 34, marginTop: 15, paddingLeft: 4 },
+  scopeText: { flex: 1 },
+  empty: { marginTop: 18 },
 });

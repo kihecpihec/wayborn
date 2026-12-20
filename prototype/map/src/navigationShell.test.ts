@@ -18,16 +18,16 @@ const session = (
   extra: Partial<Parameters<typeof adventureBanner>[0]> = {},
 ) => adventureBanner({ phase, elapsed: 1122, meters: 2314, hasFix: true, ...extra });
 
-test("the banner shows status, active time and distance as drawn in M2-09 and M2-15", () => {
+test("the banner shows status, distance and active time as drawn in design/journeys 58", () => {
   assert.deepEqual(session("active"), {
     state: "recording",
     title: "Recording · Walk",
-    detail: "18:42 · 2.31 km",
+    detail: "2.31 km · 18:42",
   });
   assert.deepEqual(session("paused"), {
     state: "paused",
     title: "Paused · Walk",
-    detail: "18:42 · 2.31 km",
+    detail: "2.31 km · 18:42",
   });
 });
 
@@ -43,7 +43,7 @@ test("the banner appears for every adventure the player can return to, and only 
   assert.deepEqual(session("interrupted"), {
     state: "attention",
     title: "Interrupted · Walk",
-    detail: "18:42 · 2.31 km",
+    detail: "2.31 km · 18:42",
   });
   // A search that failed before any fix leaves nothing to return to.
   assert.equal(session("interrupted", { hasFix: false }), null);

@@ -956,6 +956,7 @@ Rules:
 - Enforce audience on cards, media and pagination, not only UI.
 - Show historical zone snapshots; no live tracking or raw route endpoints.
 - Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition.
+- A single shared story (20 December 2026 follow-up): an inbox "shared an adventure" opens Activity › Friends on that story. The server returns the card only when the feed would (still shared with Friends, still friends, not blocked); otherwise it says the summary is unavailable without saying why.
 
 End result: A paginated own/friends feed with safe sharing and revocation.
 
@@ -974,6 +975,7 @@ Acceptance scenarios:
 - **FEED-09** (integration): Given An adventure shared automatically, and an older private one; when the player makes the first private, changes the default and shares the older one by hand; then the choice for each adventure wins over the default, the friend's card and inbox notice disappear for the first and nothing re-shares it, and the older one appears in the friend's feed.
 - **FEED-10** (integration): Given A player without a display name, a blocked friend and a stranger; when adventures are confirmed with the default Friends; then nothing is shared without a display name, not even after one is chosen later, the blocked friend and the stranger see and are told nothing, and a shared card carries only its sanctioned fields with an hour-rounded time.
 - **FEED-11** (ui): Given A signed-in new player; when open Settings, then Activity sharing, choose Private, leave and return; then the row shows Friends at first, the screen says what Friends shares and that earlier adventures are unchanged, and the Private choice is kept on return.
+- **FEED-12** (integration): Given A friend's shared adventure opened from the inbox; when the author makes it private, the friendship ends or either player blocks the other; then the single-story read returns unavailable without the reason, and the app shows Summary unavailable with Back to friends instead of any part of the card.
 
 ## NOTIFY: Territory-loss alerts and event inbox
 
@@ -1321,6 +1323,7 @@ Rules:
 - Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.
 - Explicit player enrollment before start. Freeze groups after previous review, using the start snapshot and scores since start. Balance by seeded shuffle within tier, target 30. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.
 - Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.
+- Profile league audience (20 December 2026 follow-up): Only me by default for every player, Friends or Everyone by the player's own choice in Settings › Standings. A profile shows only the player's current confirmed player-league tier (the seat while a round runs, the reviewed result after release), never the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship; Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows no badge, never Bronze. The choice never changes standings or enrollment.
 
 End result: One reviewed transition per player and round with private history and visible cut lines.
 
@@ -1339,6 +1342,8 @@ Acceptance scenarios:
 - **LEAGUES-09** (integration): Given Gold Heron leads four qualifiers in round eight; when review settles once; then Heron promotes to Platinum then starts Silver, independently of player rank.
 - **LEAGUES-10** (integration): Given two roster members claim the same cell and sixteen contribute; when the guild board is read; then count the cell once and sum only the top fifteen contributions.
 - **LEAGUES-11** (integration): Given zero qualifying members; when a round closes; then no one moves.
+- **LEAGUES-12** (integration): Given A seated Silver player who chooses Friends for their league; when a friend, a stranger and a blocked friend open the profile, then the player chooses Only me; then only the friend sees Silver and nothing else about the league; the stranger and the blocked friend see no league; after Only me the friend sees none at the next read.
+- **LEAGUES-13** (integration): Given A player who never chose and a player who chose Everyone without a seat this round; when any signed-in player opens either profile; then neither shows a league badge; nothing defaults to Bronze and the second player's choice is kept for later rounds.
 
 ## INSPECTION: Revealed owner and equipped item inspection
 

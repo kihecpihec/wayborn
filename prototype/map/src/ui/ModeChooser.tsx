@@ -1,16 +1,19 @@
-// Adventure mode selection (design/simplicity 09). A sheet on the Map before an adventure starts:
-// Walk, Run or Cycle, preselected from the saved specialization. The choice applies to this
+// Adventure mode selection (design/journeys 09, M13, M14). A sheet on the Map before an adventure
+// starts: Walk, Run or Cycle, preselected from the saved specialization. The choice applies to this
 // adventure only and is fixed once it starts (D13).
 import { Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { Button } from "./Button";
-import { TextAction } from "./Flat";
 import { Icon } from "./Icon";
-import { ModeArt } from "./ModeArt";
+import type { IconName } from "./icons";
 import { MapSheet } from "./WorldMap";
 import { haptics } from "./haptics";
-import { color, radius } from "./tokens";
+import { color } from "./tokens";
 import { ACTIVITY_MODES, modeLabel, type ActivityMode } from "../activityMode";
+
+/** The line icon of each mode (Lucide person-walking, person-running and bike in the frames). */
+export const MODE_ICON: Record<ActivityMode, IconName> = { walk: "walker", run: "run", cycle: "cycle" };
+const START: Record<ActivityMode, string> = { walk: "Start walk", run: "Start run", cycle: "Start ride" };
 
 export type ModeChooserProps = {
   selected: ActivityMode;
@@ -27,8 +30,8 @@ export type ModeChooserProps = {
 
 export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel, disabled, bottom, testID }: ModeChooserProps) {
   return (
-    <MapSheet testID={testID} bottom={bottom} onDismiss={onCancel}>
-      <AppText variant="pushedTitle" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit>
+    <MapSheet testID={testID} bottom={bottom} onDismiss={onCancel} gap={0}>
+      <AppText variant="sheetTitle" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.title}>
         How are you moving?
       </AppText>
       <View accessibilityRole="radiogroup" style={styles.options}>
@@ -49,43 +52,62 @@ export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel
               }}
               style={({ pressed }) => [styles.option, active && styles.optionActive, pressed && styles.pressed]}
             >
-              <ModeArt mode={mode} size={62} />
-              <AppText variant="rewardValue" tone={active ? "textAccent" : "textPrimary"} style={styles.label} chrome>
+              <Icon name={MODE_ICON[mode]} size={24} color={active ? color.accent : color.textPrimary} />
+              <AppText variant="modeName" tone={active ? "textAccent" : "textPrimary"} style={styles.label} numberOfLines={1} chrome>
                 {modeLabel(mode)}
               </AppText>
-              <View style={styles.mark}>
-                {saved && active ? <Icon name="check" size={14} color={color.accent} /> : null}
-                {saved ? (
-                  <AppText variant="chip" tone={active ? "textAccent" : "textSecondary"} chrome>
-                    Default
-                  </AppText>
-                ) : null}
-              </View>
+              {saved ? (
+                <AppText variant="rowDetail" tone={active ? "textAccent" : "textSecondary"} chrome>
+                  Default
+                </AppText>
+              ) : null}
+              <View style={styles.check}>{active ? <Icon name="check" size={18} color={color.accent} /> : null}</View>
             </Pressable>
           );
         })}
       </View>
-      <AppText variant="link" tone="textSecondary" align="center">
-        Mode stays fixed for this adventure.
-      </AppText>
-      <View style={styles.begin}>
-        <Button testID="begin-adventure" label="Begin adventure" icon="play" onPress={onBegin} disabled={disabled} />
+      <View style={styles.note}>
+        <AppText variant="explanation" tone="textSecondary" align="center" numberOfLines={2}>
+          The mode stays fixed for this adventure.
+        </AppText>
       </View>
-      <View style={styles.cancel}>
-        <TextAction large testID="mode-cancel" label="Cancel" tone="textPrimary" onPress={onCancel} />
-      </View>
+      <Button testID="begin-adventure" label={START[selected]} icon="play" onPress={onBegin} disabled={disabled} style={styles.begin} />
+      <Pressable
+        testID="mode-cancel"
+        accessibilityRole="button"
+        onPress={() => {
+          haptics.selection();
+          onCancel();
+        }}
+        style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
+      >
+        <AppText variant="rowTitle" align="center" chrome>
+          Cancel
+        </AppText>
+      </Pressable>
     </MapSheet>
   );
 }
 
+// design/journeys 09, from the sheet's top at 286: title 313 (41 tall), rows 377, 445 and 513 (60 tall),
+// the note 581 (32), the button 620 (54) and Cancel 683 (44), 20 pt above the tab bar.
 const styles = StyleSheet.create({
-  // Spacing from the approved frame 09; the sheet adds 16 between blocks.
-  options: { flexDirection: "row", gap: 11, marginTop: -4 },
-  option: { flex: 1, alignItems: "center", paddingTop: 9, paddingBottom: 9, borderRadius: radius.card, minHeight: 48 },
-  label: { marginTop: -3 },
-  begin: { marginTop: 6 },
-  optionActive: { backgroundColor: color.accentTint },
-  pressed: { opacity: 0.85 },
-  mark: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 17, marginTop: 3 },
-  cancel: { alignItems: "center", paddingBottom: 4 },
+  title: { marginTop: 13, height: 41, lineHeight: 41 },
+  options: { gap: 8, marginTop: 23 },
+  option: {
+    height: 60,
+    borderRadius: 17,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingLeft: 18,
+    paddingRight: 20,
+    backgroundColor: color.surfaceSecondaryAction,
+  },
+  optionActive: { backgroundColor: color.surfaceSheetAction },
+  label: { flex: 1, marginLeft: 18 },
+  check: { width: 18, height: 18, marginLeft: 9 },
+  note: { height: 32, marginTop: 8, justifyContent: "center" },
+  begin: { marginTop: 7 },
+  cancel: { height: 44, marginTop: 9, justifyContent: "center" },
+  pressed: { opacity: 0.8 },
 });

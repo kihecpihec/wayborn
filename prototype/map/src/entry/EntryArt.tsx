@@ -2,8 +2,8 @@
 // is canonical art copied unchanged from design/assets; positions come from the
 // 390 pt frames and scale with the screen width so the composition stays intact.
 import React from "react";
-import { StyleSheet, View, type ImageSourcePropType } from "react-native";
-import { AvatarWorldPresence, color } from "../ui";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { AppText, AvatarWorldPresence, color } from "../ui";
 
 export const entryArt = {
   firstTrail: require("../../assets/onboarding/first-trail.png"),
@@ -13,6 +13,7 @@ export const entryArt = {
   stage: require("../../assets/onboarding/stage-detail.png"),
   mail: require("../../assets/onboarding/mail.png"),
   introFog: require("../../assets/onboarding/intro-fog.png"),
+  introCapture: require("../../assets/onboarding/intro-capture.png"),
   character: require("../../assets/ui/char-default.png"),
 } satisfies Record<string, ImageSourcePropType>;
 
@@ -89,6 +90,45 @@ export function Fade({
     />
   );
 }
+
+/**
+ * design/journeys A00, A01: the first trail (390 × 521, cropped to fill) under the wordmark,
+ * fading from navy at the top and into navy at its foot, with the explorer on the trail.
+ * Placed from the screen's top edge, under the status bar.
+ */
+export function WelcomeHero({ children }: { children?: React.ReactNode }) {
+  return (
+    <View style={heroStyles.hero}>
+      <ArtLayer>
+        <Image source={entryArt.firstTrail} resizeMode="cover" style={[heroStyles.art, { imageRendering: "pixelated" } as object]} />
+        <Fade top={0} height={168} stops={[[color.background, 0], [`${color.background}0d`, 1]]} />
+        <Fade top={398} height={127} stops={[[`${color.background}00`, 0], [color.background, 1]]} />
+        {/* "Equipped · me": the explorer's standing figure (62.4 × 77), not the map marker. */}
+        <Image source={entryArt.character} resizeMode="stretch" style={[heroStyles.avatar, { imageRendering: "pixelated" } as object]} />
+      </ArtLayer>
+      <View accessible accessibilityRole="header" accessibilityLabel="Wayborn. The world is still full of wonders." style={heroStyles.brand}>
+        <AppText variant="brandTitle" tone="textAccent" align="center" numberOfLines={1} style={heroStyles.wordmark}>
+          WAYBORN
+        </AppText>
+        <AppText variant="explanation" align="center" numberOfLines={1} adjustsFontSizeToFit style={heroStyles.tagline}>
+          The world is still full of wonders
+        </AppText>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+const heroStyles = StyleSheet.create({
+  // The next block starts at 503, over the art's fade.
+  hero: { height: 503 },
+  art: { position: "absolute", left: 0, top: 0, width: "100%", height: 521 },
+  avatar: { position: "absolute", left: "50%", marginLeft: -31.2, top: 352, width: 62.4, height: 77 },
+  // WAYBORN in Pixelify 48 at 80; the promise in Inter Medium 15 at 151.
+  brand: { marginTop: 80, paddingHorizontal: 16 },
+  wordmark: { lineHeight: 64 },
+  tagline: { lineHeight: 31, marginTop: 7 },
+});
 
 const navy = color.background;
 /** Band fade used under every artwork band: clear, 88% navy at 62%, navy. */

@@ -1,6 +1,6 @@
 // One receipt for everything newly granted (R03, R05, L02, L07). Skippable; closing it only marks it seen.
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { itemIcon } from "../avatar/sprites";
@@ -9,7 +9,7 @@ import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, GlassRoundButton, NavHeader, ProgressTrack, color, haptics, layout } from "../ui";
+import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, ProgressTrack, TextAction, color, haptics, layout } from "../ui";
 import { grantIcon } from "./LevelScreens";
 
 import {
@@ -111,44 +111,97 @@ export function ReceiptScreen() {
     );
   }
 
-  // Frame 30: one new item from one level. The preview never equips.
+  // design/journeys G04: a path's 20-day step, worn in the scene it unlocks.
+  if (!receipt.past && receipt.late === null && paths.length === 1 && !receipt.levels.length && receipt.items.length === 1
+    && signaturePath(receipt.items[0]) === paths[0] && receipt.backdrops.length <= 1 && !receipt.patches.length) {
+    const signature = receipt.items[0];
+    const piece = SIGNATURES[paths[0]].name.split(" ").at(-1)!.toLowerCase();
+    const scene = receipt.backdrops[0];
+    const worn = { ...economy.look, [slot(signature)]: signature };
+    return (
+      <SafeAreaView style={styles.safe} testID="receipt-screen">
+        <ScrollView contentContainerStyle={styles.masteryContent}>
+          <NavHeader title="Mastery unlocked" onBack={close}
+            accessory={<HeaderIconButton icon="close" accessibilityLabel="Close" onPress={close} />} />
+          <View style={styles.masteryScene}>
+            <SceneShowcase bleed look={worn} backdrop={scene ?? economy.backdrop} entrance={signature} />
+            <Reveal />
+          </View>
+          <AppText variant="resultTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.masteryName}>
+            {PATH_NAMES[paths[0]]}
+          </AppText>
+          <AppText variant="explanation" tone="textSuccess" align="center" style={styles.masteryDays}>
+            {`${receipt.days} confirmed days`}
+          </AppText>
+          <View style={styles.masteryRows} testID="receipt-rewards">
+            <FlatRow ruled small height={72} leading={<Image source={itemIcon(signature)} resizeMode="contain" style={styles.masteryArt} accessibilityIgnoresInvertColors />}
+              title={name(signature)} detail={["Signature", "Unlocked"]} onPress={() => go(`/item/${signature}`)} />
+            {scene ? (
+              <FlatRow ruled small height={72} icon="image" iconSize={24} iconColor={color.textSecondary} title={BACKDROP_NAMES[scene]}
+                detail={["Backdrop", "Unlocked"]} onPress={() => go("/profile/customize", { section: "backdrops" })} />
+            ) : null}
+            {/* Earlier steps of the path granted in the same sync (not drawn). */}
+            {receipt.honors.map((grant) => (
+              <FlatRow key={grant.key} ruled small height={72} leading={<Image source={grantIcon(grant)} resizeMode="contain" style={styles.masteryArt} accessibilityIgnoresInvertColors />}
+                title={honorName(grant.key)} detail={[grant.kind === "crest" ? "Crest" : "Honor", "Unlocked"]} />
+            ))}
+            {receipt.coins ? (
+              <FlatRow ruled small height={72} leading={<Image source={COIN} resizeMode="contain" style={styles.masteryArt} accessibilityIgnoresInvertColors />}
+                title={`${grouped(receipt.coins)} Coins`} detail="Already in your wallet" />
+            ) : null}
+          </View>
+          <Button label={`Preview ${piece}`} icon="shirt" onPress={() => go(`/item/${signature}`)} style={styles.masteryPreview} />
+          <View style={styles.masteryCollection}>
+            <TextAction tone="textPrimary" label="View collection" onPress={() => go("/profile/collection")} />
+          </View>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  // design/journeys 30: one new item from one level. The preview never equips.
   if (single && preview) {
     const coins = receipt.coins ? `+${grouped(receipt.coins)} coins` : null;
     return (
       <SafeAreaView style={styles.safe} testID="receipt-screen">
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.closeRow}>
-            <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
+          <View style={styles.levelClose}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}
+              style={({ pressed }) => pressed && styles.pressed}>
+              <Icon name="close" size={21} color={color.textPrimary} />
+            </Pressable>
           </View>
-          <AppText variant="goalsTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.levelTitle}>
+          <AppText variant="largeTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.levelTitle}>
             {receiptTitle(receipt)}
           </AppText>
-          <View>
-            <SceneShowcase bleed look={preview} backdrop={economy.backdrop}>
-              <Capsule tone="accent" label="Preview" style={styles.chip} />
-            </SceneShowcase>
+          <View style={styles.levelScene}>
+            <SceneShowcase bleed look={preview} backdrop={economy.backdrop} cell={6} />
             <Reveal />
           </View>
-          <AppText variant="profileName" align="center" style={styles.itemName}>{name(single)}</AppText>
+          <AppText variant="resultTitle" align="center" style={styles.itemName}>{name(single)}</AppText>
           <View style={styles.unlocked}>
-            <AppText variant="rewardValue" tone="textSuccess">{`${SLOT_LABELS[slot(single)]} unlocked`}</AppText>
+            <AppText variant="explanation" tone="textSuccess" style={styles.unlockedLine}>{`${SLOT_LABELS[slot(single)]} unlocked`}</AppText>
             {coins ? (
               <>
-                <AppText variant="rewardValue" tone="textSuccess">·</AppText>
-                <AppText variant="rewardValue" tone="textSuccess" testID="receipt-coins">{coins}</AppText>
+                <View style={styles.unlockedRule} />
+                <AppText variant="explanation" tone="textSuccess" testID="receipt-coins" style={styles.unlockedLine}>{coins}</AppText>
               </>
             ) : null}
           </View>
           {levelUp && economy.progression ? (
-            <View style={styles.toNext}>
-              <ProgressTrack value={economy.progression.xp - levelUp.start} max={levelUp.end - levelUp.start} label={`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`} />
-              <AppText variant="cardTitle" tone="textSecondary" align="center">{`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`}</AppText>
-            </View>
+            <>
+              <View style={styles.levelTrack}>
+                <ProgressTrack value={economy.progression.xp - levelUp.start} max={levelUp.end - levelUp.start} height={7}
+                  label={`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`} />
+              </View>
+              <AppText variant="explanation" tone="textSecondary" align="center" style={styles.toNext}>
+                {`${grouped(levelUp.remaining)} XP to level ${levelUp.next}`}
+              </AppText>
+            </>
           ) : null}
+          <Button label="Try it on" icon="shirt" onPress={() => go(`/item/${single}`)}
+            style={levelUp ? styles.tryOn : styles.tryOnAlone} />
         </ScrollView>
-        <View style={styles.action}>
-          <Button label="Try it on" icon="shirt" onPress={() => go(`/item/${single}`)} />
-        </View>
       </SafeAreaView>
     );
   }
@@ -240,10 +293,29 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   closeRow: { alignItems: "flex-end", paddingTop: 8 },
   chip: { position: "absolute", left: 20, top: 16 },
-  // Spacing from the approved frame 30; the content adds 14 between blocks.
-  levelTitle: { marginTop: -10, marginBottom: 28 },
-  itemName: { marginTop: 19 },
-  unlocked: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 14, marginTop: 2 },
-  toNext: { gap: 24, marginTop: 46 },
+  pressed: { opacity: 0.82 },
+  // design/journeys G04: the scene at 120, the path's name at 407, its days at 457, 72 pt rows from 511, the preview
+  // at 704 and "View collection" at 765.
+  masteryContent: { paddingHorizontal: layout.screenMargin, paddingBottom: 20 },
+  masteryScene: { marginTop: 19 },
+  masteryName: { marginTop: 43, lineHeight: 45 },
+  masteryDays: { marginTop: 5, lineHeight: 33 },
+  masteryRows: { marginTop: 21 },
+  masteryArt: { width: 44, height: 44, imageRendering: "pixelated" } as object,
+  masteryPreview: { marginTop: 49 },
+  masteryCollection: { marginTop: 7, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  // design/journeys 30, under the content's 14 pt gap: × at 66, title at 93, scene at 172, name at 447,
+  // "Outfit unlocked | +5 coins" at 499, track at 571, "XP to level" at 591, Try it on at 738.
+  levelClose: { alignItems: "flex-end", paddingTop: 14, marginRight: 4 },
+  levelTitle: { lineHeight: 56, marginTop: -8, marginHorizontal: -4 },
+  levelScene: { marginTop: 9 },
+  itemName: { lineHeight: 45, marginTop: 17 },
+  unlocked: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", marginTop: -7 },
+  unlockedLine: { lineHeight: 37 },
+  unlockedRule: { width: 1, height: 15, marginHorizontal: 10, backgroundColor: color.success, opacity: 0.52 },
+  levelTrack: { marginTop: 21, marginHorizontal: 2 },
+  toNext: { lineHeight: 33, marginTop: -1 },
+  tryOn: { marginTop: 100 },
+  tryOnAlone: { marginTop: 40 },
   action: { paddingHorizontal: layout.screenMargin, paddingBottom: 18 },
 });

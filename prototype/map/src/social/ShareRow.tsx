@@ -1,17 +1,18 @@
 // D25: the server decides the audience of each confirmed adventure.
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { AppText, Button, FlatRow } from "../ui";
+import { ActionSheet, AppText, Button, FlatRow, color } from "../ui";
 import { zoneBlocks } from "../territory/overlay";
 import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS } from "./model";
 import { useLoad, useSocial } from "./SocialProvider";
 import type { Audience } from "./types";
 
-export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; cells?: readonly string[] }) {
+/** Who can see a confirmed adventure; the row opens "Share this walk" with Friends and Private (design/journeys E12). */
+export function ShareRow({ expeditionId, cells = [], outing = "adventure" }: { expeditionId: string; cells?: readonly string[]; outing?: string }) {
   const { api } = useSocial();
   const current = useLoad(() => api.audience(expeditionId), expeditionId);
   const [audience, setAudience] = useState<Audience | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const shape = useMemo(() => encodeSilhouette(zoneBlocks(cells, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS)), [cells]);
@@ -51,30 +52,26 @@ export function ShareRow({ expeditionId, cells = [] }: { expeditionId: string; c
   return (
     <View style={styles.box} testID="share-row">
       <FlatRow
+        ruled
+        small
         icon={shown === "friends" ? "friends" : "lock"}
+        iconSize={24}
+        iconColor={color.info}
         title={shown === "friends" ? "Shared with friends" : "Only you can see this"}
-        height={60}
-        onPress={() => setExpanded(!expanded)}
-        accessibilityHint={expanded ? "Hides the sharing choice" : "Shows the sharing choice"}
-        expanded={expanded}
+        onPress={() => setOpen(true)}
+        accessibilityHint="Chooses who can see this adventure"
+        disabled={busy}
       />
-      {expanded && (
-        <>
-          <AppText variant="caption" tone="textSecondary">
-            {shown === "friends"
-              ? `Friends see ${zone ? "a zone shape, " : ""}time, distance, places found and your name. Your route and location stay private.`
-              : `Share ${zone ? "a shape-only zone snapshot and " : ""}a summary with your friends. You can stop any time.`}
-          </AppText>
-          <Button
-            variant="secondary"
-            label={shown === "friends" ? "Stop sharing" : "Share with friends"}
-            icon={shown === "friends" ? "hide" : "friends"}
-            loading={busy}
-            disabled={busy || current.status === "loading"}
-            onPress={() => void change(shown === "friends" ? "private" : "friends")}
-          />
-        </>
-      )}
+      <ActionSheet
+        testID="share-sheet"
+        title={`Share this ${outing}`}
+        open={open}
+        onClose={() => setOpen(false)}
+        actions={[
+          { label: "Friends", icon: "friends", onPress: () => void (shown !== "friends" && change("friends")) },
+          { label: "Private", icon: "lock", onPress: () => void (shown !== "private" && change("private")) },
+        ]}
+      />
       {error ? (
         <AppText accessibilityLiveRegion="polite" tone="textDanger">
           {error}

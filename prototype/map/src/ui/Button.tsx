@@ -12,9 +12,13 @@ import { GlassSurface } from "./Glass";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
-import { color, layout, shadow } from "./tokens";
+import { color, layout, radius, shadow } from "./tokens";
 
-export type ButtonVariant = "primary" | "secondary" | "destructive";
+/**
+ * `tonal`: the lighter navy of a state screen's action (design/journeys 57 "Go to Map"). `mint`: the standings
+ * action on its mint (design/journeys S30 "Open Frontier").
+ */
+export type ButtonVariant = "primary" | "secondary" | "tonal" | "destructive" | "mint";
 
 export type ButtonProps = {
   label: string;
@@ -31,6 +35,11 @@ export type ButtonProps = {
   style?: StyleProp<ViewStyle>;
   /** A short action inside a row, e.g. "Claim": smaller label. */
   compact?: boolean;
+  /**
+   * Disabled until a condition is met, drawn as the quiet navy capsule with a secondary label instead of
+   * faded (design/journeys 39 "Delete account", disabled until confirmed).
+   */
+  waiting?: boolean;
 };
 
 const appearance = {
@@ -44,10 +53,20 @@ const appearance = {
     icon: color.textPrimary,
     text: "secondaryButton",
   },
+  tonal: {
+    label: "textPrimary",
+    icon: color.textPrimary,
+    text: "secondaryButton",
+  },
   destructive: {
     label: "textDanger",
     icon: color.danger,
     text: "secondaryButton",
+  },
+  mint: {
+    label: "textOnGreen",
+    icon: color.textOnGreen,
+    text: "primaryButton",
   },
 } as const;
 
@@ -68,8 +87,10 @@ export function Button({
   testID,
   style,
   compact = false,
+  waiting = false,
 }: ButtonProps) {
-  const look = appearance[variant];
+  const quiet = waiting && disabled;
+  const look = appearance[quiet ? "secondary" : variant];
   const inactive = disabled || loading;
   return (
     <Pressable
@@ -85,18 +106,18 @@ export function Button({
       }}
       style={({ pressed }) => [
         styles.button,
-        variant === "primary" ? styles.primary : styles.secondary,
+        quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary,
         pressed && styles.pressed,
-        disabled && styles.disabled,
+        disabled && !quiet && styles.disabled,
         style,
       ]}
     >
       {loading ? (
         <ActivityIndicator color={look.icon} />
       ) : (
-        icon && <Icon name={icon} color={look.icon} size={22} />
+        icon && <Icon name={icon} color={look.icon} size={20} />
       )}
-      <AppText variant={compact ? "pairValue" : look.text} tone={look.label} numberOfLines={1} chrome>
+      <AppText variant={quiet ? "rowLabel" : compact ? "pairValue" : look.text} tone={quiet ? "textSecondary" : look.label} numberOfLines={1} chrome>
         {label}
       </AppText>
     </Pressable>
@@ -211,7 +232,7 @@ export function GoogleButton({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={color.googleLabel} />
+        <ActivityIndicator color={color.googleLabel} style={styles.googleBusy} />
       ) : (
         <Image
           source={googleG}
@@ -239,7 +260,7 @@ export function OrDivider({ label = "or" }: { label?: string }) {
       accessibilityLabel={label}
     >
       <View style={styles.dividerLine} />
-      <AppText variant="subtitle" tone="textSecondary">
+      <AppText variant="rowDetail" tone="textSecondary" style={styles.dividerLabel}>
         {label}
       </AppText>
       <View style={styles.dividerLine} />
@@ -251,22 +272,25 @@ const styles = StyleSheet.create({
   button: {
     alignSelf: "stretch",
     minHeight: layout.buttonHeight,
-    borderRadius: layout.buttonHeight / 2,
+    borderRadius: radius.button,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 10,
+    gap: 8,
     paddingHorizontal: 24,
   },
+  // Journeys draws flat buttons: gold primary, navy secondary, no stroke or shadow.
   primary: {
     backgroundColor: color.actionPrimary,
-    boxShadow: shadow.gold,
   },
   secondary: {
     backgroundColor: color.surfaceSecondaryAction,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
-    boxShadow: shadow.glass,
+  },
+  tonal: {
+    backgroundColor: color.surfaceSelected,
+  },
+  mint: {
+    backgroundColor: color.success,
   },
   roundHit: {
     width: layout.glassButtonSize,
@@ -287,15 +311,19 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 8,
   },
+  // design/journeys A01, A02: the G at 46 pt from the left edge and the label centred across
+  // the button. Colours, stroke and the Roboto label stay as Google's branding guidelines ask.
   google: {
     backgroundColor: color.googleSurface,
     borderWidth: 1,
     borderColor: color.googleStroke,
-    gap: 12,
   },
-  googleG: { width: 24, height: 24 },
-  divider: { flexDirection: "row", alignItems: "center", gap: 16 },
-  dividerLine: { flex: 1, height: 1, backgroundColor: color.strokeGlass },
+  googleG: { position: "absolute", left: 45, width: 22, height: 22 },
+  googleBusy: { position: "absolute", left: 45 },
+  // design/journeys A02: two 147 pt rules at the field margins, "or" in Inter SemiBold 14 between.
+  divider: { flexDirection: "row", alignItems: "center", height: 28 },
+  dividerLine: { flex: 1, height: 1, backgroundColor: color.separator },
+  dividerLabel: { width: 56, textAlign: "center" },
   pressed: { opacity: 0.82 },
   disabled: { opacity: 0.45 },
 });

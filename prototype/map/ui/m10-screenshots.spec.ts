@@ -133,7 +133,7 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
   await stubGps(page, "forbid");
   // A username, so that walks can capture and close the loop the trial needs.
   const { email } = await registerOnly(page);
-  await page.getByLabel("Username", { exact: true }).fill(`P${Date.now().toString(36)}`);
+  await page.getByLabel("Player name", { exact: true }).fill(`P${Date.now().toString(36)}`);
   await page.getByRole("button", { name: "Save name", exact: true }).click();
   await page.getByRole("button", { name: /^Use Walker for now/ }).click();
   await page.getByRole("button", { name: "Not now", exact: true }).click();
@@ -183,9 +183,8 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     // D06: the level that walk crossed, replayed from the roadmap.
     await open("/profile/level-rewards", "roadmap-screen");
     await page.getByTestId("reward-ridgeline_jacket").click();
-    await expect(page.getByTestId("level-replay-screen")).toContainText("You reached level 20 on this walk.");
+    await expect(page.getByTestId("level-replay-screen").getByLabel(/You reached level 20 on this walk\.$/)).toBeVisible();
     await shot(page, "level-replay");
-    await page.getByRole("button", { name: "Replay celebration" }).click();
 
     // The saved backdrop (Petal Crossing, from day 20) on every showcase.
     await open("/profile/customize?section=backdrops", "customize-screen");

@@ -11,7 +11,7 @@ import { FlatRow } from "../ui";
 import { progressionApi } from "./api";
 import { buildReceipt, comparison, honorName } from "./model";
 import { grantIcon } from "./LevelScreens";
-import { PATHS, PATH_NAMES } from "./rules";
+import { LEVEL_ITEMS, PATHS, PATH_NAMES } from "./rules";
 import type { AdventureRewards as Added } from "./types";
 
 /** The grants of one confirmed adventure, once the server has answered; null until then. */
@@ -40,11 +40,12 @@ export function useAdventureRewards(expeditionId: string | undefined, confirmed:
 
 export type AdventureGrants = NonNullable<ReturnType<typeof useAdventureRewards>>;
 
+// design/journeys 29: 44 pt pixel art; the title and the rule start at 58.
 const art = (source: ImageSourcePropType) => (
-  <Image source={source} resizeMode="contain" style={{ width: 50, height: 50, marginHorizontal: -3 }} accessibilityIgnoresInvertColors />
+  <Image source={source} resizeMode="contain" style={{ width: 44, height: 44, imageRendering: "pixelated" } as object} accessibilityIgnoresInvertColors />
 );
 
-/** New equipment, honors, scenery and mastery days, one row each (design/simplicity 29). */
+/** New equipment, honors, scenery and mastery days, one ruled row each (design/journeys 29). */
 export function AdventureRewards({ added }: { added: AdventureGrants }) {
   const router = useRouter();
   const economy = useEconomy();
@@ -55,24 +56,30 @@ export function AdventureRewards({ added }: { added: AdventureGrants }) {
     <View testID="adventure-rewards">
       {receipt?.items.map((id) => {
         const slot = item(id)?.slot;
+        const level = LEVEL_ITEMS.find((entry) => entry.id === id)?.level;
+        const unlocked = slot ? `${SLOT_LABELS[slot]} unlocked` : "Unlocked";
         return (
-          <FlatRow key={id} leading={art(itemIcon(id))} title={item(id)?.name ?? id} detail={slot ? `${SLOT_LABELS[slot]} unlocked` : "Unlocked"}
-            height={79} onPress={() => {
+          <FlatRow key={id} ruled small leading={art(itemIcon(id))} title={item(id)?.name ?? id}
+            detail={level ? [`Level ${level}`, unlocked] : unlocked} height={72} onPress={() => {
               router.back();
               router.push(`/item/${id}`);
             }} />
         );
       })}
       {receipt?.honors.map((grant) => (
-        <FlatRow key={grant.key} leading={art(grantIcon(grant) as ImageSourcePropType)} title={honorName(grant.key)} detail="Honor" height={79} />
+        <FlatRow key={grant.key} ruled small leading={art(grantIcon(grant) as ImageSourcePropType)} title={honorName(grant.key)} detail="Honor" height={66} />
       ))}
       {receipt?.backdrops.map((id) => (
-        <FlatRow key={id} leading={art(BACKDROP_THUMBS[id])} title={honorName(`backdrop:${id}`)} detail="Backdrop unlocked" height={79} />
+        <FlatRow key={id} ruled small leading={art(BACKDROP_THUMBS[id])} title={honorName(`backdrop:${id}`)} detail="Backdrop unlocked" height={66} />
       ))}
       {paths.length ? (
-        <FlatRow testID="adventure-paths" leading={art(SYMBOL_ICONS[paths[0]])} height={79}
+        <FlatRow testID="adventure-paths" ruled small leading={art(SYMBOL_ICONS[paths[0]])} height={66}
           title={paths.length === 3 ? "All three paths" : paths.map((path) => PATH_NAMES[path]).join(" and ")}
-          detail={paths.length === 1 ? "1 day added" : "1 day each"} />
+          detail={paths.length === 1 ? "1 day added" : "1 day each"}
+          onPress={() => {
+            router.back();
+            router.push("/goals");
+          }} />
       ) : null}
     </View>
   );
@@ -82,8 +89,8 @@ export function AdventureRewards({ added }: { added: AdventureGrants }) {
 export function TrialComparisonRow() {
   const router = useRouter();
   return (
-    <FlatRow testID="adventure-trial" leading={art(SYMBOL_ICONS.triple_compass)} title="Triple compass" detail="Compare today’s adventures"
-      height={79} onPress={() => {
+    <FlatRow testID="adventure-trial" ruled small leading={art(SYMBOL_ICONS.triple_compass)} title="Triple compass" detail="Compare today’s adventures"
+      height={66} onPress={() => {
         router.back();
         router.push("/goals/trial-result");
       }} />

@@ -129,7 +129,8 @@ export function profileModel(input: ProfileInput): ProfileModel {
     confirmedXp: xp,
     xpLabel,
     remainingLabel: `${grouped(Math.max(0, bounds.end - xp))} XP to level ${level + 1}`,
-    area: formatArea(placesArea(discoveredCells)),
+    // design/journeys 53: an empty total reads "0", not "0 m²".
+    area: discoveredCells > 0 ? formatArea(placesArea(discoveredCells)) : "0",
     places: formatPlaces(discoveredCells),
     placeCount: grouped(discoveredCells),
     adventures: results.length,

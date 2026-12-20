@@ -11,17 +11,22 @@ test("the scrolling native sheet fills a full-height modal and never a fitToCont
   assert.match(frame, /fill:\s*\{\s*flex:\s*1/);
   assert.doesNotMatch(frame, /windowHeight|useWindowDimensions/);
   const layout = read("./app/(app)/_layout.tsx");
-  assert.match(layout, /presentation: "modal", contentStyle/);
-  assert.ok(layout.includes('name="adventure/[id]" options={scrollSheetOptions}'));
-  assert.ok(layout.includes('name="item/[id]" options={scrollSheetOptions}'));
-  assert.ok(layout.includes('name="delete-account" options={scrollSheetOptions}'));
+  // design/journeys 29, 47, 48, M12: the adventure result fills the screen, with its own close button.
+  assert.ok(layout.includes('name="adventure/[id]" options={fullScreenOptions}'));
+  assert.match(layout, /presentation: "fullScreenModal", contentStyle: \{ backgroundColor: color\.background \}/);
+  // design/journeys 26, P07 to P09: the item screen is a full screen too, with Close at the bottom.
+  assert.ok(layout.includes('name="item/[id]" options={fullScreenOptions}'));
+  // design/journeys K01, K06, K07, 39, F10: Change username, Sign out, Delete account and Ranking visibility are pushed
+  // screens with a back chevron.
+  for (const name of ["sign-out", "delete-account", "username", "frontier-visibility"])
+    assert.ok(layout.includes(`<Stack.Screen name="${name}" />`), `${name} is a pushed screen`);
 });
 
 test("every short native form sheet fits to contents and none uses a fixed fractional detent", () => {
   const layout = read("./app/(app)/_layout.tsx");
   assert.match(layout, /sheetAllowedDetents: "fitToContents"/);
   assert.doesNotMatch(layout, /sheetAllowedDetents: \[/);
-  for (const name of ["sign-out"])
+  for (const name of ["standings-agreement", "standing-peek"])
     assert.ok(layout.includes(`name="${name}" options={sheetOptions}`), `${name} uses sheetOptions`);
   // The claim screen (design/simplicity 31) fills the screen, so it must not be a fitToContents sheet.
   assert.ok(layout.includes('name="claim" options={{ presentation: "modal" }}'));

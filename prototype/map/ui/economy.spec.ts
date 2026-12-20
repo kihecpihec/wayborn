@@ -45,7 +45,7 @@ async function walk(id: string) {
 }
 /** Closes the item sheet. History goes back asynchronously; a reload started before it lands is overridden. */
 async function closeSheet(page: Page) {
-  await page.getByTestId('item-sheet').getByRole('button', { name: 'Close' }).click();
+  await page.getByTestId('item-sheet').getByRole('button', { name: 'Close', exact: true }).last().click();
   await expect(page).toHaveURL(/\/profile\/shop$/);
 }
 async function reopen(page: Page, name: string) {
@@ -131,11 +131,12 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   // A complete goal moves to Ready to claim, where its claim is the state.
   await expect(goals.getByTestId('claim-daily_distance')).toBeVisible();
   await expect(goals.getByTestId('claim-daily_places')).toBeVisible();
-  await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5 days');
+  await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5');
   await shot(page, 'goals-complete');
   await goals.getByTestId('claim-daily_distance').click();
   const sheet = page.getByTestId('claim-sheet');
-  await expect(sheet).toContainText('+40 XP');
+  // design/journeys 31: the reward as two figures, "+40" XP and the coins.
+  await expect(sheet.getByLabel('XP: +40', { exact: true })).toBeVisible();
   await shot(page, 'claim');
   await sheet.getByTestId('collect-reward').click();
   const collected = page.getByTestId('collected-screen');
@@ -150,12 +151,18 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
 
   await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Explore 20 places/ }).first().click();
   const detail = page.getByTestId('goal-screen');
-  await expect(detail).toContainText('1 new place or 5 revisits per credit');
+  // A complete goal shows what was confirmed and its claim (design/journeys G02), without "What counts?".
+  await expect(detail).toContainText('All 20 credits confirmed.');
+  await expect(detail.getByRole('button', { name: 'Claim reward' })).toBeVisible();
+  await expect(detail.getByRole('button', { name: 'What counts?' })).toHaveCount(0);
   await shot(page, 'goal-detail');
+  await detail.getByRole('button', { name: 'Back', exact: true }).click();
+  // A goal in progress explains what counts on request (design/journeys 13, G01).
+  await goals.getByTestId('goal-weekly_explore_5_days').first().click();
   await expect(detail.getByText('Confirmed adventures only')).toHaveCount(0);
   await detail.getByRole('button', { name: 'What counts?' }).click();
   await expect(detail.getByText('Confirmed adventures only')).toBeVisible();
-  await expect(detail).toContainText('Each new place counts once. Five revisits count as one.');
+  await expect(detail).toContainText('Days with a confirmed adventure');
   await shot(page, 'goal-expanded');
   await detail.getByRole('button', { name: 'Back', exact: true }).click();
 

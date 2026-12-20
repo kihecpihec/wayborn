@@ -1,6 +1,8 @@
 import { accountRpc as call } from "../auth/accountRpc";
 import { AGREEMENT, type RegionPage, type StandingsSettings, type StandingsView } from "./types";
 
+export type LeagueAudience = "private" | "friends" | "everyone";
+
 const isSettings = (v: StandingsSettings) => typeof v.agreed === "boolean" && typeof v.revision === "number";
 
 // Identity always comes from the session; no call takes a user id.
@@ -15,6 +17,12 @@ export function scoreboardApi(accountId: string) {
       call<StandingsSettings>(accountId, "scoreboard_select", { p_country: country, p_code: code ?? null }),
     regions: (country: string, query = "", after = "") =>
       call<RegionPage>(accountId, "scoreboard_regions", { p_country: country, p_query: query, p_after: after, p_limit: 50 }),
+    // LEAGUES-12/13: who sees your current player league on your profile; "private" until you choose.
+    profileAudience: () => call<{ status: "ok"; audience: LeagueAudience }>(accountId, "league_profile_audience_get", undefined, (v) => typeof v.audience === "string"),
+    setProfileAudience: (audience: LeagueAudience) =>
+      call<{ status: "ok" | "invalid"; audience?: LeagueAudience }>(accountId, "league_profile_audience_set", { p_audience: audience }),
+    /** Another player's league on their profile: a tier only when they allow you to see it. */
+    profileLeague: (name: string) => call<{ status: "ok" | "hidden"; tier?: number }>(accountId, "profile_league", { p_name: name }, (v) => typeof v.status === "string"),
     outcome: (id: string) => call<StandingsView>(accountId, "scoreboard_outcome", {p_expedition:id}, v=>v.status==="ok"),
     view: (scope?: string, cursor?: string, competition?: string, mode: "all" | "walk" | "run" | "cycle" = "all") =>
       call<StandingsView>(accountId, "scoreboard_view", {

@@ -31,9 +31,26 @@ export type MapProps = {
   /** The adventure's pending capture: closed loops and the start of a path that can still close. */
   capture?: CaptureMarks;
   onTerritoryPress?: (owner: { name: string; mine: boolean }) => void;
+  /** The basemap's state: the Map says "Map unavailable" in its own sheet (design/journeys M05). */
+  onTilesChange?: (state: TilesState) => void;
+  /** Loads the basemap again each time this number changes (the sheet's "Try again"). */
+  retryTiles?: number;
   /** Reduce Motion: the camera jumps instead of gliding; no tile fade or zoom animation. */
   reduceMotion?: boolean;
 };
+
+export type TilesState = "loading" | "ready" | "unavailable";
+
+/** The basemap state the map document reports. Anything else is ignored. */
+export function tilesState(data: unknown): TilesState | null {
+  try {
+    const value = typeof data === "string" ? JSON.parse(data) : data;
+    const state = value?.type === "wayborn-tiles" ? value.state : null;
+    return state === "loading" || state === "ready" || state === "unavailable" ? state : null;
+  } catch {
+    return null;
+  }
+}
 
 export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };
 

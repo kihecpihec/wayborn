@@ -41,7 +41,7 @@ test('AUTH-03: recover account using emailed code', async ({ page }) => {
   await page.getByRole('button',{name:'Send reset code'}).click();
   await expect(page.getByRole('heading', { name: 'New password' })).toBeVisible();
   await page.getByLabel('Code from your email',{exact:true}).filter({ visible: true }).last().fill(await mailboxCode(email,'Reset your Wayborn password'));
-  await page.getByLabel('New password',{exact:true}).filter({ visible: true }).last().fill(password+'new');
+  await page.getByLabel('New password (at least 8 characters)',{exact:true}).filter({ visible: true }).last().fill(password+'new');
   await page.getByRole('button',{name:'Reset password'}).click();
   await page.getByLabel('Password',{exact:true}).filter({ visible: true }).last().fill(password);
   await page.getByRole('button',{name:'Sign in',exact:true}).click();

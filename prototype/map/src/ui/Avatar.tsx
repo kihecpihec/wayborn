@@ -7,7 +7,7 @@ import {
 import { faceUri } from "../avatar/spriteUris";
 import { AppText } from "./AppText";
 import { XpBar } from "./Progress";
-import { color, shadow } from "./tokens";
+import { color, journeys } from "./tokens";
 import type { XpBarInput } from "./xpBar";
 
 // Canonical artwork copied unchanged from design/assets (default look). Callers pass
@@ -25,9 +25,12 @@ const art = {
 export function AvatarPortrait({
   size = 40,
   source,
+  well,
 }: {
   size?: number;
   source?: ImageSourcePropType;
+  /** A plain coloured well without the gold ring (design/journeys map chip). */
+  well?: string;
 }) {
   const k = size / 40;
   return (
@@ -38,8 +41,9 @@ export function AvatarPortrait({
           width: size,
           height: size,
           borderRadius: size / 2,
-          borderWidth: Math.max(2, 2 * k),
+          borderWidth: well ? 0 : Math.max(2, 2 * k),
         },
+        well ? { backgroundColor: well } : null,
       ]}
     >
       <Image
@@ -151,12 +155,12 @@ export function PlayerChip({ level, portrait, ...xp }: PlayerChipProps) {
       : `Level ${level}, ${xp.confirmedXp.toLocaleString("en")} of ${xp.levelEndXp.toLocaleString("en")} XP`;
   return (
     <View style={styles.chip} accessible accessibilityLabel={label}>
-      <AvatarPortrait size={40} source={portrait} />
+      <AvatarPortrait size={40} source={portrait} well={journeys.portraitWell} />
       <View style={styles.chipText}>
-        <AppText variant="level" tone="textAccent" chrome>
-          {level === null ? "LV –" : `LV ${level}`}
+        <AppText variant="chipLevel" chrome style={styles.chipLevel}>
+          {level === null ? "Lv. –" : `Lv. ${level}`}
         </AppText>
-        {level === null ? null : <XpBar size="compact" width={96} accessibilityLabel={label} {...xp} />}
+        {level === null ? null : <XpBar size="compact" width={55} accessibilityLabel={label} {...xp} />}
       </View>
     </View>
   );
@@ -169,19 +173,19 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
   },
   face: { width: "100%", height: "100%" },
+  // design/journeys 05 "Level · Open standings": a 50 pt navy pill, a 40 pt portrait well 5 pt in,
+  // "Lv. 19" (Inter ExtraBold 14, box 5–28) over a 55 × 5 track at 33.
   chip: {
     alignSelf: "flex-start",
-    height: 48,
-    borderRadius: 24,
-    paddingLeft: 4,
+    height: 50,
+    borderRadius: 25,
+    paddingLeft: 5,
     paddingRight: 16,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    backgroundColor: color.surfaceGlass,
-    borderWidth: 1,
-    borderColor: color.strokeGlass,
-    boxShadow: shadow.glass,
+    gap: 8,
+    backgroundColor: color.background,
   },
-  chipText: { gap: 4 },
+  chipText: { alignSelf: "stretch", paddingTop: 5 },
+  chipLevel: { height: 23, lineHeight: 23, marginBottom: 5 },
 });

@@ -58,7 +58,7 @@ export type MapNoticeKind = keyof typeof mapNoticeAppearance;
 
 /** `M2 / Active adventure banner` (GgEO1). */
 export const bannerAppearance = {
-  recording: { icon: "recording", tone: "accent", titleTone: "textAccent" },
+  recording: { icon: "activity", tone: "accent", titleTone: "textPrimary" }, // design/journeys 58
   paused: { icon: "pause", tone: "accent", titleTone: "textSecondary" },
   attention: { icon: "satellite", tone: "danger", titleTone: "textDanger" },
 } as const satisfies Record<

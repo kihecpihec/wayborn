@@ -14,7 +14,7 @@ import { bridgeWalkDatabase } from "./sqliteBridge";
 const out = process.env.SCOREBOARD_SHOTS!;
 const admin = createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
 const dbUrl = () =>
-  JSON.parse(execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: __dirname + "/../../..", encoding: "utf8" })).DB_URL as string;
+  JSON.parse(execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], { cwd: process.env.SUPABASE_WORKDIR ?? __dirname + "/../../..", encoding: "utf8" })).DB_URL as string;
 const sql = (text: string) => execFileSync("psql", ["-X", "-q", "-t", "-A", "-v", "ON_ERROR_STOP=1", dbUrl(), "-c", text], { encoding: "utf8" }).trim();
 
 const release = `fixture-si-ui-${randomBytes(3).toString("hex")}`;
@@ -60,7 +60,7 @@ test.afterAll(async () => {
 });
 test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   test.skip(!out, "SCOREBOARD_SHOTS requires a disposable local Supabase");
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   page.setDefaultTimeout(10_000);
   expect(new URL(process.env.EXPO_PUBLIC_SUPABASE_URL!).hostname).toBe("127.0.0.1");
   fs.mkdirSync(out, { recursive: true });
@@ -83,7 +83,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await bridgeWalkDatabase(page);
 
   const { email } = await registerOnly(page);
-  await page.getByLabel("Username", { exact: true }).fill(`Trail${randomBytes(2).toString("hex")}`);
+  await page.getByLabel("Player name", { exact: true }).fill(`Trail${randomBytes(2).toString("hex")}`);
   await page.getByRole("button", { name: "Save name", exact: true }).click();
   await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
@@ -93,7 +93,8 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await page.context().setGeolocation({ latitude: 45.815, longitude: 15.982, accuracy: 10 });
   await page.context().grantPermissions(["geolocation"]);
   await page.reload();
-  await expect(page.getByText(/Standings aren’t available in Croatia yet/)).toBeVisible();
+  // S18: the suggested country has no standings yet.
+  await expect(page.getByText(/Croatia has no standings yet/)).toBeVisible();
   await shot(page, "S18-onboarding-abroad");
   await page.context().setGeolocation({ latitude: 46.499, longitude: 15.65, accuracy: 10 });
   await page.reload();
@@ -131,30 +132,64 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByTestId("standings-own")).toContainText("3 pts to take 3rd");
   await expect(page.getByText(/Round 3 of 8/)).toBeVisible();
   await shot(page, "S01-local");
-  for (const [label, expected] of [["Run","0 pts"],["Cycle","0 pts"],["Walk","17 pts"],["All activities","17 pts"]]) {
+  // S01 sets the points apart from their unit ("17" over "PTS"), so read the pinned card's spoken summary.
+  for (const [label, expected] of [["Run","0 points"],["Cycle","0 points"],["Walk","17 points"],["All activities","17 points"]]) {
     await page.getByTestId("standings-filter").click();
     if (label === "Run") await shot(page,"S04-filter");
     await page.getByRole("radio",{name:label,exact:true}).click();
-    await expect(page.getByTestId("standings-own")).toContainText(expected);
+    await expect(page.getByTestId("standings-own")).toHaveAccessibleName(new RegExp(`, ${expected}, `));
     await expect(page.getByTestId("standings-filter")).toContainText(label);
   }
   // Map level chip → standing peek: the rival to pass (19 − 17 + 1) and the lead over the next one (17 − 15).
   await page.goto("/");
   await page.getByTestId("map-player-chip").click();
+  // S30 shows the rival's place and says the points to pass in the title and the row's spoken summary.
   await expect(page.getByTestId("standing-peek-own")).toContainText("4");
-  await expect(page.getByTestId("standing-peek-above")).toContainText("3 pts to pass");
+  await expect(page.getByText("3 pts to the podium", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("standing-peek-above")).toHaveAccessibleName(/3 pts to pass/);
   await expect(page.getByTestId("standing-peek-below")).toContainText("2 pts behind you");
   await shot(page, "map-standing-peek");
   await page.goto("/frontier");
   await page.getByRole("tab", { name: "National", exact: true }).click();
   await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
   await shot(page, "S02-national");
+  // S35: equal points go to whoever reached them first, and the board says so (D31 S4).
+  await capture(viewer.id, cellsIn(2, "070"));
+  await page.goto("/frontier?section=local");
+  await expect(page.getByTestId("standings-own")).toContainText("1 pt to take 3rd");
+  await expect(page.getByTestId("standings-tie")).toContainText(/reached 19 points first\./);
+  await shot(page, "S35-tied");
+  // S33: on the podium as "You", still pinned with the way to the next place.
+  await capture(viewer.id, cellsIn(1, "070"));
+  await page.goto("/frontier?section=local");
+  await expect(page.getByTestId("standings-own")).toContainText("2 pts to take 2nd");
+  await expect(page.getByText("You", { exact: true })).toBeVisible();
+  await shot(page, "S33-podium");
+  // S34: in the lead, the pinned card has no bar.
+  await capture(viewer.id, cellsIn(5, "070"));
+  await page.goto("/frontier?section=local");
+  await expect(page.getByTestId("standings-own")).toContainText("You lead");
+  await shot(page, "S34-leading");
   await page.getByRole("tab", { name: "Guilds", exact: true }).click();
-  await expect(page.getByText("Guild leagues",{exact:true})).toBeVisible();
+  // S26: without a guild, the invitation to race as one.
+  await expect(page.getByTestId("league-no-guild")).toContainText("Race as a guild");
   await shot(page,"S26-no-guild");
   await page.getByRole("tab",{name:"League",exact:true}).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
   await shot(page,"S23-league");
+  // F15: the league heading opens the ladder; the current rank is the seat's tier only.
+  await page.getByTestId("league-ranks").click();
+  await expect(page.getByTestId("frontier-leagues")).toBeVisible();
+  await expect(page.getByTestId("league-tier-silver")).toContainText("Current");
+  await expect(page.getByTestId("league-tier-gold")).toContainText("Move up");
+  await expect(page.getByTestId("league-tier-bronze")).toContainText("Move down");
+  await shot(page,"F15-player-leagues");
+  // No guild yet: the guild ladder marks no rank and shows no badge.
+  await page.getByRole("tab",{name:"Guild",exact:true}).click();
+  await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
+  await expect(page.getByTestId("league-tier-bronze")).not.toContainText("Current");
+  await shot(page,"S24-guild-leagues-no-guild");
+  await page.goBack();
   await page.getByText("Rules and rewards", { exact: true }).click();
   await expect(page.getByText("Claim 10 different territories")).toBeVisible();
   await expect(page.getByText("Eight rounds per season")).toBeVisible();
@@ -174,16 +209,22 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
   await shot(page,"S03-guilds");
   await page.getByText("Rules and rewards", { exact: true }).click();
-  await expect(page.getByText("The top 15 contributions")).toBeVisible();
-  await expect(page.getByText("Eight rounds per season")).toBeVisible();
+  // The guild league rules (design/journeys page 14): the roster, one territory per guild, the 15 highest contributions.
+  await expect(page.getByText(/The 15 highest contributions make up the guild total/)).toBeVisible();
+  await expect(page.getByText("One territory per guild", { exact: true })).toBeVisible();
   await page.goBack();
   await expect(page.getByTestId("league-ranks")).toBeVisible();
   await page.getByTestId("league-ranks").click();
   await expect(page.getByText("Legend",{exact:true})).toBeVisible();
+  await expect(page.getByTestId("league-tier-gold")).toContainText("Current");
   await shot(page,"S24-ranks");
-  await page.getByText("Guild ranks",{exact:true}).click();
-  await page.getByText("Your contribution",{exact:true}).click();
-  await expect(page.getByText("Guild total",{exact:true})).toBeVisible();
+  // The ladder card returns to its race.
+  await page.getByTestId("league-ladder-current").click();
+  await expect(page.getByTestId("league-ranks")).toBeVisible();
+  // S29: the contribution opens its own screen with your share of the guild total.
+  await page.getByTestId("league-contribution").click();
+  await expect(page.getByTestId("league-contribution-screen")).toBeVisible();
+  await expect(page.getByText("Renewals",{exact:true})).toBeVisible();
   await shot(page,"S29-contribution");
 
   await page.goto("/profile/standings");

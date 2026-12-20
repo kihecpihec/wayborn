@@ -1,9 +1,11 @@
-import {
-  Nunito_400Regular,
-  Nunito_600SemiBold,
-  Nunito_700Bold,
-  Nunito_800ExtraBold,
-} from "@expo-google-fonts/nunito";
+// Journeys (design/journeys/Wayborn.fig) sets functional text in Inter. Per-face imports
+// keep the bundle to the six faces the design uses.
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
+import { Inter_900Black } from "@expo-google-fonts/inter/900Black";
+import { Inter_900Black_Italic } from "@expo-google-fonts/inter/900Black_Italic";
 // One face only: the package root would bundle every Roboto weight.
 import { Roboto_500Medium } from "@expo-google-fonts/roboto/500Medium";
 import { useFonts } from "expo-font";
@@ -15,10 +17,12 @@ import { fontFamily } from "./typography";
 /** Every face the design system uses, keyed by the family names in typography.ts. */
 export const appFonts = {
   [fontFamily.display]: require("../../assets/fonts/PixelifySans-SemiBold.ttf"),
-  [fontFamily.body400]: Nunito_400Regular,
-  [fontFamily.body600]: Nunito_600SemiBold,
-  [fontFamily.body700]: Nunito_700Bold,
-  [fontFamily.body800]: Nunito_800ExtraBold,
+  [fontFamily.body400]: Inter_500Medium,
+  [fontFamily.body600]: Inter_600SemiBold,
+  [fontFamily.body700]: Inter_700Bold,
+  [fontFamily.body800]: Inter_800ExtraBold,
+  [fontFamily.black]: Inter_900Black,
+  [fontFamily.heading]: Inter_900Black_Italic,
   [fontFamily.googleBrand]: Roboto_500Medium,
 };
 

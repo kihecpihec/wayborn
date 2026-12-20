@@ -60,8 +60,8 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await settings(page).getByRole('button', { name: /^Location, / }).click();
   const location = page.getByTestId('location-screen');
   await expect(location.getByTestId('location-status')).toHaveText(/While using|Not allowed|Not asked yet|Unknown/);
-  await expect(location.getByText('It never records your idle position.', { exact: false })).toBeVisible();
-  await expect(location.getByText('Recording continues with the screen locked', { exact: false })).toBeVisible();
+  await expect(location.getByText('It doesn’t record your idle position.', { exact: false })).toBeVisible();
+  await expect(location.getByText('Recording can continue with the screen locked', { exact: false })).toBeVisible();
   await expect(location.getByText('Later release')).toHaveCount(0);
   await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
   await back(page, 'location-screen');
@@ -72,9 +72,11 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
 
   await settings(page).getByRole('button', { name: 'Map data and licences' }).click();
   const about = page.getByTestId('about-screen');
+  // design/journeys K05: the sources open their pages; the licences follow.
   for (const name of ['OpenStreetMap contributors, ODbL', 'OpenFreeMap, Tiles', 'OpenMapTiles, Schema'])
-    await expect(about.getByRole('button', { name })).toBeVisible();
-  await expect(about.getByText('Open Database License', { exact: false })).toBeVisible();
+    await expect(about.getByRole('link', { name })).toBeVisible();
+  for (const name of ['Leaflet, BSD-2-Clause', 'H3, Apache-2.0', 'Pixelify Sans, OFL-1.1', 'Inter, OFL-1.1'])
+    await expect(about.getByLabel(name, { exact: true })).toBeVisible();
   await back(page, 'about-screen');
 
   await back(page, 'settings-screen');
@@ -115,12 +117,12 @@ test('ISOLATION-04: sign-out is not offered while an adventure records', async (
   await settings(page).getByTestId('settings-account').click();
   await page.getByTestId('account-sign-out').click();
   const sheet = page.getByTestId('sign-out-sheet');
-  await expect(sheet.getByRole('heading', { name: 'Finish your adventure first' })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: 'Finish your walk first' })).toBeVisible();
   await expect(sheet.getByTestId('confirm-sign-out')).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Go to the Map', exact: true }).click();
   await expect(sheet).toHaveCount(0);
   // Still recording on the Map, nothing finished.
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
 });

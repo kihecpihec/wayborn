@@ -24,15 +24,17 @@ type MaterialSymbol = Exclude<MaterialIcon["md"], object | undefined>;
 
 const iosMajor = iosMajorVersion(Platform.OS, Platform.Version);
 
-/** Tab bar colours: navy and gold (DESIGN_GUIDELINES §2, D17 decision 8). */
+/**
+ * Tab bar colours from design/journeys (Tab bar: #1d304d bar, #88edc0 selected,
+ * #b8c9dd idle). The bar stays native (D17 decision 8); Liquid Glass on iOS 26 draws
+ * its own material, so only the tints carry over there.
+ */
 const tabColors = {
   idle: color.textSecondary,
-  selected: color.accent,
-  // Android draws the bar opaque; iOS before 26 blurs a translucent navy.
-  background: Platform.OS === "android" ? color.background : color.surfacePanel,
-  // M2-09 selected pill: 12% white over navy. Material needs an opaque indicator.
-  indicator: compositeOver(color.surfaceSecondaryAction, color.background),
-  ripple: color.accentTint,
+  selected: color.success,
+  background: color.surfaceCard,
+  indicator: compositeOver(color.strokeGlass, color.surfaceCard),
+  ripple: color.successTint,
 };
 
 /** Bottom accessory content; iOS renders one copy per placement. */

@@ -18,6 +18,9 @@ const SPECIALIZATION_LABEL: Record<Specialization, string> = { walker: "Walker",
 const DEFAULT_MODE: Record<Specialization, ActivityMode> = { walker: "walk", runner: "run", cyclist: "cycle" };
 
 export const modeLabel = (mode: ActivityMode) => MODE_LABEL[mode];
+const OUTING: Record<ActivityMode, string> = { walk: "walk", run: "run", cycle: "ride" };
+/** The adventure as a noun in copy: "your walk", "your run", "your ride" (design/journeys). */
+export const outingLabel = (mode: ActivityMode) => OUTING[mode];
 export const specializationLabel = (specialization: Specialization) => SPECIALIZATION_LABEL[specialization];
 /** The mode preselected before an adventure starts; any supported mode can still be chosen. */
 export const defaultModeFor = (specialization: Specialization) => DEFAULT_MODE[specialization];

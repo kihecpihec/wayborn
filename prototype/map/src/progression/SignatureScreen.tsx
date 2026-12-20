@@ -5,9 +5,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SceneShowcase } from "../showcase/SceneShowcase";
-import { AppText, BlockHead, Button, Segmented, haptics, useReduceMotion } from "../ui";
+import { AppText, BlockHead, Button, InfoNotice, Segmented, color, haptics, useReduceMotion } from "../ui";
 import { SIGNATURES, signaturePath } from "./rules";
-import { Actions } from "./parts";
 import { CollectionStale, ProgressUnavailable } from "./states";
 
 const ENTRANCE_NAMES = { loopkeeper: "Compass orbit", pathfinder: "Constellation", wayfarer: "Ribbons" };
@@ -88,43 +87,55 @@ export function SignatureScreen() {
     );
   }
 
+  // design/journeys 51 (60 with Reduce Motion): the item worn in the saved scene, its colors and entrance, Save.
   return (
     <PushedScreen title={signature.name} testID="signature-screen" onBack={back}>
       <SceneShowcase containerStyle={styles.scene} look={preview} backdrop={economy.backdrop}
         entrance={replay || shownEntrance === "on" ? variant : null} replay={replay} />
-      <View style={styles.colors}>
-        <BlockHead large title="Colors" {...(reduce ? {} : { action: "Play motion", onAction: () => setReplay((n) => n + 1) })} />
+      <View style={styles.colorsHead}>
+        <BlockHead title="Colors" {...(reduce ? {} : { action: "Play motion", onAction: () => setReplay((n) => n + 1) })} />
+      </View>
+      <View style={styles.choice}>
         <Segmented label="Colors" value={shownPalette} onChange={setPalette}
           options={[{ value: "original", label: "Original" }, { value: "alternate", label: signature.paletteName }]} />
-        {hasPalette ? null : <AppText variant="rowValue" tone="textSecondary">Preview only · Unlocks at 50 days</AppText>}
+        {hasPalette ? null : <AppText variant="rowValue" tone="textSecondary" style={styles.lockedNote}>Preview only · Unlocks at 50 days</AppText>}
       </View>
       {reduce ? (
-        <AppText variant="paragraph" tone="textSecondary" testID="reduce-motion-note" style={styles.stillNote}>
-          {hasEntrance
-            ? "Reduce Motion is on. Your saved entrance will play when motion is enabled."
-            : "Reduce Motion is on. This preview stays still."}
-        </AppText>
-      ) : (
-        <View style={styles.entrance}>
-          <BlockHead large title="Entrance" />
-          <Segmented label="Entrance" value={shownEntrance} onChange={setEntrance}
-            options={[{ value: "off", label: "Off" }, { value: "on", label: ENTRANCE_NAMES[path] }]} />
-          {hasEntrance ? null : <AppText variant="rowValue" tone="textSecondary">Preview only · Unlocks at 100 days</AppText>}
+        <View style={styles.stillNote}>
+          <InfoNotice testID="reduce-motion-note" icon="accessibility" iconColor={color.info} minHeight={92}
+            text={hasEntrance
+              ? "Reduce Motion is on. Your saved entrance will play when motion is enabled."
+              : "Reduce Motion is on. This preview stays still."} />
         </View>
+      ) : (
+        <>
+          <View style={styles.entranceHead}>
+            <BlockHead title="Entrance" />
+          </View>
+          <View style={styles.choice}>
+            <Segmented label="Entrance" value={shownEntrance} onChange={setEntrance}
+              options={[{ value: "off", label: "Off" }, { value: "on", label: ENTRANCE_NAMES[path] }]} />
+            {hasEntrance ? null : <AppText variant="rowValue" tone="textSecondary" style={styles.lockedNote}>Preview only · Unlocks at 100 days</AppText>}
+          </View>
+        </>
       )}
-      <Actions>
+      <View style={styles.actions}>
         <Button label="Save appearance" icon="check" loading={saving} disabled={!owned || lockedChoice} onPress={() => void save()} />
         {!owned ? <AppText variant="rowValue" tone="textSecondary" align="center">Unlocks at 20 days.</AppText> : null}
         {message ? <AppText accessibilityRole="alert" tone={message === "Saved" ? "textSuccess" : "textDanger"} align="center">{message}</AppText> : null}
-      </Actions>
+      </View>
     </PushedScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  // Spacing from the approved frame 51.
-  scene: { marginTop: 4 },
-  stillNote: { marginTop: 46 },
-  colors: { gap: 14, marginTop: 9 },
-  entrance: { gap: 17, marginTop: 37 },
+  // design/journeys 51: the scene at 116, "Colors" 368, its switch 411, "Entrance" 493, its switch 537, Save 670;
+  // 60: the Reduce Motion note at 505. PushedScreen adds 10 between blocks.
+  scene: { marginTop: 3 },
+  colorsHead: { marginTop: 22, marginHorizontal: 2 },
+  choice: { marginTop: 2, gap: 8 },
+  lockedNote: { marginHorizontal: 2 },
+  entranceHead: { marginTop: 26, marginHorizontal: 2 },
+  stillNote: { marginTop: 40 },
+  actions: { marginTop: "auto", paddingTop: 16, gap: 8 },
 });

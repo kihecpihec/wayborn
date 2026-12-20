@@ -6,7 +6,7 @@ import { describeAuthError } from "./auth/authErrors";
 const cases: [unknown, RegExp][] = [
   [{ code: "invalid_credentials", message: "Invalid login credentials" }, /email or password is incorrect/i],
   [{ code: "email_not_confirmed", message: "Email not confirmed" }, /verify your email/i],
-  [{ code: "otp_expired", message: "Token has expired or is invalid" }, /code .*(wrong|expired)/i],
+  [{ code: "otp_expired", message: "Token has expired or is invalid" }, /code didn.t work.*request a new code/i],
   [{ code: "over_request_rate_limit", status: 429, message: "x" }, /too many attempts/i],
   [{ code: "over_email_send_rate_limit", status: 429, message: "x" }, /too many attempts/i],
   [{ code: "weak_password", message: "x" }, /8 or more characters/],

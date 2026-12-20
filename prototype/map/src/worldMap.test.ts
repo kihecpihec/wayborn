@@ -6,7 +6,7 @@ import type { ExpeditionResult } from "./contracts/expedition.ts";
 import { resultModel } from "./adventure/adventureResultModel.ts";
 import { summarizeSamples } from "./adventure/adventureSummary.ts";
 import { fogLayerSource } from "./map/fogLayer.ts";
-import { mapScreen, PAUSE_NOTE, type MapScreenInput } from "./map/mapScreen.ts";
+import { mapScreen, PAUSE_NOTE, recordingGuidance, type MapScreenInput } from "./map/mapScreen.ts";
 import { fixFromLocation } from "./location/locationFix.ts";
 import { worldPresenceSprite } from "./map/mapSprites.ts";
 import { adventureBanner } from "./navigation/adventureBannerModel.ts";
@@ -35,12 +35,14 @@ test("a search interrupted before any fix offers a new start, not Resume or Fini
   assert.equal(model.mode, "idle");
   assert.equal(model.top, "player");
   assert.equal(model.notice?.title, "No GPS fix yet");
-  assert.equal(model.notice?.body, "Nothing was recorded. Start the adventure again when you're ready.");
+  // design/journeys E03: the map stays a preview and Play starts again.
+  assert.equal(model.notice?.body, "This is a map preview. Your position will appear when GPS is ready.");
+  assert.deepEqual(model.notice?.action, { label: "Play", id: "play" });
 });
 
-test("GPS chips follow M2-03 and M2-11; permission is not a fix", () => {
+test("GPS status lines follow design/journeys 10, 11, M01 and 45; permission is not a fix", () => {
   assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Recording hasn’t started." });
-  assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "GPS good · Recording" });
+  assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "Recording with good GPS" });
   assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "weak" }).gps, { state: "weak", label: "Weak GPS. Recording hasn’t started." });
   assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet. Recording hasn’t started." });
   assert.equal(mapScreen(base).gps, null);
@@ -48,9 +50,8 @@ test("GPS chips follow M2-03 and M2-11; permission is not a fix", () => {
 
 test("notices: denied location (M2-11b), lost signal (M2-12), offline (M2-13), storage", () => {
   const blocked = mapScreen({ ...base, notice: "permission-blocked" }).notice!;
-  assert.equal(blocked.title, "Location is off for Wayborn");
+  assert.equal(blocked.title, "Location is off");
   assert.equal(blocked.action?.id, "settings");
-  assert.equal(mapScreen({ ...base, notice: "permission-denied" }).notice?.action, undefined);
   // Backgrounding shows the interrupted panel, not a notice.
   assert.equal(mapScreen({ ...base, phase: "interrupted", notice: "background" }).notice, null);
   const offline = mapScreen({ ...base, phase: "active", online: false }).notice!;
@@ -64,23 +65,26 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
   const weak = mapScreen({ ...base, phase: "active", signal: "weak" });
   assert.equal(weak.mode, "recording");
   assert.equal(weak.hudStatus, "walk");
-  assert.deepEqual(weak.gps, { state: "weak", label: "Weak GPS · not counting" });
+  assert.deepEqual(weak.gps, { state: "weak", label: "Weak GPS while recording" });
   assert.deepEqual(weak.notice, {
     kind: "weak-gps",
-    title: "Weak GPS · Recording",
-    body: "Missing distance won’t count. Move to open sky to recover your signal.",
+    title: "Weak GPS while recording",
+    body: "Move to open sky. Missing distance won’t count.",
   });
   const lost = mapScreen({ ...base, phase: "active", signal: "lost" });
   assert.equal(lost.mode, "recording");
-  assert.deepEqual(lost.gps, { state: "lost", label: "GPS signal lost · searching…" });
-  assert.equal(lost.notice?.title, "GPS signal lost");
-  assert.equal(lost.notice?.body, "Nothing counts until it returns.");
+  assert.deepEqual(lost.gps, { state: "lost", label: "Signal lost while recording" });
+  assert.equal(lost.notice?.title, "Signal lost while recording");
+  assert.equal(lost.notice?.body, "Distance is paused until GPS returns.");
   const alert = mapScreen({ ...base, phase: "active", signal: "lost", signalAlert: true }).notice!;
   assert.equal(alert.kind, "gps-lost");
   assert.equal(alert.title, "Still no reliable GPS");
   assert.equal(alert.body, "Nothing counts until it returns. You can pause or finish.");
   const search = mapScreen({ ...base, phase: "waiting", signal: "lost", signalAlert: true }).notice!;
   assert.equal(search.title, "Still searching for GPS");
+  // design/journeys E02
+  assert.equal(search.body, "Move to open sky. Recording will start once the signal is reliable.");
+  assert.deepEqual(search.action, { label: "Cancel GPS search", id: "cancel-search" });
   // Good reception or a paused adventure shows none of these.
   assert.equal(mapScreen({ ...base, phase: "active", signal: "good" }).notice, null);
   assert.equal(mapScreen({ ...base, phase: "paused", signal: "weak" }).notice, null);
@@ -91,9 +95,9 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
 test("D18: the banner keeps recording with the attention variant while GPS is weak or lost", () => {
   const banner = (signal: "good" | "weak" | "lost") =>
     adventureBanner({ phase: "active", elapsed: 75, meters: 960, hasFix: true, signal });
-  assert.deepEqual(banner("good"), { state: "recording", title: "Recording · Walk", detail: "1:15 · 0.96 km" });
-  assert.deepEqual(banner("weak"), { state: "attention", title: "Recording · weak GPS", detail: "1:15 · 0.96 km" });
-  assert.deepEqual(banner("lost"), { state: "attention", icon: "gpsLost", title: "Recording · GPS lost", detail: "1:15 · 0.96 km" });
+  assert.deepEqual(banner("good"), { state: "recording", title: "Recording · Walk", detail: "0.96 km · 1:15" });
+  assert.deepEqual(banner("weak"), { state: "attention", title: "Recording · weak GPS", detail: "0.96 km · 1:15" });
+  assert.deepEqual(banner("lost"), { state: "attention", icon: "gpsLost", title: "Recording · GPS lost", detail: "0.96 km · 1:15" });
 });
 
 const result = (newCellCount: number, xpAwarded: number) =>
@@ -265,6 +269,102 @@ test("Confirmed loop splits the server total without counting capture twice", ()
 
 test("the pause note says what a pause costs and how to keep a loop joined (D22 amendment 2)", () => {
   // Astra's UX audit: state the consequence in one short sentence; the numbers match the capture rules.
-  assert.equal(PAUSE_NOTE, "Movement won’t count. Resume within 15 m of this spot to keep your loop joined.");
+  assert.equal(PAUSE_NOTE, "Movement won’t count. Resume within 15 m of this spot to keep your loop connected.");
   assert.ok(PAUSE_NOTE.length <= 100, "stays a short note");
+});
+
+test("the recording sheet guides with the loop, then the closed capture, then new places (design/journeys 10, M02, M10)", () => {
+  const none = { openLoop: null, capturedM2: 0, places: 0 };
+  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 32.6, areaM2: 8_660 } }), {
+    kind: "close-loop",
+    headline: "33 m to close your loop",
+    detail: "About 8,700 m² to capture",
+  });
+  // With ground already enclosed, the next loop still guides while the estimate keeps the total so far.
+  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 12, areaM2: 24_000 }, capturedM2: 9_000 }), {
+    kind: "capture",
+    headline: "12 m to close your loop",
+    detail: "Estimated capture of 9,000 m²",
+  });
+  assert.equal(recordingGuidance({ ...none, openLoop: { distanceM: 12, areaM2: 24_000 } })?.detail, "About 2.4 ha to capture");
+  assert.deepEqual(recordingGuidance({ ...none, capturedM2: 8_712 }), {
+    kind: "capture",
+    headline: "Loop closed",
+    detail: "Estimated capture of 8,700 m²",
+  });
+  // design/journeys M10: places stay an estimate until the walk is confirmed.
+  assert.deepEqual(recordingGuidance({ ...none, places: 12 }), {
+    kind: "places",
+    headline: "12 new places so far",
+    detail: "Estimated until your walk is confirmed.",
+  });
+  assert.equal(recordingGuidance({ ...none, places: 1, outing: "ride" })?.detail, "Estimated until your ride is confirmed.");
+  assert.equal(recordingGuidance({ ...none, places: 1 })?.headline, "1 new place so far");
+  assert.equal(recordingGuidance(none), null);
+});
+
+test("decision sheets carry the copy and actions of design/journeys M04, M08, E01 and E04", () => {
+  const blocked = mapScreen({ ...base, notice: "permission-blocked" }).notice!;
+  assert.deepEqual(
+    { title: blocked.title, body: blocked.body, action: blocked.action },
+    {
+      title: "Location is off",
+      body: "You can browse the map. Allow precise location to start an adventure.",
+      action: { label: "Open Settings", id: "settings" },
+    },
+  );
+  // Asking again is still possible after a plain denial, so Play stays the way forward.
+  assert.deepEqual(mapScreen({ ...base, notice: "permission-denied" }).notice?.action, { label: "Play", id: "play" });
+  assert.equal(mapScreen({ ...base, notice: "permission-denied" }).notice?.title, "Location is off");
+  const save = mapScreen({ ...base, phase: "paused", saveError: "x", outing: "run" }).notice!;
+  assert.deepEqual(
+    { title: save.title, body: save.body, action: save.action },
+    {
+      title: "Couldn’t save your run",
+      body: "Your recorded data is kept. Retry saving before leaving this session.",
+      action: { label: "Try again", id: "retry-save" },
+    },
+  );
+  assert.equal(mapScreen({ ...base, saveError: "x" }).notice?.title, "Couldn’t save your walk");
+  const storage = mapScreen({ ...base, storage: "failed" }).notice!;
+  assert.deepEqual(
+    { title: storage.title, body: storage.body, action: storage.action },
+    {
+      title: "Storage unavailable",
+      body: "We couldn’t open your saved adventures. Try again before starting another.",
+      action: { label: "Try again", id: "retry-storage" },
+    },
+  );
+  const discovery = mapScreen({ ...base, discoveryIncomplete: true }).notice!;
+  assert.deepEqual(
+    { title: discovery.title, body: discovery.body, action: discovery.action },
+    {
+      title: "Discovery incomplete",
+      body: "We couldn’t load your whole explored area. Your discoveries are saved.",
+      action: { label: "Try again", id: "retry-discovery" },
+    },
+  );
+});
+
+test("the map document reports its basemap state so the Map can say it is unavailable (design/journeys M05)", async () => {
+  const { tilesState } = await import("./map/mapMessages.ts");
+  assert.equal(tilesState(JSON.stringify({ type: "wayborn-tiles", state: "unavailable" })), "unavailable");
+  assert.equal(tilesState({ type: "wayborn-tiles", state: "ready" }), "ready");
+  assert.equal(tilesState({ type: "wayborn-tiles", state: "broken" }), null);
+  assert.equal(tilesState({ type: "wayborn-territory", name: "Luka" }), null);
+  assert.equal(tilesState("wayborn-ready"), null);
+});
+
+test("design/journeys 29: a confirmed capture states its area for the Captured figure", async () => {
+  const { confirmedCaptureLine, pendingCaptureLine } = await import("./territory/captureSummary.ts");
+  const base = { rules: "capture-rules-v2" as const, loops: 1, cells: 10, fromRivals: [], rejected: {}, xp: 70 };
+  const taken = confirmedCaptureLine({ ...base, status: "captured", takenCells: 10 }, undefined);
+  // Ten places of about 0.1 ha each: the figure is the area, never the XP.
+  assert.ok(taken.areaM2 && taken.areaM2 > 0);
+  assert.equal(taken.headline.startsWith(formatArea(taken.areaM2)), true);
+  const none = confirmedCaptureLine({ ...base, status: "none", takenCells: 0, xp: 0 }, undefined);
+  assert.equal(none.areaM2, undefined);
+  const held = confirmedCaptureLine({ ...base, status: "captured", takenCells: 0, xp: 0 }, undefined);
+  assert.equal(held.areaM2, undefined);
+  assert.equal(pendingCaptureLine({ cells: [], rejected: {} }, []).areaM2, undefined);
 });

@@ -73,6 +73,64 @@ export function roundLine(view: StandingsView): string {
   return `${name}  ·  ${timeLeft(c.endsAt - now)} left`;
 }
 
+/**
+ * design/journeys S01: "Round 3 of 8" and, in gold beside a clock, "6d 4h left". Later phases say what happens
+ * instead; the deadline always comes from the server clock.
+ */
+export function roundParts(view: StandingsView): { round: string; left: string | null } {
+  const c = view.competition;
+  if (!c) return { round: "", left: null };
+  const name = c.round ? "Round " + c.round + (c.rounds ? " of " + c.rounds : "") : "Round";
+  // S10, S11, S12, S28: the gold slot names the phase once the round isn't running.
+  if (view.phase === "review") return { round: name, left: "In review" };
+  if (view.phase === "released") return { round: name, left: "Finished" };
+  if (view.phase === "cancelled" || view.status === "cancelled") return { round: name, left: "Cancelled" };
+  if (view.phase === "scheduled" || view.status === "scheduled") return { round: name, left: "Scheduled" };
+  const now = view.serverNow ?? Date.now();
+  return { round: name, left: `${compactLeft(c.endsAt - now)} left` };
+}
+
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
+
+/** A 24-hour local clock time, "01:00". */
+export function clockTime(ms: number): string {
+  return new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+}
+
+/** "today", "tomorrow" or the weekday of a local date relative to now. */
+export function dayWord(ms: number, now: number): string {
+  const day = (t: number) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  };
+  const delta = day(ms) - day(now);
+  if (delta === 0) return "today";
+  if (delta === 1) return "tomorrow";
+  return new Date(ms).toLocaleDateString("en-GB", { weekday: "long" });
+}
+
+/** S10: when a reviewed round becomes final, from the server's release time. */
+export function finalLine(releaseAt: number | null | undefined, now: number): string {
+  return releaseAt ? `Final ${dayWord(releaseAt, now)} at ${clockTime(releaseAt)}` : "Final after review";
+}
+
+/** S12: the scheduled round's start, from the server's start time. */
+export function scheduledCopy(round: { round: number; rounds: number | null; startsAt: number }, now: number): { title: string; line: string } {
+  const which = round.round === 1 ? "The first round" : `Round ${round.round}`;
+  const count = round.rounds ? `Each season has ${NUMBER_WORDS[round.rounds] ?? round.rounds} rounds of 14 days.` : "Rounds last 14 days.";
+  return { title: `The round starts ${dayWord(round.startsAt, now)}`, line: `${which} starts at ${clockTime(round.startsAt)}. ${count}` };
+}
+
+/** "6d 4h", "5h 12m", "9m": the two largest units, as in the S01 round line. */
+export function compactLeft(ms: number): string {
+  const minutes = Math.max(0, Math.floor(ms / 60_000));
+  const days = Math.floor(minutes / 1440),
+    hours = Math.floor((minutes % 1440) / 60);
+  if (days) return `${days}d ${hours}h`;
+  if (hours) return `${hours}h ${minutes % 60}m`;
+  return minutes < 1 ? "<1m" : `${minutes}m`;
+}
+
 export function timeLeft(ms: number): string {
   const minutes = Math.max(0, Math.floor(ms / 60_000));
   const days = Math.floor(minutes / 1440);
