@@ -4,7 +4,8 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { goalIcon } from "../economy/goalIcons";
 import { useEconomy } from "../economy/EconomyProvider";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import { AppText, Button, Icon, color, type IconName } from "../ui";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { AppText, Button, Icon, LandscapeHero, color, type IconName } from "../ui";
 import { Actions, ItemStage } from "./parts";
 
 export function ProgressState({
@@ -42,17 +43,21 @@ export function ProgressState({
 /** S01 and S02: progression has not been read on this device yet. Nothing is invented while it is missing. */
 export function ProgressUnavailable({ what, plain = false }: { what: string; /** The level screen's own offline state. */ plain?: boolean }) {
   const { status, refresh } = useEconomy();
+  // design/journeys 64: the Beacon landscape with the state mark, a Pixelify title, one line and Try again.
   if (plain)
     return (
-      <View style={styles.plain} testID={status === "loading" ? "progress-loading" : "progress-offline"}>
-        <View style={styles.plainMark}>
-          {status === "loading" ? <ActivityIndicator size="large" color={color.accent} accessibilityLabel="Loading" />
-            : <Icon name="cloudOff" size={60} color={color.accent} />}
-        </View>
-        <AppText variant="sheetTitle" align="center" accessibilityRole="header">{status === "loading" ? "Checking your progress" : "No saved progress"}</AppText>
-        <AppText variant="cardTitle" tone="textSecondary" align="center">
-          {status === "loading" ? "Loading your confirmed XP and rewards." : `Connect to check ${what}.`}
+      <View testID={status === "loading" ? "progress-loading" : "progress-offline"}>
+        <LandscapeHero source={BACKDROP_STILLS.beacon} height={218} fadeTop={82.8} fadeBottom={109} style={styles.plainArt}
+          icon={status === "loading" ? undefined : "cloudOff"} markTop={132}
+          markContent={status === "loading" ? <ActivityIndicator color={color.info} accessibilityLabel="Loading" /> : undefined} />
+        <AppText variant="promptTitle" align="center" accessibilityRole="header" style={styles.plainTitle}>
+          {status === "loading" ? "Checking your progress" : "No saved progress"}
         </AppText>
+        <View style={styles.plainBody}>
+          <AppText variant="explanation" tone="textSecondary" align="center">
+            {status === "loading" ? "Loading your confirmed XP and rewards." : `Connect to check ${what}.`}
+          </AppText>
+        </View>
         {status === "loading" ? null : (
           <View style={styles.retry}><Button variant="secondary" label="Try again" onPress={() => void refresh()} /></View>
         )}
@@ -78,9 +83,11 @@ export function CollectionStale({ onRefreshed }: { onRefreshed: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  plain: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 24, paddingBottom: 118 },
-  plainMark: { marginBottom: 32 },
-  retry: { alignSelf: "stretch", marginTop: 86 },
+  // design/journeys 64: the landscape at 135, the title box at 355, the line at 399 (67 pt), the button at 494.
+  plainArt: { marginTop: 24 },
+  plainTitle: { marginTop: 2, lineHeight: 40 },
+  plainBody: { height: 67, marginTop: 4, justifyContent: "center" },
+  retry: { marginTop: 28 },
   state: { flexGrow: 1, gap: 14 },
   mark: { alignItems: "center", justifyContent: "center", height: 44, marginTop: 8 },
 });

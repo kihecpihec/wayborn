@@ -32,12 +32,11 @@ const sheetOptions =
         contentStyle: { backgroundColor: color.surfaceSheet },
       } as const);
 
-// COS-04 and adventure results scroll, which a fitToContents form sheet cannot host reliably on iOS (content collapsed to
-// nothing on device). Native uses a full-height "modal" page sheet, as the username route does.
-const scrollSheetOptions =
+// design/journeys 29, 47, 48, M12: the adventure result is a full screen with its own close button.
+const fullScreenOptions =
   Platform.OS === "web"
-    ? sheetOptions
-    : ({ presentation: "modal", contentStyle: { backgroundColor: color.surfaceSheet } } as const);
+    ? ({ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: color.background } } as const)
+    : ({ presentation: "fullScreenModal", contentStyle: { backgroundColor: color.background } } as const);
 
 // The signed-in app. The root layout only makes this group available with a session
 // and finished onboarding (Stack.Protected). Recording state lives here, above the
@@ -60,36 +59,37 @@ export default function SignedInLayout() {
             <MapStyleProvider>
               <SpecializationProvider>
               <GuildProvider>
-              {/* Default for the Map; navy tabs set "light" while focused. */}
-              <StatusBar style="dark" />
+              {/* The Map draws a navy band under the status bar (design/journeys 05), like every tab. */}
+              <StatusBar style="light" />
               <ShareShapeSync />
               <ReceiptHost />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
-                {/* Completion and sync results (M2-06..M2-08, M2-10): a scrolling modal over
-                  the Map. The browser has no form sheet; the content draws its own there. */}
-                <Stack.Screen name="adventure/[id]" options={scrollSheetOptions} />
-                {/* Sign out (SET-08): a scrolling modal over Profile and Settings. */}
-                <Stack.Screen name="sign-out" options={sheetOptions} />
-                {/* Delete account (SET-09). */}
-                <Stack.Screen name="delete-account" options={scrollSheetOptions} />
-                {/* M5: item preview and purchase (COS-04), goal claim (GOL-03) and result (GOL-04). */}
-                <Stack.Screen name="item/[id]" options={scrollSheetOptions} />
+                {/* Adventure results (design/journeys 29, 47, 48, M12): a full screen over the Map. */}
+                <Stack.Screen name="adventure/[id]" options={fullScreenOptions} />
+                {/* Sign out and Delete account (SET-08, SET-09, design/journeys K06, K07, 39): pushed over Account. */}
+                <Stack.Screen name="sign-out" />
+                <Stack.Screen name="delete-account" />
+                {/* Item preview and purchase (COS-04, design/journeys 26, P07 to P09): a full screen with its own Close. */}
+                <Stack.Screen name="item/[id]" options={fullScreenOptions} />
                 <Stack.Screen name="claim" options={{ presentation: "modal" }} />
                 <Stack.Screen name="collected" />
                 {/* M10.1: newly granted rewards. */}
                 <Stack.Screen name="reward" options={{ presentation: "modal" }} />
-                <Stack.Screen name="username" options={{ presentation: "modal" }} />
+                {/* Change username (design/journeys K01): pushed over Account, with a back chevron. */}
+                <Stack.Screen name="username" />
                 {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}
                 <Stack.Screen name="friends" />
                 <Stack.Screen name="find" />
                 <Stack.Screen name="inbox/index" />
                 <Stack.Screen name="inbox/[id]" />
                 <Stack.Screen name="players/[name]" />
+                {/* design/journeys T04: your own ground, tapped on the Map. */}
+                <Stack.Screen name="territory" />
                 {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
                 <Stack.Screen name="guild/[id]" />
                 <Stack.Screen name="frontier" />
-                <Stack.Screen name="frontier-visibility" options={sheetOptions} />
+                <Stack.Screen name="frontier-visibility" />
                 <Stack.Screen name="standings-agreement" options={sheetOptions} />
                 <Stack.Screen name="standing-peek" options={sheetOptions} />
                 <Stack.Screen name="standings-area" />

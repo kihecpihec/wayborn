@@ -11,8 +11,11 @@ export type CapturePreview = {
   /** Outlines of the enclosed ground, for the pending dashed edge. */
   loops: Coordinate[][];
   cells: ReadonlySet<string>;
-  /** The nearest earlier point that would enclose an area if joined (the "Close the loop" hint). */
-  open: { start: Coordinate; distanceM: number } | null;
+  /**
+   * The nearest earlier point that would enclose an area if joined (the "Close the loop" hint), and
+   * the area that loop would enclose: an estimate for the recording sheet ("About 8,700 m² to capture").
+   */
+  open: { start: Coordinate; distanceM: number; areaM2: number } | null;
   /** Something enclosed, or about to be, is larger than one capture may be. */
   oversized: boolean;
 };
@@ -47,7 +50,7 @@ export function createPreviewScanner() {
       const hintTooLarge = hint !== null && hint.areaM2 > CAPTURE_RULES.maxAreaM2;
       return (preview = {
         ...closed,
-        open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM } : null,
+        open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM, areaM2: hint.areaM2 } : null,
         oversized: hintTooLarge || (rejected.too_large ?? 0) > 0,
       });
     },

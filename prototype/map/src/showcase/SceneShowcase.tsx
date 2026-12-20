@@ -10,9 +10,12 @@ export type SceneShowcaseProps = Omit<ShowcaseProps, "height" | "footInset" | "f
   /** Edge to edge, cancelling the screen margin. */
   bleed?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
+  /** Points per sprite pixel and the feet's distance from the bottom, when a frame sets them. */
+  cell?: number;
+  footInset?: number;
 };
 
-export function SceneShowcase({ bleed = false, style, containerStyle, ...props }: SceneShowcaseProps) {
+export function SceneShowcase({ bleed = false, style, containerStyle, cell, footInset, ...props }: SceneShowcaseProps) {
   const screen = useWindowDimensions().width;
   const [measured, setMeasured] = useState(0);
   const width = measured || screen - (bleed ? 0 : layout.screenMargin * 2);
@@ -25,9 +28,10 @@ export function SceneShowcase({ bleed = false, style, containerStyle, ...props }
       <CharacterShowcase
         {...props}
         height={height}
-        footInset={Math.round(height * 0.13)}
-        // Whole points per sprite pixel: 7 on a full-width 390 pt scene, 6 on a 350 pt one.
-        cell={Math.max(3, Math.floor(width * 0.018))}
+        footInset={footInset ?? Math.round(height * 0.13)}
+        // Points per sprite pixel: the Journeys frames draw the 26-pixel wearer 142.2 pt tall in a 350 pt scene and
+        // 158.4 pt in a 390 pt one (design/journeys 17, P01), as Profile does.
+        cell={cell ?? Math.max(3, (width * 142.2) / 350 / 26)}
         style={[styles.plain, bleed ? styles.square : styles.rounded, style]}
       />
     </View>

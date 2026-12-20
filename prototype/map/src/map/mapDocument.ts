@@ -12,14 +12,16 @@ import { leafletCss, leafletJs } from "../vendor/leafletSource";
 // pending edge, trail and the avatar marker, plus the provider attribution.
 const style = `
 html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
-.leaflet-container{font-family:Nunito,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
-.leaflet-control-attribution{font:800 11px/14px Nunito,system-ui,-apple-system,sans-serif!important;color:#eaf2fb!important;background:#0a1224c2!important;padding:2px 6px!important;margin:0 0 0 12px!important;border-radius:6px}
-.leaflet-control-attribution a{color:#eaf2fb!important}
+.leaflet-container{font-family:Inter,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
+/* design/journeys 05: a 24 pt bar 6 pt from the edges, Inter SemiBold 12, providers split by 1 × 12 rules. */
+.leaflet-control-attribution{display:flex!important;align-items:center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Inter,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
+.leaflet-control-attribution a{color:#f9faff!important;text-decoration:none}
+.wb-sep{display:block;flex:none;width:1px;height:12px;background:#f9faff85}
 .leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
-#map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Nunito,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
+#map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Inter,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
 #map-feedback[hidden]{display:none}
 .wb-still .leaflet-tile,.wb-still .leaflet-zoom-animated,.wb-still .leaflet-pane{transition:none!important}
-#map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Nunito,system-ui,-apple-system,sans-serif;cursor:pointer}
+#map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Inter,system-ui,-apple-system,sans-serif;cursor:pointer}
 .pixel-tile{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .fog-layer{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
@@ -29,12 +31,15 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
 .wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
-.wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;border:0;border-radius:999px;padding:3px 12px 3px 3px;font:800 12px/16px Nunito,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
-.wb-owner .wb-face{width:24px;height:24px;border-radius:50%;box-sizing:border-box;border:2px solid;image-rendering:pixelated;background:#16243e;object-fit:cover}
+/* Owner tags (design/journeys 05, T05): a 24 pt tag with 5 pt corners, Inter ExtraBold 13 in capitals. The frames
+   draw a flag; D24 keeps the owner's current appearance beside the name, so the portrait takes the flag's place. */
+.wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-radius:5px;height:24px;box-sizing:border-box;padding:0 12px 0 6px;font:800 13px/24px Inter,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:0;cursor:pointer}
+.wb-owner .wb-face{width:18px;height:18px;border-radius:4px;box-sizing:border-box;border:0;image-rendering:pixelated;background:#101d34;object-fit:cover}
 .wb-owner .wb-crown{height:10px;image-rendering:pixelated}
 .wb-dots .wb-owner{padding:2px}.wb-dots .wb-owner .wb-face{width:30px;height:30px}
 .wb-dots .wb-owner .wb-name,.wb-dots .wb-owner .wb-crown{display:none}
-#pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Nunito,system-ui,-apple-system,sans-serif;pointer-events:none}
+body.wb-tiles-down #pixel-status{visibility:hidden}
+#pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Inter,system-ui,-apple-system,sans-serif;pointer-events:none}
 `;
 
 
@@ -231,7 +236,7 @@ map.on('zoomend',()=>{showStatus();soonPlan()});
 const missingTile =
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${fogStyle.near}"/><text x="128" y="132" text-anchor="middle" font-family="Nunito,system-ui,sans-serif" font-size="13" font-weight="600" fill="#56698a">Map not loaded</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${fogStyle.near}"/><text x="128" y="132" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#56698a">Map not loaded</text></svg>`,
   );
 
 export const mapDocument = `<!doctype html>
@@ -243,10 +248,19 @@ export const mapDocument = `<!doctype html>
 const feedback=document.getElementById('map-feedback');
 const message=document.getElementById('map-status');
 const retry=document.getElementById('map-retry');
+// The native Map says "Map unavailable" in its own sheet and retries (design/journeys M05); the document
+// itself shows only "Loading map…".
+function postTiles(state){
+  const data=JSON.stringify({type:'wayborn-tiles',state});
+  if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(data);else if(window.parent!==window)window.parent.postMessage(data,'*');
+}
 const loading=${mapLoadingSource}(state=>{
-  feedback.hidden=state==='ready';
-  retry.hidden=state!=='unavailable';
-  message.textContent=state==='unavailable'?'Map tiles unavailable. Check your connection.':'Loading map…';
+  feedback.hidden=state!=='loading';
+  // M05: with no basemap the native sheet speaks for the map; the pixel fallback note would repeat it.
+  document.body.classList.toggle('wb-tiles-down',state==='unavailable');
+  retry.hidden=true;
+  message.textContent='Loading map…';
+  postTiles(state);
 });
 let latest;
 let applyUpdate;
@@ -255,6 +269,7 @@ let applyDiscovery;
 let latestTerritory;
 let applyTerritory;
 window.updateWayborn=data=>{
+  if(data?.type==='wayborn-retry-tiles'){loadMap();return;}
   if(data?.type==='wayborn-discovery'){
     latestDiscovery={confirmed:[],provisional:[],...latestDiscovery,...data.discovery};
     if(applyDiscovery)applyDiscovery();
@@ -292,6 +307,8 @@ const map=L.map('map',{zoomControl:false}).setView(preview,17);
 window.wbView={center:()=>map.getCenter(),zoom:()=>map.getZoom()};/* read by the UI tests, like wbFog */
 map.attributionControl.setPrefix(false);
 map.attributionControl.setPosition('bottomleft');
+/* Providers as separate items with a rule between them (design/journeys 05), not one comma-separated line. */
+{const control=map.attributionControl,draw=control._update;control._update=function(){draw.call(this);if(this._container&&this._container.innerHTML)this._container.innerHTML='<span>'+this._container.innerHTML.split(/, | · /).join('</span><i class="wb-sep" aria-hidden="true"></i><span>')+'</span>'}}
 const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
 // The "Map not loaded" placeholder (M2-13) is not a drawable basemap tile (MAP-04).
 tiles.on('tileload',e=>{if(!String(e.tile.src).startsWith('data:'))loading.tileDrawn()}).addTo(map);
@@ -390,7 +407,7 @@ soonFog();
    revealed map. Pending capture is a dashed outline, never a solid fill. */
 map.createPane('territory').style.zIndex=390;
 const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map);
-const TERRITORY={mine:{fill:'#69d7a0',edge:'#2f6b4a',tag:'#69d7a0',text:'#16243e'},rival:{fill:'#dd5f47',edge:'#8f2e1c',tag:'#dd5f47',text:'#ffffff'},guild:{fill:'#7fa2d6',edge:'#2f4f86',tag:'#7fa2d6',text:'#16243e'}};
+const TERRITORY={mine:{fill:'#69d7a0',opacity:.16,edge:'#2f6b4a',tag:'#205746',text:'#f9faff'},rival:{fill:'#dd5f47',opacity:.16,edge:'#8f2e1c',tag:'#b34535',text:'#f9faff'},guild:{fill:'#7fa2d6',opacity:.2,edge:'#2f4f86',tag:'#2f4f86',text:'#f9faff'}};
 const CROWN_ICON='${crownIconUri()}';
 function press(owner){
   const message=JSON.stringify({type:'wayborn-territory',name:owner.name,mine:owner.mine});
@@ -403,7 +420,7 @@ applyTerritory=()=>{
     const look=owner.mine?TERRITORY.mine:owner.guild?TERRITORY.guild:TERRITORY.rival;
     /* Guild ground keeps its owner's name and portrait; the guild colour is the fill (mates) or the edge (yours). */
     const edge=owner.guild&&owner.mine?TERRITORY.guild.edge:look.edge;
-    L.polygon(owner.polygons,{pane:'territory',color:edge,weight:owner.guild?4:3,fillColor:look.fill,fillOpacity:.38}).on('click',()=>press(owner)).addTo(territoryLayer);
+    L.polygon(owner.polygons,{pane:'territory',color:edge,weight:owner.guild?4:3,fillColor:look.fill,fillOpacity:look.opacity}).on('click',()=>press(owner)).addTo(territoryLayer);
     // Names are other players' input: set as text, never as markup.
     const tag=document.createElement('button');tag.type='button';tag.className='wb-owner';
     tag.style.background=look.tag;tag.style.color=look.text;

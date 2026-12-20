@@ -3,11 +3,21 @@ import { test } from "node:test";
 import { gridDisk, latLngToCell } from "h3-js";
 import { focusBounds } from "./map/mapFocus.ts";
 import { pushPath } from "./social/pushRoute.ts";
-import { ago, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable } from "./social/model.ts";
+import { ago, cardStats, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable } from "./social/model.ts";
 import type { Card, InboxEvent } from "./social/types.ts";
 
 const card = (id: string, sharedAt: number): Card => ({ id, author: "Maja", look: null, mode: "walk", areaM2: 28000, minutes: 38, distanceM: 3200, newCells: 0, sharedAt, silhouette: "" });
 const event = (over: Partial<InboxEvent>): InboxEvent => ({ id: "e", kind: "territory_loss", at: 0, read: false, actor: "Luka", look: null, ...over });
+
+test("a shared adventure reads as its rounded distance or area and its duration (journeys M03, 36)", () => {
+  // The server rounds a shared distance to 100 m, so one decimal is exact: "6.4 km", never "6.40 km".
+  assert.deepEqual(
+    { distance: cardStats({ ...card("a", 0), areaM2: null, distanceM: 6400 }).distance, duration: cardStats(card("a", 0)).duration },
+    { distance: "6.4 km", duration: "38 min" },
+  );
+  assert.equal(cardStats({ ...card("a", 0), distanceM: 12_500 }).distance, "12.5 km");
+  assert.equal(cardStats({ ...card("a", 0), distanceM: 0 }).distance, "0.0 km");
+});
 
 test("a silhouette survives the round trip and keeps its 32 x 12 shape", () => {
   const rows = Array.from({ length: 12 }, (_, y) => Array.from({ length: 32 }, (_, x) => (x + y) % 5 === 0));
@@ -25,19 +35,25 @@ test("relative times", () => {
   const now = new Date(2026, 11, 13, 15, 0).getTime();
   assert.equal(ago(now - 20_000, now), "just now");
   assert.equal(ago(now - 38 * 60_000, now), "38 min ago");
-  assert.equal(ago(now - 2 * 3_600_000, now), "2 h ago");
+  // design/journeys 35: "12 min ago", "1 hour ago", "Yesterday", "Tuesday", then the date.
+  assert.equal(ago(now - 60 * 60_000, now), "1 hour ago");
+  assert.equal(ago(now - 2 * 3_600_000, now), "2 hours ago");
   assert.equal(ago(new Date(2026, 11, 12, 9, 0).getTime(), now), "Yesterday");
+  assert.equal(ago(new Date(2026, 11, 8, 9, 0).getTime(), now), "Tuesday");
+  assert.equal(ago(new Date(2026, 11, 6, 9, 0).getTime(), now), "6 Dec");
 });
-test("inbox sections follow Today / Earlier this week / Earlier", () => {
+test("inbox sections follow Today / Earlier (design/journeys 35)", () => {
   const now = new Date(2026, 11, 13, 15, 0).getTime();
   const day = 86_400_000;
   const sections = inboxSections([event({ id: "a", at: now - 1000 }), event({ id: "b", at: now - 2 * day }), event({ id: "c", at: now - 20 * day })], now);
-  assert.deepEqual(sections.map((s) => [s.title, s.events.map((e) => e.id)]), [["Today", ["a"]], ["Earlier this week", ["b"]], ["Earlier", ["c"]]]);
+  assert.deepEqual(sections.map((s) => [s.title, s.events.map((e) => e.id)]), [["Today", ["a"]], ["Earlier", ["b", "c"]]]);
   assert.deepEqual(inboxSections([], now), []);
 });
 test("a takeover reads as one grouped, named event and never names a blocked taker", () => {
   assert.deepEqual(inboxText(event({ areaM2: 9000 })), { title: "Territory changed", detail: "9,000 m²" });
-  assert.equal(inboxText(event({ actor: null, kind: "friend_accepted" })).title, "Another player accepted your request");
+  // design/journeys 35: "Friend request accepted", the friend's name as the detail.
+  assert.deepEqual(inboxText(event({ actor: null, kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Another player" });
+  assert.deepEqual(inboxText(event({ kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Luka" });
 });
 test("friend request copy follows the request's state", () => {
   assert.deepEqual(inboxText(event({ kind: "friend_request", state: "pending" })), { title: "Luka sent a request", detail: "" });

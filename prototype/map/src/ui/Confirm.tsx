@@ -1,11 +1,11 @@
-// Native confirmations (M2-05 "Finish this adventure?", discard confirmations on M2-08 and
-// M2-14). iOS shows the system action sheet, Android the system alert. The web build used in
-// development and browser tests has neither, so ConfirmHost draws the same sheet there.
+// Confirmations (design/journeys 70 "Finish adventure?", M09 "Discard adventure?"): a centred alert.
+// iOS and Android show the system alert; the web build used in development and browser tests has
+// none, so ConfirmHost draws the frame there.
 // While a confirmation is open nothing behind it can be used, including the tabs (D17).
 import { useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
-import { color, radius } from "./tokens";
+import { color, journeys } from "./tokens";
 
 export type ConfirmRequest = {
   title: string;
@@ -22,20 +22,7 @@ let show: ((request: Pending) => void) | null = null;
 /** Resolves true only when the player picks the confirm action. */
 export function confirmAction(request: ConfirmRequest): Promise<boolean> {
   return new Promise((resolve) => {
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title: request.title,
-          message: request.message,
-          options: [request.confirmLabel, request.cancelLabel],
-          cancelButtonIndex: 1,
-          destructiveButtonIndex: request.destructive ? 0 : undefined,
-          tintColor: request.destructive ? undefined : color.accent,
-          userInterfaceStyle: "dark",
-        },
-        (index) => resolve(index === 0),
-      );
-    } else if (Platform.OS === "android") {
+    if (Platform.OS === "ios" || Platform.OS === "android") {
       Alert.alert(
         request.title,
         request.message,
@@ -43,7 +30,7 @@ export function confirmAction(request: ConfirmRequest): Promise<boolean> {
           { text: request.cancelLabel, style: "cancel", onPress: () => resolve(false) },
           { text: request.confirmLabel, style: request.destructive ? "destructive" : "default", onPress: () => resolve(true) },
         ],
-        { cancelable: true, onDismiss: () => resolve(false) },
+        { cancelable: true, onDismiss: () => resolve(false), userInterfaceStyle: "dark" },
       );
     } else if (show) show({ ...request, resolve });
     else resolve(false);
@@ -68,34 +55,45 @@ export function ConfirmHost() {
   return (
     <Modal transparent visible animationType="fade" onRequestClose={() => close(false)}>
       <View style={styles.scrim} testID="confirm-sheet">
-        <View style={styles.group} accessibilityRole="alert">
-          <View style={styles.head}>
-            <AppText variant="noticeTitle" tone="textSecondary" align="center">
-              {pending.title}
-            </AppText>
-            <AppText variant="subtitle" tone="textSecondary" align="center">
+        <View style={styles.card} accessibilityRole="alert">
+          <AppText variant="dialogTitle" align="center" accessibilityRole="header" style={styles.title}>
+            {pending.title}
+          </AppText>
+          <View style={styles.message}>
+            <AppText variant="explanation" tone="textSecondary" align="center" style={styles.messageText}>
               {pending.message}
             </AppText>
           </View>
-          <Pressable accessibilityRole="button" onPress={() => close(true)} style={styles.option}>
-            <AppText variant="primaryButton" tone={pending.destructive ? "textDanger" : "textAccent"} align="center">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => close(true)}
+            style={({ pressed }) => [styles.confirm, pending.destructive && styles.destructive, pressed && styles.pressed]}
+          >
+            <AppText variant="primaryButton" tone={pending.destructive ? "textPrimary" : "textOnGold"} align="center" chrome>
               {pending.confirmLabel}
             </AppText>
           </Pressable>
+          <Pressable accessibilityRole="button" onPress={() => close(false)} style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+            <AppText variant="rowTitle" align="center" chrome>
+              {pending.cancelLabel}
+            </AppText>
+          </Pressable>
         </View>
-        <Pressable accessibilityRole="button" onPress={() => close(false)} style={[styles.group, styles.option]}>
-          <AppText variant="primaryButton" align="center">
-            {pending.cancelLabel}
-          </AppText>
-        </Pressable>
       </View>
     </Modal>
   );
 }
 
+// design/journeys 70 and M09: a 334 pt card (24 pt corners) over a 77% deep scrim; the title at 21,
+// the message centred in 62 to 144, the button at 162 and the cancel action at 221.
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: "flex-end", padding: 10, paddingBottom: 24, gap: 8, backgroundColor: "#0a122480" },
-  group: { borderRadius: radius.tile + 2, backgroundColor: color.surfaceCard, overflow: "hidden" },
-  head: { padding: 16, gap: 6, borderBottomWidth: 1, borderBottomColor: color.separator },
-  option: { minHeight: 56, justifyContent: "center", paddingHorizontal: 16 },
+  scrim: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 28, paddingBottom: 24, backgroundColor: journeys.scrim },
+  card: { alignSelf: "stretch", maxWidth: 334, borderRadius: 24, paddingTop: 21, paddingHorizontal: 18, paddingBottom: 17, backgroundColor: color.surfaceSecondaryAction },
+  title: { minHeight: 39, lineHeight: 39, marginHorizontal: -4 },
+  message: { minHeight: 82, justifyContent: "center", marginTop: 2, paddingHorizontal: 4 },
+  messageText: { lineHeight: 18 },
+  confirm: { minHeight: 54, marginTop: 18, borderRadius: 17, justifyContent: "center", paddingHorizontal: 16, backgroundColor: color.actionPrimary },
+  destructive: { backgroundColor: journeys.dangerFill },
+  cancel: { minHeight: 54, marginTop: 5, justifyContent: "center" },
+  pressed: { opacity: 0.82 },
 });

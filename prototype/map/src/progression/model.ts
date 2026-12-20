@@ -171,7 +171,8 @@ export function comparison(view: Pick<ProgressionView, "today" | "honors">) {
     rows: adventures.map((a: TodayAdventure) => ({
       key: String(a.finishedAt),
       mode: a.mode,
-      title: dayPart(a.finishedAt),
+      // design/journeys 16: "Morning walk", "Evening run".
+      title: `${dayPart(a.finishedAt)} ${a.mode}`,
       distance: kilometres(a.distanceM),
       detail: `${countLabel(a.places, "place")} · ${a.loop ? "1 loop" : "No loop"}`,
     })),

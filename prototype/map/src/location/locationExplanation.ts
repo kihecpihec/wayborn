@@ -3,12 +3,12 @@
 // context only before a location request that onboarding did not settle. No react-native.
 
 export const locationUse = {
-  title: "See yourself on the map",
+  title: "Find yourself on the map", // design/journeys 43
   detail: "Shown while open. Adventures record your route even with the screen locked.",
 } as const;
 
 /** Onboarding (ENT-11): short enough to keep the screen fixed on small iPhones. */
-export const safetyLine = "Stay aware and respect private land. Routes aren't checked for safety or access.";
+export const safetyLine = "Stay aware and respect private land. Routes aren’t checked for safety or access.";
 
 const explanation =
   "Shows you on the map while Wayborn is open, without recording. Your route is recorded only during an adventure you start, even with the screen locked or in another app. Stay aware and respect private land; routes aren't checked.";

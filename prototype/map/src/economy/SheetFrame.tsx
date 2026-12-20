@@ -4,7 +4,14 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, layout, radius } from "../ui";
 
-export function SheetFrame({ testID, scroll = false, children }: { testID: string; scroll?: boolean; children: ReactNode }) {
+export function SheetFrame({ testID, scroll = false, surface, children }: {
+  testID: string;
+  scroll?: boolean;
+  /** The sheet's fill when a frame draws it lighter than the screen (design/journeys S30). */
+  surface?: string;
+  children: ReactNode;
+}) {
+  const fill = surface ? { backgroundColor: surface } : null;
   const bottom = Math.max(useSafeAreaInsets().bottom, 16);
   const content = (
     <View style={[styles.content, scroll && styles.grow, { paddingBottom: bottom + (scroll ? 18 : 0) }]} testID={testID}>
@@ -17,9 +24,9 @@ export function SheetFrame({ testID, scroll = false, children }: { testID: strin
   // UIKit gives it a full-height screen, so a plain flex:1 frame and ScrollView are reliable. The
   // short sheets use "formSheet" with fitToContents, whose content must size itself.
   if (Platform.OS !== "web") {
-    if (!scroll) return <View style={styles.native}>{body}</View>;
+    if (!scroll) return <View style={[styles.native, fill]}>{body}</View>;
     return (
-      <View style={[styles.native, styles.fill]}>
+      <View style={[styles.native, styles.fill, fill]}>
         <View style={styles.grabber} />
         {body}
       </View>
@@ -27,7 +34,7 @@ export function SheetFrame({ testID, scroll = false, children }: { testID: strin
   }
   return (
     <View style={styles.webScrim}>
-      <View style={[styles.webSheet, scroll && styles.webTall]}>
+      <View style={[styles.webSheet, scroll && styles.webTall, fill]}>
         <View style={styles.grabber} />
         {body}
       </View>

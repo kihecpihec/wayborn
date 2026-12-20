@@ -1,5 +1,5 @@
-// Account entry (design page 05): ENT-01 Welcome, ENT-02 Sign in, ENT-03 Registration,
-// ENT-16 Verify email, ENT-17 Password recovery, ENT-18 New password.
+// Account entry (design/journeys page 04): A01 Welcome, A02 Sign in, A03 Create account,
+// A04 Verify email, A05 Forgot password?, A06 New password, A07 Opening Wayborn.
 // Each screen is an Expo Router route in src/app/(auth), on a native stack, so pushes
 // animate natively and iOS swipe-back works. These screens use the Supabase client
 // and sign-in helpers from src/auth/auth.ts. Once a session starts, the root
@@ -16,7 +16,8 @@ import {
   type ComponentRef,
   type ReactNode,
 } from "react";
-import { Image, StyleSheet, TextInput, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { describeAuthError, describeGoogleFailure } from "../auth/authErrors";
@@ -25,14 +26,15 @@ import {
   AppText,
   Button,
   GoogleButton,
-  Icon,
+  InfoNotice,
+  LandscapeHero,
   OrDivider,
   TextField,
   color,
   haptics,
-  layout,
-  type GoogleButtonProps,
+  type IconName,
 } from "../ui";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { useAuthSession } from "./AuthSession";
 import {
   RESEND_COOLDOWN_SECONDS,
@@ -44,19 +46,8 @@ import {
   serverWaitSeconds,
   type CodeSent,
 } from "./authRules";
-import { ArtLayer, Fade, PlacedAvatar, Sparks, entryArt } from "./EntryArt";
-import {
-  EntryScaffold,
-  EntryTitle,
-  FitScrollView,
-  FormNotice,
-  InlineLink,
-  SafeWorkCard,
-  SwitchPrompt,
-  entryStyles,
-  useDesignScale,
-  useHeaderBottom,
-} from "./EntryScaffold";
+import { WelcomeHero } from "./EntryArt";
+import { EntryScaffold, FitScrollView, FooterAction, FormNotice, InlineLink, entryStyles } from "./EntryScaffold";
 import { startsOnSignIn } from "./entryFlow";
 
 type Notice = { text: string; tone: "error" | "success" | "info" };
@@ -157,6 +148,23 @@ function useAction(initial: Notice = none) {
   return { busy, notice, setNotice, run, google };
 }
 
+/**
+ * A07 while the native Google session is open. Back dismisses it on iOS, which
+ * resolves the sign-in as cancelled. Web leaves the page, so it never shows here.
+ */
+function googleOpening(busy: string) {
+  if (busy !== "google" || Platform.OS === "web") return null;
+  return <OpeningWayborn onBack={Platform.OS === "ios" ? dismissGoogle : undefined} />;
+}
+
+function dismissGoogle() {
+  try {
+    WebBrowser.dismissAuthSession();
+  } catch {
+    // Nothing to dismiss: the session already finished.
+  }
+}
+
 /** ENT-01 route. A returning player (sign-out, expiry, Google error) opens Sign in. */
 export function WelcomeRoute() {
   const auth = useAuthSession();
@@ -168,6 +176,8 @@ export function WelcomeRoute() {
     // result can arrive after Welcome mounted, so this also runs when it changes.
     if (opensSignIn && entry.takeSignInStart()) router.push("/sign-in");
   }, [opensSignIn, entry]);
+  const opening = googleOpening(action.busy);
+  if (opening) return opening;
   return (
     <Welcome
       busy={action.busy}
@@ -218,6 +228,8 @@ export function SignInRoute() {
       if (error) throw error;
       if (!data.session) router.push("/verify");
     });
+  const opening = googleOpening(action.busy);
+  if (opening) return opening;
   return (
     <Credentials
       mode="signIn"
@@ -262,6 +274,8 @@ export function RegisterRoute() {
       router.push("/verify");
     });
   };
+  const opening = googleOpening(action.busy);
+  if (opening) return opening;
   return (
     <Credentials
       mode="register"
@@ -411,7 +425,7 @@ export function NewPasswordRoute() {
 
 type Common = { busy: string; available: boolean; notice: Notice };
 
-/** ENT-01 Welcome. */
+/** design/journeys A01 Welcome. */
 function Welcome({
   busy,
   available,
@@ -421,69 +435,49 @@ function Welcome({
   onCreate,
 }: Common & { onGoogle: () => void; onEmail: () => void; onCreate: () => void }) {
   const insets = useSafeAreaInsets();
-  const k = useDesignScale();
   return (
     <View style={styles.page} testID="welcome-screen">
       <StatusBar style="light" />
-      <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 20 }}>
-        <View style={{ height: 470 * k }}>
-          <ArtLayer>
-            <Image
-              source={entryArt.firstTrail}
-              resizeMode="stretch"
-              style={{ position: "absolute", left: -25 * k, top: 34 * k, width: 440 * k, height: 519 * k }}
-            />
-            <Fade top={330 * k} height={230 * k} stops={[[`${color.background}00`, 0], [color.background, 0.85]]} />
-            <Sparks k={k} points={[[74, 226, 14], [318, 202, 12], [300, 348, 14], [52, 382, 12], [150, 374, 10], [246, 398, 10]]} />
-            <PlacedAvatar x={171} y={382} k={k} />
-          </ArtLayer>
-          <View style={{ marginTop: Math.max(62 * k, insets.top + 4) }} accessible accessibilityRole="header" accessibilityLabel="Wayborn. The world is still full of wonders.">
-            <AppText variant="wordmark" tone="textPrimary" align="center" style={{ color: color.textPrimary }} numberOfLines={1} adjustsFontSizeToFit>
-              WAYBORN
-            </AppText>
-            <AppText variant="tagline" tone="textSecondary" align="center" numberOfLines={1} adjustsFontSizeToFit style={{ marginTop: -6 }}>
-              The world is still full of wonders
-            </AppText>
-          </View>
-        </View>
-        <View style={{ flex: 1 }} />
-        <View style={[entryStyles.body, { gap: 0 }]}>
-          <AppText variant="heroTitle">Your adventure starts outside.</AppText>
-          <AppText variant="entrySubtitle" tone="textSecondary" style={{ marginTop: 6 }}>
-            Real streets. Uncharted possibilities.
+      {/* A01 ends with Create account at 792 of 844: 52 pt to the edge, the home indicator inset included. */}
+      <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 16 }}>
+        <WelcomeHero />
+        <View style={entryStyles.body}>
+          <AppText variant="resultTitle" align="center" style={styles.welcomeTitle}>Explore your world</AppText>
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.welcomeLine}>
+            Walk, run or cycle to lift the fog.
           </AppText>
-          <View style={{ marginTop: 18, gap: 12 }}>
-            {!accounts && <FormNotice tone="info" text="Accounts are unavailable in this build." />}
-            <FormNotice text={notice.text} tone={notice.tone} />
+          {!accounts && <FormNotice tone="info" text="Accounts are unavailable in this build." />}
+          <FormNotice text={notice.text} tone={notice.tone} />
+          <View style={styles.welcomeActions}>
             <GoogleButton
               label="Continue with Google"
               onPress={onGoogle}
               disabled={!available || (!!busy && busy !== "google")}
               loading={busy === "google"}
             />
-            <Button
-              variant="secondary"
-              icon="mail"
-              label="Sign in with email"
-              onPress={onEmail}
-              disabled={!!busy || !accounts}
-            />
+            <Button variant="secondary" icon="mail" label="Sign in with email" onPress={onEmail} disabled={!!busy || !accounts} />
           </View>
-          <View style={{ marginTop: 8 }}>
-            <SwitchPrompt prompt="New to Wayborn?" action="Create account" onPress={onCreate} disabled={!!busy || !accounts} />
-          </View>
+          <FooterAction label="Create account" tone="textAccent" onPress={onCreate} disabled={!!busy || !accounts} style={styles.welcomeCreate} />
         </View>
       </FitScrollView>
     </View>
   );
 }
 
-const googleLabel: Record<"signIn" | "register", GoogleButtonProps["label"]> = {
-  signIn: "Sign in with Google",
-  register: "Sign up with Google",
-};
+/** The sunward band under the title (design/journeys A02, A03). */
+function SignInBand() {
+  return <LandscapeHero source={BACKDROP_STILLS.sunward} height={136} fadeTop={51.7} fadeBottom={68} style={styles.band} />;
+}
 
-/** ENT-02 Sign in and ENT-03 Registration. */
+/** The beacon landscape and its gold mark (design/journeys A04 to A07). */
+function BeaconBand({ icon, spinner }: { icon?: IconName; spinner?: boolean }) {
+  return (
+    <LandscapeHero source={BACKDROP_STILLS.beacon} height={195} fadeTop={74.1} fadeBottom={97.5} icon={icon} mark={72} markTop={121}
+      iconSize={32} iconColor={color.accent} markContent={spinner ? <ActivityIndicator size="large" color={color.accent} /> : undefined} style={styles.beacon} />
+  );
+}
+
+/** design/journeys A02 Sign in and A03 Create account. */
 function Credentials({
   mode,
   busy,
@@ -518,81 +512,75 @@ function Credentials({
   const canSubmit = looksLikeEmail(email) && password.length > 0;
   return (
     <EntryScaffold
-      backdrop={{ kind: "band", art: register ? "village" : "mountains", height: 250 }}
+      backdrop={{ kind: "plain" }}
+      title={register ? "Create account" : "Sign in"}
       onBack={onBack}
       testID={register ? "register-screen" : "sign-in-screen"}
     >
-      <View style={[entryStyles.body, { marginTop: 44 }]}>
-        <EntryTitle
-          title={register ? "Begin your story" : "Welcome back"}
-          subtitle={
-            register
-              ? "Create an account to keep your discoveries safe."
-              : "Your world is right where you left it."
-          }
-        />
-        <View style={{ marginTop: 36, gap: 26 }}>
+      <View style={entryStyles.body}>
+        <SignInBand />
+        <View style={styles.google}>
           <GoogleButton
-            label={googleLabel[mode]}
+            label="Continue with Google"
             onPress={onGoogle}
             disabled={!available || (!!busy && busy !== "google")}
             loading={busy === "google"}
           />
+        </View>
+        <View style={styles.or}>
           <OrDivider />
         </View>
-        <TextField
-          label="Email"
-          leadingIcon="mail"
-          value={email}
-          onChangeText={onEmail}
-          valid={looksLikeEmail(email)}
-          editable={!busy}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete="email"
-          textContentType="username"
-          keyboardType="email-address"
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={() => passwordRef.current?.focus()}
-        />
-        <TextField
-          ref={passwordRef}
-          label="Password"
-          leadingIcon="lock"
-          secure
-          value={password}
-          onChangeText={onPassword}
-          editable={!busy}
-          autoCapitalize="none"
-          autoCorrect={false}
-          autoComplete={register ? "new-password" : "current-password"}
-          textContentType={register ? "newPassword" : "password"}
-          passwordRules={register ? "minlength: 8;" : undefined}
-          returnKeyType="go"
-          onSubmitEditing={() => canSubmit && onSubmit()}
-          helper={register ? check.helper : undefined}
-        />
+        <View style={styles.email}>
+          <TextField
+            label="Email"
+            leadingIcon="mail"
+            value={email}
+            onChangeText={onEmail}
+            editable={!busy}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="username"
+            keyboardType="email-address"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => passwordRef.current?.focus()}
+          />
+        </View>
+        <View style={styles.password}>
+          <TextField
+            ref={passwordRef}
+            label="Password"
+            leadingIcon="key"
+            secure
+            value={password}
+            onChangeText={onPassword}
+            editable={!busy}
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete={register ? "new-password" : "current-password"}
+            textContentType={register ? "newPassword" : "password"}
+            passwordRules={register ? "minlength: 8;" : undefined}
+            returnKeyType="go"
+            onSubmitEditing={() => canSubmit && onSubmit()}
+            helper={register ? check.helper : undefined}
+          />
+        </View>
         {!register && (
-          <View style={{ marginTop: -14 }}>
-            <InlineLink label="Forgot password?" variant="linkSmall" align="flex-end" onPress={onForgot} disabled={!!busy} />
+          <View style={styles.forgot}>
+            <InlineLink label="Forgot password?" variant="rowDetail" align="flex-end" onPress={onForgot} disabled={!!busy} />
           </View>
         )}
         <FormNotice text={notice.text} tone={notice.tone} />
         <Button
           label={register ? "Create account" : "Sign in"}
-          icon="arrowRight"
           onPress={onSubmit}
           disabled={!canSubmit || !available || (!!busy && busy !== "submit")}
           loading={busy === "submit"}
-          style={{ marginTop: register ? 0 : 4 }}
+          style={register ? styles.submitAfterHelper : styles.submit}
         />
-        <SwitchPrompt
-          prompt={register ? "Already a traveler?" : "New to Wayborn?"}
-          action={register ? "Sign in" : "Create account"}
-          onPress={onSwitch}
-          disabled={!!busy}
-        />
+        <FooterAction label={register ? "Already registered? Sign in" : "Create account"} onPress={onSwitch} disabled={!!busy}
+          style={styles.after} />
       </View>
     </EntryScaffold>
   );
@@ -610,6 +598,7 @@ function useResend(codeSent: CodeSent | null) {
   return status;
 }
 
+/** "Resend in 0:30", then "Resend code" (design/journeys A04, A06). */
 function ResendLink({
   codeSent,
   busy,
@@ -620,13 +609,15 @@ function ResendLink({
   onResend: () => void;
 }) {
   const status = useResend(codeSent);
-  const label = status.available ? "Resend code" : `Resend code in ${formatCountdown(status.remaining)}`;
+  const label = status.available ? "Resend code" : `Resend in ${formatCountdown(status.remaining)}`;
   return (
     <InlineLink
       label={busy === "resend" ? "Sending…" : label}
       accessibilityLabel={
         status.available ? "Resend code" : `Resend code, available in ${status.remaining} seconds`
       }
+      variant="rowTitle"
+      tone={status.available ? "textAccent" : "textSecondary"}
       onPress={onResend}
       disabled={!status.available || !!busy}
       dimWhenDisabled={false}
@@ -634,6 +625,10 @@ function ResendLink({
   );
 }
 
+/**
+ * Six digit boxes (design/journeys A04, A06) over one native code field, so paste, the
+ * one-time-code suggestion and screen readers work on a single input.
+ */
 function CodeField({
   code,
   onCode,
@@ -645,25 +640,39 @@ function CodeField({
   busy: string;
   onSubmit?: () => void;
 }) {
+  const digits = normaliseCode(code).slice(0, 6);
+  const [focused, setFocused] = useState(false);
   return (
-    <TextField
-      label="Code from your email"
-      leadingIcon="key"
-      value={code}
-      onChangeText={(v) => onCode(v.replace(/[^\d\s]/g, ""))}
-      editable={!busy}
-      keyboardType="number-pad"
-      autoComplete="one-time-code"
-      textContentType="oneTimeCode"
-      maxLength={8}
-      letterSpacing={5}
-      returnKeyType="done"
-      onSubmitEditing={onSubmit}
-    />
+    <View style={styles.code}>
+      <View style={styles.codeBoxes} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {Array.from({ length: 6 }, (_, i) => (
+          <View key={i} style={[styles.codeBox, focused && i === Math.min(digits.length, 5) && styles.codeBoxActive]}>
+            <AppText variant="codeDigit" align="center">{digits[i] ?? ""}</AppText>
+          </View>
+        ))}
+      </View>
+      <TextInput
+        accessibilityLabel="Code from your email"
+        value={code}
+        onChangeText={(v) => onCode(v.replace(/[^\d\s]/g, ""))}
+        editable={!busy}
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        maxLength={8}
+        returnKeyType="done"
+        onSubmitEditing={onSubmit}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        caretHidden
+        selectionColor="transparent"
+        style={styles.codeInput}
+      />
+    </View>
   );
 }
 
-/** ENT-16 Verify email. */
+/** design/journeys A04 Verify email. */
 function Verify({
   busy,
   available,
@@ -686,56 +695,63 @@ function Verify({
   onResend: () => void;
   onDifferentEmail: () => void;
 }) {
-  const k = useDesignScale();
-  const headerBottom = useHeaderBottom();
   const ready = normaliseCode(code).length === 6;
+  // design/journeys E08: after a failed attempt the art gives way to a heading and the reason in a notice.
+  const failed = notice.tone === "error" && !!notice.text;
+  const sentTo = (
+    <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+      {"Enter the six-digit code sent to\n"}
+      <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+        {email}
+      </AppText>
+      .
+    </AppText>
+  );
+  const field = <CodeField code={code} onCode={onCode} busy={busy} onSubmit={() => ready && onSubmit()} />;
+  const resend = <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />;
+  const submit = (style: StyleProp<ViewStyle>) => (
+    <Button
+      label="Verify email"
+      onPress={onSubmit}
+      disabled={!ready || !available || (!!busy && busy !== "submit")}
+      loading={busy === "submit"}
+      style={style}
+    />
+  );
   return (
-    <EntryScaffold backdrop={{ kind: "stage", scene: "mail" }} onBack={onBack} testID="verify-screen" bottomSpace={0}>
-      {/* The title sits at its design position (448 pt) under the stage art. */}
-      <View style={[entryStyles.body, { marginTop: Math.max(0, 448 * k - headerBottom) }]}>
-        <EntryTitle
-          title="Check your inbox"
-          align="center"
-          subtitle={
-            <View>
-              <AppText variant="entrySubtitle" tone="textSecondary" align="center">
-                Enter the 6-digit code we sent to
-              </AppText>
-              <AppText variant="rewardValue" align="center" style={styles.email}>
-                {email}
-              </AppText>
-            </View>
-          }
-        />
-        <CodeField code={code} onCode={onCode} busy={busy} onSubmit={() => ready && onSubmit()} />
-        <FormNotice text={notice.text} tone={notice.tone} />
-        <Button
-          label="Verify email"
-          icon="check"
-          onPress={onSubmit}
-          disabled={!ready || !available || (!!busy && busy !== "submit")}
-          loading={busy === "submit"}
-        />
-        {/* Links keep 44 pt targets; the negative margins keep the drawn spacing. */}
-        <View style={[styles.linkRow, { marginTop: -10, marginBottom: -4 }]}>
-          <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />
-          <AppText variant="link" tone="textAccent" accessible={false}>
-            ·
+    <EntryScaffold backdrop={{ kind: "plain" }} title="Verify email" onBack={onBack} testID="verify-screen">
+      {failed ? (
+        <View style={entryStyles.body}>
+          <AppText variant="blockHeading" accessibilityRole="header" style={styles.checkTitle}>
+            Check your email
           </AppText>
-          <InlineLink label="Use a different email" onPress={onDifferentEmail} disabled={!!busy} />
+          <View style={[styles.sentTo, styles.failedSentTo]}>{sentTo}</View>
+          <View style={styles.failedCode}>{field}</View>
+          <View style={styles.failedNotice} accessibilityRole="alert" accessibilityLiveRegion="polite">
+            <InfoNotice icon="alert" iconColor={color.danger} text={notice.text} minHeight={78} />
+          </View>
+          <View style={[styles.resend, styles.failedResend]}>{resend}</View>
+          {submit(styles.failedVerify)}
+          <FooterAction label="Use a different email" onPress={onDifferentEmail} disabled={!!busy} style={styles.failedFooter} />
         </View>
-        <View style={styles.hint}>
-          <Icon name="info" size={15} color={color.textSecondary} />
-          <AppText variant="caption" tone="textSecondary">
-            Can&apos;t find it? Check spam. Codes expire in 1 hour.
-          </AppText>
+      ) : (
+        <View style={entryStyles.body}>
+          <BeaconBand icon="mailCheck" />
+          <View style={styles.sentTo}>{sentTo}</View>
+          <View style={styles.codeAfterText}>{field}</View>
+          <View style={styles.noticeSlot}>
+            <FormNotice text={notice.text} tone={notice.tone} />
+          </View>
+          <View style={styles.resend}>{resend}</View>
+          {submit(styles.afterResend)}
+          <FooterAction label="Use a different email" onPress={onDifferentEmail} disabled={!!busy} style={styles.afterCode} />
         </View>
-      </View>
+      )}
     </EntryScaffold>
   );
 }
 
-/** ENT-17 Password recovery, step 1. */
+/** design/journeys A05 Forgot password? */
 function Forgot({
   busy,
   available,
@@ -753,16 +769,20 @@ function Forgot({
   onSignIn: () => void;
 }) {
   return (
-    <EntryScaffold backdrop={{ kind: "band", art: "forest", height: 340 }} onBack={onBack} testID="forgot-screen">
-      <View style={[entryStyles.body, { marginTop: 134 }]}>
-        <EntryTitle title="Forgot password?" subtitle="We'll email you a 6-digit reset code." />
-        <View style={{ marginTop: 42 }}>
+    <EntryScaffold backdrop={{ kind: "plain" }} title="Forgot password?" onBack={onBack} testID="forgot-screen">
+      <View style={entryStyles.body}>
+        <BeaconBand icon="key" />
+        <View style={styles.forgotText}>
+          <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+            We’ll send a six-digit reset code to your email.
+          </AppText>
+        </View>
+        <View style={styles.forgotEmail}>
           <TextField
             label="Email"
             leadingIcon="mail"
             value={email}
             onChangeText={onEmail}
-            valid={looksLikeEmail(email)}
             editable={!busy}
             autoCapitalize="none"
             autoCorrect={false}
@@ -773,25 +793,23 @@ function Forgot({
             onSubmitEditing={() => looksLikeEmail(email) && onSubmit()}
           />
         </View>
-        <FormNotice text={notice.text} tone={notice.tone} />
+        <View style={styles.forgotNotice}>
+          <FormNotice text={notice.text} tone={notice.tone} />
+        </View>
         <Button
           label="Send reset code"
-          icon="send"
           onPress={onSubmit}
           disabled={!looksLikeEmail(email) || !available || !!busy}
           loading={busy === "submit"}
-          style={{ marginTop: 12 }}
+          style={styles.forgotSend}
         />
-        <InlineLink label="Back to sign in" align="center" onPress={onSignIn} disabled={!!busy} />
-        <View style={{ marginTop: 36 }}>
-          <SafeWorkCard />
-        </View>
+        <FooterAction label="Back to sign in" onPress={onSignIn} disabled={!!busy} style={styles.forgotBack} />
       </View>
     </EntryScaffold>
   );
 }
 
-/** ENT-18 New password (code plus new password). */
+/** design/journeys A06 New password (code plus new password). */
 function Reset({
   busy,
   available,
@@ -824,15 +842,26 @@ function Reset({
   const check = checkPassword(password, attempted);
   const ready = normaliseCode(code).length === 6 && password.length > 0;
   return (
-    <EntryScaffold backdrop={{ kind: "band", art: "forest", height: 340 }} onBack={onBack} testID="reset-screen">
-      <View style={[entryStyles.body, { marginTop: 134 }]}>
-        <EntryTitle title="New password" subtitle={`Enter the code we sent to ${email}.`} />
-        <View style={{ marginTop: 42, gap: 16 }}>
+    <EntryScaffold backdrop={{ kind: "plain" }} title="New password" onBack={onBack} testID="reset-screen">
+      <View style={entryStyles.body}>
+        <BeaconBand icon="mailCheck" />
+        <View style={styles.sentTo}>
+          <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+            {"Enter the six-digit code sent to\n"}
+            <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
+              {email}
+            </AppText>
+            .
+          </AppText>
+        </View>
+        <View style={styles.codeAfterText}>
           <CodeField code={code} onCode={onCode} busy={busy} onSubmit={() => passwordRef.current?.focus()} />
+        </View>
+        <View style={styles.newPassword}>
           <TextField
             ref={passwordRef}
-            label="New password"
-            leadingIcon="lock"
+            label="New password (at least 8 characters)"
+            leadingIcon="key"
             secure
             value={password}
             onChangeText={onPassword}
@@ -844,45 +873,105 @@ function Reset({
             passwordRules="minlength: 8;"
             returnKeyType="go"
             onSubmitEditing={() => ready && onSubmit()}
-            helper={check.helper}
+            helper={check.helper?.tone === "error" ? check.helper : undefined}
           />
         </View>
         <FormNotice text={notice.text} tone={notice.tone} />
+        <View style={styles.resetResend}>
+          <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />
+        </View>
         <Button
           label="Reset password"
-          icon="check"
           onPress={onSubmit}
           disabled={!ready || !available || (!!busy && busy !== "submit")}
           loading={busy === "submit"}
+          style={styles.afterResend}
         />
-        <View style={[styles.linkRow, { marginTop: -10, marginBottom: -4 }]}>
-          <ResendLink codeSent={codeSent} busy={busy} onResend={onResend} />
-          <AppText variant="link" tone="textAccent" accessible={false}>
-            ·
-          </AppText>
-          <InlineLink label="Back to sign in" onPress={onSignIn} disabled={!!busy} />
-        </View>
-        <SafeWorkCard />
+        <FooterAction label="Back to sign in" onPress={onSignIn} disabled={!!busy} style={styles.afterCode} />
       </View>
     </EntryScaffold>
   );
 }
 
+/**
+ * design/journeys A07: shown while a Google sign-in finishes. Back cancels the browser
+ * session where the platform can.
+ */
+export function OpeningWayborn({ onBack }: { onBack?: () => void }) {
+  return (
+    <EntryScaffold backdrop={{ kind: "plain" }} title="Opening Wayborn" onBack={onBack} testID="opening-screen">
+      <View style={entryStyles.body}>
+        <BeaconBand spinner />
+        <View style={styles.openingTitle}>
+          <AppText variant="authTitle" align="center" accessibilityLiveRegion="polite">Signing you in…</AppText>
+        </View>
+        <View style={styles.openingBody}>
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.lines}>
+            You’ll return to Wayborn automatically.
+          </AppText>
+        </View>
+      </View>
+    </EntryScaffold>
+  );
+}
+
+// Positions from the 390 × 844 frames of design/journeys page 04 (the header row ends at 99).
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.background },
-  email: { marginTop: 4 },
-  linkRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    alignItems: "center",
-    columnGap: 10,
+  lines: { lineHeight: 18 },
+  // A01: title at 503, line at 553, Google at 613, email at 678, Create account at 748.
+  welcomeTitle: { lineHeight: 45 },
+  welcomeLine: { lineHeight: 32, marginTop: -11 },
+  welcomeActions: { marginTop: 12, gap: 11 },
+  welcomeCreate: { marginTop: 0 },
+  // A02, A03: band at 111, Google at 268, "or" at 351, Email at 404, Password at 510,
+  // Forgot or helper at 605, the button at 666 and the footer action at 745.
+  band: { marginTop: 12 },
+  google: { marginTop: 5 },
+  or: { marginTop: 13 },
+  email: { marginTop: 9 },
+  password: { marginTop: 6 },
+  forgot: { marginTop: -5, height: 28, justifyContent: "center" },
+  submit: { marginTop: 17 },
+  submitAfterHelper: { marginTop: 17 },
+  after: { marginTop: 9 },
+  // A04 to A07: landscape at 115, the explanation at 330, the code boxes at 423.
+  beacon: { marginTop: 16 },
+  sentTo: { minHeight: 66, marginTop: 4, paddingHorizontal: 2, justifyContent: "center" },
+  codeAfterText: { marginTop: 11 },
+  code: { height: 59 },
+  codeBoxes: { flexDirection: "row", gap: 10 },
+  codeBox: { flex: 1, height: 59, borderRadius: 14, backgroundColor: color.surfaceRaised, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: "transparent" },
+  codeBoxActive: { borderColor: color.accent },
+  codeInput: {
+    ...StyleSheet.absoluteFill,
+    opacity: 0.011,
+    color: "transparent",
+    ...({ outlineStyle: "none" } as object),
   },
-  hint: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingHorizontal: layout.screenMargin,
-  },
+  // A04: Resend at 604, the button at 671, "Use a different email" at 745.
+  noticeSlot: { minHeight: 90, justifyContent: "center" },
+  resend: { marginTop: 0, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  afterResend: { marginTop: 7 },
+  afterCode: { marginTop: 4 },
+  // design/journeys E08 (the column's 16 pt gap is part of each margin).
+  checkTitle: { marginTop: 47, lineHeight: 29 },
+  failedSentTo: { marginTop: 11 },
+  failedCode: { marginTop: 34 },
+  failedNotice: { marginTop: 28 },
+  failedResend: { marginTop: 41 },
+  failedVerify: { marginTop: 45 },
+  failedFooter: { marginTop: 8 },
+  // A05: explanation at 336, Email at 430, Send at 609, Back to sign in at 687.
+  forgotText: { minHeight: 63, marginTop: 10, paddingHorizontal: 2, justifyContent: "center" },
+  forgotEmail: { marginTop: 15 },
+  forgotNotice: { minHeight: 63, justifyContent: "center" },
+  forgotSend: { marginTop: 0 },
+  forgotBack: { marginTop: 8 },
+  // A06: New password at 506, Resend at 604.
+  newPassword: { marginTop: 8 },
+  resetResend: { marginTop: -2, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  // A07: "Signing you in…" at 398, the line at 465.
+  openingTitle: { minHeight: 42, marginTop: 72, justifyContent: "center" },
+  openingBody: { minHeight: 52, marginTop: 9, paddingHorizontal: 2, justifyContent: "center" },
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { nearbyStandings, ordinal, outcomeLine, ownLine, panelState, roundLine, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
+import { compactLeft, dayWord, finalLine, nearbyStandings, scheduledCopy, ordinal, outcomeLine, ownLine, panelState, roundLine, roundParts, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
 
 const own = (o: Partial<Parameters<typeof ownLine>[0]>) => ({
   name: null, look: null, points: 0, qualified: false, neededCells: 10, published: false, rank: null, place: null, private: false, gap: null, ...o,
@@ -56,6 +56,35 @@ describe("Frontier standings wording (SCOREBOARD, design/scoreboard)", () => {
     assert.equal(timeLeft(DAY + 1), "1 day");
     assert.equal(timeLeft(3 * 3_600_000 + 5 * 60_000), "3h 05m");
     assert.equal(timeLeft(-5), "<1m");
+  });
+
+  test("design S01 splits the round from its gold deadline", () => {
+    const competition = { id: "r", round: 3, rounds: 8, startsAt: 0, endsAt: 14 * DAY } as never;
+    const hour = 3_600_000;
+    assert.deepEqual(roundParts({ status: "ok", phase: "active", serverNow: 14 * DAY - (6 * DAY + 4 * hour), competition }),
+      { round: "Round 3 of 8", left: "6d 4h left" });
+    // S10, S11, S12, S28: the gold slot names the phase.
+    assert.deepEqual(roundParts({ status: "ok", phase: "review", serverNow: 15 * DAY, competition }), { round: "Round 3 of 8", left: "In review" });
+    assert.deepEqual(roundParts({ status: "ok", phase: "released", competition }), { round: "Round 3 of 8", left: "Finished" });
+    assert.deepEqual(roundParts({ status: "cancelled", competition }), { round: "Round 3 of 8", left: "Cancelled" });
+    assert.deepEqual(roundParts({ status: "scheduled", serverNow: -2 * hour, competition }), { round: "Round 3 of 8", left: "Scheduled" });
+    assert.deepEqual(roundParts({ status: "ok", phase: "active" }), { round: "", left: null });
+    assert.equal(compactLeft(5 * hour + 12 * 60_000), "5h 12m");
+    assert.equal(compactLeft(9 * 60_000 + 59_000), "9m");
+    assert.equal(compactLeft(-1), "<1m");
+  });
+
+  test("design S10 and S12 name the server's release and start times", () => {
+    const now = new Date(2026, 11, 14, 12, 0).getTime();
+    const tomorrow = new Date(2026, 11, 15, 1, 0).getTime();
+    assert.equal(finalLine(tomorrow, now), "Final tomorrow at 01:00");
+    assert.equal(finalLine(null, now), "Final after review");
+    assert.equal(dayWord(new Date(2026, 11, 14, 23, 59).getTime(), now), "today");
+    assert.equal(dayWord(new Date(2026, 11, 21, 1, 0).getTime(), now), "Monday");
+    assert.deepEqual(scheduledCopy({ round: 1, rounds: 8, startsAt: new Date(2026, 11, 21, 1, 0).getTime() }, now),
+      { title: "The round starts Monday", line: "The first round starts at 01:00. Each season has eight rounds of 14 days." });
+    assert.deepEqual(scheduledCopy({ round: 4, rounds: null, startsAt: tomorrow }, now),
+      { title: "The round starts tomorrow", line: "Round 4 starts at 01:00. Rounds last 14 days." });
   });
 
   test("one confirmed outcome after an adventure, never a guess", () => {

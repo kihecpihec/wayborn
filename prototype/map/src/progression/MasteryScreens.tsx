@@ -6,15 +6,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
-import { goalIcon } from "../economy/goalIcons";
 import { useRecording } from "../WalkSession";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_STILLS, ENTRANCE_ICONS, FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
 import {
-  AppText, BlockHead, Button, Capsule, Figures, FlatRow, GlassRoundButton, Icon, ProgressTrack, Rule, TextAction, color, confirmAction, haptics,
+  AppText, Button, Figures, FlatRow, HeaderIconButton, Icon, InfoNotice, LandscapeHero, ModeArt, type IconName, ProgressTrack, Rule, TextAction, color, confirmAction, haptics,
 } from "../ui";
 import { comparison, entranceLead, kilometres, ladder, nextStep, objective, pathProgress, type Objective } from "./model";
-import { Actions } from "./parts";
 import { ProgressUnavailable } from "./states";
 import { BACKDROP_NAMES, BACKDROP_UNLOCKS, BACKDROPS, PATHS, PATH_NAMES, PATH_RULES, SIGNATURES, TRIAL_DISTANCE, type Path } from "./rules";
 import type { Crest } from "./types";
@@ -24,7 +22,8 @@ const stepIcon = (path: Path, kind: string) =>
   kind === "item" ? itemIcon(SIGNATURES[path].item)
     : kind === "palette" ? itemIcon(SIGNATURES[path].palette)
       : kind === "entrance" ? ENTRANCE_ICONS[path]
-        : kind === "frame" ? FRAME_ART[path]
+        // design/journeys 15 draws the title and the veteran honor with the path's frame.
+        : kind === "frame" || kind === "title" || kind === "veteran" ? FRAME_ART[path]
           : SYMBOL_ICONS[path];
 /** A step's name inside its own path: "Emblem", "Frame II", "Veteran Loopkeeper". */
 const stepTitle = (path: Path, name: string) => {
@@ -64,7 +63,7 @@ function PinButton({ id }: { id: string }) {
   const pinned = pin.current === id;
   return (
     <>
-      <Button label={pinned ? "Remove pin" : "Pin objective"} variant={pinned ? "secondary" : "primary"} icon={pinned ? undefined : "pin"}
+      <Button label={pinned ? "Remove pin" : "Pin objective"} variant={pinned ? "secondary" : "primary"} icon="pin"
         loading={pin.busy} onPress={() => void pin.change(pinned ? null : id)} />
       {pin.error ? <AppText accessibilityRole="alert" tone="textDanger" align="center">{pin.error}</AppText> : null}
     </>
@@ -75,7 +74,9 @@ function PinButton({ id }: { id: string }) {
 export const objectiveRoute = (item: Objective): `/goals/mastery/${Path}` | "/goals/trial" => (item.path ? `/goals/mastery/${item.path}` : "/goals/trial");
 export const objectiveIcon = (item: Objective) => (item.path ? stepIcon(item.path, item.max === 20 ? "item" : item.max === 50 ? "palette" : "emblem") : SYMBOL_ICONS.triple_compass);
 
-/** The Mastery segment of Goals: the three paths, their next prize, and how days are counted. */
+const PATH_TONE: Record<Path, "gold" | "green" | "info"> = { loopkeeper: "gold", pathfinder: "green", wayfarer: "info" };
+
+/** The Mastery segment of Goals (design/journeys 03, 55, 58): a card per path with its next prize, then how days count. */
 export function MasterySection() {
   const router = useRouter();
   const economy = useEconomy();
@@ -83,7 +84,7 @@ export function MasterySection() {
   const view = economy.progression;
   if (!view) return <ProgressUnavailable what="your mastery paths" />;
   return (
-    <View testID="mastery-section">
+    <View testID="mastery-section" style={styles.paths}>
       {PATHS.map((path, index) => {
         const days = view.days[path];
         const next = nextStep(path, days);
@@ -93,88 +94,72 @@ export function MasterySection() {
           router.push(`/goals/mastery/${path}`);
         };
         const label = `${PATH_NAMES[path]}. ${PATH_RULES[path].action}. ${dayCount(days, next.days)}, next ${prize}`;
-        const bar = <ProgressTrack value={days} max={next.days} label={`${PATH_NAMES[path]}, ${days} of ${next.days} days`} />;
-        // While an adventure records the rows are compact: confirmed values only.
-        if (recording)
-          return (
-            <Pressable key={path} testID={`path-${path}`} accessibilityRole="button" accessibilityLabel={label} onPress={open}
-              style={[styles.compact, index === 0 && styles.compactFirst]}>
-              <Image source={SYMBOL_ICONS[path]} resizeMode="contain" style={styles.compactArt} accessibilityIgnoresInvertColors />
-              <View style={styles.compactText}>
-                <AppText variant="listTitle">{PATH_NAMES[path]}</AppText>
-                <AppText variant="rowDetail" tone="textSecondary">{PATH_RULES[path].action}</AppText>
-                <View style={styles.compactBar}>{bar}</View>
-              </View>
-              <View style={styles.compactChevron}>
-                <Icon name="chevronRight" size={18} color={color.textSecondary} />
-              </View>
-            </Pressable>
-          );
+        // While an adventure records the cards are compact: confirmed values only (58).
         return (
-          <View key={path}>
-            {index ? <Rule /> : null}
-            <Pressable testID={`path-${path}`} accessibilityRole="button" accessibilityLabel={label} onPress={open}
-              style={[styles.path, index === 0 && styles.pathFirst]}>
-              <View style={styles.line}>
-                <AppText variant="figure" style={styles.grow}>{PATH_NAMES[path]}</AppText>
-                <Icon name="chevronRight" size={20} color={color.textSecondary} />
+          <Pressable key={path} testID={`path-${path}`} accessibilityRole="button" accessibilityLabel={label} onPress={open}
+            style={({ pressed }) => [styles.pathCard, recording && styles.pathCardCompact, index > 0 && (recording ? styles.nextCompact : styles.nextCard), pressed && styles.pressed]}>
+            <Image source={stepIcon(path, next.kind)} resizeMode="contain" style={[styles.pathArt, pixelated]} accessibilityIgnoresInvertColors />
+            <View style={styles.pathChevron}>
+              <Icon name="chevronRight" size={18} color={color.textSecondary} />
+            </View>
+            <AppText variant="pathName" numberOfLines={1} style={styles.pathName}>{PATH_NAMES[path]}</AppText>
+            <AppText variant="pathRule" tone="textSecondary" numberOfLines={1} style={styles.pathRule}>{PATH_RULES[path].action}</AppText>
+            {recording ? null : (
+              <View style={styles.pathPrize}>
+                <AppText variant="pathPrize" numberOfLines={1} style={styles.grow}>{prize}</AppText>
+                <AppText variant="pathPrize" tone="textAccent">{dayCount(days, next.days)}</AppText>
               </View>
-              <View style={styles.pathLine}>
-                <View style={styles.pathText}>
-                  <AppText variant="fieldValue" tone="textSecondary">{PATH_RULES[path].action}</AppText>
-                  {bar}
-                  <View style={styles.pathPrize}>
-                    <AppText variant="link" tone="textAccent" style={styles.pathDays}>{dayCount(days, next.days)}</AppText>
-                    <AppText variant="rowDetail" tone="textSecondary" style={styles.grow}>{prize}</AppText>
-                  </View>
-                </View>
-                <Image source={stepIcon(path, next.kind)} resizeMode="contain" style={styles.prize} accessibilityIgnoresInvertColors />
-              </View>
-            </Pressable>
-          </View>
+            )}
+            <View style={recording ? styles.pathTrackCompact : styles.pathCardTrack}>
+              <ProgressTrack value={days} max={next.days} tone={PATH_TONE[path]} height={7} label={`${PATH_NAMES[path]}, ${days} of ${next.days} days`} />
+            </View>
+          </Pressable>
         );
       })}
       {recording ? (
-        <AppText variant="rowValue" tone="textSecondary" testID="mastery-recording" style={styles.recordingNote}>
+        <AppText variant="explanation" tone="textSecondary" align="center" testID="mastery-recording" style={styles.recordingNote}>
           Progress updates after confirmation.
         </AppText>
-      ) : null}
-      <View style={!recording && styles.howRow}>
-        <FlatRow testID="open-mastery-how" icon="help" title="How mastery works" onPress={() => router.push("/goals/mastery-how")} />
-      </View>
+      ) : (
+        <View style={styles.howLink}>
+          <TextAction testID="open-mastery-how" label="How mastery works" tone="textInfo" onPress={() => router.push("/goals/mastery-how")} />
+        </View>
+      )}
     </View>
   );
 }
 
-/** Triple compass: the checklist until it is earned, then what that one adventure did. Trials and /goals/trial share it. */
+const pixelated = { imageRendering: "pixelated" } as object;
+
+/**
+ * Triple compass (design/journeys 04, 67): the crest in the Hollow landscape, then the checklist until it is earned,
+ * or what that one adventure did. Trials and /goals/trial share it. `details` shows what counts (the help button).
+ */
 function Trial() {
   const router = useRouter();
   const economy = useEconomy();
   const pin = usePin();
-  const [details, setDetails] = useState(false);
   const view = economy.progression;
   if (!view) return <ProgressUnavailable what="Compass Trials" />;
   const earned = view.honors.includes(TRIAL);
   const crest: Crest | null = earned ? (view.crest ?? null) : null;
   const places = crest ? crest.newPlaces + Math.floor(crest.revisits / 5) : 0;
-  const feats = [
-    { icon: goalIcon("boot"), title: `Walk ${TRIAL_DISTANCE.walk / 1000} km, run ${TRIAL_DISTANCE.run / 1000} km or cycle ${TRIAL_DISTANCE.cycle / 1000} km` },
-    { icon: goalIcon("compass"), title: "Visit 20 places" },
-    { icon: goalIcon("loop"), title: "Close one valid loop" },
+  const feats: { icon: IconName; title: string }[] = [
+    { icon: "walk", title: `Walk ${TRIAL_DISTANCE.walk / 1000} km, run ${TRIAL_DISTANCE.run / 1000} km or cycle ${TRIAL_DISTANCE.cycle / 1000} km` },
+    { icon: "compass", title: "Explore 20 places" },
+    { icon: "route", title: "Close one valid loop" },
   ];
   return (
-    <>
-      <SceneShowcase look={economy.look} backdrop={economy.backdrop} wearer={false} dim={false} still>
+    <View style={styles.trialBody}>
+      <LandscapeHero source={BACKDROP_STILLS.hollow} height={206} fadeTop={78.3} fadeBottom={103}>
         <View style={styles.crest} accessible accessibilityRole="image" accessibilityLabel="Triple compass crest">
-          <Image source={SYMBOL_ICONS.triple_compass} resizeMode="contain" style={styles.crestArt} accessibilityIgnoresInvertColors />
+          <Image source={SYMBOL_ICONS.triple_compass} resizeMode="contain" style={[styles.crestArt, pixelated]} accessibilityIgnoresInvertColors />
         </View>
-      </SceneShowcase>
+      </LandscapeHero>
+      <AppText variant="goalDetailTitle" align="center" accessibilityRole="header" style={styles.trialTitle}>Triple compass</AppText>
       {earned ? (
         <>
-          <View style={[styles.line, styles.earnedLine]} testID="trial-earned">
-            <AppText variant="profileLevel" accessibilityRole="header" style={styles.grow}>Triple compass</AppText>
-            <AppText variant="listTitle" tone="textSuccess">Earned</AppText>
-          </View>
+          <AppText variant="explanation" tone="textSuccess" align="center" style={styles.trialLine} testID="trial-earned">Crest earned</AppText>
           {crest ? (
             <View style={styles.crestFigures}>
               <Figures testID="trial-requirements" items={[
@@ -184,51 +169,42 @@ function Trial() {
               ]} />
             </View>
           ) : null}
-          <AppText variant="link" tone="textSecondary" align="center" style={styles.once}>You can earn this crest once.</AppText>
-          <Actions>
-            <Button label="View collection" icon="backpack" onPress={() => router.push("/profile/collection")} />
-            {pin.current === TRIAL ? <Button variant="secondary" label="Remove pin" loading={pin.busy} onPress={() => void pin.change(null)} /> : null}
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.once}>You can earn this crest once.</AppText>
+          <View style={[styles.trialAction, styles.earnedAction]}>
+            <Button label="View collection" icon="award" onPress={() => router.push({ pathname: "/profile/collection", params: { section: "honors" } })} />
+            {pin.current === TRIAL ? <Button variant="secondary" label="Remove pin" icon="pin" loading={pin.busy} onPress={() => void pin.change(null)} /> : null}
             {pin.error ? <AppText accessibilityRole="alert" tone="textDanger" align="center">{pin.error}</AppText> : null}
-          </Actions>
+          </View>
         </>
       ) : (
         <>
-          <View style={styles.trialHead}>
-            <AppText variant="subheading" accessibilityRole="header">Triple compass</AppText>
-            <AppText variant="body" tone="textSecondary">One confirmed adventure</AppText>
-          </View>
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.trialLine}>Complete all three in one adventure.</AppText>
           <View style={styles.feats} testID="trial-requirements">
             {feats.map((feat) => (
               <View key={feat.title} style={styles.feat}>
-                <Image source={feat.icon} resizeMode="contain" style={styles.featArt} accessibilityIgnoresInvertColors />
-                <AppText variant="cardTitle" style={styles.grow}>{feat.title}</AppText>
+                <Icon name={feat.icon} size={20} color={color.info} />
+                <AppText variant="rowTitle" style={styles.grow}>{feat.title}</AppText>
               </View>
             ))}
           </View>
-          <View style={styles.links}>
-            {comparison(view) ? (
-              <TextAction testID="open-trial-result" label="Today’s result" onPress={() => router.push("/goals/trial-result")} />
-            ) : <View />}
-            <TextAction label="What counts?" onPress={() => setDetails((value) => !value)} />
-          </View>
-          {details ? (
-            <AppText variant="body" tone="textSecondary" testID="trial-details">
-              All three must come from the same adventure. A new place counts once and five revisits count as one. Ground you already hold counts for the loop. There’s no time limit, and pinning is private.
-            </AppText>
+          {comparison(view) ? (
+            <View style={styles.trialResult}>
+              <FlatRow testID="open-trial-result" icon="calendar" ruled title="Today’s result" onPress={() => router.push("/goals/trial-result")} />
+            </View>
           ) : null}
-          <Actions>
+          <View style={styles.trialAction}>
             <PinButton id={TRIAL} />
-          </Actions>
+          </View>
         </>
       )}
-    </>
+    </View>
   );
 }
 
 /** The Trials segment of Goals. */
 export function TrialsSection() {
   return (
-    <View style={styles.trial} testID="trials-section">
+    <View testID="trials-section" style={styles.trials}>
       <Trial />
     </View>
   );
@@ -251,53 +227,56 @@ export function PathScreen() {
     : today.done ? "Done"
       : path === "wayfarer" ? `${(Math.floor(today.value / 100) / 10).toString()} / ${today.target / 1000} km` : `${today.value} / ${today.target}`;
 
+  // design/journeys 14, 65, 66: the prize previewed on the player, its days, today's task, All rewards, the pin.
   return (
     <PushedScreen title={PATH_NAMES[path]} testID="path-screen" onBack={back}
-      accessory={<GlassRoundButton icon="help" accessibilityLabel="How mastery works" testID="path-help" onPress={() => router.push("/goals/mastery-how")} />}>
+      accessory={<HeaderIconButton icon="help" accessibilityLabel="How mastery works" testID="path-help" onPress={() => router.push("/goals/mastery-how")} />}>
       {!view || !today ? (
         <ProgressUnavailable what="this path" />
       ) : (
         <>
           <Pressable accessibilityRole="button" accessibilityLabel="Play the preview motion" onPress={() => setReplay((n) => n + 1)} style={styles.stage}>
-            <SceneShowcase look={preview} backdrop={economy.backdrop} entrance={entranceLead(preview, view.appearance, signature.item)} replay={replay}>
-              <Capsule tone="accent" label="Preview" style={styles.chip} />
-            </SceneShowcase>
+            <SceneShowcase look={preview} backdrop={economy.backdrop} entrance={entranceLead(preview, view.appearance, signature.item)} replay={replay} />
           </Pressable>
+          <AppText variant="setupStep" tone="textInfo" style={styles.previewKicker}>PREVIEW</AppText>
           <View style={[styles.line, styles.prizeLine]}>
-            <AppText variant="figure" accessibilityRole="header" style={styles.grow}>{stepTitle(path, next.name)}</AppText>
-            <AppText variant="pairValue" tone="textAccent">{dayCount(days, next.days)}</AppText>
+            <AppText variant="blockHeading" accessibilityRole="header" style={[styles.grow, styles.headLine]}>{stepTitle(path, next.name)}</AppText>
+            <AppText variant="headNote" tone="textAccent">{dayCount(days, next.days)}</AppText>
           </View>
           <View style={styles.pathTrack}>
-            <ProgressTrack value={days} max={next.days} label={`${days} of ${next.days} days`} />
+            <ProgressTrack value={days} max={next.days} height={7} label={`${days} of ${next.days} days`} />
           </View>
-          <View style={[styles.today, path !== "loopkeeper" && styles.todayPlain]} testID="path-today">
-            <BlockHead title="Today" note={todayNote} noteTone={today.done ? "textSuccess" : "textSecondary"} />
-            {path === "loopkeeper" ? (
-              <>
-                <AppText variant="blockHeading" style={styles.todayAction}>{PATH_RULES.loopkeeper.action}</AppText>
-                <AppText variant="body" tone="textSecondary">Already held or protected ground counts.</AppText>
-              </>
-            ) : (
-              <AppText variant="paragraph" tone="textSecondary" style={styles.plainAction}>
-                {path === "pathfinder" ? "1 new place or 5 revisits per credit" : PATH_RULES.wayfarer.rule}
-              </AppText>
-            )}
+          <View style={styles.today} testID="path-today">
+            <View style={styles.line}>
+              <AppText variant="blockHeading" accessibilityRole="header" style={[styles.grow, styles.headLine]}>Today</AppText>
+              <AppText variant="headNote" tone="textSuccess">{todayNote}</AppText>
+            </View>
+            <AppText variant="ruleTitle" style={styles.todayAction}>{PATH_RULES[path].action}</AppText>
+            <View style={styles.todayDetail}>
+              <AppText variant="explanation" tone="textSecondary">{PATH_DETAIL[path]}</AppText>
+            </View>
           </View>
           {path === "loopkeeper" && view.unknownLoops ? (
             <AppText variant="caption" tone="textTertiary">Some older adventures have no loop record, so their dates can’t count here.</AppText>
           ) : null}
-          <View style={path === "loopkeeper" && styles.rewardsLink}>
-            {path === "loopkeeper" ? <Rule style={styles.rewardsRule} /> : null}
-            <FlatRow testID="open-path-rewards" icon="gift" title="All rewards" onPress={() => router.push(`/goals/rewards/${path}`)} />
+          <View style={styles.rewardsLink}>
+            <FlatRow testID="open-path-rewards" icon="gift" ruled title="All rewards" onPress={() => router.push(`/goals/rewards/${path}`)} />
           </View>
-          <Actions>
+          <View style={styles.pin}>
             <PinButton id={`${path}:${next.days}`} />
-          </Actions>
+          </View>
         </>
       )}
     </PushedScreen>
   );
 }
+
+/** What counts towards a path's day, under its task (design/journeys 14, 65, 66). */
+const PATH_DETAIL: Record<Path, string> = {
+  loopkeeper: "Already held or protected ground counts.",
+  pathfinder: "One new place or five revisits on the same day earn one credit.",
+  wayfarer: PATH_RULES.wayfarer.rule,
+};
 
 /** Every step of one path, with the scene it unlocks listed beside its gear. */
 export function PathRewardsScreen() {
@@ -312,28 +291,33 @@ export function PathRewardsScreen() {
     const unlock = BACKDROP_UNLOCKS[id];
     return unlock.kind === "path" && unlock.path === path;
   });
+  // Gear opens its signature set; emblems, titles and frames open Honors.
   const open = (kind: string) =>
     kind === "item" || kind === "palette" || kind === "entrance"
       ? () => router.push(`/profile/signature/${signature.item}`)
-      : undefined;
-  const state = (row: { days: number; state: string }) =>
-    row.state === "earned" ? { value: "Owned", valueTone: "textSuccess" as const }
-      : row.state === "next" ? { value: `Day ${row.days}`, valueTone: "textAccent" as const }
-        : { value: `${row.days} days`, valueTone: "textSecondary" as const };
-  const art = (source: number) => <Image source={source} resizeMode="contain" style={styles.rewardArt} accessibilityIgnoresInvertColors />;
+      : () => router.push({ pathname: "/profile/collection", params: { section: "honors" } });
+  const state = (row: { state: string; days: number }) =>
+    row.state === "earned" ? { label: "Owned", tone: "textSuccess" as const } : { label: `Day ${row.days}`, tone: "textAccent" as const };
+  const art = (source: number) => <Image source={source} resizeMode="contain" style={[styles.rewardArt, pixelated]} accessibilityIgnoresInvertColors />;
+  const value = (row: { state: string; days: number }) => (
+    <AppText variant="headNote" tone={state(row).tone} style={styles.rewardState}>{state(row).label}</AppText>
+  );
+  // design/journeys 15: 82 pt rows, 44 pt art, Bold 16 names, Owned or the day each unlocks; the scene a path
+  // unlocks follows its gear with an image icon.
   return (
     <PushedScreen title={`${PATH_NAMES[path]} rewards`} testID="path-rewards-screen" onBack={() => router.back()}>
       {!view ? (
         <ProgressUnavailable what="these rewards" />
       ) : (
-        <View>
+        <View style={styles.rewards}>
           {ladder(path, days).map((row) => (
             <View key={row.days}>
-              <FlatRow testID={`step-${row.days}`} leading={art(stepIcon(path, row.kind) as number)} title={stepTitle(path, row.name)}
-                {...state(row)} onPress={open(row.kind)} chevron={false} height={60} small />
+              <FlatRow testID={`step-${row.days}`} ruled small height={82} leading={art(stepIcon(path, row.kind) as number)} title={stepTitle(path, row.name)}
+                accessibilityLabel={`${stepTitle(path, row.name)}, ${state(row).label}`} trailing={value(row)} onPress={open(row.kind)} />
               {row.kind === "item" && scene ? (
-                <FlatRow testID={`step-scene-${scene}`} leading={art(BACKDROP_STILLS[scene] as number)} title={BACKDROP_NAMES[scene]}
-                  {...state(row)} onPress={() => router.push({ pathname: "/profile/customize", params: { section: "backdrops", backdrop: scene } })} chevron={false} height={60} small />
+                <FlatRow testID={`step-scene-${scene}`} ruled small height={82} icon="image" iconSize={24} iconColor={color.accent} title={BACKDROP_NAMES[scene]}
+                  accessibilityLabel={`${BACKDROP_NAMES[scene]}, ${state(row).label}`} trailing={value(row)}
+                  onPress={() => router.push({ pathname: "/profile/customize", params: { section: "backdrops", backdrop: scene } })} />
               ) : null}
             </View>
           ))}
@@ -344,28 +328,64 @@ export function PathRewardsScreen() {
   );
 }
 
+/** design/journeys G05: what the Triple compass needs, from the Trials help button. */
+export function TrialRulesScreen() {
+  const router = useRouter();
+  const feats: { icon: IconName; title: string; detail: string }[] = [
+    { icon: "walk", title: "Distance", detail: `Walk ${TRIAL_DISTANCE.walk / 1000} km, run ${TRIAL_DISTANCE.run / 1000} km or cycle ${TRIAL_DISTANCE.cycle / 1000} km.` },
+    { icon: "compass", title: "Exploration", detail: "Earn 20 place credits." },
+    { icon: "route", title: "Capture", detail: "Close one valid loop." },
+  ];
+  return (
+    <PushedScreen title="What counts?" testID="trial-rules-screen" onBack={() => (router.canGoBack() ? router.back() : router.replace("/goals"))}>
+      <View style={styles.countsBody}>
+        <AppText variant="blockHeading" accessibilityRole="header" style={styles.countsTitle}>Triple compass</AppText>
+        <View style={styles.countsLine}>
+          <AppText variant="explanation" tone="textSecondary" style={styles.countsText}>
+            Complete all three feats in a single confirmed adventure.
+          </AppText>
+        </View>
+        <View style={styles.countsFeats} testID="trial-requirements">
+          {feats.map((feat) => (
+            <FlatRow key={feat.title} ruled small height={90} icon={feat.icon} iconSize={24} title={feat.title} detail={feat.detail} />
+          ))}
+        </View>
+        <View style={styles.countsNotice}>
+          <InfoNotice icon="award" minHeight={65} text="You can earn this crest once." />
+        </View>
+      </View>
+    </PushedScreen>
+  );
+}
+
 export function HowMasteryScreen() {
   const router = useRouter();
-  const economy = useEconomy();
-  /** Midnight UTC of the server's day, on this device's clock. */
-  const midnight = new Date((economy.progression?.today.day ?? 0) * 86_400_000).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  // design/journeys 49: each path's symbol, name and rule, then how days count.
   return (
     <PushedScreen title="How mastery works" testID="mastery-how-screen" onBack={() => router.back()}>
-      {PATHS.map((path, index) => (
-        <View key={path} style={[styles.how, index === 0 && styles.firstHow]}>
-          <Image source={SYMBOL_ICONS[path]} resizeMode="contain" style={styles.howSymbol} accessibilityIgnoresInvertColors />
-          <View style={styles.howText}>
-            <AppText variant="blockHeading" tone="textAccent" accessibilityRole="header">{PATH_NAMES[path]}</AppText>
-            <AppText variant="rowValue" tone="textSecondary">{PATH_RULES[path].rule}</AppText>
+      <View style={styles.howList}>
+        {PATHS.map((path, index) => (
+          <View key={path} style={[styles.how, index > 0 && styles.nextHow]}>
+            <Image source={SYMBOL_ICONS[path]} resizeMode="contain" style={[styles.howSymbol, pixelated]} accessibilityIgnoresInvertColors />
+            <View style={styles.howText}>
+              <AppText variant="blockHeading" accessibilityRole="header" style={styles.howName}>{PATH_NAMES[path]}</AppText>
+              <View style={styles.howBox}>
+                <AppText variant="howRule" tone="textSecondary">{PATH_RULES[path].rule}</AppText>
+              </View>
+            </View>
           </View>
-        </View>
-      ))}
+        ))}
+      </View>
       <Rule style={styles.howRule} />
-      <AppText variant="blockHeading" accessibilityRole="header">One day per path</AppText>
-      <AppText variant="rowValue" tone="textSecondary" style={styles.days}>
-        {`Confirmed adventures add up by finish date. Days reset at midnight UTC (${midnight} here today). No streak required.`}
-      </AppText>
-      <AppText variant="rowValue" tone="textSecondary" style={styles.late}>Late syncs can add past days. Expired goals stay closed.</AppText>
+      <AppText variant="blockHeading" accessibilityRole="header" style={styles.daysHead}>One day per path</AppText>
+      <View style={styles.days}>
+        <AppText variant="explanation" tone="textSecondary">
+          Confirmed adventures add up by finish date. Days reset at midnight UTC. No streak required.
+        </AppText>
+      </View>
+      <View style={styles.late}>
+        <AppText variant="explanation" tone="textSecondary">Late syncs can add past days. Expired goals stay closed.</AppText>
+      </View>
     </PushedScreen>
   );
 }
@@ -396,94 +416,130 @@ export function TrialResultScreen() {
           <Button label="Done" icon="check" onPress={back} />
         </>
       ) : (
-        <>
-          <View style={styles.emblems} accessible accessibilityRole="image" accessibilityLabel="The paths advanced today">
-            {view.today.paths.map((path) => <Image key={path} source={SYMBOL_ICONS[path]} resizeMode="contain" style={styles.emblem} accessibilityIgnoresInvertColors />)}
+        // design/journeys 16: the crest, what moved, why the trial isn't met, and today's adventures side by side.
+        <View style={styles.resultBody}>
+          <Image source={SYMBOL_ICONS.triple_compass} resizeMode="contain" style={[styles.resultCrest, pixelated]}
+            accessible accessibilityRole="image" accessibilityLabel={`Triple compass. The paths advanced today: ${view.today.paths.map((p) => PATH_NAMES[p]).join(", ")}`} />
+          <AppText variant="sheetTitle" align="center" accessibilityRole="header" style={styles.resultTitle}>{result.title}</AppText>
+          <View style={styles.resultLine}>
+            <AppText variant="explanation" tone="textSecondary" align="center">{result.body}</AppText>
           </View>
-          <AppText variant="sheetTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.resultTitle}>{result.title}</AppText>
-          <AppText variant="cardTitle" tone="textSecondary" align="center" style={styles.resultBody}>{result.body}</AppText>
-          <Rule style={styles.resultRule} />
           <View testID="trial-walks" style={styles.walks}>
             {result.rows.map((row) => (
               <View key={row.key} style={styles.walk} accessible accessibilityLabel={`${row.title}, ${row.distance}, ${row.detail}`}>
-                <Icon name={row.mode} size={20} color={color.textSecondary} />
+                <View style={styles.walkArt}><ModeArt mode={row.mode} size={44} /></View>
                 <View style={styles.walkText}>
                   <View style={styles.line}>
-                    <AppText variant="cardTitle" style={styles.grow}>{row.title}</AppText>
-                    <AppText variant="listTitle">{row.distance}</AppText>
+                    <AppText variant="historyTitle" numberOfLines={1} style={styles.grow}>{row.title}</AppText>
+                    <AppText variant="headNote" tone="textSecondary">{row.distance}</AppText>
                   </View>
-                  <AppText variant="rowValue" tone="textSecondary">{row.detail}</AppText>
+                  <View style={styles.walkDetail}>
+                    {row.detail.split(" · ").map((part, i) => (
+                      <View key={part} style={styles.walkPart}>
+                        {i > 0 ? <View style={styles.metaRule} /> : null}
+                        <AppText variant="rowNote" tone="textSecondary">{part}</AppText>
+                      </View>
+                    ))}
+                  </View>
                 </View>
               </View>
             ))}
           </View>
-          <Actions>
-            <Button variant="secondary" label="View mastery" onPress={() => router.push({ pathname: "/goals", params: { section: "mastery" } })} />
-          </Actions>
-        </>
+          <View style={styles.resultAction}>
+            <Button label="View mastery" onPress={() => router.push({ pathname: "/goals", params: { section: "mastery" } })} />
+          </View>
+        </View>
       )}
     </PushedScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  // design/journeys G05: the name at 147, the line centred in 186 to 253, 90 pt feats from 290, the notice at 612.
+  countsBody: { marginTop: 36 },
+  countsTitle: { lineHeight: 29, paddingHorizontal: 2 },
+  countsLine: { marginTop: 10, minHeight: 67, justifyContent: "center", paddingHorizontal: 2 },
+  countsText: { lineHeight: 18 },
+  countsFeats: { marginTop: 37 },
+  countsNotice: { marginTop: 52 },
   grow: { flex: 1, gap: 2 },
   line: { flexDirection: "row", alignItems: "center", gap: 14 },
-  path: { gap: 6, paddingTop: 18, paddingBottom: 27 },
-  pathFirst: { paddingTop: 31 },
-  pathLine: { flexDirection: "row", alignItems: "flex-start", gap: 20 },
-  pathText: { flex: 1, gap: 12 },
-  pathPrize: { flexDirection: "row", alignItems: "center", gap: 14 },
-  pathDays: { minWidth: 92 },
-  prize: { width: 68, height: 68, marginRight: 17, marginTop: -6 },
-  howRow: { marginTop: 31 },
-  compact: { flexDirection: "row", alignItems: "flex-start", gap: 13, minHeight: 124 },
-  compactFirst: { marginTop: 42 },
-  compactArt: { width: 50, height: 50, marginLeft: -3 },
-  compactText: { flex: 1, gap: 3 },
-  compactChevron: { marginTop: 13 },
-  compactBar: { marginTop: 23 },
-  recordingNote: { paddingVertical: 14 },
+  // design/journeys 03: 150 pt cards 14 apart, 29 under the switch; art at 9,13, the name at 89,15, the rule at 89,46,
+  // the prize line at 86, the track at 121. While recording (58) they are 111 pt, 12 apart, the track at 84.
+  paths: { marginTop: 15, marginHorizontal: -2 },
+  pathCard: { height: 150, borderRadius: 18, backgroundColor: color.surfaceRaised, paddingHorizontal: 18 },
+  pathCardCompact: { height: 111 },
+  nextCard: { marginTop: 14 },
+  nextCompact: { marginTop: 12 },
+  pathArt: { position: "absolute", left: 9, top: 13, width: 70, height: 70 },
+  pathChevron: { position: "absolute", right: 16, top: 21 },
+  pathName: { marginTop: 15, marginLeft: 71, marginRight: 40, lineHeight: 27 },
+  pathRule: { marginTop: 4, marginLeft: 71, lineHeight: 22 },
+  pathPrize: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18, marginLeft: 1, lineHeight: 22 },
+  pathCardTrack: { marginTop: 13 },
+  pathTrackCompact: { marginTop: 16 },
+  pressed: { opacity: 0.82 },
+  howLink: { marginTop: 23, alignItems: "center" },
+  recordingNote: { marginTop: 19, lineHeight: 52 },
   symbol: { width: 44, height: 44 },
-  trial: { gap: 16, flexGrow: 1, marginTop: 11 },
-  crest: { position: "absolute", left: 0, right: 0, top: "17%", height: "62%", alignItems: "center" },
-  crestArt: { width: "39%", height: "100%" },
-  trialHead: { gap: 5, marginTop: 3 },
-  earnedLine: { marginTop: 17 },
-  crestFigures: { marginTop: 32 },
-  once: { marginTop: 31 },
-  feats: { gap: 9 },
-  feat: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 39 },
-  featArt: { width: 39, height: 39, marginLeft: -2 },
-  links: { flexDirection: "row", justifyContent: "space-between" },
-  chip: { position: "absolute", left: 12, top: 12 },
-  // Spacing from the approved frames 14, 65 and 66.
-  stage: { marginTop: 9 },
-  prizeLine: { marginTop: 14 },
-  pathTrack: { marginTop: 11 },
-  today: { gap: 8, marginTop: 20 },
-  // Without a rule, "All rewards" keeps its place whether the rule is one line or two.
-  todayPlain: { minHeight: 106 },
-  todayAction: { marginTop: 2 },
-  plainAction: { marginTop: 10 },
-  rewardsLink: { marginTop: 16 },
-  rewardsRule: { marginBottom: 8 },
-  rewardArt: { width: 48, height: 48, marginHorizontal: -4 },
+  // design/journeys 04, 67: the landscape at 165 (8 under the switch), the crest 55 into it, the title at 374, its
+  // line 419, feats every 40 from 458, Today's result 586 and the pin at 670; earned: figures 481, "once" 571.
+  trials: { flexGrow: 1 },
+  trialBody: { flexGrow: 1, marginTop: -2 },
+  crest: { position: "absolute", left: 0, right: 0, top: 55, alignItems: "center" },
+  crestArt: { width: 114, height: 114 },
+  trialTitle: { marginTop: 3 },
+  trialLine: { marginTop: 1, lineHeight: 32 },
+  feats: { marginTop: 7 },
+  feat: { flexDirection: "row", alignItems: "center", gap: 14, height: 40, paddingLeft: 4 },
+  trialResult: { marginTop: 8, marginHorizontal: -2 },
+  trialAction: { marginTop: "auto", gap: 12 },
+  earnedAction: { marginBottom: 5 },
+  crestFigures: { marginTop: 30, marginHorizontal: -4 },
+  once: { marginTop: 23, lineHeight: 45 },
+  // design/journeys 14: the scene at 114, PREVIEW 350, the prize 373, its track 417, Today 452, the task 486, what
+  // counts 520 (65 pt, so All rewards stays at 595), the pin at 670.
+  // PushedScreen adds 10 between its children; the margins below are what remains.
+  stage: { marginTop: 3 },
+  previewKicker: { marginTop: 7, marginLeft: 3 },
+  prizeLine: { marginTop: -5 },
+  headLine: { lineHeight: 29 },
+  pathTrack: { marginTop: 5 },
+  today: { marginTop: 18 },
+  todayAction: { marginTop: 5 },
+  todayDetail: { marginTop: 5, height: 65, justifyContent: "center" },
+  rewardsLink: { marginHorizontal: -2 },
+  pin: { marginTop: 9, gap: 12 },
+  rewards: { marginTop: 17, marginHorizontal: -2 },
+  rewardArt: { width: 44, height: 44, marginRight: 14 },
+  rewardState: { marginRight: 8 },
   frameNote: { paddingTop: 28, paddingBottom: 14 },
-  // Spacing from the approved frame 49.
-  how: { flexDirection: "row", alignItems: "flex-start", gap: 16, minHeight: 102 },
-  firstHow: { marginTop: 24 },
-  howRule: { marginTop: 8, marginBottom: 21 },
-  howSymbol: { width: 49, height: 49, marginTop: 2, marginHorizontal: -3 },
-  howText: { flex: 1, gap: 9 },
-  days: { marginTop: 7 },
-  late: { marginTop: 29 },
-  emblems: { flexDirection: "row", justifyContent: "center", gap: 14, marginTop: 25 },
-  emblem: { width: 86, height: 86 },
-  resultTitle: { marginTop: 12 },
-  resultBody: { marginTop: 14 },
-  resultRule: { marginTop: 37 },
-  walks: { marginTop: 34 },
-  walk: { flexDirection: "row", alignItems: "flex-start", gap: 9, minHeight: 83 },
-  walkText: { flex: 1, gap: 5 },
+  // design/journeys 49: rows every 130 pt from 138 (58 pt symbol, text 20 to its right), the rule at 533, "One day
+  // per path" 557, its text 591 and the late-sync line 674.
+  howList: { marginTop: 25 },
+  how: { flexDirection: "row", alignItems: "flex-start", gap: 20, height: 130 },
+  nextHow: {},
+  howSymbol: { width: 58, height: 58 },
+  howText: { flex: 1, paddingRight: 3 },
+  howName: { lineHeight: 30 },
+  // Rules and notes sit centred in fixed boxes, as drawn (82 pt, the last note 56 pt).
+  howBox: { height: 82, marginTop: 2, justifyContent: "center" },
+  howRule: { marginTop: -5 },
+  daysHead: { marginTop: 13, lineHeight: 29, marginLeft: 2 },
+  days: { height: 82, marginTop: -5, marginLeft: 2, justifyContent: "center" },
+  late: { height: 56, marginTop: -9, marginLeft: 2, justifyContent: "center" },
+  // design/journeys 16: the crest at 141 (106 pt), the title 276, the line 324 (60 pt), rows of 86 from 426, the
+  // action at 665.
+  resultBody: { flexGrow: 1 },
+  resultCrest: { width: 106, height: 106, alignSelf: "center", marginTop: 30 },
+  resultTitle: { marginTop: 29, lineHeight: 41 },
+  resultLine: { height: 60, marginTop: 7, justifyContent: "center" },
+  walks: { marginTop: 42 },
+  walk: { flexDirection: "row", alignItems: "flex-start", height: 86 },
+  walkArt: { marginTop: 21 },
+  walkText: { flex: 1, marginLeft: 14, paddingTop: 20, height: 86, borderBottomWidth: 1, borderBottomColor: color.separator },
+  walkDetail: { flexDirection: "row", alignItems: "center", marginTop: 1 },
+  walkPart: { flexDirection: "row", alignItems: "center" },
+  metaRule: { width: 1, height: 13, marginHorizontal: 10.5, backgroundColor: color.textSecondary, opacity: 0.52 },
+  resultAction: { marginTop: "auto", marginBottom: 5 },
 });

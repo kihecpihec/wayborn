@@ -4,7 +4,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, Rule } from "../ui";
+import { AppText, BlockHead, Button, TextAction, color } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { grouped } from "./model";
@@ -65,8 +65,8 @@ export function WalletScreen() {
         accessible
         accessibilityLabel={`${entry.reason === "purchase" ? "Bought " : ""}${name}, ${entry.delta > 0 ? "plus" : "minus"} ${amount} coins, ${new Date(entry.createdAt).toLocaleDateString()}`}
       >
-        <AppText variant="fieldValue" tone="textSecondary" style={styles.grow}>{name}</AppText>
-        <AppText variant="pairValue" tone={entry.delta > 0 ? "textSuccess" : "textPrimary"}>{`${entry.delta > 0 ? "+" : "−"}${amount}`}</AppText>
+        <AppText variant="cutoffLabel" tone="textSecondary" numberOfLines={1} style={styles.grow}>{name}</AppText>
+        <AppText variant="cutoffValue" tone={entry.delta > 0 ? "textSuccess" : "textPrimary"}>{`${entry.delta > 0 ? "+" : "−"}${amount}`}</AppText>
       </View>
     );
   };
@@ -74,8 +74,8 @@ export function WalletScreen() {
   return (
     <PushedScreen title="Coins" testID="wallet-screen" onBack={() => router.back()}>
       <View style={styles.balance} testID="coin-balance" accessible accessibilityLabel={economy.balance === null ? "Coins not loaded yet" : `${grouped(economy.balance)} coins`}>
-        <Image source={COIN} style={styles.coin} accessibilityIgnoresInvertColors />
-        <AppText variant="balance" tone="textAccent">{economy.balance === null ? "–" : grouped(economy.balance)}</AppText>
+        <Image source={COIN} style={[styles.coin, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
+        <AppText variant="coinTotal" tone="textAccent" align="center" style={styles.total}>{economy.balance === null ? "–" : grouped(economy.balance)}</AppText>
       </View>
       {page === undefined ? (
         <AppText tone="textSecondary">Loading…</AppText>
@@ -89,17 +89,14 @@ export function WalletScreen() {
       ) : (
         <>
           {groups.map((group, i) => (
-            <View key={group.title} style={styles.group}>
-              {i > 0 ? <Rule style={styles.rule} /> : null}
-              <View style={styles.head}>
-                <BlockHead title={group.title} />
-              </View>
-              {group.entries.map(row)}
+            <View key={group.title} style={i ? styles.later : styles.first}>
+              <BlockHead title={group.title} />
+              <View style={styles.entries}>{group.entries.map(row)}</View>
             </View>
           ))}
           {page.next ? (
             <View style={styles.more}>
-              <Button variant="secondary" label="Show older" onPress={() => void load(page.next!)} />
+              <TextAction label="Show older" onPress={() => void load(page.next!)} />
             </View>
           ) : null}
         </>
@@ -108,13 +105,16 @@ export function WalletScreen() {
   );
 }
 
+// design/journeys 28 (screen y): the coin at 137 (100 pt), the balance 251, "Today" 337, entries from 383 (54 tall,
+// ruled under), the next group 20 under the last rule, Show older 23 under the entries.
 const styles = StyleSheet.create({
-  balance: { flexDirection: "row", alignItems: "center", gap: 17, marginTop: 22, marginBottom: 36 },
-  coin: { width: 69, height: 69 },
-  group: { gap: 8 },
-  head: { marginBottom: 7 },
-  rule: { marginTop: 23, marginBottom: 14 },
-  entry: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 47 },
+  balance: { alignItems: "center", marginTop: 26 },
+  coin: { width: 100, height: 100 },
+  total: { marginTop: 11, alignSelf: "stretch" },
+  first: { marginTop: 19 },
+  later: { marginTop: 10 },
+  entries: { marginTop: 16 },
+  entry: { flexDirection: "row", alignItems: "center", gap: 12, height: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: color.surfaceSelected },
   grow: { flex: 1 },
-  more: { marginTop: "auto", paddingTop: 16 },
+  more: { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 13 },
 });

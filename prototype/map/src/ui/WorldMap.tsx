@@ -3,15 +3,15 @@
 // panel used for paused (M2-04), interrupted and recovery (M2-14) states. Presentational:
 // strings and callbacks in, no session or rules state.
 import { useMemo, type ReactNode } from "react";
-import { PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { AppText } from "./AppText";
 import { MapPill } from "./Chip";
-import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { Stat } from "./Progress";
 import { FloatingPanel } from "./Surfaces";
-import { color, layout, radius, shadow } from "./tokens";
+import { haptics } from "./haptics";
+import { color, journeys, layout } from "./tokens";
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
@@ -21,64 +21,166 @@ export type MapHudProps = {
   /** walk: glass activity chip. paused / stopped: gold chip (M2-04, M2-14). */
   status: "walk" | "paused" | "stopped";
   statusLabel: string;
-  /** Icon of the active chip: the mode the adventure was started with (default Walk). */
+  /** Icon of the mode the adventure was started with (default Walk). */
   activityIcon?: IconName;
   testID?: string;
 };
 
-/** The live HUD (design/simplicity 10): distance, active time and the mode on one dark panel. */
-export function MapHud({ distance, activeTime, status, statusLabel, activityIcon = "walk", testID }: MapHudProps) {
+/**
+ * The live HUD (design/journeys 10, 46): a 358 × 78 navy card, 19 pt corners, with distance and active
+ * time in Pixelify 26 and the adventure's mode (icon and name) on the right.
+ */
+export function MapHud({ distance, activeTime, status, statusLabel, activityIcon = "walker", testID }: MapHudProps) {
   return (
-    <GlassSurface radius={22} tone="panel" stroke={false} style={styles.hud} testID={testID}>
-      <View style={styles.hudStat} accessible accessibilityLabel={`Distance: ${distance}`}>
-        <AppText variant="sceneName" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
+    <View style={styles.hud} testID={testID}>
+      <View style={styles.hudDistance} accessible accessibilityLabel={`Distance: ${distance}`}>
+        <AppText variant="stat" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.hudValue, tabular]}>
           {distance}
         </AppText>
-        <AppText variant="rowDetail" tone="textSecondary" chrome>
+        <AppText variant="figureLabel" tone="textSecondary" chrome numberOfLines={1} style={styles.hudLabel}>
           Distance
         </AppText>
       </View>
-      <View style={styles.hudStat} accessible accessibilityLabel={`Active time: ${activeTime}`}>
-        <AppText variant="sceneName" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={tabular}>
+      <View style={styles.hudTime} accessible accessibilityLabel={`Active time: ${activeTime}`}>
+        <AppText variant="stat" chrome numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.hudValue, tabular]}>
           {activeTime}
         </AppText>
-        <AppText variant="rowDetail" tone="textSecondary" chrome>
+        <AppText variant="figureLabel" tone="textSecondary" chrome numberOfLines={1} style={styles.hudLabel}>
           Active time
         </AppText>
       </View>
       <View style={styles.hudMode} testID="map-hud-status" accessible accessibilityRole="text" accessibilityLabel={statusLabel}>
-        <Icon name={status === "walk" ? activityIcon : status === "paused" ? "pause" : "stopped"} size={20} color={color.accent} />
-        <AppText variant="linkSmall" chrome numberOfLines={1}>
+        <Icon name={status === "walk" ? activityIcon : status === "paused" ? "pause" : "stopped"} size={23} color={color.accent} />
+        <AppText variant="status" tone="textSecondary" align="center" chrome numberOfLines={1} style={styles.hudModeLabel}>
           {statusLabel}
         </AppText>
       </View>
-    </GlassSurface>
+    </View>
   );
 }
 
 /**
- * Pending places, a loop to close or the estimated area: an estimate in Nunito with "≈",
+ * Pending places, a loop to close or the estimated area: an estimate in Inter with "≈",
  * never a reward.
  */
+/**
+ * design/journeys 05 "Season": a 44 pt navy pill (95%), a 16 pt gold icon 13 pt in, Inter Bold 13.
+ */
+export function MapCountdownPill({ label, icon = "hourglass", onPress, accessibilityHint, testID }: {
+  label: string;
+  icon?: IconName;
+  onPress?: () => void;
+  accessibilityHint?: string;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : "text"}
+      accessibilityLabel={label}
+      accessibilityHint={accessibilityHint}
+      hitSlop={4}
+      onPress={() => {
+        haptics.selection();
+        onPress?.();
+      }}
+      style={({ pressed }) => [mapStyles.countdown, pressed && mapStyles.pressed]}
+    >
+      <Icon name={icon} size={16} color={color.accent} />
+      <AppText variant="mapPill" chrome numberOfLines={1}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** design/journeys 05 "Map control": a 46 pt navy circle (94%) with a 22 pt icon, 48 pt to touch. */
+export function MapRoundButton({ icon, accessibilityLabel, onPress, testID }: {
+  icon: IconName;
+  accessibilityLabel: string;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      hitSlop={1}
+      onPress={onPress}
+      style={({ pressed }) => [mapStyles.round, pressed && mapStyles.pressed]}
+    >
+      <Icon name={icon} size={22} color={color.textPrimary} />
+    </Pressable>
+  );
+}
+
+const mapStyles = StyleSheet.create({
+  pressed: { opacity: 0.75 },
+  // 10: the dot at (21, 590), the text box at (41, 582), 26 tall, 5 pt under the handle.
+  statusLine: { height: 26, marginTop: 5, flexDirection: "row", alignItems: "center", paddingLeft: 1, gap: 10 },
+  statusDot: { width: 10, height: 10, borderRadius: 6 },
+  statusText: { flex: 1, height: 26, lineHeight: 26 },
+  countdown: {
+    height: 44,
+    borderRadius: 22,
+    paddingLeft: 13,
+    paddingRight: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: journeys.mapPill,
+  },
+  round: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: journeys.mapControl,
+  },
+});
+
+/**
+ * The first line of the recording sheet (design/journeys 10, 11, M01): a 10 pt dot and Inter Bold 14,
+ * mint with good GPS, gold when the signal is weak or lost.
+ */
+export function SheetStatusLine({ label, tone, testID }: { label: string; tone: "good" | "warning"; testID?: string }) {
+  const tint = tone === "good" ? color.success : color.accent;
+  return (
+    <View style={mapStyles.statusLine} testID={testID} accessible accessibilityRole="text" accessibilityLabel={label}>
+      <View style={[mapStyles.statusDot, { backgroundColor: tint }]} />
+      <AppText variant="sheetStatus" chrome numberOfLines={1} style={[mapStyles.statusText, { color: tint }]}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
 export function DiscoveryEstimateChip({ label, testID }: { label: string; testID?: string }) {
   return <MapPill testID={testID} label={label} tone="textAccent" />;
 }
 
 /**
- * The sheet across the bottom of the Map for choosing a mode, pausing and recovering
- * (design/simplicity 09, 12, 46). It is not modal: the map and the tabs stay usable.
- * `bottom` is the space below the content, under the tab bar where it floats over the map.
+ * The sheet across the bottom of the Map for choosing a mode, searching, recording, pausing and
+ * recovering (design/journeys 09, 45, 10, 46, 12): navy, 26 pt top corners and a 40 × 4 handle 10 pt
+ * from the top, running under the tab bar. It is not modal: the map and the tabs stay usable.
+ * `bottom` is the space below the content (the tab bar and safe area).
  */
 export function MapSheet({
   children,
   bottom,
   onDismiss,
+  gap = 16,
   testID,
 }: {
   children: ReactNode;
   bottom: number;
-  /** Shows a handle; dragging it down does the same as the sheet's own Cancel. */
+  /** Dragging the handle down does the same as the sheet's own Cancel. */
   onDismiss?: () => void;
+  /** Space between blocks; 0 when the blocks carry the frame's own offsets. */
+  gap?: number;
   testID?: string;
 }) {
   const { height } = useWindowDimensions();
@@ -94,18 +196,48 @@ export function MapSheet({
   );
   return (
     <View testID={testID} style={[styles.sheet, { marginBottom: -bottom }]}>
-      {onDismiss ? (
-        <View {...drag.panHandlers} style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <View style={styles.grabber} />
-        </View>
-      ) : (
-        <View style={styles.handle} />
-      )}
+      <View
+        {...(onDismiss ? drag.panHandlers : {})}
+        style={styles.handle}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <View style={styles.grabber} />
+      </View>
       {/* Large text scrolls instead of pushing the actions off the screen. */}
-      <ScrollView bounces={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={[styles.sheetContent, { paddingBottom: bottom }]}>
+      <ScrollView bounces={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={[styles.sheetContent, { gap, paddingBottom: bottom }]}>
         {children}
       </ScrollView>
     </View>
+  );
+}
+
+/**
+ * A decision on the Map (design/journeys M04 to M08, E01 to E04): a title, an explanation and the way
+ * forward, in place of the Play button or the recording controls.
+ */
+export function DecisionSheet({ title, body, bottom, children, testID }: {
+  title: string;
+  body: string;
+  bottom: number;
+  /** The actions: one full-width button, or a row. */
+  children: ReactNode;
+  testID?: string;
+}) {
+  return (
+    <MapSheet testID={testID && `${testID}-sheet`} bottom={bottom} gap={0}>
+      <View testID={testID} accessible accessibilityRole="alert" accessibilityLabel={`${title}. ${body}`}>
+        <AppText variant="levelTitle" numberOfLines={1} adjustsFontSizeToFit style={styles.decisionTitle}>
+          {title}
+        </AppText>
+        <View style={styles.decisionBody}>
+          <AppText variant="explanation" tone="textSecondary" style={styles.decisionText}>
+            {body}
+          </AppText>
+        </View>
+      </View>
+      <View style={styles.decisionActions}>{children}</View>
+    </MapSheet>
   );
 }
 
@@ -186,29 +318,39 @@ export function AdventurePanel({
 }
 
 const styles = StyleSheet.create({
+  // design/journeys 10 "Recording metrics": values at (16, 9) and (145, 9), labels at y 43, the mode
+  // icon at (286, 13) over its name centred in x 268 to 327.
   hud: {
-    minHeight: 77,
+    minHeight: 78,
     flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 18,
-    paddingTop: 10,
-    paddingBottom: 17,
-    gap: 16,
-    boxShadow: shadow.glass,
+    paddingLeft: 16,
+    paddingTop: 9,
+    borderRadius: 19,
+    backgroundColor: journeys.background,
   },
-  hudStat: { flex: 1, minWidth: 0, gap: 3 },
-  hudMode: { flexDirection: "row", alignSelf: "flex-start", alignItems: "center", gap: 4, paddingRight: 8, marginTop: 8 },
+  hudDistance: { width: 129, minWidth: 0 },
+  hudTime: { width: 123, minWidth: 0 },
+  hudValue: { height: 33, lineHeight: 33 },
+  hudLabel: { height: 22, lineHeight: 22, marginTop: 1 },
+  hudMode: { width: 59, alignItems: "center", paddingTop: 4 },
+  hudModeLabel: { height: 22, lineHeight: 22, marginTop: 7, alignSelf: "stretch" },
   sheet: {
     // Cancels the 20 pt margin of the Map's bottom controls.
     marginHorizontal: -20,
-    borderTopLeftRadius: radius.sheet,
-    borderTopRightRadius: radius.sheet,
-    backgroundColor: color.surfaceSheet,
-    boxShadow: shadow.glass,
+    borderTopLeftRadius: 26,
+    borderTopRightRadius: 26,
+    backgroundColor: color.background,
   },
-  handle: { height: 24, alignItems: "center", justifyContent: "center" },
-  grabber: { width: 48, height: 5, borderRadius: 3, backgroundColor: color.grabber },
-  sheetContent: { paddingHorizontal: layout.screenMargin, paddingTop: 10, gap: 16 },
+  // design/journeys "Handle": 40 × 4, 10 pt below the sheet's top edge.
+  handle: { height: 14, paddingTop: 10, alignItems: "center" },
+  grabber: { width: 40, height: 4, borderRadius: 3, backgroundColor: color.separator },
+  sheetContent: { paddingHorizontal: layout.screenMargin },
+  // M04, from the handle (540): the title 566 to 595, the explanation centred in 599 to 656, the
+  // actions at 673.
+  decisionTitle: { marginTop: 26, height: 29, lineHeight: 29, marginHorizontal: 2 },
+  decisionBody: { marginTop: 4, minHeight: 57, justifyContent: "center", marginHorizontal: 2 },
+  decisionText: { lineHeight: 18 },
+  decisionActions: { marginTop: 17 },
   statRow: { flexDirection: "row", gap: 12 },
   statCell: { flex: 1 },
   info: { flexDirection: "row", alignItems: "flex-start", gap: 12 },

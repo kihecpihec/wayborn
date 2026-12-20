@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { defineConfig } from "@playwright/test";
 const local = JSON.parse(
   execFileSync("npx", ["--yes", "supabase@2.122.1", "status", "-o", "json"], {
-    cwd: __dirname + "/../..",
+    // SUPABASE_WORKDIR points at an isolated copy of supabase/ (unique project ID and ports) for concurrent agents.
+    cwd: process.env.SUPABASE_WORKDIR ?? __dirname + "/../..",
     encoding: "utf8",
   }),
 );

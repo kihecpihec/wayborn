@@ -18,6 +18,7 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     discovery,
     territory,
     capture,
+    retryTiles = 0,
   } = props;
   const { top, bottom, attribution } = insets ?? {};
   useEffect(() => {
@@ -45,6 +46,9 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
   useEffect(() => {
     if (provisional) send?.({ type: "wayborn-discovery", discovery: { provisional } });
   }, [provisional, send]);
+  useEffect(() => {
+    if (retryTiles > 0) send?.({ type: "wayborn-retry-tiles" });
+  }, [retryTiles, send]);
   useEffect(() => {
     send?.({ type: "wayborn-territory-layer", territory: territory ?? [], capture: capture ?? null });
   }, [territory, capture, send]);

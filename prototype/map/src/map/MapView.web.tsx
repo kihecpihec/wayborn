@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useMapMessages } from "./useMapMessages";
-import { territoryPress, type MapProps } from "./mapMessages";
+import { territoryPress, tilesState, type MapProps } from "./mapMessages";
 import { mapDocument } from "./mapDocument";
 export default function MapView(props: MapProps) {
-  const { onTerritoryPress } = props;
+  const { onTerritoryPress, onTilesChange } = props;
   const frame = useRef<HTMLIFrameElement>(null);
   const [loaded, setLoaded] = useState(false);
   const send = useCallback((message: object) => frame.current?.contentWindow?.postMessage(message, "*"), []);
@@ -14,10 +14,12 @@ export default function MapView(props: MapProps) {
       if (event.data === "wayborn-ready") return setLoaded(true);
       const owner = territoryPress(event.data);
       if (owner) onTerritoryPress?.(owner);
+      const tiles = tilesState(event.data);
+      if (tiles) onTilesChange?.(tiles);
     };
     window.addEventListener("message", listen);
     return () => window.removeEventListener("message", listen);
-  }, [onTerritoryPress]);
+  }, [onTerritoryPress, onTilesChange]);
   return (
     <iframe
       ref={frame}

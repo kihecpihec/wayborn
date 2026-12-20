@@ -1,23 +1,30 @@
-// Local and National standings inside Frontier (design/scoreboard S01, S02, S05–S12, S28).
+// Local and National standings inside Frontier (design/journeys S01–S12, S28, S31, S33–S36).
 // Every page is read fresh: a failed read shows no rival and no predicted place (SCOREBOARD-09).
 import { useCallback, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
-import { AppText as T, AvatarPortrait, Button, Icon, color, radius, useReduceMotion, type IconName } from "../ui";
-import { faceUri } from "../avatar/spriteUris";
-import { Podium, points, type Entry } from "../competition/pieces";
+import { useWalkSession } from "../WalkSession";
+import { outingLabel } from "../activityMode";
+import { largeSprite } from "../avatar/sprites";
+import { normalizeAvatar } from "../avatar/appearance";
+import { AppText as T, Button, FlatRow, Icon, LandscapeHero, color, journeys, useReduceMotion, type IconName } from "../ui";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { AreaHeader, HiddenLine, PinnedPlace, StandingRow, StandingsLink, StandingsLoading, StandingsPodium, StandingsState } from "./StandingsPieces";
 import { scoreboardApi } from "./api";
-import { countryName, ordinal, ownLine, panelState, roundLine, type Scope } from "./model";
-import type { StandingRow, StandingsSettings, StandingsView } from "./types";
+import { countryName, finalLine, ordinal, ownLine, panelState, roundParts, scheduledCopy, type Scope } from "./model";
+import type { StandingRow as Row, StandingsSettings, StandingsView } from "./types";
 
 import { useAreaHint } from "./useAreaHint";
 import { ActivityFilter, type Filter } from "./ActivityFilter";
 
-type Loaded = { settings: StandingsSettings | null; view: StandingsView | null; rows: StandingRow[] };
+type Loaded = { settings: StandingsSettings | null; view: StandingsView | null; rows: Row[]; readAt: number };
 
-export function StandingsPanel({ scope, area }: { scope: Scope; area?: string }) {
+export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: string; onScope?: (scope: Scope) => void }) {
   const account = useAccountId();
+  // S08: name the adventure that keeps recording while the board can't refresh.
+  const { session } = useWalkSession();
+  const recording = (session.phase === "active" || session.phase === "waiting") ? outingLabel(session.mode) : null;
   const api = useMemo(() => scoreboardApi(account), [account]);
   const router = useRouter();
   const still = useReduceMotion();
@@ -40,7 +47,7 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
         const target = scope === "national" ? (country ?? undefined) : (area ?? settings?.municipality ?? undefined);
         const needsArea = scope === "local" && !target;
         const view = needsArea || !settings ? null : await api.view(target, undefined, undefined, mode);
-        if (live) set({ settings, view, rows: view?.status === "ok" ? (view.rows ?? []) : [] });
+        if (live) set({ settings, view, rows: view?.status === "ok" ? (view.rows ?? []) : [], readAt: Date.now() });
       })();
       return () => {
         live = false;
@@ -61,18 +68,29 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
   };
 
   const openArea = () => router.push({ pathname: "/standings-area", params: { mode: "browse" } });
-  if (data === undefined) return <Center><ActivityIndicator color={color.accent} /></Center>;
-  const { settings, view, rows } = data;
+  // S31: a fresh read shows the loading landscape, never the previous board.
+  if (data === undefined) return <StandingsLoading />;
+  const { settings, view, rows, readAt } = data;
 
-  if (!settings) return <Offline reload={reload} />;
+  if (!settings) return <Offline reload={reload} recording={recording} />;
   if (hint && settings.country && hint.country !== settings.country && !settings.supported.includes(hint.country) && !browsing)
+    // design/journeys S19: the notice under the tabs, the country in the beacon landscape and the way back home.
     return (
-      <Empty
-        icon="compass"
-        title={`You’re in ${countryName(hint.country)} now`}
-        body={`Standings aren’t available here yet. ${settings.municipalityLabel ?? countryName(settings.country)} stays saved.`}
-        action={{ label: "Browse " + countryName(settings.country), onPress: () => setBrowsing(true) }}
-      />
+      <View testID="standings-travel">
+        <View style={styles.travel} accessible accessibilityRole="summary">
+          <Icon name="location" size={21} color={color.success} />
+          <View style={styles.travelText}>
+            <T variant="travelTitle">{`You’re in ${countryName(hint.country)} now`}</T>
+            <T variant="travelLine" tone="textSecondary">{`${settings.municipalityLabel ?? countryName(settings.country)} stays saved for ${countryName(settings.country)}.`}</T>
+          </View>
+        </View>
+        <LandscapeHero source={BACKDROP_STILLS.beacon} height={234} fadeTop={88.9} fadeBottom={117} style={styles.travelScene} />
+        <T variant="travelWordmark" align="center" accessibilityRole="header" style={styles.travelCountry}>{countryName(hint.country)}</T>
+        <View style={styles.travelBody}>
+          <T variant="explanation" tone="textSecondary" align="center">Standings aren’t available here yet. Your captures still count on your map.</T>
+        </View>
+        <Button variant="tonal" label={"Browse " + countryName(settings.country)} onPress={() => setBrowsing(true)} style={styles.travelAction} />
+      </View>
     );
   if (!settings.country || !settings.supported.includes(settings.country))
     return (
@@ -85,131 +103,172 @@ export function StandingsPanel({ scope, area }: { scope: Scope; area?: string })
       action={{ label: "Choose municipality", onPress: () => router.push({ pathname: "/standings-area", params: { mode: "home" } }) }} />;
 
   const state = panelState(view);
-  const label = scope === "national" ? countryName(settings.country) : (view?.scope?.label ?? "Your municipality");
+  if (state === "loading") return <StandingsLoading />;
+  const label = scope === "national" ? countryName(settings.country) : (view?.scope?.label ?? (area ? null : settings.municipalityLabel) ?? "Your municipality");
+  const timing = view && state !== "offline" ? roundParts(view) : null;
+  // S08, S09: the gold slot says why the board is missing.
+  const left = state === "offline" ? "Offline" : state === "unavailable" ? "Updating" : timing?.left;
   const header = (
-    <View style={styles.header}>
-      <View style={{ flexDirection: "row", justifyContent: "space-between", gap: 6 }}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change area`} onPress={openArea} style={styles.area}>
-          <T variant="subheading" numberOfLines={1} style={styles.shrink}>
-            {label}
-          </T>
-          <Icon name="chevronUpDown" size={18} color={color.accent} />
-        </Pressable>
-        <ActivityFilter value={mode} select={select} />
-      </View>
-      {view && state !== "offline" && (
-        <T variant="rowValue" tone="textSecondary">
-          {roundLine(view) || (state === "no_round" ? "No round yet" : "")}
-        </T>
-      )}
-    </View>
+    <AreaHeader
+      label={label}
+      onArea={openArea}
+      round={timing?.round || (state === "no_round" ? "No round yet" : "")}
+      left={left}
+      filter={<ActivityFilter value={mode} select={select} />}
+    />
   );
   const join = !settings.agreed && state !== "offline" && (
-    <Pressable accessibilityRole="button" testID="standings-join" onPress={() => router.push("/standings-agreement")} style={styles.join}>
-      <Icon name="person" size={22} color={color.accent} />
-      <View style={styles.grow}>
-        <T variant="cardTitle">Join the standings</T>
-        <T variant="subtitle" tone="textSecondary">Show your name and place to other players.</T>
-      </View>
-      <Icon name="chevronRight" size={18} color={color.textSecondary} />
-    </Pressable>
+    <StandingsLink testID="standings-join" icon="friends" title="Join the standings" highlight onPress={() => router.push("/standings-agreement")} />
+  );
+  const rulesLink = (
+    <FlatRow ruled height={56} title="Rules and rewards" icon="gift" onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: scope } })} />
+  );
+  const historyLink = (
+    <FlatRow ruled height={56} title="Season history" icon="history" onPress={() => router.push({ pathname: "/frontier", params: { page: "history" } })} />
   );
 
   if (state === "offline")
-    return <>{header}<Offline reload={reload} /></>;
-  if (state === "loading") return <Center><ActivityIndicator color={color.accent} /></Center>;
-  if (state === "no_round" || state === "scheduled")
-    return <>{header}{join}<Empty icon="clock" title="Next round starts Monday" body="Rounds last 14 days. Eight rounds make a season." /></>;
+    return <View>{header}<Offline reload={reload} recording={recording} /></View>;
+  if (state === "no_round" || state === "scheduled") {
+    const c = view?.competition;
+    const copy = state === "scheduled" && c ? scheduledCopy(c, view?.serverNow ?? readAt) : { title: "No round yet", line: "Rounds start on Mondays. Each season has eight rounds of 14 days." };
+    return (
+      <View>
+        {header}
+        <StandingsState testID="standings-scheduled" source={BACKDROP_STILLS.sunward} icon="clock" title={copy.title} line={copy.line}>
+          <View style={styles.stateLink}>{rulesLink}</View>
+          {join ? <View style={styles.links}>{join}</View> : null}
+        </StandingsState>
+      </View>
+    );
+  }
   if (state === "cancelled")
-    return <>{header}<Empty icon="alert" title="This round was cancelled" body="No places or rewards are given for it. Earlier seasons stay in your history." /></>;
+    return (
+      <View>
+        {header}
+        <StandingsState testID="standings-cancelled" source={BACKDROP_STILLS.beacon} icon="circleX" iconColor={color.danger} title="Round cancelled"
+          line="This round has no final places or rewards. You can still see earlier seasons.">
+          <View style={styles.stateLink}>{historyLink}</View>
+        </StandingsState>
+      </View>
+    );
   if (state === "unavailable")
-    return <>{header}<Empty icon="saving" title="Standings are updating" body="Points for this round are being counted. Nothing you captured is lost." action={{ label: "Try again", onPress: reload, secondary: true }} /></>;
+    return (
+      <View>
+        {header}
+        <StandingsState testID="standings-updating" source={BACKDROP_STILLS.hollow} icon="hourglass" title="Updating standings"
+          line="We’re counting this round’s points. Your captures are saved.">
+          <Button variant="tonal" label="Try again" onPress={reload} style={styles.stateAction} />
+        </StandingsState>
+      </View>
+    );
 
   const own = view!.own!;
+  // S11: your own final result in the landscape; no other player's place.
   if (state === "released") {
     const place = own.rank ?? own.place;
     return (
-      <>
+      <View testID="standings-released">
         {header}
-        <View style={styles.result} accessible accessibilityLabel={place ? `You finished ${place} in ${label} with ${own.points} points` : `${own.points} points in ${label}`}>
-          <T variant="title" tone="textAccent">{place ? `${ordinal(place)} in ${label}` : "Not placed"}</T>
-          <T tone="textSecondary">{points(own.points)}</T>
-        </View>
-      </>
+        <LandscapeHero source={BACKDROP_STILLS.sunward} height={265} fadeTop={100.7} fadeBottom={132.5} style={styles.finalScene}>
+          <Image source={largeSprite(normalizeAvatar(own.look ?? {}))} resizeMode="stretch" accessibilityIgnoresInvertColors
+            style={[styles.finalSprite, { imageRendering: "pixelated" } as object]} />
+        </LandscapeHero>
+        <T variant="sectionLabel" tone="textAccent" align="center" style={styles.finalKicker}>
+          {`Round ${view!.competition?.round ?? ""}   /   Final result`}
+        </T>
+        <T variant="finalTitle" align="center" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header" style={styles.finalTitle}
+          accessibilityLabel={place ? `You finished ${ordinal(place)} in ${label} with ${own.points} points` : `Not placed in ${label}, ${own.points} points`}>
+          {place ? `${ordinal(place)} in ${label}` : `Not placed in ${label}`}
+        </T>
+        <T variant="finalPoints" tone="textSuccess" align="center" style={styles.finalPoints}>{`${own.points.toLocaleString("en")} points`}</T>
+        <View style={[styles.rule, styles.finalRule]} />
+        <View style={styles.finalLinks}>{rulesLink}{historyLink}</View>
+      </View>
     );
   }
 
   const suppressed = state === "suppressed";
+  const review = view!.phase === "review";
   const line = ownLine(own, scope, suppressed);
+  // S01: the bar fills toward the next place; S05: toward qualifying. None for the leader or a private place.
+  const progress =
+    !own.qualified && own.neededCells > 0
+      ? own.points / (own.points + own.neededCells)
+      : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
+        ? own.points / (own.points + own.gap)
+        : null;
   const ownRow = (
-    <View style={styles.own} accessible accessibilityRole="summary" accessibilityLabel={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${line.detail}`} testID="standings-own">
-      <T variant="level" tone="textAccent" align="center" style={styles.rank}>{line.place}</T>
-      {own.look && <AvatarPortrait size={40} source={{ uri: faceUri(own.look) }} />}
-      <View style={styles.grow}>
-        <T variant="cardTitle" numberOfLines={1}>{own.name ? `${own.name}  ·  You` : "You"}</T>
-        <T variant="subtitle" tone={line.tone === "success" ? "textSuccess" : line.tone === "accent" ? "textAccent" : "textSecondary"}>{line.detail}</T>
-      </View>
-      <T variant="level" tone={own.qualified ? "textSuccess" : "textPrimary"}>{points(own.points)}</T>
-    </View>
+    <PinnedPlace
+      testID="standings-own"
+      rank={line.place}
+      name={own.name ?? "You"}
+      look={own.look}
+      line={review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : suppressed && own.qualified ? "Qualified" : line.detail}
+      points={own.points}
+      progress={suppressed ? null : progress}
+      tone={review || suppressed ? "lavender" : "mint"}
+      accessibilityLabel={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${line.detail}`}
+      style={suppressed ? styles.pinnedAfterState : styles.pinned}
+    />
   );
+  const scopeName = scope === "local" ? "Local" : "National";
+  const visibility = !settings.agreed && (
+    <StandingsLink testID="standings-visibility" icon="hide" title="Visibility settings" onPress={() => router.push("/profile/standings")} />
+  );
+  const hidden = settings.agreed && own.private ? <HiddenLine scope={scopeName} onPress={() => router.push("/profile/standings")} /> : null;
+  // S06: below five publishers there is no board, only your own row.
   if (suppressed)
     return (
-      <>
-        {header}{join}
-        <Empty icon="friends" title="Standings open at 5 players" body="Places, rivals and gaps appear once five players qualify and choose to be shown." />
+      <View>
+        {header}
+        <StandingsState testID="standings-waiting" source={BACKDROP_STILLS.bloom} icon="friends" title="Waiting for more players"
+          line="Places appear once five players qualify and choose to share their standings." />
         {ownRow}
-      </>
+        {join || visibility ? <View style={styles.links}>{join}{visibility}</View> : null}
+        {scope === "local" && onScope ? (
+          <View style={styles.national}>
+            <StandingsLink icon="globe" title="View national standings" onPress={() => onScope("national")} testID="standings-view-national" />
+          </View>
+        ) : null}
+      </View>
     );
 
   const podium = view!.podium ?? [];
-  const entries: Entry[] = podium.map((r) => ({ name: r.name, score: r.points, rank: r.rank, look: r.look, mine: r.mine }));
   // The pinned row stands in for your own entry, so the list never repeats it.
   const list = rows.filter((r) => !r.mine && (podium.length < 3 || r.rank > 3));
+  // S35: equal points go to whoever reached them first (D31 S4), so say why the place above is theirs.
+  const above = own.rank != null ? [...podium, ...rows].find((r) => r.rank === own.rank! - 1 && !r.mine) : undefined;
+  const tie = above && above.points === own.points ? above : undefined;
   return (
-    <>
+    <View style={styles.board}>
       {header}
-      {podium.length === 3 && <Podium entries={entries} still={still} />}
+      {podium.length === 3 ? (
+        <StandingsPodium
+          source={BACKDROP_STILLS[scope === "national" ? "frost" : "sunward"]}
+          still={still}
+          places={podium.map((r) => ({ name: r.name, points: r.points, look: r.look, mine: r.mine }))}
+        />
+      ) : null}
       {ownRow}
-      {own.private && (
-        <Pressable accessibilityRole="link" onPress={() => router.push("/profile/standings")} style={styles.hidden}>
-          <Icon name="hide" size={20} color={color.textSecondary} />
-          <T variant="subtitle" tone="textSecondary" style={styles.grow}>You’re hidden from {scope === "local" ? "Local" : "National"} standings. <T variant="subtitle" tone="textAccent">Change in Settings</T></T>
-        </Pressable>
-      )}
-      {join}
-      <View>
-        {list.map((r) => <Row key={r.rank} row={r} onOpen={() => router.push({ pathname: "/players/[name]", params: { name: r.name } })} />)}
+      {join || visibility ? <View style={styles.links}>{join}{visibility}</View> : hidden}
+      <View style={join || visibility ? styles.listAfterLinks : hidden ? styles.listAfterHidden : review ? styles.listAfterReview : styles.list}>
+        {list.map((r) => (
+          <StandingRow key={r.rank} rank={r.rank} name={r.name} look={r.look} points={r.points}
+            onOpen={r.profile ? () => router.push({ pathname: "/players/[name]", params: { name: r.name } }) : undefined} />
+        ))}
       </View>
-      {view!.next && <Button variant="secondary" label="Show more" loading={more} onPress={loadMore} />}
-      {view!.provisional && <T variant="captionStrong" tone="textTertiary" align="center">Places are provisional until the round is reviewed.</T>}
-    </>
+      {tie ? (
+        <View style={styles.tie}>
+          <T variant="standingsNote" tone="textAccent" testID="standings-tie">{`${tie.name} reached ${tie.points} points first.`}</T>
+        </View>
+      ) : null}
+      {view!.next && <Button variant="secondary" label="Show more" loading={more} onPress={loadMore} style={styles.more} />}
+      {view!.provisional && !review && <T variant="captionStrong" tone="textTertiary" align="center" style={styles.more}>Places are provisional until the round is reviewed.</T>}
+    </View>
   );
 }
 
-function Row({ row, onOpen }: { row: StandingRow; onOpen: () => void }) {
-  const content = (
-    <>
-      <T variant="cardTitle" tone="textSecondary" align="center" style={styles.rank}>{row.rank}</T>
-      <AvatarPortrait size={40} source={{ uri: faceUri(row.look) }} />
-      <T variant="cardTitle" numberOfLines={1} style={styles.grow}>{row.name}{row.mine ? "  ·  You" : ""}</T>
-      <T variant="level">{points(row.points)}</T>
-    </>
-  );
-  // No chevron and no profile across a block in either direction, and none for yourself (SCOREBOARD-27).
-  if (!row.profile)
-    return <View style={styles.row} accessible accessibilityLabel={`${row.rank}, ${row.name}, ${row.points} points`}>{content}<View style={styles.chev} /></View>;
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${row.rank}, ${row.name}, ${row.points} points`} accessibilityHint="Opens profile" onPress={onOpen}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      {content}
-      <Icon name="chevronRight" size={18} color={color.textSecondary} />
-    </Pressable>
-  );
-}
-
-function Center({ children }: { children: React.ReactNode }) {
-  return <View style={styles.center}>{children}</View>;
-}
 function Empty({ icon, title, body, action }: { icon: IconName; title: string; body: string; action?: { label: string; onPress: () => void; secondary?: boolean } }) {
   return (
     <View style={styles.empty}>
@@ -220,24 +279,52 @@ function Empty({ icon, title, body, action }: { icon: IconName; title: string; b
     </View>
   );
 }
-function Offline({ reload }: { reload: () => void }) {
-  return <Empty icon="offline" title="Standings can’t refresh" body="Your adventure keeps recording. Places update once you’re online and it’s confirmed." action={{ label: "Try again", onPress: reload, secondary: true }} />;
+/** S08: the read failed, so no rival and no predicted place; the adventure keeps recording. */
+function Offline({ reload, recording }: { reload: () => void; recording: string | null }) {
+  return (
+    <StandingsState testID="standings-offline" source={BACKDROP_STILLS.beacon} icon="offline" title="Can’t refresh standings"
+      line={recording ? `Your ${recording} is still recording. Check your connection and try again.` : "Check your connection and try again."}>
+      <Button variant="tonal" label="Try again" onPress={reload} style={styles.stateAction} />
+    </StandingsState>
+  );
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 4, marginTop: 6 },
-  area: { flexShrink:1, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", minHeight: 36 },
-  shrink: { flexShrink: 1 },
-  grow: { flex: 1 },
-  own: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 68, paddingHorizontal: 12, borderRadius: 18, borderWidth: 1, borderColor: color.accent + "66", backgroundColor: color.surfaceRaised },
-  rank: { width: 34 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 },
-  chev: { width: 18 },
-  pressed: { opacity: 0.65 },
-  hidden: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  join: { flexDirection: "row", alignItems: "center", gap: 12, padding: 14, borderRadius: radius.card, backgroundColor: color.surfaceRaised },
+  // design/journeys S01: one column with the frame's own spacing; the header at 162, the landscape at 225, the
+  // pinned card at 472, the rows from 570 (S36: the links at 559 and 621, the rows from 690).
+  board: { gap: 0 },
+  rule: { height: 1, backgroundColor: journeys.rule },
+  pinned: { marginTop: 7 },
+  // S06: your card 24 pt under the state's line, "View national standings" 41 pt under the card.
+  pinnedAfterState: { marginTop: 24 },
+  national: { marginTop: 36 },
+  links: { marginTop: 16 },
+  list: { marginTop: 10 },
+  listAfterLinks: { marginTop: 13 },
+  // S07: the hidden line at 551, the rows from 598. S10: the rows 13 pt under the card.
+  listAfterHidden: { marginTop: 7 },
+  listAfterReview: { marginTop: 13 },
+  tie: { marginTop: 6, marginHorizontal: 2, minHeight: 45, justifyContent: "center" },
+  more: { marginTop: 12 },
+  // S08, S09: Try again 41 pt under the line; S12, S28: the link 74 pt under it.
+  stateAction: { marginTop: 41, minHeight: 55 },
+  stateLink: { marginTop: 74 },
+  // S11: the landscape at 232, you at 299, the kicker at 471, the place at 503, the points at 567, the rule at 665
+  // and the links from 684.
+  finalScene: { marginTop: 7 },
+  finalSprite: { position: "absolute", top: 67, left: 135.1, width: 119.9, height: 148 },
+  finalKicker: { marginTop: -26, height: 18 },
+  finalTitle: { marginTop: 14, height: 56 },
+  finalPoints: { marginTop: 8, height: 38 },
+  finalRule: { marginTop: 60 },
+  finalLinks: { marginTop: 18 },
+  // S19: the notice 356 × 86 at 175, the landscape at 284, the country at 505, the line at 567, the action at 692.
+  travel: { marginTop: 13, marginHorizontal: -3, height: 86, borderRadius: 16, backgroundColor: journeys.surface, flexDirection: "row", alignItems: "flex-start", paddingLeft: 15, paddingTop: 18 },
+  travelText: { marginLeft: 14, marginTop: -5, flex: 1 },
+  travelScene: { marginTop: 23 },
+  travelCountry: { marginTop: -13, height: 54 },
+  travelBody: { marginTop: 8, minHeight: 72, marginHorizontal: 2, justifyContent: "center" },
+  travelAction: { marginTop: 53, minHeight: 55 },
   empty: { alignItems: "center", gap: 10, paddingVertical: 28, paddingHorizontal: 10 },
   action: { alignSelf: "stretch", marginTop: 8 },
-  center: { padding: 40, alignItems: "center" },
-  result: { alignItems: "center", gap: 6, paddingVertical: 28, borderRadius: 22, backgroundColor: color.surfaceRaised },
 });

@@ -14,7 +14,7 @@ export function describeAuthError(error: unknown): string {
       return "Verify your email first. Use the code we sent you.";
     case "otp_expired":
     case "otp_disabled":
-      return "That code is wrong or expired. Request a new one.";
+      return "That code didn’t work. Check the latest email or request a new code.";
     case "weak_password":
       return "Use 8 or more characters for your password.";
     case "user_already_exists":

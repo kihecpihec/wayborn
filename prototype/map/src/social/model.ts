@@ -1,6 +1,6 @@
 // Pure rules for the social screens: card and inbox copy, grouping, the silhouette codec, quiet-hour
 // times and the feed's no-longer-shared notice. No React, so Node tests run it.
-import { formatArea, formatDistance, formatPlaces } from "../progressDisplay";
+import { formatArea, formatPlaces } from "../progressDisplay";
 import { guildEventText } from "../guild/model";
 import type { Card, InboxEvent, InboxKind } from "./types";
 
@@ -28,33 +28,34 @@ export function ago(at: number, now = Date.now()): string {
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ago`;
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
   const day = new Date(now);
   day.setHours(0, 0, 0, 0);
   if (at >= day.getTime() - 86_400_000) return "Yesterday";
-  return new Date(at).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  // design/journeys 35: the weekday within the last week, then the date.
+  if (at >= day.getTime() - 6 * 86_400_000) return new Date(at).toLocaleDateString("en-GB", { weekday: "long" });
+  return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 }
 
 export const cardStats = (card: Card) => ({
   area: card.areaM2 ? formatArea(card.areaM2) : null,
   duration: `${card.minutes} min`,
-  distance: formatDistance(card.distanceM),
+  // Shared distances are rounded to 100 m on the server: one decimal is exact (journeys M03).
+  distance: `${(Math.max(0, card.distanceM || 0) / 1000).toFixed(1)} km`,
   places: card.newCells > 0 ? formatPlaces(card.newCells) : null,
 });
 
-export type Section = { title: "Today" | "Earlier this week" | "Earlier"; events: InboxEvent[] };
-/** Inbox sections as in SOC-13. `events` are newest first. */
+export type Section = { title: "Today" | "Earlier"; events: InboxEvent[] };
+/** Inbox sections (SOC-13, design/journeys 35). `events` are newest first. */
 export function inboxSections(events: readonly InboxEvent[], now = Date.now()): Section[] {
   const start = new Date(now);
   start.setHours(0, 0, 0, 0);
   const today = start.getTime();
-  const week = today - 6 * 86_400_000;
   const out: Section[] = [
     { title: "Today", events: [] },
-    { title: "Earlier this week", events: [] },
     { title: "Earlier", events: [] },
   ];
-  for (const event of events) out[event.at >= today ? 0 : event.at >= week ? 1 : 2].events.push(event);
+  for (const event of events) out[event.at >= today ? 0 : 1].events.push(event);
   return out.filter((section) => section.events.length > 0);
 }
 
@@ -74,7 +75,7 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
         detail: event.state === "pending" ? "" : event.state === "accepted" ? "You are friends" : event.state === "declined" ? "Declined" : "No longer available",
       };
     case "friend_accepted":
-      return { title: `${who} accepted your request`, detail: "" };
+      return { title: "Friend request accepted", detail: who };
     case "guild_invite":
     case "guild_request":
     case "guild_accepted":

@@ -3,7 +3,11 @@
 
 export const DISPLAY_NAME_PATTERN = /^[A-Za-z][A-Za-z0-9_]{2,19}$/;
 export const DISPLAY_NAME_RULE = "3–20 letters, numbers or _, starting with a letter.";
+/** design/journeys 41: the same rule as two short sentences, under the onboarding field. */
+export const DISPLAY_NAME_RULE_SHORT = "3–20 letters, numbers or _. Start with a letter.";
 export const DISPLAY_NAME_VISIBILITY = "Players who have revealed your territory see this name.";
+/** design/journeys K01: the notice under the rule. */
+export const DISPLAY_NAME_SEEN = "Players who reveal your territory see your name.";
 
 export type DisplayNameStatus = "ok" | "taken" | "invalid" | "not_allowed" | "too_soon" | "offline";
 

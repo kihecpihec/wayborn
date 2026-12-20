@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { WebView } from "react-native-webview";
 import { mapDocument } from "./mapDocument";
 import { useMapMessages } from "./useMapMessages";
-import { territoryPress, type MapProps } from "./mapMessages";
+import { territoryPress, tilesState, type MapProps } from "./mapMessages";
 import { fogStyle } from "./fogLayer";
 
 export type { MapProps } from "./mapMessages";
@@ -25,6 +25,8 @@ export default function MapView(props: MapProps) {
         if (event.nativeEvent.data === "wayborn-ready") return setLoaded(true);
         const owner = territoryPress(event.nativeEvent.data);
         if (owner) props.onTerritoryPress?.(owner);
+        const tiles = tilesState(event.nativeEvent.data);
+        if (tiles) props.onTilesChange?.(tiles);
       }}
       originWhitelist={["https://*"]}
       javaScriptEnabled

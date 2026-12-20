@@ -1,26 +1,27 @@
-// Guild details (GLD-07): About for everyone; Members and Territory for members only. The roster and its contributions
-// never reach a non-member (D26 point 6). Leader and Officer actions live in the member menus; the server enforces them.
+// Guild details (GLD-07, design/journeys U01 to U14): About for everyone; Members and Territory for members only. The roster
+// never reaches a non-member (D26 point 6). Leader and Officer actions live in the member menus; the server enforces them.
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Chip, RaisedSurface, Segmented, confirmAction, haptics } from "../ui";
+import { AppText, BlockHead, Button, Figures, FlatRow, InfoNotice, LandscapeHero, Segmented, color, confirmAction, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
 import { focusBounds, requestMapFocus } from "../map/mapFocus";
-import { ActionMenu, Notice, OfflineNotice, PlayerRow } from "../social/parts";
+import { ActionMenu, Notice, OfflineNotice, PlayerPortrait, type MenuItem } from "../social/parts";
 import { useSafety } from "../social/useSafety";
 import { useLoad } from "../social/SocialProvider";
 import { ZoneImage } from "../territory/ZoneImage";
-import { Emblem, RoleChip, RosterRow, useGuildReport } from "./parts";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { Emblem, useGuildReport } from "./parts";
 import { useGuild } from "./GuildProvider";
-import { contributionShares, joinMessage, MAX_MEMBERS, OFFLINE_NOTE, zoneCount, zonesText } from "./model";
+import { joinMessage, MAX_MEMBERS, OFFLINE_NOTE, roleLabel, zoneCount, zonesText } from "./model";
 import type { GuildView, RosterEntry, StaffView } from "./types";
 
 type Tab = "about" | "members" | "territory";
 
 export function GuildDetailScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ id: string; tab?: string }>();
+  const params = useLocalSearchParams<{ id: string; tab?: string; from?: string }>();
   const id = String(params.id);
   const { api, state, refresh } = useGuild();
   const [tab, setTab] = useState<Tab>(params.tab === "members" || params.tab === "territory" ? params.tab : "about");
@@ -51,9 +52,9 @@ export function GuildDetailScreen() {
   const leave = async () => {
     const yes = await confirmAction({
       title: `Leave ${ok?.guild.name}?`,
-      message: "Your own discovery and territory stay yours. You can join or start another guild after 24 hours.",
+      message: "You’ll leave this guild and lose access to its member tools.",
       confirmLabel: "Leave guild",
-      cancelLabel: "Stay",
+      cancelLabel: "Cancel",
       destructive: true,
     });
     if (!yes) return;
@@ -67,9 +68,9 @@ export function GuildDetailScreen() {
   const disband = async () => {
     const yes = await confirmAction({
       title: `Disband ${ok?.guild.name}?`,
-      message: "Everyone leaves at once, with no waiting period. Their discovery and territory stay theirs. This cannot be undone.",
+      message: "All members will lose their membership. You can’t undo this.",
       confirmLabel: "Disband guild",
-      cancelLabel: "Keep",
+      cancelLabel: "Cancel",
       destructive: true,
     });
     if (!yes) return;
@@ -79,49 +80,60 @@ export function GuildDetailScreen() {
     router.replace("/guild");
   };
 
+  // design/journeys U07: Edit guild, Report guild, Leave guild, Disband guild; a non-member can only report.
   const menu = ok
     ? member
       ? [
           ...(role === "leader" ? [{ label: "Edit guild", icon: "settings" as const, onPress: () => router.push("/guild/edit") }] : []),
+          { label: "Report guild", icon: "flag" as const, onPress: () => report.start() },
+          { label: "Leave guild", icon: "signOut" as const, destructive: true, onPress: () => void leave() },
           ...(role === "leader" ? [{ label: "Disband guild", icon: "trash" as const, destructive: true, onPress: () => void disband() }] : []),
-          { label: "Leave guild", icon: "back" as const, destructive: true, onPress: () => void leave() },
-          { label: "Report guild", icon: "flag" as const, destructive: true, onPress: () => report.start() },
         ]
-      : [{ label: "Report guild", icon: "flag" as const, destructive: true, onPress: () => report.start() }]
+      : [{ label: "Report guild", icon: "flag" as const, onPress: () => report.start() }]
     : [];
+  const otherGuild = !!ok && !member && !!state?.guild && state.guild.id !== ok.guild.id;
+  const message = note || report.message || safety.message;
   return (
     <PushedScreen
       title={ok?.guild.name ?? "Guild"}
       testID="guild-detail-screen"
       onBack={() => router.back()}
-      accessory={menu.length ? <ActionMenu label="Guild options" items={menu} testID="guild-detail-menu" /> : undefined}
+      accessory={menu.length ? <ActionMenu label="Guild options" title="Guild options" items={menu} testID="guild-detail-menu" /> : undefined}
     >
       {failed && !view ? <OfflineNotice what="this guild" retry={() => void load()} /> : null}
       {!view && !failed ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view?.status === "not_found" ? (
         <Notice title="Guild not available" body="This guild is gone, or you can no longer see it." action={{ label: "Back to Guild", onPress: () => router.replace("/guild") }} />
       ) : null}
-      {ok ? (
+      {ok && otherGuild ? (
+        <OtherGuild view={ok} own={state!.guild!.name} message={message} back={() => router.back()} backLabel={params.from === "profile" ? "Back to profile" : "Back"} />
+      ) : ok && !member && (ok.requested || state?.pending.some((p) => p.guild.id === ok.guild.id)) ? (
+        <RequestSent view={ok} message={message === joinMessage("requested") ? "" : message} onChanged={changed} setNote={setNote} />
+      ) : ok ? (
         <>
-          <View style={styles.hero}>
-            <Emblem id={ok.guild.emblem} width={72} label={`${ok.guild.name} emblem`} />
-            <View style={styles.chips}>
-              <Chip label={`${ok.guild.members} ${ok.guild.members === 1 ? "member" : "members"}`} icon="friends" surface="glass" />
-              <Chip label={`Guild total · ${formatArea(ok.guild.areaM2)}`} icon="place" surface="glass" />
-              {role ? <RoleChip role={role} /> : null}
+          <LandscapeHero source={BACKDROP_STILLS.harvest} height={174} fadeTop={66.1} fadeBottom={87} style={styles.hero}>
+            <View style={styles.crest}>
+              <Emblem id={ok.guild.emblem} width={(84 * 16) / 19} label={`${ok.guild.name} emblem`} />
             </View>
-          </View>
+            <View style={styles.heroLine} accessible accessibilityLabel={`${membersText(ok.guild.members)}, ${formatArea(ok.guild.areaM2)}`}>
+              <AppText variant="explanation">{membersText(ok.guild.members)}</AppText>
+              <View style={styles.heroRule} />
+              <AppText variant="explanation">{formatArea(ok.guild.areaM2)}</AppText>
+            </View>
+          </LandscapeHero>
           {member ? (
-            <Segmented<Tab>
-              label="Guild sections"
-              value={tab}
-              onChange={setTab}
-              options={[{ value: "about", label: "About" }, { value: "members", label: "Members" }, { value: "territory", label: "Territory" }]}
-            />
+            <View style={styles.sections}>
+              <Segmented<Tab>
+                label="Guild sections"
+                value={tab}
+                onChange={setTab}
+                options={[{ value: "about", label: "About" }, { value: "members", label: "Members" }, { value: "territory", label: "Territory" }]}
+              />
+            </View>
           ) : null}
-          {note || report.message || safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note || report.message || safety.message}</AppText> : null}
+          {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" style={styles.message}>{message}</AppText> : null}
           {tab === "about" || !member ? (
-            <About view={ok} waitMs={state?.waitMs ?? 0} inOther={!!state?.guild && !member} onChanged={changed} setNote={setNote} />
+            <About view={ok} waitMs={state?.waitMs ?? 0} onChanged={changed} setNote={setNote} />
           ) : tab === "members" ? (
             <Members view={ok} onChanged={changed} setNote={setNote} run={run} safety={safety} />
           ) : (
@@ -135,7 +147,77 @@ export function GuildDetailScreen() {
   );
 }
 
-function About({ view, waitMs, inOther, onChanged, setNote }: { view: Extract<GuildView, { status: "ok" }>; waitMs: number; inOther: boolean; onChanged: () => Promise<void>; setNote: (s: string) => void }) {
+const membersText = (n: number) => `${n} ${n === 1 ? "member" : "members"}`;
+const SPECS = [["walker", "Walkers", "Walker"], ["runner", "Runners", "Runner"], ["cyclist", "Cyclists", "Cyclist"]] as const;
+
+/** design/journeys U14: a guild seen by a member of another guild. Only what anyone may see; no join action. */
+function OtherGuild({ view, own, message, back, backLabel }: {
+  view: Extract<GuildView, { status: "ok" }>; own: string; message: string; back: () => void; backLabel: string;
+}) {
+  const g = view.guild;
+  return (
+    <>
+      <LandscapeHero source={BACKDROP_STILLS.harvest} height={219} fadeTop={83.2} fadeBottom={109.5} style={styles.hero}>
+        <View style={styles.otherCrest}>
+          <Emblem id={g.emblem} width={(92 * 16) / 19} label={`${g.name} emblem`} />
+        </View>
+        <AppText variant="claimTitle" align="center" accessibilityRole="header" style={styles.otherName}>{g.name}</AppText>
+      </LandscapeHero>
+      <View style={styles.otherFigures}>
+        <Figures items={[{ value: String(g.members), label: "Members" }, { value: formatArea(g.areaM2), label: "Territory" }]} />
+      </View>
+      <View style={styles.otherAbout}>
+        <BlockHead title="About" />
+      </View>
+      <View style={styles.description}>
+        <AppText variant="explanation" tone="textSecondary">{g.description || "No description yet."}</AppText>
+      </View>
+      {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{message}</AppText> : null}
+      <View style={styles.otherNotice}>
+        <InfoNotice icon="shield" iconColor={color.info} minHeight={65} text={`You’re a member of ${own}. You can only belong to one guild at a time.`} />
+      </View>
+      <View style={styles.otherAction}>
+        <Button variant="secondary" label={backLabel} icon="person" onPress={back} testID="guild-back" />
+      </View>
+    </>
+  );
+}
+
+/** design/journeys U13: a request to join waiting for a leader or officer, and the way to withdraw it. */
+function RequestSent({ view, message, onChanged, setNote }: {
+  view: Extract<GuildView, { status: "ok" }>; message: string; onChanged: () => Promise<void>; setNote: (s: string) => void;
+}) {
+  const { api, state } = useGuild();
+  const g = view.guild;
+  const pending = state?.pending.find((p) => p.guild.id === g.id);
+  const cancel = async () => {
+    if (!pending) return;
+    setNote((await api.cancelRequest(pending.requestId)) ? "Request cancelled." : OFFLINE_NOTE);
+    await onChanged();
+  };
+  return (
+    <View testID="guild-request-sent">
+      <LandscapeHero source={BACKDROP_STILLS.harvest} height={219} fadeTop={83.2} fadeBottom={109.5} style={styles.hero}>
+        <View style={styles.sentCrest}>
+          <Emblem id={g.emblem} width={(94 * 16) / 19} label={`${g.name} emblem`} />
+        </View>
+      </LandscapeHero>
+      <AppText variant="goalStateTitle" align="center" accessibilityRole="header" style={styles.sentTitle}>Request sent</AppText>
+      <View style={styles.sentBody}>
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.sentText}>
+          A leader or officer can approve your request. You can still compete in Frontier.
+        </AppText>
+      </View>
+      {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" align="center">{message}</AppText> : null}
+      <View style={styles.sentAction}>
+        <Button variant="secondary" label="Cancel request" disabled={!pending} onPress={() => void cancel()} testID="guild-cancel-request" />
+      </View>
+    </View>
+  );
+}
+
+/** design/journeys U01: the guild's line, who travels how, how joining works and the join action. */
+function About({ view, waitMs, onChanged, setNote }: { view: Extract<GuildView, { status: "ok" }>; waitMs: number; onChanged: () => Promise<void>; setNote: (s: string) => void }) {
   const { api, state } = useGuild();
   const g = view.guild;
   const [busy, setBusy] = useState(false);
@@ -156,36 +238,37 @@ function About({ view, waitMs, inOther, onChanged, setNote }: { view: Extract<Gu
     setNote((await api.cancelRequest(pending.requestId)) ? "Request cancelled." : OFFLINE_NOTE);
     await onChanged();
   };
+  const full = !view.member && g.members >= MAX_MEMBERS;
+  const policy = g.policy === "open"
+    ? "Open to all. Anyone can join right away."
+    : view.member ? "By request. A leader or officer reviews each request." : "By request. A leader or officer reviews your request.";
   return (
     <>
-      <RaisedSurface style={styles.panel}>
-        <AppText variant="overline" tone="textSecondary">About</AppText>
-        <AppText>{g.description || "No description yet."}</AppText>
-        {g.leader ? <AppText variant="caption" tone="textSecondary">{`Led by ${g.leader.name}`}</AppText> : null}
-        <View style={styles.chips}>
-          {(["walker", "runner", "cyclist"] as const).map((spec) => (g.mix[spec] > 0 ? <Chip key={spec} label={`${g.mix[spec]} ${spec === "walker" ? "Walker" : spec === "runner" ? "Runner" : "Cyclist"}${g.mix[spec] === 1 ? "" : "s"}`} icon={spec === "walker" ? "walk" : spec === "runner" ? "run" : "cycle"} surface="glass" /> : null))}
-        </View>
-        <AppText variant="caption" tone="textSecondary">{g.policy === "open" ? "Open to all: anyone can join." : "By request: a Leader or Officer approves."}</AppText>
-      </RaisedSurface>
+      <AppText variant="aboutLine" align="center" style={view.member ? styles.aboutLine : styles.aboutLineAlone}>{g.description || "No description yet."}</AppText>
+      <View style={styles.mix}>
+        <Figures items={SPECS.map(([key, many, one]) => ({ value: String(g.mix[key]), label: g.mix[key] === 1 ? one : many }))} />
+      </View>
+      <View style={styles.policy}>
+        <InfoNotice icon="shieldCheck" iconColor={color.info} minHeight={65} text={policy} />
+      </View>
+      {full ? <AppText variant="caption" tone="textSecondary" align="center">This guild is full.</AppText> : null}
       {!view.member ? (
-        pending || view.requested ? (
-          <Button variant="secondary" label="Cancel request" onPress={() => void cancel()} testID="guild-cancel-request" />
-        ) : inOther ? (
-          <AppText variant="caption" tone="textSecondary">Leave your guild to join another.</AppText>
-        ) : (
-          <Button
-            variant="primary"
-            label={g.policy === "open" ? "Join guild" : "Request to join"}
-            icon="personAdd"
-            disabled={busy || waitMs > 0 || g.members >= MAX_MEMBERS}
-            loading={busy}
-            onPress={() => void request()}
-            testID="guild-join"
-          />
-        )
+        <View style={styles.join}>
+          {pending || view.requested ? (
+            <Button variant="secondary" label="Cancel request" onPress={() => void cancel()} testID="guild-cancel-request" />
+          ) : (
+            <Button
+              variant="primary"
+              label={g.policy === "open" ? "Join guild" : "Request to join"}
+              icon="personAdd"
+              disabled={busy || waitMs > 0 || full}
+              loading={busy}
+              onPress={() => void request()}
+              testID="guild-join"
+            />
+          )}
+        </View>
       ) : null}
-      {!view.member && g.members >= MAX_MEMBERS ? <AppText variant="caption" tone="textSecondary">This guild is full.</AppText> : null}
-      <AppText variant="caption" tone="textSecondary">Members see each other&apos;s names and held area. No one sees routes or where you are.</AppText>
     </>
   );
 }
@@ -202,7 +285,6 @@ function Members({ view, onChanged, setNote, run, safety }: {
   const role = view.role;
   const staff = role === "leader" || role === "officer";
   const roster = useMemo(() => view.roster ?? [], [view.roster]);
-  const shares = useMemo(() => contributionShares(roster), [roster]);
   const requestsLoad = useLoad<StaffView | null>(async () => (staff ? api.staff() : { status: "forbidden" }), `staff:${staff}`);
   const requests = requestsLoad.data;
   const loadRequests = requestsLoad.reload;
@@ -214,62 +296,71 @@ function Members({ view, onChanged, setNote, run, safety }: {
     else setNote(joinMessage(result.status as never));
     await Promise.all([loadRequests(), onChanged()]);
   };
+  const guild = view.guild.name;
   const remove = async (name: string) => {
-    const yes = await confirmAction({ title: `Remove ${name}?`, message: "They lose guild access at once and wait 24 hours before joining another guild. Their territory stays theirs.", confirmLabel: "Remove", cancelLabel: "Keep", destructive: true });
+    const yes = await confirmAction({ title: `Remove ${name}?`, message: `${name} will lose access to ${guild}’s guild tools.`, confirmLabel: "Remove from guild", cancelLabel: "Cancel", destructive: true });
     if (yes) await run(() => api.remove(name), `${name} was removed.`);
   };
   const transfer = async (name: string) => {
-    const yes = await confirmAction({ title: `Make ${name} Leader?`, message: "You become an Officer. Only the Leader can edit the guild and change roles.", confirmLabel: "Make Leader", cancelLabel: "Cancel" });
+    const yes = await confirmAction({ title: "Transfer leadership?", message: `${name} will become the leader of ${guild}. You’ll give up your role as leader.`, confirmLabel: `Make ${name} leader`, cancelLabel: "Cancel" });
     if (yes) await run(() => api.transfer(name), `${name} is the Leader now.`);
   };
+  // design/journeys U08: Make Officer (or Member), Make Leader, Report, Block, Remove from guild.
   const actions = (entry: RosterEntry) => {
     if (entry.you || entry.role === "leader") return null;
-    const items = [] as { label: string; icon: "person" | "shield" | "personRemove" | "block" | "flag"; destructive?: boolean; onPress: () => void }[];
+    const items: MenuItem[] = [];
     if (role === "leader") {
       items.push(
         entry.role === "officer"
           ? { label: "Make Member", icon: "person", onPress: () => void run(() => api.setRole(entry.name, "member"), `${entry.name} is a Member.`) }
-          : { label: "Make Officer", icon: "shield", onPress: () => void run(() => api.setRole(entry.name, "officer"), `${entry.name} is an Officer.`, { officer_limit: "A guild has at most 5 Officers." }) },
-        { label: "Make Leader", icon: "person", onPress: () => void transfer(entry.name) },
+          : { label: "Make Officer", icon: "shieldCheck", onPress: () => void run(() => api.setRole(entry.name, "officer"), `${entry.name} is an Officer.`, { officer_limit: "A guild has at most 5 Officers." }) },
+        { label: "Make Leader", icon: "crown", onPress: () => void transfer(entry.name) },
       );
     }
+    // Across a block there is no direct interaction left to offer: management stays.
+    if (!entry.blocked) items.push({ label: "Report", icon: "flag", onPress: () => safety.report(entry.name) }, { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(entry.name) });
     if (role === "leader" || (role === "officer" && entry.role === "member")) items.push({ label: "Remove from guild", icon: "personRemove", destructive: true, onPress: () => void remove(entry.name) });
-    // Across a block there is no direct interaction left to offer: management above stays.
-    if (!entry.blocked) items.push({ label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(entry.name) }, { label: "Report", icon: "flag", destructive: true, onPress: () => safety.report(entry.name) });
     if (items.length === 0) return null;
-    return <ActionMenu label={`More for ${entry.name}`} items={items} />;
+    return <ActionMenu label={`More for ${entry.name}`} title={entry.name} items={items} />;
   };
+  const waiting = requests?.status === "ok" ? requests.requests : [];
   return (
     <>
-      {requests?.status === "ok" && requests.requests.length > 0 ? (
-        <RaisedSurface style={styles.panel} testID="guild-requests">
-          <AppText variant="overline" tone="textSecondary">{`${requests.requests.length} JOIN ${requests.requests.length === 1 ? "REQUEST" : "REQUESTS"}`}</AppText>
-          {requests.requests.map((r) => (
+      {waiting.length > 0 ? (
+        <View style={styles.requests} testID="guild-requests">
+          <BlockHead title={waiting.length === 1 ? "Join request" : "Join requests"} />
+          {waiting.map((r) => (
             <View key={r.requestId} style={styles.request}>
-              <PlayerRow testID={`request-${r.name}`} name={r.name} look={r.look} onPress={() => router.push({ pathname: "/players/[name]", params: { name: r.name } })} />
-              <View style={styles.inline}>
-                <Button variant="primary" label="Accept" onPress={() => void decide(r.requestId, true)} />
-                <Button variant="secondary" label="Decline" onPress={() => void decide(r.requestId, false)} />
+              <FlatRow ruled small testID={`request-${r.name}`} height={66} leading={<PlayerPortrait look={r.look} />} title={r.name}
+                onPress={() => router.push({ pathname: "/players/[name]", params: { name: r.name } })} />
+              <View style={styles.decide}>
+                <Button variant="primary" label="Accept" onPress={() => void decide(r.requestId, true)} style={styles.grow} />
+                <Button variant="secondary" label="Decline" onPress={() => void decide(r.requestId, false)} style={styles.grow} />
               </View>
             </View>
           ))}
-        </RaisedSurface>
-      ) : null}
-      <RaisedSurface style={styles.panel}>
-        <View style={styles.rowHead}>
-          <AppText variant="cardTitle">Members</AppText>
-          <AppText variant="caption" tone="textSecondary">Contribution</AppText>
         </View>
-        {roster.map((entry, i) => (
-          <RosterRow key={entry.name} entry={entry} share={shares[i]} trailing={actions(entry)} />
-        ))}
-      </RaisedSurface>
-      <AppText variant="caption" tone="textSecondary">Roles control permissions. Territory shows land held now.</AppText>
-      {staff ? <Button variant="secondary" label="Invite a friend" icon="personAdd" onPress={() => router.push("/guild/invite")} testID="guild-invite-button" /> : null}
+      ) : null}
+      <View style={waiting.length ? styles.rosterAfter : styles.roster}>
+        <BlockHead title="Members" action={staff ? "Invite a friend" : undefined} onAction={() => router.push("/guild/invite")} testID="guild-invite" />
+        <View style={styles.rosterRows}>
+          {roster.map((entry) => {
+            const more = actions(entry);
+            return (
+              <View key={entry.name} testID={`member-${entry.name}`}>
+                <FlatRow ruled small height={67} leading={<PlayerPortrait look={entry.look ?? {}} />} title={entry.name}
+                  detail={[roleLabel[entry.role], ...(entry.you ? ["You"] : []), ...(entry.blocked ? ["Blocked"] : [])]} />
+                {more ? <View style={styles.more}>{more}</View> : null}
+              </View>
+            );
+          })}
+        </View>
+      </View>
     </>
   );
 }
 
+/** design/journeys U03: the guild's ground inside your revealed map, and Show on map. */
 function Territory({ name }: { name: string }) {
   const router = useRouter();
   const { ground } = useGuild();
@@ -289,23 +380,60 @@ function Territory({ name }: { name: string }) {
   if (!ground.data) return <AppText tone="textSecondary">Loading…</AppText>;
   return (
     <>
-      {ids.length > 0 ? <ZoneImage cells={ids} label={`Shape of ${name}'s ground inside your revealed map, ${zonesText(zones)}`} /> : (
+      {ids.length > 0 ? (
+        <View style={styles.shape}>
+          <ZoneImage card grid={{ columns: 24, rows: 10 }} height={162} cells={ids} label={`Shape of ${name}'s ground inside your revealed map, ${zonesText(zones)}`} />
+        </View>
+      ) : (
         <Notice title="No guild territory visible yet" body="Explore more of the map to reveal guild territory." />
       )}
-      {ids.length > 0 && <RaisedSurface style={styles.panel}>
-        <AppText variant="cardTitle">{zones} {zones === 1 ? "zone" : "zones"} on your map</AppText>
-        <AppText variant="caption" tone="textSecondary">Only land you’ve discovered is shown. Routes stay private.</AppText>
-      </RaisedSurface>}
-      <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} testID="guild-show-on-map" />
+      <AppText variant="explanation" tone="textSecondary" align="center" style={styles.explored}>Only ground you’ve explored is visible here.</AppText>
+      <View style={styles.show}>
+        <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} testID="guild-show-on-map" />
+      </View>
     </>
   );
 }
 
+// design/journeys U01 to U03 (screen y): the landscape 107 to 281 with the crest 42 into it and the line at 241, the
+// switch 302; About: the guild's line 385, the mix 466, the notice 557, the join action 735. Members: the request head
+// 371, its row 405 (66 tall), Accept and Decline 483, the roster head 557, rows from 600 (67 tall). Territory: the
+// shape 382 (350 × 162), the note 575, Show on map 720. U14: the landscape 107 to 326, the crest 46 into it, the name
+// 259, figures 355, About 462, the line 500, the notice 580 and the back action 720.
 const styles = StyleSheet.create({
-  hero: { alignItems: "flex-start", gap: 12 },
-  chips: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  panel: { padding: 14, gap: 10 },
-  rowHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  inline: { flexDirection: "row", gap: 8, paddingHorizontal: 12 },
-  request: { gap: 8 },
+  hero: { marginTop: -4 },
+  crest: { position: "absolute", top: 42, alignSelf: "center" },
+  heroLine: { position: "absolute", top: 132, left: 0, right: 0, height: 40, flexDirection: "row", justifyContent: "center", alignItems: "center" },
+  heroRule: { width: 1, height: 15, marginHorizontal: 10, backgroundColor: color.textPrimary, opacity: 0.52 },
+  sections: { marginTop: 9 },
+  message: { marginTop: 6 },
+  aboutLine: { marginTop: 29, lineHeight: 39 },
+  aboutLineAlone: { marginTop: 29, lineHeight: 39 },
+  mix: { marginTop: 32 },
+  policy: { marginTop: 24 },
+  join: { marginTop: "auto", marginBottom: -3, paddingTop: 12 },
+  requests: { marginTop: 13 },
+  request: { marginTop: 4 },
+  decide: { flexDirection: "row", gap: 12, marginTop: 12 },
+  grow: { flex: 1 },
+  roster: { marginTop: 15 },
+  rosterAfter: { marginTop: 8 },
+  rosterRows: { marginTop: 12 },
+  more: { position: "absolute", right: 5, top: 0, bottom: 0, justifyContent: "center" },
+  shape: { marginTop: 26 },
+  explored: { marginTop: 21, lineHeight: 61 },
+  show: { marginTop: "auto", marginBottom: 12, paddingTop: 12 },
+  otherCrest: { position: "absolute", top: 44, alignSelf: "center" },
+  // U13: the landscape at 107 with the crest at 178, "Request sent" at 370, the line at 442 (86 pt box), the button at 669.
+  sentCrest: { position: "absolute", top: 71, alignSelf: "center" },
+  sentTitle: { marginTop: 42, lineHeight: 42 },
+  sentBody: { minHeight: 86, marginTop: 30, paddingHorizontal: 2, justifyContent: "center" },
+  sentText: { lineHeight: 18 },
+  sentAction: { marginTop: 141 },
+  otherName: { position: "absolute", top: 150, left: -4, right: -4 },
+  otherFigures: { marginTop: 17, marginHorizontal: -4 },
+  otherAbout: { marginTop: 38 },
+  description: { marginTop: -1, minHeight: 50, justifyContent: "center" },
+  otherNotice: { marginTop: 20 },
+  otherAction: { marginTop: "auto", marginBottom: 12, paddingTop: 12 },
 });

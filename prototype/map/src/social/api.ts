@@ -1,6 +1,7 @@
 import { accountRpc as call } from "../auth/accountRpc";
 import type {
   Audience,
+  Card,
   Blocked,
   FeedPage,
   FriendsView,
@@ -34,6 +35,9 @@ export function socialApi(accountId: string) {
     profile: (name: string) => call<Profile>(accountId, "player_profile", { p_name: name }),
     feed: (before?: { at: number; id: string }) =>
       call<FeedPage>(accountId, "friends_feed", before ? { p_before_at: before.at, p_before_id: before.id } : {}, page => Array.isArray(page.cards) && typeof page.hasMore === "boolean"),
+    /** FEED-12: one friend's shared story under the feed's rules, for an inbox link. */
+    story: (expeditionId: string) =>
+      call<{ status: "ok" | "unavailable"; card?: Card }>(accountId, "friend_story", { p_expedition: expeditionId }, (v) => typeof v.status === "string"),
     audience: (expeditionId: string) => call<{ audience: Audience }>(accountId, "capture_audience_get", { p_expedition: expeditionId }, knownAudience),
     setAudience: (expeditionId: string, audience: Audience, silhouette?: string) =>
       call<{ status: "ok" | "invalid" | "not_found" | "no_display_name"; audience?: Audience }>(accountId, "capture_audience_set", {

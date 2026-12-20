@@ -133,9 +133,9 @@ const TYPE_SAMPLES: [TypographyVariant, string][] = [
   ["title", "Adventure complete"],
   ["stat", "2.31 km"],
   ["level", "LV 12"],
-  ["primaryButton", "Primary button · Nunito 800"],
+  ["primaryButton", "Primary button · Inter 800"],
   ["cardTitle", "Walk · Today, 18:20"],
-  ["rowLabel", "Row label · Nunito 700"],
+  ["rowLabel", "Row label · Inter 700"],
   ["fieldValue", "traveler@example.com"],
   ["body", "Body · ≈ 6 places · 1.3 ha"],
   ["subtitle", "Private to you · synced across your devices"],
@@ -211,7 +211,7 @@ function Showcase() {
         </View>
       </Section>
 
-      <Section title="Typography" source="Pixelify Sans 600 · Nunito 400–800">
+      <Section title="Typography" source="Pixelify Sans 600 · Inter 500–900">
         {TYPE_SAMPLES.map(([variant, sample]) => (
           <View key={variant} style={styles.typeRow}>
             <AppText variant="caption" tone="textTertiary" chrome>
@@ -357,7 +357,7 @@ function Showcase() {
           textContentType="oneTimeCode"
           maxLength={6}
           helper={{
-            text: "That code is wrong or expired. Request a new one.",
+            text: "That code didn’t work. Check the latest email or request a new code.",
             tone: "error",
           }}
         />
@@ -711,7 +711,6 @@ function Showcase() {
               busy={null}
               error=""
               afterSync={null}
-              bottomInset={0}
               onCancel={() => undefined}
               onGoToMap={() => undefined}
               onSync={() => undefined}

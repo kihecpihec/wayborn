@@ -1,14 +1,14 @@
-// Completed goals (design/simplicity 50): this week and last week, with what was actually collected.
+// Completed goals (design/journeys 50): this week and last week, with what was actually collected.
 import { useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Coin, Figures, Rule, Segmented } from "../ui";
+import { AppText, Button, Figures, Segmented, color } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { HISTORY_STATUS, grouped, historyWeek } from "./model";
+import { HISTORY_STATUS, grouped, historyTitle, historyWeek } from "./model";
 import type { HistoryEntry } from "./types";
 
 export function GoalHistoryScreen() {
@@ -27,22 +27,25 @@ export function GoalHistoryScreen() {
     };
   }, [api, attempt, economy.goalsAt]);
 
-  const icons = Object.fromEntries((economy.goals?.windows ?? []).flatMap((w) => w.goals.map((g) => [g.id, g.icon])));
+  const goals = Object.fromEntries((economy.goals?.windows ?? []).flatMap((w) => w.goals.map((g) => [g.id, g])));
   const serverNow = economy.goals?.serverNow ?? entries?.[0]?.windowStart ?? 0;
   const shown = entries ? historyWeek(entries, serverNow, week === "0" ? 0 : 1) : null;
   const day = (time: number) => new Date(time).toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
 
+  // design/journeys 50: the week's totals, then each goal with its day, its state and the XP it paid.
   return (
     <PushedScreen title="Completed goals" testID="history-screen" onBack={() => (router.canGoBack() ? router.back() : router.navigate("/goals"))}>
-      <Segmented
-        label="Week"
-        value={week}
-        onChange={setWeek}
-        options={[
-          { value: "0", label: "This week" },
-          { value: "1", label: "Last week" },
-        ]}
-      />
+      <View style={styles.views}>
+        <Segmented
+          label="Week"
+          value={week}
+          onChange={setWeek}
+          options={[
+            { value: "0", label: "This week" },
+            { value: "1", label: "Last week" },
+          ]}
+        />
+      </View>
       {entries === undefined ? (
         <AppText tone="textSecondary">Loading…</AppText>
       ) : !shown ? (
@@ -58,9 +61,8 @@ export function GoalHistoryScreen() {
               { value: `+${grouped(shown.coins)}`, label: "Coins", testID: "history-coins" },
             ]} />
           </View>
-          <Rule />
           {shown.rows.length === 0 ? (
-            <AppText tone="textSecondary">Nothing here yet.</AppText>
+            <AppText tone="textSecondary" style={styles.rows}>Nothing here yet.</AppText>
           ) : (
             <View style={styles.rows}>
               {shown.rows.map((e) => {
@@ -69,31 +71,26 @@ export function GoalHistoryScreen() {
                   : e.status === "in_progress"
                     ? `${grouped(Math.min(e.progress, e.target))} / ${grouped(e.target)}`
                     : HISTORY_STATUS[e.status];
+                const title = historyTitle(e, goals[e.goalId]);
+                const when = e.cadence === "weekly" ? "Weekly" : day(e.windowStart);
                 return (
                   <View key={`${e.goalId}:${e.windowStart}`} style={styles.entry} testID={`history-${e.goalId}-${e.status}`}
-                    accessible accessibilityLabel={`${e.title}, ${day(e.windowStart)}, ${e.cadence === "daily" ? "daily" : "weekly"}, ${state}${claimed ? `, ${e.xp} XP and ${e.coins} coins` : ""}`}>
+                    accessible accessibilityLabel={`${title}, ${day(e.windowStart)}, ${e.cadence === "daily" ? "daily" : "weekly"}, ${state}${claimed ? `, ${e.xp} XP and ${e.coins} coins` : ""}`}>
                     <Image
-                      source={goalIcon(icons[e.goalId] ?? "xp")}
-                      style={[styles.icon, (e.status === "late" || e.status === "lapsed") && styles.dim]}
+                      source={goalIcon(goals[e.goalId]?.icon ?? "xp")}
+                      style={[styles.icon, pixelated, (e.status === "late" || e.status === "lapsed") && styles.dim]}
                     />
-                    <View style={styles.grow}>
-                      <AppText variant="listTitle">{e.title}</AppText>
-                      <AppText variant="rowDetail" tone="textSecondary">
-                        {`${e.cadence === "weekly" ? "Weekly" : day(e.windowStart)} · ${state}`}
-                      </AppText>
+                    <View style={styles.text}>
+                      <View style={styles.line}>
+                        <AppText variant="historyTitle" numberOfLines={1} style={styles.grow}>{title}</AppText>
+                        {claimed ? <AppText variant="headNote" tone="textSuccess">{`+${grouped(e.xp)} XP`}</AppText> : null}
+                      </View>
+                      <View style={styles.line}>
+                        <AppText variant="rowNote" tone="textSecondary">{when}</AppText>
+                        <View style={styles.metaRule} />
+                        <AppText variant="rowNote" tone="textSecondary">{state}</AppText>
+                      </View>
                     </View>
-                    {claimed ? (
-                      <>
-                        <View style={styles.reward}>
-                          <Image source={goalIcon("xp")} style={styles.rewardArt} />
-                          <AppText variant="link" tone="textAccent">{grouped(e.xp)}</AppText>
-                        </View>
-                        <View style={[styles.reward, styles.coins]}>
-                          <Coin size={19} />
-                          <AppText variant="link" tone="textAccent">{grouped(e.coins)}</AppText>
-                        </View>
-                      </>
-                    ) : null}
                   </View>
                 );
               })}
@@ -105,15 +102,18 @@ export function GoalHistoryScreen() {
   );
 }
 
+const pixelated = { imageRendering: "pixelated" } as object;
+
+// design/journeys 50: the switch at 113, the totals at 203, rows of 87 from 311 with the rule under the text.
 const styles = StyleSheet.create({
-  // Spacing from the approved frame 50.
-  totals: { paddingTop: 41, paddingBottom: 31 },
-  rows: { marginTop: 19 },
-  grow: { flex: 1, gap: 3 },
-  entry: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 104 },
-  icon: { width: 50, height: 50, marginHorizontal: -3 },
-  reward: { flexDirection: "row", alignItems: "center", gap: 4, minWidth: 58 },
-  coins: { minWidth: 51 },
-  rewardArt: { width: 19, height: 19 },
+  views: { marginHorizontal: -2 },
+  totals: { marginTop: 36, marginHorizontal: -4 },
+  rows: { marginTop: 41 },
+  entry: { flexDirection: "row", alignItems: "flex-start", minHeight: 87 },
+  icon: { width: 44, height: 44, marginTop: 21.5 },
+  text: { flex: 1, minHeight: 87, marginLeft: 14, paddingTop: 20.5, borderBottomWidth: 1, borderBottomColor: color.separator },
+  line: { flexDirection: "row", alignItems: "center", gap: 12 },
+  grow: { flex: 1 },
+  metaRule: { width: 1, height: 13, marginHorizontal: -1.5, backgroundColor: color.textSecondary, opacity: 0.52 },
   dim: { opacity: 0.5 },
 });

@@ -9,7 +9,7 @@ import {
   ScreenBackground,
   layout,
 } from "../ui";
-import { bannerInTabBarAccessory, SessionAdventureBanner } from "./AdventureBanner";
+import { bannerInTabBarAccessory, SessionAdventureBanner, useAdventureBanner } from "./AdventureBanner";
 
 /**
  * Root of every non-Map tab (M2-09, M2-15): navy background, Pixelify large title and,
@@ -51,13 +51,19 @@ export function TabScreen({
           {header ?? <LargeTitleHeader title={title} subtitle={subtitle} accessory={headerAccessory} />}
           <View style={styles.body}>{children}</View>
         </ScrollView>
-        {!bannerInTabBarAccessory && (
-          <View style={styles.bannerSlot}>
-            <SessionAdventureBanner />
-          </View>
-        )}
+        {!bannerInTabBarAccessory && <BannerSlot />}
       </SafeAreaView>
     </ScreenBackground>
+  );
+}
+
+/** The banner panel above the tab bar. Without an adventure it takes no space, so content and bottom actions reach the bar. */
+function BannerSlot() {
+  if (!useAdventureBanner()) return null;
+  return (
+    <View style={styles.bannerSlot}>
+      <SessionAdventureBanner />
+    </View>
   );
 }
 
@@ -70,10 +76,12 @@ export function PushedScreen({
   testID,
   onBack,
   accessory,
+  wordmark,
   children,
 }: {
   accessory?: ReactNode;
   title: string;
+  wordmark?: boolean;
   testID: string;
   onBack: () => void;
   children?: ReactNode;
@@ -84,14 +92,10 @@ export function PushedScreen({
       {focused && <StatusBar style="light" />}
       <SafeAreaView testID={testID} style={styles.safe} edges={["top", "left", "right", "bottom"]}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.pushedContent}>
-          <NavHeader title={title} onBack={onBack} accessory={accessory} />
+          <NavHeader title={title} onBack={onBack} accessory={accessory} wordmark={wordmark} />
           <View style={styles.pushedBody}>{children}</View>
         </ScrollView>
-        {!bannerInTabBarAccessory && (
-          <View style={styles.bannerSlot}>
-            <SessionAdventureBanner />
-          </View>
-        )}
+        {!bannerInTabBarAccessory && <BannerSlot />}
       </SafeAreaView>
     </ScreenBackground>
   );
@@ -100,13 +104,17 @@ export function PushedScreen({
 const styles = StyleSheet.create({
   safe: { flex: 1 },
   scroll: { flex: 1 },
-  content: { flexGrow: 1, paddingTop: 8, paddingBottom: 24, gap: 14 },
+  // design/journeys 06: the title row centred at 76, the first block at 113.
+  content: { flexGrow: 1, paddingTop: 4, paddingBottom: 24, gap: 14 },
   body: {
     flexGrow: 1,
     paddingHorizontal: layout.screenMargin,
     gap: 12,
   },
-  pushedContent: { flexGrow: 1, paddingTop: 12, paddingBottom: 24, gap: 18 },
+  // The Journeys header row is centred 24 pt below the safe area; content starts 13 pt
+  // under it (a 218.8 pt scene at y 113 in the profile frames).
+  pushedContent: { flexGrow: 1, paddingTop: 0, paddingBottom: 24, gap: 13 },
   pushedBody: { flexGrow: 1, paddingHorizontal: layout.screenMargin, gap: 10 },
-  bannerSlot: { paddingHorizontal: 16, paddingBottom: 10 },
+  // design/journeys 58: 17 from the sides, 21 above the tab bar.
+  bannerSlot: { paddingHorizontal: 17, paddingBottom: 21 },
 });

@@ -15,8 +15,8 @@ import {
   type MapNoticeKind,
   type SyncStatusState,
 } from "./statusAppearance";
-import { Card, IconTile } from "./Surfaces";
-import { color, layout, radius, shadow } from "./tokens";
+import { Card } from "./Surfaces";
+import { color, radius, shadow, type ColorRole } from "./tokens";
 
 export type MapNoticeProps = {
   kind: MapNoticeKind;
@@ -110,9 +110,32 @@ export type ActiveAdventureBannerProps = {
   testID?: string;
 };
 
+/** "Recording · Walk" drawn as design/journeys 58 draws it: the parts split by thin rules. */
+function RuledLine({ text, variant, tone, ruleHeight, ruleColor }: {
+  text: string;
+  variant: "bannerTitle" | "bannerDetail";
+  tone: ColorRole;
+  ruleHeight: number;
+  ruleColor: string;
+}) {
+  const parts = text.split(" · ");
+  return (
+    <View style={styles.ruledLine}>
+      {parts.map((part, i) => (
+        <View key={i} style={styles.ruledPart}>
+          {i > 0 ? <View style={[styles.ruledRule, { height: ruleHeight, backgroundColor: ruleColor }]} /> : null}
+          <AppText variant={variant} tone={tone} numberOfLines={1} chrome style={variant === "bannerDetail" ? tabular : undefined}>
+            {part}
+          </AppText>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 /**
- * `M2 / Active adventure banner` (GgEO1). Sits above the tab bar on every tab
- * except Map. It is a shortcut to the Map: it never pauses or finishes anything.
+ * The active-adventure banner (design/journeys 58 "Back to walk"). Sits above the tab bar on every tab except
+ * Map. It is a shortcut to the Map: it never pauses or finishes anything.
  */
 export function ActiveAdventureBanner({
   state,
@@ -126,9 +149,10 @@ export function ActiveAdventureBanner({
 }: ActiveAdventureBannerProps) {
   const look = bannerAppearance[state];
   const inline = placement === "inline";
+  const tint = look.tone === "danger" ? color.danger : state === "recording" ? color.success : color.textSecondary;
   const content = (
     <>
-      {!inline && <IconTile icon={icon ?? look.icon} tone={look.tone} />}
+      {!inline && <Icon name={icon ?? look.icon} size={24} color={tint} />}
       <View
         style={styles.bannerText}
         accessible
@@ -136,46 +160,27 @@ export function ActiveAdventureBanner({
         accessibilityLiveRegion="polite"
       >
         {!inline && (
-          <AppText
-            variant="bannerTitle"
-            tone={look.titleTone}
-            numberOfLines={1}
-            chrome
-          >
-            {title}
-          </AppText>
+          <RuledLine text={title} variant="bannerTitle" tone={look.titleTone} ruleHeight={16} ruleColor={color.textPrimary} />
         )}
-        <AppText
-          variant="bannerDetail"
-          numberOfLines={1}
-          chrome
-          style={tabular}
-        >
-          {detail}
-        </AppText>
+        <RuledLine text={detail} variant="bannerDetail" tone="textSecondary" ruleHeight={13} ruleColor={color.textSecondary} />
       </View>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Return to the ${mapLabel}`}
         onPress={onOpenMap}
         hitSlop={6}
-        style={({ pressed }) => [
-          styles.bannerAction,
-          pressed && { opacity: 0.82 },
-        ]}
+        style={({ pressed }) => [styles.bannerAction, pressed && { opacity: 0.82 }]}
       >
-        <Icon name="map" size={16} color={color.accent} />
-        <AppText variant="status" tone="textAccent" chrome>
-          {mapLabel}
+        <AppText variant="link" tone="textSuccess" chrome>
+          Return
         </AppText>
-        <Icon name="chevronRight" size={16} color={color.accent} />
       </Pressable>
     </>
   );
   return placement === "panel" ? (
-    <GlassSurface testID={testID} radius={radius.notice} tone="panel" style={styles.banner}>
+    <View testID={testID} style={styles.banner}>
       {content}
-    </GlassSurface>
+    </View>
   ) : (
     <View testID={testID} style={styles.bannerEmbedded}>
       {content}
@@ -189,7 +194,7 @@ export type AdventureCardProps = {
   /** e.g. "≈ +60 XP" (pending) or "+50 XP" (confirmed). */
   xp: string;
   /**
-   * estimate: gold Nunito ("≈ +60 XP"). confirmed: gold Pixelify record ("+50 XP").
+   * estimate: gold Inter ("≈ +60 XP"). confirmed: gold Pixelify record ("+50 XP").
    * none: nothing awarded (rejected, "0 XP").
    */
   xpState: "estimate" | "confirmed" | "none";
@@ -285,15 +290,17 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: color.surfaceSecondaryAction,
   },
+  // design/journeys 58: 64 pt on the raised slate, radius 16; the icon at 17, the text at 55, Return 20 from the end.
   banner: {
     alignSelf: "stretch",
-    minHeight: layout.bannerHeight,
+    height: 64,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    boxShadow: shadow.glass,
+    gap: 14,
+    paddingLeft: 17,
+    paddingRight: 20,
+    borderRadius: 16,
+    backgroundColor: color.surfaceSelected,
   },
   bannerEmbedded: {
     flex: 1,
@@ -303,17 +310,11 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingHorizontal: 10,
   },
-  bannerText: { flex: 1 },
-  bannerAction: {
-    minHeight: 36,
-    borderRadius: 18,
-    paddingLeft: 12,
-    paddingRight: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: color.accentTint,
-  },
+  bannerText: { flex: 1, gap: 1 },
+  bannerAction: { minHeight: 44, justifyContent: "center", paddingLeft: 8 },
+  ruledLine: { flexDirection: "row", alignItems: "center" },
+  ruledPart: { flexDirection: "row", alignItems: "center", flexShrink: 1 },
+  ruledRule: { width: 1, marginHorizontal: 10, opacity: 0.52 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
   cardTitle: { flex: 1 },
   cardStats: {

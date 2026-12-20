@@ -1,16 +1,15 @@
-// Claim reward (design/simplicity 31). Success is shown and felt only after the server confirms the claim.
+// Claim reward (design/journeys 31). Success is shown and felt only after the server confirms the claim.
 import { useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { AppText, Button, Coin, GlassRoundButton, ScreenBackground, TextAction, haptics, layout } from "../ui";
+import { AppText, Button, Figures, LandscapeHero, ScreenBackground, TextAction, haptics, layout } from "../ui";
+import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { findGoal, goalHeading, grouped, progressLabel } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
-
-const burst = require("../../assets/ui/goals/burst.png");
 
 export function ClaimSheet() {
   const router = useRouter();
@@ -56,47 +55,37 @@ export function ClaimSheet() {
     );
   };
 
+  // design/journeys 31: the goal's art in its landscape, what was confirmed, the reward, Collect or Not now.
   return (
     <ScreenBackground>
       <StatusBar style="light" />
       <SafeAreaView style={styles.safe} testID="claim-sheet">
-        <View style={styles.top}>
-          <GlassRoundButton icon="close" accessibilityLabel="Close" disabled={claiming} onPress={close} />
-        </View>
         <ScrollView contentContainerStyle={styles.content}>
           {!card ? (
             <OfflineNotice what="this goal" />
           ) : (
             <>
-              <AppText variant="title" accessibilityRole="header" align="center">
+              <LandscapeHero source={BACKDROP_STILLS.bloom} height={296} fadeTop={112.5} fadeBottom={148} style={styles.landscape}>
+                <Image source={goalIcon(card.goal.icon)} style={[styles.icon, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
+              </LandscapeHero>
+              <AppText variant="claimTitle" accessibilityRole="header" align="center" style={styles.title}>
                 {goalHeading(card.goal, true).title}
               </AppText>
-              <View style={styles.art}>
-                <Image source={burst} resizeMode="contain" style={styles.burst} accessibilityIgnoresInvertColors />
-                <Image source={goalIcon(card.goal.icon)} style={styles.icon} accessibilityIgnoresInvertColors />
-              </View>
-              <AppText variant="primaryButton" tone="textSuccess" align="center" style={styles.confirmed}>
+              <AppText variant="explanation" tone="textSuccess" align="center" style={styles.confirmed}>
                 {`${progressLabel(card.goal)} confirmed`}
               </AppText>
-              <View style={styles.rewards} accessible accessibilityLabel={`Reward: ${card.goal.xp} XP and ${card.goal.coins} coins`}>
-                <View style={styles.reward}>
-                  <Image source={goalIcon("xp")} style={styles.rewardArt} accessibilityIgnoresInvertColors />
-                  <AppText variant="pushedTitle" tone="textAccent">{`+${grouped(card.goal.xp)} XP`}</AppText>
-                </View>
-                <View style={styles.reward}>
-                  <Coin size={40} />
-                  <AppText variant="pushedTitle" tone="textAccent">{`+${grouped(card.goal.coins)}`}</AppText>
-                </View>
+              <View style={styles.rewards}>
+                <Figures items={[{ value: `+${grouped(card.goal.xp)}`, label: "XP" }, { value: `+${grouped(card.goal.coins)}`, label: "Coins" }]} />
               </View>
               <View style={styles.actions}>
                 {message ? (
-                  <AppText accessibilityRole="alert" tone="textDanger" align="center">
+                  <AppText accessibilityRole="alert" tone="textDanger" align="center" style={styles.message}>
                     {message}
                   </AppText>
                 ) : null}
                 <Button testID="collect-reward" label="Collect rewards" icon="gift" loading={claiming} onPress={() => void claim()} />
                 <View style={styles.later}>
-                  <TextAction large label="Not now" tone="textPrimary" disabled={claiming} onPress={close} />
+                  <TextAction label="Not now" tone="textPrimary" disabled={claiming} onPress={close} />
                 </View>
               </View>
             </>
@@ -107,17 +96,17 @@ export function ClaimSheet() {
   );
 }
 
+// design/journeys 31, from the top of the safe area: landscape at 23 (296 tall, art 111 into it), title 347, the
+// confirmed count 396, the reward 481, Collect rewards 614 and Not now under it.
 const styles = StyleSheet.create({
   safe: { flex: 1 },
-  top: { alignItems: "flex-end", paddingHorizontal: layout.screenMargin, paddingTop: 8 },
-  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 16, paddingBottom: 24 },
-  art: { height: 264, marginTop: 34, alignItems: "center", justifyContent: "center" },
-  burst: { position: "absolute", width: 264, height: 264 },
-  icon: { width: 142, height: 142 },
-  confirmed: { marginTop: 7 },
-  rewards: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-evenly", gap: 16, marginTop: 54, marginBottom: 24 },
-  reward: { flexDirection: "row", alignItems: "center", gap: 12 },
-  rewardArt: { width: 40, height: 40 },
-  actions: { marginTop: "auto", gap: 23 },
+  content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 23, paddingBottom: 23 },
+  landscape: {},
+  icon: { position: "absolute", top: 111, alignSelf: "center", width: 128, height: 128 },
+  title: { marginTop: 28 },
+  confirmed: { marginTop: 6, lineHeight: 40 },
+  rewards: { marginTop: 45, marginHorizontal: -4 },
+  actions: { marginTop: "auto", paddingTop: 24, gap: 23 },
+  message: { marginBottom: -8 },
   later: { alignItems: "center", minHeight: 44, justifyContent: "center" },
 });

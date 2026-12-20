@@ -23,8 +23,9 @@ export function XpBar({
 }: XpBarProps) {
   const { confirmed, estimate } = xpBarSegments(input);
   const compact = size === "compact";
-  const height = compact ? 5 : 8;
-  const r = compact ? radius.barCompact : radius.bar;
+  // Journeys level track: 7 pt, fully rounded (design/journeys 01).
+  const height = compact ? 5 : 7;
+  const r = compact ? radius.barCompact : 3.5;
   return (
     <View
       accessible
@@ -137,7 +138,7 @@ export function PageDots({
   );
 }
 
-/** `Native / Stat`: Pixelify value over a Nunito label (HUD). */
+/** `Native / Stat`: Pixelify value over an Inter label (HUD). */
 export function Stat({
   value,
   label,

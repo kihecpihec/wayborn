@@ -8,10 +8,11 @@ export const MAX_MEMBERS = 30;
 export const MAX_DESCRIPTION = 140;
 export const NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 '-]{1,22}[A-Za-z0-9]$/;
 
+// In the order of the emblem picker (design/journeys U04).
 export const EMBLEMS: readonly { id: EmblemId; label: string }[] = [
   { id: "heron", label: "Heron" },
-  { id: "northgate", label: "Gate" },
   { id: "mossgate", label: "Tree" },
+  { id: "northgate", label: "Gate" },
   { id: "ember", label: "Flame" },
   { id: "starfall", label: "Star" },
   { id: "riverbend", label: "Waves" },

@@ -1,36 +1,26 @@
-import { Image, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { AppText, color } from "../ui";
+import { WelcomeHero } from "./EntryArt";
 
 /**
- * Static launch view while the saved session or onboarding progress is read: no
- * animation to wait for or to reduce, and no network dependency. Not designed
- * (plan: "launch and restore screen"); uses the app icon and the wordmark type.
+ * design/journeys A00: the launch view while the saved session or onboarding progress is
+ * read. No network dependency; the spinner is the platform's.
  */
 export function StartupScreen() {
   return (
     <View style={styles.startup} testID="startup-screen">
-      <Image
-        source={require("../../assets/wayborn-icon.png")}
-        style={styles.icon}
-        accessible={false}
-      />
-      <AppText variant="title" align="center">
-        Wayborn
-      </AppText>
-      <AppText variant="entrySubtitle" tone="textSecondary" accessibilityLiveRegion="polite">
-        Opening your map…
+      <WelcomeHero />
+      <ActivityIndicator size="large" color={color.accent} style={styles.spinner} />
+      <AppText variant="explanation" tone="textSecondary" align="center" accessibilityLiveRegion="polite" style={styles.label}>
+        Opening your world…
       </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  startup: {
-    flex: 1,
-    backgroundColor: color.background,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-  },
-  icon: { width: 76, height: 76, borderRadius: 16, marginBottom: 6 },
+  startup: { flex: 1, backgroundColor: color.background },
+  // The spinner at 599, the label at 645.
+  spinner: { marginTop: 93, height: 36 },
+  label: { marginTop: 13, lineHeight: 40, paddingHorizontal: 22 },
 });

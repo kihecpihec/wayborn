@@ -13,11 +13,11 @@ export async function mapFigure(page: Page, label: 'Distance' | 'Active time') {
 /** The distance on the Map, e.g. "0.01 km". */
 export const hudDistance = (page: Page) => mapFigure(page, 'Distance');
 
-/** Opens the mode chooser (M2-02), optionally picks a mode, and presses Begin adventure. */
+/** Opens the mode chooser (M2-02), optionally picks a mode, and presses Start walk, Start run or Start ride. */
 export async function chooseMode(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
   await home(page).getByRole('button', { name: 'Play', exact: true }).click();
   if (mode) await home(page).getByTestId(`mode-option-${mode.toLowerCase()}`).click();
-  await home(page).getByRole('button', { name: 'Begin adventure', exact: true }).click();
+  await home(page).getByTestId('begin-adventure').click();
 }
 
 /**
@@ -34,7 +34,7 @@ export async function pressStart(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
 /** Starts an adventure and waits until the second walking reading (about 11 m) is accepted. */
 export async function startAdventure(page: Page) {
   await pressStart(page);
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
 }
 

@@ -10,6 +10,8 @@ import type { Page } from '@playwright/test';
 // 'stream', with the accuracy the test sets through setGpsAccuracy (5 m until then).
 export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
   await page.addInitScript((mode) => {
+    // Readings start at 1970-01-01T00:16:40Z unless a test sets `__gpsTimeBase` first (wall-clock dates on screen).
+    const base: number = (window as unknown as { __gpsTimeBase?: number }).__gpsTimeBase ?? 1_000_000;
     let reading = 0;
     let watches = 0;
     const streams = new Map<number, ReturnType<typeof setInterval>>();
@@ -19,7 +21,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
         const send = () => {
           reading += 1;
           const accuracy = (window as unknown as { gpsAccuracy?: number }).gpsAccuracy ?? 5;
-          success({ timestamp: 1_000_000 + reading * 10_000, coords: { latitude: 46 + reading * 0.0001, longitude: 14, accuracy, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+          success({ timestamp: base + reading * 10_000, coords: { latitude: 46 + reading * 0.0001, longitude: 14, accuracy, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
         };
         // expo-location tags events with this id, so each watch needs its own.
         const id = ++watches;
@@ -32,7 +34,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
             if (step > 224) return;
             const side = Math.min(3, Math.floor(step / 56)), along = ((step - side * 56) / 56) * 2100;
             const [x, y] = [[along, 0], [2100, along], [2100 - along, 2100], [0, 2100 - along]][side];
-            success({ timestamp: 1_000_000 + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+            success({ timestamp: base + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
           };
           setTimeout(next, 50);
           streams.set(id, setInterval(next, 40));
@@ -46,7 +48,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
             if (step > 36) return;
             const side = Math.min(3, Math.floor(step / 9)), along = ((step - side * 9) / 9) * 100;
             const [x, y] = [[along, 0], [100, along], [100 - along, 100], [0, 100 - along]][side];
-            success({ timestamp: 1_000_000 + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+            success({ timestamp: base + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
           };
           setTimeout(next, 50);
           streams.set(id, setInterval(next, 150));
@@ -54,7 +56,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
         }
         // The same place again and again: a player standing still.
         if (mode === 'still') {
-          const here = () => success({ timestamp: 1_000_000 + ++reading * 1_000, coords: { latitude: 46.5, longitude: 14.5, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+          const here = () => success({ timestamp: base + ++reading * 1_000, coords: { latitude: 46.5, longitude: 14.5, accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
           setTimeout(here, 50);
           streams.set(id, setInterval(here, 700));
           return id;
@@ -62,7 +64,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
         if (mode === 'weak') {
           setTimeout(send, 50);
           setTimeout(send, 150);
-          setTimeout(() => success({ timestamp: 1_000_000 + 99 * 10_000, coords: { latitude: 46.0005, longitude: 14, accuracy: 80, altitude: null, altitudeAccuracy: null, heading: null, speed: null } }), 600);
+          setTimeout(() => success({ timestamp: base + 99 * 10_000, coords: { latitude: 46.0005, longitude: 14, accuracy: 80, altitude: null, altitudeAccuracy: null, heading: null, speed: null } }), 600);
           return id;
         }
         if (mode === 'stream' || mode === 'controlled') {

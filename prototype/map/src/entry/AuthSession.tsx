@@ -14,7 +14,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { AppState } from "react-native";
+import { AppState, Platform } from "react-native";
 import { describeGoogleFailure } from "../auth/authErrors";
 import { accounts, savedAccount, takeRequestedSignOut, takeWebGoogleCallback } from "../auth/auth";
 import {
@@ -47,6 +47,8 @@ export type AuthSessionValue = {
   notice: string;
   /** A session existed earlier in this run, so entry opens on Sign in. */
   returning: boolean;
+  /** Web: Google sent the browser back and the sign-in is still completing (A07). */
+  completingGoogle: boolean;
   /** True when this account went through ENT-05, which numbers the steps that follow. */
   choseSpecialization: boolean;
   /** Next onboarding step for the signed-in account, null when finished. */
@@ -66,12 +68,16 @@ export function useAuthSession() {
 const toAccount = (session: Session | null): Account | null =>
   session ? { id: session.user.id, metadata: session.user.user_metadata ?? {} } : null;
 
+// Read once at load: the provider replaces the /auth/callback address while it completes the sign-in.
+const returnedFromGoogle = Platform.OS === "web" && globalThis.location?.pathname === "/auth/callback";
+
 export function AuthSessionProvider({ children }: { children: ReactNode }) {
   const [account, setAccount] = useState<Account | null>(null);
   const [ready, setReady] = useState(!accounts);
   const [expired, setExpired] = useState(false);
   const [notice, setNotice] = useState("");
   const [returning, setReturning] = useState(false);
+  const [completingGoogle, setCompletingGoogle] = useState(returnedFromGoogle && !!accounts);
   // undefined while the saved session is still being read from this device.
   const [restored, setRestored] = useState<Account | null | undefined>(accounts ? undefined : null);
   // Device copy of onboarding progress per account (finished offline, not yet uploaded).
@@ -90,7 +96,9 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       if (current) setRestored(value);
     });
     void takeWebGoogleCallback().then((outcome) => {
-      if (current && outcome?.type === "error") setNotice(describeGoogleFailure(outcome.reason));
+      if (!current) return;
+      if (outcome?.type === "error") setNotice(describeGoogleFailure(outcome.reason));
+      setCompletingGoogle(false);
     });
     // Every auth event waits for the saved-account read, so an expiry reported before
     // it finishes is still recognised (docs/ui-foundation.md, L12).
@@ -171,11 +179,12 @@ export function AuthSessionProvider({ children }: { children: ReactNode }) {
       expired,
       notice,
       returning,
+      completingGoogle,
       onboardingStep: nextOnboardingStep(onboarding),
       choseSpecialization: onboarding.specialization === "done",
       completeStep,
     }),
-    [status, accountId, ready, expired, notice, returning, onboarding, completeStep],
+    [status, accountId, ready, expired, notice, returning, completingGoogle, onboarding, completeStep],
   );
   return <AuthSessionContext.Provider value={value}>{children}</AuthSessionContext.Provider>;
 }

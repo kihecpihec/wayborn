@@ -37,8 +37,8 @@ export function CoinBalance({
       onPress={onPress}
       style={({ pressed }) => [styles.balance, size === "small" && styles.balanceSmall, pressed && styles.pressed]}
     >
-      <Coin size={size === "small" ? 16 : 21} />
-      <AppText variant={size === "small" ? "coinSmall" : "pairValue"} tone="textAccent" chrome>
+      <Coin size={size === "small" ? 16 : 20} />
+      <AppText variant={size === "small" ? "coinSmall" : "balanceValue"} tone="textAccent" chrome>
         {value}
       </AppText>
     </Pressable>
@@ -62,30 +62,36 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  role = "tab",
 }: {
-  options: readonly { value: T; label: string; marked?: boolean }[];
+  options: readonly { value: T; label: string; marked?: boolean; testID?: string }[];
   value: T;
   onChange: (value: T) => void;
   label: string;
+  /** "radio" for a setting (design/journeys 63 "Friends / Private"); "tab" switches views. */
+  role?: "tab" | "radio";
 }) {
+  const radio = role === "radio";
   return (
-    <View style={styles.segmented} accessibilityRole="tablist" accessibilityLabel={label}>
+    <View style={styles.segmented} accessibilityRole={radio ? "radiogroup" : "tablist"} accessibilityLabel={label}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
           <Pressable
             key={option.value}
-            accessibilityRole="tab"
+            testID={option.testID}
+            accessibilityRole={radio ? "radio" : "tab"}
             accessibilityLabel={option.marked ? `${option.label}, unsaved change` : undefined}
-            accessibilityState={{ selected }}
-            aria-selected={selected}
+            accessibilityState={radio ? { checked: selected } : { selected }}
+            aria-selected={radio ? undefined : selected}
+            aria-checked={radio ? selected : undefined}
             onPress={() => {
               haptics.selection();
               onChange(option.value);
             }}
             style={[styles.segment, selected && styles.segmentSelected]}
           >
-            <AppText variant={selected ? "link" : "rowValue"} tone={selected ? "textPrimary" : "textSecondary"} chrome>
+            <AppText variant="segmentLabel" tone={selected ? "textPrimary" : "textSecondary"} chrome>
               {option.label}
             </AppText>
             {option.marked ? <View style={styles.mark} /> : null}
@@ -221,17 +227,21 @@ export function ProgressTrack({
   pending = 0,
   tone = "gold",
   label,
+  height,
 }: {
   value: number;
   max: number;
   pending?: number;
-  tone?: "gold" | "green";
+  /** Gold by default; the mastery paths are gold, mint and blue (design/journeys 03). */
+  tone?: "gold" | "green" | "info" | "muted";
   label: string;
+  /** 8 pt by default; the result and level-up tracks are 7 (design/journeys 29, 30). */
+  height?: number;
 }) {
   const share = (n: number) => (max > 0 ? Math.min(1, Math.max(0, n / max)) : 0);
   return (
     <View
-      style={styles.track}
+      style={[styles.track, height !== undefined && { height, borderRadius: height / 2 }]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}
@@ -241,7 +251,7 @@ export function ProgressTrack({
       <View
         style={[
           styles.fill,
-          { width: `${share(value) * 100}%`, minWidth: value > 0 ? 6 : 0, backgroundColor: tone === "green" ? color.success : color.accent },
+          { width: `${share(value) * 100}%`, minWidth: value > 0 ? 6 : 0, backgroundColor: tone === "green" ? color.success : tone === "info" ? color.info : tone === "muted" ? color.textSecondary : color.accent },
         ]}
       />
     </View>
@@ -284,8 +294,8 @@ export function OptionTile({
       }}
       style={({ pressed }) => [large ? styles.optionLarge : styles.optionSmall, pressed && styles.pressed]}
     >
-      <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, selected && styles.tilePreview]}>
-        <Image source={source} resizeMode="contain" style={large ? styles.portraitLarge : styles.portraitSmall} accessibilityIgnoresInvertColors />
+      <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, selected && styles.optionChosen]}>
+        <Image source={source} resizeMode="contain" style={[large ? styles.portraitLarge : styles.portraitSmall, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
       </View>
       {showLabel ? (
         <AppText variant="rowValue" align="center" chrome tone={selected ? "textAccent" : "textSecondary"}>
@@ -340,39 +350,41 @@ export function Swatch({
 }
 
 const styles = StyleSheet.create({
-  optionSmall: { width: 77, gap: 4 },
+  optionSmall: { width: 79, gap: 4 },
   optionLarge: { flex: 1, gap: 6 },
-  optionTile: {
-    borderRadius: radius.card,
-    borderWidth: 1,
-    borderColor: "#7c97c2",
-    backgroundColor: "#3a5683",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  optionTileSmall: { width: 77, height: 64 },
-  optionTileLarge: { height: 100 },
-  portraitSmall: { width: 51, height: 51 },
+  // design/journeys P02, P03: 79 × 68 tiles (r13) with a 62 pt portrait 3 from the top; the chosen one is raised.
+  optionTile: { borderRadius: 13, backgroundColor: color.surfaceRaised, alignItems: "center" },
+  optionTileSmall: { width: 79, height: 68, paddingTop: 3 },
+  optionTileLarge: { height: 100, justifyContent: "center" },
+  optionChosen: { backgroundColor: color.surfaceSelected },
+  portraitSmall: { width: 62, height: 62 },
   portraitLarge: { width: 85, height: 85 },
-  swatchTarget: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
-  swatchRing: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: "transparent", alignItems: "center", justifyContent: "center" },
-  swatchRingSelected: { borderColor: color.accent },
-  swatch: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: "#ffffff33" },
+  // design/journeys 21, P02: 34 pt discs every 57 pt; the chosen one sits in a 42 pt white disc.
+  swatchTarget: { width: 57, height: 42, alignItems: "center", justifyContent: "center" },
+  swatchRing: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
+  swatchRingSelected: { backgroundColor: color.textPrimary },
+  swatch: { width: 34, height: 34, borderRadius: 17 },
   swatchCompactTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   swatchCompact: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#ffffff26", alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
   pressed: { opacity: 0.82 },
+  // Journeys "Open wallet": a 40 pt navy capsule, coin 20, ExtraBold 15 gold.
   balance: {
-    height: 36,
+    height: 40,
+    minWidth: 74,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 4,
+    gap: 4,
+    paddingLeft: 9,
+    paddingRight: 11,
+    borderRadius: 20,
+    backgroundColor: color.surfaceCard,
   },
-  balanceSmall: { height: 30 },
-  segmented: { flexDirection: "row", padding: 3, borderRadius: 22, backgroundColor: color.separator },
-  segment: { flex: 1, minHeight: 38, borderRadius: 19, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
-  segmentSelected: { backgroundColor: color.surfaceSecondaryAction, borderWidth: 1, borderColor: color.strokeGlass },
+  balanceSmall: { height: 30, minWidth: 0, paddingLeft: 4, paddingRight: 4, backgroundColor: "transparent" },
+  // design/journeys segmented controls: a 44 pt surface track (r16) with a raised 38 pt pill (r13) inset 3.
+  segmented: { flexDirection: "row", padding: 3, borderRadius: 16, backgroundColor: color.surfaceRaised },
+  segment: { flex: 1, minHeight: 38, borderRadius: 13, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
+  segmentSelected: { backgroundColor: color.surfaceSelectedPill },
   mark: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
   capsule: {
     alignSelf: "flex-start",

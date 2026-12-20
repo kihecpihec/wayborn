@@ -24,7 +24,7 @@ test('MAP-01: panning, switching style and recentering leave the walk unchanged'
   await styleButton(page).click();
   await expect(styleButton(page)).toHaveAccessibleName(/pixel\. Switch to standard/);
   await home(page).getByRole('button', { name: 'Recenter on your position' }).click();
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   expect(await hudDistance(page)).toBe(before);
   await home(page).getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(home(page).getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
@@ -43,10 +43,16 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   });
   await stubGps(page, 'walk');
   await register(page);
-  await expect(map(page).getByText('Map tiles unavailable. Check your connection.')).toBeVisible({ timeout: 10000 });
-  await expect(map(page).getByRole('button', { name: 'Retry map' })).toBeVisible();
-  await startAdventure(page);
+  // design/journeys M05: the Map says so in its own sheet; Play still works.
+  const unavailable = home(page).getByTestId('map-unavailable-sheet');
+  const retry = unavailable.getByRole('button', { name: 'Try again', exact: true });
+  await expect(unavailable).toContainText('Map unavailable', { timeout: 10000 });
+  await expect(retry).toBeVisible();
+  // M05 replaces the recording sheet, so its GPS line is not shown; the HUD still counts.
+  await pressStart(page);
+  await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
   const walked = await hudDistance(page);
+  await expect(unavailable).toContainText('Your walk is still recording. Map tiles need a connection.');
   await home(page).getByRole('button', { name: 'Pause', exact: true }).click();
   await finishFromMap(page);
   await page.getByRole('button', { name: 'Done', exact: true }).click();
@@ -59,12 +65,13 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   // and a tile that loads clears the message by itself. So tiles come back only once those
   // requests have failed and Leaflet is idle; then Retry is what loads the map. (The pixel
   // layer keeps retrying OpenFreeMap, which this test never serves.)
-  await expect(map(page).getByRole('button', { name: 'Retry map' })).toBeVisible();
+  await expect(retry).toBeVisible();
   await expect.poll(() => Date.now() - lastTileRequest, { intervals: [250] }).toBeGreaterThan(1000);
-  await expect(map(page).getByRole('button', { name: 'Retry map' })).toBeVisible();
+  await expect(retry).toBeVisible();
   tilesUp = true;
-  await map(page).getByRole('button', { name: 'Retry map' }).click();
-  await expect(map(page).locator('#map-feedback')).toBeHidden({ timeout: 10000 });
+  await retry.click();
+  await expect(unavailable).toHaveCount(0, { timeout: 10000 });
+  await expect(map(page).locator('#map-feedback')).toBeHidden();
 });
 
 test('MAP-03: both map styles keep provider attribution', async ({ page }) => {
@@ -90,8 +97,8 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await pressStart(page);
   const notice = home(page).getByTestId('map-notice');
   await expect(notice).toHaveAttribute('role', 'alert');
-  await expect(notice).toContainText('Location access was not allowed');
-  await expect(notice).toContainText('Allow location to start an adventure. The map still works.');
+  await expect(notice).toContainText('Location is off');
+  await expect(notice).toContainText('You can browse the map. Allow precise location to start an adventure.');
   await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
@@ -113,11 +120,10 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   await startAdventure(page);
   // Readings turn inaccurate (80 m): recording continues, nothing is counted.
   await setGpsAccuracy(page, 80);
-  // As drawn in M2-12, the Weak GPS notice takes the place of the GPS status chip.
-  const notice = home(page).getByTestId('map-notice');
-  await expect(notice).toContainText('Weak GPS · Recording');
-  await expect(notice).toContainText('Missing distance won’t count. Move to open sky to recover your signal.');
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toHaveCount(0);
+  // As drawn in design/journeys 11: the status line turns to weak GPS and the message replaces the guidance.
+  await expect(home(page).getByTestId('gps-status')).toContainText('Weak GPS while recording');
+  await expect(home(page).getByTestId('map-notice')).toContainText('Move to open sky. Missing distance won’t count.');
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toHaveCount(0);
   const weakDistance = await hudDistance(page);
   await page.waitForTimeout(2500); // several more rejected readings
   expect(await hudDistance(page)).toBe(weakDistance);
@@ -126,13 +132,13 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   // Other tabs show the attention banner while the adventure keeps recording.
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
-  await expect(activity.getByTestId('active-adventure-banner').getByText('Recording · weak GPS', { exact: true })).toBeVisible();
+  await expect(activity.getByTestId('active-adventure-banner').getByLabel(/^Recording · weak GPS, /)).toBeVisible();
   // Valid readings return: tracking resumes without the player doing anything.
   await setGpsAccuracy(page, 5);
-  await expect(activity.getByTestId('active-adventure-banner').getByText('Recording · Walk', { exact: true })).toBeVisible();
+  await expect(activity.getByTestId('active-adventure-banner').getByLabel(/^Recording · Walk, /)).toBeVisible();
   await expect(activity.getByTestId('adventure-card')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(home(page).getByText('GPS good · Recording', { exact: true })).toBeVisible();
+  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-notice')).toHaveCount(0);
   // The first valid reading starts a new segment; later readings add distance again.
   await expect.poll(() => hudDistance(page).then((d) => parseFloat(d)), { timeout: 10000 }).toBeGreaterThan(parseFloat(weakDistance));
@@ -165,7 +171,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
     return button;
   };
   await (await tall('Play')).click();
-  await (await tall('Begin adventure')).click();
+  await (await tall('Start walk')).click();
   // Before the request: the same explanation in context, and still no location request.
   const sheet = page.getByTestId('confirm-sheet');
   await expect(sheet).toContainText(
@@ -177,7 +183,7 @@ test('ACCESS-03: location use is explained before any request and walk controls 
   await (await tall('Not now', sheet)).click();
   expect(await probes()).toBeUndefined();
   await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
-  await (await tall('Begin adventure')).click(); // the chooser stays open after Not now
+  await (await tall('Start walk')).click(); // the chooser stays open after Not now
   await (await tall('Continue', sheet)).click();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
   expect(await probes()).toBeGreaterThanOrEqual(1);

@@ -18,7 +18,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppText, GlassRoundButton, Icon, color, layout } from "../ui";
+import { AppText, GlassRoundButton, Icon, NavHeader, color, layout } from "../ui";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import {
   ArtLayer,
@@ -113,15 +113,24 @@ export function FitScrollView({
 
 export function EntryScaffold({
   backdrop,
+  title,
   onBack,
   backLabel = "Back",
   topCenter,
   topRight,
   bottomSpace = 16,
+  bare = false,
   children,
   testID,
 }: {
+  /**
+   * design/journeys 41 to 44 and 61: no header row. Children start under the status bar,
+   * so a child's position is its frame position minus the frame's 48 pt status area.
+   */
+  bare?: boolean;
   backdrop: Backdrop;
+  /** design/journeys A02 to A07: a native back header with the screen title. */
+  title?: string;
   onBack?: () => void;
   backLabel?: string;
   topCenter?: ReactNode;
@@ -141,6 +150,14 @@ export function EntryScaffold({
       >
         <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + bottomSpace }}>
           <BackdropArt backdrop={backdrop} />
+          {bare ? (
+            <View style={{ height: insets.top }} />
+          ) : title ? (
+            // The title row centred at 77 pt: chevron at 16, title at 53 (A02).
+            <View style={{ marginTop: insets.top + 3 }}>
+              <NavHeader title={title} onBack={onBack} backLabel={backLabel} />
+            </View>
+          ) : (
           <View style={[styles.header, { marginTop: Math.max(insets.top, 20) + 4 }]}>
             {onBack ? (
               <GlassRoundButton icon="back" accessibilityLabel={backLabel} onPress={onBack} />
@@ -150,6 +167,7 @@ export function EntryScaffold({
             {topCenter}
             {topRight}
           </View>
+          )}
           {children}
         </FitScrollView>
       </KeyboardAvoidingView>
@@ -308,7 +326,7 @@ export function InlineLink({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "link" | "linkSmall" | "quietLink" | "cardTitle" | "rewardValue";
+  variant?: "link" | "linkSmall" | "quietLink" | "cardTitle" | "rewardValue" | "rewardTitle" | "rowTitle" | "rowDetail";
   tone?: "textAccent" | "textSecondary" | "textPrimary";
   accessibilityLabel?: string;
   align?: "flex-start" | "center" | "flex-end";
@@ -359,8 +377,46 @@ export const entryStyles = StyleSheet.create({
   body: { paddingHorizontal: layout.screenMargin, gap: 16 },
 });
 
+/** A centred text action under the primary button (design/journeys A01 to A06, 41 to 43), 44 pt tall. */
+export function FooterAction({ label, onPress, disabled, tone = "textPrimary", style, accessibilityLabel }: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  tone?: "textPrimary" | "textAccent" | "textSecondary";
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <View style={[styles.footer, style]}>
+      <InlineLink label={label} variant="rowTitle" tone={tone} onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel} />
+    </View>
+  );
+}
+
+/**
+ * "SET UP / 2 OF 4" and four segments (design/journeys 41 to 43): the label at 68 and the
+ * segments at 98 on the 844 pt frame, under the status bar.
+ */
+export function SetupHeader({ step, of = 4 }: { step: number; of?: number }) {
+  return (
+    <View style={styles.setup} accessible accessibilityRole="header" accessibilityLabel={`Set up, step ${step} of ${of}`}>
+      <AppText variant="setupStep" tone="textAccent">{`SET UP   /   ${step} OF ${of}`}</AppText>
+      <View style={styles.segments}>
+        {Array.from({ length: of }, (_, i) => (
+          <View key={i} style={[styles.segment, i < step && styles.segmentDone]} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.background },
+  footer: { minHeight: 44, alignItems: "center", justifyContent: "center" },
+  setup: { marginTop: 20, paddingHorizontal: 2 },
+  segments: { flexDirection: "row", gap: 6, marginTop: 12 },
+  segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: color.progressTrack },
+  segmentDone: { backgroundColor: color.accent },
   scroll: { flexGrow: 1 },
   header: {
     height: layout.glassButtonSize,

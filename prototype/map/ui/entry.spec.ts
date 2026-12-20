@@ -48,13 +48,13 @@ test('AUTH-09: a 7-character password is refused on registration and reset; 8 ch
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('1234567');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Use 8 or more characters');
-  await expect(page.getByRole('heading', { name: 'Begin your story' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Create account' })).toBeVisible();
   await page.waitForTimeout(1500);
   expect(await messagesTo(email, 'Verify your Wayborn account')).toBe(0);
 
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('12345678');
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verify email' })).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   expect((await mailboxCode(email, 'Verify your Wayborn account')).length).toBe(6);
 
@@ -69,13 +69,13 @@ test('AUTH-09: a 7-character password is refused on registration and reset; 8 ch
   await page.getByRole('button', { name: 'Send reset code' }).click();
   await expect(page.getByRole('heading', { name: 'New password' })).toBeVisible();
   await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(await mailboxCode(reset, 'Reset your Wayborn password'));
-  await page.getByLabel('New password', { exact: true }).filter({ visible: true }).last().fill('7654321');
+  await page.getByLabel('New password (at least 8 characters)', { exact: true }).filter({ visible: true }).last().fill('7654321');
   await page.getByRole('button', { name: 'Reset password' }).click();
   await expect(page.getByRole('alert')).toHaveText('Use 8 or more characters');
   await expect(page.getByRole('heading', { name: 'New password' })).toBeVisible();
   expect((await anon().auth.signInWithPassword({ email: reset, password: 'correct-horse-battery' })).error).toBeNull();
 
-  await page.getByLabel('New password', { exact: true }).filter({ visible: true }).last().fill('87654321');
+  await page.getByLabel('New password (at least 8 characters)', { exact: true }).filter({ visible: true }).last().fill('87654321');
   await page.getByRole('button', { name: 'Reset password' }).click();
   await expect(page.getByRole('alert')).toHaveText('Password updated. Sign in with your new password.');
   expect((await anon().auth.signInWithPassword({ email: reset, password: '87654321' })).error).toBeNull();
@@ -91,17 +91,17 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('correct-horse-battery');
   const sentAt = Date.now();
   await page.getByRole('button', { name: 'Create account', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Verify email' })).toBeVisible();
   await mailboxCode(email, 'Verify your Wayborn account');
 
   const resend = page.getByRole('button', { name: /^Resend code/ });
-  await expect(resend).toHaveText('Resend code in 0:30');
+  await expect(resend).toHaveText('Resend in 0:30');
   await expect(resend).toBeDisabled();
   // The server enforces the same interval, whatever a client does (config.toml max_frequency).
   const early = await anon().auth.resend({ type: 'signup', email });
   expect(early.error?.status).toBe(429);
   await page.clock.fastForward(15_000);
-  await expect(resend).toHaveText('Resend code in 0:15');
+  await expect(resend).toHaveText('Resend in 0:15');
   await expect(resend).toBeDisabled();
   expect(await messagesTo(email, 'Verify your Wayborn account')).toBe(1);
 
@@ -111,7 +111,7 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   await page.waitForTimeout(Math.max(0, 31_000 - (Date.now() - sentAt)));
   await resend.click();
   await expect(page.getByRole('alert')).toHaveText('We sent a new code.');
-  await expect(resend).toHaveText('Resend code in 0:30');
+  await expect(resend).toHaveText('Resend in 0:30');
   await expect.poll(() => messagesTo(email, 'Verify your Wayborn account'), { timeout: 15000 }).toBe(2);
 
   // Beyond the server's limit: the server's own wait is shown and nothing is lost.
@@ -123,7 +123,7 @@ test('AUTH-10: resend waits for a visible 30 s cooldown that the server also enf
   await page.clock.fastForward(31_000);
   await resend.click();
   await expect(page.getByRole('alert')).toHaveText('Too many attempts. Wait a few minutes and try again. Walks saved on this device are kept.');
-  await expect(resend).toHaveText('Resend code in 0:37');
+  await expect(resend).toHaveText('Resend in 0:37');
   await expect(resend).toBeDisabled();
   await page.unroute('**/auth/v1/resend**');
 
@@ -148,11 +148,11 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   await skipSpecialization(page);
-  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find yourself on the map' })).toBeVisible();
   await expect(tabs(page)).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find yourself on the map' })).toBeVisible();
   expect(await probes(page)).toBeUndefined();
 
   // Allow asks for permission only: one probe, no walk.
@@ -181,7 +181,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await signOutFromProfile(page);
   await signIn(page, email, password);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Find yourself on the map' })).toHaveCount(0);
   expect(await probes(page)).toBeUndefined();
 
   // Completion is stored with the account, without any location permission result.
@@ -197,7 +197,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
     await phone.goto('/');
     await signIn(phone, email, password);
     await expect(phone.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
-    await expect(phone.getByRole('heading', { name: 'See yourself on the map' })).toHaveCount(0);
+    await expect(phone.getByRole('heading', { name: 'Find yourself on the map' })).toHaveCount(0);
     await expect(phone.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
     expect(await probes(phone)).toBeUndefined();
   } finally {
@@ -231,7 +231,9 @@ test('AUTH-09: an account whose password predates the 8-character minimum still 
   const created = await admin().auth.admin.createUser({ email, password: 'correct-horse-battery', email_confirm: true });
   expect(created.error).toBeNull();
   // Set a 6-character password the way it was stored before the minimum changed.
-  const project = /project_id = "([^"]+)"/.exec(readFileSync(join(__dirname, '../../../supabase/config.toml'), 'utf8'))![1];
+  // The stack under test: an isolated copy (SUPABASE_WORKDIR) when one is set, never another agent's database.
+  const workdir = process.env.SUPABASE_WORKDIR ?? join(__dirname, '../../..');
+  const project = /project_id = "([^"]+)"/.exec(readFileSync(join(workdir, 'supabase/config.toml'), 'utf8'))![1];
   execFileSync('docker', ['exec', `supabase_db_${project}`, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1', '-c',
     `update auth.users set encrypted_password = crypt('abc123', gen_salt('bf')) where id = '${created.data.user!.id}'`]);
   await stubGps(page, 'forbid');
@@ -259,7 +261,7 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expect(page.getByRole('button', { name: 'Sign in with email' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Sign in with email' }).click();
-    await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Forgot password?' }).click();
     await expect(page.getByRole('heading', { name: 'Forgot password?' })).toBeVisible();
@@ -273,7 +275,7 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await page.getByLabel('Password', { exact: true }).filter({ visible: true }).last().fill('correct-horse-battery');
     await expectFixed(page);
     await page.getByRole('button', { name: 'Create account', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Verify email' })).toBeVisible();
     await expectFixed(page);
     await page.getByLabel('Code from your email', { exact: true }).filter({ visible: true }).last().fill(await mailboxCode(email, 'Verify your Wayborn account'));
     await page.getByRole('button', { name: 'Verify email' }).click();
@@ -283,7 +285,7 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
     await expectFixed(page);
     await skipSpecialization(page);
-    await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Find yourself on the map' })).toBeVisible();
     await expectFixed(page);
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
@@ -318,7 +320,7 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await skipUsername(page);
   const screen = page.getByTestId('onboarding-specialization');
   await expect(screen.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
-  await expect(screen.getByText('2 / 4')).toBeVisible();
+  await expect(screen.getByRole('heading', { name: 'Set up, step 2 of 4' })).toBeVisible();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).toBeChecked();
   await expect(screen.getByRole('button', { name: 'Continue as Walker' })).toBeVisible();
   await screen.getByRole('radio', { name: /^Cyclist/ }).click();
@@ -326,11 +328,12 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(screen.getByRole('radio', { name: /^Runner/ })).toBeChecked();
   await expect(screen.getByRole('radio', { name: /^Walker/ })).not.toBeChecked();
   await screen.getByRole('button', { name: 'Continue as Runner' }).click();
-  await expect(page.getByRole('heading', { name: 'See yourself on the map' })).toBeVisible();
-  await expect(page.getByText('3 / 4')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Find yourself on the map' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Set up, step 3 of 4' })).toBeVisible();
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
-  await expect(page.getByText('4 / 4')).toBeVisible();
+  // design/journeys S17: step 4 uses the same setup header as steps 1 to 3.
+  await expect(page.getByRole('heading', { name: 'Set up, step 4 of 4' })).toBeVisible();
   await page.getByTestId('onboarding-area-continue').click();
   await page.getByRole('button', { name: 'Skip intro' }).click();
   await page.getByRole('button', { name: 'Play', exact: true }).click();

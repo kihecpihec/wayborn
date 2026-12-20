@@ -2,7 +2,8 @@ import "../location/locationTracker"; // defines the adventure location task bef
 import { Stack } from "expo-router";
 import { AuthSessionProvider, useAuthSession } from "../entry/AuthSession";
 import { StartupScreen } from "../entry/StartupScreen";
-import { TestSafeArea } from "../entry/TestSafeArea";
+import { OpeningWayborn } from "../entry/EntryScreens";
+import { TestSafeArea, testHoldsStartup } from "../entry/TestSafeArea";
 import { AppFonts } from "../ui/AppFonts";
 // Conditional entry points keep the review tools out of ordinary builds.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -43,7 +44,9 @@ export default function Layout() {
 function RootNavigator() {
   const auth = useAuthSession();
   // Only at startup: the saved session and its onboarding progress are being read.
-  if (auth.status === "loading") return <StartupScreen />;
+  if (auth.status === "loading" || testHoldsStartup()) return <StartupScreen />;
+  // A07 on the web, until the session from Google's return arrives (or the error notice).
+  if (auth.completingGoogle) return <OpeningWayborn />;
   const signedIn = auth.status === "signedIn";
   const onboarded = signedIn && auth.onboardingStep === null;
   const home = !signedIn ? "/welcome" : onboarded ? "/" : "/onboarding";

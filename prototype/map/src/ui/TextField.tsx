@@ -9,7 +9,7 @@ import {
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
-import { color, layout, radius } from "./tokens";
+import { color, layout } from "./tokens";
 import { maxFontScale, typography } from "./typography";
 
 export type FieldHelper = {
@@ -33,6 +33,8 @@ export type TextFieldProps = Omit<
   secure?: boolean;
   /** Extra tracking for the value, e.g. the 6-digit code on ENT-16 and ENT-18. */
   letterSpacing?: number;
+  /** A read-only value that is already labelled as fixed (design/journeys U05) keeps full contrast instead of dimming. */
+  fixed?: boolean;
   testID?: string;
   ref?: Ref<ComponentRef<typeof TextInput>>;
 };
@@ -43,7 +45,7 @@ const helperLook = {
   error: { icon: "alert", color: color.danger, tone: "textDanger" },
 } as const;
 
-/** `Native / Text field` (NDa7p): label, 54 pt field, optional helper row. */
+/** Journeys text field (design/journeys A02): Inter Bold 14 label, a 54 pt filled field, an optional helper line. */
 export function TextField({
   label,
   hideLabel = false,
@@ -52,6 +54,7 @@ export function TextField({
   valid,
   secure,
   letterSpacing,
+  fixed = false,
   testID,
   onFocus,
   onBlur,
@@ -67,9 +70,10 @@ export function TextField({
     <View style={styles.container} testID={testID}>
       {hideLabel ? null : (
         <AppText
-          variant="fieldLabel"
+          variant="fieldTitle"
           tone="textSecondary"
           nativeID={testID && `${testID}-label`}
+          style={styles.label}
         >
           {label}
         </AppText>
@@ -82,7 +86,7 @@ export function TextField({
           hideLabel && styles.quiet,
           focused && styles.focused,
           error && styles.error,
-          !editable && styles.readOnly,
+          !editable && !fixed && styles.readOnly,
         ]}
       >
         {leadingIcon && (
@@ -108,7 +112,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, letterSpacing !== undefined && { letterSpacing }]}
+          style={[styles.input, leadingIcon === "search" && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
         />
         {secure ? (
           <Pressable
@@ -137,10 +141,9 @@ export function TextField({
       </View>
       {helper && look && (
         <View style={styles.helper}>
-          <Icon name={look.icon} size={14} color={look.color} />
-          {/* The alert role sits on the text only, so it announces exactly the message. */}
+          {/* design/journeys A03: the helper is text only. The alert role sits on the text, so it announces exactly the message. */}
           <AppText
-            variant="caption"
+            variant="fieldHelper"
             tone={look.tone}
             style={styles.helperText}
             accessibilityLiveRegion={error ? "polite" : "none"}
@@ -156,18 +159,23 @@ export function TextField({
 
 const styles = StyleSheet.create({
   container: { alignSelf: "stretch", gap: 8 },
+  // design/journeys A02: filled #1d304d, radius 15, no stroke; the icon at 16, the value at 50.
   field: {
     minHeight: layout.fieldHeight,
-    borderRadius: radius.field,
+    borderRadius: 15,
     backgroundColor: color.surfaceRaised,
     borderWidth: 1.5,
-    borderColor: color.strokeField,
+    borderColor: "transparent",
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 16,
-    gap: 12,
+    paddingLeft: 14.5,
+    paddingRight: 16.5,
+    gap: 14,
   },
-  search: { minHeight: 48 },
+  label: { lineHeight: 22, paddingLeft: 3 },
+  // design/journeys J01: a 48 pt bar, radius 14; the icon at 15, the value in Inter Medium 15 at 49.
+  search: { minHeight: 48, borderRadius: 14 },
+  searchInput: { ...typography.explanation, lineHeight: undefined, color: color.textSecondary },
   quiet: { borderColor: "transparent" },
   focused: { borderWidth: 2, borderColor: color.accent },
   error: { borderWidth: 2, borderColor: color.danger },
@@ -183,6 +191,6 @@ const styles = StyleSheet.create({
     ...({ outlineStyle: "none" } as object),
   },
   trailing: { marginLeft: 4 },
-  helper: { flexDirection: "row", alignItems: "center", gap: 6 },
+  helper: { marginTop: 3, paddingHorizontal: 2 },
   helperText: { flexShrink: 1 },
 });

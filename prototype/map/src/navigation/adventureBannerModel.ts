@@ -58,7 +58,8 @@ export function adventureBanner(session: {
   recovery?: boolean;
 }): AdventureBannerModel | null {
   const ACTIVITY_TYPE = modeLabel(session.mode ?? "walk");
-  const detail = `${formatActiveTime(session.elapsed)} · ${formatDistance(session.meters)}`;
+  // design/journeys 58: distance, then active time ("2.10 km | 24:08").
+  const detail = `${formatDistance(session.meters)} · ${formatActiveTime(session.elapsed)}`;
   switch (session.phase) {
     case "waiting":
       // Permission is not a fix (M2-11): no timer or distance until the first sample.

@@ -150,13 +150,13 @@ test("focus, error and progress indicators reach the 3:1 non-text contrast", () 
 });
 
 test("Pixelify Sans is never used for the approximation sign", () => {
-  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Nunito/);
-  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Nunito/);
+  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Inter/);
+  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Inter/);
   assert.doesNotThrow(() => assertDisplaySafe("totalReward", "+60 XP"));
   assert.doesNotThrow(() => assertDisplaySafe("rewardValue", "≈ +60 XP"));
 });
 
-test("display styles use Pixelify Sans and functional styles use Nunito", () => {
+test("display styles use Pixelify Sans and functional styles use Inter (design/journeys)", () => {
   const display = [
     "largeTitle",
     "totalReward",
@@ -182,17 +182,45 @@ test("display styles use Pixelify Sans and functional styles use Nunito", () => 
     "balance",
     "rewardTotal",
     "resultTotal",
-    "tabTitle",
     "pushedTitle",
     "windowHeading",
+    "playerName",
+    "unavailableTitle",
+    "reportTitle",
+    "goalDetailTitle",
+    "goalDetailValue",
+    "claimTitle",
+    "collectedTitle",
+    "rewardName",
+    "recordDistance",
+    "honorTitle",
+    "honorName",
+    "coinTotal",
+    "aboutLine",
+    "leaveTitle",
+    "seasonCountdown",
+    "goalStateTitle",
+    "goalWeekValue",
+    "goalDoneValue",
+    "roundRewards",
+    "resultTitle",
+    "stateTitle",
+    "brandTitle",
+    "authTitle",
+    "codeDigit",
+    "setupTitle",
+    "choiceHeading",
+    "promptTitle",
+    "introTitle",
   ];
+  for (const name of display) assert.ok(name in typography, `${name} is not a typography variant`);
   for (const [name, style] of Object.entries(typography)) {
     // Google's button label must use Google's own font (branding guidelines).
     const expected = display.includes(name)
       ? fontFamily.display
       : name === "googleLabel"
         ? fontFamily.googleBrand
-        : /^Nunito_/;
+        : /^Inter_/;
     if (typeof expected === "string")
       assert.equal(style.fontFamily, expected, name);
     else assert.match(style.fontFamily, expected, name);
