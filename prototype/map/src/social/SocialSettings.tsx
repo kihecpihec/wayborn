@@ -42,6 +42,17 @@ export function NotificationsScreen() {
       setError("Can't reach Wayborn. Your choice was not saved.");
     } else setError("");
   };
+  // NOTIFY-13: season start alerts, saved the same way.
+  const saveFrontier = async (frontier: boolean) => {
+    const before = prefs;
+    if (!before) return;
+    setPrefs({ ...before, frontier });
+    const result = await api.setFrontierAlerts(frontier);
+    if (result?.status !== "ok") {
+      setPrefs(before === view.data ? null : before);
+      setError("Can't reach Wayborn. Your choice was not saved.");
+    } else setError("");
+  };
   const push = usePush();
   const [asking, setAsking] = useState(false);
   const turnOn = async () => {
@@ -71,6 +82,8 @@ export function NotificationsScreen() {
             <SwitchRow testID="pref-territory" title="Territory changes" value={prefs.territory} onChange={(territory) => void save({ ...prefs, territory })} />
             <SwitchRow testID="pref-friends" title="Friend requests" value={prefs.friends} onChange={(friends) => void save({ ...prefs, friends })} />
             <SwitchRow testID="pref-guild" title="Guild news" value={prefs.guild ?? true} onChange={(guild) => void saveGuild(guild)} />
+            {/* design/journeys FS04 */}
+            <SwitchRow testID="pref-frontier" title="Frontier" detail="When a new season starts" value={prefs.frontier ?? true} onChange={(frontier) => void saveFrontier(frontier)} />
             <SwitchRow testID="pref-quiet" title="Quiet hours" value={prefs.quiet} onChange={(quiet) => void save({ ...prefs, quiet })} />
           </View>
           {prefs.quiet ? (

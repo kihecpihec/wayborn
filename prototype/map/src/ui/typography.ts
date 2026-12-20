@@ -162,6 +162,11 @@ export const typography = {
   hiddenLine: body(600, 14, 40 / 14), // S07 "Hidden from Local"
   agreementTitle: { fontFamily: fontFamily.heading, fontSize: 25, lineHeight: 42, letterSpacing: -0.6, textTransform: "uppercase" }, // S13
   profileLeagueTitle: body(800, 17, 28 / 17), // S16 "Current player league"
+  seasonTitle: { fontFamily: fontFamily.heading, fontSize: 30, lineHeight: 46, letterSpacing: -0.72, textTransform: "uppercase" }, // FS01 "THE FRONTIER IS OPEN"
+  seasonHook: body(400, 15, 22 / 15), // FS01 the hook under the title
+  seasonStep: body(700, 15, 22 / 15), // FS01 "Capture ground"
+  seasonStepDetail: body(400, 13, 18 / 13), // FS01 "Every new cell is a point."
+  seasonMark: { ...body(800, 10, 12 / 10), letterSpacing: 0.8 }, // FS02 "START", "BEST"
   nearArea: body(800, 17, 48 / 17), // S14 "Maribor" from your location
   frontierCard: { fontFamily: fontFamily.heading, fontSize: 27, lineHeight: 42, letterSpacing: -0.65, textTransform: "uppercase" }, // S20
   frontierLink: body(800, 15, 30 / 15), // S20 "View standings"

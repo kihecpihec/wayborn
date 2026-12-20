@@ -9,6 +9,7 @@ import { EconomyProvider } from "../../economy/EconomyProvider";
 import { SocialProvider } from "../../social/SocialProvider";
 import { ShareShapeSync } from "../../social/ShareShapeSync";
 import { ReceiptHost } from "../../progression/ReceiptHost";
+import { SeasonStartGate } from "../../scoreboard/SeasonStart";
 import { PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
@@ -63,6 +64,7 @@ export default function SignedInLayout() {
               <StatusBar style="light" />
               <ShareShapeSync />
               <ReceiptHost />
+              <SeasonStartGate />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 {/* Adventure results (design/journeys 29, 47, 48, M12): a full screen over the Map. */}
@@ -89,6 +91,8 @@ export default function SignedInLayout() {
                 {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
                 <Stack.Screen name="guild/[id]" />
                 <Stack.Screen name="frontier" />
+                {/* design/journeys FS01, FS02: the season start, once per account and season. */}
+                <Stack.Screen name="season-start" options={fullScreenOptions} />
                 <Stack.Screen name="frontier-visibility" />
                 <Stack.Screen name="standings-agreement" options={sheetOptions} />
                 <Stack.Screen name="standing-peek" options={sheetOptions} />

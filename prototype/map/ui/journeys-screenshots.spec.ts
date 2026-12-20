@@ -1995,6 +1995,57 @@ test("Page 18: Request sent, How alerts work (U13, K08)", async ({ page }) => {
   await shot(page, "K08");
 });
 
+// Frontier F6: the season start (FS01, FS02) from a fixed answer to frontier_season_intro, opened by the gate
+// on the Map, and the Frontier alert switch (FS04) against the disposable stack. FS03 is the system's own alert.
+test("Frontier F6: Season start (FS01, FS02, FS04)", async ({ page }) => {
+  shotsOnly();
+  test.setTimeout(180_000);
+  page.setDefaultTimeout(20_000);
+  await emulateSafeArea(page, { top: 52, bottom: 34 });
+  await stubGps(page, "forbid");
+  await newPlayer(page, "Trailkeeper");
+  const day = 86_400_000;
+  const seen: number[] = [];
+  const intro = (over: object) => ({ status: "show", season: 3, number: 1, rounds: 8, round: 1, roundEndsAt: Date.now() + 14 * day - 3_600_000,
+    startTier: null, bestTier: null, ...over });
+  const answer = async (value: object) => {
+    await page.unroute("**/rest/v1/rpc/frontier_season_intro");
+    await page.route("**/rest/v1/rpc/frontier_season_intro", (route) => route.fulfill({ json: value }));
+  };
+  await page.route("**/rest/v1/rpc/frontier_season_seen", (route) => {
+    seen.push(JSON.parse(route.request().postData() ?? "{}").p_season);
+    return route.fulfill({ json: "ok" });
+  });
+
+  // FS01: a first season, opened over the Map.
+  await answer(intro({}));
+  await page.goto("/");
+  await expect(page.getByTestId("season-start")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The Frontier is open" })).toBeVisible();
+  await shot(page, "FS01");
+  expect(seen).toEqual([3]);
+  // Later returns to the Map and the gate does not open it again.
+  await page.getByRole("button", { name: "Later", exact: true }).click();
+  await expect(page.getByTestId("season-start")).toHaveCount(0);
+
+  // FS02: a returning player, starting in Silver with Platinum as their best.
+  await answer(intro({ season: 4, number: 2, startTier: 2, bestTier: 4 }));
+  await page.goto("/season-start");
+  await expect(page.getByRole("heading", { name: "Season 2 is open" })).toBeVisible();
+  await shot(page, "FS02");
+  // Enter the Frontier opens the standings.
+  await page.getByTestId("season-start-enter").click();
+  await expect(page).toHaveURL(/\/frontier/);
+  await page.unroute("**/rest/v1/rpc/frontier_season_intro");
+
+  // FS04: the Frontier alert, on by default.
+  await emulateSafeArea(page, { top: 52, bottom: 0 });
+  await goals(page, "/profile/notifications", "notifications-screen");
+  await expect(page.getByRole("switch", { name: "Frontier", exact: true })).toBeChecked();
+  await page.waitForTimeout(1_000);
+  await shot(page, "FS04");
+});
+
 // Frontier F3: every Local standings state from a fixed synthetic answer to the standings read. Only the two
 // scoreboard reads are replaced; the rest of the app talks to the disposable stack.
 test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28, S11, S31, S32)", async ({ page }) => {

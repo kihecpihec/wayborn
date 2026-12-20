@@ -32,6 +32,10 @@ const cases: Record<string, string> = {
   "SCOREBOARD-25": "SCOREBOARD-25 an adventure recorded offline",
   "SCOREBOARD-26": "SCOREBOARD-26 each account",
   "SCOREBOARD-27": "SCOREBOARD-27 a blocked pair",
+  // Season start (design/journeys FS01-FS04): the activation fixtures live with the other Frontier activation cases.
+  "SCOREBOARD-31": "SCOREBOARD-31 the season start shows once",
+  "SCOREBOARD-32": "SCOREBOARD-32 a returning player",
+  "NOTIFY-13": "NOTIFY-13 a season start reaches every player once",
 };
 // Pure attribution rules run in the unit file.
 const unitCases: Record<string, string> = { "SCOREBOARD-03": "SCOREBOARD-03 the lower code wins a shared edge" };

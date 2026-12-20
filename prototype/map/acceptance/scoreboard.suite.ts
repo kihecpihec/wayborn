@@ -864,6 +864,119 @@ describe("Frontier activation", () => {
     assert.equal(got.client, false);
   });
 
+  // Season start (design/journeys FS01-FS04). Launch an official season, then make it active as the season close does.
+  const launchAndActivate = `
+      update public.competitions set status = 'cancelled' where status in ('scheduled', 'active', 'final');
+      first_monday := date_trunc('week', (now() at time zone 'UTC') + interval '8 days') at time zone 'UTC';
+      perform public.season_launch_frontier(first_monday, 'LAUNCH OFFICIAL SEASON');
+      select id into official from public.seasons where kind = 'official';`;
+  const activate = `
+      update public.seasons set status = 'ended' where status = 'active';
+      update public.seasons set status = 'active' where id = official;`;
+  const as = (id: string) => `perform set_config('request.jwt.claims', json_build_object('sub', '${id}', 'role', 'authenticated')::text, true);`;
+
+  test("NOTIFY-13 a season start reaches every player once, with its own switch and a generic push", async () => {
+    const [first, quiet] = await many(2);
+    const reviewer = await player("reviewer", false);
+    assert.equal((await rpc(quiet.client, "notification_frontier_set", { p_frontier: false })).status, "ok");
+    const got = run(`declare first_monday timestamptz; official integer; begin ${launchAndActivate}
+      insert into public.push_tokens (token, user_id, platform) values
+        ('ExponentPushToken[season-first-${first.id.slice(0, 8)}]', '${first.id}', 'ios'),
+        ('ExponentPushToken[season-quiet-${quiet.id.slice(0, 8)}]', '${quiet.id}', 'ios'),
+        ('ExponentPushToken[season-review-${reviewer.id.slice(0, 8)}]', '${reviewer.id}', 'ios');
+      ${activate}
+      -- A repeated activation adds nothing.
+      update public.seasons set status = 'ended' where id = official;
+      update public.seasons set status = 'active' where id = official;
+      insert into r values ('events', (select jsonb_object_agg(u, n) from (select (case user_id when '${first.id}' then 'first'
+        when '${quiet.id}' then 'quiet' else 'reviewer' end) u, count(*) n from public.inbox_events
+        where kind = 'season_start' and user_id in ('${first.id}', '${quiet.id}', '${reviewer.id}') group by user_id) x));
+      -- Only these players' notifications are due, so the claim is about them alone.
+      update public.push_outbox set next_attempt_at = now() + interval '1 day'
+        where user_id not in ('${first.id}', '${quiet.id}', '${reviewer.id}') and status = 'pending';
+      insert into r values ('claim', public.push_claim(200));
+      insert into r values ('quiet_outbox', (select jsonb_agg(o.status) from public.push_outbox o join public.inbox_events e on e.id = o.event_id
+        where e.kind = 'season_start' and o.user_id = '${quiet.id}'));
+      ${as(quiet.id)}
+      insert into r values ('quiet_inbox', (select jsonb_agg(e ->> 'kind') from jsonb_array_elements(public.inbox_view('all_kinds') -> 'events') e));
+      insert into r values ('quiet_prefs', public.notification_prefs_get() -> 'frontier');
+      ${as(first.id)}
+      insert into r values ('first_prefs', public.notification_prefs_get() -> 'frontier');
+      insert into r values ('older_filters', coalesce((select jsonb_agg(k) from unnest(array['everything', 'every', 'territory', 'friends', 'guild']) k
+        where exists (select 1 from jsonb_array_elements(public.inbox_view(k) -> 'events') e where e ->> 'kind' = 'season_start')), '[]'::jsonb));
+      insert into r values ('client', to_jsonb(has_function_privilege('authenticated', 'public.season_start_events()', 'execute')));
+    end`);
+    assert.deepEqual(got.events, { first: 1, quiet: 1 }, "one event per player account, none for the reviewer");
+    const mine = got.claim.filter((g: Result) => g.tokens.some((t: string) => t.includes(first.id.slice(0, 8))));
+    assert.equal(mine.length, 1);
+    assert.equal(mine[0].title, "The Frontier is open");
+    assert.equal(mine[0].body, "New season has started. Climb the leaderboard!");
+    assert.equal(mine[0].link, "/inbox");
+    assert.equal(got.claim.some((g: Result) => g.tokens.some((t: string) => t.includes(quiet.id.slice(0, 8)) || t.includes(reviewer.id.slice(0, 8)))), false);
+    assert.doesNotMatch(JSON.stringify(mine[0]), new RegExp(first.name));
+    assert.deepEqual(got.quiet_outbox, ["skipped"]);
+    assert.deepEqual(got.quiet_inbox, ["season_start"], "the inbox keeps the event when the switch is off");
+    assert.equal(got.quiet_prefs, false);
+    assert.equal(got.first_prefs, true, "the Frontier switch is on by default");
+    assert.deepEqual(got.older_filters, [], "filters an installed app uses never return the new kind");
+    assert.equal(got.client, false);
+  });
+
+  test("SCOREBOARD-31 the season start shows once per account and season", async () => {
+    const [p] = await many(1);
+    const got = run(`declare first_monday timestamptz; official integer; begin ${launchAndActivate}
+      ${as(p.id)}
+      insert into r values ('scheduled_only', public.frontier_season_intro());
+      ${activate}
+      insert into r values ('first', public.frontier_season_intro());
+      insert into r values ('round_end', to_jsonb(public.social_ms(first_monday + interval '14 days')));
+      insert into r values ('season', to_jsonb(official));
+      insert into r values ('other', public.frontier_season_seen(official + 1000));
+      insert into r values ('seen', public.frontier_season_seen(official));
+      insert into r values ('again', public.frontier_season_intro());
+      insert into r values ('client', to_jsonb(has_function_privilege('authenticated', 'public.frontier_season_intro()', 'execute')
+        and has_function_privilege('authenticated', 'public.frontier_season_seen(integer)', 'execute')
+        and not has_function_privilege('anon', 'public.frontier_season_intro()', 'execute')));
+    end`);
+    assert.deepEqual(got.scheduled_only, { status: "none" }, "nothing before the official season is active");
+    assert.deepEqual(got.first, { status: "show", season: got.season, number: 1, rounds: 8, round: 1, roundEndsAt: got.round_end, startTier: null, bestTier: null });
+    assert.deepEqual(got.other, { status: "invalid" });
+    assert.deepEqual(got.seen, { status: "ok" });
+    assert.deepEqual(got.again, { status: "none" }, "seen is kept per account, so every session and device agrees");
+    assert.equal(got.client, true);
+  });
+
+  test("SCOREBOARD-32 a returning player sees the start tier and lifetime best", async () => {
+    const [back, fresh] = await many(2);
+    const got = run(`declare first_monday timestamptz; official integer; beta integer; earlier uuid; opening uuid; begin ${release}
+      select id into beta from public.seasons where status = 'active' and kind = 'beta';
+      ${launchAndActivate}
+      perform public.frontier_tick();
+      -- An earlier season's settled league round: Platinum (4) for the returning player. Writing a past league round
+      -- is a test-controls fixture; the controls are off again before the season becomes active.
+      insert into public.competition_settings values ('test_controls', 'on') on conflict do nothing;
+      insert into public.competitions (season_id, round, starts_at, ends_at, status)
+        values (beta, 99, now() - interval '30 days', now() - interval '16 days', 'released') returning id into earlier;
+      insert into public.scoreboard_rounds (competition_id, boundary_version, country) values (earlier, 'activation-test', 'SI');
+      insert into public.league_rounds (competition_id, locked_at, settled_at) values (earlier, now() - interval '30 days', now() - interval '15 days');
+      insert into public.league_seats (competition_id, player, tier, pool, settled_tier) values (earlier, '${back.id}', 3, 1, 4);
+      delete from public.competition_settings where key = 'test_controls';
+      -- This season's first league round: seated in Silver (2).
+      select c.id into opening from public.competitions c join public.league_rounds l on l.competition_id = c.id
+        where c.season_id = official order by c.starts_at limit 1;
+      insert into public.league_seats (competition_id, player, tier, pool) values (opening, '${back.id}', 2, 1);
+      ${activate}
+      ${as(back.id)}
+      insert into r values ('back', public.frontier_season_intro());
+      ${as(fresh.id)}
+      insert into r values ('fresh', public.frontier_season_intro());
+    end`);
+    assert.equal(got.back.status, "show");
+    assert.deepEqual([got.back.startTier, got.back.bestTier], [2, 4]);
+    assert.equal(got.fresh.status, "show");
+    assert.deepEqual([got.fresh.startTier, got.fresh.bestTier], [null, null]);
+  });
+
   test("a lone qualifying guild keeps its tier, so settlement never stalls", async () => {
     const [member] = await many(1), c = await round();
     await start(c);

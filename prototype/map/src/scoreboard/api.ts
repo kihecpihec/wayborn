@@ -1,4 +1,5 @@
 import { accountRpc as call } from "../auth/accountRpc";
+import { isSeasonIntro, type SeasonIntro } from "./seasonStart";
 import { AGREEMENT, type RegionPage, type StandingsSettings, type StandingsView } from "./types";
 
 export type LeagueAudience = "private" | "friends" | "everyone";
@@ -23,6 +24,9 @@ export function scoreboardApi(accountId: string) {
       call<{ status: "ok" | "invalid"; audience?: LeagueAudience }>(accountId, "league_profile_audience_set", { p_audience: audience }),
     /** Another player's league on their profile: a tier only when they allow you to see it. */
     profileLeague: (name: string) => call<{ status: "ok" | "hidden"; tier?: number }>(accountId, "profile_league", { p_name: name }, (v) => typeof v.status === "string"),
+    /** design/journeys FS01, FS02: the season start screen, once per account and season. */
+    seasonIntro: () => call<SeasonIntro>(accountId, "frontier_season_intro", undefined, isSeasonIntro),
+    seasonSeen: (season: number) => call<"ok" | "invalid">(accountId, "frontier_season_seen", { p_season: season }),
     outcome: (id: string) => call<StandingsView>(accountId, "scoreboard_outcome", {p_expedition:id}, v=>v.status==="ok"),
     view: (scope?: string, cursor?: string, competition?: string, mode: "all" | "walk" | "run" | "cycle" = "all") =>
       call<StandingsView>(accountId, "scoreboard_view", {

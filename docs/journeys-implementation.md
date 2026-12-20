@@ -1187,3 +1187,65 @@ S16 now offers Only me / Friends / Everyone (L01, L02). Another player's profile
 - LEAGUES-12/13 and FEED-12 remain planned catalog cases (TODO) until the acceptance handlers are registered against the real backend in CI.
 
 There is no device evidence yet.
+
+## Frontier F6 · Season start
+
+Ismar approved the frames and contracts on 20 December 2026 (decision register, change 0045). Migration
+`202612260001_frontier_season_start.sql` adds:
+
+- The `frontier` alert column (on by default) and `notification_frontier_set`.
+- The `season_start` inbox kind, written once per player account when an official season becomes active.
+- `frontier_season_seen`, `frontier_season_intro` and `frontier_season_seen(p_season)`.
+- The `all_kinds` inbox filter. `everything`, `every` and the tab filters return what they did before.
+- The Frontier push in `push_claim`: "The Frontier is open" / "New season has started. Climb the leaderboard!", opening `/inbox`.
+
+| Frame | State | Status |
+| --- | --- | --- |
+| FS01 | First season: the kicker and time left, the player's equipped character in Sunward under the seven badges, the title, the hook, three steps, Enter the Frontier and Later | Built (`SeasonStartScreen`, `/season-start`) |
+| FS02 | Returning player: "SEASON 2 IS OPEN", START over the start tier, BEST over the lifetime best, the other badges dimmed, "Climb back up" | Built |
+| FS03 | The lock-screen push | Server (`push_claim`); the system draws it |
+| FS04 | Notifications with the Frontier switch, "When a new season starts" | Built |
+
+`SeasonStartGate` asks the server once per signed-in account and opens the screen from a tab's own screen,
+never while an adventure records. The screen records the season as seen as soon as it shows, so dismissing
+it in any way never shows it again. Enter the Frontier opens the standings and Later closes. A tapped season
+start in the inbox opens the Frontier.
+
+### Deviations
+
+| Frame | Deviation | Reason | Decision needed |
+| --- | --- | --- | --- |
+| FS01 | Opened after the first day of round 1, the hook reads "A new season has started." instead of "A new season starts today." | "Today" would be false; the words are the approved push copy | None |
+| FS02 | A returning player who starts at or above their best sees "You start this season in Gold. Beat your rivals and climb to Legend.", no BEST label and "Climb your league" | Undrawn state | Copy review |
+| FS01, FS02 | The season is recorded as seen when the screen shows, not only on the two buttons | Android back and a killed app would otherwise show it again | None |
+| FS01, FS02 | Season 1 seats every player in Bronze, so FS02 needs a settled tier from an earlier season | SCOREBOARD-32 | None |
+| FS01 | The time left reads whole days ("14d left") while a day or more is left | Frame | None |
+| FS04 | The web shot shows "Alerts require the iPhone app" above the switches and Guild news on | Web harness, test data | None |
+| Inbox | A season start row has a gold trophy and opens the Frontier | No inbox frame | None |
+
+### Evidence
+
+`Frontier F6: Season start (FS01, FS02, FS04)` on the disposable stack:
+
+- Replaces only `frontier_season_intro` and `frontier_season_seen`.
+- Opens FS01 from the Map and checks it is recorded as seen once.
+- Checks that Later returns to the Map without reopening it.
+- Opens FS02 directly, then Enter the Frontier opens `/frontier`.
+- Shoots FS04 with the Frontier switch on by default from the real server.
+
+The FS01, FS02 and FS04 shots match their exports; the comparison is in the PR.
+
+SCOREBOARD-31, SCOREBOARD-32 and NOTIFY-13 pass against the real migration in rolled-back transactions:
+
+- One event per player.
+- The switch and the reviewer exclusion.
+- The generic push and the `/inbox` path.
+- Older filters without the new kind.
+- Show once per account and season.
+- The start tier and the lifetime best.
+
+Unit tests cover the wording (`src/seasonStart.test.ts`).
+
+Deploy the hosted migration before the app update and before the season activates. Without it, the app skips the
+missing call and shows no screen, no push is sent, and the inbox's All list falls back to the server's default
+filter (no guild events) until the migration lands. There is no device evidence yet.
