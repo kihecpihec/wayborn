@@ -992,6 +992,7 @@ Rules:
 - Push delivery sends one generic message per player and category with an in-app path only; dead devices are dropped and a service outage keeps the notification for a retry.
 - Show on map frames only ground inside the player's own revealed map.
 - Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours.
+- Season start (20 December 2026, design/journeys FS03, FS04): when an official season becomes active, every player account gets one season_start inbox event. Its push has its own Frontier switch, on by default, and follows Allow notifications and quiet hours. It reads "The Frontier is open" and "New season has started. Climb the leaderboard!", names no place and opens /inbox. Inbox filters an installed app already uses never return the new kind.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -1011,6 +1012,7 @@ Acceptance scenarios:
 - **NOTIFY-10** (ui): Given A territory-loss event covers ground that is revealed to the player and ground that never was; when the player opens the event and taps Show on map; then only revealed ground is returned and framed; an event with no revealed ground offers no Show on map.
 - **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
 - **NOTIFY-12** (integration): Given The push service accepted a notification but later reports a device unregistered in its delivery receipt; when the delivery worker checks receipts; then that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours.
+- **NOTIFY-13** (integration): Given An official season becomes active while a player, a player with the Frontier switch off and a reviewer account exist, and the activation is repeated; when the season start is recorded and the delivery worker runs; then each player account has exactly one season_start event; the first player gets one push reading "The Frontier is open" and "New season has started. Climb the leaderboard!" with the path /inbox; the player with the switch off gets no push but keeps the event; the reviewer gets nothing; the existing inbox filters do not return the event.
 
 ## COMPETITION: Guild competitions and standings
 
@@ -1273,6 +1275,7 @@ Rules:
 - Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.
 - Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.
 - Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.
+- Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward.
 
 End result: One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.
 
@@ -1310,6 +1313,8 @@ Acceptance scenarios:
 - **SCOREBOARD-28** (integration): Given ten walking cells renewed by running and ten new cycling cells; when filter local and national standings; then All 20, Walk 10, Run 0, Cycle 10 with separate privacy thresholds through release.
 - **SCOREBOARD-29** (ui): Given a registered third round of eight; when open Frontier; then show Round 3 of 8 without exposing the fixture sequence.
 - **SCOREBOARD-30** (integration): Given a confirmed expedition contributed to Maribor; when read the result as its owner and as another account; then only the owner can see their current standing for that round.
+- **SCOREBOARD-31** (integration): Given An active official season that a player has not seen, and no active official season for comparison; when the player asks for the season start, records it as seen, and asks again from another session; then the first answer shows that season with its number, round and round end; after it is recorded the answer is none in every session; with no active official season the answer is none; recording another season is refused.
+- **SCOREBOARD-32** (integration): Given A player seated in Silver in the active season's first league round with Platinum settled in an earlier season, and a player with no earlier settled tier; when each asks for the season start; then the first sees start tier 2 and best tier 4; the second sees no start or best tier and the first-season screen.
 
 ## LEAGUES: National player and guild leagues
 

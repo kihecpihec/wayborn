@@ -1,0 +1,20 @@
+{
+ "changes": [
+  {
+   "feature": "NOTIFY",
+   "before": "8c443fd1dd9276a53445423fde7ede009128be112ab5f84b226fd69cf25d585e",
+   "after": "8a851b4ed2fbe6b95c022194f04f4bc6b9a9de631789d7d0afaa466d50d19450",
+   "rationale": "Ismar, 20 December 2026: approved the Frontier season start frames FS01-FS04 (design/journeys page F6) and asked to implement them (decision register, 20 December 2026 season start).",
+   "impact": "A season_start inbox event for every player account when an official season becomes active, and a Frontier push category with its own switch, on by default. Adds NOTIFY-13; retains 01-12 unchanged.",
+   "review": "Review the recipients (player accounts only), idempotence of the event, the generic text with no place, the /inbox path allowed by NOTIFY-11, and that older inbox filters never return the new kind. Planned status retained."
+  },
+  {
+   "feature": "SCOREBOARD",
+   "before": "b3b59ea437d54a32a60f48648fe8ad5bed6b297b3c8518510eb9680789f848a3",
+   "after": "78d4346564b1f07963875adaa6a1881fe19a6753628c7d32665a0298b13f015a",
+   "rationale": "Ismar, 20 December 2026: approved the Frontier season start frames FS01-FS04 (design/journeys page F6) and asked to implement them (decision register, 20 December 2026 season start).",
+   "impact": "A season start screen once per account and official season, with the equipped character, and the start tier and lifetime best for a returning player. Adds SCOREBOARD-31 and SCOREBOARD-32; retains 01-30 unchanged.",
+   "review": "Review that only approved outcomes are promised, that the seen state is per account across devices, and that start and best tiers come only from league seats. Planned status retained."
+  }
+ ]
+}
