@@ -43,7 +43,8 @@ export type InboxKind =
   | "guild_invite"
   | "guild_request"
   | "guild_accepted"
-  | "guild_removed" | "guild_result" | "guild_disqualified";
+  | "guild_removed" | "guild_result" | "guild_disqualified"
+  | "season_start";
 export type InboxEvent = {
   id: string;
   kind: InboxKind;
@@ -75,6 +76,8 @@ export type NotificationPrefs = {
   friends: boolean;
   /** M7. Absent from a server without guilds: treated as on. */
   guild?: boolean;
+  /** NOTIFY-13: when a new season starts. Absent from an older server: treated as on. */
+  frontier?: boolean;
   quiet: boolean;
   quietStart: number;
   quietEnd: number;

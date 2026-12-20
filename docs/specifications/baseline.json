@@ -435,7 +435,7 @@
       ]
     },
     "NOTIFY": {
-      "digest": "8c443fd1dd9276a53445423fde7ede009128be112ab5f84b226fd69cf25d585e",
+      "digest": "8a851b4ed2fbe6b95c022194f04f4bc6b9a9de631789d7d0afaa466d50d19450",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
@@ -449,7 +449,8 @@
         "NOTIFY-09",
         "NOTIFY-10",
         "NOTIFY-11",
-        "NOTIFY-12"
+        "NOTIFY-12",
+        "NOTIFY-13"
       ]
     },
     "COMPETITION": {
@@ -565,7 +566,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "b3b59ea437d54a32a60f48648fe8ad5bed6b297b3c8518510eb9680789f848a3",
+      "digest": "78d4346564b1f07963875adaa6a1881fe19a6753628c7d32665a0298b13f015a",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",
@@ -597,7 +598,9 @@
         "SCOREBOARD-27",
         "SCOREBOARD-28",
         "SCOREBOARD-29",
-        "SCOREBOARD-30"
+        "SCOREBOARD-30",
+        "SCOREBOARD-31",
+        "SCOREBOARD-32"
       ]
     },
     "LEAGUES": {

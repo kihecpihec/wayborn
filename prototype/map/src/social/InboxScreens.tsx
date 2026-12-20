@@ -61,6 +61,8 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
     });
     if (event.kind === "territory_loss") router.push({ pathname: "/inbox/[id]", params: { id: event.id } });
     else if (event.kind === "territory_reset") router.push({pathname:"/frontier",params:{page:"reset"}});
+    // NOTIFY-13: a season start opens the Frontier; its own screen showed once already.
+    else if (event.kind === "season_start") router.push("/frontier");
     else if (event.competitionId) router.push({pathname:"/frontier",params:{page:"results",id:event.competitionId}});
     else if (event.kind.startsWith("guild_")) router.navigate("/guild");
     // FEED-12: a shared adventure opens on its story in Activity › Friends (J08 once it is gone).
@@ -133,7 +135,9 @@ function EventRow({ event, first, onOpen, onRespond }: { event: InboxEvent; firs
   const pending = event.kind === "friend_request" && event.state === "pending";
   const detail = [text.detail, ago(event.at)].filter(Boolean);
   // design/journeys 35: a gold flag for ground, a blue shield for the guild, the player's portrait otherwise.
-  const icon = ground ? { icon: "flag" as const, iconColor: color.accent } : guild ? { icon: "shield" as const, iconColor: color.info } : null;
+  // A season start has a gold trophy (design/journeys FS03 has no inbox frame; the closest is the flag).
+  const icon = ground ? { icon: "flag" as const, iconColor: color.accent } : guild ? { icon: "shield" as const, iconColor: color.info }
+    : event.kind === "season_start" ? { icon: "trophy" as const, iconColor: color.accent } : null;
   return (
     <View testID={`inbox-${event.kind}`} style={first ? undefined : styles.next}>
       <FlatRow

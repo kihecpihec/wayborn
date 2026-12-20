@@ -52,8 +52,9 @@ export function socialApi(accountId: string) {
       call<Status>(accountId, "capture_shape_attach", { p_expedition: expeditionId, p_silhouette: silhouette }),
     inbox: (filter: InboxFilter, before?: { at: number; id: string }) =>
       call<InboxPage>(accountId, "inbox_view", {
-        // "everything" is the M7 filter that includes guild events; an older server treats it like "all".
-        p_kind: filter === "all" ? "everything" : filter,
+        // "all_kinds" also returns season starts (NOTIFY-13); older apps keep "everything", which never sends a kind
+        // they cannot draw. A server without it treats it like "all".
+        p_kind: filter === "all" ? "all_kinds" : filter,
         ...(before ? { p_before_at: before.at, p_before_id: before.id } : {}),
       }, page => Array.isArray(page.events) && typeof page.hasMore === "boolean"),
     unread: () => call<number>(accountId, "inbox_unread", undefined, Number.isInteger),
@@ -70,6 +71,8 @@ export function socialApi(accountId: string) {
         p_quiet_end: p.quietEnd,
         p_utc_offset: p.utcOffset,
       }),
+    /** NOTIFY-13: the season start alert, its own call so a server without it leaves the others alone. */
+    setFrontierAlerts: (on: boolean) => call<Status>(accountId, "notification_frontier_set", { p_frontier: on }),
     registerToken: (token: string) => call<Status>(accountId, "push_token_register", { p_token: token, p_platform: "ios" }),
     revokeToken: (token: string) => call<Status>(accountId, "push_token_revoke", { p_token: token }),
   };

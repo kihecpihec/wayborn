@@ -10259,5 +10259,140 @@
       ]
     ],
     "order": 220
+  },
+  "FS01": {
+    "title": "Season start — First season",
+    "page": "F6   /   Season start",
+    "pageId": "387927513:217",
+    "frameId": "387927513:218",
+    "kind": "Concept",
+    "export": "review/FS01.png",
+    "sha256": "292f4d416832b3366142bae2ec13f76b76e8733665826a85b3c298ed0d316349",
+    "routes": [
+      "/season-start"
+    ],
+    "links": [
+      [
+        20,
+        698,
+        350,
+        54,
+        "S01"
+      ],
+      [
+        20,
+        762,
+        350,
+        49,
+        "05"
+      ]
+    ],
+    "order": 221
+  },
+  "FS02": {
+    "title": "Season start — Returning player",
+    "page": "F6   /   Season start",
+    "pageId": "387927513:217",
+    "frameId": "387927513:443",
+    "kind": "Concept",
+    "export": "review/FS02.png",
+    "sha256": "3477b2d1b2cb31d2aec7f2cc41a65239819a403e73e02f2395ef6c19c4935592",
+    "routes": [
+      "/season-start"
+    ],
+    "links": [
+      [
+        20,
+        698,
+        350,
+        54,
+        "S01"
+      ],
+      [
+        20,
+        762,
+        350,
+        49,
+        "05"
+      ]
+    ],
+    "order": 222
+  },
+  "FS03": {
+    "title": "Push — Season started",
+    "page": "F6   /   Season start",
+    "pageId": "387927513:217",
+    "frameId": "387927513:599",
+    "kind": "Concept",
+    "export": "review/FS03.png",
+    "sha256": "a3257e88446434a50e872cbd21f706efae1900a13d12d2c6fc83fca2d5ca63e6",
+    "routes": [],
+    "links": [
+      [
+        10,
+        574,
+        370,
+        86,
+        "FS02"
+      ]
+    ],
+    "order": 223
+  },
+  "FS04": {
+    "title": "Notifications — Frontier",
+    "page": "F6   /   Season start",
+    "pageId": "387927513:217",
+    "frameId": "387927513:675",
+    "kind": "Concept",
+    "export": "review/FS04.png",
+    "sha256": "58bb7015945515fc56090af7d211d0d81dbee6cb53489e7c197cd3ad1c3b77a8",
+    "routes": [
+      "/profile/notifications"
+    ],
+    "links": [
+      [
+        18.0,
+        745,
+        70.8,
+        69,
+        "05"
+      ],
+      [
+        88.8,
+        745,
+        70.8,
+        69,
+        "06"
+      ],
+      [
+        159.6,
+        745,
+        70.8,
+        69,
+        "S20"
+      ],
+      [
+        230.39999999999998,
+        745,
+        70.8,
+        69,
+        "02"
+      ],
+      [
+        301.2,
+        745,
+        70.8,
+        69,
+        "01"
+      ],
+      [
+        16,
+        600,
+        358,
+        68,
+        "K08"
+      ]
+    ],
+    "order": 224
   }
 }

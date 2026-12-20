@@ -80,3 +80,7 @@ Frames compared in earlier sessions (pages 00 to 05 and some of 06 to 10) are re
 ## F5 · Where you play
 
 [S17](S17.jpg) · [S18](S18.jpg) · [S19](S19.jpg) · [S27](S27.jpg)
+
+## F6 · Season start
+
+[FS01](FS01.jpg) · [FS02](FS02.jpg) · [FS04](FS04.jpg). FS03 is the system lock screen.
