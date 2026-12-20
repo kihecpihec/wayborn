@@ -2,7 +2,7 @@
 
 [Open in OpenPencil](Wayborn.fig)  |  [Walk through the app](review.html)  |  [Route coverage](routes.json)  |  [Frame index](screens.json)  |  [Journey sequences](journeys.json)
 
-An app-wide design proposal based on the integrated routes at `f5c8131`. All 69 non-layout Expo route files have a reference. The 221 frames include representative conditions, shared views and transition states. The onboarding index and auth callback redirect in the app. A00 and A07 show their waiting context only. Render those states only while work is pending.
+An app-wide design proposal based on the integrated routes at `f5c8131`. All 69 non-layout Expo route files have a reference. The 225 frames include representative conditions, shared views and transition states. The onboarding index and auth callback redirect in the app. A00 and A07 show their waiting context only. Render those states only while work is pending.
 
 Start with **Explore your leagues** in the viewer. Select Silver League under the avatar, open the league heading in Frontier, then switch to Guild. OpenPencil page F2 places the two races and their league lists together.
 
@@ -31,6 +31,12 @@ The compass identifies an individual explorer. The fortified crest identifies a 
 - **Proposal requiring product and privacy review.** Current tier is a new profile field. The [profile sharing](review.html#S16) control defaults to Only me. [Friends](review.html#L01) and [Everyone](review.html#L02) are separate examples of explicit permission. Existing profile data does not supply this field. Before implementation, extend the authorized profile read and agree on consent under [HIGHLIGHTS](../../docs/specifications/features.json). Keep this choice independent of best tier and publication on standings.
 - The owner can open their race from the badge. A visitor sees a label only when authorized. Never expose a group link, points, local place or municipality on the profile. Recheck access after changes in friendship or visibility. Omit the badge for an unauthorized or unavailable tier. The walkthrough compares illustrative states and saves no choices.
 
+## Season start
+
+OpenPencil page F6 (owner approval, 20 December 2026). [FS01](review.html#FS01) opens once for each account when a season starts. It shows the player's own equipped character, the seven player badges from Bronze to Legend and three short steps: capture ground, take the podium, climb your league. [FS02](review.html#FS02) is the same screen for a player with a confirmed result from an earlier season. It marks the starting tier (START) and the lifetime best (BEST). The copy names no municipality and promises only approved outcomes: standings, the podium, league tiers and a kept lifetime best. Gem and cosmetic season rewards stay unannounced until approved.
+
+[FS03](review.html#FS03) is the lock-screen push. It carries one generic message with no location: "The Frontier is open. New season has started. Climb the leaderboard!" [FS04](review.html#FS04) adds a Frontier switch, on by default, to Notifications. Quiet hours and the existing push rules apply. The inbox keeps the event when alerts are off.
+
 ## Territory and guild flow
 
 - Selecting a visible owner opens the full player profile directly. Only use territory the viewer has revealed. Request profile data through the existing player lookup. Never infer guild membership or friendship from a territory tag.
@@ -46,7 +52,7 @@ The numbered examples follow the [earlier screen inventory](../simplicity/SCREEN
 
 ## Review evidence and limits
 
-OpenPencil 0.18.0. The editable file has 24 pages at 390 × 844 pt per screen. Reopened and checked frame IDs. Recommended lint produced informational suggestions only. All 221 PNGs were checked at 780 × 1688 with matching SHA-256, chunk checksums and decompression. The navigation check exercised 29 walkthroughs and 997 linked regions, including return navigation. All six map entry buttons read Play. The text measurement check found no overflow at the reference size.
+OpenPencil 0.18.0. The editable file has 25 pages at 390 × 844 pt per screen. Reopened and checked frame IDs. Recommended lint produced informational suggestions only. All 221 original PNGs were checked at 780 × 1688 with matching SHA-256, chunk checksums and decompression. The navigation check exercised 29 walkthroughs and 997 linked regions, including return navigation. All six map entry buttons read Play. The text measurement check found no overflow at the reference size.
 
 A walkthrough may compare alternatives or skip time. Only highlighted controls have links. The examples use illustrative scores, dates, places, outfits and account states. The same artwork can represent different sample players. Use actual authorized data, on-device rendering and available actions in production. The screenshots do not enumerate every variation in copy, system dialog, loading response, role, tab history or error. Preserve working branches, platform controls, active recording across tabs, safe areas, disclosure and confirmation gates, accessibility settings and map attribution. No UX study, eye tracking, physical-device, GPS, native accessibility or gameplay evidence was collected.
 
