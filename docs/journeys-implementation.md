@@ -1026,7 +1026,7 @@ There is no device evidence yet.
 
 | Frame | State | Status |
 | --- | --- | --- |
-| S04 | Activity selector: All activities, Walk, Run and Cycle over the dimmed board | Built (`ActivityFilter`; Android and web; iOS keeps the native action sheet) |
+| S04 | Activity selector: All activities, Walk, Run and Cycle over the dimmed board | Built (`ActivityFilter`; the drawn menu on iOS, Android and web) |
 | S05 | Four cells to qualify: "–", the bar toward ten cells, the rows from 4th | Built |
 | S07 | Private place: "Hidden from Local" and "Change in Settings" under your card | Built (`HiddenLine`) |
 | S10 | In review: "In review" in the gold slot, the lavender card with "Final tomorrow at 01:00" from the server's release time | Built |
@@ -1048,7 +1048,8 @@ View national standings switches the Frontier section.
 
 | Frame | Deviation | Reason | Decision needed |
 | --- | --- | --- | --- |
-| S04 | iOS shows the native action sheet instead of the drawn menu | AGENTS.md: native controls | None |
+| S04 | iOS uses the drawn menu, not a native action sheet, so all platforms match the frame | Owner request, 21 December 2026; differs from the native-controls guidance in AGENTS.md | None |
+| S04 | While the menu is open the pill takes the raised fill and its chevron points up. The menu fades in and grows from the pill (160 ms, closing in 120 ms; Reduce Motion fades only). Tapping above the dim, including the pill, also closes it | Undrawn states; owner approved the open state, 21 December 2026 | None |
 | S08 | Without a recording the line is "Check your connection and try again." The recording banner stays where the shared banner sits, not above the area | Undrawn state; shared banner | None |
 | S08 | When the settings read itself fails, the area and round are unknown, so the header falls back to your saved municipality without a round | No data | None |
 | S12 | With no round at all: "No round yet" / "Rounds start on Mondays. Each season has eight rounds of 14 days." | Undrawn state | Design: confirm |
