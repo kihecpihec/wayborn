@@ -57,3 +57,8 @@ test("the iOS location purpose strings are the corrected text (D21)", () => {
     assert.doesNotMatch(strings[key], /never used while you browse/);
   }
 });
+
+test("beta gives compatible updates a short launch window while production stays unchanged", () => {
+  assert.equal(buildConfig(base, "beta").updates?.fallbackToCacheTimeout, 500);
+  assert.equal(buildConfig(base, "production").updates?.fallbackToCacheTimeout, 0);
+});
