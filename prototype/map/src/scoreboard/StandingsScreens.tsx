@@ -64,7 +64,7 @@ export function StandingsAgreement() {
         </View>
         <View style={[styles.rule, styles.sheetRule]} />
         <View style={styles.switchFirst}>
-          <SwitchRow title="Local standings" detail="All municipalities where you qualify" value={local} onChange={setLocal} />
+          <SwitchRow title="Local standings" detail="Shows where you play when you qualify" value={local} onChange={setLocal} />
         </View>
         <View style={styles.switchNext}>
           <SwitchRow title="National standings" detail={settings?.country ? countryName(settings.country) : "Your country"} value={national} onChange={setNational} />
@@ -139,7 +139,7 @@ export function StandingsSettingsScreen() {
         <View>
           <T variant="sectionLabel" tone="textSuccess" style={styles.kicker}>Show my score in</T>
           <View style={styles.switchFirstPage}>
-            <SwitchRow title="Local standings" detail="All municipalities where you qualify" value={settings.agreed && settings.local} disabled={busy}
+            <SwitchRow title="Local standings" detail="Shows where you play when you qualify" value={settings.agreed && settings.local} disabled={busy}
               onChange={(v) => change(v, settings.national)} />
           </View>
           <View style={styles.switchNextPage}>

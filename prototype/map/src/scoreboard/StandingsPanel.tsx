@@ -223,7 +223,7 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
       <View>
         {header}
         <StandingsState testID="standings-waiting" source={BACKDROP_STILLS.bloom} icon="friends" title="Waiting for more players"
-          line="Places appear once five players qualify and choose to share their standings." />
+          line="Places appear once five qualifying players are visible on this board." />
         {ownRow}
         {join || visibility ? <View style={styles.links}>{join}{visibility}</View> : null}
         {scope === "local" && onScope ? (

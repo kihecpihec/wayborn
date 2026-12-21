@@ -9,7 +9,7 @@ import { EconomyProvider } from "../../economy/EconomyProvider";
 import { SocialProvider } from "../../social/SocialProvider";
 import { ShareShapeSync } from "../../social/ShareShapeSync";
 import { ReceiptHost } from "../../progression/ReceiptHost";
-import { SeasonStartGate } from "../../scoreboard/SeasonStart";
+import { SeasonStartGate } from "../../scoreboard/SeasonStartScreen";
 import { AutomaticPushPrompt, PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
