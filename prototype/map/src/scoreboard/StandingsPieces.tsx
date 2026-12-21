@@ -169,7 +169,7 @@ export function PinnedPlace({ rank, name, look, line, points, progress, testID, 
         <T variant="pinnedUnit" align="right" style={[styles.ink, styles.pinnedUnit]}>PTS</T>
       </View>
       {progress != null ? (
-        <View style={styles.track}>
+        <View style={styles.track} testID={testID ? testID + "-progress" : undefined}>
           <View style={[styles.progress, { width: `${Math.round(Math.min(1, Math.max(0, progress)) * 1000) / 10}%` }]} />
         </View>
       ) : null}

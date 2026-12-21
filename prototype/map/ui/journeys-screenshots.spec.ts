@@ -2159,6 +2159,7 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
   const header = { round: 3, rounds: 8, endsAt: competition.endsAt, serverNow: now, phase: "active", enabled: true, revision: 1 };
   const peer = (rank: number, name: string, points: number, toTier: number, extra: object = {}) =>
     ({ mine: false, rank, toTier, points, name, look: looks[name] ?? null, emblem: null, ...extra });
+  let unplaced = false;
   await page.route("**/rest/v1/rpc/league_view", (route) => {
     const guild = JSON.parse(route.request().postData() ?? "{}").p_guild === true;
     return route.fulfill({ json: guild
@@ -2167,6 +2168,11 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
           peer(2, "Heron", 80, 3, { emblem: "heron", look: null, mine: true }),
           peer(3, "Mossgate", 60, 3, { emblem: "mossgate", look: null }),
         ] }
+      : unplaced
+        ? { ...header, status: "ok", tier: 2, rows: [
+            peer(1, "Maja", 58, 3), peer(2, "Luka", 54, 2), peer(3, "Tine", 45, 1),
+            { mine: true, rank: null, toTier: null, points: 6, name: "Trailkeeper", look: null, emblem: null },
+          ] }
       : { ...header, status: "ok", tier: 2, rows: [
           peer(1, "Trailkeeper", 62, 3, { mine: true, look: null }),
           peer(2, "Maja", 58, 2), peer(3, "Luka", 54, 2), peer(4, "Tine", 45, 1),
@@ -2187,6 +2193,7 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
   await page.getByRole("tab", { name: "Leagues", exact: true }).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
   await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
+  await expect(page.getByTestId("league-own-progress")).toHaveCount(0);
   await shot(page, "R03");
   // R04: the guild race in place.
   await page.getByRole("tab", { name: "Guild", exact: true }).click();
@@ -2197,6 +2204,12 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
   await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Leagues", exact: true }).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
+  // R03, before qualifying: below ten national cells the own row counts down to a place, with the bar.
+  unplaced = true;
+  await page.goto("/frontier?section=league");
+  await expect(page.getByTestId("league-own")).toContainText("4 cells to qualify");
+  await expect(page.getByTestId("league-own-progress")).toBeVisible();
+  await shot(page, "R03-qualifying");
 });
 
 // Frontier F3: every Local standings state from a fixed synthetic answer to the standings read. Only the two
@@ -2257,6 +2270,7 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
     own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
   await open("standings-own");
   await expect(page.getByTestId("standings-own")).toContainText("4 cells to qualify");
+  await expect(page.getByTestId("standings-own-progress")).toBeVisible();
   await shot(page, "S05");
 
   // S07: published elsewhere, hidden from Local.
@@ -2279,7 +2293,16 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
     own: own({ points: 14, rank: null, gap: null }) }));
   await open("standings-waiting");
   await expect(page.getByTestId("standings-own")).toContainText("Qualified");
+  await expect(page.getByTestId("standings-own-progress")).toHaveCount(0);
   await shot(page, "S06");
+
+  // S06, before qualifying: too few players to place anyone, but the own row still fills toward ten cells.
+  await answer(board({ suppressed: true, scope: { country: "SI", code: "160", label: "Hoče-Slivnica", local: true }, podium: [], rows: [],
+    own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
+  await open("standings-waiting");
+  await expect(page.getByTestId("standings-own")).toContainText("4 cells to qualify");
+  await expect(page.getByTestId("standings-own-progress")).toBeVisible();
+  await shot(page, "S06-qualifying");
 
   // S08: the read fails; nothing is guessed.
   await answer("abort");

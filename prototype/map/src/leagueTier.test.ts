@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { describe, test } from "node:test";
-import { LEAGUE_TIER_IDS, confirmedTier, ladderMark, ladderTiers, leagueTier, leagueTitle, movement, outlook } from "./scoreboard/leagueTier.ts";
+import { LEAGUE_TIER_IDS, confirmedTier, ladderMark, ladderTiers, leagueQualifying, leagueTier, leagueTitle, movement, outlook } from "./scoreboard/leagueTier.ts";
 
 describe("League tiers and badges (LEAGUES, design/journeys)", () => {
   test("only an integer 1..7 from the server is a tier; missing data never becomes Bronze", () => {
@@ -36,6 +36,17 @@ describe("League tiers and badges (LEAGUES, design/journeys)", () => {
     for (const ladder of ["player", "guild"])
       for (const id of LEAGUE_TIER_IDS)
         assert.ok(existsSync(new URL(`../assets/leagues/${ladder}-${id}.png`, import.meta.url)), `${ladder}-${id}`);
+  });
+
+  test("an unplaced player sees how many of ten national cells are still needed while the round runs", () => {
+    assert.deepEqual(leagueQualifying(0, null, "active"), { detail: "10 cells to qualify", progress: 0 });
+    assert.deepEqual(leagueQualifying(6, null, "active"), { detail: "4 cells to qualify", progress: 0.6 });
+    assert.deepEqual(leagueQualifying(9, null, "active"), { detail: "1 cell to qualify", progress: 0.9 });
+    // A placed row, ten or more cells, a round in review, or hidden points never show it.
+    assert.equal(leagueQualifying(62, 1, "active"), null);
+    assert.equal(leagueQualifying(10, null, "active"), null);
+    assert.equal(leagueQualifying(6, null, "final"), null);
+    assert.equal(leagueQualifying(null, null, "active"), null);
   });
 
   test("projected movement is worded only from the server's projection", () => {

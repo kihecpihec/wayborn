@@ -1291,6 +1291,34 @@ From `prototype/map` on the disposable stack, `ui/journeys-screenshots.spec.ts` 
 Guild and the roster inline. The [comparisons](evidence/frontier-review/README.md) put the export on the
 left and Chromium on the right. They are web evidence only; there is no device evidence yet.
 
+## Frontier qualifying bar
+
+A player now sees how close they are to qualifying for Frontier wherever their own row appears before they qualify. The
+row reuses the bar from frame 01 and fills toward ten cells. No contract, migration, permission or score changes. The
+standings count comes from the server's `neededCells`. The league uses the ten national cells that `league_positions`
+requires for a place (LEAGUES).
+
+| Where | Before | Now |
+| --- | --- | --- |
+| Standings, fewer than five publishers (S06) | "4 cells to qualify", no bar | Same line with the bar. Still no place or gap (SCOREBOARD-08). Once qualified: "Qualified", no bar |
+| Standings board (S05) | "4 cells to qualify" with the bar | Unchanged |
+| Leagues › Individual, unplaced while the round runs | "Not placed", no bar | "4 cells to qualify" with the bar. Placed rows, review and the guild race are unchanged |
+
+### Deviations
+
+| Frame | Deviation | Reason | Decision needed |
+| --- | --- | --- | --- |
+| S06 | A player who has not yet qualified gets the qualifying bar on the lavender row | Requested, so a player sees when they qualify. The frame shows only a qualified player | Design confirmation |
+| 03 | An unplaced player's row says "N cells to qualify" with the bar instead of "Not placed". The race pill still says "Not placed yet" | Same request. Frame 03 shows only a placed player | Design confirmation |
+| 03 | The client words the league threshold with the constant 10 (`LEAGUE_QUALIFYING_CELLS`), not a server field | `league_view` sends no remaining count. Adding one needs a migration | Contract, if the threshold may change |
+
+### Evidence
+
+`src/scoreboardModel.test.ts` (`qualifyProgress`) and `src/leagueTier.test.ts` (`leagueQualifying`). From `prototype/map` on the
+disposable stack, `ui/journeys-screenshots.spec.ts` with `-g "Frontier review: Standings|Frontier F3"`. It checks the bar on
+S05, on S06 before qualifying and on an unplaced league row, and checks there is no bar on qualified S06 or a placed league row.
+[Comparisons](evidence/frontier-qualifying/README.md). This is web evidence only; there is no device evidence yet.
+
 ## Guild options · One home for Members and Territory
 
 Ismar approved the 16 [Guild options frames](../design/guild-options/README.md) on 21 December 2026 (decision register).

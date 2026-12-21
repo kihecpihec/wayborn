@@ -8,7 +8,7 @@ import { Emblem } from "../guild/parts";
 import type { EmblemId } from "../guild/types";
 import { AppText as T, Button, FlatRow, Icon, LandscapeHero, LeagueBadge, color, journeys, type IconName } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { leagueTier, leagueTitle, movement, outlook, type Movement } from "./leagueTier";
+import { leagueQualifying, leagueTier, leagueTitle, movement, outlook, type Movement } from "./leagueTier";
 import { compactLeft, ordinal } from "./model";
 import { PinnedPlace, StandingRow, StandingsLink } from "./StandingsPieces";
 
@@ -152,6 +152,8 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
   if (!mine) return <T>No result for this round.</T>;
   const gap = ahead?.points != null && mine.points != null ? ahead.points - mine.points + 1 : null;
   const ahead1 = mine.rank && gap ? `${gap} pts to take ${ordinal(mine.rank - 1)}` : null;
+  // Below ten national cells the player has no place yet: show the way to qualifying instead of "Not placed".
+  const qualifying = guild ? null : leagueQualifying(mine.points, mine.rank, data.phase);
   const look = outlook(mine.rank, mine.toTier, data.tier);
   const left =
     data.phase === "active" ? compactLeft(data.endsAt - data.serverNow) + " left" : data.phase === "final" ? "In review" : "Final";
@@ -211,9 +213,10 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
                 look={(p.look as Record<string, unknown> | null) ?? null}
                 guild={guild}
                 leading={guild && p.emblem ? <Emblem id={p.emblem} width={(42 * 16) / 19} /> : undefined}
-                line={ahead1 ?? m.label}
+                line={ahead1 ?? qualifying?.detail ?? m.label}
                 points={p.points ?? 0}
-                accessibilityLabel={[p.rank ? ordinal(p.rank) : "Not placed", p.name ?? "You", guild ? "Your guild" : "You", ahead1 ?? m.label, p.points != null ? points(p.points) : null].filter(Boolean).join(", ")}
+                progress={qualifying?.progress ?? null}
+                accessibilityLabel={[p.rank ? ordinal(p.rank) : "Not placed", p.name ?? "You", guild ? "Your guild" : "You", ahead1 ?? qualifying?.detail ?? m.label, p.points != null ? points(p.points) : null].filter(Boolean).join(", ")}
                 style={[i ? styles.pinnedAfter : null, styles.pinnedBefore]}
               />
             );

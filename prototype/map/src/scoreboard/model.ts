@@ -60,6 +60,12 @@ export function ownLine(own: OwnStanding, scope: Scope, suppressed: boolean): { 
   return { place: "–", detail: scope === "local" ? "Not shown in Local standings" : "Not shown in National standings", tone: "secondary" };
 }
 
+/** S05, S06: the share of the qualifying cells already claimed, from the server's count; none once qualified. */
+export function qualifyProgress(own: Pick<OwnStanding, "qualified" | "points" | "neededCells">): number | null {
+  if (own.qualified || own.neededCells <= 0) return null;
+  return Math.max(0, own.points) / (Math.max(0, own.points) + own.neededCells);
+}
+
 /** "Round 3 of 8  ·  6 days left", from the server clock so a wrong phone clock never moves a deadline. */
 export function roundLine(view: StandingsView): string {
   const c = view.competition;
