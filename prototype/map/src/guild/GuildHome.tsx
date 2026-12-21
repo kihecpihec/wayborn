@@ -4,13 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
-import { AppText, Button, FlatRow, HeaderIconButton, Icon, Segmented, TextAction, TextField, color, haptics, journeys } from "../ui";
+import { AppText, Button, FlatRow, HeaderIconButton, Icon, Segmented, TextAction, TextField, color, confirmAction, haptics, journeys } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice } from "../social/parts";
 import { useSafety } from "../social/useSafety";
 import { Members, Territory } from "./GuildDetail";
-import { Emblem } from "./parts";
+import { Emblem, useGuildReport } from "./parts";
+import { GuildAboutSheet } from "./AboutSheet";
+import { takeGuildFocus } from "./guildFocus";
 import { useLoad } from "../social/SocialProvider";
 import { useGuild } from "./GuildProvider";
 import { heldText, joinMessage, roleLabel, waitText, OFFLINE_NOTE } from "./model";
@@ -198,8 +200,16 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const ok = view && view.status === "ok" ? view : null;
   const mine = ok?.roster?.find((r) => r.you);
   const [tab, setTab] = useState<"members" | "territory">("members");
+  const [about, setAbout] = useState(false);
   const [note, setNote] = useState("");
   const safety = useSafety(() => void viewLoad.reload());
+  const report = useGuildReport(async (reason) => (await api.report(guild.id, reason))?.status === "ok");
+  // A link to this guild (its old detail route) opens the same segment, or the About sheet, here.
+  useFocusEffect(useCallback(() => {
+    const focus = takeGuildFocus();
+    if (focus === "about") setAbout(true);
+    else if (focus) setTab(focus);
+  }, [setAbout, setTab]));
   const changed = async () => {
     await Promise.all([viewLoad.reload(), refresh()]);
   };
@@ -213,14 +223,42 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
     } else setNote(bad[result.status] ?? "That is not allowed.");
     await changed();
   };
+  // Guild options 04 and 08: the confirmations replace the sheet and cancel back to the same segment.
+  const leave = async () => {
+    const yes = await confirmAction({
+      title: `Leave ${guild.name}?`,
+      message: "You’ll need to wait 24 hours before joining or creating another guild.",
+      confirmLabel: "Leave guild",
+      cancelLabel: "Cancel",
+      destructive: true,
+    });
+    if (!yes) return;
+    const result = await api.leave();
+    if (!result) return setNote(OFFLINE_NOTE);
+    if (result.status === "transfer_first") return setNote("To leave, open a member’s menu and choose Make Leader.");
+    await refresh();
+  };
+  const disband = async () => {
+    const yes = await confirmAction({
+      title: `Disband ${guild.name}?`,
+      message: "All members will lose their membership. You can’t undo this.",
+      confirmLabel: "Disband guild",
+      cancelLabel: "Cancel",
+      destructive: true,
+    });
+    if (!yes) return;
+    const result = await api.disband();
+    if (!result) return setNote(OFFLINE_NOTE);
+    await refresh();
+  };
   const spec = { walker: "Walker", runner: "Runner", cyclist: "Cyclist" }[state.specialization ?? "walker"];
-  const message = note || safety.message;
+  const message = note || report.message || safety.message;
   return (
     <TabScreen
       title="Guild"
       testID="guild-screen"
-      headerAccessory={<HeaderIconButton testID="guild-more" icon="more" size={24} accessibilityLabel="Guild details and options"
-        onPress={() => router.push({ pathname: "/guild/[id]", params: { id: guild.id } })} />}
+      headerAccessory={<HeaderIconButton testID="guild-more" icon="more" size={24} accessibilityLabel={`About ${guild.name} and options`}
+        onPress={() => setAbout(true)} />}
     >
       {/* Frontier review 05, 06: Frontier at 112, the guild at 246, Members / Territory at 331 and the open one under it. */}
       <FrontierCard />
@@ -274,6 +312,19 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
           <Territory home name={guild.name} />
         </>
       )}
+      {ok && state.role ? (
+        <GuildAboutSheet
+          view={ok}
+          role={state.role}
+          open={about}
+          onClose={() => setAbout(false)}
+          onEdit={() => router.push("/guild/edit")}
+          onReport={report.start}
+          onLeave={() => void leave()}
+          onDisband={() => void disband()}
+        />
+      ) : null}
+      {report.picker}
       {safety.picker}
     </TabScreen>
   );

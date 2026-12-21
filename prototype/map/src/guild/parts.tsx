@@ -1,8 +1,8 @@
 // Shared pieces of the guild screens: the pixel emblems (six originals, nearest-neighbour), guild rows (GLD-01), roster rows
 // (GLD-07) and the report picker. Players are drawn with the shared portrait of the social screens.
 import { useState, type ReactNode } from "react";
-import { Image, Modal, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
-import { AppText, Chip, FlatRow, color, palette, radius } from "../ui";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { ActionSheet, AppText, Chip, FlatRow, color, palette, radius } from "../ui";
 import { Portrait, REPORT_REASONS } from "../social/parts";
 import { formatArea } from "../progressDisplay";
 import { roleLabel } from "./model";
@@ -78,30 +78,21 @@ export function RosterRow({ entry, share, trailing }: { entry: RosterEntry; shar
   );
 }
 
-/** Report a guild: the four M6 reasons, as in the player report picker. */
+/** Report a guild (Guild options 03, 16): the four M6 reasons in the shared action sheet. */
 export function useGuildReport(send: (reason: string) => Promise<boolean>) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const pick = async (reason: string) => {
-    setOpen(false);
     setMessage((await send(reason)) ? "Thanks. Your report was sent for review." : "Can't send the report right now. Try again later.");
   };
   const picker = (
-    <Modal transparent visible={open} animationType="fade" onRequestClose={() => setOpen(false)}>
-      <Pressable style={styles.scrim} onPress={() => setOpen(false)} accessibilityLabel="Close report">
-        <View style={styles.sheet} accessibilityViewIsModal>
-          <AppText variant="cardTitle" style={styles.sheetTitle} accessibilityRole="header">Report this guild</AppText>
-          {REPORT_REASONS.map((item) => (
-            <Pressable key={item.reason} accessibilityRole="button" style={styles.sheetItem} onPress={() => void pick(item.reason)}>
-              <AppText variant="rowLabel">{item.label}</AppText>
-            </Pressable>
-          ))}
-          <Pressable accessibilityRole="button" style={styles.sheetItem} onPress={() => setOpen(false)}>
-            <AppText variant="rowLabel" tone="textSecondary">Cancel</AppText>
-          </Pressable>
-        </View>
-      </Pressable>
-    </Modal>
+    <ActionSheet
+      title="Report this guild"
+      open={open}
+      onClose={() => setOpen(false)}
+      testID="guild-report-sheet"
+      actions={REPORT_REASONS.map((item) => ({ label: item.label, onPress: () => void pick(item.reason) }))}
+    />
   );
   return { start: () => setOpen(true), picker, message };
 }
@@ -116,8 +107,4 @@ const styles = StyleSheet.create({
   bar: { width: "100%", height: 6, borderRadius: 3, backgroundColor: color.surfaceRaised, overflow: "hidden" },
   fill: { height: 6, borderRadius: 3, backgroundColor: palette.territoryGuild },
   fillYou: { backgroundColor: color.accent },
-  scrim: { flex: 1, backgroundColor: "#0a122466", justifyContent: "center", paddingHorizontal: 32 },
-  sheet: { backgroundColor: color.surfaceSheet, borderRadius: radius.sheet / 1.5, overflow: "hidden", borderWidth: 1, borderColor: color.strokeSheet },
-  sheetTitle: { padding: 18, paddingBottom: 8 },
-  sheetItem: { minHeight: 52, justifyContent: "center", paddingHorizontal: 20 },
 });

@@ -1,4 +1,4 @@
-# Guild options · Design review
+# Guild options · Approved design
 
 [Editable OpenPencil file](Guild.fig) · [Interactive comparison](review.html) · [Current Guild home](../frontier-review/README.md)
 
@@ -6,7 +6,7 @@
 
 ## Review paths
 
-The [OpenPencil page](Guild.fig) has four rows of four editable 390 × 844 pt frames. These are review designs. The existing app still uses the previous details route. Names, roles and totals are illustrative.
+The [OpenPencil page](Guild.fig) has four rows of four editable 390 × 844 pt frames. Ismar approved them on 21 December 2026 and they are built ([implementation record](../../docs/journeys-implementation.md#guild-options--one-home-for-members-and-territory), [comparisons](../../docs/evidence/guild-options/README.md)). Names, roles and totals are illustrative.
 
 | Start | First tap | Next steps |
 | --- | --- | --- |

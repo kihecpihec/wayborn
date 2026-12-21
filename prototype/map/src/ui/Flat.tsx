@@ -2,7 +2,7 @@
 // backgrounds, one quiet rule between groups, a row of three figures and short section
 // heads. Presentational: values and callbacks only.
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { AppText, type AppTextProps } from "./AppText";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
@@ -181,11 +181,12 @@ export function ArtRow({ art, note, ...row }: Omit<FlatRowProps, "leading" | "tr
  * A rounded note with a leading icon (design/journeys 06 "Saved on this device…", 43 "Friends can see…"):
  * 354 pt wide on a 390 pt screen, Inter SemiBold 14 beside a 20 pt icon.
  */
-export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, alert, testID }: {
+export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, alert, testID, textStyle }: {
   icon: IconName;
   iconColor?: string;
   text: string;
   minHeight?: number;
+  textStyle?: StyleProp<TextStyle>;
   /** Announces the text as an alert. Only the text carries the role: on web the icon is a glyph that must not join it. */
   alert?: boolean;
   testID?: string;
@@ -196,7 +197,7 @@ export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, al
       <AppText
         variant="rowDetail"
         tone="textPrimary"
-        style={styles.noticeText}
+        style={[styles.noticeText, textStyle]}
         accessibilityRole={alert ? "alert" : undefined}
         accessibilityLiveRegion={alert ? "polite" : undefined}
       >
