@@ -1314,12 +1314,12 @@ const guildWith = (name: string, emblem: string, description: string, members: [
   return id;
 };
 
-test("Page 12: Guild life as a member, officer and leader (U02, U03, U14, U07, U09, U10, U08, U11, U12, U05, U06)", async ({ page }) => {
+test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)", async ({ page }) => {
   shotsOnly();
-  test.setTimeout(300_000);
+  test.setTimeout(420_000);
   page.setDefaultTimeout(20_000);
-  // No tab bar on the guild screens: the home indicator's 34 pt are the bottom inset.
-  await emulateSafeArea(page, { top: 52, bottom: 34 });
+  // The Guild tab: the tab bar covers the home indicator (as in review 05).
+  await emulateSafeArea(page, { top: 52, bottom: 0 });
   await stubGps(page, "forbid");
   sql(`delete from guilds where name_key in ('heron', 'northgate')`);
   const me = await newPlayer(page, "Trailkeeper");
@@ -1342,43 +1342,105 @@ test("Page 12: Guild life as a member, officer and leader (U02, U03, U14, U07, U
   await capture(me, ground.slice(20), ground);
   await capture(tine, gridDisk(latLngToCell(-50 + Math.random() * 6, -150 + Math.random() * 300, 11), 2));
   for (const friend of [luka, tine, eva, nika]) befriend(me, friend);
+  const confirm = () => page.getByTestId("confirm-sheet");
+  const cancel = () => confirm().getByRole("button", { name: "Cancel" }).click();
+  const about = async () => {
+    await page.getByTestId("guild-more").click();
+    await expect(page.getByTestId("guild-about-sheet")).toBeVisible();
+    await expect(page.getByTestId("guild-about-sheet")).toContainText(/3\s*Walkers/);
+  };
+  const selected = (tab: "members" | "territory") => expect(page.getByTestId(`guild-${tab}-tab`)).toHaveAttribute("aria-selected", "true");
   try {
-    await goals(page, `/guild/${heron}?tab=members`, "guild-detail-screen");
+    // Officer: Members (01), About Heron (02), Report (03) and Leave (04) from the header.
+    await goals(page, "/guild", "guild-screen");
     await expect(page.getByTestId("request-Nika")).toBeVisible();
-    await shot(page, "U02");
-    await page.getByRole("tab", { name: "Territory", exact: true }).click();
-    await expect(page.getByTestId("guild-show-on-map")).toBeVisible();
-    await shot(page, "U03");
+    await page.waitForTimeout(1_500);
+    await shot(page, "G01");
+    await about();
+    await expect(page.getByRole("menuitem", { name: "Edit guild" })).toHaveCount(0);
+    await shot(page, "G02");
+    await page.getByRole("menuitem", { name: "Report guild" }).click();
+    await expect(page.getByTestId("guild-report-sheet")).toContainText("Inappropriate name");
+    await shot(page, "G03");
+    await page.getByTestId("guild-report-sheet").getByRole("button", { name: "Cancel" }).click();
+    await about();
+    await page.getByRole("menuitem", { name: "Leave guild" }).click();
+    await expect(confirm()).toContainText("You’ll need to wait 24 hours before joining or creating another guild.");
+    await shot(page, "G04");
+    await cancel();
+    await selected("members");
+    // Territory (13) and the same sheet over it (14); Done returns to Territory.
+    await page.getByTestId("guild-territory-tab").click();
+    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await shot(page, "G13");
+    await about();
+    await shot(page, "G14");
+    await page.getByTestId("guild-about-sheet").getByRole("button", { name: "Done" }).click();
+    await selected("territory");
+    // A link to the viewer's own guild opens the Guild tab, never a second copy of it.
+    await goals(page, `/guild/${heron}?tab=territory`, "guild-screen");
+    await selected("territory");
+    await expect(page.getByTestId("guild-detail-screen")).toHaveCount(0);
+    await goals(page, `/guild/${heron}`, "guild-screen");
+    await expect(page.getByTestId("guild-about-sheet")).toBeVisible();
+
+    // Leader of six: Maja an officer, Nika a member with less ground than Luka.
+    sql(`update guild_members set role = 'officer' where user_id = '${maja}'; update guild_members set role = 'leader' where user_id = '${me}';
+         delete from guild_requests where user_id = '${nika}'; delete from guild_members where user_id = '${eva}';
+         insert into guild_members(user_id,guild_id,role,specialization) values ('${nika}','${heron}','member','walker')`);
+    await capture(nika, gridDisk(latLngToCell(-40 + Math.random() * 6, -150 + Math.random() * 300, 11), 1));
+    await goals(page, "/guild", "guild-screen");
+    await expect(page.getByTestId("member-Nika")).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await shot(page, "G09");
+    await page.getByRole("button", { name: "More for Luka" }).click();
+    await shot(page, "G10");
+    await page.getByRole("menuitem", { name: "Make Leader" }).click();
+    await expect(confirm()).toContainText("Luka will become the leader of Heron.");
+    await shot(page, "G11");
+    await cancel();
+    await page.getByRole("button", { name: "More for Luka" }).click();
+    await page.getByRole("menuitem", { name: "Remove from guild" }).click();
+    await expect(confirm()).toContainText("Luka will have to wait 24 hours before joining or creating another guild.");
+    await shot(page, "G12");
+    await cancel();
+    // The leader's sheet: Edit, Report, Disband and how to leave (15), then Report (16).
+    await about();
+    await expect(page.getByRole("menuitem", { name: "Leave guild" })).toHaveCount(0);
+    await expect(page.getByTestId("guild-about-sheet")).toContainText("To leave, open a member’s menu and choose Make Leader.");
+    await shot(page, "G15");
+    await page.getByTestId("guild-about-sheet").getByRole("button", { name: "Done" }).click();
+    await selected("members");
+    // Territory (05), its sheet (06), Report (16) and Disband (08).
+    await page.getByTestId("guild-territory-tab").click();
+    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await shot(page, "G05");
+    await about();
+    await shot(page, "G06");
+    await page.getByRole("menuitem", { name: "Report guild" }).click();
+    await expect(page.getByTestId("guild-report-sheet")).toBeVisible();
+    await shot(page, "G16");
+    await page.getByTestId("guild-report-sheet").getByRole("button", { name: "Cancel" }).click();
+    await selected("territory");
+    await about();
+    await page.getByRole("menuitem", { name: "Disband guild" }).click();
+    await expect(confirm()).toContainText("All members will lose their membership.");
+    await shot(page, "G08");
+    await cancel();
+    await selected("territory");
+
+    await about();
+    await page.getByRole("menuitem", { name: "Edit guild" }).click();
+    await expect(page.getByTestId("guild-description").getByRole("textbox")).toHaveValue("Waders of the river bend");
+    // Pushed screens: no tab bar, so the home indicator's 34 pt are the bottom inset (applied on load).
+    await emulateSafeArea(page, { top: 52, bottom: 34 });
+    await goals(page, "/guild/edit", "create-guild-screen");
+    await shot(page, "G07");
     await goals(page, `/guild/${northgate}?from=profile`, "guild-detail-screen");
     await expect(page.getByTestId("guild-back")).toBeVisible();
     await shot(page, "U14");
-
-    // The leader's menus and confirmations.
-    sql(`update guild_members set role = 'officer' where user_id = '${maja}'; update guild_members set role = 'leader' where user_id = '${me}'`);
-    await goals(page, `/guild/${heron}`, "guild-detail-screen");
-    await page.getByTestId("guild-detail-menu").click();
-    await shot(page, "U07");
-    await page.getByRole("menuitem", { name: "Leave guild" }).click();
-    await expect(page.getByTestId("confirm-sheet")).toBeVisible();
-    await shot(page, "U09");
-    await page.getByTestId("confirm-sheet").getByRole("button", { name: "Cancel" }).click();
-    await page.getByTestId("guild-detail-menu").click();
-    await page.getByRole("menuitem", { name: "Disband guild" }).click();
-    await shot(page, "U10");
-    await page.getByTestId("confirm-sheet").getByRole("button", { name: "Cancel" }).click();
-    await page.getByRole("tab", { name: "Members", exact: true }).click();
-    await page.getByRole("button", { name: "More for Luka" }).click();
-    await shot(page, "U08");
-    await page.getByRole("menuitem", { name: "Make Leader" }).click();
-    await shot(page, "U11");
-    await page.getByTestId("confirm-sheet").getByRole("button", { name: "Cancel" }).click();
-    await page.getByRole("button", { name: "More for Luka" }).click();
-    await page.getByRole("menuitem", { name: "Remove from guild" }).click();
-    await shot(page, "U12");
-    await page.getByTestId("confirm-sheet").getByRole("button", { name: "Cancel" }).click();
-    await goals(page, "/guild/edit", "create-guild-screen");
-    await expect(page.getByTestId("guild-description").getByRole("textbox")).toHaveValue("Waders of the river bend");
-    await shot(page, "U05");
     sql(`insert into guild_invites(guild_id,invitee,inviter) values ('${heron}','${tine}','${me}')`);
     await goals(page, "/guild/invite", "guild-invite-screen");
     await expect(page.getByTestId("invite-Tine")).toContainText("Invited");

@@ -1273,7 +1273,7 @@ links stay live, and "contributors" returns in every other state.
 | Frame | Deviation | Reason | Decision needed |
 | --- | --- | --- | --- |
 | 05 | The join request shows no specialization line ("Walker") | The requests read returns no specialization (U02) | Contract |
-| 05, overflow | The overflow still opens the guild detail with About, Members and Territory, so Members and Territory appear twice | The review keeps details and management there; its tabs are not redrawn | Design |
+| 05, overflow | Resolved by [Guild options](#guild-options--one-home-for-members-and-territory): the overflow opens one About sheet | — | None |
 | 08 | Recording, paused, interrupted and sheet states keep the 24 pt bar above the sheet | Only the idle frame is designed | Design |
 | 01 to 06 | Avatars, looks, names, points, areas and the territory silhouette come from fixtures | Illustrative data | None |
 | All | Chromium text rendering, the web development button and no iOS status bar or home indicator | Web harness | None |
@@ -1290,3 +1290,43 @@ From `prototype/map` on the disposable stack, `ui/journeys-screenshots.spec.ts` 
 `ui/scoreboard-screenshots.spec.ts` and `ui/m7-screenshots.spec.ts` now reach the guild league through Leagues ›
 Guild and the roster inline. The [comparisons](evidence/frontier-review/README.md) put the export on the
 left and Chromium on the right. They are web evidence only; there is no device evidence yet.
+
+## Guild options · One home for Members and Territory
+
+Ismar approved the 16 [Guild options frames](../design/guild-options/README.md) on 21 December 2026 (decision register).
+Members and Territory now appear only on the Guild tab. No contract, migration or permission changes; the server still
+enforces every action.
+
+| Frames | State | Status |
+| --- | --- | --- |
+| 01, 13 / 09, 05 | Officer and leader on Members and Territory | Built (`GuildHome`); 09 has its own spacing without requests |
+| 02, 14 / 06, 15 | "…" opens About Heron: the guild's line, the mix, the joining policy, then the role's actions and Done | Built (`GuildAboutSheet` on the shared `ActionSheet`) |
+| 03, 16 | Report this guild: four reasons without icons, Cancel | Built (`useGuildReport` now uses `ActionSheet`, also for other guilds) |
+| 04 | Leave Heron?: "You’ll need to wait 24 hours before joining or creating another guild." | Built; the 24-hour wait is TEAM-09 on the server |
+| 07 | Edit guild from the leader's sheet | Existing screen |
+| 08, 11 | Disband and Transfer leadership confirmations | Existing copy |
+| 10, 12 | Luka's row menu; Remove Luka?: "Luka will have to wait 24 hours before joining or creating another guild." | Built |
+
+A leader with other members gets Edit, Report and Disband plus "To leave, open a member’s menu and choose Make
+Leader." A leader alone, where the server allows leaving, gets Leave guild and no hint. Closing a sheet or
+confirmation keeps the open segment. The old route `/guild/[id]` for the viewer's own guild returns to the Guild
+tab: `?tab=members` or `?tab=territory` opens that segment and a plain link opens the About sheet. Other guilds
+(U01, U13, U14) keep their public page.
+
+### Deviations
+
+| Frame | Deviation | Reason | Decision needed |
+| --- | --- | --- | --- |
+| 01 | The join request shows no specialization line ("Walker") | The requests read returns no specialization (U02) | Contract |
+| 09, 10, 12 | The roster shows all six members; the frame draws four | Real data | None |
+| Leader alone | Leave guild instead of the hand-over note | Undrawn state; the server lets a sole leader leave | None |
+| 04, 08, 11, 12 | The web card stands in for the native alert | Web harness | None |
+| All | Fixture looks, areas and silhouette; Chromium text rendering | Illustrative data, web harness | None |
+
+### Evidence
+
+`Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)` on the disposable stack walks every frame as an
+officer and then a leader. It checks the 24-hour copy, that Done and Cancel keep the segment, and that the old links
+open the Guild tab with no details screen. The [comparisons](evidence/guild-options/README.md) put the export on the left
+and Chromium on the right. `ui/m7-screenshots.spec.ts` and `ui/guild-map.spec.ts` follow the new flow, and
+`src/guildFocus.test.ts` covers the hand-off. Web evidence only; there is no device evidence yet.

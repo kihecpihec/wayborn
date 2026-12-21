@@ -129,30 +129,35 @@ test('M7 screenshots', async ({ page }) => {
   await page.getByRole('button', { name: `More for ${tine.name}` }).click();
   await shot(page, '08-member-menu');
   await page.getByRole('menuitem', { name: 'Remove from guild' }).filter({ visible: true }).first().click();
+  await expect(page.getByTestId('confirm-sheet')).toContainText('wait 24 hours');
   await shot(page, '09-remove-confirmation');
-  await page.getByRole('button', { name: 'Keep' }).filter({ visible: true }).first().click();
+  await page.getByTestId('confirm-sheet').getByRole('button', { name: 'Cancel' }).click();
   await page.goto('/guild/' + heron + '?tab=territory');
   await expect(page.getByTestId('guild-show-on-map')).toBeVisible();
   await shot(page, '10-guild-territory');
+  // Guild options: a link to the own guild opens the About sheet on the Guild tab.
   await page.goto('/guild/' + heron);
+  await expect(page.getByTestId('guild-about-sheet')).toBeVisible();
   await shot(page, '11-guild-about-member');
   // Leadership passes to the viewer (a Leader's menu, proposals 6 and 7).
   await admin.from('guild_members').update({ role: 'officer' }).eq('user_id', maja.id);
   await admin.from('guild_members').update({ role: 'leader' }).eq('user_id', viewer.id);
-  await page.reload();
-  await page.getByTestId('guild-detail-menu').click();
+  await page.goto('/');
+  await guildTab();
+  await page.getByTestId('guild-more').click();
+  await expect(page.getByTestId('guild-about-sheet')).toContainText('To leave, open a member’s menu and choose Make Leader.');
   await shot(page, '12-guild-menu-leader');
   await page.getByRole('menuitem', { name: 'Disband guild' }).filter({ visible: true }).first().click();
   await shot(page, '13a-disband-confirmation');
-  await page.getByRole('button', { name: 'Keep' }).filter({ visible: true }).first().click();
+  await page.getByTestId('confirm-sheet').getByRole('button', { name: 'Cancel' }).click();
   await page.goto('/guild/edit');
   await expect(page.getByTestId('guild-create-submit')).toBeVisible();
   await shot(page, '13b-edit-guild');
+  // A leader with members hands over first, so the sheet offers no Leave (Guild options 06).
   await page.goto('/guild/' + heron);
-  await page.getByTestId('guild-detail-menu').click();
-  await page.getByRole('menuitem', { name: 'Leave guild' }).filter({ visible: true }).first().click();
-  await shot(page, '13c-leave-confirmation');
-  await page.getByRole('button', { name: 'Stay' }).filter({ visible: true }).first().click();
+  await expect(page.getByTestId('guild-about-sheet')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Leave guild' })).toHaveCount(0);
+  await shot(page, '13c-leave-hint');
   await page.goto('/guild/invite');
   await expect(page.getByTestId(`invite-${maja.name}`)).toBeVisible();
   await shot(page, '14-invite-friend');

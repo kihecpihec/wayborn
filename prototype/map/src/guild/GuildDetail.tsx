@@ -1,10 +1,11 @@
-// Guild details (GLD-07, design/journeys U01 to U14): About for everyone; Members and Territory for members only. The roster
-// never reaches a non-member (D26 point 6). Leader and Officer actions live in the member menus; the server enforces them.
-import { useMemo, useState } from "react";
+// Guild details (GLD-07, design/journeys U01, U13, U14): another guild's public About. The viewer's own guild lives on the
+// Guild tab (Guild options), so this route sends a member there. Members and Territory below are the Guild tab's panels;
+// the roster never reaches a non-member (D26 point 6) and the server enforces every action.
+import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, Figures, FlatRow, InfoNotice, LandscapeHero, Segmented, color, confirmAction, haptics } from "../ui";
+import { AppText, BlockHead, Button, Figures, FlatRow, InfoNotice, LandscapeHero, color, confirmAction, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
 import { focusBounds, requestMapFocus } from "../map/mapFocus";
 import { ActionMenu, Notice, OfflineNotice, PlayerPortrait, type MenuItem } from "../social/parts";
@@ -14,17 +15,15 @@ import { ZoneImage } from "../territory/ZoneImage";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { Emblem, useGuildReport } from "./parts";
 import { useGuild } from "./GuildProvider";
+import { requestGuildFocus } from "./guildFocus";
 import { joinMessage, MAX_MEMBERS, OFFLINE_NOTE, roleLabel, zoneCount, zonesText } from "./model";
 import type { GuildView, RosterEntry, StaffView } from "./types";
-
-type Tab = "about" | "members" | "territory";
 
 export function GuildDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id: string; tab?: string; from?: string }>();
   const id = String(params.id);
   const { api, state, refresh } = useGuild();
-  const [tab, setTab] = useState<Tab>(params.tab === "members" || params.tab === "territory" ? params.tab : "about");
   const [note, setNote] = useState("");
   const viewLoad = useLoad(() => api.view(id), id);
   const view = viewLoad.data;
@@ -34,63 +33,20 @@ export function GuildDetailScreen() {
 
   const ok = view && view.status === "ok" ? view : null;
   const member = ok?.member === true;
-  const role = ok?.role ?? null;
   const report = useGuildReport(async (reason) => (await api.report(id, reason))?.status === "ok");
   const changed = async () => {
     await Promise.all([load(), refresh()]);
   };
-  const run = async (task: () => Promise<{ status: string } | null>, done: string, bad: Record<string, string> = {}) => {
-    const result = await task();
-    if (!result) setNote(OFFLINE_NOTE);
-    else if (result.status === "ok") {
-      haptics.confirmed();
-      setNote(done);
-    } else setNote(bad[result.status] ?? "That is not allowed.");
-    await changed();
-  };
+  // Guild options: the viewer's own guild lives on the Guild tab only. A link here opens its Members or Territory there,
+  // or the About sheet, so no second copy of the guild is ever shown.
+  useEffect(() => {
+    if (!member) return;
+    requestGuildFocus(params.tab === "members" || params.tab === "territory" ? params.tab : "about");
+    router.dismissTo("/guild");
+  }, [member, params.tab, router]);
 
-  const leave = async () => {
-    const yes = await confirmAction({
-      title: `Leave ${ok?.guild.name}?`,
-      message: "You’ll leave this guild and lose access to its member tools.",
-      confirmLabel: "Leave guild",
-      cancelLabel: "Cancel",
-      destructive: true,
-    });
-    if (!yes) return;
-    const result = await api.leave();
-    if (!result) return setNote(OFFLINE_NOTE);
-    if (result.status === "transfer_first") return setNote("Make someone else Leader first (Members > ⋯ > Make Leader).");
-    await refresh();
-    router.dismissAll?.();
-    router.replace("/guild");
-  };
-  const disband = async () => {
-    const yes = await confirmAction({
-      title: `Disband ${ok?.guild.name}?`,
-      message: "All members will lose their membership. You can’t undo this.",
-      confirmLabel: "Disband guild",
-      cancelLabel: "Cancel",
-      destructive: true,
-    });
-    if (!yes) return;
-    const result = await api.disband();
-    if (!result) return setNote(OFFLINE_NOTE);
-    await refresh();
-    router.replace("/guild");
-  };
-
-  // design/journeys U07: Edit guild, Report guild, Leave guild, Disband guild; a non-member can only report.
-  const menu = ok
-    ? member
-      ? [
-          ...(role === "leader" ? [{ label: "Edit guild", icon: "settings" as const, onPress: () => router.push("/guild/edit") }] : []),
-          { label: "Report guild", icon: "flag" as const, onPress: () => report.start() },
-          { label: "Leave guild", icon: "signOut" as const, destructive: true, onPress: () => void leave() },
-          ...(role === "leader" ? [{ label: "Disband guild", icon: "trash" as const, destructive: true, onPress: () => void disband() }] : []),
-        ]
-      : [{ label: "Report guild", icon: "flag" as const, onPress: () => report.start() }]
-    : [];
+  // design/journeys U07 for a guild that isn't yours: only Report.
+  const menu = ok && !member ? [{ label: "Report guild", icon: "flag" as const, onPress: () => report.start() }] : [];
   const otherGuild = !!ok && !member && !!state?.guild && state.guild.id !== ok.guild.id;
   const message = note || report.message || safety.message;
   return (
@@ -101,7 +57,7 @@ export function GuildDetailScreen() {
       accessory={menu.length ? <ActionMenu label="Guild options" title="Guild options" items={menu} testID="guild-detail-menu" /> : undefined}
     >
       {failed && !view ? <OfflineNotice what="this guild" retry={() => void load()} /> : null}
-      {!view && !failed ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {(!view && !failed) || member ? <AppText tone="textSecondary">Loading…</AppText> : null}
       {view?.status === "not_found" ? (
         <Notice title="Guild not available" body="This guild is gone, or you can no longer see it." action={{ label: "Back to Guild", onPress: () => router.replace("/guild") }} />
       ) : null}
@@ -109,7 +65,7 @@ export function GuildDetailScreen() {
         <OtherGuild view={ok} own={state!.guild!.name} message={message} back={() => router.back()} backLabel={params.from === "profile" ? "Back to profile" : "Back"} />
       ) : ok && !member && (ok.requested || state?.pending.some((p) => p.guild.id === ok.guild.id)) ? (
         <RequestSent view={ok} message={message === joinMessage("requested") ? "" : message} onChanged={changed} setNote={setNote} />
-      ) : ok ? (
+      ) : ok && !member ? (
         <>
           <LandscapeHero source={BACKDROP_STILLS.harvest} height={174} fadeTop={66.1} fadeBottom={87} style={styles.hero}>
             <View style={styles.crest}>
@@ -121,24 +77,8 @@ export function GuildDetailScreen() {
               <AppText variant="explanation">{formatArea(ok.guild.areaM2)}</AppText>
             </View>
           </LandscapeHero>
-          {member ? (
-            <View style={styles.sections}>
-              <Segmented<Tab>
-                label="Guild sections"
-                value={tab}
-                onChange={setTab}
-                options={[{ value: "about", label: "About" }, { value: "members", label: "Members" }, { value: "territory", label: "Territory" }]}
-              />
-            </View>
-          ) : null}
           {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" style={styles.message}>{message}</AppText> : null}
-          {tab === "about" || !member ? (
-            <About view={ok} waitMs={state?.waitMs ?? 0} onChanged={changed} setNote={setNote} />
-          ) : tab === "members" ? (
-            <Members view={ok} onChanged={changed} setNote={setNote} run={run} safety={safety} />
-          ) : (
-            <Territory name={ok.guild.name} />
-          )}
+          <About view={ok} waitMs={state?.waitMs ?? 0} onChanged={changed} setNote={setNote} />
         </>
       ) : null}
       {report.picker}
@@ -300,7 +240,7 @@ export function Members({ view, onChanged, setNote, run, safety, home = false }:
   };
   const guild = view.guild.name;
   const remove = async (name: string) => {
-    const yes = await confirmAction({ title: `Remove ${name}?`, message: `${name} will lose access to ${guild}’s guild tools.`, confirmLabel: "Remove from guild", cancelLabel: "Cancel", destructive: true });
+    const yes = await confirmAction({ title: `Remove ${name}?`, message: `${name} will have to wait 24 hours before joining or creating another guild.`, confirmLabel: "Remove from guild", cancelLabel: "Cancel", destructive: true });
     if (yes) await run(() => api.remove(name), `${name} was removed.`);
   };
   const transfer = async (name: string) => {
@@ -343,9 +283,9 @@ export function Members({ view, onChanged, setNote, run, safety, home = false }:
           ))}
         </View>
       ) : null}
-      <View style={home ? (waiting.length ? styles.homeRosterAfter : styles.homeRequests) : waiting.length ? styles.rosterAfter : styles.roster}>
+      <View style={home ? (waiting.length ? styles.homeRosterAfter : styles.homeRosterAlone) : waiting.length ? styles.rosterAfter : styles.roster}>
         <BlockHead title={home ? membersText(view.guild.members) : "Members"} action={staff ? "Invite a friend" : undefined} onAction={() => router.push("/guild/invite")} testID="guild-invite" />
-        <View style={styles.rosterRows}>
+        <View style={[styles.rosterRows, home && !waiting.length && styles.homeRowsAlone]}>
           {roster.map((entry) => {
             const more = actions(entry);
             return (
@@ -433,6 +373,9 @@ const styles = StyleSheet.create({
   // and the roster head 10 under Accept; the figures at 387, the shape at 461, the note at 624 (48 tall), Show on map at 678.
   homeRequests: { marginTop: -5 },
   homeRosterAfter: { marginTop: -4 },
+  // Guild options 09: with no request, "6 members" at 390 and the first member at 431.
+  homeRosterAlone: { marginTop: 1 },
+  homeRowsAlone: { marginTop: 10 },
   homeShape: { marginTop: 2 },
   homeExplored: { marginTop: -11, minHeight: 48, justifyContent: "center" },
   homeShow: { marginTop: -6 },
