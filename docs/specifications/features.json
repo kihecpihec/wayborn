@@ -3591,7 +3591,7 @@
         "One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.",
         "Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.",
         "Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.",
-        "One informed agreement enables separate local and national publication across rounds and seasons until changed in Settings, with no weekly prompt. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.",
+        "Local and national standings are visible by default without a prompt. Preserve separate Settings choices across rounds and seasons. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.",
         "Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.",
         "Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.",
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
@@ -3728,9 +3728,9 @@
         },
         {
           "id": "SCOREBOARD-18",
-          "given": "a qualified player who has not agreed to publication",
-          "when": "they agree once, then the next round and a new season open",
-          "then": "no row is published before agreement and both scopes publish in later rounds without another prompt",
+          "given": "a qualified player with no saved visibility choice",
+          "when": "they open Frontier, switch local off in Settings and enter another round",
+          "then": "both boards initially publish without a prompt and only national stays visible after the change",
           "level": "integration"
         },
         {
@@ -3784,9 +3784,9 @@
         },
         {
           "id": "SCOREBOARD-26",
-          "given": "two accounts with different selections, agreements and positions",
+          "given": "two accounts with different selections, visibility choices and positions",
           "when": "each reads and changes its own settings, including with another user's identifier",
-          "then": "each sees and changes only its own selection, agreement and position",
+          "then": "each sees and changes only its own selection, visibility and position",
           "level": "integration"
         },
         {

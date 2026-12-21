@@ -1026,7 +1026,7 @@ There is no device evidence yet.
 
 | Frame | State | Status |
 | --- | --- | --- |
-| S04 | Activity selector: All activities, Walk, Run and Cycle over the dimmed board | Built (`ActivityFilter`; Android and web; iOS keeps the native action sheet) |
+| S04 | Activity selector: All activities, Walk, Run and Cycle over the dimmed board | Built (`ActivityFilter`; the drawn menu on iOS, Android and web) |
 | S05 | Four cells to qualify: "–", the bar toward ten cells, the rows from 4th | Built |
 | S07 | Private place: "Hidden from Local" and "Change in Settings" under your card | Built (`HiddenLine`) |
 | S10 | In review: "In review" in the gold slot, the lavender card with "Final tomorrow at 01:00" from the server's release time | Built |
@@ -1048,7 +1048,8 @@ View national standings switches the Frontier section.
 
 | Frame | Deviation | Reason | Decision needed |
 | --- | --- | --- | --- |
-| S04 | iOS shows the native action sheet instead of the drawn menu | AGENTS.md: native controls | None |
+| S04 | iOS uses the drawn menu, not a native action sheet, so all platforms match the frame | Owner request, 21 December 2026; differs from the native-controls guidance in AGENTS.md | None |
+| S04 | While the menu is open the pill takes the raised fill and its chevron points up. The menu fades in and grows from the pill (160 ms, closing in 120 ms; Reduce Motion fades only). Tapping above the dim, including the pill, also closes it | Undrawn states; owner approved the open state, 21 December 2026 | None |
 | S08 | Without a recording the line is "Check your connection and try again." The recording banner stays where the shared banner sits, not above the area | Undrawn state; shared banner | None |
 | S08 | When the settings read itself fails, the area and round are unknown, so the header falls back to your saved municipality without a round | No data | None |
 | S12 | With no round at all: "No round yet" / "Rounds start on Mondays. Each season has eight rounds of 14 days." | Undrawn state | Design: confirm |
@@ -1290,6 +1291,34 @@ From `prototype/map` on the disposable stack, `ui/journeys-screenshots.spec.ts` 
 `ui/scoreboard-screenshots.spec.ts` and `ui/m7-screenshots.spec.ts` now reach the guild league through Leagues ›
 Guild and the roster inline. The [comparisons](evidence/frontier-review/README.md) put the export on the
 left and Chromium on the right. They are web evidence only; there is no device evidence yet.
+
+## Frontier qualifying bar
+
+A player now sees how close they are to qualifying for Frontier wherever their own row appears before they qualify. The
+row reuses the bar from frame 01 and fills toward ten cells. No contract, migration, permission or score changes. The
+standings count comes from the server's `neededCells`. The league uses the ten national cells that `league_positions`
+requires for a place (LEAGUES).
+
+| Where | Before | Now |
+| --- | --- | --- |
+| Standings, fewer than five publishers (S06) | "4 cells to qualify", no bar | Same line with the bar. Still no place or gap (SCOREBOARD-08). Once qualified: "Qualified", no bar |
+| Standings board (S05) | "4 cells to qualify" with the bar | Unchanged |
+| Leagues › Individual, unplaced while the round runs | "Not placed", no bar | "4 cells to qualify" with the bar. Placed rows, review and the guild race are unchanged |
+
+### Deviations
+
+| Frame | Deviation | Reason | Decision needed |
+| --- | --- | --- | --- |
+| S06 | A player who has not yet qualified gets the qualifying bar on the lavender row | Requested, so a player sees when they qualify. The frame shows only a qualified player | Design confirmation |
+| 03 | An unplaced player's row says "N cells to qualify" with the bar instead of "Not placed". The race pill still says "Not placed yet" | Same request. Frame 03 shows only a placed player | Design confirmation |
+| 03 | The client words the league threshold with the constant 10 (`LEAGUE_QUALIFYING_CELLS`), not a server field | `league_view` sends no remaining count. Adding one needs a migration | Contract, if the threshold may change |
+
+### Evidence
+
+`src/scoreboardModel.test.ts` (`qualifyProgress`) and `src/leagueTier.test.ts` (`leagueQualifying`). From `prototype/map` on the
+disposable stack, `ui/journeys-screenshots.spec.ts` with `-g "Frontier review: Standings|Frontier F3"`. It checks the bar on
+S05, on S06 before qualifying and on an unplaced league row, and checks there is no bar on qualified S06 or a placed league row.
+[Comparisons](evidence/frontier-qualifying/README.md). This is web evidence only; there is no device evidence yet.
 
 ## Guild options · One home for Members and Territory
 

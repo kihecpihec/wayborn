@@ -508,6 +508,7 @@ describe("ranks and publication", () => {
   test("SCOREBOARD-26 each account reads and changes only its own selection, agreement and position", async () => {
     const one = await player();
     const two = await player("player", false);
+    await rpc(two.client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: 1 });
     const c = await round();
     await start(c);
     await capture(one, cellsIn(11, MARIBOR));
@@ -515,8 +516,8 @@ describe("ranks and publication", () => {
     assert.equal((await rpc(one.client, "scoreboard_select", { p_country: "SI", p_code: MARIBOR })).status, "ok");
     assert.equal((await rpc(two.client, "scoreboard_select", { p_country: "SI", p_code: HOCE })).status, "ok");
     const [s1, s2] = [await settings(one), await settings(two)];
-    assert.deepEqual([s1.municipality, s1.agreed], [MARIBOR, true]);
-    assert.deepEqual([s2.municipality, s2.agreed], [HOCE, false]);
+    assert.deepEqual([s1.municipality, s1.local], [MARIBOR, true]);
+    assert.deepEqual([s2.municipality, s2.local], [HOCE, false]);
     // Settings shows the remembered municipality by name, from the newest usable release.
     assert.deepEqual([s1.municipalityLabel, s2.municipalityLabel], ["Maribor", "Hoče - Slivnica"]);
     assert.equal((await view(one, c, "SI")).own.points, 11);
@@ -590,24 +591,28 @@ describe("selection, agreement and transition", () => {
     assert.equal(sql(`select value from competition_settings where key = 'test_controls'`), "on");
   });
 
-  test("agreement is required once, retries keep choices and the outdated disclosure is refused", async () => {
+  test("SCOREBOARD-18 both scopes default on and legacy retries preserve opt-outs", async () => {
     const p = await player("player", false);
     const others = await many(5);
     const c = await round();
     await start(c);
     for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
-    assert.equal((await rpc(p.client, "scoreboard_visibility_set", { p_local: true, p_national: true, p_revision: 0 })).status, "agreement_required");
-    assert.equal((await rows(others[0], c, MARIBOR)).some((r) => r.name === p.name), false, "nothing is published before agreement");
+    const initial = await settings(p);
+    assert.deepEqual([initial.agreed, initial.local, initial.national], [true, true, true]);
+    for (const scope of [MARIBOR, "SI"])
+      assert.equal((await rows(others[0], c, scope)).some((r) => r.name === p.name), true);
     assert.equal((await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v0" })).status, "outdated");
     const agreed = await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" });
     assert.deepEqual([agreed.agreed, agreed.local, agreed.national], [true, true, true]);
     await rpc(p.client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: agreed.revision });
+    assert.equal((await rows(others[0], c, MARIBOR)).some((r) => r.name === p.name), false);
     const again = await rpc(p.client, "scoreboard_agree", { p_agreement: "scoreboard-disclosure-v1" });
     assert.equal(again.local, false, "a repeated agreement never resets a later choice");
     assert.equal((await rows(others[0], c, "SI")).some((r) => r.name === p.name), true);
     const next = await round();
     await start(next);
     for (const q of [p, ...others]) await capture(q, cellsIn(10, MARIBOR));
+    assert.equal((await rows(others[0], next, MARIBOR)).some((r) => r.name === p.name), false);
     assert.equal((await rows(others[0], next, "SI")).some((r) => r.name === p.name), true, "no new prompt in the next round");
   });
 });
@@ -727,6 +732,7 @@ test("LEAGUES-08 seeded groups lock once and accept mid-round sign-ups", async (
 
 test("LEAGUES-14 repair a locked round without changing peers or publication", async () => {
   const [existing, withdrawn, privatePlayer, reviewer] = await Promise.all([player(), player(), player("player", false), player("reviewer")]);
+  await rpc(privatePlayer.client, "scoreboard_visibility_set", { p_local: false, p_national: false, p_revision: 1 });
   const c = await round();
   await start(c);
   const read = (p: Player) => rpc(p.client, "league_view", { p_competition: c.id });
@@ -755,7 +761,7 @@ test("LEAGUES-14 repair a locked round without changing peers or publication", a
     sql(`update league_seats set pool=999 where competition_id='${c.id}' and player in ('${late.id}','${withdrawn.id}','${privatePlayer.id}')`);
     const peers = (await read(late)).rows.filter((p: Result) => !p.mine);
     assert.deepEqual(peers.map((p: Result) => [p.rank, p.name, p.points, p.look]), [[1,null,null,null],[2,null,null,null]]);
-    assert.equal((await settings(privatePlayer)).agreed, false);
+    assert.equal((await settings(privatePlayer)).national, false);
   } finally {
     sql(`delete from league_rounds where competition_id='${c.id}'`);
   }

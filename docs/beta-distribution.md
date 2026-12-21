@@ -93,7 +93,12 @@ Android:
 First build (order): after steps 1 to 10, run both platform builds once locally with the commands
 above (or push to `dev`). Verify on a physical iPhone and Android: install without Expo Go,
 Google sign-in returns to the app, location permission prompt, then push a JS-only change and
-confirm the app picks up the update after a second launch.
+check which launch runs the update. New beta binaries allow 500 ms for a compatible update
+before using the local bundle. A slower download applies on a subsequent cold launch.
+Test a cached account offline against the 3 s startup budget and verify an interrupted walk
+remains recoverable. On iOS, terminate the map web content process and verify the map
+returns without restarting the app. A stalled document gets one automatic retry before
+the existing tile recovery flow takes over.
 
 ## Cost notes
 

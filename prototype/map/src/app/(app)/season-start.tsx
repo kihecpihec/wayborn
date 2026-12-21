@@ -1,1 +1,1 @@
-export { SeasonStartScreen as default } from "../../scoreboard/SeasonStart";
+export { SeasonStartScreen as default } from "../../scoreboard/SeasonStartScreen";
