@@ -12,7 +12,7 @@ import { AppText as T, Button, FlatRow, Icon, LandscapeHero, color, journeys, us
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { AreaHeader, HiddenLine, PinnedPlace, StandingRow, StandingsLink, StandingsLoading, StandingsPodium, StandingsState } from "./StandingsPieces";
 import { scoreboardApi } from "./api";
-import { countryName, finalLine, ordinal, ownLine, panelState, roundParts, scheduledCopy, type Scope } from "./model";
+import { countryName, finalLine, ordinal, ownLine, panelState, qualifyProgress, roundParts, scheduledCopy, type Scope } from "./model";
 import type { StandingRow as Row, StandingsSettings, StandingsView } from "./types";
 
 import { useAreaHint } from "./useAreaHint";
@@ -191,11 +191,15 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
   const suppressed = state === "suppressed";
   const review = view!.phase === "review";
   const line = ownLine(own, scope, suppressed);
-  // S01: the bar fills toward the next place; S05: toward qualifying. None for the leader or a private place.
+  // S01: the bar fills toward the next place; S05, S06: toward qualifying. None for the leader or a private place,
+  // and while too few players publish (S06) only your own way to qualifying, never a gap to a hidden rival.
+  const toQualify = qualifyProgress(own);
   const progress =
-    !own.qualified && own.neededCells > 0
-      ? own.points / (own.points + own.neededCells)
-      : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
+    toQualify != null
+      ? toQualify
+      : suppressed
+        ? null
+        : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
         ? own.points / (own.points + own.gap)
         : null;
   const ownRow = (
@@ -206,7 +210,7 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
       look={own.look}
       line={review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : suppressed && own.qualified ? "Qualified" : line.detail}
       points={own.points}
-      progress={suppressed ? null : progress}
+      progress={progress}
       tone={review || suppressed ? "lavender" : "mint"}
       accessibilityLabel={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${line.detail}`}
       style={suppressed ? styles.pinnedAfterState : styles.pinned}
