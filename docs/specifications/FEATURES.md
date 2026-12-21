@@ -993,6 +993,7 @@ Rules:
 - Show on map frames only ground inside the player's own revealed map.
 - Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours.
 - Season start (20 December 2026, design/journeys FS03, FS04): when an official season becomes active, every player account gets one season_start inbox event. Its push has its own Frontier switch, on by default, and follows Allow notifications and quiet hours. It reads "The Frontier is open" and "New season has started. Climb the leaderboard!", names no place and opens /inbox. Inbox filters an installed app already uses never return the new kind.
+- After onboarding, automatically request iPhone alert permission once if undecided and account alerts are enabled. Wait for a foreground tab with no adventure or recovery. Never override denial or change delivery preferences. Keep Settings and inbox controls.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -1013,6 +1014,7 @@ Acceptance scenarios:
 - **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
 - **NOTIFY-12** (integration): Given The push service accepted a notification but later reports a device unregistered in its delivery receipt; when the delivery worker checks receipts; then that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours.
 - **NOTIFY-13** (integration): Given An official season becomes active while a player, a player with the Frontier switch off and a reviewer account exist, and the activation is repeated; when the season start is recorded and the delivery worker runs; then each player account has exactly one season_start event; the first player gets one push reading "The Frontier is open" and "New season has started. Climb the leaderboard!" with the path /inbox; the player with the switch off gets no push but keeps the event; the reviewer gets nothing; the existing inbox filters do not return the event.
+- **NOTIFY-14** (domain): Given a signed-in player on a supported phone after onboarding; when a foreground tab becomes idle and permission is checked again on resume; then request once only for undecided permission with alerts enabled, defer during an adventure or recovery and skip unsupported, denied, granted, offline or stale account checks.
 
 ## COMPETITION: Guild competitions and standings
 
@@ -1326,7 +1328,7 @@ Rules:
 
 - Frontier under Guild. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.
 - Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.
-- Explicit player enrollment before start. Freeze groups after previous review, using the start snapshot and scores since start. Balance by seeded shuffle within tier, target 30. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.
+- Every player automatically enters each active league round, including the round in progress and mid-round sign-ups. No join or leave choice. Keep existing seats and guild rosters fixed. Group after previous review, count from the start, seed by tier with target 30 and add later players without moving peers. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.
 - Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.
 - Profile league audience (20 December 2026 follow-up): Only me by default for every player, Friends or Everyone by the player's own choice in Settings › Standings. A profile shows only the player's current confirmed player-league tier (the seat while a round runs, the reviewed result after release), never the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship; Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows no badge, never Bronze. The choice never changes standings or enrollment.
 
@@ -1339,16 +1341,17 @@ Acceptance scenarios:
 - **LEAGUES-01** (integration): Given 30 active Silver members with unique scores; when release twice; then places 1–6 become Gold, 7–24 stay Silver and 25–30 become Bronze with one history row each.
 - **LEAGUES-02** (domain): Given ties spanning positions 6–7 and 24–25 of 30; when calculate cutoffs; then first attainment then sequence decide the ties, six promote and six demote.
 - **LEAGUES-03** (integration): Given nine active and three inactive members; when release; then two promote, two demote, five active and three inactive members hold.
-- **LEAGUES-04** (integration): Given a Bronze last place, Legend first place and late entrant; when a full round closes; then no tier outside the ladder and no mid-round insertion.
+- **LEAGUES-04** (integration): Given a Bronze last place, Legend first place and late entrant; when a full round closes; then the late player has a seat in that round, existing seats stay fixed and no tier goes outside the ladder.
 - **LEAGUES-05** (integration): Given 30 actives with a disqualification before release; when two workers settle then a late flag arrives; then 29 count, six promote and six demote, no further transition.
 - **LEAGUES-06** (integration): Given a new 14-day round starts while the prior round is in review; when a player earns ten national cells before promotion is final; then group remains pending then locks once in the promoted tier with ten points.
 - **LEAGUES-07** (ui): Given a blocked group peer and a reviewed result; when reopen history after reconnect; then show no peer identity or profile link and one final result.
-- **LEAGUES-08** (integration): Given 31 eligible Bronze entrants at the start snapshot; when another enrolls during review and the grouping worker retries; then the original seats form the same groups of 16 and 15 and the new entrant waits for the following round.
+- **LEAGUES-08** (integration): Given 31 eligible Bronze players and no enrollment choices; when grouping runs twice and another player signs up during the active round; then the original groups of 16 and 15 become 16 and 16 without moving any player and the new player has a Bronze seat immediately.
 - **LEAGUES-09** (integration): Given Gold Heron leads four qualifiers in round eight; when review settles once; then Heron promotes to Platinum then starts Silver, independently of player rank.
 - **LEAGUES-10** (integration): Given two roster members claim the same cell and sixteen contribute; when the guild board is read; then count the cell once and sum only the top fifteen contributions.
 - **LEAGUES-11** (integration): Given zero qualifying members; when a round closes; then no one moves.
 - **LEAGUES-12** (integration): Given A seated Silver player who chooses Friends for their league; when a friend, a stranger and a blocked friend open the profile, then the player chooses Only me; then only the friend sees Silver and nothing else about the league; the stranger and the blocked friend see no league; after Only me the friend sees none at the next read.
 - **LEAGUES-13** (integration): Given A player who never chose and a player who chose Everyone without a seat this round; when any signed-in player opens either profile; then neither shows a league badge; nothing defaults to Bronze and the second player's choice is kept for later rounds.
+- **LEAGUES-14** (integration): Given a locked active round with missing seats, an existing seat, an earlier withdrawal, a private player and a reviewer; when automatic entry repairs the round twice and an old client tries to leave; then each player has one seat, the old seat stays fixed, the reviewer is excluded, private scores stay hidden and no choice changes participation.
 
 ## INSPECTION: Revealed owner and equipped item inspection
 

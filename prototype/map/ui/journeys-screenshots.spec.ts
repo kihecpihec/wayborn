@@ -77,6 +77,7 @@ async function seat(player: string, tier: number | null) {
   expect((await admin.rpc("competition_tick", { p_now: new Date().toISOString(), p_competition: round!.id })).data.started).toBe(1);
   sql(`insert into league_rounds(competition_id,locked_at) values ('${round!.id}',now());` +
     (tier === null ? "" : `insert into league_seats(competition_id,player,tier,pool) values ('${round!.id}','${player}',${tier},1);`));
+  return round!.id;
 }
 
 test("Page 00: Profile (01, 53, 56)", async ({ page }) => {
@@ -1562,10 +1563,22 @@ test("Page 14: Player league without a seat (F14)", async ({ page }) => {
   await stubGps(page, "forbid");
   sql("insert into competition_settings values ('test_controls', 'on') on conflict do nothing");
   const me = await newPlayer(page, "Trailkeeper");
-  await seat(me, null);
+  const round = await seat(me, null);
+  await goals(page, "/frontier?page=leagues&section=league", "frontier-leagues");
+  await expect(page.getByText("Players enter automatically. Your rank isn’t available yet.")).toBeVisible();
+  await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
+  await shot(page, "F15-unavailable");
   await goals(page, "/frontier?section=league", "frontier-overview");
-  await expect(page.getByText("Join the next round", { exact: true })).toBeVisible();
+  await expect(page.getByText("League unavailable", { exact: true })).toBeVisible();
+  await expect(page.getByText("Refresh league", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
   await shot(page, "F14");
+  // A retry repairs missing seats in a previously locked round without a client enrollment request.
+  expect(sql(`select public.league_lock('${round}')`)).toBe("locked");
+  await page.getByText("Refresh league", { exact: true }).click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Bronze league");
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
+  await shot(page, "S23-recovered");
 });
 
 test("Page 15: Searching for GPS too long, search interrupted (E02, E03)", async ({ page }) => {

@@ -503,8 +503,10 @@ export async function exerciseCaptureRecovery() {
   const [a, b] = await players(2);
   const [unnamed] = await players(1, false);
   const world = place();
+  // The CLI's explicit --workdir overrides SUPABASE_WORKDIR. Keep recovery on the fixture stack.
+  const workdir = process.env.SUPABASE_WORKDIR || fileURLToPath(root);
   const run = (player: Player, apply: boolean) =>
-    recoverCaptures(cliQuery("--local", fileURLToPath(root)), apply, player.accountId);
+    recoverCaptures(cliQuery("--local", workdir), apply, player.accountId);
   const xp = async (player: Player) =>
     (await player.client.from("progress").select("xp, cursor").single()).data as { xp: number; cursor: number };
   try {

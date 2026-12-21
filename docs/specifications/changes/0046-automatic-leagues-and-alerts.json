@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "LEAGUES",
+      "before": "ab4df3c21a614624d4e587f319c299184bae378b6497aac41a8e13ecfb2ae0d4",
+      "after": "e1a48965f6847de26dba5361c9469c48fc110da48a369dabe4d7b3124cd3b3a5",
+      "rationale": "Ismar, 21 December 2026. Every player enters automatically, including now and after sign-up during a round.",
+      "impact": "Revises LEAGUES-04 and 08 to admit late players immediately and adds LEAGUES-14 for upgrade and access. Preserves ten-cell qualification and guild locks.",
+      "review": "Check late arrivals, concurrent retries, prior opt-outs, publication, reviewer exclusion, fixed peers and settled history."
+    },
+    {
+      "feature": "NOTIFY",
+      "before": "8a851b4ed2fbe6b95c022194f04f4bc6b9a9de631789d7d0afaa466d50d19450",
+      "after": "3944df7347d90489d03829405738bdafb1786fe27ee23c62c2622f3c533eb378",
+      "rationale": "Ismar, 21 December 2026. Automatically ask players for phone notification permission.",
+      "impact": "Adds NOTIFY-14 for the iOS permission decision. No new custom screen or delivery defaults.",
+      "review": "Check foreground timing, account boundaries, denial, settings and recovery. Device confirmation remains separate."
+    }
+  ]
+}

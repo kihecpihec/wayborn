@@ -176,6 +176,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await shot(page,"S26-no-guild");
   await page.getByRole("tab",{name:"League",exact:true}).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
   await shot(page,"S23-league");
   // F15: the league heading opens the ladder; the current rank is the seat's tier only.
   await page.getByTestId("league-ranks").click();

@@ -98,3 +98,32 @@ test("equal-time pagination does not revoke older IDs and an authorized card rep
   assert.deepEqual(page, [{kind:"card",card:card("b",100)}]);
   assert.deepEqual(mergeFeed([{id:"a",sharedAt:100}], [card("a",100)], true), [{kind:"card",card:card("a",100)}]);
 });
+
+test("NOTIFY-14 automatic alerts wait for an idle foreground and an undecided phone", async () => {
+  const { automaticPrompt, idleForAlerts } = await import("./social/automaticPrompt.ts");
+  for (const phase of ["waiting", "active", "paused", "interrupted"] as const) {
+    assert.equal(idleForAlerts("/", phase, true, 0), false);
+  }
+  assert.equal(idleForAlerts("/", "idle", true, 1), false);
+  assert.equal(idleForAlerts("/", "idle", false, 0), false);
+  assert.equal(idleForAlerts("/season-start", "idle", true, 0), false);
+  assert.equal(idleForAlerts("/profile/notifications", "idle", true, 0), false);
+  assert.equal(idleForAlerts("/guild", "finished", true, 0), true);
+  assert.equal(idleForAlerts("/", "idle", true, 0), true);
+  const check = automaticPrompt();
+  let requests = 0;
+  const ask = async () => { requests++; };
+  const enabled = async () => ({ push: true });
+  for (const permission of ["denied", "granted", "unsupported"] as const) {
+    await check(permission, enabled, () => true, ask);
+  }
+  await check("undetermined", enabled, () => false, ask);
+  await check("undetermined", async () => null, () => true, ask);
+  await check("undetermined", async () => ({ push: false }), () => true, ask);
+  let live = true;
+  await check("undetermined", async () => { live = false; return { push: true }; }, () => live, ask);
+  assert.equal(requests, 0);
+  await Promise.all([1, 2].map(() => check("undetermined", enabled, () => true, ask)));
+  await check("undetermined", enabled, () => true, ask);
+  assert.equal(requests, 1);
+});

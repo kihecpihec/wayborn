@@ -8,6 +8,8 @@ const cases: Record<string, string> = {
   "LEAGUES-02": "LEAGUES-01 LEAGUES-02",
   "LEAGUES-09": "LEAGUES-09 Heron|LEAGUES-09 final promotion",
   "LEAGUES-11": "LEAGUES-08 seeded groups",
+  "LEAGUES-04": "LEAGUES-04 a late player joins",
+  "LEAGUES-14": "LEAGUES-14 repair a locked round",
   "LEAGUES-08": "LEAGUES-08 seeded groups",
   "LEAGUES-10": "LEAGUES-10 guild counts",
   "SCOREBOARD-28": "SCOREBOARD-28 activity",

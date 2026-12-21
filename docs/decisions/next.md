@@ -181,7 +181,7 @@ The decisions above govern the rows below where settled. Other proposals remain 
 
 | ID | Recommended direction and reason | Alternative or hold |
 |---|---|---|
-| L1 | LEAGUES uses ten national tiers, voluntary enrollment frozen at round start, seeded groups sized by participation. Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
+| L1 | LEAGUES uses seven national tiers and automatic entry including late sign-ups (21 December amendment). Lock after previous review using start snapshot and count from start to avoid stale tiers. | Lock at start with one-round delayed tier changes for immediate groups. Compare confusion. |
 | L2 | Use national points and the movement rule above. No mid-round replacement. | Monitor strategic inactivity and uncontested promotions. |
 | L3 | Own best and textual badge for round recognition. Season rewards are separate. Limit podium recognition to promotion quota. | Extra cosmetics need separate art and entitlement approval. Coins amplify existing wins. |
 | R1 | M10 07 INSPECTION after leagues, worn provenance with warning and viewer-only preview and pin. Recheck owner revision to prevent stale exposure. | Keep current permitted profiles only. Existing board links need no new inspection. |
@@ -230,3 +230,9 @@ Freeze signed-off versions per round, day, season or quote. Compare one variable
 | C1–C3 | Level 5 vs earlier earned unlock. Two vs one free, three vs two extras, 5/10/20 vs 5/8/12 | repeat use, consent errors, max daily spend and zero gameplay delta |
 | G2–G3 | revision 7 tier grants, 300/600/900 vs 100/200/300 | weeks to first purchase, concentration, outstanding supply and earned affordability |
 | E1 | 1 XP per eligible cell up to 20 vs cap 10 | crowd safety and unintended acceleration of D30 levels |
+
+### 21 December 2026 · Automatic player leagues and phone alerts
+
+Ismar confirmed [change 0046](../specifications/changes/0046-automatic-leagues-and-alerts.json). Every player enters automatically, including the active round and new sign-ups during play. This replaces voluntary entry and the closed player list in L1. Only real player accounts enter. Existing group assignments, guild roster rules, the ten-cell threshold for a place, reviewed results, disclosure choices and profile audiences stand. Remove join and leave actions from Journeys S23 and F14. Never guess a missing tier.
+
+D25 item 10 now allows the automatic iPhone system prompt after onboarding. Only request undecided permission while foregrounded and idle, respecting the account switch and notification preferences. No change to inbox, delivery, quiet hours or Android support. Navigation and map presentation proposals await OpenPencil review.
