@@ -18,7 +18,7 @@
       ]
     },
     "AUTH": {
-      "digest": "1c490c982245bc3a4c74e170a6be2ff3cecb9e51c530f058c81738d99ee3f3a9",
+      "digest": "2e5dd5295b8596c60fababe3fbfcabafebc149353b08d73e9248341238e3a2eb",
       "status": "planned",
       "scenarios": [
         "AUTH-01",
@@ -31,7 +31,8 @@
         "AUTH-08",
         "AUTH-09",
         "AUTH-10",
-        "AUTH-11"
+        "AUTH-11",
+        "AUTH-12"
       ]
     },
     "NAV": {

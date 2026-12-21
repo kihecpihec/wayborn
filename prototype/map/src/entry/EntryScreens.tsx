@@ -4,6 +4,10 @@
 // animate natively and iOS swipe-back works. These screens use the Supabase client
 // and sign-in helpers from src/auth/auth.ts. Once a session starts, the root
 // layout selects onboarding or the app.
+import * as Apple from "expo-apple-authentication";
+import * as Crypto from "expo-crypto";
+import { appleLogin } from "../auth/appleLogin";
+import { layout, radius } from "../ui/tokens";
 import { router, useFocusEffect } from "expo-router";
 import {
   createContext,
@@ -115,7 +119,7 @@ function backToSignIn() {
 
 /** Busy flag, error notice and the shared error handling of one entry screen. */
 function useAction(initial: Notice = none) {
-  const [busy, setBusy] = useState<"" | "google" | "submit" | "resend">("");
+  const [busy, setBusy] = useState<"" | "apple" | "google" | "submit" | "resend">("");
   const [notice, setNotice] = useState<Notice>(initial);
   const run = async (kind: "submit" | "resend", action: () => Promise<void>, onWait?: (seconds: number) => void) => {
     if (busy || !accounts) return;
@@ -145,7 +149,29 @@ function useAction(initial: Notice = none) {
     // A signed-in session switches the route group; a web redirect leaves the page.
     if (outcome.type !== "redirecting") setBusy("");
   };
-  return { busy, notice, setNotice, run, google };
+  const apple = async () => {
+    const client = accounts;
+    if (busy || !client) return;
+    setBusy("apple");
+    setNotice(none);
+    try {
+      const result = await appleLogin(
+        Crypto.randomUUID(),
+        value => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, value),
+        nonce => Apple.signInAsync({ nonce, requestedScopes: [Apple.AppleAuthenticationScope.EMAIL] }),
+        credentials => client.auth.signInWithIdToken(credentials),
+      );
+      if (result === "cancelled") {
+        setNotice({ text: "Apple sign-in was cancelled. Walks saved on this device are kept.", tone: "info" });
+      } else if (result === "failed") {
+        haptics.failure();
+        setNotice({ text: "Apple sign-in didn't finish. Try again or use email. Saved walks are kept.", tone: "error" });
+      }
+    } finally {
+      setBusy("");
+    }
+  };
+  return { busy, notice, setNotice, run, google, apple };
 }
 
 /**
@@ -183,6 +209,7 @@ export function WelcomeRoute() {
       busy={action.busy}
       available={!!accounts && auth.ready}
       notice={action.notice}
+      onApple={() => void action.apple()}
       onGoogle={() => void action.google()}
       onEmail={() => router.push("/sign-in")}
       onCreate={() => router.push("/register")}
@@ -242,6 +269,7 @@ export function SignInRoute() {
       onEmail={entry.setEmail}
       onPassword={setPassword}
       onBack={goBack}
+      onApple={() => void action.apple()}
       onGoogle={() => void action.google()}
       onSubmit={() => void signIn()}
       onSwitch={() => router.replace("/register")}
@@ -288,6 +316,7 @@ export function RegisterRoute() {
       onEmail={entry.setEmail}
       onPassword={setPassword}
       onBack={goBack}
+      onApple={() => void action.apple()}
       onGoogle={() => void action.google()}
       onSubmit={() => void register()}
       onSwitch={() => router.replace("/sign-in")}
@@ -425,15 +454,36 @@ export function NewPasswordRoute() {
 
 type Common = { busy: string; available: boolean; notice: Notice };
 
+function AppleButton({ disabled, loading, onPress }: { disabled: boolean; loading: boolean; onPress: () => void }) {
+  const [supported, setSupported] = useState(false);
+  useEffect(() => {
+    if (Platform.OS === "ios") void Apple.isAvailableAsync().then(setSupported, () => setSupported(false));
+  }, []);
+  if (!supported) return null;
+  if (loading) return <ActivityIndicator accessibilityLabel="Signing in with Apple" style={{ height: layout.buttonHeight }} />;
+  return (
+    <View pointerEvents={disabled ? "none" : "auto"} accessibilityElementsHidden={disabled} style={{ opacity: disabled ? 0.5 : 1 }}>
+      <Apple.AppleAuthenticationButton
+        buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
+        buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
+        cornerRadius={radius.button}
+        style={{ height: layout.buttonHeight, width: "100%" }}
+        onPress={onPress}
+      />
+    </View>
+  );
+}
+
 /** design/journeys A01 Welcome. */
 function Welcome({
   busy,
   available,
   notice,
+  onApple,
   onGoogle,
   onEmail,
   onCreate,
-}: Common & { onGoogle: () => void; onEmail: () => void; onCreate: () => void }) {
+}: Common & { onApple: () => void; onGoogle: () => void; onEmail: () => void; onCreate: () => void }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={styles.page} testID="welcome-screen">
@@ -449,6 +499,7 @@ function Welcome({
           {!accounts && <FormNotice tone="info" text="Accounts are unavailable in this build." />}
           <FormNotice text={notice.text} tone={notice.tone} />
           <View style={styles.welcomeActions}>
+            <AppleButton disabled={!available || !!busy} loading={busy === "apple"} onPress={onApple} />
             <GoogleButton
               label="Continue with Google"
               onPress={onGoogle}
@@ -489,6 +540,7 @@ function Credentials({
   onEmail,
   onPassword,
   onBack,
+  onApple,
   onGoogle,
   onSubmit,
   onSwitch,
@@ -501,6 +553,7 @@ function Credentials({
   onEmail: (v: string) => void;
   onPassword: (v: string) => void;
   onBack: () => void;
+  onApple: () => void;
   onGoogle: () => void;
   onSubmit: () => void;
   onSwitch: () => void;
@@ -520,6 +573,7 @@ function Credentials({
       <View style={entryStyles.body}>
         <SignInBand />
         <View style={styles.google}>
+          <AppleButton disabled={!available || !!busy} loading={busy === "apple"} onPress={onApple} />
           <GoogleButton
             label="Continue with Google"
             onPress={onGoogle}
@@ -927,7 +981,7 @@ const styles = StyleSheet.create({
   // A02, A03: band at 111, Google at 268, "or" at 351, Email at 404, Password at 510,
   // Forgot or helper at 605, the button at 666 and the footer action at 745.
   band: { marginTop: 12 },
-  google: { marginTop: 5 },
+  google: { marginTop: 5, gap: 11 },
   or: { marginTop: 13 },
   email: { marginTop: 9 },
   password: { marginTop: 6 },

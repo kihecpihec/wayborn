@@ -7,6 +7,7 @@
     "icon": "./assets/wayborn-icon.png",
     "userInterfaceStyle": "light",
     "ios": {
+      "usesAppleSignIn": true,
       "bundleIdentifier": "app.wayborn.fielddemo",
       "supportsTablet": true,
       "infoPlist": {
@@ -25,6 +26,7 @@
       "name": "Wayborn · Field Demo"
     },
     "plugins": [
+      "expo-apple-authentication",
       "expo-font",
       [
         "expo-location",
