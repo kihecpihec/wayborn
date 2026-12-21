@@ -18,8 +18,10 @@ export function SectionTabs<V extends string>({ options, value, onChange }: {
   value: V;
   onChange: (value: V) => void;
 }) {
+  // Frontier review 01 to 04: two sections, 190 pt wide, each with a 96 pt mark.
+  const pair = options.length === 2;
   return (
-    <View style={styles.tabs} accessibilityRole="tablist">
+    <View style={[styles.tabs, pair && styles.tabsPair]} accessibilityRole="tablist">
       <View style={styles.baseline} />
       {options.map((option) => {
         const on = option.value === value;
@@ -37,7 +39,7 @@ export function SectionTabs<V extends string>({ options, value, onChange }: {
             style={styles.tab}
           >
             <T variant="sectionTab" tone={on ? "textSuccess" : "textSecondary"} align="center" numberOfLines={1}>{option.label}</T>
-            {on ? <View style={styles.tabMark} /> : null}
+            {on ? <View style={[styles.tabMark, pair && styles.tabMarkPair]} /> : null}
           </Pressable>
         );
       })}
@@ -325,6 +327,8 @@ const styles = StyleSheet.create({
   baseline: { position: "absolute", left: 0, right: 0, top: 42, height: 1, backgroundColor: journeys.rule },
   tab: { flex: 1, height: 44, alignItems: "center" },
   tabMark: { position: "absolute", top: 40, width: 70, height: 3, borderRadius: 2, backgroundColor: color.success },
+  tabsPair: { paddingHorizontal: 5 },
+  tabMarkPair: { width: 96 },
   // S01: the area at 162 (32 pt), the round line at 198, the filter 141 × 42 at 168 from x 230.
   area: { flexDirection: "row", alignItems: "flex-start", height: 63, zIndex: 3 },
   areaText: { flex: 1, minWidth: 0 },

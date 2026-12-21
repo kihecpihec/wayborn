@@ -39,6 +39,9 @@ The sections above record the initial backend run. The later OpenPencil approval
 
 ### Operation and storage
 
+The original enrollment flow below is historical. See [automatic league entry](../evidence/automatic-leagues/README.md)
+for the 21 December amendment, active-round repair, phone alerts and verification.
+
 - Apply the original SCOREBOARD migration followed by `202612240002_frontier_leagues.sql`. The latter requires an empty registration table. Stop upgrade if it finds an existing registration. Never delete existing results to bypass the guard. It extends the season check, leaves the existing weekly launcher alone and allows an explicitly provisioned 112-day calendar. D27 is still the deployed scheduler.
 - A service operator supplies a reviewed boundary release, materializes candidate cell centres and seals the metadata. The archive is external to Postgres. The database holds a digest, attribution and code list and maps each encountered H3 string to one municipality or known outside for the pinned release. Missing entries block publication. A worker must populate mappings before use. The included generator emits only test fixtures. It does not write hosted data.
 - Supabase Auth identifies the caller. PostgreSQL uses private RLS tables with restricted functions. Scoring uses server transfers and renewals and the first eligible mode per cell. Frozen scope keys distinguish geographic totals from mode totals. No client submits a rank, XP, GPS point or claimed municipality to a scoring function. Onboarding sends the selected country and code. Adventure submission still uses the existing private validation path.

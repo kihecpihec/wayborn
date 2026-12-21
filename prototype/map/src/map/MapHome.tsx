@@ -525,6 +525,8 @@ export default function MapHome() {
   // "Reset in 2d 6h": only on the idle Map.
   const showReset = model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
   const showChip = model.mode === "idle" && !choosing && !panel && !blocking;
+  // Frontier review 08: on the idle Map the providers fit one line under Play, so no strip crosses the terrain.
+  const compactCredit = model.mode === "idle" && !sheetUp && !decision;
 
   return (
     <View testID="map-home" style={styles.home}>
@@ -545,7 +547,9 @@ export default function MapHome() {
             // 05: the attribution bar ends 43 pt above the action.
             // 05: 43 pt above the action. 09 to 12: 10 pt above the sheet, whose negative margin
             // cancels `bottomPad`.
-            attribution: lowerHeight + bottomPad + (sheetUp ? 10 : 43),
+            // Review 08: the credit line ends 6 pt above the lower edge, under Play.
+            attribution: compactCredit ? bottomPad - 6 : lowerHeight + bottomPad + (sheetUp ? 10 : 43),
+            compact: compactCredit,
           }}
           recenter={recenter + idle.openings}
           focus={focus}
@@ -562,7 +566,8 @@ export default function MapHome() {
 
       {/* design/journeys 05: a navy band under the status bar and a fade into navy above the tabs. */}
       <View pointerEvents="none" style={[styles.statusBand, { height: insets.top }]} />
-      <View pointerEvents="none" style={styles.fade} />
+      {/* Review 08: the map document draws the idle fade under its credit line. */}
+      {compactCredit ? null : <View pointerEvents="none" style={styles.fade} />}
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {showChip ? (
@@ -618,7 +623,7 @@ export default function MapHome() {
         pointerEvents="box-none"
         onLayout={onControlsLayout}
       >
-        <View style={[styles.side, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]} pointerEvents={showSide ? "box-none" : "none"}>
+        <View style={[styles.side, compactCredit && styles.sideOverCredit, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]} pointerEvents={showSide ? "box-none" : "none"}>
           <MapRoundButton
             icon="layers"
             accessibilityLabel={
@@ -647,7 +652,7 @@ export default function MapHome() {
           />
         </View>
         <View
-          style={styles.lower}
+          style={[styles.lower, compactCredit && styles.lowerOverCredit]}
           pointerEvents="box-none"
           onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
         >
@@ -791,6 +796,9 @@ const styles = StyleSheet.create({
   // attribution bar sits between them.
   side: { alignSelf: "flex-end", gap: 6, marginRight: -3, marginBottom: 73 },
   lower: { gap: 12 },
+  // Review 08: Play at 650, 22 pt higher, with the credit line between it and the tabs; the map buttons stay put.
+  lowerOverCredit: { marginBottom: 22 },
+  sideOverCredit: { marginBottom: 51 },
   // The dark capsules of the Map read over pale fog.
   darkCapsule: { backgroundColor: color.surfacePanel },
   row: { flexDirection: "row", gap: 10, marginHorizontal: -1 },

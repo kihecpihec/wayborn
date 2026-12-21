@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";
 import { AppState } from "react-native";
-import { useRouter, type Href } from "expo-router";
+import { usePathname, useRouter, type Href } from "expo-router";
 import {
   pushSupported,
   askPushPermission,
@@ -17,9 +17,11 @@ import {
   type PushPermission,
 } from "./push";
 import { pushPath, setPushRevoker } from "./pushRoute";
+import { useWalkSession } from "../WalkSession";
+import { automaticPrompt, idleForAlerts } from "./automaticPrompt";
 import { useSocial } from "./SocialProvider";
 
-type Value = { ready: boolean; permission: PushPermission; ask: () => Promise<PushPermission>; refresh: () => Promise<void> };
+type Value = { checked: boolean; ready: boolean; permission: PushPermission; ask: () => Promise<PushPermission>; refresh: () => Promise<void> };
 const Context = createContext<Value | null>(null);
 
 export function PushProvider({ children }: { children: ReactNode }) {
@@ -33,16 +35,20 @@ export function PushProvider({ children }: { children: ReactNode }) {
   const handled = useRef<string | null>(null);
   const tapped = useTappedNotification();
 
-  const refresh = useCallback(async () => {
-    setPermission(await pushPermission());
-    retry();
+  const generation = useRef(0);
+  const refresh = useCallback(() => {
+    const id = ++generation.current;
+    return pushPermission().then((current) => {
+      if (id !== generation.current) return;
+      setPermission(current);
+      retry();
+    }).catch(() => {
+      // Permission is unknown. Retry on foreground without prompting.
+    });
   }, []);
   useEffect(() => {
     installForegroundHandler();
-    void pushPermission().then((state) => {
-      setPermission(state);
-      retry();
-    });
+    void refresh();
     const sub = AppState.addEventListener("change", (state) => {
       if (state === "active") void refresh();
     });
@@ -120,13 +126,23 @@ export function PushProvider({ children }: { children: ReactNode }) {
     }
   }, [tapped, router]);
 
-  const ask = useCallback(async () => {
-    const next = await askPushPermission();
-    setPermission(next);
-    retry();
-    return next;
-  }, []);
-  const value = useMemo(() => ({ permission, ready, ask, refresh }), [permission, ready, ask, refresh]);
+  const asking = useRef<Promise<PushPermission> | null>(null);
+  const ask = useCallback(() => {
+    if (!asking.current) {
+      asking.current = askPushPermission().then((next) => {
+        generation.current++;
+        setPermission(next);
+        retry();
+        return next;
+      }).catch(() => {
+        void refresh();
+        return permission;
+      }).finally(() => { asking.current = null; });
+    }
+    return asking.current;
+  }, [permission, refresh]);
+  const checked = attempt > 0;
+  const value = useMemo(() => ({ checked, permission, ready, ask, refresh }), [checked, permission, ready, ask, refresh]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -134,4 +150,30 @@ export function usePush(): Value {
   const value = useContext(Context);
   if (!value) throw new Error("usePush needs PushProvider");
   return value;
+}
+
+// Mounted below onboarding and the account-keyed walk store. Never interrupt a
+// permission flow, recording, paused session, recovered draft or pushed screen.
+export function AutomaticPushPrompt() {
+  const { checked, permission, ask } = usePush();
+  const { api } = useSocial();
+  const { session, walks, canStart } = useWalkSession();
+  const path = usePathname();
+  const [check] = useState(automaticPrompt);
+  const [active, setActive] = useState(AppState.currentState === "active");
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => setActive(state === "active"));
+    return () => sub.remove();
+  }, []);
+  const idle = idleForAlerts(path, session.phase, canStart, walks.drafts.length);
+  useEffect(() => {
+    if (!checked || !active || !idle) return;
+    let live = true;
+    const current = () => live && AppState.currentState === "active";
+    void check(permission, api.prefs, current, ask).catch(() => {
+      // Keep the inbox usable offline. Another visit can retry the preferences read.
+    });
+    return () => { live = false; };
+  }, [checked, active, idle, path, check, permission, api, ask]);
+  return null;
 }

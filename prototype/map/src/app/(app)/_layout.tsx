@@ -10,7 +10,7 @@ import { SocialProvider } from "../../social/SocialProvider";
 import { ShareShapeSync } from "../../social/ShareShapeSync";
 import { ReceiptHost } from "../../progression/ReceiptHost";
 import { SeasonStartGate } from "../../scoreboard/SeasonStart";
-import { PushProvider } from "../../social/PushProvider";
+import { AutomaticPushPrompt, PushProvider } from "../../social/PushProvider";
 import { WalkSessionProvider } from "../../WalkSession";
 import { MapStyleProvider } from "../../settings/MapStyle";
 import { SpecializationProvider } from "../../specialization/SpecializationProvider";
@@ -65,6 +65,7 @@ export default function SignedInLayout() {
               <ShareShapeSync />
               <ReceiptHost />
               <SeasonStartGate />
+              <AutomaticPushPrompt />
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 {/* Adventure results (design/journeys 29, 47, 48, M12): a full screen over the Map. */}

@@ -111,7 +111,7 @@ export function LeagueLadder({
         <T tone="textSecondary" style={styles.none}>
           {ladder === "guild"
             ? "Your guild has no rank this round."
-            : "You have no rank this round. Join the league to be placed with players of your rank."}
+            : "Players enter automatically. Your rank isn’t available yet."}
         </T>
       )}
       <View style={styles.help}>

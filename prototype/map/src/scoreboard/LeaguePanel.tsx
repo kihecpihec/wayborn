@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { accountRpc } from "../auth/accountRpc";
-import { useAccountId } from "../AccountContext";
 import { SeasonHero, points, type Entry } from "../competition/pieces";
 import { largeSprite } from "../avatar/sprites";
 import { normalizeAvatar } from "../avatar/appearance";
@@ -22,8 +20,6 @@ export type League = {
   endsAt: number;
   serverNow: number;
   phase: string;
-  enabled: boolean;
-  revision: number;
   tier: number;
   rows?: Peer[];
   name?: string;
@@ -39,9 +35,6 @@ export function leagueRead(account: string, guild: boolean) {
 
 export function LeaguePanel({ data, guild, reload }: { data: League; guild: boolean; reload: () => void }) {
   const router = useRouter();
-  const account = useAccountId();
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const mine = data.rows?.find((p) => p.mine);
   const ahead = data.rows?.find((p) => p.rank && p.rank === (mine?.rank ?? 0) - 1);
   const tier = leagueTier(data.tier);
@@ -49,16 +42,6 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
   const total = data.contribution?.points ?? 0;
   const round = `Round ${data.round} of ${data.rounds}`;
   const section = guild ? "guilds" : "league";
-  const enroll = async () => {
-    setBusy(true);
-    const result = await accountRpc<{ status: string }>(account, "league_enroll", {
-      p_enabled: !data.enabled,
-      p_revision: data.revision,
-    });
-    setBusy(false);
-    if (result?.status === "ok") reload();
-    else setFailed(true);
-  };
   const rulesLink = (
     <FlatRow ruled height={56} title="Rules and rewards" icon="gift"
       onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section } })} />
@@ -102,25 +85,14 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
       <>
         <SeasonHero style={styles.unseatedScene} />
         <T variant="authTitle" align="center" style={styles.unseatedTitle}>
-          {guild ? "No guild seat this round" : data.enabled ? "Player league" : "Join the next round"}
+          {guild ? "No guild seat this round" : "League unavailable"}
         </T>
         <T variant="explanation" tone="textSecondary" align="center" style={styles.unseatedBody}>
-          {guild
-            ? "The roster was locked at the start of this round."
-            : data.enabled
-              ? "You’re enrolled for the next round."
-              : "Compete with players in your rank. Your league is separate from your guild’s."}
+          {guild ? "The roster was locked at the start of this round." : "Players enter automatically. We couldn’t load your league."}
         </T>
         {!guild && (
           <View style={styles.unseatedAction}>
-            <Button
-              label={data.enabled ? "Leave after this round" : "Join next round"}
-              icon="flag"
-              variant={data.enabled ? "secondary" : "primary"}
-              disabled={busy}
-              onPress={enroll}
-            />
-            {failed && <Button variant="secondary" label="Refresh league" onPress={reload} />}
+            <Button variant="secondary" label="Refresh league" onPress={reload} />
           </View>
         )}
         <View style={styles.unseatedLinks}>{links}</View>
@@ -262,21 +234,8 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
       {guild ? (
         <StandingsLink highlight height={54} icon="shieldCheck" title="Your contribution" value={points(total)} testID="league-contribution"
           onPress={() => router.push({ pathname: "/frontier", params: { page: "contribution", section: "guilds" } })} style={styles.contribution} />
-      ) : (
-        <View style={styles.enrollment}>
-          <FlatRow
-            ruled
-            height={54}
-            title={data.enabled ? "Leave after this round" : "Join next round"}
-            icon="flag"
-            detail={data.enabled ? undefined : "Compete with players in your rank."}
-            disabled={busy}
-            onPress={enroll}
-          />
-          {failed && <Button label="Refresh league" onPress={reload} />}
-        </View>
-      )}
-      <View style={guild ? styles.linksAfterContribution : null}>{links}</View>
+      ) : null}
+      <View style={guild ? styles.linksAfterContribution : styles.linksAfterRows}>{links}</View>
     </View>
   );
 }
@@ -421,9 +380,10 @@ const styles = StyleSheet.create({
   race: { marginTop: -7 },
   pinnedAfter: { marginTop: 6 },
   pinnedBefore: { marginBottom: 3.5 },
-  enrollment: { marginTop: 13 },
-  contribution: { marginTop: 8 },
+  // Review frames 03/04: Rules follow the rows at 706; the guild contribution sits at 650.
+  contribution: { marginTop: 13 },
   linksAfterContribution: { marginTop: 1 },
+  linksAfterRows: { marginTop: 13 },
   // S29: the landscape right under the header at 106, the crest at 135 with the league badge at 186, the line at
   // 263, the figure at 323, the bar at 454, the rows from 533, the note at 665 and the rules at 755.
   contributionScene: { marginTop: -7 },

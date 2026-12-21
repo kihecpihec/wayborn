@@ -28,13 +28,14 @@ const cases: Record<string, string> = {
 };
 // Pure client rules (framing and tap routing) are unit cases in src/socialModel.test.ts.
 const unitCases: Record<string, string> = {
+  "NOTIFY-14": "NOTIFY-14 automatic alerts",
   "NOTIFY-11": "a tapped notification opens only inbox paths",
   "COSMETIC-09":
     "the face chip shows the face|glasses, beard, stubble and freckles of the saved character are inside the face chip|nearest-neighbour image",
   "COSMETIC-10":
     "the map sprite keeps the shipped size|every face detail changes the map sprite|stand out from every skin tone|hair colour and style reach|match the reviewed images",
 };
-const unitFiles: Record<string, string> = { "NOTIFY-11": "src/socialModel.test.ts" };
+const unitFiles: Record<string, string> = { "NOTIFY-14": "src/socialModel.test.ts", "NOTIFY-11": "src/socialModel.test.ts" };
 export const socialScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 // NOTIFY-10 is a browser scenario (ui/social.spec.ts); a unit case in socialModel.test.ts covers the framing maths.
 

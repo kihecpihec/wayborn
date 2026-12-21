@@ -37,12 +37,23 @@ import { scoreboardApi } from "../scoreboard/api";
 import { ordinal } from "../scoreboard/model";
 
 type Section = "local" | "national" | "league" | "guilds";
-const SECTIONS: readonly { value: Section; label: string }[] = [
-  { value: "local", label: "Local" },
-  { value: "national", label: "National" },
-  { value: "league", label: "League" },
-  { value: "guilds", label: "Guilds" },
+// Frontier review 01 to 04: Standings (Local / National) and Leagues (Individual / Guild), switched in place.
+type Group = "standings" | "leagues";
+const GROUPS: readonly { value: Group; label: string }[] = [
+  { value: "standings", label: "Standings" },
+  { value: "leagues", label: "Leagues" },
 ];
+const SCOPES: Record<Group, readonly { value: Section; label: string }[]> = {
+  standings: [
+    { value: "local", label: "Local" },
+    { value: "national", label: "National" },
+  ],
+  leagues: [
+    { value: "league", label: "Individual" },
+    { value: "guilds", label: "Guild" },
+  ],
+};
+const groupOf = (section: Section): Group => (section === "local" || section === "national" ? "standings" : "leagues");
 /** Local first once standings exist for the player's country; until then the guild race, as before (SCOREBOARD rule 2). */
 /**
  * Whether geographic standings exist for this player. Local and National appear only when the server reports a supported
@@ -217,8 +228,10 @@ export function FrontierScreen() {
   const playerLeague = useRead(useCallback(() => leagueRead(account, false), [account]));
   const guildLeague = useRead(useCallback(() => leagueRead(account, true), [account]));
   const hasLeague = !!playerLeague.value && playerLeague.value.status !== "disabled";
-  const sections = hasLeague ? SECTIONS : SECTIONS.filter(s => s.value !== "league");
+  const sections = [...SCOPES.standings, ...SCOPES.leagues].filter((s) => hasLeague || s.value !== "league");
   const [picked, pick] = useState<Section | undefined>();
+  // The last scope of each group, so switching back keeps it.
+  const [kept, keep] = useState<Partial<Record<Group, Section>>>({});
   const [refresh, setRefresh] = useState(0);
   const section: Section | undefined =
     standings === undefined
@@ -397,7 +410,32 @@ export function FrontierScreen() {
         <Waiting failed={data === null} reload={read.reload} />
       ) : view === "overview" ? (
         <>
-          {standings && <SectionTabs options={sections} value={section ?? "local"} onChange={pick} />}
+          {standings && (
+            <>
+              <SectionTabs
+                options={GROUPS}
+                value={groupOf(section ?? "local")}
+                onChange={(group) => {
+                  const current = section ?? "local";
+                  keep((k) => ({ ...k, [groupOf(current)]: current }));
+                  pick(kept[group] ?? sections.find((s) => groupOf(s.value) === group)!.value);
+                }}
+              />
+              {(() => {
+                const scopes = sections.filter((s) => groupOf(s.value) === groupOf(section ?? "local"));
+                return scopes.length > 1 ? (
+                  <View style={styles.scopes}>
+                    <Segmented
+                      label={groupOf(section ?? "local") === "standings" ? "Standings area" : "League race"}
+                      options={scopes}
+                      value={section ?? "local"}
+                      onChange={pick}
+                    />
+                  </View>
+                ) : null;
+              })()}
+            </>
+          )}
           {renderSection()}
         </>
       ) : view === "rules" ? (
@@ -1216,6 +1254,8 @@ export function Visibility() {
 
 const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center", gap: 11, marginRight: -2.5 },
+  // Frontier review 01 to 04: the 354 pt scope switch at 161, the section's content from 216.
+  scopes: { marginTop: -1, marginBottom: 1, marginHorizontal: -2 },
   // design/journeys F16 to F18: the kicker 35 pt under the switch (less the screen's 10 pt gap), then each block
   // at its frame position.
   rulesTabs: { marginTop: 25 },

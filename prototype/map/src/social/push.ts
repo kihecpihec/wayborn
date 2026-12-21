@@ -1,5 +1,4 @@
-// iOS push registration on top of expo-notifications (SDK 58). The permission prompt is only ever shown from an
-// explicit action on the Notifications screen or the inbox notice, never at launch.
+// iOS push registration on top of expo-notifications (SDK 58). D25, amended 21 December 2026.
 import * as Notifications from "expo-notifications";
 import Constants from "expo-constants";
 import { Linking, Platform } from "react-native";

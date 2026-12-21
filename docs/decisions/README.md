@@ -712,10 +712,12 @@ Status: accepted by Ismar on 13 December 2026 with the amendments marked **(amen
    unread count is the app badge.
 10. **(amended) Real iOS push ships in M6, with a new native build.** The app adds `expo-notifications` (and
     `@react-native-community/datetimepicker` for quiet hours), so this release needs a TestFlight build; automatic OTA
-    updates continue on top of that build. The OS permission prompt is shown only from an explicit action (the
-    Notifications screen or the inbox notice), never at launch; a denied permission shows how to enable it in iPhone
-    Settings. Each phone registers its Expo push token with the signed-in account; a token belongs to one account at a
-    time, is revoked on sign-out and is dropped when the push service reports it dead. A delivery worker (Edge
+    updates continue on top of that build. Under the [21 December amendment](next.md), the app asks automatically
+    on an idle foreground tab after onboarding if the player has yet to decide and alerts are enabled.
+    Explicit requests remain available from Notifications or the inbox. After a denial the app explains how
+    to enable alerts in iPhone Settings. Each phone registers its Expo push token with the signed-in account.
+    A token belongs to one account at a time, is revoked on sign-out and is dropped when the push service
+    reports it dead. A delivery worker (Edge
     function `push-worker`, run every minute by the scheduler, shared-secret protected) claims due notifications,
     sends one grouped message per player and category and records the result; a push service outage keeps the
     notification pending for retries (5 attempts). Android push is not part of M6.

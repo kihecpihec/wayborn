@@ -77,6 +77,7 @@ async function seat(player: string, tier: number | null) {
   expect((await admin.rpc("competition_tick", { p_now: new Date().toISOString(), p_competition: round!.id })).data.started).toBe(1);
   sql(`insert into league_rounds(competition_id,locked_at) values ('${round!.id}',now());` +
     (tier === null ? "" : `insert into league_seats(competition_id,player,tier,pool) values ('${round!.id}','${player}',${tier},1);`));
+  return round!.id;
 }
 
 test("Page 00: Profile (01, 53, 56)", async ({ page }) => {
@@ -286,7 +287,10 @@ test("Page 01: Map (05, T05, T06)", async ({ page }) => {
   } finally {
     sql(`update seasons set ends_at = null where id = (select max(id) from seasons where status = 'active')`);
   }
+  // Frontier review 08: Play at 650 and the providers on one line under it, nothing across the terrain.
+  await expect(page.locator("iframe").first().contentFrame().locator("html.wb-compact .leaflet-control-attribution")).toContainText("OpenFreeMap");
   await shot(page, "05");
+  await shot(page, "R08");
 });
 
 /** Opens the mode choice and starts, accepting the one-time location explanation. */
@@ -1562,10 +1566,22 @@ test("Page 14: Player league without a seat (F14)", async ({ page }) => {
   await stubGps(page, "forbid");
   sql("insert into competition_settings values ('test_controls', 'on') on conflict do nothing");
   const me = await newPlayer(page, "Trailkeeper");
-  await seat(me, null);
+  const round = await seat(me, null);
+  await goals(page, "/frontier?page=leagues&section=league", "frontier-leagues");
+  await expect(page.getByText("Players enter automatically. Your rank isn’t available yet.")).toBeVisible();
+  await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
+  await shot(page, "F15-unavailable");
   await goals(page, "/frontier?section=league", "frontier-overview");
-  await expect(page.getByText("Join the next round", { exact: true })).toBeVisible();
+  await expect(page.getByText("League unavailable", { exact: true })).toBeVisible();
+  await expect(page.getByText("Refresh league", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
   await shot(page, "F14");
+  // A retry repairs missing seats in a previously locked round without a client enrollment request.
+  expect(sql(`select public.league_lock('${round}')`)).toBe("locked");
+  await page.getByText("Refresh league", { exact: true }).click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Bronze league");
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
+  await shot(page, "S23-recovered");
 });
 
 test("Page 15: Searching for GPS too long, search interrupted (E02, E03)", async ({ page }) => {
@@ -2046,6 +2062,81 @@ test("Frontier F6: Season start (FS01, FS02, FS04)", async ({ page }) => {
   await shot(page, "FS04");
 });
 
+// Frontier review 01 to 04: Standings (Local / National) and Leagues (Individual / Guild) in one Frontier, from
+// fixed synthetic answers to the standings and league reads; the rest of the app talks to the disposable stack.
+test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ page }) => {
+  shotsOnly();
+  test.setTimeout(180_000);
+  page.setDefaultTimeout(20_000);
+  await emulateSafeArea(page, { top: 52, bottom: 34 });
+  await newPlayer(page, "Trailkeeper");
+  const now = Date.now();
+  const day = 86_400_000;
+  const look = (head: string, outfit: string) => ({ head, outfit, pack: "daypack" });
+  const looks: Record<string, object> = {
+    Maja: look("star_beanie", "star_coat"), Luka: look("ranger_hat", "ranger_coat"), Tine: look("goggle_cap", "rust_poncho"),
+    Nika: look("ranger_hat", "trail_jacket"), Jan: look("goggle_cap", "trail_jacket"), Eva: look("ranger_hat", "rust_poncho"), Gal: look("goggle_cap", "trail_jacket"),
+  };
+  const row = (rank: number, name: string, points: number, profile = true) => ({ rank, name, look: looks[name], points, mine: false, profile });
+  const competition = { id: "review-round", round: 3, rounds: 8, seasonId: 1, season: "Season 1", seasonKind: "official", seasonNumber: 1, status: "active",
+    startsAt: now - 8 * day, endsAt: now + 6 * day + 4 * 3_600_000 + 60_000, releaseAt: null };
+  const own = (rank: number, points: number, gap: number) => ({
+    name: "Trailkeeper", look: null, points, qualified: true, neededCells: 0, published: true, rank, place: null, private: false, gap });
+  const board = (national: boolean) => ({
+    status: "ok", serverNow: now, competition, phase: "active", provisional: false, suppressed: false, total: national ? 40 : 8, next: null,
+    scope: national ? { country: "SI", code: null, label: "Slovenia", local: false } : { country: "SI", code: "070", label: "Maribor", local: true },
+    podium: national ? [row(1, "Maja", 412), row(2, "Luka", 388), row(3, "Tine", 351)] : [row(1, "Maja", 84), row(2, "Luka", 71), row(3, "Tine", 66)],
+    rows: national ? [row(25, "Nika", 164), row(26, "Gal", 163, false), row(28, "Jan", 159)] : [row(5, "Nika", 58), row(6, "Jan", 54), row(7, "Eva", 50)],
+    own: national ? own(27, 162, 2) : own(4, 62, 5),
+  });
+  await page.route("**/rest/v1/rpc/scoreboard_settings", (route) => route.fulfill({ json: {
+    status: "ok", agreement: "scoreboard-disclosure-v1", agreed: true, local: true, national: true, revision: 1,
+    country: "SI", municipality: "070", municipalityLabel: "Maribor", homes: {}, supported: ["SI"] } }));
+  await page.route("**/rest/v1/rpc/scoreboard_view", (route) =>
+    route.fulfill({ json: board(JSON.parse(route.request().postData() ?? "{}").p_scope === "SI") }));
+  const header = { round: 3, rounds: 8, endsAt: competition.endsAt, serverNow: now, phase: "active", enabled: true, revision: 1 };
+  const peer = (rank: number, name: string, points: number, toTier: number, extra: object = {}) =>
+    ({ mine: false, rank, toTier, points, name, look: looks[name] ?? null, emblem: null, ...extra });
+  await page.route("**/rest/v1/rpc/league_view", (route) => {
+    const guild = JSON.parse(route.request().postData() ?? "{}").p_guild === true;
+    return route.fulfill({ json: guild
+      ? { ...header, status: "ok", tier: 3, contribution: { points: 18, renewals: 2, counted: true }, rows: [
+          peer(1, "Northgate", 100, 4, { emblem: "northgate", look: null }),
+          peer(2, "Heron", 80, 3, { emblem: "heron", look: null, mine: true }),
+          peer(3, "Mossgate", 60, 3, { emblem: "mossgate", look: null }),
+        ] }
+      : { ...header, status: "ok", tier: 2, rows: [
+          peer(1, "Trailkeeper", 62, 3, { mine: true, look: null }),
+          peer(2, "Maja", 58, 2), peer(3, "Luka", 54, 2), peer(4, "Tine", 45, 1),
+        ] } });
+  });
+
+  // R01: Standings, Local.
+  await page.goto("/frontier");
+  await expect(page.getByRole("tab", { name: "Standings", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("standings-own")).toContainText("5 pts to take 3rd");
+  await shot(page, "R01");
+  // R02: National in place, under the same Standings.
+  await page.getByRole("tab", { name: "National", exact: true }).click();
+  await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("standings-own")).toContainText("2 pts to take 26th");
+  await shot(page, "R02");
+  // R03: Leagues opens the individual race; the heading still opens the seven-tier guide.
+  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
+  await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
+  await shot(page, "R03");
+  // R04: the guild race in place.
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
+  await shot(page, "R04");
+  // Each group keeps its scope: back on Standings, National is still chosen.
+  await page.getByRole("tab", { name: "Standings", exact: true }).click();
+  await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
+  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
+});
+
 // Frontier F3: every Local standings state from a fixed synthetic answer to the standings read. Only the two
 // scoreboard reads are replaced; the rest of the app talks to the disposable stack.
 test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28, S11, S31, S32)", async ({ page }) => {
@@ -2174,7 +2265,7 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
   await shot(page, "S32");
 });
 
-test("Frontier F4: Guild home and Find a guild (S20, S21)", async ({ page }) => {
+test("Frontier F4: Guild home and Find a guild (S21, review 05, 06)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(300_000);
   page.setDefaultTimeout(20_000);
@@ -2205,9 +2296,16 @@ test("Frontier F4: Guild home and Find a guild (S20, S21)", async ({ page }) => 
     await capture(luka, ground.slice(0, 20));
     await capture(me, ground.slice(20), ground);
     await goals(page, "/guild", "guild-screen");
-    await expect(page.getByTestId("guild-requests-banner")).toBeVisible();
+    // Frontier review 05: Members under the crest, with Nika's request and the roster in place.
+    await expect(page.getByTestId("guild-requests")).toBeVisible();
+    await expect(page.getByText("6 members", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
-    await shot(page, "S20");
+    await shot(page, "R05");
+    // Review 06: Territory in place, only revealed ground.
+    await page.getByTestId("guild-territory-tab").click();
+    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    await shot(page, "R06");
     // S13: the one agreement, opened from Frontier's Join the standings (synthetic standings answers).
     await emulateSafeArea(page, { top: 52, bottom: 34 });
     await page.route("**/rest/v1/rpc/scoreboard_settings", (route) => route.fulfill({ json: {

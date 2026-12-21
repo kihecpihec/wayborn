@@ -662,7 +662,7 @@ test("LEAGUES-09 final promotion precedes reset and group access is private", as
   }
   sql(`insert into league_choices(player,enabled) select player,true from league_seats where competition_id='${c.id}'`);
   const read = (p: Player)=>rpc(p.client,"league_view",{p_competition:c.id,p_guild:false});
-  assert.equal((await read(await player())).status,"unseated");
+  assert.equal((await read(await player("reviewer"))).status,"unseated");
   const board = await read(members[0]);
   assert.deepEqual(board.rows.map((v:Result)=>v.toTier),[4,3,3,2]);
   assert.equal(board.rows[0].mine,true);
@@ -678,25 +678,87 @@ test("LEAGUES-09 final promotion precedes reset and group access is private", as
   assert.equal((await read(members[0])).nextTier,2);
 });
 
-test("LEAGUES-08 seeded groups lock once and reject late enrollment",async()=>{
-  const entrants=await many(31);
-  // Place this snapshot before any other fixture's choice, including the previous UI run.
-  const c=await round({from:-86400000*30,to:3600000});
-  sql(`insert into league_choices(player,enabled,recorded_at) values ${entrants.map(p=>`('${p.id}',true,to_timestamp(${c.startsAt}/1000.0)-interval '1 second')`).join(",")}`);
-  sql(`insert into league_rounds (competition_id) values ('${c.id}')`);
+test("LEAGUES-04 a late player joins without moving Bronze or Legend seats or reopening results", async () => {
+  const members = await many(4);
+  const c = await round();
   await start(c);
-  const late=await player();
-  assert.equal((await rpc(late.client,"league_enroll",{p_enabled:true,p_revision:0})).status,"ok");
-  const groups=()=>sql(`select string_agg(n::text,',' order by n desc) from (select count(*) n from league_seats where competition_id='${c.id}' and player is not null group by pool) g`);
-  for(let i=0;i<2;i++){
-    assert.equal(sql(`select league_lock('${c.id}')`),"locked");
-    assert.equal(groups(),"16,15");
-    assert.equal((await rpc(late.client,"league_view",{p_competition:c.id})).status,"unseated");
+  sql(`update scoreboard_rounds set season_round=3 where competition_id='${c.id}';
+       insert into league_rounds(competition_id,locked_at) values ('${c.id}',now());
+       insert into league_seats(competition_id,player,tier,pool) values
+         ${members.map((p,i) => `('${c.id}','${p.id}',${i<2?1:7},1)`).join(",")}`);
+  const late = await player();
+  const read = (p: Player) => rpc(p.client, "league_view", { p_competition: c.id });
+  assert.equal((await read(late)).tier, 1);
+  for (const [i,p] of [...members,late].entries()) await capture(p,cellsIn([14,11,15,12,13][i],MARIBOR));
+  await freeze(c);
+  await release_(c);
+  assert.equal(sql(`select league_settle('${c.id}')`), "settled");
+  assert.deepEqual(await Promise.all([members[1],members[2],late].map(async p => {
+    const v = await read(p);
+    return [v.place, v.tier, v.settledTier];
+  })), [[3,1,1],[1,7,7],[2,1,1]]);
+  const after = await player();
+  assert.equal(sql(`select league_lock('${c.id}')`), "locked");
+  assert.equal((await read(after)).status, "unseated");
+  assert.equal(sql(`select count(*) from league_seats where competition_id='${c.id}'`), "5");
+});
+
+test("LEAGUES-08 seeded groups lock once and accept mid-round sign-ups", async () => {
+  const entrants = await many(31);
+  const c = await round();
+  await start(c);
+  // Limit this synthetic grouping to the 31 fixture players. All class changes roll back.
+  const snapshot = sql(`begin;
+    update account_classes set class='test' where user_id not in (${entrants.map(p => `'${p.id}'`).join(",")});
+    insert into league_rounds (competition_id) values ('${c.id}');
+    select league_lock('${c.id}');
+    create temp table original as select player,tier,pool from league_seats where player is not null and competition_id='${c.id}';
+    select string_agg(n::text,',' order by n desc) from (select count(*) n from original group by pool) g;
+    select league_lock('${c.id}');
+    insert into auth.users(id) values (gen_random_uuid());
+    select string_agg(n::text,',' order by n desc) from (select count(*) n from league_seats where player is not null and competition_id='${c.id}' and tier=1 group by pool) g;
+    select count(*) from (select * from original except select player,tier,pool from league_seats where competition_id='${c.id}') moved;
+    select count(*) from league_positions('${c.id}') where place is not null or destination<>tier;
+    rollback;`);
+  assert.equal(snapshot, "locked\n16,15\nlocked\n16,16\n0\n0");
+  assert.ok((await entrants[0].client.rpc("league_lock", { p_round: c.id })).error);
+  assert.ok((await entrants[0].client.from("league_seats").select("*")).error);
+});
+
+test("LEAGUES-14 repair a locked round without changing peers or publication", async () => {
+  const [existing, withdrawn, privatePlayer, reviewer] = await Promise.all([player(), player(), player("player", false), player("reviewer")]);
+  const c = await round();
+  await start(c);
+  const read = (p: Player) => rpc(p.client, "league_view", { p_competition: c.id });
+  sql(`insert into league_rounds(competition_id, locked_at) values ('${c.id}', now());
+    insert into league_seats(competition_id,player,tier,pool) values ('${c.id}','${existing.id}',3,9);
+    insert into league_choices(player,enabled) values ('${withdrawn.id}',false)`);
+  try {
+    await capture(privatePlayer, cellsIn(12, MARIBOR));
+    await capture(withdrawn, cellsIn(11, MARIBOR));
+    for (let i = 0; i < 2; i++) {
+      assert.equal(sql(`select league_lock('${c.id}')`), "locked");
+      assert.equal(sql(`select count(*) from account_classes a where a.class='player' and not exists
+        (select 1 from league_seats s where s.player=a.user_id and s.competition_id='${c.id}')`), "0");
+      assert.equal(sql(`select tier||','||pool from league_seats where competition_id='${c.id}' and player='${existing.id}'`), "3,9");
+    }
+    assert.equal((await read(reviewer)).status, "unseated");
+    assert.equal((await read(privatePlayer)).rows.find((p: Result) => p.mine).points, 12);
+    assert.equal((await read(withdrawn)).tier, 1);
+    const late = await player();
+    const seat = await read(late);
+    assert.equal(seat.tier, 1);
+    assert.equal(seat.enabled, true);
+    assert.equal((await rpc(late.client, "league_enroll", { p_enabled: false, p_revision: seat.revision })).enabled, true);
+    assert.equal((await read(late)).tier, 1);
+    // Inspect the same pool even on a stack with many other fixture accounts.
+    sql(`update league_seats set pool=999 where competition_id='${c.id}' and player in ('${late.id}','${withdrawn.id}','${privatePlayer.id}')`);
+    const peers = (await read(late)).rows.filter((p: Result) => !p.mine);
+    assert.deepEqual(peers.map((p: Result) => [p.rank, p.name, p.points, p.look]), [[1,null,null,null],[2,null,null,null]]);
+    assert.equal((await settings(privatePlayer)).agreed, false);
+  } finally {
+    sql(`delete from league_rounds where competition_id='${c.id}'`);
   }
-  assert.ok((await late.client.rpc("league_lock",{p_round:c.id})).error);
-  assert.ok((await late.client.from("league_seats").select("*")).error);
-  assert.equal(sql(`select count(*) from league_positions('${c.id}') where place is not null or destination<>tier`),"0");
-  sql(`delete from league_rounds where competition_id='${c.id}'`);
 });
 
 test("LEAGUES-10 guild counts a shared cell once and only its top fifteen contributors",async()=>{

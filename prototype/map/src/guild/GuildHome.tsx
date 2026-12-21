@@ -1,18 +1,19 @@
 // The Guild tab (design/journeys S20 and S21) opens with Frontier for members and solo players. Every state is
 // explained: loading, offline, the wait after leaving.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
-import { AppText, Button, FlatRow, HeaderIconButton, Icon, TextAction, TextField, color, haptics, journeys } from "../ui";
+import { AppText, Button, FlatRow, HeaderIconButton, Icon, Segmented, TextAction, TextField, color, haptics, journeys } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice } from "../social/parts";
-import { ZoneImage } from "../territory/ZoneImage";
+import { useSafety } from "../social/useSafety";
+import { Members, Territory } from "./GuildDetail";
 import { Emblem } from "./parts";
 import { useLoad } from "../social/SocialProvider";
 import { useGuild } from "./GuildProvider";
-import { heldText, joinMessage, roleLabel, waitText, zoneCount, zonesText, OFFLINE_NOTE } from "./model";
+import { heldText, joinMessage, roleLabel, waitText, OFFLINE_NOTE } from "./model";
 import type { DiscoverHit, GuildRole, GuildState, Sort } from "./types";
 
 export function GuildHome() {
@@ -190,33 +191,44 @@ const ROLE_TONE: Record<GuildRole, string> = { leader: journeys.gold, officer: j
 
 function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
   const router = useRouter();
-  const { api, refresh, ground: groundLoad } = useGuild();
+  const { api, refresh } = useGuild();
   const guild = state.guild!;
   const viewLoad = useLoad(() => api.view(guild.id), `${guild.id}:${guild.areaM2}`);
   const view = viewLoad.data;
-  const cells = useMemo(() => (groundLoad.data ? groundLoad.data.cells.map((c) => c[0]) : null), [groundLoad.data]);
-  const roster = useMemo(() => (view && view.status === "ok" ? (view.roster ?? []) : []), [view]);
-  const mine = roster.find((r) => r.you);
-  const zones = useMemo(() => (cells ? zoneCount(cells) : 0), [cells]);
-  const open = (tab: "about" | "members" | "territory") => router.push({ pathname: "/guild/[id]", params: { id: guild.id, tab } });
+  const ok = view && view.status === "ok" ? view : null;
+  const mine = ok?.roster?.find((r) => r.you);
+  const [tab, setTab] = useState<"members" | "territory">("members");
+  const [note, setNote] = useState("");
+  const safety = useSafety(() => void viewLoad.reload());
+  const changed = async () => {
+    await Promise.all([viewLoad.reload(), refresh()]);
+  };
+  // The same member actions as the guild's details (design/journeys U08); the server enforces each role.
+  const run = async (task: () => Promise<{ status: string } | null>, done: string, bad: Record<string, string> = {}) => {
+    const result = await task();
+    if (!result) setNote(OFFLINE_NOTE);
+    else if (result.status === "ok") {
+      haptics.confirmed();
+      setNote(done);
+    } else setNote(bad[result.status] ?? "That is not allowed.");
+    await changed();
+  };
   const spec = { walker: "Walker", runner: "Runner", cyclist: "Cyclist" }[state.specialization ?? "walker"];
-  const territoryNote = cells === null
-    ? groundLoad.status === "offline" ? "Unavailable" : "Loading…"
-    : cells.length > 0 ? "Revealed only" : "None revealed yet";
+  const message = note || safety.message;
   return (
     <TabScreen
       title="Guild"
       testID="guild-screen"
-      headerAccessory={<HeaderIconButton testID="guild-more" icon="more" size={24} accessibilityLabel="Guild details and options" onPress={() => open("about")} />}
+      headerAccessory={<HeaderIconButton testID="guild-more" icon="more" size={24} accessibilityLabel="Guild details and options"
+        onPress={() => router.push({ pathname: "/guild/[id]", params: { id: guild.id } })} />}
     >
-      {/* design/journeys S20: Frontier at 112, the guild at 246, the requests at 331, the figures at 411, the
-          territory at 495 and the links from 608. */}
+      {/* Frontier review 05, 06: Frontier at 112, the guild at 246, Members / Territory at 331 and the open one under it. */}
       <FrontierCard />
       <View style={styles.identity}>
         <View style={styles.crest}><Emblem id={guild.emblem} width={(64 * 16) / 19} label={`${guild.name} emblem`} /></View>
-        <View style={styles.flex}>
+        <View style={styles.identityText}>
           <AppText variant="guildHomeName" numberOfLines={1}>{guild.name}</AppText>
-          {guild.description ? <AppText variant="guildMotto" tone="textSecondary" numberOfLines={1}>{guild.description}</AppText> : null}
+          {guild.description ? <AppText variant="guildMotto" tone="textSecondary" numberOfLines={1} style={styles.motto}>{guild.description}</AppText> : null}
         </View>
         {state.role ? (
           <View style={styles.role} accessible accessibilityLabel={`Your role: ${roleLabel[state.role]}, ${spec}`}>
@@ -224,44 +236,45 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
           </View>
         ) : null}
       </View>
+      <View style={styles.sections}>
+        <Segmented
+          label="Guild"
+          value={tab}
+          onChange={setTab}
+          options={[
+            { value: "members", label: "Members", testID: "guild-members-tab" },
+            { value: "territory", label: "Territory", testID: "guild-territory-tab" },
+          ]}
+        />
+      </View>
       {offline ? <OfflineNotice what="your guild" retry={() => void refresh()} /> : null}
-      {state.requests > 0 ? (
-        <View style={styles.requests}>
-          <FlatRow
-            ruled
-            height={56}
-            testID="guild-requests-banner"
-            icon="personAdd"
-            title={`${state.requests} join ${state.requests === 1 ? "request" : "requests"}`}
-            accessibilityLabel={`${state.requests} join requests waiting`}
-            onPress={() => open("members")}
-          />
-        </View>
-      ) : null}
-      <View style={state.requests > 0 ? styles.figures : styles.figuresAlone}>
-        {[
-          { value: String(guild.members), label: "Members" },
-          { value: heldText(guild.areaM2), label: "Guild territory" },
-          { value: mine ? heldText(mine.areaM2) : "–", label: "You hold" },
-        ].map((f) => (
-          <View key={f.label} style={styles.figure} accessible accessibilityLabel={`${f.label}: ${f.value}`}>
-            <AppText variant="guildFigure" align="center">{f.value}</AppText>
-            <AppText variant="roundMeta" tone="textSecondary" align="center">{f.label}</AppText>
+      {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{message}</AppText> : null}
+      {tab === "members" ? (
+        ok ? (
+          <Members home view={ok} onChanged={changed} setNote={setNote} run={run} safety={safety} />
+        ) : viewLoad.status === "offline" ? (
+          <OfflineNotice what="your guild's members" retry={() => void viewLoad.reload()} />
+        ) : (
+          <AppText tone="textSecondary">Loading…</AppText>
+        )
+      ) : (
+        <>
+          <View style={styles.figures}>
+            {[
+              { value: String(guild.members), label: "Members" },
+              { value: heldText(guild.areaM2), label: "Guild territory" },
+              { value: mine ? heldText(mine.areaM2) : "–", label: "You hold" },
+            ].map((f) => (
+              <View key={f.label} style={styles.figure} accessible accessibilityLabel={`${f.label}: ${f.value}`}>
+                <AppText variant="guildFigure" align="center">{f.value}</AppText>
+                <AppText variant="roundMeta" tone="textSecondary" align="center" style={styles.figureLabel}>{f.label}</AppText>
+              </View>
+            ))}
           </View>
-        ))}
-      </View>
-      {groundLoad.status === "offline" && <OfflineNotice what="guild territory" retry={() => void groundLoad.reload()} />}
-      <View style={styles.well}>
-        {cells && cells.length > 0 ? (
-          <ZoneImage card grid={{ columns: 40, rows: 11 }} height={102} cells={cells} label={`Shape of your guild's ground that you have revealed, ${zonesText(zones)}`} />
-        ) : null}
-      </View>
-      <View style={styles.links}>
-        <FlatRow ruled height={56} testID="guild-territory-card" icon="map" title="Guild territory" value={territoryNote} onPress={() => open("territory")} />
-        <View style={styles.members}>
-          <FlatRow ruled height={56} testID="guild-members-card" icon="friends" title="Members" accessibilityLabel={`${guild.members} members`} onPress={() => open("members")} />
-        </View>
-      </View>
+          <Territory home name={guild.name} />
+        </>
+      )}
+      {safety.picker}
     </TabScreen>
   );
 }
@@ -281,16 +294,18 @@ const styles = StyleSheet.create({
   frontierLink: { position: "absolute", left: 20, top: 58, height: 30, flexDirection: "row", alignItems: "center", gap: 10 },
   frontierGo: { position: "absolute", left: 301, top: 35, width: 42, height: 42, borderRadius: 21, backgroundColor: color.success, alignItems: "center", justifyContent: "center" },
   // S20 (the tab body adds 12 pt between blocks).
-  identity: { marginTop: 10, height: 72, flexDirection: "row", alignItems: "flex-start" },
+  // Review 05: crest at 254, the name at 98 and the motto under it at 293.
+  identity: { marginTop: 8, height: 72, flexDirection: "row", alignItems: "flex-start" },
+  identityText: { flex: 1, minWidth: 0, marginLeft: 15 },
+  motto: { marginTop: -1.5 },
   crest: { width: 64, height: 64, marginTop: 8, marginLeft: -1, alignItems: "center" },
   role: { marginTop: 5, width: 82, height: 30, borderRadius: 10, backgroundColor: journeys.surface, alignItems: "center", justifyContent: "center" },
-  requests: { marginTop: 1 },
-  figures: { marginTop: 12, height: 60, marginHorizontal: -5, flexDirection: "row" },
-  figuresAlone: { marginTop: 6, height: 60, marginHorizontal: -5, flexDirection: "row" },
+  // The 354 pt switch at 331, 13 under the guild.
+  sections: { marginTop: 1, marginHorizontal: -2 },
+  // Review 06: values at 387, labels at 423, the silhouette at 461.
+  figures: { marginTop: 2, height: 58, marginHorizontal: -5, flexDirection: "row" },
   figure: { flex: 1 },
-  well: { marginTop: 12, height: 102, borderRadius: 18, overflow: "hidden", backgroundColor: "#0a0c19" },
-  links: { marginTop: -1 },
-  members: { marginTop: 5 },
+  figureLabel: { marginTop: 3 },
   // S21.
   search: { marginTop: 12, marginHorizontal: -1 },
   sort: { marginTop: 6, marginHorizontal: -1, flexDirection: "row", gap: 3 },
