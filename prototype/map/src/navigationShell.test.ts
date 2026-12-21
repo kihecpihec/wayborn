@@ -11,6 +11,7 @@ import {
   supportsTabBarAccessory,
   tabMaterialSymbol,
   tabSymbol,
+  usesLiquidGlass,
 } from "./navigation/tabs.ts";
 
 const session = (
@@ -95,4 +96,12 @@ test("tab symbols have fallbacks where the SF Symbol is newer than the OS", () =
   assert.equal(tabSymbol("shield", 26), "shield");
   assert.equal(tabMaterialSymbol("walk"), "footprint");
   assert.equal(tabMaterialSymbol("person"), "person");
+});
+
+test("tab colours adapt to Liquid Glass only where iOS draws it", () => {
+  assert.equal(usesLiquidGlass(26), true);
+  assert.equal(usesLiquidGlass(27), true);
+  // iOS 18 keeps the navy UITabBar; Android (null) keeps the Material bar.
+  assert.equal(usesLiquidGlass(18), false);
+  assert.equal(usesLiquidGlass(null), false);
 });

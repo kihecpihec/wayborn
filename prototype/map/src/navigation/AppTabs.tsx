@@ -1,12 +1,12 @@
 import { useMemo } from "react";
-import { Platform } from "react-native";
+import { DynamicColorIOS, Platform } from "react-native";
 import { usePathname } from "expo-router";
 import {
   NativeTabs,
   type MaterialIcon,
   type SFSymbolIcon,
 } from "expo-router/native-tabs";
-import { color, compositeOver, haptics } from "../ui";
+import { color, compositeOver, haptics, palette } from "../ui";
 import {
   bannerInTabBarAccessory,
   SessionAdventureBanner,
@@ -17,6 +17,7 @@ import {
   primaryTabs,
   tabMaterialSymbol,
   tabSymbol,
+  usesLiquidGlass,
 } from "./tabs";
 
 type SFSymbol = Exclude<SFSymbolIcon["sf"], object | undefined>;
@@ -26,12 +27,18 @@ const iosMajor = iosMajorVersion(Platform.OS, Platform.Version);
 
 /**
  * Tab bar colours from design/journeys (Tab bar: #1d304d bar, #88edc0 selected,
- * #b8c9dd idle). The bar stays native (D17 decision 8); Liquid Glass on iOS 26 draws
- * its own material, so only the tints carry over there.
+ * #b8c9dd idle). The bar stays native (D17 decision 8). On iOS 26+ Liquid Glass draws
+ * its own material and turns light over light content such as fog, where those tints
+ * fall to about 1.1:1. The system offers no callback, so iOS gets dynamic colours that
+ * follow the glass: the Journeys tints on dark glass, navy and deep green (14:1 and
+ * 4.6:1) on light glass. Older iOS keeps the dark appearance of its navy bar.
  */
+const glassAware = (dark: string, light: string) =>
+  usesLiquidGlass(iosMajor) ? DynamicColorIOS({ dark, light }) : dark;
+
 const tabColors = {
-  idle: color.textSecondary,
-  selected: color.success,
+  idle: glassAware(color.textSecondary, palette.textPrimary),
+  selected: glassAware(color.success, palette.statusSuccess),
   background: color.surfaceCard,
   indicator: compositeOver(color.strokeGlass, color.surfaceCard),
   ripple: color.successTint,
