@@ -1,0 +1,241 @@
+{
+ "status": "Approved 22 December 2026",
+ "file": "Pets.fig",
+ "page": "01    /    Pets    ·    Unicorn",
+ "pageId": "2048654065:1",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Level 5",
+   "frameId": "2048654065:2",
+   "routes": [
+    "/reward"
+   ],
+   "source": [
+    "30"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Choose a pet",
+   "frameId": "2048654065:59",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "25"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Profile with unicorn",
+   "frameId": "2048654065:145",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Unicorn",
+   "frameId": "2048654065:273",
+   "routes": [
+    "/profile/pet/unicorn (new)"
+   ],
+   "source": [
+    "P01",
+    "28"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Unicorn before level 5",
+   "frameId": "2048654065:361",
+   "routes": [
+    "/profile/pet/unicorn (new)"
+   ],
+   "source": [
+    "P01",
+    "17"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Map with unicorn",
+   "frameId": "2048654065:428",
+   "routes": [
+    "/"
+   ],
+   "source": [
+    "05",
+    "frontier-review 08"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Capture here",
+   "frameId": "2048654065:539",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Captured",
+   "frameId": "2048654065:597",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09",
+    "M02"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "During a walk",
+   "frameId": "2048654065:656",
+   "routes": [
+    "/"
+   ],
+   "source": [
+    "10"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Taking a place",
+   "frameId": "2048654065:802",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09",
+    "10"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "No free captures left",
+   "frameId": "2048654065:876",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "Confirm Gems",
+   "frameId": "2048654065:935",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Captured with Gems",
+   "frameId": "2048654065:1004",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Not enough Gems",
+   "frameId": "2048654065:1064",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Daily limit",
+   "frameId": "2048654065:1122",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Finding your spot",
+   "frameId": "2048654065:1246",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "45"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Already yours",
+   "frameId": "2048654065:1294",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Offline",
+   "frameId": "2048654065:1347",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "47"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "Checking a capture",
+   "frameId": "2048654065:1396",
+   "routes": [
+    "/pet-capture (new sheet)"
+   ],
+   "source": [
+    "M12"
+   ],
+   "export": "review/19.png"
+  }
+ ]
+}

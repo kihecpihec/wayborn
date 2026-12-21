@@ -29,7 +29,7 @@ STREAK-01 and PARTY_LAND-02. Count common time only once and allocate the odd ce
 
 PET_USES-01. Compare the maximum spend under two policies against the seasonal fixture.
 
-    >>> [sum(costs) for costs in ([0, 0, 5, 10, 20], [0, 0, 5, 8, 12])]
+    >>> [sum(costs) for costs in ([0, 0, 0, 5, 10, 20], [0, 0, 0, 5, 8, 12])]
     [35, 25]
     >>> [8 * (price // 100) for price in (100, 300, 900)]
     [8, 24, 72]
