@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wayborn · Guild options</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:var(--foreground, #182b44);font:15px/1.45 var(--font-sans,system-ui)}
+main{margin:auto;max-width:728px}
+nav,.choices{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+button{color:inherit;background:var(--card, #f8fafc);border:1px solid var(--border, #b9c9dd);border-radius:var(--radius,10px);font:inherit;font-weight:550;cursor:pointer;padding:7px 12px}
+button:hover{border-color:var(--primary, #38785b)}
+button[aria-pressed=true]{background:var(--primary,#14314a);color:var(--primary-foreground,white);border-color:transparent}
+button:focus-visible{outline:3px solid var(--ring,#3ab686);outline-offset:1px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px auto}
+figure{margin:0}figcaption{font-size:14px;font-weight:600;margin-bottom:8px}
+img{display:block;width:100%;aspect-ratio:390/844;border-radius:6% / 2.77%}
+p{margin:10px 0;color:var(--muted-foreground,#52657a);font-size:14px}
+.choices{font-size:13px}
+@media(max-width:520px){.pair{gap:7px}figcaption{font-size:12px}button{font-size:13px;padding:7px 9px}}
+</style>
+<main>
+<nav aria-label="Examples"><button>Officer</button><button>Leader</button><button>Member actions</button></nav>
+<p id="note"></p>
+<div class="choices" aria-label="Compare screens"></div>
+<div class="pair" aria-live="polite">
+<figure><figcaption id="first"></figcaption><img id="left" alt=""></figure>
+<figure><figcaption id="second"></figcaption><img id="right" alt=""></figure>
+</div>
+</main>
+<div hidden>
+<img id="p01" src="review/01.png" alt="">
+<img id="p02" src="review/02.png" alt="">
+<img id="p03" src="review/03.png" alt="">
+<img id="p04" src="review/04.png" alt="">
+<img id="p05" src="review/05.png" alt="">
+<img id="p06" src="review/06.png" alt="">
+<img id="p07" src="review/07.png" alt="">
+<img id="p08" src="review/08.png" alt="">
+<img id="p09" src="review/09.png" alt="">
+<img id="p10" src="review/10.png" alt="">
+<img id="p11" src="review/11.png" alt="">
+<img id="p12" src="review/12.png" alt="">
+<img id="p13" src="review/13.png" alt="">
+<img id="p14" src="review/14.png" alt="">
+<img id="p15" src="review/15.png" alt="">
+<img id="p16" src="review/16.png" alt="">
+</div>
+<script>
+const groups=[
+ ["The header menu opens guild information, reporting and leave options. Members use the same sheet.",
+ ["From Members",1,2,"Members","About Heron"],["From Territory",13,14,"Territory","About Heron"],["Report",2,3,"About Heron","Choose a reason"],["Leave",2,4,"About Heron","Confirm leaving"]],
+ ["Leaders can edit or disband the guild. To leave a group, they first give another member leadership.",
+ ["From Territory",5,6,"Territory","About Heron"],["From Members",9,15,"Members","About Heron"],["Edit",6,7,"About Heron","Edit guild"],["Report",6,16,"About Heron","Choose a reason"],["Disband",6,8,"About Heron","Confirm disbanding"]],
+ ["The menu beside Luka controls his role. Guild settings stay in the header.",
+ ["Luka’s menu",9,10,"Members","Luka’s actions"],["Transfer",10,11,"Luka’s actions","Confirm transfer"],["Remove",10,12,"Luka’s actions","Confirm removal"]]
+];
+const el=id=>document.getElementById(id);
+function choose(group,index){
+ const [title,a,b,first,second]=groups[group][index];
+ const picture=n=>el("p"+String(n).padStart(2,"0")).src;
+ el("left").src=picture(a); el("right").src=picture(b);
+ el("left").alt=el("first").textContent=first;
+ el("right").alt=el("second").textContent=second;
+ document.querySelectorAll(".choices button").forEach((btn,i)=>btn.setAttribute("aria-pressed",i+1===index));
+}
+function selectGroup(group){
+ el("note").textContent=groups[group][0];
+ document.querySelectorAll("nav button").forEach((btn,i)=>btn.setAttribute("aria-pressed",i===group));
+ const choices=document.querySelector(".choices");
+ choices.replaceChildren();
+ groups[group].slice(1).forEach(([name],i)=>{
+  const btn=document.createElement("button");
+  btn.textContent=name;btn.onclick=()=>choose(group,i+1);choices.appendChild(btn);
+ });
+ choose(group,1);
+}
+document.querySelectorAll("nav button").forEach((btn,i)=>btn.onclick=()=>selectGroup(i));
+selectGroup(0);
+</script>
+</html>
