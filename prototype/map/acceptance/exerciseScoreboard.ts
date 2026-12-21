@@ -2,7 +2,7 @@ import { verifySuite } from "./verifySuite.ts";
 
 // SCOREBOARD (scoreboard-rules-v1). Integration cases run against the real local Supabase in scoreboard.suite.ts.
 // Not registered yet, and therefore TODO: 06 (reviewer world isolation needs BETA_ACCESS enforcement in the capture
-// path), 18 (season transition), 09, 10, 20 and 21 (UI and device evidence remains separate).
+// path), 09, 10, 20 and 21 (UI and device evidence remains separate).
 const cases: Record<string, string> = {
   "LEAGUES-01": "LEAGUES-01 LEAGUES-02",
   "LEAGUES-02": "LEAGUES-01 LEAGUES-02",
@@ -27,6 +27,7 @@ const cases: Record<string, string> = {
   "SCOREBOARD-15": "SCOREBOARD-15 renewing ground",
   "SCOREBOARD-16": "SCOREBOARD-16 a renewed cell",
   "SCOREBOARD-17": "SCOREBOARD-17 a zero-point repeat",
+  "SCOREBOARD-18": "SCOREBOARD-18 both scopes default on",
   "SCOREBOARD-19": "SCOREBOARD-19 switching national off",
   "SCOREBOARD-22": "SCOREBOARD-22 an unsupported country",
   "SCOREBOARD-23": "SCOREBOARD-23 a beta round keeps its curve",

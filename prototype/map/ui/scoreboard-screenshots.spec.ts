@@ -121,13 +121,8 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
     insert into league_choices(player,enabled) select player,true from league_seats where competition_id='${cid}'`);
   await page.goto("/frontier");
   await expect(page.getByTestId("frontier-overview")).toBeVisible();
-  // Before the agreement: a private place and the invitation to join.
-  await expect(page.getByTestId("standings-join")).toBeVisible();
-  await shot(page, "S07-local-before-joining");
-  await page.getByTestId("standings-join").click();
-  await expect(page.getByTestId("standings-agreement")).toBeVisible();
-  await shot(page, "S13-agreement");
-  await page.getByTestId("standings-agree").click();
+  await expect(page.getByTestId("standings-join")).toHaveCount(0);
+  await expect(page.getByTestId("standings-agreement")).toHaveCount(0);
   await expect(page.getByTestId("standings-own")).toContainText("4");
   await expect(page.getByTestId("standings-own")).toContainText("3 pts to take 3rd");
   await expect(page.getByText(/Round 3 of 8/)).toBeVisible();
