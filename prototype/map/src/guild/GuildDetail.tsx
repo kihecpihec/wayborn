@@ -273,8 +273,10 @@ function About({ view, waitMs, onChanged, setNote }: { view: Extract<GuildView, 
   );
 }
 
-function Members({ view, onChanged, setNote, run, safety }: {
+/** design/journeys U02, and inline under the crest on the Guild tab (Frontier review 05) with `home`. */
+export function Members({ view, onChanged, setNote, run, safety, home = false }: {
   view: Extract<GuildView, { status: "ok" }>;
+  home?: boolean;
   onChanged: () => Promise<void>;
   setNote: (s: string) => void;
   run: (task: () => Promise<{ status: string } | null>, done: string, bad?: Record<string, string>) => Promise<void>;
@@ -327,7 +329,7 @@ function Members({ view, onChanged, setNote, run, safety }: {
   return (
     <>
       {waiting.length > 0 ? (
-        <View style={styles.requests} testID="guild-requests">
+        <View style={home ? styles.homeRequests : styles.requests} testID="guild-requests">
           <BlockHead title={waiting.length === 1 ? "Join request" : "Join requests"} />
           {waiting.map((r) => (
             <View key={r.requestId} style={styles.request}>
@@ -341,8 +343,8 @@ function Members({ view, onChanged, setNote, run, safety }: {
           ))}
         </View>
       ) : null}
-      <View style={waiting.length ? styles.rosterAfter : styles.roster}>
-        <BlockHead title="Members" action={staff ? "Invite a friend" : undefined} onAction={() => router.push("/guild/invite")} testID="guild-invite" />
+      <View style={home ? (waiting.length ? styles.homeRosterAfter : styles.homeRequests) : waiting.length ? styles.rosterAfter : styles.roster}>
+        <BlockHead title={home ? membersText(view.guild.members) : "Members"} action={staff ? "Invite a friend" : undefined} onAction={() => router.push("/guild/invite")} testID="guild-invite" />
         <View style={styles.rosterRows}>
           {roster.map((entry) => {
             const more = actions(entry);
@@ -360,8 +362,8 @@ function Members({ view, onChanged, setNote, run, safety }: {
   );
 }
 
-/** design/journeys U03: the guild's ground inside your revealed map, and Show on map. */
-function Territory({ name }: { name: string }) {
+/** design/journeys U03, and inline under the guild's figures on the Guild tab (Frontier review 06) with `home`. */
+export function Territory({ name, home = false }: { name: string; home?: boolean }) {
   const router = useRouter();
   const { ground } = useGuild();
   const cells = ground.data?.cells ?? null;
@@ -381,14 +383,20 @@ function Territory({ name }: { name: string }) {
   return (
     <>
       {ids.length > 0 ? (
-        <View style={styles.shape}>
+        <View style={home ? styles.homeShape : styles.shape}>
           <ZoneImage card grid={{ columns: 24, rows: 10 }} height={162} cells={ids} label={`Shape of ${name}'s ground inside your revealed map, ${zonesText(zones)}`} />
         </View>
       ) : (
         <Notice title="No guild territory visible yet" body="Explore more of the map to reveal guild territory." />
       )}
-      <AppText variant="explanation" tone="textSecondary" align="center" style={styles.explored}>Only ground you’ve explored is visible here.</AppText>
-      <View style={styles.show}>
+      {home ? (
+        <View style={styles.homeExplored}>
+          <AppText variant="explanation" tone="textSecondary" align="center">Only ground you’ve explored is shown.</AppText>
+        </View>
+      ) : (
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.explored}>Only ground you’ve explored is visible here.</AppText>
+      )}
+      <View style={home ? styles.homeShow : styles.show}>
         <Button label="Show on map" icon="map" disabled={!framing} onPress={showOnMap} testID="guild-show-on-map" />
       </View>
     </>
@@ -421,6 +429,13 @@ const styles = StyleSheet.create({
   rosterRows: { marginTop: 12 },
   more: { position: "absolute", right: 5, top: 0, bottom: 0, justifyContent: "center" },
   shape: { marginTop: 26 },
+  // Frontier review 05, 06 on the Guild tab (12 pt between blocks): after the switch at 331, the request head at 384
+  // and the roster head 10 under Accept; the figures at 387, the shape at 461, the note at 624 (48 tall), Show on map at 678.
+  homeRequests: { marginTop: -5 },
+  homeRosterAfter: { marginTop: -4 },
+  homeShape: { marginTop: 2 },
+  homeExplored: { marginTop: -11, minHeight: 48, justifyContent: "center" },
+  homeShow: { marginTop: -6 },
   explored: { marginTop: 21, lineHeight: 61 },
   show: { marginTop: "auto", marginBottom: 12, paddingTop: 12 },
   otherCrest: { position: "absolute", top: 44, alignSelf: "center" },

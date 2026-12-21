@@ -121,9 +121,9 @@ test('M7 screenshots', async ({ page }) => {
   await admin.from('blocks').insert({ blocker: viewer.id, blocked: nika.id });
   await page.goto('/');
   await guildTab();
-  await expect(page.getByTestId('guild-members-card')).toBeVisible();
+  // Review 05: the guild home opens on its members, with join requests first.
+  await expect(page.getByTestId('guild-members-tab')).toHaveAttribute('aria-selected', 'true');
   await shot(page, '06-guild-overview');
-  await page.getByTestId('guild-members-card').click();
   await expect(page.getByTestId(`member-${maja.name}`)).toBeVisible();
   await shot(page, '07-guild-members-requests-and-blocked');
   await page.getByRole('button', { name: `More for ${tine.name}` }).click();

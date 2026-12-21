@@ -1249,3 +1249,44 @@ Unit tests cover the wording (`src/seasonStart.test.ts`).
 Deploy the hosted migration before the app update and before the season activates. Without it, the app skips the
 missing call and shows no screen, no push is sent, and the inbox's All list falls back to the server's default
 filter (no guild events) until the migration lands. There is no device evidence yet.
+
+## Frontier review · Standings, Leagues, Guild and Map
+
+Ismar approved the eight [review frames](../design/frontier-review/README.md) on 21 December 2026 (decision register). No contract,
+migration or permission changes. Frame 07 is the earlier Map, kept for comparison.
+
+| Frame | State | Status |
+| --- | --- | --- |
+| 01, 02 | Frontier › Standings with the Local / National switch at 161, the municipality or Slovenia, podium, your row and the field | Built (`Frontier`, `SectionTabs`, `Segmented`) |
+| 03, 04 | Frontier › Leagues with the Individual / Guild switch, the league heading, race, contribution, rules and history | Built; Leave is gone (D31), so the rules follow the rows at 706 |
+| 05 | Guild with Frontier, the crest, the Members / Territory switch at 331, join requests, Accept and Decline, "6 members" with Invite a friend, and the roster | Built (`GuildHome`, `Members home`) |
+| 06 | Guild › Territory with three figures, the silhouette, "Only ground you’ve explored is shown." and Show on map | Built (`Territory home`) |
+| 08 | Idle Map: Play at 650 and one credit line at 711, "© OpenStreetMap · © OpenMapTiles · OpenFreeMap", on the navy fade | Built (`compact` insets, `wb-compact` in the map document) |
+
+Each tab keeps its last choice, so Standings › National and back to Leagues returns to Guild. The older deep
+links (`section=local`, `national`, `league`, `guilds`) still open the same view. On the idle Map, the map
+document draws the 131 pt fade itself, under Leaflet's controls, so the credit stays readable above it. The
+links stay live, and "contributors" returns in every other state.
+
+### Deviations
+
+| Frame | Deviation | Reason | Decision needed |
+| --- | --- | --- | --- |
+| 05 | The join request shows no specialization line ("Walker") | The requests read returns no specialization (U02) | Contract |
+| 05, overflow | The overflow still opens the guild detail with About, Members and Territory, so Members and Territory appear twice | The review keeps details and management there; its tabs are not redrawn | Design |
+| 08 | Recording, paused, interrupted and sheet states keep the 24 pt bar above the sheet | Only the idle frame is designed | Design |
+| 01 to 06 | Avatars, looks, names, points, areas and the territory silhouette come from fixtures | Illustrative data | None |
+| All | Chromium text rendering, the web development button and no iOS status bar or home indicator | Web harness | None |
+
+### Evidence
+
+From `prototype/map` on the disposable stack, `ui/journeys-screenshots.spec.ts` with
+`-g "Frontier review|review 05|Page 01: Map"`:
+
+- **Frontier review (R01 to R04):** server reads replaced with the frame data. Checks that Standings and Leagues each keep their scope.
+- **Frontier F4 (R05, R06):** a real guild with a join request. Checks "6 members", then switches to Territory.
+- **Page 01: Map (R08):** checks that the compact credit holds OpenFreeMap.
+
+`ui/scoreboard-screenshots.spec.ts` and `ui/m7-screenshots.spec.ts` now reach the guild league through Leagues ›
+Guild and the roster inline. The [comparisons](evidence/frontier-review/README.md) put the export on the
+left and Chromium on the right. They are web evidence only; there is no device evidence yet.

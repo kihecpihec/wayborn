@@ -5,6 +5,7 @@ import { fogLayerSource, fogStyle } from "./fogLayer";
 import { worldPresenceSprite } from "./mapSprites";
 import { crownIconUri } from "../avatar/spriteUris";
 import { leafletCss, leafletJs } from "../vendor/leafletSource";
+import { color } from "../ui/tokens";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
@@ -16,6 +17,12 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 /* design/journeys 05: a 24 pt bar 6 pt from the edges, Inter SemiBold 12, providers split by 1 × 12 rules. */
 .leaflet-control-attribution{display:flex!important;align-items:center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Inter,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
 .leaflet-control-attribution a{color:#f9faff!important;text-decoration:none}
+/* Frontier review 08: on the idle Map one centred line of Inter SemiBold 12 under Play, on the navy fade. */
+.wb-compact .leaflet-control-attribution{justify-content:center;gap:0;height:22px;font-size:12px!important;line-height:22px!important;background:transparent!important}
+.wb-compact .wb-full{display:none}
+/* The navy fade is drawn here on the idle Map, under the controls (1000), so the credit reads on top of it. */
+html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:131px;background:linear-gradient(180deg,${color.background}00,${color.background});pointer-events:none;z-index:900}
+.wb-compact .wb-sep{width:3px;height:3px;margin:0 10.5px;border-radius:2px;background:#f9faffcc}
 .wb-sep{display:block;flex:none;width:1px;height:12px;background:#f9faff85}
 .leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
 #map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Inter,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
@@ -285,6 +292,7 @@ window.updateWayborn=data=>{
   if(data.insets){
     document.documentElement.style.setProperty('--wb-top',data.insets.top+'px');
     document.documentElement.style.setProperty('--wb-bottom',(data.insets.attribution??data.insets.bottom)+'px');
+    document.documentElement.classList.toggle('wb-compact',!!data.insets.compact);
   }
   if(applyUpdate)applyUpdate(data);
 };
@@ -309,7 +317,7 @@ map.attributionControl.setPrefix(false);
 map.attributionControl.setPosition('bottomleft');
 /* Providers as separate items with a rule between them (design/journeys 05), not one comma-separated line. */
 {const control=map.attributionControl,draw=control._update;control._update=function(){draw.call(this);if(this._container&&this._container.innerHTML)this._container.innerHTML='<span>'+this._container.innerHTML.split(/, | · /).join('</span><i class="wb-sep" aria-hidden="true"></i><span>')+'</span>'}}
-const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'});
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a><span class="wb-full"> contributors</span>'});
 // The "Map not loaded" placeholder (M2-13) is not a drawable basemap tile (MAP-04).
 tiles.on('tileload',e=>{if(!String(e.tile.src).startsWith('data:'))loading.tileDrawn()}).addTo(map);
 redraw=()=>tiles.redraw();

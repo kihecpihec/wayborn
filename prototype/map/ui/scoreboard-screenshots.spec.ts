@@ -170,11 +170,13 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await page.goto("/frontier?section=local");
   await expect(page.getByTestId("standings-own")).toContainText("You lead");
   await shot(page, "S34-leading");
-  await page.getByRole("tab", { name: "Guilds", exact: true }).click();
+  // Review 01 to 04: Leagues holds the player and guild leagues under one switch.
+  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
   // S26: without a guild, the invitation to race as one.
   await expect(page.getByTestId("league-no-guild")).toContainText("Race as a guild");
   await shot(page,"S26-no-guild");
-  await page.getByRole("tab",{name:"League",exact:true}).click();
+  await page.getByRole("tab",{name:"Individual",exact:true}).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
   await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
   await shot(page,"S23-league");

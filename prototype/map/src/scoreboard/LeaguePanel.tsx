@@ -235,7 +235,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
         <StandingsLink highlight height={54} icon="shieldCheck" title="Your contribution" value={points(total)} testID="league-contribution"
           onPress={() => router.push({ pathname: "/frontier", params: { page: "contribution", section: "guilds" } })} style={styles.contribution} />
       ) : null}
-      <View style={guild ? styles.linksAfterContribution : null}>{links}</View>
+      <View style={guild ? styles.linksAfterContribution : styles.linksAfterRows}>{links}</View>
     </View>
   );
 }
@@ -380,8 +380,10 @@ const styles = StyleSheet.create({
   race: { marginTop: -7 },
   pinnedAfter: { marginTop: 6 },
   pinnedBefore: { marginBottom: 3.5 },
-  contribution: { marginTop: 8 },
+  // Review frames 03/04: Rules follow the rows at 706; the guild contribution sits at 650.
+  contribution: { marginTop: 13 },
   linksAfterContribution: { marginTop: 1 },
+  linksAfterRows: { marginTop: 13 },
   // S29: the landscape right under the header at 106, the crest at 135 with the league badge at 186, the line at
   // 263, the figure at 323, the bar at 454, the rows from 533, the note at 665 and the rules at 755.
   contributionScene: { marginTop: -7 },

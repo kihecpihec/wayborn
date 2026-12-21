@@ -20,7 +20,7 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     capture,
     retryTiles = 0,
   } = props;
-  const { top, bottom, attribution } = insets ?? {};
+  const { top, bottom, attribution, compact } = insets ?? {};
   useEffect(() => {
     send?.(
       locationMessage({
@@ -34,10 +34,10 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
         pixel,
         reduceMotion,
         look,
-        insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution },
+        insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution, compact },
       }),
     );
-  }, [point, path, segments, phase, weak, top, bottom, attribution, recenter, focus, pixel, reduceMotion, look, send]);
+  }, [point, path, segments, phase, weak, top, bottom, attribution, compact, recenter, focus, pixel, reduceMotion, look, send]);
 
   const { confirmed, provisional } = discovery ?? {};
   useEffect(() => {
