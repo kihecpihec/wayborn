@@ -57,6 +57,7 @@ export const icons = {
     "antenna.radiowaves.left.and.right.slash",
     "signal_cellular_off",
   ), // signal-zero
+  reach: symbol("dot.radiowaves.left.and.right", "radar"), // radar (design/pets 01, 04)
   satellite: symbol("dot.radiowaves.left.and.right", "satellite_alt"), // satellite
   gpsUnavailable: symbol(
     "antenna.radiowaves.left.and.right",

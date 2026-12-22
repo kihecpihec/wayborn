@@ -15,6 +15,8 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     pixel,
     reduceMotion,
     look,
+    pet,
+    petCapture,
     discovery,
     territory,
     capture,
@@ -34,10 +36,15 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
         pixel,
         reduceMotion,
         look,
+        pet,
         insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution, compact },
       }),
     );
-  }, [point, path, segments, phase, weak, top, bottom, attribution, compact, recenter, focus, pixel, reduceMotion, look, send]);
+  }, [point, path, segments, phase, weak, top, bottom, attribution, compact, recenter, focus, pixel, reduceMotion, look, pet, send]);
+
+  useEffect(() => {
+    send?.({ type: "wayborn-pet", pet: petCapture ?? null });
+  }, [petCapture, send]);
 
   const { confirmed, provisional } = discovery ?? {};
   useEffect(() => {

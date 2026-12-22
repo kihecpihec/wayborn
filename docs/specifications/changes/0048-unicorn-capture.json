@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "PETS",
+      "before": "0728e6ff28600c0d62c5a1d999f2c39bdb8577ead7cbc58d37d57881ac143e26",
+      "after": "4b5e0e3825a4e33285cc9d1724fdec710e43417dfda4918c998e9345c327fb08",
+      "rationale": "Ismar, 22 December 2026. The first pet is the unicorn, unlocked at level 5, with approved screens and still art.",
+      "impact": "Fixes the pet, unlock and recording behavior, settles PETS-03 on a still and adds PETS-05. Existing cases 01, 02 and 04 are unchanged.",
+      "review": "Check retroactive grants beside the Field satchel, public projection, old clients and Reduce Motion."
+    },
+    {
+      "feature": "PET_CAPTURE",
+      "before": null,
+      "after": "608b6592c5e159c96378ce6219b8c11a92dccf73dd2488d878ab550cd4472b71",
+      "rationale": "Ismar, 22 December 2026. The unicorn captures every place within 20 m, three free times a day, and the capture earns ownership only.",
+      "impact": "New ID so the free ability can ship before Gems. Adds 11 cases. Pet transfers stay outside XP, goals, mastery and every competition.",
+      "review": "Check the change of direction on ownership, rival loss, guild protection, scoring filters, spoofed positions, privacy, fix limits on real phones and rollback."
+    },
+    {
+      "feature": "PET_USES",
+      "before": "3f0b817bbc67d221140c450438173f99c0902ad11cc0f5f4dae458661aad3e66",
+      "after": "6dfef882a10a98c6826dd61e56a1bc01b14845b98884a039f1a5c7311fb9f180",
+      "rationale": "Ismar, 22 December 2026. Players can use Gems for extra captures at 5, 10 and 20, up to six captures a day.",
+      "impact": "Replaces the ban on ownership effects and the withheld radius capture. Case 01 moves from two to three free uses, 05 now allows equal ownership change, 06 limits its zero result to unconfirmed or larger captures, 09 is new. XP, rewards and rank stay blocked.",
+      "review": "Check the change of direction on ownership, since Gems can now buy territory. Confirm free and paid parity, consent, limits, refunds and that Gems never affect rank."
+    }
+  ]
+}

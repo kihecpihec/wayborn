@@ -1275,7 +1275,7 @@ Rules:
 - One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.
 - Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.
 - Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.
-- One informed agreement enables separate local and national publication across rounds and seasons until changed in Settings, with no weekly prompt. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.
+- Local and national standings are visible by default without a prompt. Preserve separate Settings choices across rounds and seasons. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.
 - Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.
 - Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.
 - Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.
@@ -1304,7 +1304,7 @@ Acceptance scenarios:
 - **SCOREBOARD-15** (integration): Given a player holding 12 Maribor cells since before round B; when the player recaptures them twice in B and retries both after lost responses; then Maribor and Slovenia gain 12 points once and owner, XP, discovery and transfer history are unchanged by the renewal.
 - **SCOREBOARD-16** (integration): Given a Maribor cell the player renewed on foot in B; when a rival takes it and the player retakes it cycling in B; then the player keeps one point for that cell recorded as Walk and the rival gains one.
 - **SCOREBOARD-17** (integration): Given A reaches 12 points before B reaches 12; when A recaptures an already scored cell after B reaches 12; then both keep 12 and A ranks above B.
-- **SCOREBOARD-18** (integration): Given a qualified player who has not agreed to publication; when they agree once, then the next round and a new season open; then no row is published before agreement and both scopes publish in later rounds without another prompt.
+- **SCOREBOARD-18** (integration): Given a qualified player with no saved visibility choice; when they open Frontier, switch local off in Settings and enter another round; then both boards initially publish without a prompt and only national stays visible after the change.
 - **SCOREBOARD-19** (integration): Given a published qualifier in both scopes; when they switch national off in Settings and the standings are read again; then the national row disappears at once while points, the private own position and released results remain.
 - **SCOREBOARD-20** (ui): Given a first launch with a reliable fix in Slovenia; when the player accepts the suggested country and municipality or chooses another; then those boards open, the choice is remembered per country and no point or discovery is granted.
 - **SCOREBOARD-21** (ui): Given a player whose selection is Slovenia; when a reliable fix shows another country, an unreliable border fix arrives and the phone goes offline; then only the confirmed mismatch switches the country, Slovenia's municipality stays remembered and no capture moves.
@@ -1312,7 +1312,7 @@ Acceptance scenarios:
 - **SCOREBOARD-23** (integration): Given an active beta round under competition-rules-v1 and a registered scoreboard round starting on the next published Monday; when the beta round freezes and releases and the next round starts; then the beta round keeps its curve and rewards with no geographic score and only the registered round scores linearly.
 - **SCOREBOARD-24** (integration): Given a registration for a round that started, is not 14 days from Monday 00:00 UTC or uses a fixture boundary; when the service registers it without test controls; then it is refused and existing rounds and ownership are unchanged.
 - **SCOREBOARD-25** (integration): Given an adventure recorded offline during round A; when it syncs after A ends while B is active and the response is lost; then its captures score once in B where accepted and never in A.
-- **SCOREBOARD-26** (integration): Given two accounts with different selections, agreements and positions; when each reads and changes its own settings, including with another user's identifier; then each sees and changes only its own selection, agreement and position.
+- **SCOREBOARD-26** (integration): Given two accounts with different selections, visibility choices and positions; when each reads and changes its own settings, including with another user's identifier; then each sees and changes only its own selection, visibility and position.
 - **SCOREBOARD-27** (integration): Given a published pair where one blocked the other; when either opens the standings and follows the other's row; then both rows stay at their places, no profile opens and no social action is offered.
 - **SCOREBOARD-28** (integration): Given ten walking cells renewed by running and ten new cycling cells; when filter local and national standings; then All 20, Walk 10, Run 0, Cycle 10 with separate privacy thresholds through release.
 - **SCOREBOARD-29** (ui): Given a registered third round of eight; when open Frontier; then show Round 3 of 8 without exposing the fixture sequence.
@@ -1480,20 +1480,22 @@ Acceptance scenarios:
 - **PARTY_LAND-09** (device): Given two devices with one offline at finish; when restart and reconnect within grace; then own pending state becomes one own receipt without teammate geometry.
 - **PARTY_LAND-10** (integration): Given both players enclose one cell twice with the same 180 seconds of proximity evidence repeated across loops; when both adventures settle; then no common transfer, since the overlapping proof counts only once.
 
-## PETS: Collect and equip a companion
+## PETS: Collect and equip a pet
 
 Owner: Ismar. Milestone: M15. Status: **planned**.
 
-Goal: Make a collected companion visible without changing movement or rank.
+Goal: Own and equip the unicorn, and see it beside the character.
 
 Rules:
 
-- Planning only. Approval rows C1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, MapHome.tsx and progression_view.
-- Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. Candidate first unlock at confirmed level 5 via reward_grants, one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate, automatic equip, stat or power.
-- Profile collection → locked source or preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).
+- Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, economy/CustomizeScreen.tsx, map/MapHome.tsx and progression_view.
+- Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. The first pet is the unicorn, unlocked at confirmed level 5 via reward_grants beside the existing Field satchel, with one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate or automatic equip. Owning or equipping a pet changes no stat, movement, reward or rank. Its only ability is PET_CAPTURE.
+- Reward or Customize → Equipment → Pet → preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only the equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).
+- The unicorn stands beside the player's own character and never marks another position, except for one quick lap around the ground it just captured. It is a still during an active recording and always with Reduce Motion.
 - Omitted pet fields are unchanged. Only a confirmed explicit unequip clears the loadout.
+- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 01–06 and 09. The still art and the capture lap are approved. Any other animation needs its own art approval.
 
-End result: One saved companion appears consistently on authorized surfaces.
+End result: One saved pet appears consistently on authorized surfaces.
 
 Dependencies: COSMETIC, SHOWCASE, PROGRESSION.
 
@@ -1501,8 +1503,47 @@ Acceptance scenarios:
 
 - **PETS-01** (integration): Given an existing level-five player; when reconcile twice then equip an unowned pet; then one right, no automatic equip and no unauthorized save.
 - **PETS-02** (integration): Given two stale saves for different pets; when race and reload; then one active owned pet, one conflict and no leaked rights.
-- **PETS-03** (device): Given a walking player with an equipped pet; when pause, background, enable Reduce Motion, reopen and unequip; then still or hidden sprite as specified, unchanged recording and no pet on the next authorized profile.
+- **PETS-03** (device): Given a walking player with an equipped pet; when pause, background, enable Reduce Motion, reopen and unequip; then a still unicorn while recording and with Reduce Motion, unchanged recording and no pet on the next authorized profile.
 - **PETS-04** (integration): Given a player equips an earned pet and an older app changes the base character; when the latest app reloads the authorized profile; then the original companion stays equipped and the older client never gains another unlock.
+- **PETS-05** (integration): Given a level-four player and a player who confirms level 5; when each opens the unicorn; then the first sees it locked with the XP still needed, the second receives the unicorn and the Field satchel once each and neither has it equipped.
+
+## PET_CAPTURE: Unicorn capture around the player
+
+Owner: Ismar. Milestone: M15. Status: **planned**.
+
+Goal: Capture the ground where the player stands, three times a day, and score for it.
+
+Rules:
+
+- Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_CAPTURE. Targets under prototype/map/src unless qualified — map/MapHome.tsx, map/mapDocument.ts, a new pets/ folder, an additive migration and a server function. This ID ships without Gems. Extra captures belong to PET_USES.
+- Contract pet-capture-v1. Reach is 20 m around the player's latest accepted position. Capture every resolution-11 cell that the circle touches, whole, on the rules sphere. The server recomputes the cells. The client preview is provisional. The camera, a manual selection or a developer coordinate never sets the position.
+- Requires the equipped unicorn, a username, a connection, an explicit confirmation and a fresh accepted fix. It works on the idle Map and during an adventure in any mode, and never changes that adventure's samples, distance, loops, state or result. Trial fix limits are 10 m accuracy and 10 s age. The speed limit and both trial values need field evidence before activation.
+- Three free captures per player and UTC day, shared across pets, modes and devices. No carry-over. Use the server date. A new day always starts with three.
+- Ownership follows CLAIM with the server receipt as the activity time. Rival and unowned cells change owner. The player's own cells and ground held by a guild member stay as they are. Captured cells are revealed permanently under D15 and never count as discovery. Existing territory-loss alerts apply to the previous owner.
+- A free pet capture earns ownership, reveal and rank. Each captured cell scores once per round under the existing first-claim rules in Frontier's local and national totals and qualification, the player and guild leagues and guild rounds, and counts as held ground in tie-breaks. It earns no XP, Coins, goal, mastery, achievement or season reward. The Walk, Run and Cycle boards leave it out, and there a later validated loop is still that cell's claim. Store origin pet on the transfer and attribute the cells to municipalities before the capture commits. A failed attribution never blocks the capture and is logged without the cells. A later loop of an owned cell pays no capture XP, as before.
+- If no cell would change owner, refuse without using a capture. Offline, weak or stale position, a missing username, a reached limit and any failure also use nothing. Commit ownership, reveal, counter and receipt together. A retry with the same key returns the same receipt.
+- Keep only the resulting cells, time and receipt. Discard the submitted position after evaluation and never log it. The preview names a rival only on ground the player has revealed.
+- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 06–11 and 16–19. Until PET_USES is active, frame 11 omits the Gem action. The unicorn button shows only while the unicorn is equipped.
+- After a confirmed capture on an idle Map the unicorn trots once around the captured ground and returns to the player. A pixel rainbow in its mane's colours grows behind it, drops sparkles, then flashes and scatters. At most four seconds, once per receipt, ended when the sheet closes. No lap with Reduce Motion or during a recording. Nothing waits for it.
+
+End result: One confirmed tap captures exactly the previewed kind of ground, at most three free times a day, and that ground counts towards rank.
+
+Dependencies: PETS, CLAIM, API, PRIVACY, COMPETITION, SCOREBOARD.
+
+Acceptance scenarios:
+
+- **PET_CAPTURE-01** (domain): Given independent H3 fixtures where the 20 m circle touches one, two, three and four cells; when evaluate each position; then exactly the touched cells are captured, including those whose centre lies outside the circle.
+- **PET_CAPTURE-02** (integration): Given a player with three free captures and enough capturable ground; when confirm four captures on one UTC day; then three succeed, the fourth is refused without a change and the first capture after 00:00 UTC succeeds.
+- **PET_CAPTURE-03** (integration): Given one unowned, one rival, one own and one guild-mate cell inside reach; when capture once; then the unowned and rival cells change owner, the other two keep theirs and one capture is used.
+- **PET_CAPTURE-04** (integration): Given a circle that touches only own and guild-mate cells; when ask to capture; then a clear refusal, no changed cell and no capture used.
+- **PET_CAPTURE-05** (integration): Given two identical players in an active official round, one of whom adds three pet captures; when compare XP, Coins, goals, mastery, achievements, Frontier, league, guild and season totals; then Frontier, league and guild totals rise by exactly the captured cells, the Walk, Run and Cycle totals and every XP, Coin, goal, mastery, achievement and season reward total stay equal.
+- **PET_CAPTURE-06** (integration): Given a cell taken by a pet capture in an active round; when the same player later encloses it with a valid loop; then the combined totals count the cell once, the loop is its claim on that activity's board and it pays no capture XP for a cell already owned.
+- **PET_CAPTURE-07** (integration): Given one remaining capture shown on two devices; when confirm on both, lose the winning response and retry it; then one capture used, one receipt, one ownership change and a refreshed zero on the other device.
+- **PET_CAPTURE-08** (integration): Given a fix with 11 m accuracy, a fix 11 s old, a panned camera and a submission without the equipped unicorn; when ask to capture in each case; then no change and no capture used in any case.
+- **PET_CAPTURE-09** (ui): Given an idle Map with an equipped unicorn; when open the capture sheet, cancel, open it again and confirm; then the sheet shows the places, any revealed rival and captures left, cancelling uses nothing and focus returns to the unicorn button.
+- **PET_CAPTURE-10** (device): Given a recording walk on a physical phone; when capture once, lose signal, background and finish; then the walk keeps every sample and the same distance and loops as a control without the capture.
+- **PET_CAPTURE-11** (integration): Given a confirmed capture; when inspect stored rows and logs, then delete the account; then no submitted position exists, and the capture records and ownership are erased with the account.
+- **PET_CAPTURE-12** (integration): Given a capture through the server function in a municipality with an active round; when it is confirmed, and again while attribution fails; then the first scores in that municipality and nationally, the second still captures and its cells appear in no log.
 
 ## GEMS: Gem balances and ledger
 
@@ -1571,31 +1612,35 @@ Acceptance scenarios:
 - **PREMIUM-03** (ui): Given an owned premium cosmetic; when return from preview offline; then show ownership, preserve existing outfit and require explicit online save.
 - **PREMIUM-04** (integration): Given an item is already granted while a purchase confirmation is open; when the player confirms the stale offer; then return owned with no second right or debit and preserve the original grant source.
 
-## PET_USES: Limited companion ability uses
+## PET_USES: Extra captures with Gems
 
 Owner: Ismar. Milestone: M17. Status: **planned**.
 
-Goal: Allow limited free uses and optional escalating extras within an approved fair effect.
+Goal: Offer up to three extra captures a day for a clearly confirmed, rising Gem price.
 
 Rules:
 
-- Planning only. Approval rows C2–C3 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_USES. Targets under prototype/map/src unless qualified — profile/, economy/, showcase/.
-- Apply [use protocol](economy.md). No approved ability yet. Block all effects on ownership, discovery, evidence, competition, XP, rewards or other players. The radius capture proposal is withheld even for free charges. On proven non-delivery reverse the failed charge and reprice later successful uses in original daily order without a second debit.
+- Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented and inactive until GEMS and SEASON_GEMS are active. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_USES. Targets under prototype/map/src unless qualified — pets/, economy/ and map/.
+- After the three free captures of PET_CAPTURE, extra captures that UTC day cost 5, 10 and 20 Gems. Six captures in total is the hard limit, with at most 35 Gems a day. Apply [use protocol](economy.md).
+- An extra capture has the reach, checks and ownership effect of a free one, but not its rank. Ownership may change. Store its own origin so no ranking counts it. Discovery, evidence, XP, rewards, competition and rank never do. No automatic or unconfirmed capture and no larger radius. On proven non-delivery reverse the failed charge and reprice later successful uses in original daily order without a second debit.
+- Every charge needs its own second confirmation with the price, the balance after it and the next price. The Gem action is never the highlighted default on the first sheet. Never offer a real-money purchase here.
+- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 11–15 and 19. Prices and balances in the frames are the approved trial values.
 
 End result: One confirmed attempt consumes exactly the quoted allowance or cost.
 
-Dependencies: PETS, GEMS, SEASON_GEMS.
+Dependencies: PETS, PET_CAPTURE, GEMS, SEASON_GEMS.
 
 Acceptance scenarios:
 
-- **PET_USES-01** (integration): Given two free and three extra uses configured with prices 5,10,20 and 40 earned; when confirm five successes and request a sixth; then prices are 0,0,5,10,20, five Gems remain and the sixth is refused.
+- **PET_USES-01** (integration): Given three free and three extra uses with prices 5,10,20 and 40 earned; when confirm six successes and request a seventh; then prices are 0,0,0,5,10,20, five Gems remain and the seventh is refused.
 - **PET_USES-02** (integration): Given two devices showing the last free slot; when confirm concurrently then replay the winner; then one free receipt, no implicit charge, stale quote for the other.
 - **PET_USES-03** (integration): Given a paid quote crossing UTC midnight or a failed effect; when confirm and retry; then no debit or slot used and a new day starts free.
 - **PET_USES-04** (integration): Given a committed paid effect and lost response; when retry then replay an authorized reversal twice; then one effect, one refund to original buckets and no duplicated use.
-- **PET_USES-05** (integration): Given a confirmed free effect and an extra use of the same effect; when compare identical validated outings; then ownership, discovery, XP, cooldowns, map information and every score match the control without a pet.
-- **PET_USES-06** (integration): Given a pet near 100 unowned cells; when attempt an automatic capture in any mode; then zero changed cells, XP, fog or standings.
+- **PET_USES-05** (integration): Given a free and an extra capture from the same position on identical isolated worlds; when compare both with a control without a pet; then both change exactly the same cells and reveal, only the free one scores, and discovery, XP, Coins and cooldowns match the control.
+- **PET_USES-06** (integration): Given an equipped unicorn near 100 unowned cells; when attempt a capture without confirmation or with a larger radius in any mode; then zero changed cells, XP, fog or standings.
 - **PET_USES-07** (device): Given a connected player confirming with Reduce Motion; when close the app during the response and reopen; then one accessible receipt and no repeated effect or spend.
 - **PET_USES-08** (integration): Given 5 and 10 Gems charged in sequence after free uses, with the first effect proven undelivered; when the compensating job runs twice after the second success; then refund 10 in total, leave one 5-Gem extra use and quote 10 for the next extra that day.
+- **PET_USES-09** (ui): Given three free captures used and a balance of 3 Gems; when open the capture sheet; then the price and balance are shown, nothing can be charged and no purchase is offered.
 
 ## TERRITORY_STYLE: Revealed territory customization
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { compactLeft, dayWord, finalLine, nearbyStandings, scheduledCopy, ordinal, outcomeLine, ownLine, panelState, roundLine, roundParts, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
+import { compactLeft, dayWord, finalLine, nearbyStandings, scheduledCopy, ordinal, outcomeLine, ownLine, panelState, qualifyProgress, roundLine, roundParts, timeLeft, visibilitySummary } from "./scoreboard/model.ts";
 
 const own = (o: Partial<Parameters<typeof ownLine>[0]>) => ({
   name: null, look: null, points: 0, qualified: false, neededCells: 10, published: false, rank: null, place: null, private: false, gap: null, ...o,
@@ -32,6 +32,15 @@ describe("Frontier standings wording (SCOREBOARD, design/scoreboard)", () => {
     assert.equal(panelState({ status: "ok", phase: "released", suppressed: true }), "released");
     assert.equal(panelState({ status: "ok", phase: "active", suppressed: true }), "suppressed");
     assert.equal(panelState({ status: "ok", phase: "review", suppressed: false }), "board");
+  });
+
+  test("the own row fills toward ten cells until it qualifies, even while too few players publish", () => {
+    assert.equal(qualifyProgress(own({ points: 0, neededCells: 10 })), 0);
+    assert.equal(qualifyProgress(own({ points: 6, neededCells: 4 })), 0.6);
+    assert.equal(qualifyProgress(own({ points: 9, neededCells: 1 })), 0.9);
+    // Qualified rows show their place or "Qualified" instead; no qualifying bar.
+    assert.equal(qualifyProgress(own({ points: 10, qualified: true, neededCells: 0 })), null);
+    assert.equal(qualifyProgress(own({ points: 14, qualified: true, neededCells: 0 })), null);
   });
 
   test("the own row: qualify, gap to the next place, private place", () => {

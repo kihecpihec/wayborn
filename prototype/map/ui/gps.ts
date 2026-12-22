@@ -99,3 +99,27 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
 export async function setGpsAccuracy(page: Page, metres: number) {
   await page.evaluate((m) => { (window as unknown as { gpsAccuracy?: number }).gpsAccuracy = m; }, metres);
 }
+
+type Place = { latitude: number; longitude: number; accuracy?: number };
+/** A phone reporting its position twice a second in real time, wherever `moveTo` last put it, also after a reload. */
+export async function livePosition(page: Page, at: Place) {
+  await page.addInitScript((start) => {
+    if (window !== window.top) return;
+    const watches: ReturnType<typeof setInterval>[] = [];
+    const here = () => {
+      const place = JSON.parse(sessionStorage.getItem('gps') ?? JSON.stringify(start));
+      return { timestamp: Date.now(), coords: { accuracy: 5, ...place, altitude: null, altitudeAccuracy: null, heading: null, speed: null } };
+    };
+    Object.defineProperty(navigator, 'geolocation', { value: {
+      watchPosition(success: (p: unknown) => void) {
+        // expo-location expects the ids a browser gives: 1, 2, 3.
+        const id = watches.push(setInterval(() => success(here()), 500));
+        setTimeout(() => success(here()), 50);
+        return id;
+      },
+      getCurrentPosition: (success: (p: unknown) => void) => setTimeout(() => success(here()), 20),
+      clearWatch: (id: number) => clearInterval(watches[id - 1]),
+    } });
+  }, at);
+}
+export const moveTo = (page: Page, place: Place) => page.evaluate((value) => sessionStorage.setItem('gps', JSON.stringify(value)), place);

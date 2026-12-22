@@ -17,6 +17,7 @@ import { useGuild } from "../guild/GuildProvider";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { SilhouetteImage } from "../territory/ZoneImage";
 import { FooterLink, GuildRow, LeaguePill, PairRow, ProfileScene } from "../profile/parts";
+import { knownPet } from "../pets/art";
 import { useAccountId } from "../AccountContext";
 import { scoreboardApi } from "../scoreboard/api";
 import { leagueTier } from "../scoreboard/leagueTier";
@@ -92,7 +93,7 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
       {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
       {ok ? (
         <View>
-          <ProfileScene look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} raised={!!league}>
+          <ProfileScene look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} pet={knownPet(ok.pet)} raised={!!league}>
             {league ? <LeaguePill tier={league} /> : null}
           </ProfileScene>
           <View style={styles.name}>

@@ -6,7 +6,7 @@ Updated 18 December 2026 · Single review queue. **SCOREBOARD owner answers reco
 
 - Owner reports M10.1 and simplification released. D30 accepts M10 01–06. Preserve the existing mastery system, direct customization/shop path, earned rights, appearance privacy and five tabs. D02, D13–29 remain in force including D27 beta, D28 staging and D29 erasure. No authority for production changes here.
 - Meeting priority is municipal and national competition first, then ranked movement. Player inspection remains important. Equal division of mutually qualified land is accepted in principle only. The new priority revises the old planning order, without approving a vote or changing an existing rule.
-- Owner requires limited daily free pet uses and increasingly expensive additional Gem uses, season-end earnable Gems, premium cosmetics and eventual real-money Gem purchases. This establishes future scope outside M10. No ability, amount, activation, real-money service, competitive exception or price is authorized.
+- Owner requires limited daily free pet uses and increasingly expensive additional Gem uses, season-end earnable Gems, premium cosmetics and eventual real-money Gem purchases. This establishes future scope outside M10. The [22 December decision](#22-december-2026--the-unicorn) now sets the ability, amounts and prices. Activation, real-money service and any competitive exception stay unauthorized.
 
 ## P0 · SCOREBOARD product decisions
 
@@ -192,9 +192,9 @@ The decisions above govern the rows below where settled. Other proposals remain 
 | P2 | 19 replaces remote overlap with private retrospective proximity. Require qualifying overlap for shared land too, leave unproven common land alone. | Earlier remote model needs less processing but cannot establish proximity. Live status or leader trail conflicts with M10 privacy. Require separate consent, design and retention decision. |
 | P3 | 20 preserves sole claims, rival checks, participant and guild protection, deterministic split and bounded late settlement under D29. Approve window-limited loops and hard unresolved stop explicitly. | Empty-only reduces displacement. Holding disputed inputs indefinitely conflicts with retention. Test withholding before choosing. |
 | P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Review any future ranked shares against the linear scoring rules. |
-| C1 | PETS starts with one earned permanent companion right and optional equip, at-rest motion and authorized presentation. | Shop-only access limits playtesting and makes collection feel purchased. Approve exact pet, unlock and motion assets. |
-| C2 | PET_USES requires a chosen display-only effect available identically free and paid. Reject 100 m capture even unranked. | Hold uses if no worthwhile fair effect exists. Movement-earned charges alone cannot neutralize paid displacement. |
-| C3 | One shared daily counter, explicit confirmations, no automatic fallback charge and compensating refunds. | Per-pet pools let collection size buy capacity. Decide cooldown and hard cap before exposing prices. |
+| C1 | **Accepted 22 December 2026.** The unicorn at level 5, optional equip, approved stills. | The capture lap is approved. Other animation art needs its own approval. |
+| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership, reveal and, since [change 0049](../specifications/changes/0049-pet-ranking.json), rank. | Contract review and field evidence remain. A larger radius stays rejected. |
+| C3 | **Accepted 22 December 2026.** One shared daily counter, three free, then 5, 10 and 20 Gems, six in total, with explicit confirmations and compensating refunds. | Waits for G1 and G2. |
 | G1 | GEMS uses nonexpiring earned-first split ledger, no conversion and D29 erasure. | A single undifferentiated pool loses refund attribution. Purchased-first reduces refund exposure but spends paid value sooner. |
 | G2 | SEASON_GEMS uses revision 7 highest-tier amounts, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
 | G3 | PREMIUM permanent cosmetic-only offers with earned alternatives and fixed catalog prices. | Limited windows increase pressure. Vote 14 remains independent. Balance time to first affordable item. |
@@ -227,7 +227,7 @@ Freeze signed-off versions per round, day, season or quote. Compare one variable
 | L1–L3 | 14-day rounds, population-based group sizes, 20% each way in sparse tiers | late grouping, ties, retention and demotions in sparse cohorts. Use the reviewed S4 calendar. |
 | A1–A2 | 300 seconds, 10% freeze chance, two stored, 48 vs 24 h grace | legitimate completion, stationary false positives and delayed repair rate |
 | P1–P3 | 50 vs 30 m, 15 m accuracy, 10 s links, 300 s together vs longer | parallel street false matches, urban exclusions and two-phone battery |
-| C1–C3 | Level 5 vs earlier earned unlock. Two vs one free, three vs two extras, 5/10/20 vs 5/8/12 | repeat use, consent errors, max daily spend and zero gameplay delta |
+| C1–C3 | Level 5, three free and three extra at 5/10/20 (set 22 December) vs 5/8/12 | repeat use, places lost by rivals, consent errors, max daily spend and zero scoring delta |
 | G2–G3 | revision 7 tier grants, 300/600/900 vs 100/200/300 | weeks to first purchase, concentration, outstanding supply and earned affordability |
 | E1 | 1 XP per eligible cell up to 20 vs cap 10 | crowd safety and unintended acceleration of D30 levels |
 
@@ -244,3 +244,30 @@ Ismar approved all eight frames of the [OpenPencil review](../../design/frontier
 ### 21 December 2026 · Guild options
 
 Ismar approved the 16 [Guild options frames](../../design/guild-options/README.md). The Guild tab's "…" opens one About sheet over Members or Territory with the guild's line, activity mix, joining policy and the viewer's actions: Report and Leave for members and officers; Edit, Report and Disband for a leader, who hands leadership over before leaving. Member actions stay in each row's menu. The separate guild screen for the viewer's own guild is gone; links to it open the Guild tab. Leave and Remove confirmations state the existing 24-hour wait (TEAM-09). No audience, permission or contract changes.
+
+### 22 December 2026 · The unicorn
+
+Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still art and these rules. Contract: [change 0048](../specifications/changes/0048-unicorn-capture.json).
+
+- **Pet.** The unicorn unlocks at level 5 beside the Field satchel. Players choose whether to bring it.
+- **Capture.** It captures every place that a 20 m circle around the player touches, usually three. Rivals can lose places. Guild mates cannot.
+- **Limit.** Three free captures per UTC day. Extra ones cost 5, 10 and 20 Gems, for six in total.
+- **Rewards.** Ownership and reveal. No XP, Coins, goals or mastery, free or paid. The first version also excluded Frontier and league points; the next entry changes that. A later loop around ground the player already holds pays no capture XP, as today.
+- **Order.** PETS and PET_CAPTURE move ahead of INSPECTION, STREAK and PARTIES. PET_USES follows GEMS and SEASON_GEMS.
+
+This replaces the recommendation to keep pets display-only. Gems will be able to buy territory, though never rank.
+
+Open before activation: field evidence for the 10 m accuracy and 10 s age trial, a speed limit, Hanan's review of position spoofing and fairness, and animation art.
+
+### 22 December 2026 · Pet captures count towards rank
+
+After his first captures Ismar decided that they should count towards rank. Contract: [change 0049](../specifications/changes/0049-pet-ranking.json).
+
+- **Rank.** Each place a free capture takes scores once per round in Frontier's local and national totals, towards the ten places that qualify, in the player and guild leagues and in guild rounds. Captures already made in the running round count too.
+- **Activity boards.** Walk, Run and Cycle leave pet captures out, because nobody moved for them. A later loop still scores the place there.
+- **Rewards.** Still no XP, Coins, goals, mastery or achievements.
+- **Animation.** After a capture the unicorn trots once around the ground with a rainbow trail.
+
+Known effect: three captures usually take nine places, so a player can qualify in two days without a loop. A modified app that sends false positions can now win rank as well as ground, which makes Hanan's review more urgent.
+
+Open: whether captures bought with Gems should ever rank. Until Ismar decides, they don't.

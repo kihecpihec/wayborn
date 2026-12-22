@@ -21,6 +21,8 @@ import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
 import { BACKDROPS, type BackdropId } from "../progression/rules";
+import { knownPet, type PetId } from "../pets/art";
+import { PetImage } from "../pets/PetArt";
 import { useEconomy } from "./EconomyProvider";
 import { SLOTS, SLOT_LABELS, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -38,11 +40,13 @@ export function CustomizeScreen() {
   /** Unsaved choices only, so a refreshed saved look is never overwritten by an old preview. */
   const [changes, setChanges] = useState<Partial<Avatar>>({});
   const params = useLocalSearchParams<{ section?: string; backdrop?: string }>();
-  const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : "appearance");
+  const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : params.section === "pet" ? "equipment" : "appearance");
   /** The previewed backdrop; null shows the saved one. A reward link may open on the scene it granted. */
   const [scene, setScene] = useState<BackdropId | null>(() => BACKDROPS.find((id) => id === params.backdrop) ?? null);
   const [part, setPart] = useState<Part>("body");
-  const [slot, setSlot] = useState<CosmeticSlot>("head");
+  const [slot, setSlot] = useState<CosmeticSlot | "pet">(params.section === "pet" ? "pet" : "head");
+  /** The previewed pet; undefined shows the saved one, null is "No pet". */
+  const [petChoice, setPetChoice] = useState<PetId | null | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Brief confirmation after a save; the saved state itself shows no badge. */
@@ -58,11 +62,16 @@ export function CustomizeScreen() {
   const sceneOwned = ownsBackdrop(economy.progression, shownScene);
   /** A locked scene is only ever a preview, so it is never part of a save. */
   const sceneChanged = shownScene !== savedScene && sceneOwned;
-  const changed = !sameAvatar(preview, saved) || sceneChanged;
+  const unicorn = economy.pets?.pets.find((entry) => entry.id === "unicorn") ?? null;
+  const shownPet = petChoice === undefined ? economy.pet : petChoice;
+  const petChanged = shownPet !== economy.pet;
+  const lookChanged = !sameAvatar(preview, saved) || sceneChanged;
+  const changed = lookChanged || petChanged;
   const lockedScene = section === "backdrops" && !!economy.progression && !sceneOwned;
   const itemsChanged = !sameLook(preview, saved);
   const characterChanged = !sameCharacter(preview, saved);
-  const owned = catalog.filter((item) => item.slot === slot && economy.owned.has(item.id));
+  const gear: CosmeticSlot = slot === "pet" ? "head" : slot;
+  const owned = catalog.filter((item) => item.slot === gear && economy.owned.has(item.id));
 
   const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
     setError(null);
@@ -73,20 +82,35 @@ export function CustomizeScreen() {
   const reset = () => {
     setChanges({});
     setScene(null);
+    setPetChoice(undefined);
     setError(null);
+  };
+  const choosePet = (pet: PetId | null) => {
+    haptics.selection();
+    setError(null);
+    setJustSaved(false);
+    setPetChoice(pet);
   };
   const save = async () => {
     setSaving(true);
     setError(null);
     const { head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail } = preview;
-    const result = sceneChanged
+    const result = !lookChanged ? { status: "ok" as const } : sceneChanged
       ? await economy.saveAppearance({ head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail, backdrop: shownScene })
       : await economy.equip(preview);
+    // The pet is its own save. If only that fails, the look above is already saved and the pet stays a preview.
+    const petResult = result?.status === "ok" && petChanged ? await economy.savePet(shownPet) : null;
     setSaving(false);
     if (result?.status === "ok") {
-      haptics.confirmed();
       setChanges({});
       setScene(null);
+      if (petChanged && petResult?.status !== "ok") {
+        haptics.failure();
+        setError(petResult?.status === "conflict" ? PET_CONFLICT : PET_OFFLINE);
+        return;
+      }
+      haptics.confirmed();
+      setPetChoice(undefined);
       setJustSaved(true);
       return;
     }
@@ -146,14 +170,14 @@ export function CustomizeScreen() {
   if (error && !lockedScene)
     return (
       <PushedScreen title="Appearance not saved" testID="customize-screen" onBack={() => setError(null)}>
-        <SceneShowcase bleed look={preview} backdrop={shownScene} containerStyle={styles.failedScene} />
+        <SceneShowcase bleed look={preview} pet={shownPet} backdrop={shownScene} containerStyle={styles.failedScene} />
         <View style={styles.failedNotice}>
           <InfoNotice
             alert
             icon="cloudOff"
             iconColor={color.textSecondary}
             minHeight={82}
-            text={error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
+            text={error === PET_OFFLINE || error === PET_CONFLICT ? error : error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
           />
         </View>
         <View style={styles.failedActions}>
@@ -180,13 +204,13 @@ export function CustomizeScreen() {
             options={[
               // A dot marks a section with an unsaved choice.
               { value: "appearance", label: "Appearance", marked: characterChanged },
-              { value: "equipment", label: "Equipment", marked: itemsChanged },
+              { value: "equipment", label: "Equipment", marked: itemsChanged || petChanged },
               ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
             ]}
           />
         </View>
       ) : null}
-      <SceneShowcase look={preview} backdrop={shownScene} containerStyle={styles.scene}>
+      <SceneShowcase look={preview} pet={shownPet} backdrop={shownScene} containerStyle={styles.scene}>
         {justSaved ? <Capsule tone="success" label="Saved" icon="check" testID="stage-chip" style={styles.chip} /> : null}
       </SceneShowcase>
       {!economy.state ? (
@@ -253,14 +277,63 @@ export function CustomizeScreen() {
                   label="Item type"
                   value={slot}
                   onChange={setSlot}
-                  options={SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] }))}
+                  options={[
+                    ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
+                    ...(unicorn ? [{ value: "pet" as const, label: "Pet", marked: petChanged }] : []),
+                  ]}
                 />
               </View>
+              {slot === "pet" && unicorn ? (
+                // design/pets 02: "No pet" and the unicorn on the equipment cards, then what it does.
+                <>
+                  <View style={[styles.itemRow, styles.petRow]}>
+                    <Pressable
+                      testID="pet-none"
+                      accessibilityRole="button"
+                      accessibilityLabel={`No pet${economy.pet === null ? ", Equipped" : shownPet === null ? ", Preview" : ""}`}
+                      accessibilityState={{ selected: shownPet === null }}
+                      aria-selected={shownPet === null}
+                      onPress={() => choosePet(null)}
+                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                    >
+                      <View style={[styles.card, styles.petCard, shownPet === null && styles.cardChosen]}>
+                        <Icon name="block" size={26} color={color.textSecondary} />
+                      </View>
+                      <AppText variant="captionStrong" align="center" tone={shownPet === null ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>No pet</AppText>
+                    </Pressable>
+                    <Pressable
+                      testID="pet-unicorn"
+                      accessibilityRole="button"
+                      accessibilityLabel={unicorn.owned
+                        ? `Unicorn, ${economy.pet === "unicorn" ? "Equipped" : shownPet === "unicorn" ? "Preview" : "Owned"}`
+                        : `Unicorn, locked until level ${unicorn.unlockLevel}`}
+                      accessibilityState={{ selected: shownPet === "unicorn" }}
+                      aria-selected={shownPet === "unicorn"}
+                      onPress={() => (unicorn.owned ? choosePet(knownPet(unicorn.id)) : router.push("/profile/pet"))}
+                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                    >
+                      <View style={[styles.card, styles.petCard, shownPet === "unicorn" && styles.cardChosen]}>
+                        <PetImage art="mini" cell={70 / 18} off={!unicorn.owned} />
+                        {unicorn.owned && economy.pet !== "unicorn" ? null : (
+                          <View style={styles.equipped}>
+                            <Icon name={unicorn.owned ? "confirmed" : "lock"} size={18} color={unicorn.owned ? color.accent : color.textSecondary} />
+                          </View>
+                        )}
+                      </View>
+                      <AppText variant="captionStrong" align="center" tone={shownPet === "unicorn" ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>Unicorn</AppText>
+                    </Pressable>
+                  </View>
+                  <View style={styles.shop}>
+                    <FlatRow testID="open-pet" ruled rule={false} icon="info" title="What your unicorn does" height={56} onPress={() => router.push("/profile/pet")} />
+                  </View>
+                </>
+              ) : (
+              <>
               {/* design/journeys 25: 110 × 92 cards 10 apart, the name under each; the chosen one is raised and gold. */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.itemRow]} contentContainerStyle={styles.items}>
                 {owned.map((item) => {
-                  const equipped = saved[slot] === item.id;
-                  const chosen = preview[slot] === item.id;
+                  const equipped = saved[gear] === item.id;
+                  const chosen = preview[gear] === item.id;
                   const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
                   return (
                     <Pressable
@@ -272,7 +345,7 @@ export function CustomizeScreen() {
                       aria-selected={chosen}
                       onPress={() => {
                         haptics.selection();
-                        choose(slot as keyof Look, item.id);
+                        choose(gear as keyof Look, item.id);
                       }}
                       style={({ pressed }) => [styles.item, pressed && styles.pressed]}
                     >
@@ -294,6 +367,8 @@ export function CustomizeScreen() {
               <View style={styles.shop}>
                 <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
               </View>
+              </>
+              )}
             </>
           )}
           {lockedScene ? null : (
@@ -312,6 +387,8 @@ export function CustomizeScreen() {
   );
 }
 
+const PET_OFFLINE = "Your unicorn’s place hasn’t changed. Reconnect and try again.";
+const PET_CONFLICT = "Your pet was changed on another phone. Try again to use this choice.";
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";
 /** The face details in the order design/journeys P03 shows them. */
 const FACE_DETAILS = ["none", "freckles", "blush", "glasses"] as const satisfies readonly (typeof CHARACTER_OPTIONS.detail)[number][];
@@ -341,6 +418,8 @@ const styles = StyleSheet.create({
   itemRow: { marginTop: 7 },
   items: { gap: 10, paddingHorizontal: 20 },
   item: { width: 110 },
+  petRow: { flexDirection: "row", gap: 10 },
+  petCard: { justifyContent: "center", paddingTop: 0 },
   card: { height: 92, borderRadius: 14, backgroundColor: color.surfaceRaised, alignItems: "center", paddingTop: 8 },
   cardChosen: { backgroundColor: color.surfaceSelected },
   itemArt: { width: 74, height: 74 },

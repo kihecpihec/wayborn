@@ -108,3 +108,16 @@ export function outlook(rank: number | null | undefined, toTier: unknown, tier: 
   if (m.tone === "unplaced") return { ...m, label: "Not placed yet" };
   return m;
 }
+
+/** LEAGUES: a player needs ten national cells in a round to take a place (league_positions). */
+export const LEAGUE_QUALIFYING_CELLS = 10;
+
+/**
+ * The own individual row before it qualifies: how many cells are still needed and how far along the player is.
+ * Only while the round runs, and only from the server's own points; a placed row, a review or a guild never shows it.
+ */
+export function leagueQualifying(points: number | null | undefined, rank: number | null | undefined, phase: string): { detail: string; progress: number } | null {
+  if (rank || phase !== "active" || points == null || points < 0 || points >= LEAGUE_QUALIFYING_CELLS) return null;
+  const n = LEAGUE_QUALIFYING_CELLS - points;
+  return { detail: `${n} ${n === 1 ? "cell" : "cells"} to qualify`, progress: points / LEAGUE_QUALIFYING_CELLS };
+}

@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
+import { randomUUID } from "expo-crypto";
 import { useAccountId } from "../AccountContext";
 import { DEFAULT_LOOK, normalizeAvatar } from "../avatar/appearance";
 import { DEFAULT_CHARACTER, type Avatar } from "../avatar/character";
@@ -15,9 +16,13 @@ import { progressionApi } from "../progression/api";
 import { mergeProgression, palettesOf } from "../progression/model";
 import type { BackdropId } from "../progression/rules";
 import type { AppearancePatch, ProgressionView, SaveResult } from "../progression/types";
+import { petApi } from "../pets/api";
+import { knownPet, type PetId } from "../pets/art";
+import type { CaptureState, PetSaveResult, PetView } from "../pets/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
-type Cached = { balance: number; look: Avatar; backdrop?: string };
+type CachedPet = { id: PetId; capture: CaptureState | null; offset: number };
+type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null };
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
@@ -30,7 +35,10 @@ async function readCache(accountId: string): Promise<Cached | null> {
     if (!raw) return null;
     const value = JSON.parse(raw);
     return typeof value?.balance === "number"
-      ? { balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined }
+      ? {
+          balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined,
+          pet: knownPet(value.pet?.id) ? value.pet : null,
+        }
       : null;
   } catch {
     return null;
@@ -73,6 +81,16 @@ type Value = {
   saveAppearance: (patch: AppearancePatch) => Promise<SaveResult | null>;
   /** Marks receipts as seen. Never changes what was granted. */
   acknowledge: (through: number) => Promise<void>;
+  /** PETS, or null when the server has none or they are not activated: no pet surface is shown. */
+  pets: PetView | null;
+  /** The pet beside the player's character, or null. Only pets this app can draw. */
+  pet: PetId | null;
+  /** Today's captures of the pet that is with the player, and how far the server's clock is ahead of this phone's. */
+  petCapture: { state: CaptureState; offset: number } | null;
+  /** Equips an owned pet, or none. null: the server couldn't be reached. */
+  savePet: (pet: PetId | null) => Promise<PetSaveResult | null>;
+  /** The captures left, as the capture's own answer states them. */
+  noteCapture: (state: CaptureState) => void;
   pinObjective: (objective: string | null) => Promise<boolean>;
 };
 const Context = createContext<Value | null>(null);
@@ -89,6 +107,11 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   const [records, setRecords] = useState<Records | null>(null);
   const progressionCalls = useMemo(() => progressionApi(accountId), [accountId]);
   const [progression, setProgression] = useState<ProgressionView | null>(null);
+  const petCalls = useMemo(() => petApi(accountId), [accountId]);
+  const [pets, setPets] = useState<{ view: PetView | null; offset: number } | null>(null);
+  const latestPets = useRef<PetView | null>(null);
+  /** The equipped pet as it is cached on the phone. */
+  const keptPet = useRef<CachedPet | null>(null);
   /** The latest progression answer, for saves and merges between renders. */
   const confirmed = useRef<ProgressionView | null>(null);
   /** Purchase keys of attempts with no answer, so a retry can't charge twice. */
@@ -98,7 +121,11 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let live = true;
-    void readCache(accountId).then((value) => live && setCached((current) => current ?? value));
+    void readCache(accountId).then((value) => {
+      if (!live) return;
+      if (!latestPets.current) keptPet.current ??= value?.pet ?? null;
+      setCached((current) => current ?? value);
+    });
     return () => {
       live = false;
     };
@@ -108,11 +135,23 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     const mine = ++generation.current;
     // Achievements first: unlocking can add coins and items that the state read must include.
     const unlocked = await api.achievements();
-    const [next, goalView, totals, answer] = await Promise.all([api.state(), api.goals(), api.records(), progressionCalls.view()]);
+    const [next, goalView, totals, answer, petAnswer] = await Promise.all([
+      api.state(), api.goals(), api.records(), progressionCalls.view(), petCalls.view(),
+    ]);
     if (mine !== generation.current) return;
+    if (petAnswer) {
+      latestPets.current = petAnswer.status === "ok" ? petAnswer : null;
+      const offset = petAnswer.status === "ok" ? petAnswer.serverNow - Date.now() : 0;
+      setPets({ view: latestPets.current, offset });
+      const id = knownPet(latestPets.current?.equipped);
+      keptPet.current = id && { id, capture: latestPets.current!.capture, offset };
+    }
     // A failed read keeps the last answer; only the server can say progression is not there.
     if (answer) {
-      confirmed.current = answer.status === "ok" ? answer : null;
+      // New pets arrive apart, because older apps can't name them; here they join the same receipt.
+      confirmed.current = answer.status === "ok"
+        ? { ...answer, receipts: [...answer.receipts, ...(latestPets.current?.receipts ?? [])].sort((a, b) => a.seq - b.seq) }
+        : null;
       setProgression(confirmed.current);
     }
     if (unlocked) setAchievements(unlocked);
@@ -125,12 +164,13 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
         balance: merged.wallet.balance,
         look: normalizeAvatar({ ...merged.appearance, palettes: palettesOf(confirmed.current?.appearance.styles) }),
         backdrop: confirmed.current?.appearance.backdrop,
+        pet: keptPet.current,
       };
       setCached(value);
       void writeCache(accountId, value);
     }
     setStatus(next ? "ready" : "offline");
-  }, [api, progressionCalls, accountId]);
+  }, [api, progressionCalls, petCalls, accountId]);
 
   // A finished sync pass may have completed goals and achievements.
   const lastReport = sync.snapshot.lastReport;
@@ -192,6 +232,19 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     },
     [progressionCalls],
   );
+  const savePet = useCallback(
+    async (pet: PetId | null) => {
+      const result = await petCalls.save(pet, latestPets.current?.revision ?? 0, randomUUID());
+      if (result) await refresh();
+      return result;
+    },
+    [petCalls, refresh],
+  );
+  const noteCapture = useCallback((capture: CaptureState) => {
+    latestPets.current = latestPets.current && { ...latestPets.current, capture };
+    setPets((current) => (current?.view ? { ...current, view: { ...current.view, capture } } : current));
+    setCached((current) => (current?.pet ? { ...current, pet: { ...current.pet, capture } } : current));
+  }, []);
   const pinObjective = useCallback(
     async (objective: string | null) => {
       const result = await progressionCalls.pin(objective);
@@ -216,8 +269,19 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     [api, refresh, trigger],
   );
 
+  // Until the server answers in this run, the pet and its captures are the ones last confirmed on this phone.
+  const pet = pets ? knownPet(pets.view?.equipped) : (cached?.pet?.id ?? null);
+  const petCapture = useMemo(() => {
+    const state = pets ? pets.view?.capture : cached?.pet?.capture;
+    return pet && state ? { state, offset: pets ? pets.offset : (cached?.pet?.offset ?? 0) } : null;
+  }, [pets, cached, pet]);
   const value = useMemo<Value>(
     () => ({
+      pets: pets?.view ?? null,
+      pet,
+      petCapture,
+      savePet,
+      noteCapture,
       status,
       state,
       balance: state?.wallet.balance ?? cached?.balance ?? null,
@@ -239,7 +303,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       equip,
       claim,
     }),
-    [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective],
+    [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
+      pets, pet, petCapture, savePet, noteCapture],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
