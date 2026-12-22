@@ -2,7 +2,7 @@
 // the live HUD (M2-03), the dashed discovery estimate chip, and the non-modal adventure
 // panel used for paused (M2-04), interrupted and recovery (M2-14) states. Presentational:
 // strings and callbacks in, no session or rules state.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ComponentRef, type ReactNode, type Ref } from "react";
 import { PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { AppText } from "./AppText";
 import { MapPill } from "./Chip";
@@ -116,7 +116,41 @@ export function MapRoundButton({ icon, accessibilityLabel, onPress, testID }: {
   );
 }
 
+/**
+ * The unicorn's button (design/pets 06, 09): a 56 pt round with the pet's face, a gold ring and today's captures left
+ * on a badge. `children` is the pet's art.
+ */
+export function MapPetButton({ left, accessibilityLabel, onPress, children, ref, testID }: {
+  left: number;
+  accessibilityLabel: string;
+  onPress: () => void;
+  children: ReactNode;
+  ref?: Ref<ComponentRef<typeof View>>;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      ref={ref}
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={({ pressed }) => [mapStyles.petButton, pressed && mapStyles.pressed]}
+    >
+      <View style={mapStyles.petRound}>{children}</View>
+      <View style={[mapStyles.petBadge, !left && mapStyles.petBadgeEmpty]}>
+        <AppText variant="captionStrong" tone={left ? "textOnGold" : "textPrimary"} align="center" chrome style={mapStyles.petCount}>{left}</AppText>
+      </View>
+    </Pressable>
+  );
+}
+
 const mapStyles = StyleSheet.create({
+  petButton: { width: 64, height: 64 },
+  petRound: { position: "absolute", left: 4, top: 4, width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: color.accent, backgroundColor: color.background, alignItems: "center", justifyContent: "center" },
+  petBadge: { position: "absolute", right: 0, top: 0, minWidth: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.background, backgroundColor: color.accent, alignItems: "center", justifyContent: "center" },
+  petBadgeEmpty: { backgroundColor: color.surfaceSelected },
+  petCount: { lineHeight: 18 },
   pressed: { opacity: 0.75 },
   // 10: the dot at (21, 590), the text box at (41, 582), 26 tall, 5 pt under the handle.
   statusLine: { height: 26, marginTop: 5, flexDirection: "row", alignItems: "center", paddingLeft: 1, gap: 10 },

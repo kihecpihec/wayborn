@@ -1,6 +1,6 @@
 # Pets · Unicorn
 
-**Approved by Ismar on 22 December 2026.** Not built yet. The rules are PETS, PET_CAPTURE and PET_USES in the [feature catalog](../../docs/specifications/FEATURES.md). [Editable OpenPencil file](Pets.fig) · [Overview](overview.png) · [Frame index](screens.json)
+**Approved by Ismar on 22 December 2026.** Frames 01 to 11 and 16 to 19 are [built](../../docs/unicorn-capture.md) and wait for activation. Frames 12 to 15 wait for Gems. The rules are PETS, PET_CAPTURE and PET_USES in the [feature catalog](../../docs/specifications/FEATURES.md). [Editable OpenPencil file](Pets.fig) · [Overview](overview.png) · [Frame index](screens.json)
 
 Ismar chose the direction on 22 December 2026: the first pet is a unicorn, unlocked at level 5. It captures the ground within 20 m of the player. Each player gets three captures, and more cost Gems. The 19 frames are 390 × 844 pt with 2× exports. Names, balances and Gem prices are illustrative.
 

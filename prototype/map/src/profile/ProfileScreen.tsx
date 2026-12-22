@@ -123,7 +123,7 @@ export function ProfileScreen() {
   return (
     <TabScreen title="Profile" header={header}>
       <View style={styles.page}>
-        <ProfileScene look={economy.look} backdrop={economy.backdrop} raised={!!league}>
+        <ProfileScene look={economy.look} backdrop={economy.backdrop} pet={economy.pet} raised={!!league}>
           {league && (
             <LeaguePill
               tier={league}

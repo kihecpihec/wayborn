@@ -10,10 +10,13 @@ import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
 import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, ProgressTrack, TextAction, color, haptics, layout } from "../ui";
+import { knownPet, petUri, type PetId } from "../pets/art";
+import { PetHero } from "../pets/PetArt";
+import { PetFact } from "../pets/PetFact";
 import { grantIcon } from "./LevelScreens";
 
 import {
-  buildReceipt, countLabel, dailyGoalsClosed, dayName, honorName, levelProgress, numberRanges, receiptCounts, receiptTitle, utcDay,
+  buildReceipt, countLabel, dailyGoalsClosed, dayName, honorName, levelProgress, numberRanges, petReceipt, receiptCounts, receiptTitle, utcDay,
   type Receipt,
 } from "./model";
 import { Group, ItemStage, Reveal, RewardRow } from "./parts";
@@ -49,12 +52,17 @@ export function ReceiptScreen() {
   const wearing = single ? [single] : !receipt.past && !receipt.levels.length && signaturesOnly ? receipt.items : null;
   const preview = wearing ? wearing.reduce((look, id) => ({ ...look, [slot(id)]: id }), economy.look) : null;
   const climbed = !receipt.past && receipt.levels.length > 1;
-  const icons = [...receipt.items.map(itemIcon), ...receipt.honors.filter((g) => g.kind === "crest").map(grantIcon), ...receipt.backdrops.map((id) => BACKDROP_THUMBS[id])];
+  const icons = [...receipt.pets.filter(knownPet).map(() => ({ uri: petUri("mini", { scale: 12 }) })), ...receipt.items.map(itemIcon), ...receipt.honors.filter((g) => g.kind === "crest").map(grantIcon), ...receipt.backdrops.map((id) => BACKDROP_THUMBS[id])];
   const levelUp = single && receipt.levels.length === 1 && economy.progression ? levelProgress(economy.progression.xp, economy.progression.level) : null;
   const go = (path: string, params?: Record<string, string>) => {
     router.back();
     router.push(params ? { pathname: path as "/profile/customize", params } : (path as "/profile"));
   };
+  const newPet = knownPet(petReceipt(receipt));
+  if (newPet) return <NewPet pet={newPet} receipt={receipt} item={receipt.items[0] ? name(receipt.items[0]) : null} onClose={close} />;
+  const petRows = receipt.pets.filter(knownPet).map((id) => ({
+    id: `pet-${id}`, image: { uri: petUri("mini", { scale: 12 }) }, title: "Unicorn", detail: "New pet", onPress: () => go("/profile/pet"),
+  }));
   const { paths } = receipt;
   const honorPaths = [...new Set(receipt.honors.flatMap((g) => PATHS.filter((path) => path === g.ref).map((path) => PATH_NAMES[path])))];
 
@@ -81,8 +89,9 @@ export function ReceiptScreen() {
             {`Your ${receipt.word} from ${day} just synced. It counts toward ${day}’s mastery.`}
           </AppText>
           <Group testID="receipt-rewards">
+            {petRows.map(({ id, ...row }) => <RewardRow key={id} {...row} />)}
             {receipt.items.map((id, i) => (
-              <RewardRow key={id} divided={i > 0} image={itemIcon(id)} title={name(id)}
+              <RewardRow key={id} divided={i > 0 || petRows.length > 0} image={itemIcon(id)} title={name(id)}
                 detail={signaturePath(id) ? "Signature · Unlocked" : "Equipment · Unlocked"} onPress={() => go(`/item/${id}`)} />
             ))}
             {receipt.honors.map((grant, i) => (
@@ -113,7 +122,7 @@ export function ReceiptScreen() {
 
   // design/journeys G04: a path's 20-day step, worn in the scene it unlocks.
   if (!receipt.past && receipt.late === null && paths.length === 1 && !receipt.levels.length && receipt.items.length === 1
-    && signaturePath(receipt.items[0]) === paths[0] && receipt.backdrops.length <= 1 && !receipt.patches.length) {
+    && signaturePath(receipt.items[0]) === paths[0] && receipt.backdrops.length <= 1 && !receipt.patches.length && !receipt.pets.length) {
     const signature = receipt.items[0];
     const piece = SIGNATURES[paths[0]].name.split(" ").at(-1)!.toLowerCase();
     const scene = receipt.backdrops[0];
@@ -208,6 +217,7 @@ export function ReceiptScreen() {
 
   const rows: (Omit<ComponentProps<typeof RewardRow>, "divided"> & { id: string })[] = receipt.past
     ? [
+        ...petRows,
         ...(receipt.items.length ? [{ id: "items", image: itemIcon(receipt.items.at(-1)!), title: countLabel(receipt.items.length, "new item"),
           detail: receipt.items.length > 3 ? `${name(receipt.items[0])} through ${name(receipt.items.at(-1)!)}` : receipt.items.map(name).join(", "), onPress: () => go("/profile/past-rewards") }] : []),
         ...(receipt.backdrops.length ? [{ id: "backdrops", image: BACKDROP_THUMBS[receipt.backdrops[0]], title: countLabel(receipt.backdrops.length, "backdrop"),
@@ -216,6 +226,7 @@ export function ReceiptScreen() {
           detail: honorPaths.join(", ") || "Crest", onPress: () => go("/profile/past-rewards") }] : []),
       ]
     : [
+        ...petRows,
         // Several levels list their equipment above the coin breakdown, so it is not repeated here.
         ...receipt.items.map((id) => {
           const path = signaturePath(id);
@@ -288,7 +299,78 @@ export function ReceiptScreen() {
   );
 }
 
+/** design/pets 01: the level 5 reward leads with the unicorn. Nothing is equipped until the player asks for it. */
+function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt; item: string | null; onClose: () => void }) {
+  const router = useRouter();
+  const economy = useEconomy();
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState(false);
+  const capture = economy.pets?.capture;
+  const level = economy.pets?.pets.find((entry) => entry.id === pet)?.unlockLevel ?? 5;
+  const bring = async () => {
+    setSaving(true);
+    setError(false);
+    const result = await economy.savePet(pet);
+    setSaving(false);
+    if (result?.status !== "ok") {
+      haptics.failure();
+      setError(true);
+      return;
+    }
+    haptics.confirmed();
+    // The unicorn is now on the Map, beside the player.
+    onClose();
+    router.navigate("/");
+  };
+  return (
+    <SafeAreaView style={styles.safe} testID="receipt-screen">
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.levelClose}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}
+            style={({ pressed }) => pressed && styles.pressed}>
+            <Icon name="close" size={21} color={color.textPrimary} />
+          </Pressable>
+        </View>
+        <AppText variant="playerName" tone="textAccent" align="center" accessibilityRole="header" style={styles.petTitle}>New pet!</AppText>
+        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.petReward} testID="receipt-coins">
+          {`Level ${level} reward${receipt.coins ? `  |  +${grouped(receipt.coins)} coins` : ""}`}
+        </AppText>
+        <View style={styles.petScene}>
+          <PetHero backdrop={economy.backdrop} />
+          <Reveal />
+        </View>
+        <AppText variant="title" align="center" style={styles.petName}>Unicorn</AppText>
+        <View style={styles.petFacts} testID="receipt-rewards">
+          {capture ? (
+            <>
+              <PetFact icon="reach" label="Captures around you" value={`${capture.reachM} m reach`} />
+              <PetFact icon="sparkles" label="Free captures" value={`${capture.limit} every day`} last={!item} />
+            </>
+          ) : null}
+          {item ? <PetFact icon="backpack" label={item} value="Also unlocked" quiet last /> : null}
+        </View>
+      </ScrollView>
+      <View style={styles.petActions}>
+        {error ? <AppText variant="explanation" tone="textDanger" align="center" accessibilityLiveRegion="polite">Couldn’t save. Check your connection and try again.</AppText> : null}
+        <Button label="Bring your unicorn" loading={saving} onPress={() => void bring()} />
+        <View style={styles.petLater}>
+          <TextAction label="Not now" tone="textPrimary" onPress={onClose} />
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 const styles = StyleSheet.create({
+  // design/pets 01: "New pet!" 74 to 124, "Level 5 reward" 122 to 146, the scene at 156, "Unicorn" 422 to 466,
+  // the facts from 492, "Bring your unicorn" at 682 and "Not now" at 748.
+  petTitle: { marginTop: -28, lineHeight: 50 },
+  petReward: { marginTop: -16, lineHeight: 24 },
+  petScene: { marginTop: -4 },
+  petName: { marginTop: 8, lineHeight: 44 },
+  petFacts: { marginTop: 11 },
+  petActions: { paddingHorizontal: layout.screenMargin, paddingBottom: 18, gap: 12 },
+  petLater: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   safe: { flex: 1, backgroundColor: color.background },
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   closeRow: { alignItems: "flex-end", paddingTop: 8 },

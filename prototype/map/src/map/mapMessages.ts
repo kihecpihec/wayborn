@@ -3,6 +3,7 @@ import { avatarKey, normalizeAvatar, type Look } from "../avatar/appearance.ts";
 import type { Character } from "../avatar/character.ts";
 import { miniUri } from "../avatar/spriteUris.ts";
 import type { Coordinate } from "../geo";
+import { petUri, type PetId } from "../pets/art.ts";
 import type { DiscoveryOverlay } from "../discovery.ts";
 import type { TerritoryOverlay } from "../territory/overlay.ts";
 
@@ -24,6 +25,10 @@ export type MapProps = {
   focus?: { north: number; south: number; east: number; west: number; nonce: number } | null;
   /** The avatar's equipped cosmetics; the default look when absent. */
   look?: Look & Partial<Character>;
+  /** The equipped pet, standing beside the avatar and never anywhere else. */
+  pet?: PetId | null;
+  /** The capture sheet's part of the map (design/pets 07 to 19), or null while the sheet is closed. */
+  petCapture?: PetMarks | null;
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
   pixel: boolean;
   discovery?: DiscoveryOverlay;
@@ -53,6 +58,21 @@ export function tilesState(data: unknown): TilesState | null {
   }
 }
 
+/** What the map shows while the capture sheet is open. A preview: the server decides what is captured. */
+export type PetMarks = {
+  /** The position the capture would use; the map keeps it in view. */
+  center: Coordinate | null;
+  /** The 20 m circle: solid with its label, dashed while the position is still being read, or not drawn. */
+  reach: "solid" | "dashed" | null;
+  reachM: number;
+  /** Outlines of the places in the question; everything else is dimmed. */
+  targets: [number, number][][];
+  /** Outlines of the places just captured that the territory layer doesn't show yet. */
+  captured: [number, number][][];
+  /** The burst around the player after a capture. */
+  sparks: boolean;
+};
+
 export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };
 
 /** A message from the map document. Anything else is ignored. */
@@ -72,6 +92,6 @@ export function locationMessage(props: MapProps) {
   // The document cannot load bundled assets, so only the chosen look's sprite travels with the message.
   const avatar = normalizeAvatar(props.look);
   const look = avatarKey(avatar);
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar) };
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar), pet: props.pet ? petUri("mini") : "" };
 }
 

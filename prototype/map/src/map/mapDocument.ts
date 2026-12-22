@@ -35,6 +35,10 @@ html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;he
 .wb-avatar .ground{position:absolute;left:6px;top:45px;width:36px;height:11px;box-sizing:border-box;border-radius:50%;background:#0a1224e6;border:2px solid #f3f4ee}
 .wb-avatar img{position:absolute;left:8px;top:14px;width:33px;height:38px;image-rendering:pixelated;image-rendering:crisp-edges}
 .wb-avatar.held img{opacity:.72}
+/* design/pets 06: the unicorn 38.7 pt wide on the avatar's right, a step behind, with its own contact shadow. */
+.wb-avatar .pet-ground{position:absolute;left:46px;top:46px;width:32px;height:9px;border-radius:50%;background:#0a122459}
+.wb-avatar img.pet{left:41px;top:14px;width:39px;height:39px}
+.wb-reach{transform:translate(-50%,-50%);width:46px;height:20px;box-sizing:border-box;border-radius:10px;background:#101d34;color:#f9faff;font:700 12px/20px Inter,system-ui,-apple-system,sans-serif;text-align:center}
 .wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
 .wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
@@ -275,11 +279,18 @@ let latestDiscovery;
 let applyDiscovery;
 let latestTerritory;
 let applyTerritory;
+let latestPet=null;
+let applyPet;
 window.updateWayborn=data=>{
   if(data?.type==='wayborn-retry-tiles'){loadMap();return;}
   if(data?.type==='wayborn-discovery'){
     latestDiscovery={confirmed:[],provisional:[],...latestDiscovery,...data.discovery};
     if(applyDiscovery)applyDiscovery();
+    return;
+  }
+  if(data?.type==='wayborn-pet'){
+    latestPet=data.pet;
+    if(applyPet)applyPet();
     return;
   }
   if(data?.type==='wayborn-territory-layer'){
@@ -461,17 +472,84 @@ const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divI
 const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
 let avatarSprite="${worldPresenceSprite}";
-function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="Your position"><div class="ground"></div><img alt="" src="'+avatarSprite+'"></div>'})}
+let petSprite='';
+function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="'+(petSprite?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
 const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
+/* The unicorn's capture (design/pets 07 to 19), only while its sheet is open: a close view centred on the position the
+   capture would use, the 20 m circle, the places in the question on the fog's grid and everything else dimmed. */
+const PETZOOM=18;
+map.createPane('pet').style.zIndex=395;
+const petCanvas=document.createElement('canvas');petCanvas.className='fog-layer';map.getPane('pet').appendChild(petCanvas);
+const petReach=L.circle(preview,{pane:'pet',radius:20,color:'#ffce51',weight:3,fillColor:'#fffefb',fillOpacity:.35,interactive:false});
+const petLabel=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1100,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="wb-reach"></div>'})});
+let petFrame=0;
+function petEdges(ctx,mask,cols,rows){
+  const kind=Uint8Array.from(mask,v=>v?Fog.PENDING:Fog.FOG);
+  ctx.beginPath();Fog.pendingEdges(kind,cols,rows).forEach(([x0,y0,x1,y1])=>{ctx.moveTo(x0*STEP,y0*STEP);ctx.lineTo(x1*STEP,y1*STEP)});
+}
+function drawPet(){
+  petFrame=0;
+  const pet=latestPet,rings=pet?(pet.targets.length?pet.targets:pet.captured):[];
+  petCanvas.style.display=rings.length||(pet&&pet.sparks)?'':'none';
+  if(!rings.length&&!(pet&&pet.sparks))return;
+  const z=map.getZoom(),size=map.getSize(),origin=map.getPixelOrigin(),tl=map.containerPointToLayerPoint([0,0]).add(origin);
+  const gx0=Math.floor(tl.x/STEP)-MARGIN,gy0=Math.floor(tl.y/STEP)-MARGIN;
+  const cols=Math.ceil(size.x/STEP)+2*MARGIN+1,rows=Math.ceil(size.y/STEP)+2*MARGIN+1,w=cols*STEP,h=rows*STEP;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  petCanvas.width=Math.round(w*dpr);petCanvas.height=Math.round(h*dpr);petCanvas.style.width=w+'px';petCanvas.style.height=h+'px';
+  L.DomUtil.setPosition(petCanvas,L.point(gx0*STEP-origin.x,gy0*STEP-origin.y));
+  const ctx=petCanvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.lineCap='square';
+  const world=project(rings,z),all=Fog.rasterize(world,gx0,gy0,cols,rows,STEP);
+  const squares=on=>{for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)if(!!all[y*cols+x]===on)ctx.fillRect(x*STEP,y*STEP,STEP,STEP)};
+  if(pet.targets.length){
+    ctx.fillStyle='#0a122480';squares(false);
+    const masks=world.map(ring=>Fog.rasterize([ring],gx0,gy0,cols,rows,STEP));
+    ctx.strokeStyle='#101d34';ctx.lineWidth=7;masks.forEach(m=>{petEdges(ctx,m,cols,rows);ctx.stroke()});
+    ctx.lineCap='butt';ctx.strokeStyle='#ffce51';ctx.lineWidth=3;ctx.setLineDash([8,4]);masks.forEach(m=>{petEdges(ctx,m,cols,rows);ctx.stroke()});ctx.setLineDash([]);
+  }else{
+    ctx.fillStyle='#69d7a066';squares(true);
+    ctx.strokeStyle='#2f6b4a';ctx.lineWidth=3;petEdges(ctx,all,cols,rows);ctx.stroke();
+    const c=pet.sparks&&pet.center?map.project([pet.center.latitude,pet.center.longitude],z).subtract([gx0*STEP,gy0*STEP]):null;
+    if(c)[[27,-58,4,'#ffce51'],[1,-70,3,'#f9faff'],[67,-20,3,'#88edc0'],[-45,-30,3,'#ffce51'],[-67,32,4,'#88edc0'],[61,36,4,'#ffce51'],[11,72,3,'#f9faff']].forEach(([x,y,s,colour])=>{
+      ctx.fillStyle=colour;const px=Math.round(c.x+x),py=Math.round(c.y+y);ctx.fillRect(px,py-2*s,s,3*s);ctx.fillRect(px-s,py-s,3*s,s)});
+  }
+}
+function soonPet(){if(!petFrame)petFrame=requestAnimationFrame(drawPet)}
+map.on('moveend zoomend viewreset resize',()=>{if(latestPet)soonPet()});
+applyPet=()=>{
+  const pet=latestPet,at=pet&&pet.center?[pet.center.latitude,pet.center.longitude]:last;
+  show(petReach,!!(pet&&pet.reach&&pet.center));show(petLabel,!!(pet&&pet.reach==='solid'&&pet.center));
+  if(pet&&pet.center){
+    petReach.setLatLng(at);petReach.setRadius(pet.reachM);petReach.setStyle({dashArray:pet.reach==='dashed'?'8 6':null});
+    petLabel.setLatLng([at[0]-pet.reachM/111195,at[1]]);
+    const text=petLabel.getElement()&&petLabel.getElement().querySelector('.wb-reach');if(text)text.textContent=pet.reachM+' m';
+  }
+  if(pet&&at){
+    if(!petView)petView={center:map.getCenter(),zoom:map.getZoom(),following};
+    if(map.getZoom()!==PETZOOM||!petView.at||petView.at[0]!==at[0]||petView.at[1]!==at[1])map.setView(placed(at,PETZOOM),PETZOOM,{animate:false});
+    petView.at=at;
+  }else if(!pet&&petView){
+    const back=petView;petView=null;following=back.following;
+    if(following&&last)map.setView(placed(last,back.zoom),back.zoom,{animate:false});else map.setView(back.center,back.zoom,{animate:false});
+  }
+  soonPet();
+};
+/* Read-only inspection for browser tests. */
+window.wbPet={sprite:()=>!!petSprite,targets:()=>latestPet?latestPet.targets.length:0,captured:()=>latestPet?latestPet.captured.length:0,reach:()=>latestPet&&latestPet.reach,open:()=>!!petView};
 let following=true,last=null,nonce=-1,focusNonce=0,insets={top:0,bottom:0};
+/* The view to return to after the capture sheet, while it is open. */
+let petView=null;
 map.on('dragstart',()=>{following=false});
 /* Keep the player in the visible part of the map between the HUD and the bottom controls. */
-function focus(latlng,animate){
+function placed(latlng,zoom){
   const size=map.getSize(),visible=(insets.top+(size.y-insets.bottom))/2,shift=size.y/2-visible;
-  const target=map.unproject(map.project(latlng).add([0,shift]));
+  return map.unproject(map.project(latlng,zoom).add([0,shift]),zoom);
+}
+function focus(latlng,animate){
+  const target=placed(latlng);
   map.panTo(target,{animate:animate&&!still});
 }
 function show(layer,on){if(on&&!map.hasLayer(layer))layer.addTo(map);if(!on&&map.hasLayer(layer))map.removeLayer(layer)}
@@ -492,13 +570,14 @@ if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;follow
 if(recentered){if(!framed){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false})}nonce=data.recenter}
 const held=data.phase==='paused'||data.phase==='interrupted';
 // A new look swaps only the marker's icon; the document and the marker position stay.
-if(data.sprite&&data.sprite!==avatarSprite){avatarSprite=data.sprite;avatar.setIcon(avatarIcon(avatarHeld))}
+if((data.sprite&&data.sprite!==avatarSprite)||(data.pet||'')!==petSprite){avatarSprite=data.sprite||avatarSprite;petSprite=data.pet||'';avatar.setIcon(avatarIcon(avatarHeld))}
 if(data.point){
   last=[data.point.latitude,data.point.longitude];
   if(held!==avatarHeld){avatarHeld=held;avatar.setIcon(avatarIcon(held))}
   show(avatar,true);avatar.setLatLng(last);
   show(uncertainty,!!data.weak);uncertainty.setLatLng(last);
-  if(following&&(moved||recentered||reframed))focus(last,true);
+  if(petView){if(reframed&&petView.at)focus(petView.at,false)}
+  else if(following&&(moved||recentered||reframed))focus(last,true);
 }else{show(avatar,false);show(uncertainty,false)}
 const segments=(data.segments||[]).concat(data.path&&data.path.length?[data.path]:[]).map(s=>s.map(p=>[p.latitude,p.longitude])).filter(s=>s.length);
 pathPts=segments.length?segments[segments.length-1]:[];
@@ -507,7 +586,7 @@ show(startMarker,segments.length>0);if(segments.length)startMarker.setLatLng(seg
 const lastSegment=segments[segments.length-1];
 show(pauseMarker,held&&!!lastSegment);if(held&&lastSegment)pauseMarker.setLatLng(lastSegment[lastSegment.length-1]);
 if(pixelOn)soonPlan();}
-applyUpdate=update;if(latest)update(latest);
+applyUpdate=update;if(latest)update(latest);if(latestPet)applyPet();
 window.addEventListener('resize',()=>map.invalidateSize());
 }
 loadMap();

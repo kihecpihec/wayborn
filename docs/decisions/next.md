@@ -193,7 +193,7 @@ The decisions above govern the rows below where settled. Other proposals remain 
 | P3 | 20 preserves sole claims, rival checks, participant and guild protection, deterministic split and bounded late settlement under D29. Approve window-limited loops and hard unresolved stop explicitly. | Empty-only reduces displacement. Holding disputed inputs indefinitely conflicts with retention. Test withholding before choosing. |
 | P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Review any future ranked shares against the linear scoring rules. |
 | C1 | **Accepted 22 December 2026.** The unicorn at level 5, optional equip, approved stills. | Animation art needs its own approval. |
-| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership and reveal only. | Contract review of [change 0047](../specifications/changes/0047-unicorn-capture.json) and field evidence remain. A larger radius stays rejected. |
+| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership and reveal only. | Contract review of [change 0048](../specifications/changes/0048-unicorn-capture.json) and field evidence remain. A larger radius stays rejected. |
 | C3 | **Accepted 22 December 2026.** One shared daily counter, three free, then 5, 10 and 20 Gems, six in total, with explicit confirmations and compensating refunds. | Waits for G1 and G2. |
 | G1 | GEMS uses nonexpiring earned-first split ledger, no conversion and D29 erasure. | A single undifferentiated pool loses refund attribution. Purchased-first reduces refund exposure but spends paid value sooner. |
 | G2 | SEASON_GEMS uses revision 7 highest-tier amounts, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
@@ -247,7 +247,7 @@ Ismar approved the 16 [Guild options frames](../../design/guild-options/README.m
 
 ### 22 December 2026 · The unicorn
 
-Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still art and these rules. Contract: [change 0047](../specifications/changes/0047-unicorn-capture.json).
+Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still art and these rules. Contract: [change 0048](../specifications/changes/0048-unicorn-capture.json).
 
 - **Pet.** The unicorn unlocks at level 5 beside the Field satchel. Players choose whether to bring it.
 - **Capture.** It captures every place that a 20 m circle around the player touches, usually three. Rivals can lose places. Guild mates cannot.

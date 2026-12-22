@@ -120,7 +120,7 @@ reset a shared local database):
 ```sh
 npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
 npx --yes supabase@2.122.1 migration up --local
-npx --yes supabase@2.122.1 functions serve expeditions --no-verify-jwt
+npx --yes supabase@2.122.1 functions serve --no-verify-jwt
 ```
 
 The function validates bearer tokens with Supabase Auth itself and returns the M2 error
