@@ -1,7 +1,7 @@
 // Shared pieces of the Journeys profile screens (design/journeys page 00: 01, 53, M03, T01–T04,
 // 36, J02): the equipped scene, the league badge pill, the guild pair row and the footer link.
 import { useCallback, useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { Emblem } from "../guild/parts";
@@ -10,7 +10,7 @@ import { leagueRead } from "../scoreboard/LeaguePanel";
 import { confirmedTier, type LeagueTier } from "../scoreboard/leagueTier";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import type { SceneShowcaseProps } from "../showcase/SceneShowcase";
-import { AppText, Icon, LeagueBadge, color, haptics, type IconName } from "../ui";
+import { AppText, Icon, LeagueBadge, Tap, color, haptics, type IconName } from "../ui";
 
 /**
  * The player's own confirmed league tier, read on focus. Only the owner sees it; a
@@ -57,8 +57,9 @@ export function ProfileScene({
 /** "Silver League" over the bottom edge of the scene. Only the owner's badge opens a race. */
 export function LeaguePill({ tier, onPress }: { tier: LeagueTier; onPress?: () => void }) {
   return (
-    <Pressable
+    <Tap
       testID="profile-league"
+      press="control"
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={`${tier.name} League`}
@@ -67,7 +68,7 @@ export function LeaguePill({ tier, onPress }: { tier: LeagueTier; onPress?: () =
         haptics.selection();
         onPress?.();
       }}
-      style={({ pressed }) => [styles.league, { borderColor: tier.tone, paddingRight: onPress ? 6.5 : 5.5 }, pressed && styles.pressed]}
+      style={[styles.league, { borderColor: tier.tone, paddingRight: onPress ? 6.5 : 5.5 }]}
     >
       <LeagueBadge ladder="player" tier={tier.rank} size={48} label={false} />
       <AppText variant="leagueLabel" style={{ color: tier.tone }}>{`${tier.name} League`}</AppText>
@@ -76,7 +77,7 @@ export function LeaguePill({ tier, onPress }: { tier: LeagueTier; onPress?: () =
           <Icon name="chevronRight" size={18} color={color.textSecondary} />
         </View>
       ) : null}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -107,7 +108,7 @@ export function PairRow({
 }) {
   return (
     <View style={styles.pair}>
-      <Pressable
+      <Tap
         testID="profile-guild"
         disabled={!onGuild}
         accessibilityRole={onGuild ? "button" : "text"}
@@ -117,7 +118,7 @@ export function PairRow({
           haptics.selection();
           onGuild?.();
         }}
-        style={({ pressed }) => [styles.guild, pressed && styles.pressed]}
+        style={styles.guild}
       >
         <View style={styles.crest}>
           <Crest guild={guild} />
@@ -129,9 +130,9 @@ export function PairRow({
           </AppText>
         </View>
         {guild && onGuild ? <Icon name="chevronRight" size={17} color={color.textSecondary} /> : null}
-      </Pressable>
+      </Tap>
       <View style={styles.divider} />
-      <Pressable
+      <Tap
         testID={right.testID}
         disabled={!right.onPress}
         accessibilityRole={right.onPress ? "button" : "text"}
@@ -141,14 +142,14 @@ export function PairRow({
           haptics.selection();
           right.onPress?.();
         }}
-        style={({ pressed }) => [styles.right, pressed && styles.pressed]}
+        style={styles.right}
       >
         <Icon name={right.icon} size={23} color={right.iconColor} />
         <View style={styles.pairText}>
           <AppText variant="pairLabel" tone="textSecondary">{right.label}</AppText>
           <AppText variant="specialtyName" numberOfLines={1}>{right.value}</AppText>
         </View>
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -156,7 +157,7 @@ export function PairRow({
 /** T01, T02, J02: a visitor who is not a friend sees the guild alone, with a 54 pt crest. */
 export function GuildRow({ guild, onGuild }: { guild: GuildRef; onGuild?: () => void }) {
   return (
-    <Pressable
+    <Tap
       testID="profile-guild"
       disabled={!onGuild}
       accessibilityRole={onGuild ? "button" : "text"}
@@ -166,7 +167,7 @@ export function GuildRow({ guild, onGuild }: { guild: GuildRef; onGuild?: () => 
         haptics.selection();
         onGuild?.();
       }}
-      style={({ pressed }) => [styles.guildRow, pressed && styles.pressed]}
+      style={styles.guildRow}
     >
       <View style={[styles.bigCrest, !guild && styles.noCrest]}>
         <Crest guild={guild} big />
@@ -178,31 +179,30 @@ export function GuildRow({ guild, onGuild }: { guild: GuildRef; onGuild?: () => 
         </AppText>
       </View>
       {guild && onGuild ? <Icon name="chevronRight" size={20} color={color.textSecondary} /> : null}
-    </Pressable>
+    </Tap>
   );
 }
 
 /** "Back to map", "Back to search": Inter Bold 15 in a 44 pt row. */
 export function FooterLink({ label, onPress, tone }: { label: string; onPress: () => void; tone: "textAccent" | "textSecondary" | "textPrimary" }) {
   return (
-    <Pressable
+    <Tap
       testID="profile-footer-link"
       accessibilityRole="button"
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.footer, pressed && styles.pressed]}
+      style={styles.footer}
     >
       <AppText variant="rowTitle" tone={tone} align="center">
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.65 },
   scene: { height: 218.75 },
   league: {
     position: "absolute",

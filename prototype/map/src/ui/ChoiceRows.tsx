@@ -1,7 +1,8 @@
 // One choice of a few (design/journeys 42 "How do you travel?", K02 "How you like to move"): 58 pt rows 9 apart,
 // the chosen one on the selected surface with a gold icon and a check.
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Pop, Tap } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -21,7 +22,7 @@ export function ChoiceRows<T extends string>({ options, value, onChange, disable
       {options.map((option) => {
         const active = option.value === value;
         return (
-          <Pressable
+          <Tap
             key={option.value}
             testID={option.testID}
             accessibilityRole="radio"
@@ -29,18 +30,21 @@ export function ChoiceRows<T extends string>({ options, value, onChange, disable
             accessibilityState={{ checked: active, disabled }}
             accessibilityLabel={option.accessibilityLabel ?? option.label}
             disabled={disabled}
+            press="card"
             onPress={() => {
               if (!active) haptics.selection();
               onChange(option.value);
             }}
-            style={({ pressed }) => [styles.row, active && styles.chosen, pressed && styles.pressed]}
+            style={[styles.row, active && styles.chosen]}
           >
             <Icon name={option.icon} size={24} color={active ? color.accent : color.textPrimary} />
             <AppText variant="choiceTitle" style={styles.grow}>
               {option.label}
             </AppText>
-            {active ? <Icon name="confirmed" size={22} color={color.accent} /> : null}
-          </Pressable>
+            <Pop show={active}>
+              <Icon name="confirmed" size={22} color={color.accent} />
+            </Pop>
+          </Tap>
         );
       })}
     </View>
@@ -52,5 +56,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 19, height: 58, paddingLeft: 19, paddingRight: 20, borderRadius: 16, backgroundColor: color.surfaceRaised },
   chosen: { backgroundColor: color.surfaceSelected },
   grow: { flex: 1 },
-  pressed: { opacity: 0.82 },
 });

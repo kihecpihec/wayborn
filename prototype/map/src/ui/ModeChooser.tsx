@@ -1,12 +1,13 @@
 // Adventure mode selection (design/journeys 09, M13, M14). A sheet on the Map before an adventure
 // starts: Walk, Run or Cycle, preselected from the saved specialization. The choice applies to this
 // adventure only and is fixed once it starts (D13).
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Pop, Tap } from "./motion";
 import { Button } from "./Button";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
-import { MapSheet } from "./WorldMap";
+import { MapSheet, useSheetDismiss } from "./WorldMap";
 import { haptics } from "./haptics";
 import { color } from "./tokens";
 import { ACTIVITY_MODES, modeLabel, type ActivityMode } from "../activityMode";
@@ -39,10 +40,11 @@ export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel
           const active = mode === selected;
           const saved = mode === defaultMode;
           return (
-            <Pressable
+            <Tap
               key={mode}
               testID={`mode-option-${mode}`}
               accessibilityRole="radio"
+              press="card"
               aria-checked={active}
               accessibilityState={{ checked: active }}
               accessibilityLabel={`${modeLabel(mode)}${saved ? ", saved default" : ""}`}
@@ -50,7 +52,7 @@ export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel
                 haptics.selection();
                 onSelect(mode);
               }}
-              style={({ pressed }) => [styles.option, active && styles.optionActive, pressed && styles.pressed]}
+              style={[styles.option, active && styles.optionActive]}
             >
               <Icon name={MODE_ICON[mode]} size={24} color={active ? color.accent : color.textPrimary} />
               <AppText variant="modeName" tone={active ? "textAccent" : "textPrimary"} style={styles.label} numberOfLines={1} chrome>
@@ -61,8 +63,12 @@ export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel
                   Default
                 </AppText>
               ) : null}
-              <View style={styles.check}>{active ? <Icon name="check" size={18} color={color.accent} /> : null}</View>
-            </Pressable>
+              <View style={styles.check}>
+                <Pop show={active}>
+                  <Icon name="check" size={18} color={color.accent} />
+                </Pop>
+              </View>
+            </Tap>
           );
         })}
       </View>
@@ -72,20 +78,27 @@ export function ModeChooser({ selected, defaultMode, onSelect, onBegin, onCancel
         </AppText>
       </View>
       <Button testID="begin-adventure" label={START[selected]} icon="play" onPress={onBegin} disabled={disabled} style={styles.begin} />
-      <Pressable
-        testID="mode-cancel"
-        accessibilityRole="button"
-        onPress={() => {
-          haptics.selection();
-          onCancel();
-        }}
-        style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}
-      >
-        <AppText variant="rowTitle" align="center" chrome>
-          Cancel
-        </AppText>
-      </Pressable>
+      <CancelAction />
     </MapSheet>
+  );
+}
+
+function CancelAction() {
+  const dismiss = useSheetDismiss();
+  return (
+    <Tap
+      testID="mode-cancel"
+      accessibilityRole="button"
+      onPress={() => {
+        haptics.selection();
+        dismiss();
+      }}
+      style={styles.cancel}
+    >
+      <AppText variant="rowTitle" align="center" chrome>
+        Cancel
+      </AppText>
+    </Tap>
   );
 }
 
@@ -109,5 +122,4 @@ const styles = StyleSheet.create({
   note: { height: 32, marginTop: 8, justifyContent: "center" },
   begin: { marginTop: 7 },
   cancel: { height: 44, marginTop: 9, justifyContent: "center" },
-  pressed: { opacity: 0.8 },
 });

@@ -4,7 +4,7 @@
 // reopening it later shows the same adventure (NAV-02).
 import { modeLabel, modeStat, outingLabel, type ActivityMode } from "../activityMode";
 import React, { useEffect, useRef, useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useWalkSession } from "../WalkSession";
@@ -33,6 +33,8 @@ import {
   LandscapeState,
   ProgressTrack,
   Rule,
+  Appear,
+  Tap,
   color,
   confirmAction,
   haptics,
@@ -316,11 +318,11 @@ export function AdventureResultView({
         </>}
         {open ? (
           // M11: the split replaces the reward rows; tapping its title folds it again.
-          <View testID="result-details">
-            <Pressable testID="result-breakdown" accessibilityRole="button" accessibilityState={{ expanded: true }} aria-expanded
+          <Appear key="details" testID="result-details">
+            <Tap testID="result-breakdown" accessibilityRole="button" accessibilityState={{ expanded: true }} aria-expanded
               accessibilityHint="Shows the rewards again" onPress={() => setOpen(false)} style={styles.breakdownHead}>
               <AppText variant="levelTitle" style={styles.breakdownTitle}>XP breakdown</AppText>
-            </Pressable>
+            </Tap>
             <View style={styles.split}>
               <SplitRow testID="result-discovery" label="Discovery" value={`+${model.discoveryXp} XP`}
                 accessibilityLabel={`Discovery, ${model.headline}, +${model.discoveryXp} XP`} />
@@ -336,9 +338,9 @@ export function AdventureResultView({
                 <AppText key={line} variant="explanation" tone="textSecondary" style={styles.note}>{line}</AppText>
               ))}
             {trial}
-          </View>
+          </Appear>
         ) : (
-          <View style={first ? styles.firstRows : styles.rows}>
+          <Appear key="rows" style={first ? styles.firstRows : styles.rows}>
             {expeditionId && !inline ? (
               <View style={standing ? styles.standing : null}>
                 <AdventureStanding key={expeditionId} id={expeditionId} onShown={setStanding} />
@@ -347,7 +349,7 @@ export function AdventureResultView({
             {rewards}
             <FlatRow ruled testID="result-breakdown" icon="star" title="XP breakdown" height={56} expanded={false}
               onPress={() => setOpen(true)} />
-          </View>
+          </Appear>
         )}
         {/* M18 has no share row; reopened from Activity the result offers it (29). */}
         {expeditionId && !first ? (
@@ -482,10 +484,10 @@ function ResultHeader({ title, status, statusTone = "textAccent", statusLabel, o
           {status}
         </AppText>
       ) : null}
-      <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}
-        style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
+      <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}
+        style={styles.close}>
         <Icon name="close" size={21} color={color.textPrimary} />
-      </Pressable>
+      </Tap>
     </View>
   );
 }
@@ -548,14 +550,14 @@ function QuietAction({ label, onPress, tone = "textPrimary", disabled, style }: 
   style?: object;
 }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled}
+    <Tap accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled}
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.quiet, style, pressed && styles.pressed, disabled && styles.disabled]}>
+      style={[styles.quiet, style, disabled && styles.disabled]}>
       <AppText variant="rowTitle" tone={tone}>{label}</AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -577,7 +579,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, flexGrow: 1 },
   inline: { padding: 20, backgroundColor: color.background, borderRadius: radius.sheet },
   grow: { flex: 1 },
-  pressed: { opacity: 0.82 },
   disabled: { opacity: 0.45 },
   // M20: the landscape at 134, the title at 354, the line at 398 and Try again at 493.
   unavailable: { marginTop: 21 },

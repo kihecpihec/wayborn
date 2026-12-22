@@ -1,11 +1,11 @@
 // Standings agreement, area picker and Settings › Standings (design/journeys S13, S14, S16, S17/S18/S27).
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
-import { AppText as T, Button, FlatRow, Icon, LeagueBadge, Segmented, SwitchRow, TextAction, TextField, color, journeys } from "../ui";
+import { AppText as T, Button, FlatRow, Icon, LeagueBadge, Segmented, SwitchRow, TextAction, TextField, Tap, color, journeys } from "../ui";
 import { leagueRead } from "./LeaguePanel";
 import { confirmedTier } from "./leagueTier";
 import { useAreaHint } from "./useAreaHint";
@@ -292,17 +292,17 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         {!query && hint?.country === chosenCountry && hint.code && hint.label ? (
           <>
             <T variant="sectionLabel" tone="textSuccess" style={styles.nearKicker}>From your location</T>
-            <Pressable
+            <Tap
               accessibilityRole="radio"
               accessibilityState={{ checked: hint.code === home }}
               accessibilityLabel={`${hint.label}, from your location`}
               onPress={() => pick(hint.code!)}
-              style={({ pressed }) => [styles.near, pressed && styles.pressed]}
+              style={styles.near}
             >
               <Icon name="location" size={21} color={color.success} />
               <T variant="nearArea" style={styles.nearName} numberOfLines={1}>{hint.label}</T>
               {hint.code === home ? <Icon name="check" size={22} color={color.success} /> : null}
-            </Pressable>
+            </Tap>
             <View style={[styles.rule, styles.nearRule]} />
           </>
         ) : null}
@@ -316,18 +316,18 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         ) : (
           <View style={styles.regions}>
             {regions.map((r) => (
-              <Pressable
+              <Tap
                 key={r.code}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: r.code === home }}
                 onPress={() => pick(r.code)}
-                style={({ pressed }) => [styles.region, pressed && styles.pressed]}
+                style={styles.region}
               >
                 <T variant="rowLabel" style={styles.grow}>
                   {r.label}
                 </T>
                 {r.code === home && <Icon name="check" size={20} color={color.success} />}
-              </Pressable>
+              </Tap>
             ))}
           </View>
         )}
@@ -362,7 +362,6 @@ const styles = StyleSheet.create({
   regions: { marginTop: 16 },
   loadingRegions: { marginTop: 16 },
   footer: { marginTop: 19, minHeight: 37, marginHorizontal: 2, justifyContent: "center" },
-  pressed: { opacity: 0.65 },
   center: { alignItems: "center" },
   rule: { height: 1, backgroundColor: journeys.rule },
   // S13 (SheetFrame content starts 36 pt under the sheet's top).

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
@@ -19,6 +19,8 @@ import {
   Segmented,
   SwitchRow,
   TextBlocks,
+  Appear,
+  Tap,
   color,
   useReduceMotion,
 } from "../ui";
@@ -137,10 +139,10 @@ function Waiting({ failed, reload }: { failed: boolean; reload: () => void }) {
       <Button label="Try again" onPress={reload} />
     </View>
   ) : (
-    <View style={[center, { padding: 40, gap: 12 }]}>
+    <Appear delay={180} rise={0} style={[center, { padding: 40, gap: 12 }]}>
       <ActivityIndicator color={color.accent} />
       <T>Loading Frontier…</T>
-    </View>
+    </Appear>
   );
 }
 /** A short state in the screen's own words (no card): an ExtraBold 18 head over Medium 15 text. */
@@ -320,15 +322,16 @@ export function FrontierScreen() {
   );
   const overview = (
     <>
-      <Pressable
+      <Tap
+        press="card"
         accessibilityRole="button"
         accessibilityLabel={active?.name ?? "Season"}
         accessibilityHint="Opens the season"
         onPress={() => go("season")}
-        style={({ pressed }) => [styles.overviewScene, pressed && styles.pressed]}
+        style={styles.overviewScene}
       >
         <SeasonHero />
-      </Pressable>
+      </Tap>
       {current ? (
         <RoundPanel key={current.id} api={api} id={current.id} page="overview" go={go} mode="guild" meta={meta} links={links} />
       ) : (
@@ -740,14 +743,14 @@ function History({ api, go, gear }: { api: Api; go: Go; gear?: number }) {
             <View key={r.id}>
               {head && (
                 // design/journeys F04: the season's name opens its standings.
-                <Pressable
+                <Tap
                   accessibilityRole="button"
                   accessibilityLabel={`${r.season}, season standings`}
                   onPress={() => go("season", undefined, r.seasonId)}
-                  style={({ pressed }) => [index ? styles.seasonHeadNext : styles.seasonHead, pressed && styles.pressed]}
+                  style={index ? styles.seasonHeadNext : styles.seasonHead}
                 >
                   <BlockHead title={r.season} note={r.seasonNumber ? "Season " + r.seasonNumber : undefined} noteTone="textAccent" />
-                </Pressable>
+                </Tap>
               )}
               <FlatRow
                 ruled
@@ -975,7 +978,7 @@ function Gear({ number, name }: { number: number; name?: string }) {
       </View>
       <View style={styles.gearRows} accessibilityRole="radiogroup" accessibilityLabel="Seasonal gear">
         {items.map((label, i) => (
-          <Pressable
+          <Tap
             key={label}
             accessibilityRole="radio"
             accessibilityLabel={label + (owned.has(ids[i]) ? ", owned" : "")}
@@ -983,14 +986,14 @@ function Gear({ number, name }: { number: number; name?: string }) {
             accessibilityState={{ checked: i === index }}
             aria-checked={i === index}
             onPress={() => set(i)}
-            style={({ pressed }) => [styles.gearRow, pressed && styles.pressed]}
+            style={styles.gearRow}
           >
             <Image source={itemIcon(ids[i])} resizeMode="contain" style={[styles.gearArt, { imageRendering: "pixelated" } as object]} />
             <T variant="rowLabel" style={styles.grow}>
               {label}
             </T>
             {i === index ? <Icon name="check" size={22} color={color.accent} /> : null}
-          </Pressable>
+          </Tap>
         ))}
       </View>
     </>
@@ -1285,7 +1288,6 @@ const styles = StyleSheet.create({
   rewardsNote: { marginTop: 28 },
   waiting: { gap: 12, paddingTop: 24 },
   note: { gap: 10 },
-  pressed: { opacity: 0.82 },
   grow: { flex: 1 },
   upcoming: { gap: 8 },
   // design/journeys 52: the scene at 114, "Guild race" at 312, the facts at 350, the first place at 400.

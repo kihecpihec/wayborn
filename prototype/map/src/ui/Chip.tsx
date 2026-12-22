@@ -1,11 +1,11 @@
 import {
-  Pressable,
   StyleSheet,
   View,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -77,16 +77,18 @@ export function Chip({
   ) : null;
   if (onPress)
     return (
-      <Pressable
+      <Tap
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
         onPress={onPress}
+        press="control"
+        dim={!glass}
         hitSlop={(layout.minTouchTarget - layout.chipHeight) / 2}
-        style={({ pressed }) => (glass ? styles.glassHit : [chipStyle, pressed && { opacity: 0.82 }])}
+        style={glass ? styles.glassHit : chipStyle}
       >
         {body ?? content}
-      </Pressable>
+      </Tap>
     );
   return (
     <View
@@ -161,17 +163,19 @@ export function MapPill({
   );
   if (onPress)
     return (
-      <Pressable
+      <Tap
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={label}
         accessibilityHint={accessibilityHint}
         onPress={onPress}
+        press="control"
+        dim={false}
         hitSlop={8}
-        style={({ pressed }) => [styles.glassHit, pressed && { opacity: 0.82 }, style]}
+        style={[styles.glassHit, style]}
       >
         {body}
-      </Pressable>
+      </Tap>
     );
   return (
     <View testID={testID} accessible accessibilityRole="text" accessibilityLabel={label} style={[styles.glassHit, style]}>

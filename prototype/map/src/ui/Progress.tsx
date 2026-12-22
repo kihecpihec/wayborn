@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Fill } from "./motion";
 import { color, radius } from "./tokens";
 import { xpBarSegments, type XpBarInput } from "./xpBar";
 
@@ -51,9 +52,9 @@ export function XpBar({
         },
       ]}
     >
-      <View
+      <Fill
+        share={confirmed}
         style={{
-          width: `${confirmed * 100}%`,
           height,
           borderRadius: r,
           backgroundColor: color.accent,

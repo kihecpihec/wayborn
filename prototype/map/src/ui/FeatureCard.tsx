@@ -1,8 +1,9 @@
 // A 116 pt card over backdrop art (design/journeys 02 "Pinned objective", 68 "Ready to claim"): a kicker, a title,
 // figures split by thin rules, and art or an action on the right. The art is existing backdrop artwork, pixelated.
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { haptics } from "./haptics";
 import { color, journeys } from "./tokens";
 
@@ -42,17 +43,18 @@ export function FeatureCard({
   return (
     <View style={[styles.card, style]} testID={testID}>
       {onPress ? (
-        <Pressable
+        <Tap
+          press="card"
           accessibilityRole="button"
           accessibilityLabel={accessibilityLabel ?? [kicker, title, ...figures].join(", ")}
           onPress={() => {
             haptics.selection();
             onPress();
           }}
-          style={({ pressed }) => [styles.fill, pressed && styles.pressed]}
+          style={styles.fill}
         >
           {body}
-        </Pressable>
+        </Tap>
       ) : (
         <View style={styles.fill} accessible accessibilityLabel={accessibilityLabel ?? [kicker, title, ...figures].join(", ")}>
           {body}
@@ -66,7 +68,6 @@ export function FeatureCard({
 const styles = StyleSheet.create({
   card: { minHeight: 116, borderRadius: 20, overflow: "hidden", backgroundColor: color.surfaceRaised, marginHorizontal: -2 },
   fill: { flex: 1, minHeight: 116 },
-  pressed: { opacity: 0.86 },
   art: { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" },
   shade: {
     position: "absolute", top: 0, left: 0, right: 0, bottom: 0,

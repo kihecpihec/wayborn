@@ -1,10 +1,10 @@
 // COS-03 Cosmetics shop. Prices and availability are the server catalog's.
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Coin, CoinBalance, Segmented, color, haptics } from "../ui";
+import { AppText, Coin, CoinBalance, Segmented, Appear, Tap, color, haptics } from "../ui";
 import { FILTERS, type Filter } from "./CollectionScreen";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, grouped, shortfall } from "./model";
@@ -27,9 +27,10 @@ export function ShopScreen() {
     const price = item.price ?? 0;
     const short = owned ? 0 : shortfall(price, balance);
     return (
-      <Pressable
+      <Tap
         key={item.id}
         testID={`shop-${item.id}`}
+        press="control"
         accessibilityRole="button"
         accessibilityLabel={`${item.name}, ${SLOT_LABELS[item.slot]}, ${
           owned ? "owned" : `${grouped(price)} coins${short ? `, ${grouped(short)} more needed` : ""}`
@@ -38,7 +39,7 @@ export function ShopScreen() {
           haptics.selection();
           router.push(`/item/${item.id}`);
         }}
-        style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+        style={styles.card}
       >
         <View style={styles.tile}>
           <Image source={itemIcon(item.id)} resizeMode="contain" style={[styles.icon, pixelated]} accessibilityIgnoresInvertColors />
@@ -55,7 +56,7 @@ export function ShopScreen() {
           )}
         </View>
         {short > 0 ? <AppText variant="captionStrong" tone="textDanger" align="center">{`${grouped(short)} more`}</AppText> : null}
-      </Pressable>
+      </Tap>
     );
   };
 
@@ -80,7 +81,7 @@ export function ShopScreen() {
           <View style={styles.filters}>
             <Segmented label="Item type" options={FILTERS} value={filter} onChange={setFilter} />
           </View>
-          <View style={styles.grid}>{forSale.map(card)}</View>
+          <Appear key={filter} style={styles.grid}>{forSale.map(card)}</Appear>
         </>
       )}
     </PushedScreen>
@@ -98,7 +99,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 15, marginTop: 22 },
   card: { width: 110, alignItems: "center" },
   tile: { width: 110, height: 134, borderRadius: 17, backgroundColor: color.surfaceRaised, alignItems: "center", paddingTop: 16 },
-  pressed: { opacity: 0.82 },
   icon: { width: 96, height: 96 },
   name: { marginTop: 8, lineHeight: 23 },
   price: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 3, height: 28 },

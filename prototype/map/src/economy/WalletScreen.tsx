@@ -4,7 +4,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, TextAction, color } from "../ui";
+import { AppText, BlockHead, Button, TextAction, LoadingText, color } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { grouped } from "./model";
@@ -78,7 +78,7 @@ export function WalletScreen() {
         <AppText variant="coinTotal" tone="textAccent" align="center" style={styles.total}>{economy.balance === null ? "–" : grouped(economy.balance)}</AppText>
       </View>
       {page === undefined ? (
-        <AppText tone="textSecondary">Loading…</AppText>
+        <LoadingText />
       ) : page === null ? (
         <>
           <AppText tone="textSecondary">{"Can't reach Wayborn. Your coins are safe."}</AppText>

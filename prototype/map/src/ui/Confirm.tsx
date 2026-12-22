@@ -3,8 +3,9 @@
 // none, so ConfirmHost draws the frame there.
 // While a confirmation is open nothing behind it can be used, including the tabs (D17).
 import { useEffect, useState } from "react";
-import { Alert, Modal, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Alert, Modal, Platform, StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { color, journeys } from "./tokens";
 
 export type ConfirmRequest = {
@@ -64,20 +65,20 @@ export function ConfirmHost() {
               {pending.message}
             </AppText>
           </View>
-          <Pressable
+          <Tap
             accessibilityRole="button"
             onPress={() => close(true)}
-            style={({ pressed }) => [styles.confirm, pending.destructive && styles.destructive, pressed && styles.pressed]}
+            style={[styles.confirm, pending.destructive && styles.destructive]}
           >
             <AppText variant="primaryButton" tone={pending.destructive ? "textPrimary" : "textOnGold"} align="center" chrome>
               {pending.confirmLabel}
             </AppText>
-          </Pressable>
-          <Pressable accessibilityRole="button" onPress={() => close(false)} style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+          </Tap>
+          <Tap accessibilityRole="button" onPress={() => close(false)} style={styles.cancel}>
             <AppText variant="rowTitle" align="center" chrome>
               {pending.cancelLabel}
             </AppText>
-          </Pressable>
+          </Tap>
         </View>
       </View>
     </Modal>
@@ -95,5 +96,4 @@ const styles = StyleSheet.create({
   confirm: { minHeight: 54, marginTop: 18, borderRadius: 17, justifyContent: "center", paddingHorizontal: 16, backgroundColor: color.actionPrimary },
   destructive: { backgroundColor: journeys.dangerFill },
   cancel: { minHeight: 54, marginTop: 5, justifyContent: "center" },
-  pressed: { opacity: 0.82 },
 });

@@ -2,7 +2,7 @@
 // Backdrops (design/journeys 21, P02, P03, 25, 22, 72). A choice only previews; Profile and the Map change after the server
 // saves. One Save and one Reset cover all three.
 import { useEffect, useState } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { BARE_HEAD, type Look } from "../avatar/appearance";
@@ -16,7 +16,7 @@ import {
 } from "../avatar/character";
 import { portraitUri } from "../avatar/spriteUris";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Capsule, FlatRow, Icon, InfoNotice, OptionTile, Segmented, Swatch, TextAction, color, haptics } from "../ui";
+import { AppText, Button, Capsule, FlatRow, Icon, InfoNotice, OptionTile, Segmented, Swatch, TextAction, Appear, Pop, Tap, color, haptics } from "../ui";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
@@ -129,33 +129,37 @@ export function CustomizeScreen() {
 
   // design/journeys P02, P03: one row of 79 pt tiles, 10 apart; more options scroll sideways.
   const tiles = (key: keyof Character, ids: readonly string[], testPrefix: string) => (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.tiles}>
-      {ids.map((id) => (
-        <OptionTile
-          key={id}
-          testID={`${testPrefix}-${id}`}
-          source={{ uri: tile(key, id) }}
-          label={(OPTION_NAMES[key] as Record<string, string>)[id]}
-          selected={preview[key] === id}
-          onPress={() => choose(key, id as never)}
-        />
-      ))}
-    </ScrollView>
+    <Appear key={key}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.tiles}>
+        {ids.map((id) => (
+          <OptionTile
+            key={id}
+            testID={`${testPrefix}-${id}`}
+            source={{ uri: tile(key, id) }}
+            label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+            selected={preview[key] === id}
+            onPress={() => choose(key, id as never)}
+          />
+        ))}
+      </ScrollView>
+    </Appear>
   );
   // design/journeys 21, P02: 34 pt swatches every 57 pt; more colours scroll sideways.
   const swatches = (key: "skin" | "hairColour" | "eyes", ids: readonly string[], testPrefix: string) => (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.swatchRow]}>
-      {ids.map((id) => (
-        <Swatch
-          key={id}
-          testID={`${testPrefix}-${id}`}
-          colour={rgb(swatch(key, id))}
-          label={(OPTION_NAMES[key] as Record<string, string>)[id]}
-          selected={preview[key] === id}
-          onPress={() => choose(key, id as never)}
-        />
-      ))}
-    </ScrollView>
+    <Appear key={key}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.swatchRow]}>
+        {ids.map((id) => (
+          <Swatch
+            key={id}
+            testID={`${testPrefix}-${id}`}
+            colour={rgb(swatch(key, id))}
+            label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+            selected={preview[key] === id}
+            onPress={() => choose(key, id as never)}
+          />
+        ))}
+      </ScrollView>
+    </Appear>
   );
   /** After a switch the head sits 30 below it (21), after tiles or a switch row 13 (P02, P03). */
   const heading = (title: string, afterTiles = false) => (
@@ -286,22 +290,24 @@ export function CustomizeScreen() {
               {slot === "pet" && unicorn ? (
                 // design/pets 02: "No pet" and the unicorn on the equipment cards, then what it does.
                 <>
-                  <View style={[styles.itemRow, styles.petRow]}>
-                    <Pressable
+                  <Appear style={[styles.itemRow, styles.petRow]}>
+                    <Tap
+                      press="control"
                       testID="pet-none"
                       accessibilityRole="button"
                       accessibilityLabel={`No pet${economy.pet === null ? ", Equipped" : shownPet === null ? ", Preview" : ""}`}
                       accessibilityState={{ selected: shownPet === null }}
                       aria-selected={shownPet === null}
                       onPress={() => choosePet(null)}
-                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                      style={styles.item}
                     >
                       <View style={[styles.card, styles.petCard, shownPet === null && styles.cardChosen]}>
                         <Icon name="block" size={26} color={color.textSecondary} />
                       </View>
                       <AppText variant="captionStrong" align="center" tone={shownPet === null ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>No pet</AppText>
-                    </Pressable>
-                    <Pressable
+                    </Tap>
+                    <Tap
+                      press="control"
                       testID="pet-unicorn"
                       accessibilityRole="button"
                       accessibilityLabel={unicorn.owned
@@ -310,19 +316,17 @@ export function CustomizeScreen() {
                       accessibilityState={{ selected: shownPet === "unicorn" }}
                       aria-selected={shownPet === "unicorn"}
                       onPress={() => (unicorn.owned ? choosePet(knownPet(unicorn.id)) : router.push("/profile/pet"))}
-                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+                      style={styles.item}
                     >
                       <View style={[styles.card, styles.petCard, shownPet === "unicorn" && styles.cardChosen]}>
                         <PetImage art="mini" cell={70 / 18} off={!unicorn.owned} />
-                        {unicorn.owned && economy.pet !== "unicorn" ? null : (
-                          <View style={styles.equipped}>
-                            <Icon name={unicorn.owned ? "confirmed" : "lock"} size={18} color={unicorn.owned ? color.accent : color.textSecondary} />
-                          </View>
-                        )}
+                        <Pop show={!unicorn.owned || economy.pet === "unicorn"} style={styles.equipped}>
+                          <Icon name={unicorn.owned ? "confirmed" : "lock"} size={18} color={unicorn.owned ? color.accent : color.textSecondary} />
+                        </Pop>
                       </View>
                       <AppText variant="captionStrong" align="center" tone={shownPet === "unicorn" ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>Unicorn</AppText>
-                    </Pressable>
-                  </View>
+                    </Tap>
+                  </Appear>
                   <View style={styles.shop}>
                     <FlatRow testID="open-pet" ruled rule={false} icon="info" title="What your unicorn does" height={56} onPress={() => router.push("/profile/pet")} />
                   </View>
@@ -330,40 +334,41 @@ export function CustomizeScreen() {
               ) : (
               <>
               {/* design/journeys 25: 110 × 92 cards 10 apart, the name under each; the chosen one is raised and gold. */}
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.itemRow]} contentContainerStyle={styles.items}>
-                {owned.map((item) => {
-                  const equipped = saved[gear] === item.id;
-                  const chosen = preview[gear] === item.id;
-                  const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
-                  return (
-                    <Pressable
-                      key={item.id}
-                      testID={`slot-${item.id}`}
-                      accessibilityRole="button"
-                      accessibilityLabel={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
-                      accessibilityState={{ selected: chosen }}
-                      aria-selected={chosen}
-                      onPress={() => {
-                        haptics.selection();
-                        choose(gear as keyof Look, item.id);
-                      }}
-                      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
-                    >
-                      <View style={[styles.card, chosen && styles.cardChosen]}>
-                        <Image source={itemIcon(item.id)} resizeMode="contain" style={[styles.itemArt, pixelated]} accessibilityIgnoresInvertColors />
-                        {equipped ? (
-                          <View style={styles.equipped}>
+              <Appear key={slot}>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.itemRow]} contentContainerStyle={styles.items}>
+                  {owned.map((item) => {
+                    const equipped = saved[gear] === item.id;
+                    const chosen = preview[gear] === item.id;
+                    const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
+                    return (
+                      <Tap
+                        key={item.id}
+                        testID={`slot-${item.id}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
+                        accessibilityState={{ selected: chosen }}
+                        aria-selected={chosen}
+                        press="control"
+                        onPress={() => {
+                          haptics.selection();
+                          choose(gear as keyof Look, item.id);
+                        }}
+                        style={styles.item}
+                      >
+                        <View style={[styles.card, chosen && styles.cardChosen]}>
+                          <Image source={itemIcon(item.id)} resizeMode="contain" style={[styles.itemArt, pixelated]} accessibilityIgnoresInvertColors />
+                          <Pop show={equipped} style={styles.equipped}>
                             <Icon name="confirmed" size={18} color={color.accent} />
-                          </View>
-                        ) : null}
-                      </View>
-                      <AppText variant="captionStrong" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>
-                        {item.name}
-                      </AppText>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+                          </Pop>
+                        </View>
+                        <AppText variant="captionStrong" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>
+                          {item.name}
+                        </AppText>
+                      </Tap>
+                    );
+                  })}
+                </ScrollView>
+              </Appear>
               <View style={styles.shop}>
                 <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
               </View>
@@ -404,7 +409,6 @@ const styles = StyleSheet.create({
   failedNotice: { marginTop: 43 },
   failedActions: { marginTop: 45, gap: 21 },
   chip: { position: "absolute", left: 12, top: 12 },
-  pressed: { opacity: 0.82 },
   parts: { marginTop: 12 },
   slots: { marginTop: 10 },
   base: { marginTop: 10 },

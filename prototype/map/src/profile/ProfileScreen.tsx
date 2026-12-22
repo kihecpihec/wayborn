@@ -2,7 +2,7 @@
 // in its saved scene, Customize, one level row, three totals and two destinations. Confirmed
 // values come only from the server; adventures waiting to sync are a separate estimate
 // (PROGRESS-04..06) and are never added to them.
-import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
 import { specializationLabel } from "../activityMode";
@@ -23,6 +23,7 @@ import {
   Icon,
   RaisedSurface,
   XpBar,
+  Tap,
   type IconName,
   color,
   haptics,
@@ -83,7 +84,7 @@ export function ProfileScreen() {
   // Positions are the frame's, measured from the safe area (the frame's status bar ends at 52).
   const header = (
     <View style={styles.header}>
-      <Pressable
+      <Tap
         testID="profile-username"
         accessibilityRole="button"
         accessibilityLabel={
@@ -103,20 +104,21 @@ export function ProfileScreen() {
           {displayName || "Profile"}
         </AppText>
         <Icon name="edit" size={17} color={color.textSecondary} />
-      </Pressable>
+      </Tap>
       <CoinBalance
         balance={economy.balance}
         onPress={() => open("/profile/wallet")}
       />
-      <Pressable
+      <Tap
         testID="open-settings"
+        press="control"
         accessibilityRole="button"
         accessibilityLabel="Settings"
         onPress={() => open("/profile/settings")}
-        style={({ pressed }) => [styles.settings, pressed && styles.pressed]}
+        style={styles.settings}
       >
         <Icon name="settings" size={22} color={color.textPrimary} />
-      </Pressable>
+      </Tap>
     </View>
   );
 
@@ -247,7 +249,7 @@ export function ProgressBlock({
 
   return (
     <View style={styles.levelBlock}>
-      <Pressable
+      <Tap
         disabled={!onLevel}
         accessibilityRole={onLevel ? "button" : "text"}
         accessibilityLabel={`Level ${model.level}, ${model.remainingLabel}`}
@@ -271,7 +273,7 @@ export function ProgressBlock({
             <Icon name="chevronRight" size={18} color={color.textSecondary} />
           ) : null}
         </View>
-      </Pressable>
+      </Tap>
       <XpBar
         levelStartXp={model.levelStartXp}
         levelEndXp={model.levelEndXp}
@@ -327,7 +329,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginLeft: 13,
   },
-  pressed: { opacity: 0.65 },
   // The tab body adds 14 pt under the header; the frame's scene starts 12 pt below the name row.
   page: { marginTop: -2 },
   identity: { marginTop: 10.25 },

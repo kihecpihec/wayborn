@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Animated, Image, Pressable, StyleSheet, View } from "react-native";
-import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, type IconName } from "../ui";
+import { Animated, Image, StyleSheet, View } from "react-native";
+import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, Tap, type IconName } from "../ui";
 import { PlayerPortrait } from "../social/parts";
 import { Emblem } from "../guild/parts";
 import { composedLargeUri, faceUri } from "../avatar/spriteUris";
@@ -175,13 +175,10 @@ export function LinkRow({
   extra?: ReactNode;
 }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        row,
-        { minHeight: 60, paddingHorizontal: 14, paddingVertical: 10, opacity: pressed ? 0.65 : 1 },
-      ]}
+      style={[row, { minHeight: 60, paddingHorizontal: 14, paddingVertical: 10 }]}
     >
       {leading ?? (icon && <Icon name={icon} color={c.textSecondary} />)}
       <View style={{ flex: 1 }}>
@@ -194,7 +191,7 @@ export function LinkRow({
       </View>
       {extra}
       <Icon name="chevronRight" size={18} color={c.textSecondary} />
-    </Pressable>
+    </Tap>
   );
 }
 export function RankList({ entries, offset = 0 }: { entries: Entry[]; offset?: number }) {

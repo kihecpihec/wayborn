@@ -1,11 +1,11 @@
 // B01 to B08: the Backdrops section of Customize (design/journeys 22 and 72). A tile only previews; every
 // showcase changes after the server saves. A locked scene shows what unlocks it instead of the list.
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { BACKDROPS, BACKDROP_NAMES, BACKDROP_UNLOCKS, PATH_NAMES, levelXp, unlockLabel, type BackdropId } from "../progression/rules";
 import type { ProgressionView } from "../progression/types";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, ArtRow, Button, Icon, color, haptics } from "../ui";
+import { AppText, ArtRow, Button, Icon, Appear, Tap, color, haptics } from "../ui";
 import { grouped } from "./model";
 
 export const ownsBackdrop = (progression: ProgressionView | null, id: BackdropId) =>
@@ -60,12 +60,13 @@ export function BackdropSection({
   return (
     <>
       {heading}
-      <View style={styles.grid}>
+      <Appear style={styles.grid}>
         {BACKDROPS.map((id) => {
           const has = ownsBackdrop(progression, id);
           const shownHere = id === shown;
           return (
-            <Pressable
+            <Tap
+              press="control"
               key={id}
               testID={`backdrop-${id}`}
               accessibilityRole="button"
@@ -91,10 +92,10 @@ export function BackdropSection({
               <AppText variant="captionStrong" align="center" tone={shownHere ? "textAccent" : "textSecondary"} numberOfLines={1} style={styles.label} chrome>
                 {BACKDROP_NAMES[id]}
               </AppText>
-            </Pressable>
+            </Tap>
           );
         })}
-      </View>
+      </Appear>
     </>
   );
 }
