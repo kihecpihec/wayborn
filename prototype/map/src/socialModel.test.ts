@@ -52,6 +52,8 @@ test("inbox sections follow Today / Earlier (design/journeys 35)", () => {
 test("a takeover reads as one grouped, named event and never names a blocked taker", () => {
   assert.deepEqual(inboxText(event({ areaM2: 9000 })), { title: "Territory changed", detail: "9,000 m²" });
   // design/journeys 35: "Friend request accepted", the friend's name as the detail.
+  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 3 })), { title: "Your unicorn is back", detail: "3 places captured" });
+  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 0 })), { title: "Your unicorn is back", detail: "No places this time" });
   assert.deepEqual(inboxText(event({ actor: null, kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Another player" });
   assert.deepEqual(inboxText(event({ kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Luka" });
 });
@@ -83,9 +85,10 @@ test("Show on map frames only revealed ground", () => {
   assert.deepEqual(focusBounds([a, b], new Set([a])), one);
 });
 
-test("a tapped notification opens only inbox paths", () => {
+test("a tapped notification opens only inbox paths and a pet's result", () => {
   const id = "0b9f3a52-1c1e-4f2a-9a55-3a8f2f0c7d11";
   assert.equal(pushPath({ path: "/inbox" }), "/inbox");
+  assert.equal(pushPath({ path: "/pet-trip" }), "/pet-trip");
   assert.equal(pushPath({ path: `/inbox/${id}` }), `/inbox/${id}`);
   for (const bad of ["/profile", "/inbox/..", "/inbox/x", `//evil.example/inbox/${id}`, `wayborn://inbox/${id}`, `/inbox/${id}/extra`, 5, null])
     assert.equal(pushPath({ path: bad }), null);

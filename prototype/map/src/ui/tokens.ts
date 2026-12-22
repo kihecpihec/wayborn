@@ -109,6 +109,9 @@ export const journeys = {
   switchOff: "#51546b", // an off switch's track (62 "Guild news")
 } as const;
 
+/** The unicorn's mane, in order: the trail, the button's quarters and the sheet's bar (design/pets T02 to T05). */
+export const rainbow = ["#f796c4", journeys.gold, "#88edd6", "#a67ce8"] as const;
+
 /**
  * Semantic colour roles for the dark native chrome ("Native experience. Pixelated
  * world."). Values come from the page 03 component boards.

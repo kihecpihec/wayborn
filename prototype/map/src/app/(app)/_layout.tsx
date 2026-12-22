@@ -79,6 +79,8 @@ export default function SignedInLayout() {
                 <Stack.Screen name="collected" />
                 {/* M10.1: newly granted rewards. */}
                 <Stack.Screen name="reward" options={{ presentation: "modal" }} />
+                {/* design/pets T12: the unicorn reaches further. */}
+                <Stack.Screen name="pet-grew" options={{ presentation: "modal" }} />
                 {/* Change username (design/journeys K01): pushed over Account, with a back chevron. */}
                 <Stack.Screen name="username" />
                 {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}

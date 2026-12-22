@@ -1,0 +1,177 @@
+{
+ "status": "Approved by Ismar on 22 December 2026",
+ "file": "Pets.fig",
+ "page": "02    /    Pets    ·    Trips",
+ "pageId": "299912807:1",
+ "frames": [
+  {
+   "key": "T01",
+   "title": "Send your unicorn",
+   "frameId": "299912807:2",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "07"
+   ],
+   "export": "review/T01.png"
+  },
+  {
+   "key": "T02",
+   "title": "On its way",
+   "frameId": "299912807:60",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "08"
+   ],
+   "export": "review/T02.png"
+  },
+  {
+   "key": "T03",
+   "title": "Map while it’s away",
+   "frameId": "299912807:115",
+   "routes": [
+    "/"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/T03.png"
+  },
+  {
+   "key": "T04",
+   "title": "Check on your unicorn",
+   "frameId": "299912807:231",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "07"
+   ],
+   "export": "review/T04.png"
+  },
+  {
+   "key": "T05",
+   "title": "Away during a walk",
+   "frameId": "299912807:282",
+   "routes": [
+    "/"
+   ],
+   "source": [
+    "09"
+   ],
+   "export": "review/T05.png"
+  },
+  {
+   "key": "T06",
+   "title": "Notification",
+   "frameId": "299912807:431",
+   "routes": [
+    "push notification"
+   ],
+   "source": [
+    "35"
+   ],
+   "export": "review/T06.png"
+  },
+  {
+   "key": "T07",
+   "title": "Unicorn back",
+   "frameId": "299912807:463",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "08"
+   ],
+   "export": "review/T07.png"
+  },
+  {
+   "key": "T08",
+   "title": "Someone was faster",
+   "frameId": "299912807:521",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "08",
+    "10"
+   ],
+   "export": "review/T08.png"
+  },
+  {
+   "key": "T09",
+   "title": "Nothing left to take",
+   "frameId": "299912807:576",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "10"
+   ],
+   "export": "review/T09.png"
+  },
+  {
+   "key": "T10",
+   "title": "No trips left",
+   "frameId": "299912807:626",
+   "routes": [
+    "/pet-capture"
+   ],
+   "source": [
+    "11"
+   ],
+   "export": "review/T10.png"
+  },
+  {
+   "key": "T11",
+   "title": "Unicorn page",
+   "frameId": "299912807:683",
+   "routes": [
+    "/profile/pet/unicorn"
+   ],
+   "source": [
+    "04"
+   ],
+   "export": "review/T11.png"
+  },
+  {
+   "key": "T12",
+   "title": "Your unicorn grew",
+   "frameId": "299912807:766",
+   "routes": [
+    "/reward"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/T12.png"
+  },
+  {
+   "key": "T13",
+   "title": "Inbox",
+   "frameId": "299912807:819",
+   "routes": [
+    "/inbox"
+   ],
+   "source": [
+    "35"
+   ],
+   "export": "review/T13.png"
+  },
+  {
+   "key": "M01",
+   "title": "The trail is the timer",
+   "frameId": "299912807:869",
+   "routes": [
+    "motion"
+   ],
+   "source": [
+    "08"
+   ],
+   "export": "review/M01.png"
+  }
+ ]
+}

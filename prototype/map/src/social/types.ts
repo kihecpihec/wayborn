@@ -44,7 +44,8 @@ export type InboxKind =
   | "guild_request"
   | "guild_accepted"
   | "guild_removed" | "guild_result" | "guild_disqualified"
-  | "season_start";
+  | "season_start"
+  | "pet_back";
 export type InboxEvent = {
   id: string;
   kind: InboxKind;

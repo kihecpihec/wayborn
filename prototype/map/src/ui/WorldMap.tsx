@@ -12,7 +12,7 @@ import type { IconName } from "./icons";
 import { Stat } from "./Progress";
 import { FloatingPanel } from "./Surfaces";
 import { haptics } from "./haptics";
-import { color, journeys, layout } from "./tokens";
+import { color, journeys, layout, rainbow } from "./tokens";
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 
@@ -119,12 +119,29 @@ export function MapRoundButton({ icon, accessibilityLabel, onPress, testID }: {
   );
 }
 
+/** design/pets T03, T05: the trip's time around the button, one colour for each quarter, clockwise from the top. */
+function TripRing({ filled }: { filled: readonly number[] }) {
+  const active = filled.findIndex((part) => part < 1);
+  const arc = (colour: string, turn: number, key: string) => (
+    <View key={key} style={[mapStyles.arc, { borderTopColor: colour, transform: [{ rotate: `${45 + turn * 90}deg` }] }]} />
+  );
+  // The quarter under way is drawn whole, its rest covered again, and the finished ones on top.
+  return (
+    <>
+      <View style={[mapStyles.arc, mapStyles.ringTrack]} />
+      {active >= 0 && filled[active] > 0 ? [arc(rainbow[active], active, "now"), arc(color.surfaceSelected, active + filled[active], "rest")] : null}
+      {rainbow.map((colour, i) => (filled[i] === 1 ? arc(colour, i, colour) : null))}
+    </>
+  );
+}
+
 /**
- * The unicorn's button (design/pets 06, 09): a 56 pt round with the pet's face, a gold ring and today's captures left
- * on a badge. `children` is the pet's art.
+ * The unicorn's button. With the player (design/pets 06, 09): a 56 pt round with the pet's face, a gold ring and today's
+ * trips left on a badge. On a trip (T03, T05): the time as a ring, and what is left of it below. `children` is the pet's art.
  */
-export function MapPetButton({ left, accessibilityLabel, onPress, children, ref, testID }: {
+export function MapPetButton({ left, trip, accessibilityLabel, onPress, children, ref, testID }: {
   left: number;
+  trip?: { quarters: readonly number[]; label: string } | null;
   accessibilityLabel: string;
   onPress: () => void;
   children: ReactNode;
@@ -139,18 +156,36 @@ export function MapPetButton({ left, accessibilityLabel, onPress, children, ref,
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={mapStyles.petButton}
+      style={trip ? mapStyles.petAway : mapStyles.petButton}
     >
-      <View style={mapStyles.petRound}>{children}</View>
-      <View style={[mapStyles.petBadge, !left && mapStyles.petBadgeEmpty]}>
-        <AppText variant="captionStrong" tone={left ? "textOnGold" : "textPrimary"} align="center" chrome style={mapStyles.petCount}>{left}</AppText>
-      </View>
+      {trip ? (
+        <>
+          <View style={mapStyles.awayRound}>{children}</View>
+          <TripRing filled={trip.quarters} />
+          <View style={mapStyles.awayTime}>
+            <AppText variant="captionStrong" align="center" chrome numberOfLines={1} style={mapStyles.petCount}>{trip.label}</AppText>
+          </View>
+        </>
+      ) : (
+        <>
+          <View style={mapStyles.petRound}>{children}</View>
+          <View style={[mapStyles.petBadge, !left && mapStyles.petBadgeEmpty]}>
+            <AppText variant="captionStrong" tone={left ? "textOnGold" : "textPrimary"} align="center" chrome style={mapStyles.petCount}>{left}</AppText>
+          </View>
+        </>
+      )}
     </Tap>
   );
 }
 
 const mapStyles = StyleSheet.create({
   petButton: { width: 64, height: 64 },
+  // T03: the round 60 pt at (2, 2), the ring 5 pt wide on a 27 pt radius, the time 58 × 22 from (3, 55).
+  petAway: { width: 64, height: 78 },
+  awayRound: { position: "absolute", left: 2, top: 2, width: 60, height: 60, borderRadius: 30, backgroundColor: color.background, alignItems: "center", justifyContent: "center" },
+  arc: { position: "absolute", left: 2.5, top: 2.5, width: 59, height: 59, borderRadius: 29.5, borderWidth: 5, borderColor: "transparent" },
+  ringTrack: { borderColor: color.surfaceSelected },
+  awayTime: { position: "absolute", left: 3, top: 55, minWidth: 58, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: color.textPrimary, backgroundColor: color.background, alignItems: "center", justifyContent: "center" },
   petRound: { position: "absolute", left: 4, top: 4, width: 56, height: 56, borderRadius: 28, borderWidth: 2, borderColor: color.accent, backgroundColor: color.background, alignItems: "center", justifyContent: "center" },
   petBadge: { position: "absolute", right: 0, top: 0, minWidth: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.background, backgroundColor: color.accent, alignItems: "center", justifyContent: "center" },
   petBadgeEmpty: { backgroundColor: color.surfaceSelected },

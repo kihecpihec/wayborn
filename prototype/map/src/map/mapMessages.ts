@@ -25,10 +25,10 @@ export type MapProps = {
   focus?: { north: number; south: number; east: number; west: number; nonce: number } | null;
   /** The avatar's equipped cosmetics; the default look when absent. */
   look?: Look & Partial<Character>;
-  /** The equipped pet, standing beside the avatar and never anywhere else. */
+  /** The equipped pet, standing beside the avatar unless it is on a trip. */
   pet?: PetId | null;
-  /** The capture sheet's part of the map (design/pets 07 to 19), or null while the sheet is closed. */
-  petCapture?: PetMarks | null;
+  /** The unicorn's trip and its sheet (design/pets T01 to T10), or null while it is with the player and the sheet is closed. */
+  petTrip?: PetMarks | null;
   /** Render OSM features as Wayborn pixel art instead of raster tiles. */
   pixel: boolean;
   discovery?: DiscoveryOverlay;
@@ -58,21 +58,37 @@ export function tilesState(data: unknown): TilesState | null {
   }
 }
 
-/** What the map shows while the capture sheet is open. A preview: the server decides what is captured. */
+/** What the map shows of the unicorn's trips. A preview: the server decides what is captured. */
 export type PetMarks = {
-  /** The position the capture would use; the map keeps it in view. */
+  /** Its sheet is open: the map moves close to `center` and shows everything below. Otherwise only `trail` is drawn. */
+  open: boolean;
+  /** The position the trip would start from, or the middle of its ground. The map keeps it in view. */
   center: Coordinate | null;
-  /** The 20 m circle: solid with its label, dashed while the position is still being read, or not drawn. */
+  /** The reach: solid with its label, dashed while the position is still being read, or not drawn. */
   reach: "solid" | "dashed" | null;
   reachM: number;
-  /** Outlines of the places in the question; everything else is dimmed. */
+  /** Outlines of the places in the question. Everything else is dimmed. */
   targets: [number, number][][];
-  /** Outlines of the places just captured that the territory layer doesn't show yet. */
+  /** Outlines of the places it is away for. Everything else is dimmed. */
+  away: [number, number][][];
+  /** Outlines of the places it brought home that the territory layer doesn't show yet. */
   captured: [number, number][][];
-  /** The burst around the player after a capture. */
+  /** The burst around the ground after a trip. */
   sparks: boolean;
-  /** One lap of the pet around the captured ground; never during an adventure, and never with Reduce Motion. */
-  lap: { id: string; rings: [number, number][][] } | null;
+  /** The trail around its ground, on this phone's clock. The unicorn is there and not beside the player. */
+  trail: PetTrail | null;
+};
+export type PetTrail = {
+  id: string;
+  rings: [number, number][][];
+  sentAt: number;
+  dueAt: number;
+  /** The trip is over. `whole`: it got every place it was sent for, so the rainbow closes. */
+  closed: boolean;
+  whole: boolean;
+  open: boolean;
+  /** Moves on the spot. Never during an adventure. */
+  lively: boolean;
 };
 
 export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };

@@ -304,7 +304,7 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
   const economy = useEconomy();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
-  const capture = economy.pets?.capture;
+  const trip = economy.pets?.trip;
   const level = economy.pets?.pets.find((entry) => entry.id === pet)?.unlockLevel ?? 5;
   const bring = async () => {
     setSaving(true);
@@ -339,10 +339,10 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
         </View>
         <AppText variant="title" align="center" style={styles.petName}>Unicorn</AppText>
         <View style={styles.petFacts} testID="receipt-rewards">
-          {capture ? (
+          {trip ? (
             <>
-              <PetFact icon="reach" label="Captures around you" value={`${capture.reachM} m reach`} />
-              <PetFact icon="sparkles" label="Free captures" value={`${capture.limit} every day`} last={!item} />
+              <PetFact icon="reach" label="Captures around you" value={`${trip.reachM} m reach`} />
+              <PetFact icon="sparkles" label={`${Math.round(trip.lastsMs / 60_000)} min trips`} value={`${trip.limit} every day`} last={!item} />
             </>
           ) : null}
           {item ? <PetFact icon="backpack" label={item} value="Also unlocked" quiet last /> : null}

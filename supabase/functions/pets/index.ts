@@ -1,9 +1,9 @@
-// POST /pets/capture (PET_CAPTURE, changes 0048 and 0049). Turns one position into the places it reaches and asks the database to
-// apply the capture. The position lives only in this request: it is never stored, returned or logged.
+// POST /pets/trip (PET_CAPTURE, change 0050). Turns one position into the places the pet reaches from it and asks the
+// database to send the pet. The position lives only in this request: it is never stored, returned or logged.
 import {
   centres,
   fixRefusal,
-  parseCapture,
+  parseTrip,
   touchedCells,
 } from "../../../prototype/map/src/pets/rules.ts";
 
@@ -40,7 +40,7 @@ const rpc = (name: string, args: Record<string, unknown>) =>
     },
     body: JSON.stringify(args),
   });
-/** Attributes the places to municipalities, so the capture can score. A failure never stops the capture, and the log
+/** Attributes the places to municipalities, so they can score when the pet is back. A failure never stops the trip, and the log
  *  names no place. */
 async function mapCells(cells: string[]) {
   try {
@@ -56,7 +56,7 @@ Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS")
     return new Response(null, { status: 204, headers: cors });
   try {
-    if (request.method !== "POST" || !/\/pets\/capture\/?$/.test(new URL(request.url).pathname))
+    if (request.method !== "POST" || !/\/pets\/trip\/?$/.test(new URL(request.url).pathname))
       throw new Failure("not_found");
     // Always validate the token remotely. Never decode a user ID without signature/revocation checks.
     const authorization = request.headers.get("Authorization");
@@ -80,17 +80,26 @@ Deno.serve(async (request: Request) => {
     } catch {
       throw new Failure("invalid_payload");
     }
-    const capture = parseCapture(body);
-    if (!capture) throw new Failure("invalid_payload");
+    const trip = parseTrip(body);
+    if (!trip) throw new Failure("invalid_payload");
 
-    // The verdict on the position travels with the key, so a retry whose position has aged still finds its receipt.
-    const refusal = fixRefusal(capture.accuracyM, capture.ageMs);
-    const cells = refusal ? null : touchedCells(capture.latitude, capture.longitude);
-    if (cells) await mapCells(cells);
-    const response = await rpc("pet_capture_commit", {
+    // The verdict on the position travels with the key, so a retry whose position has aged still finds its trip.
+    const refusal = fixRefusal(trip.accuracyM, trip.ageMs);
+    let reach: number | null = null;
+    let cells: string[] | null = null;
+    if (!refusal) {
+      // How far this player's pet reaches is the server's to say, never the request's.
+      const grown = await rpc("pet_trip_reach", { p_user: user.id });
+      reach = await grown.json().catch(() => null);
+      if (!grown.ok || typeof reach !== "number") throw new Failure("server_error");
+      cells = touchedCells(trip.latitude, trip.longitude, reach);
+      await mapCells(cells);
+    }
+    const response = await rpc("pet_trip_send", {
       p_user: user.id,
-      p_key: capture.key,
-      p_pet: capture.pet,
+      p_key: trip.key,
+      p_pet: trip.pet,
+      p_reach: reach,
       p_cells: cells,
       p_refuse: refusal,
     });

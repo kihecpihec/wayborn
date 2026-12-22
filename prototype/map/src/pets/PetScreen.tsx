@@ -1,4 +1,4 @@
-// design/pets 04 and 05: what the unicorn does, whether it is with the player, and the way to it before level 5.
+// design/pets T11 and 05: what the unicorn does, whether it is with the player, and the way to it before level 5.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -8,7 +8,8 @@ import { OfflineNotice } from "../economy/OfflineNotice";
 import { PushedScreen } from "../navigation/TabScreen";
 import { levelXp } from "../progression/rules";
 import { AppText, Button, ProgressTrack, haptics } from "../ui";
-import { capturesLeft } from "./model";
+import { clockTime } from "../scoreboard/model";
+import { kmToGrow, tripsLeft } from "./model";
 import { PetHero } from "./PetArt";
 import { PetFact } from "./PetFact";
 import { useServerNow } from "./useServerNow";
@@ -20,7 +21,7 @@ export function PetScreen() {
   const [error, setError] = useState<string | null>(null);
   const view = economy.pets;
   const unicorn = view?.pets.find((entry) => entry.id === "unicorn");
-  const now = useServerNow(economy.petCapture?.offset ?? 0);
+  const now = useServerNow(economy.petTrip?.offset ?? 0);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
   if (!view || !unicorn)
     return (
@@ -37,7 +38,7 @@ export function PetScreen() {
         <PetHero backdrop={economy.backdrop} locked />
         <AppText variant="dialogTitle" align="center" accessibilityRole="header" style={styles.reach}>{`Reach level ${unicorn.unlockLevel}`}</AppText>
         <AppText variant="explanation" tone="textSecondary" align="center" style={styles.promise}>
-          Your unicorn captures the ground around you, wherever you stand.
+          Your unicorn captures the ground around you while you walk on.
         </AppText>
         <View style={styles.track}>
           <ProgressTrack height={7} value={view.xp} max={goal} label={away} />
@@ -63,23 +64,38 @@ export function PetScreen() {
     haptics.failure();
     setError(result?.status === "conflict" ? "Changed on another phone. Try again." : "Couldn’t save. Check your connection and try again.");
   };
-  const { capture } = view;
+  const { trip } = view;
+  const { growth } = unicorn;
+  const more = growth ? kmToGrow(growth) : null;
+  const away = trip?.away && trip.away.dueAt > now ? trip.away : null;
+  const ahead = economy.petTrip?.offset ?? 0;
   return (
     <PushedScreen title="Unicorn" testID="pet-screen" onBack={back}>
       <PetHero backdrop={economy.backdrop} />
       <AppText variant="rowTitle" align="center" tone={withYou ? "textSuccess" : "textSecondary"} style={styles.state} testID="pet-state" accessibilityLiveRegion="polite">
-        {withYou ? "With you" : "At home"}
+        {away ? "On a trip" : withYou ? "With you" : "At home"}
       </AppText>
       <AppText variant="explanation" align="center" tone={error ? "textDanger" : "textSecondary"} style={styles.note} accessibilityLiveRegion="polite">
-        {error ?? (!capture ? "Your unicorn stands beside you on the map and your profile."
-          : withYou ? "Stand where you want to capture, then tap the unicorn on the map."
-            : "Bring your unicorn to capture the ground around you.")}
+        {error ?? (!trip || !growth ? "Your unicorn stands beside you on the map and your profile."
+          : away ? `Back at ${clockTime(away.dueAt - ahead)}. You can close Wayborn. It keeps going.`
+            : !withYou ? "Bring your unicorn and send it to capture the ground around you."
+              : more ? `Go on adventures together and its reach grows, up to ${growth.maxReachM} m.` : "Fully grown. Send it from the map, wherever you stand.")}
       </AppText>
+      {trip && growth ? (
+        <View style={styles.growth}>
+          <View style={styles.reachRow}>
+            <AppText variant="rowTitle" testID="pet-reach">{`Reach ${growth.reachM} m`}</AppText>
+            <AppText variant="explanation" tone="textSecondary">{more ? `${more} to ${growth.reachM + 1} m` : "Fully grown"}</AppText>
+          </View>
+          <ProgressTrack height={7} value={growth.metres - growth.fromMetres} max={(growth.nextMetres ?? growth.metres) - growth.fromMetres || 1}
+            label={more ? `${more} together to reach ${growth.reachM + 1} m` : "Fully grown"} />
+        </View>
+      ) : null}
       <View style={styles.facts}>
-        {capture ? (
+        {trip ? (
           <>
-            <PetFact icon="reach" label="Reach" value={`${capture.reachM} m around you`} />
-            <PetFact icon="sparkles" label="Free captures today" value={`${capturesLeft(capture, now)} of ${capture.limit}`} testID="pet-today" />
+            <PetFact icon="sparkles" label="Trips left today" value={`${tripsLeft(trip, now)} of ${trip.limit}`} testID="pet-today" />
+            <PetFact icon="timer" label="Each trip" value={`${Math.round(trip.lastsMs / 60_000)} min`} />
           </>
         ) : null}
         <PetFact icon="award" label="Unlocked" value={`Level ${unicorn.unlockLevel}`} last />
@@ -88,7 +104,8 @@ export function PetScreen() {
         {withYou ? (
           <>
             <Button label="Go to map" icon="map" onPress={() => router.navigate("/")} style={styles.grow} />
-            <Button variant="secondary" label="Leave at home" loading={saving} onPress={() => void move(null)} style={styles.home} />
+            {/* It can only stay at home once it is back. */}
+            <Button variant="secondary" label="Leave at home" disabled={!!away} loading={saving} onPress={() => void move(null)} style={styles.home} />
           </>
         ) : (
           <Button label="Bring your unicorn" loading={saving} onPress={() => void move("unicorn")} style={styles.grow} />
@@ -99,10 +116,13 @@ export function PetScreen() {
 }
 
 const styles = StyleSheet.create({
-  // From the title row: the scene at 109, "With you" 362 to 390, the note 390 to 434, the facts from 440, the actions at 670.
-  state: { marginTop: -1, lineHeight: 28 },
+  // From the title row: the scene at 109, "With you" 362 to 390, the note 386 to 430, the actions at 670.
+  state: { marginTop: -7, lineHeight: 28 },
   note: { marginTop: -10, minHeight: 44, marginHorizontal: 14, lineHeight: 21 },
-  facts: { marginTop: -4 },
+  // T11: the reach 436 to 464, its track at 468, the facts from 488.
+  growth: { marginTop: -6, marginHorizontal: 2 },
+  reachRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", minHeight: 28, marginBottom: 4 },
+  facts: { marginTop: 3 },
   // 05: "Reach level 5" 372 to 408, the line 412 to 456, the track at 486, its ends at 500.
   reach: { marginTop: 9, lineHeight: 36 },
   promise: { marginTop: -6, marginHorizontal: 14, minHeight: 44, lineHeight: 21 },
