@@ -29,7 +29,7 @@ export function YourTerritoryScreen() {
   return (
     <PushedScreen title="Your territory" testID="your-territory" onBack={back}>
       <View>
-        <ProfileScene look={economy.look} backdrop={economy.backdrop} raised={!!league}>
+        <ProfileScene look={economy.look} backdrop={economy.backdrop} pet={economy.pet} raised={!!league}>
           {league && (
             <LeaguePill tier={league} onPress={() => router.push({ pathname: "/frontier", params: { section: "league" } })} />
           )}

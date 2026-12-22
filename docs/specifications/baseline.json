@@ -684,13 +684,31 @@
       ]
     },
     "PETS": {
-      "digest": "0728e6ff28600c0d62c5a1d999f2c39bdb8577ead7cbc58d37d57881ac143e26",
+      "digest": "4b5e0e3825a4e33285cc9d1724fdec710e43417dfda4918c998e9345c327fb08",
       "status": "planned",
       "scenarios": [
         "PETS-01",
         "PETS-02",
         "PETS-03",
-        "PETS-04"
+        "PETS-04",
+        "PETS-05"
+      ]
+    },
+    "PET_CAPTURE": {
+      "digest": "608b6592c5e159c96378ce6219b8c11a92dccf73dd2488d878ab550cd4472b71",
+      "status": "planned",
+      "scenarios": [
+        "PET_CAPTURE-01",
+        "PET_CAPTURE-02",
+        "PET_CAPTURE-03",
+        "PET_CAPTURE-04",
+        "PET_CAPTURE-05",
+        "PET_CAPTURE-06",
+        "PET_CAPTURE-07",
+        "PET_CAPTURE-08",
+        "PET_CAPTURE-09",
+        "PET_CAPTURE-10",
+        "PET_CAPTURE-11"
       ]
     },
     "GEMS": {
@@ -725,7 +743,7 @@
       ]
     },
     "PET_USES": {
-      "digest": "3f0b817bbc67d221140c450438173f99c0902ad11cc0f5f4dae458661aad3e66",
+      "digest": "6dfef882a10a98c6826dd61e56a1bc01b14845b98884a039f1a5c7311fb9f180",
       "status": "planned",
       "scenarios": [
         "PET_USES-01",
@@ -735,7 +753,8 @@
         "PET_USES-05",
         "PET_USES-06",
         "PET_USES-07",
-        "PET_USES-08"
+        "PET_USES-08",
+        "PET_USES-09"
       ]
     },
     "TERRITORY_STYLE": {

@@ -2,12 +2,14 @@
 // The map fills the screen; native glass chrome floats above it. Recording state lives in
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { countdownText } from "../competition/model";
 import { useMapStyle } from "../settings/MapStyle";
 import { useGuild } from "../guild/GuildProvider";
 import {
+  AccessibilityInfo,
   Linking,
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -21,7 +23,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
-import type { TilesState } from "./mapMessages";
+import type { PetMarks, TilesState } from "./mapMessages";
+import { cellToBoundary } from "h3-js";
+import { usePetCapture } from "../pets/usePetCapture";
+import { PetCaptureSheet } from "../pets/PetCaptureSheet";
+import { PetImage } from "../pets/PetArt";
+import { PET_CAPTURE_RULES } from "../pets/rules";
+import { leftLabel } from "../pets/model";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { useEconomy } from "../economy/EconomyProvider";
 import { contextualLocationRequest } from "../location/locationExplanation";
@@ -48,6 +56,7 @@ import {
   Figures,
   Icon,
   MapCountdownPill,
+  MapPetButton,
   MapRoundButton,
   DecisionSheet,
   MapHud,
@@ -71,6 +80,9 @@ const GUIDANCE_ID: Record<RecordingGuidance["kind"], string> = {
   places: "discovery-estimate",
 };
 const tabular = { fontVariant: ["tabular-nums" as const] };
+
+const NO_NAMES: ReadonlySet<string> = new Set();
+const outline = (cell: string) => cellToBoundary(cell) as [number, number][];
 
 /** What the player was doing, for "Wayborn closed during your …". */
 
@@ -146,7 +158,7 @@ export default function MapHome() {
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
-  const { look } = useEconomy();
+  const { look, pet } = useEconomy();
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
   const { mapLayer } = useGuild();
@@ -202,10 +214,50 @@ export default function MapHome() {
   }, [confirmed, confirmedRings, walks.provisional, walks.provisionalCaptures, walks.status, discovery.cells,
     capturePreview.cells, phase]);
 
+  // The unicorn's capture: its own sheet and its own position. Nothing here reaches the adventure being recorded.
+  const petCapture = usePetCapture({ online, territory: ground.cells, guildNames: mapLayer?.names ?? NO_NAMES, revealed: confirmed });
+  const petOpen = !!petCapture?.open;
+  const [petSheet, setPetSheet] = useState(0);
+  const [homeHeight, setHomeHeight] = useState(0);
+  const petButton = useRef<ComponentRef<typeof View>>(null);
+
   // What the map shows: the live adventure, or the restored draft while recovery is offered.
   const recoveredTrail = recovering && recovery ? recovery.trail : null;
   const lastPoint = recoveredTrail?.at(-1)?.at(-1) ?? null;
-  const point = shownPosition(model.mode, recoveredTrail ? lastPoint : track.position, idle.position);
+  const position = shownPosition(model.mode, recoveredTrail ? lastPoint : track.position, idle.position);
+  const petFix = petOpen ? petCapture.fix : null;
+  // While the sheet is open without an adventure, the player stands where the capture would be made.
+  const point = petFix && model.mode === "idle" ? petFix : position;
+  const petMarks = useMemo((): PetMarks | null => {
+    if (!petOpen) return null;
+    const { state, preview, receipt } = petCapture;
+    const mine = new Set(ground.cells.filter(([, , own]) => own).map(([cell]) => cell));
+    return {
+      center: petFix ?? position,
+      reach: state === "captured" ? null : petFix ? "solid" : "dashed",
+      reachM: PET_CAPTURE_RULES.reachM,
+      targets: state === "ready" || state === "limit" || state === "checking" ? (preview?.targets ?? []).map(outline) : [],
+      captured: state === "captured" ? receipt!.cells.filter((cell) => !mine.has(cell)).map(outline) : [],
+      sparks: state === "captured",
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the capture object is new on every render; these are its parts
+  }, [petOpen, petCapture?.state, petCapture?.preview, petCapture?.receipt, petFix, position, ground.cells]);
+  const petWasOpen = useRef(false);
+  useEffect(() => {
+    // Focus returns to the unicorn (PET_CAPTURE-09); a browser does this itself.
+    if (petWasOpen.current && !petOpen && petButton.current && Platform.OS !== "web")
+      AccessibilityInfo.sendAccessibilityEvent(petButton.current, "focus");
+    petWasOpen.current = petOpen;
+  }, [petOpen]);
+  const openPet = async () => {
+    haptics.selection();
+    if (!position && !idle.granted) {
+      await idle.askToLocate();
+      const allowed = await Location.getForegroundPermissionsAsync().then((permission) => permission.granted, () => false);
+      if (!allowed) return;
+    }
+    petCapture?.show();
+  };
 
   const meters = recovering ? (recovery?.summary?.meters ?? 0) : track.meters;
   const seconds = recovering
@@ -521,18 +573,23 @@ export default function MapHome() {
   // The name prompt (M07) only invites: recenter, map style and the level chip stay usable there.
   const blocking = !!decision && decision.testID !== "choose-name";
   const showSide =
-    !blocking && ((idleControls && !choosing) || model.mode === "searching" || model.mode === "recording");
+    !petOpen && !blocking && ((idleControls && !choosing) || model.mode === "searching" || model.mode === "recording");
   // "Reset in 2d 6h": only on the idle Map.
-  const showReset = model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
-  const showChip = model.mode === "idle" && !choosing && !panel && !blocking;
+  const showReset = !petOpen && model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
+  const showChip = !petOpen && model.mode === "idle" && !choosing && !panel && !blocking;
+  const showPet = !!petCapture && !!displayName && !blocking && ((idleControls && !choosing) || model.mode === "recording");
+  // The capture sheet is measured from the window's edge, the map from the top of the tab bar where there is one below it.
+  const petCover = petSheet - Math.max(0, windowHeight - (homeHeight || windowHeight));
   // Frontier review 08: on the idle Map the providers fit one line under Play, so no strip crosses the terrain.
-  const compactCredit = model.mode === "idle" && !sheetUp && !decision;
+  const compactCredit = !petOpen && model.mode === "idle" && !sheetUp && !decision;
 
   return (
-    <View testID="map-home" style={styles.home}>
+    <View testID="map-home" style={styles.home} onLayout={(e) => setHomeHeight(e.nativeEvent.layout.height)}>
       <View testID="map-screen" style={StyleSheet.absoluteFill}>
         <MapView
           look={look}
+          pet={pet}
+          petCapture={petMarks}
           point={point}
           path={recoveredTrail ? [] : track.path}
           segments={recoveredTrail ?? trail}
@@ -541,7 +598,11 @@ export default function MapHome() {
             model.mode === "recording" &&
             (signal.state === "weak" || signal.state === "lost")
           }
-          insets={{
+          insets={petOpen ? {
+            top: showHud ? chromeTop : insets.top + 70,
+            bottom: petCover + 8,
+            attribution: petCover + 10,
+          } : {
             top: chromeTop,
             bottom: Math.max(controlsHeight + 8, sheetCover),
             // 05: the attribution bar ends 43 pt above the action.
@@ -567,7 +628,7 @@ export default function MapHome() {
       {/* design/journeys 05: a navy band under the status bar and a fade into navy above the tabs. */}
       <View pointerEvents="none" style={[styles.statusBand, { height: insets.top }]} />
       {/* Review 08: the map document draws the idle fade under its credit line. */}
-      {compactCredit ? null : <View pointerEvents="none" style={styles.fade} />}
+      {compactCredit || petOpen ? null : <View pointerEvents="none" style={styles.fade} />}
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {showChip ? (
@@ -624,6 +685,20 @@ export default function MapHome() {
         onLayout={onControlsLayout}
       >
         <View style={[styles.side, compactCredit && styles.sideOverCredit, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]} pointerEvents={showSide ? "box-none" : "none"}>
+          {showPet ? (
+            <View style={styles.petPlace}>
+              <MapPetButton
+                ref={petButton}
+                testID="map-pet"
+                left={petCapture.left}
+                accessibilityLabel={`Unicorn. ${leftLabel(petCapture.left)}. Capture around you`}
+                onPress={() => void openPet()}
+              >
+                <PetImage art="face" cell={1.9} />
+              </MapPetButton>
+            </View>
+          ) : null}
+          <View style={styles.sideButtons} pointerEvents="box-none">
           <MapRoundButton
             icon="layers"
             accessibilityLabel={
@@ -650,9 +725,10 @@ export default function MapHome() {
               if (!point && !idle.granted) void idle.askToLocate();
             }}
           />
+          </View>
         </View>
         <View
-          style={[styles.lower, compactCredit && styles.lowerOverCredit]}
+          style={[styles.lower, compactCredit && styles.lowerOverCredit, petOpen && styles.hidden]}
           pointerEvents="box-none"
           onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
         >
@@ -765,7 +841,8 @@ export default function MapHome() {
           {decision && model.mode !== "paused" ? null : panel}
         </View>
       </View>
-      {needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
+      {petOpen ? <PetCaptureSheet capture={petCapture} onHeight={setPetSheet} /> : null}
+      {!petOpen && needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
         <FirstCaptureSheet name={displayName} onDone={markExplained} />
       )}
     </View>
@@ -794,7 +871,10 @@ const styles = StyleSheet.create({
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
   // 05: two 46 pt buttons 6 pt apart, 17 pt from the edge, 85 pt above the action; the
   // attribution bar sits between them.
-  side: { alignSelf: "flex-end", gap: 6, marginRight: -3, marginBottom: 73 },
+  side: { flexDirection: "row", justifyContent: "flex-end", alignItems: "flex-end", marginRight: -3, marginBottom: 73 },
+  sideButtons: { gap: 6 },
+  // design/pets 06, 09: 12 pt from the edge, its circle level with the lower map button.
+  petPlace: { position: "absolute", left: -8, bottom: -4 },
   lower: { gap: 12 },
   // Review 08: Play at 650, 22 pt higher, with the credit line between it and the tabs; the map buttons stay put.
   lowerOverCredit: { marginBottom: 22 },

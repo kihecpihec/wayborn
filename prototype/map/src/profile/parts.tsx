@@ -42,12 +42,13 @@ export function useOwnLeagueTier() {
 export function ProfileScene({
   look,
   backdrop,
+  pet,
   raised,
   children,
-}: Pick<SceneShowcaseProps, "look" | "backdrop"> & { raised: boolean; children?: ReactNode }) {
+}: Pick<SceneShowcaseProps, "look" | "backdrop" | "pet"> & { raised: boolean; children?: ReactNode }) {
   return (
     <View style={styles.scene} testID="profile-hero">
-      <SceneShowcase look={look} backdrop={backdrop} cell={(raised ? 129.1 : 142.2) / 26} footInset={raised ? 46.95 : 28.45} />
+      <SceneShowcase look={look} backdrop={backdrop} pet={pet} cell={(raised ? 129.1 : 142.2) / 26} footInset={raised ? 46.95 : 28.45} />
       {children}
     </View>
   );

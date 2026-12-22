@@ -79,6 +79,8 @@ export type Receipt = {
   backdrops: BackdropId[];
   honors: Grant[];
   patches: number[];
+  /** New pets, granted beside a level's other rewards. */
+  pets: string[];
   /** Paths that reached a ladder step here, including the 20-day step, which is an equipment grant. */
   paths: Path[];
   /** The highest of those steps in days, or 0. */
@@ -190,7 +192,7 @@ export function buildReceipt(grants: readonly Grant[]): Receipt | null {
   const items = [...new Set(of("item").map((g) => g.ref))].sort((a, b) => rank(a) - rank(b));
   const backdrops = [...new Set(of("backdrop").map((g) => g.ref))] as BackdropId[];
   const patches = of("patch").map((g) => Number(g.ref)).sort((a, b) => a - b);
-  const honors = grants.filter((g) => !["coins", "achievement", "item", "backdrop", "patch"].includes(g.kind));
+  const honors = grants.filter((g) => !["coins", "achievement", "item", "backdrop", "patch", "pet"].includes(g.kind));
   const steps = grants.flatMap((g) => {
     const step = /^(loopkeeper|pathfinder|wayfarer):(\d+)$/.exec(g.key);
     return step ? [{ path: step[1] as Path, days: Number(step[2]) }] : [];
@@ -205,12 +207,13 @@ export function buildReceipt(grants: readonly Grant[]): Receipt | null {
     backdrops,
     honors,
     patches,
+    pets: [...new Set(of("pet").map((g) => g.ref))],
     paths: PATHS.filter((path) => steps.some((step) => step.path === path)),
     days: Math.max(0, ...steps.map((step) => step.days)),
     past: grants.every((g) => g.origin === "history"),
     late: lateDay(grants),
     word: oneWord(grants),
-    compact: !items.length && !backdrops.length && !honors.length && !patches.length,
+    compact: !items.length && !backdrops.length && !honors.length && !patches.length && !of("pet").length,
   };
 }
 
@@ -231,12 +234,18 @@ export const countLabel = (n: number, one: string, many = `${one}s`) => `${n} ${
 /** "11 new items", "2 backdrops": equipment and backdrops are counted apart. */
 export function receiptCounts(receipt: Receipt): string[] {
   return [
+    ...(receipt.pets.length ? [countLabel(receipt.pets.length, "new pet")] : []),
     ...(receipt.items.length ? [countLabel(receipt.items.length, "new item")] : []),
     ...(receipt.backdrops.length ? [countLabel(receipt.backdrops.length, "backdrop")] : []),
     ...(receipt.honors.length ? [countLabel(receipt.honors.length, "honor")] : []),
     ...(receipt.patches.length ? [countLabel(receipt.patches.length, "patch", "patches")] : []),
   ];
 }
+
+/** design/pets 01: one new pet, with at most the one level and item that came with it. Anything more is a full receipt. */
+export const petReceipt = (receipt: Receipt): string | null =>
+  receipt.pets.length === 1 && receipt.levels.length <= 1 && receipt.items.length <= 1
+    && !receipt.backdrops.length && !receipt.honors.length && !receipt.patches.length ? receipt.pets[0] : null;
 
 export function receiptTitle(receipt: Receipt): string {
   const { levels } = receipt;

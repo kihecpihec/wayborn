@@ -27,9 +27,9 @@ Sequence is integration priority, not a calendar or a requirement to activate un
 | M12.2 | INSPECTION then optional HIGHLIGHTS | Former M10.2 scope. Revealed current owner → permitted gear and personal pin. No league dependency for inspection itself. |
 | M13 | STREAK | Verified moving intervals → private 30-day calendar with delayed repair. Reward schedule separately gated. |
 | M14 | PARTIES then PARTY_LAND | Consent and independent evidence → [two-phone settlement](specifications/duo.md). One release gate for both. |
-| M15 | PETS | Existing collection and grants → earned, equipped, accessible companion. No uses yet. |
+| M15, next | PETS then PET_CAPTURE | Moved ahead of M12.2–M14 on 22 December 2026. Existing collection and grants → earned, equipped unicorn → three free 20 m captures a day with no scoring effect. No Gems needed. [Built and inactive](unicorn-capture.md): phone evidence, a speed limit and the spoofing review come before activation. |
 | M16 | GEMS then SEASON_GEMS | Deletion-safe ledger → [official distribution rehearsal](specifications/economy.md) using isolated fixtures. No beta mint. |
-| M17 | PREMIUM and PET_USES | Earned funding path first. Prove cosmetic purchase and separately approved limited effects without billing or competitive delta. |
+| M17 | PREMIUM and PET_USES | Earned funding path first. Prove cosmetic purchase and extra unicorn captures without billing or scoring delta. |
 | M18 | TERRITORY_STYLE | Existing cosmetics and revealed projection → readable owner styling. No dependency on spending. |
 | M19 | MAP_EVENTS | Verified transfer filter → safe bounded XP zone and one-time ledger credit. Distinct from EVENT season resets. |
 | M20 optional | BILLING | Earned shop, erasure amendment and store approval → sandbox reconciliation. Live activation is a separate later operator decision. |

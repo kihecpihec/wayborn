@@ -31,7 +31,7 @@ export type Card = {
 export type FeedPage = { cards: Card[]; hasMore: boolean };
 
 export type Profile =
-  | { status: "ok"; name: string; look: Look; backdrop?: string; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number; guild?: { id: string; name: string; emblem: string } }
+  | { status: "ok"; name: string; look: Look; backdrop?: string; pet?: string | null; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number; guild?: { id: string; name: string; emblem: string } }
   | { status: "not_found" | "self" };
 
 export type InboxKind =

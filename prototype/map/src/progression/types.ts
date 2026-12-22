@@ -5,7 +5,7 @@ import type { BackdropId, Path } from "./rules";
 export type Grant = {
   seq: number;
   key: string;
-  kind: "coins" | "achievement" | "item" | "patch" | "backdrop" | "emblem" | "title" | "palette" | "entrance" | "veteran" | "frame" | "crest";
+  kind: "coins" | "achievement" | "item" | "patch" | "backdrop" | "emblem" | "title" | "palette" | "entrance" | "veteran" | "frame" | "crest" | "pet";
   ref: string;
   coins: number;
   /** history, sync, adventure:<id> or goal:<goal>:<window>. */
