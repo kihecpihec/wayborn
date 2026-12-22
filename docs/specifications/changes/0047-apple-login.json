@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "AUTH",
+      "before": "1c490c982245bc3a4c74e170a6be2ff3cecb9e51c530f058c81738d99ee3f3a9",
+      "after": "2e5dd5295b8596c60fababe3fbfcabafebc149353b08d73e9248341238e3a2eb",
+      "rationale": "D28 and owner approval for Apple entry on all three account screens.",
+      "impact": "Adds AUTH-12. Existing scenarios and planned status remain unchanged.",
+      "review": "Verify native cancellation, verified email linking, relay separation and session restoration on iPhone."
+    }
+  ]
+}

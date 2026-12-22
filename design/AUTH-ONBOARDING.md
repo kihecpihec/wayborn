@@ -47,7 +47,7 @@ light theme (fill #FFFFFF, 1px stroke #747775, text #1F1F1F), the official multi
 iOS pill asset at `assets/onboarding/google-g.png`), pill shape, the approved texts "Continue with Google",
 "Sign in with Google", "Sign up with Google", and equal prominence with the email option. Google Sans is not
 installable in Pencil, so Roboto stands in for the label; use Google's own button or SDK in implementation.
-No Sign in with Apple is drawn: no decision is recorded, and store requirements need checking.
+D28 and the 21 December 2026 entry approval add Continue with Apple above Google on Welcome, Sign in and Create account (A01–A03). The existing exports predate this change. On supported iOS devices use the native white button at the shared button height, with the same gap as the other actions. The additional row shifts lower actions down. Preserve scrolling and all email and Google actions. See the [device checklist](../docs/testing/apple-login.md).
 
 ## Flow
 Welcome (Google, email, Create account) > Sign in or Registration > Verify email with the 6-digit code
