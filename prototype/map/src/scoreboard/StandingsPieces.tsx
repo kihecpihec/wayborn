@@ -2,13 +2,13 @@
 // in its landscape, the pinned place of the viewer and the rows around it. One component per piece, shared by the
 // Local and National boards, the Map's standing peek (S30) and the confirmed adventure (S22).
 import type { ReactNode } from "react";
-import { ActivityIndicator, Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { largeSprite } from "../avatar/sprites";
 import { normalizeAvatar, type Look } from "../avatar/appearance";
 import { Rise } from "../competition/pieces";
 import { PlayerPortrait } from "../social/parts";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText as T, Icon, LandscapeHero, color, haptics, journeys, type IconName } from "../ui";
+import { AppText as T, Icon, LandscapeHero, Breathe, Fill, Pop, Tap, color, haptics, journeys, type IconName } from "../ui";
 
 const pixelated = { imageRendering: "pixelated" } as object;
 
@@ -26,7 +26,7 @@ export function SectionTabs<V extends string>({ options, value, onChange }: {
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <Pressable
+          <Tap
             key={option.value}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
@@ -39,8 +39,8 @@ export function SectionTabs<V extends string>({ options, value, onChange }: {
             style={styles.tab}
           >
             <T variant="sectionTab" tone={on ? "textSuccess" : "textSecondary"} align="center" numberOfLines={1}>{option.label}</T>
-            {on ? <View style={[styles.tabMark, pair && styles.tabMarkPair]} /> : null}
-          </Pressable>
+            <Pop show={on} wide style={[styles.tabMark, pair && styles.tabMarkPair]} />
+          </Tap>
         );
       })}
     </View>
@@ -59,10 +59,10 @@ export function AreaHeader({ label, onArea, round, left, filter }: {
   return (
     <View style={styles.area}>
       <View style={styles.areaText}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${label}. Change area`} onPress={onArea} style={styles.areaName}>
+        <Tap accessibilityRole="button" accessibilityLabel={`${label}. Change area`} onPress={onArea} style={styles.areaName}>
           <T variant="areaTitle" numberOfLines={1} style={styles.shrink}>{label}</T>
           <Icon name="chevronDown" size={18} color={color.success} />
-        </Pressable>
+        </Tap>
         <View style={styles.roundLine}>
           {round ? <T variant="roundMeta" tone="textSecondary">{round}</T> : null}
           {left ? (
@@ -170,7 +170,7 @@ export function PinnedPlace({ rank, name, look, line, points, progress, testID, 
       </View>
       {progress != null ? (
         <View style={styles.track} testID={testID ? testID + "-progress" : undefined}>
-          <View style={[styles.progress, { width: `${Math.round(Math.min(1, Math.max(0, progress)) * 1000) / 10}%` }]} />
+          <Fill share={progress} style={styles.progress} />
         </View>
       ) : null}
     </View>
@@ -216,10 +216,10 @@ export function StandingRow({ rank, name, look, points, onOpen, detail, detailTo
   );
   if (!onOpen) return <View testID={testID} style={[styles.row, style]} accessible accessibilityLabel={label}>{content}</View>;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Opens profile" onPress={onOpen}
-      style={({ pressed }) => [styles.row, style, pressed && styles.pressed]}>
+    <Tap testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Opens profile" onPress={onOpen}
+      style={[styles.row, style]}>
       {content}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -234,14 +234,14 @@ export function StandingsLink({ icon, title, onPress, highlight = false, testID,
 }) {
   const size = height ? (highlight ? { height: height - 2 } : { height }) : null;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={value ? `${title}, ${value}` : title} onPress={onPress}
-      style={({ pressed }) => [styles.link, highlight ? styles.linkHighlight : styles.linkRuled, size, style, pressed && styles.pressed]}>
+    <Tap testID={testID} accessibilityRole="button" accessibilityLabel={value ? `${title}, ${value}` : title} onPress={onPress}
+      style={[styles.link, highlight ? styles.linkHighlight : styles.linkRuled, size, style]}>
       <Icon name={icon} size={20} color={highlight ? color.success : color.textSecondary} />
       <T variant="link" tone={highlight ? "textSuccess" : "textPrimary"} style={styles.linkTitle} numberOfLines={1}>{title}</T>
       {value ? <T variant="linkValue" tone={highlight ? "textSuccess" : "textSecondary"} style={styles.linkValue}>{value}</T> : null}
       <Icon name="chevronRight" size={16} color={color.textSecondary} />
       {highlight ? null : <View style={styles.linkRule} />}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -278,11 +278,11 @@ export function StandingsLoading() {
         markContent={<ActivityIndicator color={journeys.mint} />} />
       <T variant="explanation" tone="textSecondary" align="center" style={styles.loadingLine}>Loading standings…</T>
       {[131, 118, 105].map((width, i) => (
-        <View key={width} style={[styles.skeleton, !i && styles.skeletonFirst]}>
+        <Breathe key={width} low={0.55} style={[styles.skeleton, !i && styles.skeletonFirst]}>
           <View style={styles.skeletonPortrait} />
           <View style={[styles.skeletonBar, { width }]} />
           <View style={styles.skeletonScore} />
-        </View>
+        </Breathe>
       ))}
     </View>
   );
@@ -291,12 +291,12 @@ export function StandingsLoading() {
 /** S07: you're hidden from this board; Settings changes it. */
 export function HiddenLine({ scope, onPress }: { scope: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="link" accessibilityLabel={`Hidden from ${scope}. Change in Settings`} onPress={onPress}
-      style={({ pressed }) => [styles.hidden, pressed && styles.pressed]} testID="standings-hidden">
+    <Tap accessibilityRole="link" accessibilityLabel={`Hidden from ${scope}. Change in Settings`} onPress={onPress}
+      style={styles.hidden} testID="standings-hidden">
       <Icon name="hide" size={17} color={color.textSecondary} />
       <T variant="hiddenLine" tone="textSecondary" style={styles.hiddenText} numberOfLines={1}>{`Hidden from ${scope}`}</T>
       <T variant="hiddenLine" tone="textSuccess" style={styles.hiddenAction}>Change in Settings</T>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -320,7 +320,6 @@ const styles = StyleSheet.create({
   hiddenAction: { marginLeft: 8 },
   shrink: { flexShrink: 1 },
   keep: { flexShrink: 0 },
-  pressed: { opacity: 0.65 },
   ink: { color: journeys.onAccent },
   // S01: the tabs at 108 (labels 38 tall, the mark 3 pt at 148), the baseline at 150 across the screen.
   tabs: { height: 44, marginTop: -5, marginHorizontal: -20, paddingHorizontal: 10, flexDirection: "row" },

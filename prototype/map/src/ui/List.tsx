@@ -1,6 +1,7 @@
 import { Children, Fragment, type ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { IconTile, RaisedSurface } from "./Surfaces";
@@ -85,16 +86,16 @@ export function ListRow({
       </View>
     );
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (value ? `${label}, ${value}` : label)}
       accessibilityHint={accessibilityHint}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={styles.row}
     >
       {content}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -117,7 +118,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
-  pressed: { backgroundColor: color.separator },
   label: { flex: 1 },
   value: { flexShrink: 1, textAlign: "right" },
   separator: { height: 1, marginLeft: 58, backgroundColor: color.separator },

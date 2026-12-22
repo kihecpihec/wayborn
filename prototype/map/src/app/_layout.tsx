@@ -51,7 +51,9 @@ function RootNavigator() {
   const onboarded = signedIn && auth.onboardingStep === null;
   const home = !signedIn ? "/welcome" : onboarded ? "/" : "/onboarding";
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    // Signing in, finishing setup and signing out change the whole app, so they cross-fade; pushes inside a group keep
+    // the platform's own transition.
+    <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
       <Stack.Protected guard={onboarded} redirectTo={home}>
         <Stack.Screen name="(app)" />
       </Stack.Protected>

@@ -8,7 +8,7 @@ import { useWalkSession } from "../WalkSession";
 import { outingLabel } from "../activityMode";
 import { largeSprite } from "../avatar/sprites";
 import { normalizeAvatar } from "../avatar/appearance";
-import { AppText as T, Button, FlatRow, Icon, LandscapeHero, color, journeys, useReduceMotion, type IconName } from "../ui";
+import { AppText as T, Button, FlatRow, Icon, LandscapeHero, Appear, color, journeys, useReduceMotion, type IconName } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { AreaHeader, HiddenLine, PinnedPlace, StandingRow, StandingsLink, StandingsLoading, StandingsPodium, StandingsState } from "./StandingsPieces";
 import { scoreboardApi } from "./api";
@@ -245,7 +245,7 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
   const above = own.rank != null ? [...podium, ...rows].find((r) => r.rank === own.rank! - 1 && !r.mine) : undefined;
   const tie = above && above.points === own.points ? above : undefined;
   return (
-    <View style={styles.board}>
+    <Appear style={styles.board}>
       {header}
       {podium.length === 3 ? (
         <StandingsPodium
@@ -269,7 +269,7 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
       ) : null}
       {view!.next && <Button variant="secondary" label="Show more" loading={more} onPress={loadMore} style={styles.more} />}
       {view!.provisional && !review && <T variant="captionStrong" tone="textTertiary" align="center" style={styles.more}>Places are provisional until the round is reviewed.</T>}
-    </View>
+    </Appear>
   );
 }
 

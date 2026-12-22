@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, FlatRow, LandscapeHero, LandscapeState, Segmented, TextAction, TextField, haptics } from "../ui";
+import { AppText, BlockHead, Button, FlatRow, LandscapeHero, LandscapeState, Segmented, TextAction, TextField, Appear, LoadingText, haptics } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { ago } from "./model";
 import { ActionMenu, Notice, OfflineNotice, PlayerPortrait, confirmRemoveFriend } from "./parts";
@@ -55,7 +55,7 @@ export function FriendsScreen() {
       }
     >
       {view.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void view.reload()} /> : null}
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {view.status === "loading" ? <LoadingText /> : null}
       {safety.message || note ? (
         <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message || note}</AppText>
       ) : null}
@@ -70,7 +70,7 @@ export function FriendsScreen() {
         />
       ) : data ? (
         // design/journeys 34: incoming requests first, each with Accept and Decline, then the friends.
-        <View style={styles.page}>
+        <Appear style={styles.page}>
           {data.incoming.length > 0 || data.outgoing.length > 0 ? (
             <View testID="friend-requests">
               {/* The count opens all requests, received and sent (J07). */}
@@ -133,7 +133,7 @@ export function FriendsScreen() {
               </View>
             )}
           </View>
-        </View>
+        </Appear>
       ) : null}
       {safety.picker}
     </PushedScreen>
@@ -292,7 +292,7 @@ function FriendRequestsScreen() {
       </View>
       {view.status === "offline" && !view.data ? <OfflineNotice what="your requests" retry={() => void view.reload()} /> : null}
       {list.length > 0 ? (
-        <View style={styles.pending}>
+        <Appear key={tab} style={styles.pending}>
           <BlockHead title="Pending" note={String(list.length)} />
           {list.map((request) => (
             <View key={request.friendshipId} style={styles.pendingRequest} testID={`request-${request.name}`}>
@@ -329,7 +329,7 @@ function FriendRequestsScreen() {
               )}
             </View>
           ))}
-        </View>
+        </Appear>
       ) : null}
       {note || safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" style={styles.note}>{safety.message || note}</AppText> : null}
       {hint ? (

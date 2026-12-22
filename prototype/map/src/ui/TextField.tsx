@@ -1,12 +1,12 @@
 import { useState, type ComponentRef, type Ref } from "react";
 import {
-  Pressable,
   StyleSheet,
   TextInput,
   View,
   type TextInputProps,
 } from "react-native";
 import { AppText } from "./AppText";
+import { Appear, Pop, Tap } from "./motion";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { color, layout } from "./tokens";
@@ -115,7 +115,8 @@ export function TextField({
           style={[styles.input, leadingIcon === "search" && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
         />
         {secure ? (
-          <Pressable
+          <Tap
+            press="control"
             accessibilityRole="button"
             accessibilityLabel={revealed ? "Hide password" : "Show password"}
             onPress={() => setRevealed((v) => !v)}
@@ -127,20 +128,16 @@ export function TextField({
               size={20}
               color={color.textSecondary}
             />
-          </Pressable>
+          </Tap>
         ) : (
-          valid && (
-            <Icon
-              name="check"
-              size={20}
-              color={color.success}
-              style={styles.trailing}
-            />
-          )
+          <Pop show={!!valid} style={styles.trailing}>
+            <Icon name="check" size={20} color={color.success} />
+          </Pop>
         )}
       </View>
       {helper && look && (
-        <View style={styles.helper}>
+        // Keyed by tone: an error arrives, while text that only updates (a count) stays still.
+        <Appear key={helper.tone} rise={-4} style={styles.helper}>
           {/* design/journeys A03: the helper is text only. The alert role sits on the text, so it announces exactly the message. */}
           <AppText
             variant="fieldHelper"
@@ -151,7 +148,7 @@ export function TextField({
           >
             {helper.text}
           </AppText>
-        </View>
+        </Appear>
       )}
     </View>
   );
@@ -164,12 +161,13 @@ const styles = StyleSheet.create({
     minHeight: layout.fieldHeight,
     borderRadius: 15,
     backgroundColor: color.surfaceRaised,
-    borderWidth: 1.5,
+    // The stroke is always there, so focusing a field never moves its text.
+    borderWidth: 2,
     borderColor: "transparent",
     flexDirection: "row",
     alignItems: "center",
-    paddingLeft: 14.5,
-    paddingRight: 16.5,
+    paddingLeft: 14,
+    paddingRight: 16,
     gap: 14,
   },
   label: { lineHeight: 22, paddingLeft: 3 },
@@ -177,8 +175,8 @@ const styles = StyleSheet.create({
   search: { minHeight: 48, borderRadius: 14 },
   searchInput: { ...typography.explanation, lineHeight: undefined, color: color.textSecondary },
   quiet: { borderColor: "transparent" },
-  focused: { borderWidth: 2, borderColor: color.accent },
-  error: { borderWidth: 2, borderColor: color.danger },
+  focused: { borderColor: color.accent },
+  error: { borderColor: color.danger },
   readOnly: { opacity: 0.6 },
   input: {
     flex: 1,

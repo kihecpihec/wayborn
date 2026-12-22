@@ -1,8 +1,9 @@
 // Profile and Settings components (page 07 PRF-01, page 11 SET-01, SET-04, SET-08). Presentational:
 // they take display strings and callbacks only and read no session, sync or progress state.
 import React from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { AvatarPortrait } from "./Avatar";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -88,12 +89,12 @@ export function IdentityCard({
   testID?: string;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={`Account, ${title}, ${detail}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.identity, pressed && styles.pressed]}
+      style={styles.identity}
     >
       <AvatarPortrait size={60} source={portrait} />
       <View style={styles.identityText}>
@@ -105,7 +106,7 @@ export function IdentityCard({
         </AppText>
       </View>
       <Icon name="chevronRight" size={20} color={color.textTertiary} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -122,13 +123,14 @@ export function MapStyleOption({
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Tap
+      press="control"
       accessibilityRole="radio"
       accessibilityLabel={`${label} map`}
       aria-checked={selected}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && styles.pressed]}
+      style={[styles.option, selected && styles.optionSelected]}
     >
       <View style={styles.preview}>
         {/* Centred and cropped to fill 158 × 114, as drawn (the art keeps its aspect). */}
@@ -144,7 +146,7 @@ export function MapStyleOption({
         </AppText>
         {selected ? <Icon name="confirmed" size={20} color={color.accent} /> : null}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -210,7 +212,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
   },
   identityText: { flex: 1, gap: 4 },
-  pressed: { opacity: 0.82 },
   // design/journeys K03: a 170 × 174 card, the art 158 × 114 inset 6, the name in a 50 pt line from 122.
   option: { flex: 1, height: 174, padding: 6, borderRadius: 16, backgroundColor: color.surfaceRaised },
   optionSelected: { backgroundColor: color.surfaceSelected },

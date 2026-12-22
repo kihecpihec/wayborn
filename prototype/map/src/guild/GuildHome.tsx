@@ -1,10 +1,10 @@
 // The Guild tab (design/journeys S20 and S21) opens with Frontier for members and solo players. Every state is
 // explained: loading, offline, the wait after leaving.
 import { useCallback, useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
-import { AppText, Button, FlatRow, HeaderIconButton, Icon, Segmented, TextAction, TextField, color, confirmAction, haptics, journeys } from "../ui";
+import { AppText, Button, FlatRow, HeaderIconButton, Icon, Segmented, TextAction, TextField, Appear, LoadingText, Tap, color, confirmAction, haptics, journeys } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { formatArea } from "../progressDisplay";
 import { Notice, OfflineNotice } from "../social/parts";
@@ -27,7 +27,7 @@ export function GuildHome() {
         {status === "offline" ? (
           <OfflineNotice what="your guild" retry={() => void refresh()} />
         ) : (
-          <AppText tone="textSecondary" accessibilityLiveRegion="polite">Loading…</AppText>
+          <LoadingText />
         )}
       </TabScreen>
     );
@@ -119,23 +119,23 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
         {([{ value: "near", label: "Near you" }, { value: "active", label: "Most active" }, { value: "new", label: "New" }] as const).map((o) => {
           const on = o.value === sort;
           return (
-            <Pressable key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
+            <Tap key={o.value} press="control" accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
               onPress={() => { haptics.selection(); setSort(o.value); }} style={[styles.sortOption, on && styles.sortOn]}>
               <AppText variant="sortLabel" tone={on ? "textSuccess" : "textSecondary"}>{o.label}</AppText>
-            </Pressable>
+            </Tap>
           );
         })}
       </View>
       {failed && !hits ? <OfflineNotice what="guilds" retry={() => void load()} /> : null}
-      {hits === null && !failed ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {hits === null && !failed ? <LoadingText /> : null}
       {hits && hits.length === 0 ? (
         <Notice title={query ? "No guild with that name" : "No guilds yet"} body={query ? "Check the spelling or start a guild of your own." : "Be the first: start a guild and invite your friends."} />
       ) : null}
-      <View style={styles.hits}>
+      <Appear key={hits ? "hits" : "none"} style={styles.hits}>
         {hits?.map((guild) => (
           <DiscoverRow key={guild.id} guild={guild} onPress={() => router.push({ pathname: "/guild/[id]", params: { id: guild.id } })} />
         ))}
-      </View>
+      </Appear>
     </TabScreen>
   );
 }
@@ -144,8 +144,8 @@ function Discover({ state, offline }: { state: GuildState; offline: boolean }) {
 function FrontierCard() {
   const router = useRouter();
   return (
-    <Pressable testID="guild-frontier" accessibilityRole="button" accessibilityLabel="Frontier, view standings" onPress={() => router.push("/frontier")}
-      style={({ pressed }) => [styles.frontier, pressed && styles.pressed]}>
+    <Tap press="card" testID="guild-frontier" accessibilityRole="button" accessibilityLabel="Frontier, view standings" onPress={() => router.push("/frontier")}
+      style={styles.frontier}>
       <Image source={BACKDROP_STILLS.sunward} resizeMode="cover" accessibilityIgnoresInvertColors
         style={[StyleSheet.absoluteFill, styles.frontierArt, { imageRendering: "pixelated" } as object]} />
       <View style={styles.frontierFade} />
@@ -157,7 +157,7 @@ function FrontierCard() {
       <View style={styles.frontierGo}>
         <Icon name="external" size={24} color={journeys.onAccent} />
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -166,8 +166,8 @@ function DiscoverRow({ guild, onPress }: { guild: DiscoverHit; onPress: () => vo
   const size = `${guild.members} ${guild.members === 1 ? "member" : "members"}`;
   const label = `${guild.name}, ${guild.members} members, ${formatArea(guild.areaM2)}${guild.requested ? ", request sent" : ""}`;
   return (
-    <Pressable testID={`guild-row-${guild.name}`} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
-      style={({ pressed }) => [styles.hit, pressed && styles.pressed]}>
+    <Tap testID={`guild-row-${guild.name}`} accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+      style={styles.hit}>
       <View style={styles.hitCrest}><Emblem id={guild.emblem} width={(48 * 16) / 19} /></View>
       <View style={styles.hitText}>
         <AppText variant="discoverName" numberOfLines={1}>{guild.name}</AppText>
@@ -185,7 +185,7 @@ function DiscoverRow({ guild, onPress }: { guild: DiscoverHit; onPress: () => vo
       </View>
       <View style={styles.hitChevron}><Icon name="chevronRight" size={18} color={color.textSecondary} /></View>
       <View style={styles.hitRule} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -293,7 +293,7 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
         ) : viewLoad.status === "offline" ? (
           <OfflineNotice what="your guild's members" retry={() => void viewLoad.reload()} />
         ) : (
-          <AppText tone="textSecondary">Loading…</AppText>
+          <LoadingText />
         )
       ) : (
         <>
@@ -331,7 +331,6 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.75 },
   flex: { flex: 1, minWidth: 0 },
   invite: { gap: 4 },
   inviteActions: { flexDirection: "row", alignItems: "center", gap: 45, marginLeft: 60 },

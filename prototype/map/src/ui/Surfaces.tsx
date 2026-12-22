@@ -10,6 +10,7 @@ import { AppText } from "./AppText";
 import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { Appear } from "./motion";
 import type { NoticeTone } from "./statusAppearance";
 import { color, layout, radius, shadow } from "./tokens";
 
@@ -33,6 +34,17 @@ export function Card({ children, style, ...rest }: SurfaceProps) {
     <View {...rest} style={[styles.card, style]}>
       {children}
     </View>
+  );
+}
+
+/** "Loading…" for a read that takes a moment. A quick one is over before the line would show, so it never flickers. */
+export function LoadingText({ children = "Loading…" }: { children?: ReactNode }) {
+  return (
+    <Appear delay={180} rise={0}>
+      <AppText tone="textSecondary" accessibilityLiveRegion="polite">
+        {children}
+      </AppText>
+    </Appear>
   );
 }
 

@@ -5,7 +5,7 @@ import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText, BlockHead, FlatRow, LandscapeHero, confirmAction, haptics } from "../ui";
+import { AppText, BlockHead, FlatRow, LandscapeHero, LoadingText, confirmAction, haptics } from "../ui";
 import { Notice, OfflineNotice, PlayerPortrait } from "../social/parts";
 import { Emblem } from "./parts";
 import { useLoad, useSocial } from "../social/SocialProvider";
@@ -55,7 +55,7 @@ export function InviteScreen() {
         </LandscapeHero>
       ) : null}
       {friends.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void friends.reload()} /> : null}
-      {friends.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {friends.status === "loading" ? <LoadingText /> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{note}</AppText> : null}
       {state && !state.guild ? <Notice title="No guild" body="Join or start a guild first." /> : null}
       {data && data.friends.length === 0 ? <Notice title="No friends yet" body="Invitations go to friends. Find players by their display name first." action={{ label: "Find players", icon: "search", onPress: () => router.push("/find") }} /> : null}

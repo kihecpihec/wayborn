@@ -3,7 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, FlatRow, Icon, InfoNotice, LandscapeHero, Rule, Segmented, SwitchRow, TextAction, color, haptics, journeys } from "../ui";
+import { AppText, BlockHead, FlatRow, Icon, InfoNotice, LandscapeHero, Rule, Segmented, SwitchRow, TextAction, LoadingText, color, haptics, journeys } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerPortrait, confirmUnblock } from "./parts";
@@ -98,7 +98,7 @@ export function NotificationsScreen() {
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
       ) : null}
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {view.status === "loading" ? <LoadingText /> : null}
     </PushedScreen>
   );
 }

@@ -1,9 +1,9 @@
 // A confirmed adventure's standing (design/journeys S22): the place it left you in and the way to the board.
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
-import { AppText as T, Icon, journeys } from "../ui";
+import { AppText as T, Icon, Tap, journeys } from "../ui";
 import { scoreboardApi } from "./api";
 import type { StandingsView } from "./types";
 import { ordinal } from "./model";
@@ -56,10 +56,10 @@ export function AdventureStanding({ id, onShown }: { id: string; onShown?: (show
   const label = [title, ...parts].join(", ");
   if (!open) return <View testID="result-standing" style={styles.card} accessible accessibilityLabel={label}>{content}</View>;
   return (
-    <Pressable testID="result-standing" accessibilityRole="button" accessibilityLabel={label} onPress={open}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+    <Tap press="card" testID="result-standing" accessibilityRole="button" accessibilityLabel={label} onPress={open}
+      style={styles.card}>
       {content}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -75,7 +75,6 @@ const styles = StyleSheet.create({
     paddingLeft: 17,
     paddingRight: 15,
   },
-  pressed: { opacity: 0.8 },
   ink: { color: journeys.onAccent },
   text: { flex: 1, marginLeft: 17, minWidth: 0 },
   line: { flexDirection: "row", alignItems: "center", height: 22 },

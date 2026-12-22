@@ -2,9 +2,10 @@
 // the live HUD (M2-03), the dashed discovery estimate chip, and the non-modal adventure
 // panel used for paused (M2-04), interrupted and recovery (M2-14) states. Presentational:
 // strings and callbacks in, no session or rules state.
-import { useMemo, type ComponentRef, type ReactNode, type Ref } from "react";
-import { PanResponder, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { createContext, useContext, useEffect, useState, type ComponentRef, type ReactNode, type Ref } from "react";
+import { Animated, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
 import { AppText } from "./AppText";
+import { Tap, useSheet } from "./motion";
 import { MapPill } from "./Chip";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -74,24 +75,25 @@ export function MapCountdownPill({ label, icon = "hourglass", onPress, accessibi
   testID?: string;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       hitSlop={4}
+      press="control"
       onPress={() => {
         haptics.selection();
         onPress?.();
       }}
-      style={({ pressed }) => [mapStyles.countdown, pressed && mapStyles.pressed]}
+      style={mapStyles.countdown}
     >
       <Icon name={icon} size={16} color={color.accent} />
       <AppText variant="mapPill" chrome numberOfLines={1}>
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -103,16 +105,17 @@ export function MapRoundButton({ icon, accessibilityLabel, onPress, testID }: {
   testID?: string;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={1}
+      press="control"
       onPress={onPress}
-      style={({ pressed }) => [mapStyles.round, pressed && mapStyles.pressed]}
+      style={mapStyles.round}
     >
       <Icon name={icon} size={22} color={color.textPrimary} />
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -129,19 +132,20 @@ export function MapPetButton({ left, accessibilityLabel, onPress, children, ref,
   testID?: string;
 }) {
   return (
-    <Pressable
+    <Tap
+      press="control"
       ref={ref}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      style={({ pressed }) => [mapStyles.petButton, pressed && mapStyles.pressed]}
+      style={mapStyles.petButton}
     >
       <View style={mapStyles.petRound}>{children}</View>
       <View style={[mapStyles.petBadge, !left && mapStyles.petBadgeEmpty]}>
         <AppText variant="captionStrong" tone={left ? "textOnGold" : "textPrimary"} align="center" chrome style={mapStyles.petCount}>{left}</AppText>
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -151,7 +155,6 @@ const mapStyles = StyleSheet.create({
   petBadge: { position: "absolute", right: 0, top: 0, minWidth: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: color.background, backgroundColor: color.accent, alignItems: "center", justifyContent: "center" },
   petBadgeEmpty: { backgroundColor: color.surfaceSelected },
   petCount: { lineHeight: 18 },
-  pressed: { opacity: 0.75 },
   // 10: the dot at (21, 590), the text box at (41, 582), 26 tall, 5 pt under the handle.
   statusLine: { height: 26, marginTop: 5, flexDirection: "row", alignItems: "center", paddingLeft: 1, gap: 10 },
   statusDot: { width: 10, height: 10, borderRadius: 6 },
@@ -218,21 +221,22 @@ export function MapSheet({
   testID?: string;
 }) {
   const { height } = useWindowDimensions();
-  const drag = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => true,
-        onPanResponderRelease: (_, gesture) => {
-          if (gesture.dy > 30) onDismiss?.();
-        },
-      }),
-    [onDismiss],
-  );
+  // The first sheet rises from under the tab bar. One that takes the place of another (searching, then
+  // recording, then paused) only lifts into place, so the map never shows through between them.
+  const [from] = useState(() => (sheetsUp > 0 ? 36 : Math.round(height * 0.6)));
+  useEffect(() => {
+    sheetsUp += 1;
+    return () => {
+      sheetsUp -= 1;
+    };
+  }, []);
+  const sheet = useSheet({ from, onDismiss });
   return (
-    <View testID={testID} style={[styles.sheet, { marginBottom: -bottom }]}>
+    <Animated.View testID={testID} pointerEvents={sheet.leaving ? "none" : "auto"} style={[styles.sheet, { marginBottom: -bottom }, sheet.style]}>
       <View
-        {...(onDismiss ? drag.panHandlers : {})}
-        style={styles.handle}
+        {...sheet.handlers}
+        hitSlop={{ top: 14 }}
+        style={[styles.handle, onDismiss && styles.handleDraggable]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
@@ -240,11 +244,17 @@ export function MapSheet({
       </View>
       {/* Large text scrolls instead of pushing the actions off the screen. */}
       <ScrollView bounces={false} style={{ maxHeight: height * 0.68 }} contentContainerStyle={[styles.sheetContent, { gap, paddingBottom: bottom }]}>
-        {children}
+        <SheetDismiss.Provider value={sheet.dismiss}>{children}</SheetDismiss.Provider>
       </ScrollView>
-    </View>
+    </Animated.View>
   );
 }
+
+/** Map sheets on screen now, so a sheet knows whether it takes another's place. */
+let sheetsUp = 0;
+const SheetDismiss = createContext<() => void>(() => undefined);
+/** Closes the MapSheet around the caller the way its handle does: it slides out, then `onDismiss` runs. */
+export const useSheetDismiss = () => useContext(SheetDismiss);
 
 /**
  * A decision on the Map (design/journeys M04 to M08, E01 to E04): a title, an explanation and the way
@@ -377,6 +387,8 @@ const styles = StyleSheet.create({
   },
   // design/journeys "Handle": 40 × 4, 10 pt below the sheet's top edge.
   handle: { height: 14, paddingTop: 10, alignItems: "center" },
+  // The finger gets 30 pt: the strip lies over the empty top of the content, which stays where it is.
+  handleDraggable: { height: 30, marginBottom: -16, zIndex: 1, userSelect: "none" },
   grabber: { width: 40, height: 4, borderRadius: 3, backgroundColor: color.separator },
   sheetContent: { paddingHorizontal: layout.screenMargin },
   // M04, from the handle (540): the title 566 to 595, the explanation centred in 599 to 656, the

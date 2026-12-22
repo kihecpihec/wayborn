@@ -1,6 +1,7 @@
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -24,25 +25,25 @@ export function HeaderIconButton({
   size?: number;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       hitSlop={2}
+      press="control"
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [headerStyles.icon, pressed && headerStyles.pressed]}
+      style={headerStyles.icon}
     >
       <Icon name={icon} size={size} color={color.textPrimary} />
-    </Pressable>
+    </Tap>
   );
 }
 
 const headerStyles = StyleSheet.create({
   icon: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center" },
-  pressed: { opacity: 0.6 },
 });
 
 /** Tab root title, e.g. "Goals": Pixelify, with trailing controls and an optional line below. */
@@ -101,17 +102,18 @@ export function NavHeader({
   return (
     <View style={[styles.nav, !onBack && styles.navNoBack]}>
       {onBack && (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           accessibilityLabel={backLabel}
+          press="control"
           onPress={() => {
             haptics.selection();
             onBack();
           }}
-          style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+          style={styles.back}
         >
           <Icon name="back" size={25} color={color.textPrimary} />
-        </Pressable>
+        </Tap>
       )}
       {title && (
         <AppText variant={wordmark ? "frontierWordmark" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={[styles.navTitle, wordmark && styles.wordmark]}>
@@ -160,7 +162,6 @@ const styles = StyleSheet.create({
   },
   navNoBack: { paddingLeft: layout.screenMargin },
   back: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center", marginRight: 2.5 },
-  pressed: { opacity: 0.6 },
   navTitle: { flexShrink: 1 },
   // S01: the italic wordmark starts 2 pt before a plain title.
   wordmark: { marginLeft: -2 },

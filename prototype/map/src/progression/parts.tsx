@@ -1,9 +1,9 @@
 // Shared pieces of the M10.1 screens (Mastery design package): grouped reward rows and the item-only stage.
 import { useEffect, useState, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { REVEAL_STEPS, REVEAL_STEP_MS } from "../showcase/motion";
-import { AppText, Icon, color, haptics, radius, useReduceMotion } from "../ui";
+import { AppText, Icon, Tap, color, haptics, radius, useReduceMotion } from "../ui";
 
 const burst = require("../../assets/progression/burst.png");
 
@@ -49,7 +49,7 @@ export function RewardRow({
   testID?: string;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "text"}
@@ -58,7 +58,7 @@ export function RewardRow({
         haptics.selection();
         onPress?.();
       }}
-      style={({ pressed }) => [styles.row, divided && styles.divided, highlight && styles.highlight, pressed && styles.pressed]}
+      style={[styles.row, divided && styles.divided, highlight && styles.highlight]}
     >
       {rail ? <View pointerEvents="none" style={[styles.rail, rail === "first" && styles.railFirst, rail === "last" && styles.railLast]} /> : null}
       {image ? (
@@ -72,7 +72,7 @@ export function RewardRow({
       </View>
       {trailing ? <AppText variant="link" tone={trailing.tone}>{trailing.text}</AppText> : null}
       {onPress && !trailing ? <Icon name="chevronRight" size={18} color={color.textSecondary} /> : null}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -96,7 +96,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 11, minHeight: 60 },
   divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.progressTrack },
   highlight: { borderWidth: 1, borderColor: color.accent, borderRadius: radius.card },
-  pressed: { opacity: 0.82 },
   tile: { width: 48, height: 48, borderRadius: 16, backgroundColor: "#24406a", alignItems: "center", justifyContent: "center" },
   icon: { width: 36, height: 36 },
   node: { borderRadius: 24 },

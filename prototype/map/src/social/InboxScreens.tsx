@@ -5,7 +5,7 @@ import React, { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, FlatRow, HeaderIconButton, LandscapeState, Segmented, TextAction, color } from "../ui";
+import { AppText, BlockHead, Button, FlatRow, HeaderIconButton, LandscapeState, Segmented, TextAction, Appear, LoadingText, color } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { ZoneImage } from "../territory/ZoneImage";
 import { formatArea } from "../progressDisplay";
@@ -91,7 +91,7 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
       <View style={styles.views}>
         <Segmented label="Inbox filter" value={filter} onChange={changeFilter} options={filters} />
       </View>
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {view.status === "loading" ? <LoadingText /> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="your inbox" retry={() => void view.reload()} /> : null}
       {view.status === "offline" && view.data ? <AppText tone="textSecondary">Showing the last list. Can&apos;t reach Wayborn right now.</AppText> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{note}</AppText> : null}
@@ -106,7 +106,7 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
         />
       ) : null}
       {sections.map((section, index) => (
-        <View key={section.title} style={index === 0 ? styles.first : styles.later}>
+        <Appear key={`${filter}-${section.title}`} style={index === 0 ? styles.first : styles.later}>
           <BlockHead
             title={section.title}
             action={index === 0 && view.data && unread > 0 ? "Mark all read" : undefined}
@@ -117,7 +117,7 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
               <EventRow key={event.id} first={position === 0} event={event} onOpen={() => void open(event)} onRespond={(accept) => void respond(event, accept)} />
             ))}
           </View>
-        </View>
+        </Appear>
       ))}
       {canLoadMore ? (
         <View style={styles.older}>
@@ -195,7 +195,7 @@ export function LossDetailScreen({ id }: { id: string }) {
   if (view.data && !detail) return <UnavailableUpdate onOpenInbox={() => router.replace("/inbox")} />;
   return (
     <PushedScreen title="Territory changed" testID="loss-screen" onBack={() => router.back()}>
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {view.status === "loading" ? <LoadingText /> : null}
       {view.status === "offline" && !view.data ? <OfflineNotice what="this update" retry={() => void view.reload()} /> : null}
       {detail && shape ? (
         // design/journeys J05: when and how much, the claimed shape (only the changed zone, never routes or a

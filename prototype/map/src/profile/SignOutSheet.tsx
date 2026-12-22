@@ -2,7 +2,7 @@
 // submits local work: adventures not synced yet stay on this device for this account and sync when
 // it signs in again (ISOLATION-03). Not offered while an adventure is under way (ISOLATION-04).
 import React, { useState } from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
 import { signOutOnRequest } from "../auth/auth";
 import { revokePushOnSignOut } from "../social/pushRoute";
@@ -18,7 +18,7 @@ import { useSync } from "../SyncProvider";
 import { useOnline } from "../useOnline";
 import { useWalkSession } from "../WalkSession";
 import { useAccountIdentity } from "../settings/useAccountIdentity";
-import { AppText, Button, Icon, LandscapeHero, color, type IconName } from "../ui";
+import { AppText, Button, Icon, LandscapeHero, Tap, color, type IconName } from "../ui";
 import { signOutModel, type SignOutModel } from "./signOutModel";
 
 export function SignOutSheet() {
@@ -148,9 +148,9 @@ export function AdventureFirst({ sprite, outing = "walk", onGoToMap, onCancel }:
 
 function Cancel({ onPress, disabled, gap }: { onPress: () => void; disabled?: boolean; gap: number }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} hitSlop={8} style={({ pressed }) => [styles.cancel, { marginTop: gap }, pressed && styles.pressed]}>
+    <Tap accessibilityRole="button" onPress={onPress} disabled={disabled} hitSlop={8} style={[styles.cancel, { marginTop: gap }]}>
       <AppText variant="textAction" align="center">Cancel</AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -266,7 +266,6 @@ const styles = StyleSheet.create({
   adventureActions: { marginTop: "auto", paddingTop: 24, marginBottom: -8 },
   buttons: { gap: 18 },
   cancel: { minHeight: 44, justifyContent: "center" },
-  pressed: { opacity: 0.82 },
   sprite: { position: "absolute", top: 109, alignSelf: "center", width: 88.3, height: 109 },
   adventureTitle: { marginTop: 25, marginHorizontal: -4 },
   adventureBody: { marginTop: 25, minHeight: 94, justifyContent: "center" },

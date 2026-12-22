@@ -1,6 +1,6 @@
 // One receipt for everything newly granted (R03, R05, L02, L07). Skippable; closing it only marks it seen.
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { itemIcon } from "../avatar/sprites";
@@ -9,7 +9,7 @@ import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, ProgressTrack, TextAction, color, haptics, layout } from "../ui";
+import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, ProgressTrack, TextAction, Tap, color, haptics, layout } from "../ui";
 import { knownPet, petUri, type PetId } from "../pets/art";
 import { PetHero } from "../pets/PetArt";
 import { PetFact } from "../pets/PetFact";
@@ -175,10 +175,9 @@ export function ReceiptScreen() {
       <SafeAreaView style={styles.safe} testID="receipt-screen">
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.levelClose}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}
-              style={({ pressed }) => pressed && styles.pressed}>
+            <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}>
               <Icon name="close" size={21} color={color.textPrimary} />
-            </Pressable>
+            </Tap>
           </View>
           <AppText variant="largeTitle" tone="textAccent" align="center" accessibilityRole="header" style={styles.levelTitle}>
             {receiptTitle(receipt)}
@@ -326,10 +325,9 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
     <SafeAreaView style={styles.safe} testID="receipt-screen">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.levelClose}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}
-            style={({ pressed }) => pressed && styles.pressed}>
+          <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}>
             <Icon name="close" size={21} color={color.textPrimary} />
-          </Pressable>
+          </Tap>
         </View>
         <AppText variant="playerName" tone="textAccent" align="center" accessibilityRole="header" style={styles.petTitle}>New pet!</AppText>
         <AppText variant="explanation" tone="textSecondary" align="center" style={styles.petReward} testID="receipt-coins">
@@ -375,7 +373,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   closeRow: { alignItems: "flex-end", paddingTop: 8 },
   chip: { position: "absolute", left: 20, top: 16 },
-  pressed: { opacity: 0.82 },
   // design/journeys G04: the scene at 120, the path's name at 407, its days at 457, 72 pt rows from 511, the preview
   // at 704 and "View collection" at 765.
   masteryContent: { paddingHorizontal: layout.screenMargin, paddingBottom: 20 },

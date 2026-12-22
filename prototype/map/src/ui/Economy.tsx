@@ -1,7 +1,9 @@
 // Coin, cosmetic and goal components (page 07 PRF-01 and COS-01..04, page 09 GOL-01..05).
 // Presentational: they take display values and callbacks only.
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { useState } from "react";
+import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { AppText } from "./AppText";
+import { Fill, Pop, SlidingPill, Tap, useCountTo } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -26,22 +28,25 @@ export function CoinBalance({
   testID?: string;
 }) {
   const value = balance === null ? "–" : balance.toLocaleString("en");
+  // A claim or a purchase counts to the new balance; assistive technology hears the exact one.
+  const shown = useCountTo(balance);
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "text"}
       accessibilityLabel={balance === null ? "Coins not loaded yet" : `${value} coins`}
       accessibilityHint={onPress ? "Opens your coin history" : undefined}
       hitSlop={8}
+      press="control"
       onPress={onPress}
-      style={({ pressed }) => [styles.balance, size === "small" && styles.balanceSmall, pressed && styles.pressed]}
+      style={[styles.balance, size === "small" && styles.balanceSmall]}
     >
       <Coin size={size === "small" ? 16 : 20} />
-      <AppText variant={size === "small" ? "coinSmall" : "balanceValue"} tone="textAccent" chrome>
-        {value}
+      <AppText variant={size === "small" ? "coinSmall" : "balanceValue"} tone="textAccent" chrome style={tabular}>
+        {shown === null ? "–" : shown.toLocaleString("en")}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -55,6 +60,9 @@ export function CoinAmount({ amount, size = 20, muted = false }: { amount: numbe
     </View>
   );
 }
+
+const TRACK_INSET = 3;
+const tabular = { fontVariant: ["tabular-nums" as const] };
 
 /** Native segmented control look (PRF-01 segments, COS category tabs). */
 export function Segmented<T extends string>({
@@ -72,12 +80,20 @@ export function Segmented<T extends string>({
   role?: "tab" | "radio";
 }) {
   const radio = role === "radio";
+  const [width, setWidth] = useState(0);
+  const at = options.findIndex((option) => option.value === value);
   return (
-    <View style={styles.segmented} accessibilityRole={radio ? "radiogroup" : "tablist"} accessibilityLabel={label}>
+    <View
+      style={styles.segmented}
+      accessibilityRole={radio ? "radiogroup" : "tablist"}
+      accessibilityLabel={label}
+      onLayout={(event) => setWidth((event.nativeEvent.layout.width - 2 * TRACK_INSET) / options.length)}
+    >
+      {width > 0 && at >= 0 ? <SlidingPill index={at} count={options.length} width={width} style={styles.pill} /> : null}
       {options.map((option) => {
         const selected = option.value === value;
         return (
-          <Pressable
+          <Tap
             key={option.value}
             testID={option.testID}
             accessibilityRole={radio ? "radio" : "tab"}
@@ -89,13 +105,14 @@ export function Segmented<T extends string>({
               haptics.selection();
               onChange(option.value);
             }}
-            style={[styles.segment, selected && styles.segmentSelected]}
+            // Until the track is measured the chosen segment carries the pill itself.
+            style={[styles.segment, selected && !width && styles.segmentSelected]}
           >
             <AppText variant="segmentLabel" tone={selected ? "textPrimary" : "textSecondary"} chrome>
               {option.label}
             </AppText>
-            {option.marked ? <View style={styles.mark} /> : null}
-          </Pressable>
+            {option.marked ? <Pop><View style={styles.mark} /></Pop> : null}
+          </Tap>
         );
       })}
     </View>
@@ -152,14 +169,15 @@ export function ItemTile({
   const small = size === "small";
   const locked = state === "locked";
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={!onPress}
       accessibilityRole={onPress ? "button" : "image"}
       accessibilityLabel={caption ? `${name}, ${caption}` : name}
       accessibilityState={onPress ? { selected: state === "preview" || state === "equipped" } : undefined}
+      press="control"
       onPress={onPress}
-      style={({ pressed }) => [small ? styles.slotSmall : styles.slot, pressed && styles.pressed]}
+      style={small ? styles.slotSmall : styles.slot}
     >
       <View
         style={[
@@ -181,11 +199,9 @@ export function ItemTile({
             <Icon name="lock" size={22} color={color.textSecondary} />
           </View>
         )}
-        {state === "equipped" && (
-          <View style={styles.check}>
-            <Icon name="check" size={13} color={color.textPrimary} weight="bold" />
-          </View>
-        )}
+        <Pop show={state === "equipped"} style={styles.check}>
+          <Icon name="check" size={13} color={color.textPrimary} weight="bold" />
+        </Pop>
         {!small && (
           <>
             <AppText variant="link" align="center" numberOfLines={2} chrome tone={locked ? "textSecondary" : "textPrimary"}>
@@ -216,7 +232,7 @@ export function ItemTile({
           {caption}
         </AppText>
       ) : null}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -248,10 +264,11 @@ export function ProgressTrack({
       accessibilityValue={{ min: 0, max, now: Math.min(value, max) }}
     >
       {pending > 0 && <View style={[styles.pendingFill, { width: `${share(value + pending) * 100}%` }]} />}
-      <View
+      <Fill
+        share={share(value)}
         style={[
           styles.fill,
-          { width: `${share(value) * 100}%`, minWidth: value > 0 ? 6 : 0, backgroundColor: tone === "green" ? color.success : tone === "info" ? color.info : tone === "muted" ? color.textSecondary : color.accent },
+          { minWidth: value > 0 ? 6 : 0, backgroundColor: tone === "green" ? color.success : tone === "info" ? color.info : tone === "muted" ? color.textSecondary : color.accent },
         ]}
       />
     </View>
@@ -282,17 +299,18 @@ export function OptionTile({
 }) {
   const large = size === "large";
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       aria-selected={selected}
+      press="control"
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [large ? styles.optionLarge : styles.optionSmall, pressed && styles.pressed]}
+      style={large ? styles.optionLarge : styles.optionSmall}
     >
       <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, selected && styles.optionChosen]}>
         <Image source={source} resizeMode="contain" style={[large ? styles.portraitLarge : styles.portraitSmall, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
@@ -302,7 +320,7 @@ export function OptionTile({
           {label}
         </AppText>
       ) : null}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -324,28 +342,32 @@ export function Swatch({
   checkColour?: string;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected }}
       aria-selected={selected}
+      press="control"
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [checkColour ? styles.swatchCompactTarget : styles.swatchTarget, pressed && styles.pressed]}
+      style={checkColour ? styles.swatchCompactTarget : styles.swatchTarget}
     >
       {checkColour ? (
         <View style={[styles.swatchCompact, { backgroundColor: colour }]}>
-          {selected ? <Icon name="check" size={18} color={checkColour} weight="bold" /> : null}
+          <Pop show={selected}>
+            <Icon name="check" size={18} color={checkColour} weight="bold" />
+          </Pop>
         </View>
       ) : (
-        <View style={[styles.swatchRing, selected && styles.swatchRingSelected]}>
+        <View style={styles.swatchRing}>
+          <Pop show={selected} style={styles.swatchRingSelected}><View /></Pop>
           <View style={[styles.swatch, { backgroundColor: colour }]} />
         </View>
       )}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -362,12 +384,11 @@ const styles = StyleSheet.create({
   // design/journeys 21, P02: 34 pt discs every 57 pt; the chosen one sits in a 42 pt white disc.
   swatchTarget: { width: 57, height: 42, alignItems: "center", justifyContent: "center" },
   swatchRing: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
-  swatchRingSelected: { backgroundColor: color.textPrimary },
+  swatchRingSelected: { position: "absolute", width: 42, height: 42, borderRadius: 21, backgroundColor: color.textPrimary },
   swatch: { width: 34, height: 34, borderRadius: 17 },
   swatchCompactTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   swatchCompact: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#ffffff26", alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
-  pressed: { opacity: 0.82 },
   // Journeys "Open wallet": a 40 pt navy capsule, coin 20, ExtraBold 15 gold.
   balance: {
     height: 40,
@@ -382,9 +403,10 @@ const styles = StyleSheet.create({
   },
   balanceSmall: { height: 30, minWidth: 0, paddingLeft: 4, paddingRight: 4, backgroundColor: "transparent" },
   // design/journeys segmented controls: a 44 pt surface track (r16) with a raised 38 pt pill (r13) inset 3.
-  segmented: { flexDirection: "row", padding: 3, borderRadius: 16, backgroundColor: color.surfaceRaised },
+  segmented: { flexDirection: "row", padding: TRACK_INSET, borderRadius: 16, backgroundColor: color.surfaceRaised },
   segment: { flex: 1, minHeight: 38, borderRadius: 13, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
   segmentSelected: { backgroundColor: color.surfaceSelectedPill },
+  pill: { position: "absolute", left: TRACK_INSET, top: TRACK_INSET, bottom: TRACK_INSET, borderRadius: 13, backgroundColor: color.surfaceSelectedPill },
   mark: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
   capsule: {
     alignSelf: "flex-start",

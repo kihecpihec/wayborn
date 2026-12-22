@@ -2,8 +2,8 @@
 // the feed entry (SOC-01, design/simplicity 33). Players are drawn with their current look through the shared
 // character renderer.
 import { useState, type ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
-import { ActionSheet, AppText, Button, FlatRow, HeaderIconButton, Icon, color, confirmAction, journeys, type IconName } from "../ui";
+import { Image, StyleSheet, View } from "react-native";
+import { ActionSheet, AppText, Button, FlatRow, HeaderIconButton, Icon, Tap, color, confirmAction, journeys, type IconName } from "../ui";
 import { normalizeAvatar } from "../avatar/appearance";
 import { faceSprite, largeSprite } from "../avatar/sprites";
 import { modeLabel } from "../activityMode";
@@ -58,9 +58,9 @@ export function PlayerRow({
   return (
     <View style={[styles.row, flat && styles.flatRow]} testID={testID}>
       {onPress ? (
-        <Pressable accessibilityRole="button" accessibilityLabel={`${name}${detail ? `, ${detail}` : ""}`} onPress={onPress} style={[styles.rowMain, flat && styles.flatMain]}>
+        <Tap accessibilityRole="button" accessibilityLabel={`${name}${detail ? `, ${detail}` : ""}`} onPress={onPress} style={[styles.rowMain, flat && styles.flatMain]}>
           {main}
-        </Pressable>
+        </Tap>
       ) : (
         <View style={[styles.rowMain, flat && styles.flatMain]}>{main}</View>
       )}
@@ -184,7 +184,6 @@ const styles = StyleSheet.create({
   portrait: { overflow: "hidden", backgroundColor: journeys.portraitWellPlayer },
   // design/journeys 33: the zone shape sits 19 below its row and 21 above the next.
   zone: { marginTop: 19, marginBottom: 21 },
-  pressed: { opacity: 0.82 },
   gone: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 72 },
 });
 

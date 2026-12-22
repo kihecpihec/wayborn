@@ -11,7 +11,7 @@ import type { Palettes } from "../avatar/character";
 import { idleEffects } from "../progression/model";
 import { BACKDROPS, BACKDROP_NAMES, type BackdropId } from "../progression/rules";
 import { color, radius } from "../ui/tokens";
-import { useReduceMotion } from "../ui/Glass";
+import { useReduceMotion } from "../ui/reduceMotion";
 import { useRecording } from "../WalkSession";
 import { BACKDROP_ART, EFFECT_ART } from "./art.generated";
 import { STILL, motionAt, placeScene, type MotionState } from "./motion";

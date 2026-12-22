@@ -1,12 +1,22 @@
 // Goals (design/simplicity 02, 54, 68). Windows, progress and claim state are the server's; the
 // countdown runs on the server's clock. Places waiting to sync are drawn dashed and never counted.
 import { useEffect, useState } from "react";
-import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { TabScreen } from "../navigation/TabScreen";
 import { useWalkSession } from "../WalkSession";
 import {
-  AppText, BlockHead, Button, FeatureCard, HeaderIconButton, ProgressTrack, Segmented, color, haptics,
+  AppText,
+  BlockHead,
+  Button,
+  FeatureCard,
+  HeaderIconButton,
+  ProgressTrack,
+  Segmented,
+  Appear,
+  Tap,
+  color,
+  haptics,
 } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { useEconomy } from "./EconomyProvider";
@@ -107,7 +117,7 @@ export function GoalsScreen() {
         </View>
       ) : null}
       {progression && segment === "mastery" ? <MasterySection /> : progression && segment === "trials" ? <TrialsSection /> : (
-        <View style={styles.now} testID="goals-now">
+        <Appear style={styles.now} testID="goals-now">
           {/* design/journeys 68 and 02: rewards to claim first, then the pin, each on a backdrop card. */}
           {ready.map((card, index) => (
             <ReadyCard key={`${card.goal.id}:${card.window.start}`} {...card} now={now} style={index === 0 ? styles.firstCard : styles.nextCard} />
@@ -131,7 +141,7 @@ export function GoalsScreen() {
               ) : null}
             </>
           )}
-        </View>
+        </Appear>
       )}
     </TabScreen>
   );
@@ -219,12 +229,12 @@ function GoalRow({ goal, window }: GoalCard) {
   const value = progressLabel(goal);
   const label = `${value}${claimed ? " · collected" : ""}${pending ? ` · +${pending} waiting to sync` : ""}`;
   return (
-    <Pressable
+    <Tap
       testID={`goal-${goal.id}`}
       accessibilityRole="button"
       accessibilityLabel={[heading.title, heading.detail, label, `reward ${goal.xp} XP and ${goal.coins} coins`].filter(Boolean).join(", ")}
       onPress={() => open(router, { goal, window })}
-      style={({ pressed }) => [styles.goal, pressed && styles.pressed]}
+      style={styles.goal}
     >
       <Image source={goalIcon(goal.icon)} style={[styles.goalArt, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
       <View style={styles.goalText}>
@@ -242,7 +252,7 @@ function GoalRow({ goal, window }: GoalCard) {
         </View>
         {pending ? <AppText variant="caption" tone="textSecondary" style={styles.pending}>{`+${pending} waiting to sync`}</AppText> : null}
       </View>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -270,5 +280,4 @@ const styles = StyleSheet.create({
   rewardRule: { width: 1, height: 13, marginHorizontal: 10, backgroundColor: color.textSecondary, opacity: 0.52 },
   track: { marginTop: 9 },
   pending: { marginTop: 4 },
-  pressed: { opacity: 0.82 },
 });

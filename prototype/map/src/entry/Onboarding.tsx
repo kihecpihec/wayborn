@@ -408,5 +408,4 @@ const styles = StyleSheet.create({
   chooseLater: { marginTop: 10 },
   card: { alignSelf: "center", borderRadius: radius.card, overflow: "hidden", backgroundColor: color.backgroundDeep },
   grow: { flex: 1 },
-  pressed: { opacity: 0.82 },
 });

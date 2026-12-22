@@ -1,10 +1,10 @@
 // Player and guild league ladders (design/journeys F15 and S24). Each ladder shows its
 // own confirmed tier only; a missing tier marks no row and shows no badge.
 import { useState } from "react";
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText as T, FlatRow, Icon, LeagueBadge, Segmented, color, journeys } from "../ui";
+import { AppText as T, FlatRow, Icon, LeagueBadge, Segmented, Tap, color, journeys } from "../ui";
 import type { League } from "./LeaguePanel";
 import { confirmedTier, ladderMark, ladderTiers, type LadderMark, type LeagueLadder as Ladder } from "./leagueTier";
 
@@ -44,13 +44,14 @@ export function LeagueLadder({
         />
       </View>
       {current && (
-        <Pressable
+        <Tap
           testID="league-ladder-current"
+          press="card"
           accessibilityRole="button"
           accessibilityLabel={[name, current.name, live ? `Round ${data!.round} of ${data!.rounds}` : null].filter(Boolean).join(", ")}
           accessibilityHint="Opens this league race"
           onPress={() => (router.canGoBack() ? router.back() : router.replace({ pathname: "/frontier", params: { section } }))}
-          style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
+          style={styles.card}
         >
           <Image
             source={BACKDROP_STILLS[ladder === "guild" ? "harvest" : "frost"]}
@@ -77,7 +78,7 @@ export function LeagueLadder({
               </>
             )}
           </View>
-        </Pressable>
+        </Tap>
       )}
       <View accessibilityRole="list" style={current ? styles.tiers : styles.tiersAlone}>
         {ladderTiers().map((t, i, all) => {

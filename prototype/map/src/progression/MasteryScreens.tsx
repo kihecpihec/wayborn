@@ -10,7 +10,24 @@ import { useRecording } from "../WalkSession";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_STILLS, ENTRANCE_ICONS, FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
 import {
-  AppText, Button, Figures, FlatRow, HeaderIconButton, Icon, InfoNotice, LandscapeHero, ModeArt, type IconName, ProgressTrack, Rule, TextAction, color, confirmAction, haptics,
+  AppText,
+  Button,
+  Figures,
+  FlatRow,
+  HeaderIconButton,
+  Icon,
+  InfoNotice,
+  LandscapeHero,
+  ModeArt,
+  type IconName,
+  ProgressTrack,
+  Rule,
+  TextAction,
+  Appear,
+  Tap,
+  color,
+  confirmAction,
+  haptics,
 } from "../ui";
 import { comparison, entranceLead, kilometres, ladder, nextStep, objective, pathProgress, type Objective } from "./model";
 import { ProgressUnavailable } from "./states";
@@ -84,7 +101,7 @@ export function MasterySection() {
   const view = economy.progression;
   if (!view) return <ProgressUnavailable what="your mastery paths" />;
   return (
-    <View testID="mastery-section" style={styles.paths}>
+    <Appear testID="mastery-section" style={styles.paths}>
       {PATHS.map((path, index) => {
         const days = view.days[path];
         const next = nextStep(path, days);
@@ -96,8 +113,8 @@ export function MasterySection() {
         const label = `${PATH_NAMES[path]}. ${PATH_RULES[path].action}. ${dayCount(days, next.days)}, next ${prize}`;
         // While an adventure records the cards are compact: confirmed values only (58).
         return (
-          <Pressable key={path} testID={`path-${path}`} accessibilityRole="button" accessibilityLabel={label} onPress={open}
-            style={({ pressed }) => [styles.pathCard, recording && styles.pathCardCompact, index > 0 && (recording ? styles.nextCompact : styles.nextCard), pressed && styles.pressed]}>
+          <Tap key={path} press="card" testID={`path-${path}`} accessibilityRole="button" accessibilityLabel={label} onPress={open}
+            style={[styles.pathCard, recording && styles.pathCardCompact, index > 0 && (recording ? styles.nextCompact : styles.nextCard)]}>
             <Image source={stepIcon(path, next.kind)} resizeMode="contain" style={[styles.pathArt, pixelated]} accessibilityIgnoresInvertColors />
             <View style={styles.pathChevron}>
               <Icon name="chevronRight" size={18} color={color.textSecondary} />
@@ -113,7 +130,7 @@ export function MasterySection() {
             <View style={recording ? styles.pathTrackCompact : styles.pathCardTrack}>
               <ProgressTrack value={days} max={next.days} tone={PATH_TONE[path]} height={7} label={`${PATH_NAMES[path]}, ${days} of ${next.days} days`} />
             </View>
-          </Pressable>
+          </Tap>
         );
       })}
       {recording ? (
@@ -125,7 +142,7 @@ export function MasterySection() {
           <TextAction testID="open-mastery-how" label="How mastery works" tone="textInfo" onPress={() => router.push("/goals/mastery-how")} />
         </View>
       )}
-    </View>
+    </Appear>
   );
 }
 
@@ -204,9 +221,9 @@ function Trial() {
 /** The Trials segment of Goals. */
 export function TrialsSection() {
   return (
-    <View testID="trials-section" style={styles.trials}>
+    <Appear testID="trials-section" style={styles.trials}>
       <Trial />
-    </View>
+    </Appear>
   );
 }
 
@@ -478,7 +495,6 @@ const styles = StyleSheet.create({
   pathPrize: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 18, marginLeft: 1, lineHeight: 22 },
   pathCardTrack: { marginTop: 13 },
   pathTrackCompact: { marginTop: 16 },
-  pressed: { opacity: 0.82 },
   howLink: { marginTop: 23, alignItems: "center" },
   recordingNote: { marginTop: 19, lineHeight: 52 },
   symbol: { width: 44, height: 44 },
