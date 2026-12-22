@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / "design/pets/art"
 TARGET = ROOT / "prototype/map/src/pets/art.generated.ts"
 KEYS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
-NAMES = {"big": "unicorn-big", "mini": "unicorn-mini", "face": "unicorn-face"}
+NAMES = {"big": "unicorn-big", "mini": "unicorn-mini", "face": "unicorn-face",
+         "stride": "unicorn-mini-stride", "gather": "unicorn-mini-gather"}
 
 sprites = {}
 for name, file in NAMES.items():

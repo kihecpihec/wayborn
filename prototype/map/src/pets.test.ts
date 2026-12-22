@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { knownPet, petSize, petUri } from "./pets/art";
-import { captureAnswer, capturesLeft, leftLabel, petFix, previewCapture, previewLine, sheetState, steadyFix, usableFix } from "./pets/model";
+import { captureAnswer, capturesLeft, lapRings, leftLabel, petFix, previewCapture, previewLine, sheetState, steadyFix, usableFix } from "./pets/model";
 import { fixRefusal, parseCapture, touchedCells } from "./pets/rules";
 import { buildReceipt, petReceipt } from "./progression/model";
 import type { Grant } from "./progression/types";
@@ -66,6 +66,15 @@ test("the preview names open places, rivals and what isn't known yet", () => {
   assert.deepEqual([own.targets, own.allMine], [[], true]);
 });
 
+test("the lap follows the outer edge of the captured ground, one ring for each separate part", () => {
+  const [one, two, , four] = FIXTURES.map(([, cells]) => cells);
+  assert.deepEqual(lapRings(one).map((ring) => ring.length), [6]);
+  // Two neighbours share one side: 12 corners less the 2 they share.
+  assert.deepEqual(lapRings(two).map((ring) => ring.length), [10]);
+  assert.equal(lapRings(four).length, 1);
+  assert.equal(lapRings([...one, ...two]).length, 2);
+});
+
 test("captures return at 00:00 UTC without asking", () => {
   const midnight = Date.UTC(2026, 11, 24);
   const state = { left: 0, limit: 3, resetsAt: midnight };
@@ -93,7 +102,7 @@ test("a capture without an answer is settled before anything else", () => {
 test("only a pet this app can draw is shown", () => {
   assert.equal(knownPet("unicorn"), "unicorn");
   assert.equal(knownPet("dragon"), null);
-  for (const art of ["big", "mini", "face"] as const) {
+  for (const art of ["big", "mini", "face", "stride", "gather"] as const) {
     const { width, height } = petSize(art);
     assert.ok(width > 8 && height > 8);
     assert.match(petUri(art), /^data:image\/png;base64,/);

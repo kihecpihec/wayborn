@@ -99,6 +99,11 @@ test("PET_CAPTURE-09 the sheet names the places, the rival and the captures left
     await button.click();
     await page.getByTestId("pet-confirm").click();
     await expect(sheet).toContainText("1 place captured");
+    // One quick lap around the place, then the unicorn is back beside the player.
+    const running = () => page.frames().find((frame) => frame !== page.mainFrame())!.evaluate(() =>
+      (window as unknown as { wbPet: { lap(): boolean } }).wbPet.lap());
+    await expect.poll(running, { intervals: [50] }).toBe(true);
+    await expect.poll(running, { timeout: 6_000 }).toBe(false);
     await expect(page.getByTestId("pet-left")).toHaveText("2 free captures left today");
     expect([holder(), used()]).toEqual([player, "1"]);
     await page.getByTestId("pet-done").click();

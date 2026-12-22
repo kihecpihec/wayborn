@@ -29,7 +29,7 @@ import { usePetCapture } from "../pets/usePetCapture";
 import { PetCaptureSheet } from "../pets/PetCaptureSheet";
 import { PetImage } from "../pets/PetArt";
 import { PET_CAPTURE_RULES } from "../pets/rules";
-import { leftLabel } from "../pets/model";
+import { lapRings, leftLabel } from "../pets/model";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { useEconomy } from "../economy/EconomyProvider";
 import { contextualLocationRequest } from "../location/locationExplanation";
@@ -239,9 +239,10 @@ export default function MapHome() {
       targets: state === "ready" || state === "limit" || state === "checking" ? (preview?.targets ?? []).map(outline) : [],
       captured: state === "captured" ? receipt!.cells.filter((cell) => !mine.has(cell)).map(outline) : [],
       sparks: state === "captured",
+      lap: state === "captured" && model.mode === "idle" ? { id: receipt!.id, rings: lapRings(receipt!.cells) } : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the capture object is new on every render; these are its parts
-  }, [petOpen, petCapture?.state, petCapture?.preview, petCapture?.receipt, petFix, position, ground.cells]);
+  }, [petOpen, petCapture?.state, petCapture?.preview, petCapture?.receipt, petFix, position, ground.cells, model.mode]);
   const petWasOpen = useRef(false);
   useEffect(() => {
     // Focus returns to the unicorn (PET_CAPTURE-09); a browser does this itself.

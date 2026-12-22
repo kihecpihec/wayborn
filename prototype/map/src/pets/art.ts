@@ -10,6 +10,9 @@ export type PetArt = keyof typeof UNICORN;
 /** Art size in pixels of its own grid; `mini` shares the character's grid. */
 export const petSize = (art: PetArt) => ({ width: UNICORN[art].rows[0].length, height: UNICORN[art].rows.length });
 
+/** One trot, in order: legs out, legs down, legs together. */
+export const TROT: readonly PetArt[] = ["stride", "mini", "gather"];
+
 const OFF: Rgb = [50, 71, 100];
 const cache = new Map<string, string>();
 /** `off` draws only the silhouette: a used capture, or a pet that is still locked. */

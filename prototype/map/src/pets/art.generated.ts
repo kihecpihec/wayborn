@@ -319,5 +319,213 @@ export const UNICORN = {
       "..aahhhhhhaaaa.....",
       "....aaaaaa........."
     ]
+  },
+  "stride": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        247,
+        150,
+        196
+      ],
+      "f": [
+        253,
+        253,
+        253
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        166,
+        124,
+        232
+      ],
+      "i": [
+        219,
+        214,
+        240
+      ],
+      "j": [
+        136,
+        237,
+        214
+      ],
+      "k": [
+        50,
+        30,
+        26
+      ],
+      "l": [
+        255,
+        190,
+        205
+      ],
+      "m": [
+        171,
+        162,
+        212
+      ],
+      "n": [
+        70,
+        176,
+        176
+      ],
+      "o": [
+        241,
+        181,
+        51
+      ],
+      "p": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "..a...............",
+      ".aba..............",
+      ".acba.aa.a........",
+      "..acdaeeafa.......",
+      "...aceegefha......",
+      "..afffeffihha.....",
+      ".afffffffihja.....",
+      ".affkfffffjja..aa.",
+      "afffkflfffjha.aeea",
+      "afmffffffihhaaegha",
+      ".aiiiffiifffffghha",
+      "..aaaiifffffffihja",
+      ".....affffffffijja",
+      ".....aifffffffinha",
+      "....affaiaaaffaha.",
+      "...afiama...afiama",
+      "...aooapa...aooapa",
+      "....aa.a.....aa.a."
+    ]
+  },
+  "gather": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        247,
+        150,
+        196
+      ],
+      "f": [
+        253,
+        253,
+        253
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        166,
+        124,
+        232
+      ],
+      "i": [
+        219,
+        214,
+        240
+      ],
+      "j": [
+        136,
+        237,
+        214
+      ],
+      "k": [
+        50,
+        30,
+        26
+      ],
+      "l": [
+        255,
+        190,
+        205
+      ],
+      "m": [
+        171,
+        162,
+        212
+      ],
+      "n": [
+        70,
+        176,
+        176
+      ],
+      "o": [
+        241,
+        181,
+        51
+      ],
+      "p": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "..a...............",
+      ".aba..............",
+      ".acba.aa.a........",
+      "..acdaeeafa.......",
+      "...aceegefha......",
+      "..afffeffihha.....",
+      ".afffffffihja.....",
+      ".affkfffffjja..aa.",
+      "afffkflfffjha.aeea",
+      "afmffffffihhaaegha",
+      ".aiiiffiifffffghha",
+      "..aaaiifffffffihja",
+      ".....affffffffijja",
+      ".....aifffffffinha",
+      ".....aaffaffaiaha.",
+      "......afiafiama...",
+      "......aooaooapa...",
+      ".......aa.aa.a...."
+    ]
   }
 } as const;

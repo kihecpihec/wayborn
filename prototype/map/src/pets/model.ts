@@ -1,4 +1,5 @@
 // How the unicorn reads on screen. A preview only: the server decides which places change owner. Pure; no react-native.
+import { cellsToMultiPolygon } from "h3-js";
 import type { TerritoryCell } from "../contracts/expedition.ts";
 import { countLabel } from "../progression/model.ts";
 import { fixRefusal, touchedCells } from "./rules.ts";
@@ -88,6 +89,10 @@ export function previewLine({ targets, open, rivals, hidden }: CapturePreview): 
   if (!open && rivals.length === 1) return `${countLabel(rivals[0].cells, "place")} of ${rivals[0].name}’s`;
   return listed([...(open ? [countLabel(open, "open place")] : []), ...rivals.map((r) => `${r.cells} of ${r.name}’s`)]);
 }
+
+/** The way around captured ground: the outer edge of each connected part. */
+export const lapRings = (cells: readonly string[]): [number, number][][] =>
+  cellsToMultiPolygon([...cells]).map(([edge]) => edge as [number, number][]);
 
 /** Today's captures on the server's clock: after 00:00 UTC the full number is back without asking. */
 export const capturesLeft = (capture: Pick<CaptureState, "left" | "limit" | "resetsAt">, serverNow: number) =>

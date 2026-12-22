@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "PETS",
+      "before": "4b5e0e3825a4e33285cc9d1724fdec710e43417dfda4918c998e9345c327fb08",
+      "after": "6a19be25cd6724864a0a271f0697d79ec38edb54046f131cc0d05d4e25cddcb1",
+      "rationale": "Ismar, 22 December 2026. The unicorn runs around the ground it captures.",
+      "impact": "Allows one lap after a confirmed capture. Every other motion rule and all cases stay.",
+      "review": "Check that the lap ends with the sheet and never runs during a recording or with Reduce Motion."
+    },
+    {
+      "feature": "PET_CAPTURE",
+      "before": "608b6592c5e159c96378ce6219b8c11a92dccf73dd2488d878ab550cd4472b71",
+      "after": "33c157a23f0a6ca33a8df6f43df682229bb850cc7910c4c7c11208e85fab04cd",
+      "rationale": "Ismar, 22 December 2026: captures should count towards rank. This replaces the exclusion of change 0048.",
+      "impact": "Free captures score in Frontier, both leagues and guild rounds. Cases 05 and 06 change their expected totals and 12 is new. Rewards and the Walk, Run and Cycle boards are unchanged.",
+      "review": "Check first claims, attribution before commit, places taken before this change and qualification: three captures can reach ten places in a day, so a spoofed position now also wins rank."
+    },
+    {
+      "feature": "PET_USES",
+      "before": "6dfef882a10a98c6826dd61e56a1bc01b14845b98884a039f1a5c7311fb9f180",
+      "after": "b23fef3787a36771986fb499a5c2876652d532717aaafb0b36e15a451775db1f",
+      "rationale": "Free captures now count towards rank, while the rule that Gems never buy rank stays.",
+      "impact": "Extra captures need their own origin. Case 05 expects only the free capture to score. Not built.",
+      "review": "Confirm with Ismar before PET_USES starts that paid captures stay out of rank."
+    }
+  ]
+}
