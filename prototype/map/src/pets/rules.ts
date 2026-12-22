@@ -1,6 +1,6 @@
 // PET_CAPTURE geometry and fix limits (pet-capture-v1, change 0048). Shared by the server, which decides, and the phone,
 // which only previews. Pure; no react-native.
-import { cellToBoundary, gridDisk, latLngToCell } from "h3-js";
+import { cellToBoundary, cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 
 export const PET_CAPTURE_RULES = {
   id: "pet-capture-v1",
@@ -37,6 +37,12 @@ export function touchedCells(latitude: number, longitude: number): string[] {
       return ring.some((point, i) => segmentDistance(point, ring[(i + 1) % ring.length]) <= PET_CAPTURE_RULES.reachM);
     })
     .sort();
+}
+
+/** The places' centres as `scoreboard_map_cells` takes them. */
+export function centres(cells: string[]): { p_lng: number[]; p_lat: number[] } {
+  const at = cells.map((cell) => cellToLatLng(cell));
+  return { p_lng: at.map(([, lng]) => lng), p_lat: at.map(([lat]) => lat) };
 }
 
 export type FixRefusal = "weak_fix" | "stale_fix";

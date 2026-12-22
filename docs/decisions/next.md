@@ -192,8 +192,8 @@ The decisions above govern the rows below where settled. Other proposals remain 
 | P2 | 19 replaces remote overlap with private retrospective proximity. Require qualifying overlap for shared land too, leave unproven common land alone. | Earlier remote model needs less processing but cannot establish proximity. Live status or leader trail conflicts with M10 privacy. Require separate consent, design and retention decision. |
 | P3 | 20 preserves sole claims, rival checks, participant and guild protection, deterministic split and bounded late settlement under D29. Approve window-limited loops and hard unresolved stop explicitly. | Empty-only reduces displacement. Holding disputed inputs indefinitely conflicts with retention. Test withholding before choosing. |
 | P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Review any future ranked shares against the linear scoring rules. |
-| C1 | **Accepted 22 December 2026.** The unicorn at level 5, optional equip, approved stills. | Animation art needs its own approval. |
-| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership and reveal only. | Contract review of [change 0048](../specifications/changes/0048-unicorn-capture.json) and field evidence remain. A larger radius stays rejected. |
+| C1 | **Accepted 22 December 2026.** The unicorn at level 5, optional equip, approved stills. | The capture lap is approved. Other animation art needs its own approval. |
+| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership, reveal and, since [change 0049](../specifications/changes/0049-pet-ranking.json), rank. | Contract review and field evidence remain. A larger radius stays rejected. |
 | C3 | **Accepted 22 December 2026.** One shared daily counter, three free, then 5, 10 and 20 Gems, six in total, with explicit confirmations and compensating refunds. | Waits for G1 and G2. |
 | G1 | GEMS uses nonexpiring earned-first split ledger, no conversion and D29 erasure. | A single undifferentiated pool loses refund attribution. Purchased-first reduces refund exposure but spends paid value sooner. |
 | G2 | SEASON_GEMS uses revision 7 highest-tier amounts, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
@@ -252,9 +252,22 @@ Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still a
 - **Pet.** The unicorn unlocks at level 5 beside the Field satchel. Players choose whether to bring it.
 - **Capture.** It captures every place that a 20 m circle around the player touches, usually three. Rivals can lose places. Guild mates cannot.
 - **Limit.** Three free captures per UTC day. Extra ones cost 5, 10 and 20 Gems, for six in total.
-- **Rewards.** Ownership and reveal only. No XP, Coins, goals, mastery, Frontier or league points, free or paid. A later loop around ground the player already holds pays no capture XP, as today.
+- **Rewards.** Ownership and reveal. No XP, Coins, goals or mastery, free or paid. The first version also excluded Frontier and league points; the next entry changes that. A later loop around ground the player already holds pays no capture XP, as today.
 - **Order.** PETS and PET_CAPTURE move ahead of INSPECTION, STREAK and PARTIES. PET_USES follows GEMS and SEASON_GEMS.
 
 This replaces the recommendation to keep pets display-only. Gems will be able to buy territory, though never rank.
 
 Open before activation: field evidence for the 10 m accuracy and 10 s age trial, a speed limit, Hanan's review of position spoofing and fairness, and animation art.
+
+### 22 December 2026 · Pet captures count towards rank
+
+After his first captures Ismar decided that they should count towards rank. Contract: [change 0049](../specifications/changes/0049-pet-ranking.json).
+
+- **Rank.** Each place a free capture takes scores once per round in Frontier's local and national totals, towards the ten places that qualify, in the player and guild leagues and in guild rounds. Captures already made in the running round count too.
+- **Activity boards.** Walk, Run and Cycle leave pet captures out, because nobody moved for them. A later loop still scores the place there.
+- **Rewards.** Still no XP, Coins, goals, mastery or achievements.
+- **Animation.** After a capture the unicorn trots once around the ground with a rainbow trail.
+
+Known effect: three captures usually take nine places, so a player can qualify in two days without a loop. A modified app that sends false positions can now win rank as well as ground, which makes Hanan's review more urgent.
+
+Open: whether captures bought with Gems should ever rank. Until Ismar decides, they don't.

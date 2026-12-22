@@ -3,7 +3,7 @@ import { avatarKey, normalizeAvatar, type Look } from "../avatar/appearance.ts";
 import type { Character } from "../avatar/character.ts";
 import { miniUri } from "../avatar/spriteUris.ts";
 import type { Coordinate } from "../geo";
-import { petUri, type PetId } from "../pets/art.ts";
+import { TROT, petUri, type PetId } from "../pets/art.ts";
 import type { DiscoveryOverlay } from "../discovery.ts";
 import type { TerritoryOverlay } from "../territory/overlay.ts";
 
@@ -71,6 +71,8 @@ export type PetMarks = {
   captured: [number, number][][];
   /** The burst around the player after a capture. */
   sparks: boolean;
+  /** One lap of the pet around the captured ground; never during an adventure, and never with Reduce Motion. */
+  lap: { id: string; rings: [number, number][][] } | null;
 };
 
 export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };
@@ -92,6 +94,6 @@ export function locationMessage(props: MapProps) {
   // The document cannot load bundled assets, so only the chosen look's sprite travels with the message.
   const avatar = normalizeAvatar(props.look);
   const look = avatarKey(avatar);
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar), pet: props.pet ? petUri("mini") : "" };
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar), pet: props.pet ? petUri("mini") : "", trot: props.pet ? TROT.map((art) => petUri(art)) : [] };
 }
 

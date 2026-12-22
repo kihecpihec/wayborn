@@ -1,6 +1,7 @@
-// POST /pets/capture (PET_CAPTURE, change 0048). Turns one position into the places it reaches and asks the database to
+// POST /pets/capture (PET_CAPTURE, changes 0048 and 0049). Turns one position into the places it reaches and asks the database to
 // apply the capture. The position lives only in this request: it is never stored, returned or logged.
 import {
+  centres,
   fixRefusal,
   parseCapture,
   touchedCells,
@@ -29,6 +30,27 @@ class Failure extends Error {
 }
 const json = (body: unknown, status = 200, headers = {}) =>
   Response.json(body, { status, headers: { ...cors, ...headers } });
+const rpc = (name: string, args: Record<string, unknown>) =>
+  fetch(`${base}/rest/v1/rpc/${name}`, {
+    method: "POST",
+    headers: {
+      apikey: service,
+      Authorization: `Bearer ${service}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(args),
+  });
+/** Attributes the places to municipalities, so the capture can score. A failure never stops the capture, and the log
+ *  names no place. */
+async function mapCells(cells: string[]) {
+  try {
+    const response = await rpc("scoreboard_map_cells", { p_cells: cells, ...centres(cells) });
+    await response.body?.cancel();
+    if (!response.ok) console.warn("scoreboard_map_cells failed", response.status);
+  } catch {
+    console.warn("scoreboard_map_cells failed");
+  }
+}
 
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS")
@@ -63,20 +85,14 @@ Deno.serve(async (request: Request) => {
 
     // The verdict on the position travels with the key, so a retry whose position has aged still finds its receipt.
     const refusal = fixRefusal(capture.accuracyM, capture.ageMs);
-    const response = await fetch(`${base}/rest/v1/rpc/pet_capture_commit`, {
-      method: "POST",
-      headers: {
-        apikey: service,
-        Authorization: `Bearer ${service}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        p_user: user.id,
-        p_key: capture.key,
-        p_pet: capture.pet,
-        p_cells: refusal ? null : touchedCells(capture.latitude, capture.longitude),
-        p_refuse: refusal,
-      }),
+    const cells = refusal ? null : touchedCells(capture.latitude, capture.longitude);
+    if (cells) await mapCells(cells);
+    const response = await rpc("pet_capture_commit", {
+      p_user: user.id,
+      p_key: capture.key,
+      p_pet: capture.pet,
+      p_cells: cells,
+      p_refuse: refusal,
     });
     const answer = await response.json().catch(() => null);
     if (!response.ok || !answer)

@@ -1,6 +1,6 @@
 # Pets · Unicorn
 
-**Approved by Ismar on 22 December 2026.** Frames 01 to 11 and 16 to 19 are [built](../../docs/unicorn-capture.md) and wait for activation. Frames 12 to 15 wait for Gems. The rules are PETS, PET_CAPTURE and PET_USES in the [feature catalog](../../docs/specifications/FEATURES.md). [Editable OpenPencil file](Pets.fig) · [Overview](overview.png) · [Frame index](screens.json)
+**Approved by Ismar on 22 December 2026.** Frames 01 to 11 and 16 to 19 are [built](../../docs/unicorn-capture.md) and active. Frames 12 to 15 wait for Gems. The rules are PETS, PET_CAPTURE and PET_USES in the [feature catalog](../../docs/specifications/FEATURES.md). [Editable OpenPencil file](Pets.fig) · [Overview](overview.png) · [Frame index](screens.json)
 
 Ismar chose the direction on 22 December 2026: the first pet is a unicorn, unlocked at level 5. It captures the ground within 20 m of the player. Each player gets three captures, and more cost Gems. The 19 frames are 390 × 844 pt with 2× exports. Names, balances and Gem prices are illustrative.
 
@@ -34,12 +34,12 @@ The shown rule reaches ground beyond 20 m, because a touched place is captured w
 
 ## Decisions
 
-Recorded in the [decision register](../../docs/decisions/next.md#22-december-2026--the-unicorn): three free captures per UTC day, extra ones at 5, 10 and 20 Gems up to six in total, every place the circle touches, and ownership only with no XP or ranking points. The free captures ship first, and frame 11 leaves out its Gem button until Gems exist.
+Recorded in the [decision register](../../docs/decisions/next.md#22-december-2026--the-unicorn): three free captures per UTC day, extra ones at 5, 10 and 20 Gems up to six in total, every place the circle touches, and no XP or Coins. Free captures count towards rank, bought ones do not. The free captures ship first, and frame 11 leaves out its Gem button until Gems exist.
 
 Still open before activation: GPS accuracy, fix age and a speed limit from tests on real phones, a review of position spoofing, and animation art.
 
 ## Art and sources
 
-The unicorn and Gem are new draft pixel art in [art](art/), drawn on the character's pixel grid. The stills are approved. Only stills exist, so idle and capture animations remain to be drawn.
+The unicorn and Gem are new draft pixel art in [art](art/), drawn on the character's pixel grid. The stills are approved. After a capture the unicorn trots once around the ground with a rainbow trail in its mane's colours ([film](../../docs/evidence/pets/capture-lap.mp4)), using two running poses drawn from the approved small unicorn. An idle animation remains to be drawn.
 
 Other layers come from [Journeys](../journeys/README.md) 01, 05, 10, 25, 28 and 30, and the map credit follows the [Frontier review](../frontier-review/README.md). The close map is the app's own renderer at zoom 18, with real H3 places in central Ljubljana. Pixelify Sans draws 5 much like S, so titles avoid that digit.

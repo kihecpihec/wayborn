@@ -15,7 +15,7 @@ test("rapid walk resets do not restart camera animations; recenter still works",
       getSize: () => ({ x: 390, y: 844 }), project: () => point, unproject: () => ({}),
     },
     avatar: layer, uncertainty: layer, casing: layer, line: layer, startMarker: layer, pauseMarker: layer,
-    avatarHeld: false, petSprite: '', avatarIcon: () => ({}),
+    avatarHeld: false, petSprite: '', petTrot: [], avatarIcon: () => ({}),
     setPixel() {}, soonPlan() {}, pixelOn: true, pathPts: [], preview: [46, 14],
     data: { type: "wayborn-location", point: { latitude: 46, longitude: 14 }, path: [], pixel: true, recenter: 0 },
   };

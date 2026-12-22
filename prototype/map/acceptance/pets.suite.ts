@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cellToLatLng, gridDisk, gridPathCells, latLngToCell } from "h3-js";
 
-// PETS and PET_CAPTURE (D31, change 0048) against the real local Supabase and the served `pets` function. Expected
+// PETS and PET_CAPTURE (D31, changes 0048 and 0049) against the real local Supabase and the served `pets` function. Expected
 // values are written out from the approved scenarios, never taken from the functions under test. Pets are switched on
 // for this suite only and off again afterwards. Municipalities are a synthetic fixture, as in scoreboard.suite.ts.
 
@@ -110,7 +110,7 @@ function attribute(cells: string[]) {
   sql(`insert into cell_regions (version, cell, code, outside) values ${cells.map((c) => `('${release}', '${c}', '${MARIBOR}', false)`).join(",")}`);
   return cells;
 }
-async function round() {
+async function round(boundary = release) {
   const now = Date.now();
   const last = (await admin.from("competitions").select("round").eq("season_id", 1).order("round", { ascending: false }).limit(1).maybeSingle()).data?.round ?? 0;
   const { data, error } = await admin.from("competitions")
@@ -119,7 +119,7 @@ async function round() {
   assert.ifError(error);
   const id = data!.id as string;
   rounds.push(id);
-  assert.equal((await rpc(admin, "scoreboard_register_round", { p_competition: id, p_boundary: release })).status, "registered");
+  assert.equal((await rpc(admin, "scoreboard_register_round", { p_competition: id, p_boundary: boundary })).status, "registered");
   await new Promise((resolve) => setTimeout(resolve, 30));
   const tick = (at = Date.now()) => rpc(admin, "competition_tick", { p_now: new Date(at).toISOString(), p_competition: id });
   return { id, tick, ends: now + 3_600_000 };
@@ -322,7 +322,7 @@ describe("capture", () => {
     assert.equal(sql(`select count(*) from pet_use where user_id = '${p.id}'`), "0");
   });
 
-  test("PET_CAPTURE-05 three pet captures change held and revealed ground only", async () => {
+  test("PET_CAPTURE-05 three pet captures raise every rank by their places and nothing else", async () => {
     const [a, b, victim] = [await rider(), await rider(), await player()];
     const guilds = [await crew(a), await crew(b)];
     for (const p of [a, b]) await competitor(p);
@@ -348,23 +348,31 @@ describe("capture", () => {
         goals: goals.windows.map((w: Result) => (w.goals ?? []).map((g: Result) => [g.id, g.progress ?? g.value])),
         mastery: [progression.days, progression.today.paths, progression.today.loop, progression.today.places],
         achievements: achievements.achievements.map((x: Result) => [x.id, x.progress ?? x.value, x.unlockedAt != null]),
-        frontier: [await points(p, c), await points(p, c, "SI")],
-        league: own(`select coalesce(sum(points), 0) from scoreboard_scores where competition_id = '${c.id}' and user_id = '${p.id}'`),
+        walk: own(`select scope, points from scoreboard_live_scores('${c.id}') where user_id = '${p.id}' and scope like '%:%' order by 1`),
         boards: (await rpc(p.client, "competition_mine", { p_competition: c.id })).mine.boards,
-        guild: own(`select cells from (select count(*) as cells from competition_claims('${c.id}', 'member') where guild_id = '${guild}') x`),
-        live: own(`select to_jsonb(s) - 'user_id' - 'guild_id' - 'reached_at' - 'at' - 'last_at' - 'rank' from competition_live_scores('${c.id}') s
-                   where to_jsonb(s)->>'user_id' = '${p.id}' or to_jsonb(s)->>'guild_id' = '${guild}' order by 1`),
+        activity: own(`select board, cells, points from competition_live_scores('${c.id}') where user_id = '${p.id}' and track = 'individual' order by 1`),
         season: own(`select count(*) from capture_season_rewards where user_id = '${p.id}'`),
         discovered: own(`select count(*) from discoveries where user_id = '${p.id}'`),
       }, p, guild);
     }
+    /** Everything that ranks: Frontier local and national, the guild's round, and the ground that breaks a tie. */
+    const ranks = async (p: Player, guild: string) => ({
+      frontier: [await points(p, c), await points(p, c, "SI")],
+      league: own(`select points from scoreboard_live_scores('${c.id}') where user_id = '${p.id}' and scope = 'SI'`),
+      guildLeague: own(`select points from league_contributions('${c.id}') where guild = '${guild}' and player = '${p.id}'`),
+      guild: own(`select cells, points, held_cells from competition_live_scores('${c.id}') where guild_id = '${guild}' and user_id = '${p.id}'`),
+    });
+    const ranked = (cells: number) => ({ frontier: [cells, cells], league: [`${cells}`], guildLeague: [`${cells}`], guild: [`${cells}|${cells}|${cells}`] });
     const start = await totals(a, guilds[0]);
     assert.deepEqual(start, await totals(b, guilds[1]), "identical before");
-    assert.equal(start.frontier[0], 12, "the comparison sees real points");
-    assert.deepEqual([start.guild, start.live.length], [["12"], 4], "guild and player, each on the combined and the walking board");
+    assert.deepEqual(start.walk, ["070:walk|12", "SI:walk|12"], "the comparison sees real points");
+    assert.deepEqual(start.activity, ["walk|12|12"]);
+    assert.deepEqual([await ranks(a, guilds[0]), await ranks(b, guilds[1])], [ranked(12), ranked(12)]);
 
     for (let i = 0; i < 3; i++) assert.equal((await commit(a, pet.slice(i * 2, i * 2 + 2))).status, "ok");
-    assert.deepEqual(await totals(a, guilds[0]), start, "no total moved");
+    assert.deepEqual(await ranks(a, guilds[0]), ranked(18), "each captured place scores once");
+    assert.deepEqual(await ranks(b, guilds[1]), ranked(12));
+    assert.deepEqual(await totals(a, guilds[0]), start, "no reward and no activity board moved");
     assert.deepEqual(await totals(b, guilds[1]), start);
     const held = async (p: Player) => (await rpc(p.client, "records")).territoryCells;
     assert.deepEqual([await held(a), await held(b)], [18, 12]);
@@ -373,27 +381,28 @@ describe("capture", () => {
     // The frozen round agrees with the live one.
     await c.tick(c.ends + 1_000);
     const frozen = (p: Player) => own(`select scope, points from scoreboard_scores where competition_id = '${c.id}' and user_id = '${p.id}' order by 1`);
-    assert.deepEqual(frozen(a), frozen(b));
-    assert.ok(frozen(a).some((row) => row.endsWith("|12")));
+    assert.deepEqual(frozen(a), ["070|18", "070:walk|12", "SI|18", "SI:walk|12"]);
+    assert.deepEqual(frozen(b), ["070|12", "070:walk|12", "SI|12", "SI:walk|12"]);
   });
 
-  test("PET_CAPTURE-06 a later loop scores the pet's place once as a renewal and pays no capture XP", async () => {
+  test("PET_CAPTURE-06 a later loop adds the pet's place to its activity board only and pays no capture XP", async () => {
     const p = await competitor(await rider());
     const guild = await crew(p);
     const c = await round();
     assert.equal((await c.tick()).started, 1);
     const [cell, early] = attribute(take(2));
     assert.equal((await commit(p, [cell])).status, "ok");
-    assert.equal(await points(p, c), 0, "a pet capture never claims");
+    const board = (mode: string) => sql(`select coalesce(sum(points), 0) from scoreboard_live_scores('${c.id}') where user_id = '${p.id}' and scope = '${MARIBOR}:${mode}'`);
+    assert.deepEqual([await points(p, c), board("walk")], [1, "0"], "a pet capture claims, but nobody walked");
     const claims = () => sql(`select count(*) from competition_claims('${c.id}', 'member') where guild_id = '${guild}'`);
-    assert.equal(claims(), "0");
+    assert.equal(claims(), "1");
     const xp = () => sql(`select xp from progress where user_id = '${p.id}'`);
     const xpBefore = xp();
     const walked = await loop(p, [cell], { at: Date.now() + 1_000 });
     assert.deepEqual([walked.capture.takenCells, xp()], [0, xpBefore]);
-    assert.deepEqual([await points(p, c), claims()], [1, "1"]);
+    assert.deepEqual([await points(p, c), claims(), board("walk")], [1, "1", "1"]);
     await loop(p, [cell], { at: Date.now() + 2_000, mode: "run" });
-    assert.deepEqual([await points(p, c), claims()], [1, "1"], "once");
+    assert.deepEqual([await points(p, c), claims(), board("walk"), board("run")], [1, "1", "1", "0"], "once");
     assert.equal(sql(`select origin from territory where cell = '${cell}'`), "adventure");
 
     // The loop closed just before the capture, inside the same adventure: it still counts.
@@ -404,7 +413,7 @@ describe("capture", () => {
     assert.ok(heldSince > closed);
     const during = await loop(p, [early], { at: closed, finished: Date.now() + 1_000 });
     assert.equal(during.capture.takenCells, 0);
-    assert.equal(await points(p, c), 2);
+    assert.deepEqual([await points(p, c), board("walk")], [2, "2"]);
     assert.equal(Number(sql(`select captured_at from territory where cell = '${early}'`)), heldSince, "time never runs back");
   });
 
@@ -482,12 +491,50 @@ describe("capture", () => {
     assert.ok(stored.includes(done.body.receipt.id));
     for (const text of [stored, JSON.stringify(done.body)])
       for (const value of [body.latitude, body.longitude] as number[]) assert.ok(!text.includes(String(Math.abs(value)).slice(0, 8)), "no position");
-    assert.doesNotMatch(readFileSync(new URL("../../../supabase/functions/pets/index.ts", import.meta.url), "utf8"), /console\./);
+    // The function's only log lines name a failed step and a status, nothing about the player or the place.
+    const logs = readFileSync(new URL("../../../supabase/functions/pets/index.ts", import.meta.url), "utf8").match(/console\..*/g);
+    assert.deepEqual(logs, ['console.warn("scoreboard_map_cells failed", response.status);', 'console.warn("scoreboard_map_cells failed");']);
 
     assert.ifError((await admin.auth.admin.deleteUser(p.id)).error);
     created.splice(created.indexOf(p.id), 1);
     for (const table of ["pet_use", "pet_use_day", "pet_right", "pet_loadout", "capture_reveals"])
       assert.equal(sql(`select count(*) from ${table} where user_id = '${p.id}'`), "0", table);
     assert.equal(sql(`select count(*) from territory where owner_id = '${p.id}'`), "0");
+  });
+
+  test("PET_CAPTURE-12 the served function attributes the places, and a capture survives a failed attribution", async () => {
+    // A real (non-fixture) release: one municipality around this run's patch of ocean. Removed again below.
+    const version = `${release}-real`;
+    const [latitude, longitude] = cellToLatLng(origin);
+    sql(`insert into boundary_releases (version, country, digest, source, licence, attribution, algorithm)
+           values ('${version}', 'SI', '${randomBytes(32).toString("hex")}', 'synthetic square', 'test only', 'Synthetic', 'h3-r11-centre-inclusive-lower-code-v1');
+         insert into municipalities values ('${version}', '${MARIBOR}', 'Maribor');
+         insert into boundary_shapes values ('${version}', '${MARIBOR}', extensions.st_multi(extensions.st_makeenvelope(${longitude - 1}, ${latitude - 1}, ${longitude + 1}, ${latitude + 1}, 4326)));
+         insert into boundary_masks select version, geom from boundary_shapes where version = '${version}';
+         update boundary_releases set sealed_at = now() where version = '${version}'`);
+    const mapping = "function public.scoreboard_map_cells(text[], double precision[], double precision[])";
+    try {
+      const p = await competitor(await rider());
+      const c = await round(version);
+      assert.equal((await c.tick()).started, 1);
+      const first = await send(p, position(take(1)[0]));
+      assert.equal(first.body.status, "ok");
+      const cells = first.body.receipt.cells.length as number;
+      assert.ok(cells >= 1);
+      assert.deepEqual([await points(p, c), await points(p, c, "SI")], [cells, cells]);
+
+      sql(`revoke execute on ${mapping} from service_role`);
+      const second = await send(p, position(pool[pool.length - 1]));
+      assert.deepEqual([second.status, second.body.status], [200, "ok"]);
+      assert.equal(owner(second.body.receipt.cells[0]), p.id);
+      assert.equal(sql(`select count(*) from cell_regions where version = '${version}' and cell = '${second.body.receipt.cells[0]}'`), "0");
+    } finally {
+      sql(`grant execute on ${mapping} to service_role`);
+      for (const id of rounds) await admin.from("competitions").delete().eq("id", id);
+      sql(`set session_replication_role = replica;
+           delete from cell_regions where version = '${version}'; delete from boundary_shapes where version = '${version}';
+           delete from boundary_masks where version = '${version}'; delete from municipalities where version = '${version}';
+           delete from boundary_releases where version = '${version}'`);
+    }
   });
 });
