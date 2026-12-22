@@ -2,8 +2,9 @@
 // They take display strings and callbacks only; they read no session, sync or rules
 // state. Wiring them into screens is plan steps 3, 5, 6 and 7.
 import React from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { SyncStatusChip } from "./Chip";
 import { GlassSurface } from "./Glass";
 import { Icon } from "./Icon";
@@ -73,19 +74,17 @@ export function MapNotice({
         </>
       )}
       {action && (
-        <Pressable
+        <Tap
           accessibilityRole="button"
           onPress={action.onPress}
+          press="control"
           hitSlop={7}
-          style={({ pressed }) => [
-            styles.noticeAction,
-            pressed && { opacity: 0.82 },
-          ]}
+          style={styles.noticeAction}
         >
           <AppText variant="chip" tone="textAccent" chrome>
             {action.label}
           </AppText>
-        </Pressable>
+        </Tap>
       )}
     </GlassSurface>
   );
@@ -164,17 +163,18 @@ export function ActiveAdventureBanner({
         )}
         <RuledLine text={detail} variant="bannerDetail" tone="textSecondary" ruleHeight={13} ruleColor={color.textSecondary} />
       </View>
-      <Pressable
+      <Tap
         accessibilityRole="button"
         accessibilityLabel={`Return to the ${mapLabel}`}
         onPress={onOpenMap}
+        press="control"
         hitSlop={6}
-        style={({ pressed }) => [styles.bannerAction, pressed && { opacity: 0.82 }]}
+        style={styles.bannerAction}
       >
         <AppText variant="link" tone="textSuccess" chrome>
           Return
         </AppText>
-      </Pressable>
+      </Tap>
     </>
   );
   return placement === "panel" ? (
@@ -246,7 +246,7 @@ export function AdventureCard({
   );
   if (!onPress) return <View testID={testID}>{body}</View>;
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={[
@@ -256,10 +256,10 @@ export function AdventureCard({
         sync.label,
       ].join(", ")}
       onPress={onPress}
-      style={({ pressed }) => pressed && { opacity: 0.85 }}
+      press="card"
     >
       {body}
-    </Pressable>
+    </Tap>
   );
 }
 

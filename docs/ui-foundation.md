@@ -31,6 +31,41 @@ Rules for new UI code: import from `src/ui` (index), use semantic roles rather t
 use `AppText` rather than `Text`, one gold primary action per surface, and render
 estimates ("≈") only in Nunito variants.
 
+## Interface motion
+
+Added after step 2, in `motion.tsx`, `motionTiming.ts` and `reduceMotion.ts`. It is React Native's own `Animated`;
+no dependency was added. Every part rests exactly where the approved frame draws it, so a still screen looks the same
+as before.
+
+| Component | Used for |
+| --- | --- |
+| `Tap` | Every pressable control. `press`: `row` only dims, `card` gives to 98%, `control` to 93%. Use it instead of a hand-written pressed style (a unit test fails on new ones). |
+| `Appear` | Content that arrives or replaces other content (a segment, a loaded list): a 240 ms fade and an 8 pt rise. A new `key` plays it again. |
+| `Pop` | A check, dot or tab mark that appears because of a choice. Never on a screen's first drawing. |
+| `Fill`, `useCountTo` | A progress track or the coin balance moving to its next confirmed value. The accessible value is exact from the first frame. |
+| `SlidingPill`, `Turn` | The chosen segment sliding, a disclosure chevron turning. |
+| `useSheet` | A Map sheet rising. Where the sheet can be closed, its handle can be dragged down to close it. |
+| `SheetModal` | The same for a sheet over a dimmed screen (action sheets, first capture). iOS presents a `Modal` later than its content mounts, so there the sheet waits for `onShow` before it rises. |
+| `Land`, `Breathe` | The collected coin landing once; the GPS search and loading lists while waiting. |
+| `LoadingText` (`Surfaces.tsx`) | "Loading…", shown only after 180 ms so that a quick load does not flicker. |
+
+Rules:
+
+- Interface motion answers an action or a change and stays under 600 ms. Only `Breathe` repeats, and only while waiting.
+- Reduce Motion replaces all of it with the finished state at once. `useReduceMotion` is one shared store, so a screen
+  knows the setting on its first frame.
+- A `GlassView` must not sit under an opacity below 1: use `dim={false}` on a `Tap` around glass and do not put glass in
+  an `Appear`.
+- Motion never carries meaning alone and never shows a reward the server has not confirmed. Game motion (showcases, the
+  reward burst, the map) keeps its own timing.
+
+Deviations: pressed controls dim to 72% and may shrink slightly (item 6 below used 82% opacity). A text field keeps
+its 2 pt border at all times, so focusing it no longer moves the text by half a point.
+
+Checked in a browser (`ui/motion.spec.ts`: rise, drag, Reduce Motion) and, for the components alone, in Expo Go on an
+iPhone 17 simulator (iOS 27.2) with Reduce Motion off and on. Open: any physical device, Android, dragging a sheet by
+finger next to the system gestures, and haptic timing.
+
 ## Dependencies and assets added
 
 - `expo-symbols ~58.0.5` and `expo-haptics ~58.0.8`, installed with `npx expo install`.

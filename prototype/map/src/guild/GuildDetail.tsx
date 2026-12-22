@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, Figures, FlatRow, InfoNotice, LandscapeHero, color, confirmAction, haptics } from "../ui";
+import { AppText, BlockHead, Button, Figures, FlatRow, InfoNotice, LandscapeHero, LoadingText, color, confirmAction, haptics } from "../ui";
 import { formatArea } from "../progressDisplay";
 import { focusBounds, requestMapFocus } from "../map/mapFocus";
 import { ActionMenu, Notice, OfflineNotice, PlayerPortrait, type MenuItem } from "../social/parts";
@@ -57,7 +57,7 @@ export function GuildDetailScreen() {
       accessory={menu.length ? <ActionMenu label="Guild options" title="Guild options" items={menu} testID="guild-detail-menu" /> : undefined}
     >
       {failed && !view ? <OfflineNotice what="this guild" retry={() => void load()} /> : null}
-      {(!view && !failed) || member ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {(!view && !failed) || member ? <LoadingText /> : null}
       {view?.status === "not_found" ? (
         <Notice title="Guild not available" body="This guild is gone, or you can no longer see it." action={{ label: "Back to Guild", onPress: () => router.replace("/guild") }} />
       ) : null}
@@ -319,7 +319,7 @@ export function Territory({ name, home = false }: { name: string; home?: boolean
     router.navigate("/");
   };
   if (failed && !ground.data) return <OfflineNotice what="your guild's ground" retry={() => void load()} />;
-  if (!ground.data) return <AppText tone="textSecondary">Loading…</AppText>;
+  if (!ground.data) return <LoadingText />;
   return (
     <>
       {ids.length > 0 ? (

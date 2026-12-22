@@ -4,7 +4,7 @@ import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, Segmented, color } from "../ui";
+import { AppText, Button, Figures, Segmented, Appear, LoadingText, color } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
@@ -47,7 +47,7 @@ export function GoalHistoryScreen() {
         />
       </View>
       {entries === undefined ? (
-        <AppText tone="textSecondary">Loading…</AppText>
+        <LoadingText />
       ) : !shown ? (
         <>
           <AppText tone="textSecondary">{"Can't reach Wayborn. Your rewards are safe."}</AppText>
@@ -55,16 +55,16 @@ export function GoalHistoryScreen() {
         </>
       ) : (
         <>
-          <View style={styles.totals}>
+          <Appear key={`totals-${week}`} style={styles.totals}>
             <Figures items={[
               { value: `+${grouped(shown.xp)}`, label: "XP collected", testID: "history-xp" },
               { value: `+${grouped(shown.coins)}`, label: "Coins", testID: "history-coins" },
             ]} />
-          </View>
+          </Appear>
           {shown.rows.length === 0 ? (
             <AppText tone="textSecondary" style={styles.rows}>Nothing here yet.</AppText>
           ) : (
-            <View style={styles.rows}>
+            <Appear key={`rows-${week}`} style={styles.rows}>
               {shown.rows.map((e) => {
                 const claimed = e.status === "claimed";
                 const state = claimed ? "Collected"
@@ -94,7 +94,7 @@ export function GoalHistoryScreen() {
                   </View>
                 );
               })}
-            </View>
+            </Appear>
           )}
         </>
       )}

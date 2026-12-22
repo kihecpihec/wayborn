@@ -1,13 +1,13 @@
 import {
   ActivityIndicator,
   Image,
-  Pressable,
   StyleSheet,
   View,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
 import { AppText } from "./AppText";
+import { Tap } from "./motion";
 import { GlassSurface } from "./Glass";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
@@ -93,7 +93,7 @@ export function Button({
   const look = appearance[quiet ? "secondary" : variant];
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -104,13 +104,7 @@ export function Button({
         if (variant === "primary") haptics.primaryAction();
         onPress();
       }}
-      style={({ pressed }) => [
-        styles.button,
-        quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary,
-        pressed && styles.pressed,
-        disabled && !quiet && styles.disabled,
-        style,
-      ]}
+      style={[styles.button, quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary, disabled && !quiet && styles.disabled, style]}
     >
       {loading ? (
         <ActivityIndicator color={look.icon} />
@@ -120,7 +114,7 @@ export function Button({
       <AppText variant={quiet ? "rowLabel" : compact ? "pairValue" : look.text} tone={quiet ? "textSecondary" : look.label} numberOfLines={1} chrome>
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -144,24 +138,24 @@ export function GlassRoundButton({
   style,
 }: GlassRoundButtonProps) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
+      press="control"
+      // Glass must not sit under an opacity below 1, so this one only gives.
+      dim={false}
       // 44 pt visual, 48 pt hit area (tokens.json target-min).
       hitSlop={(layout.minTouchTarget - layout.glassButtonSize) / 2}
       style={[styles.roundHit, disabled && styles.disabled, style]}
     >
-      {({ pressed }) => (
-        <GlassSurface radius={layout.glassButtonSize / 2} style={styles.round}>
-          <Icon name={icon} size={22} color={color.textPrimary} />
-          {pressed && <View pointerEvents="none" style={styles.pressedOverlay} />}
-        </GlassSurface>
-      )}
-    </Pressable>
+      <GlassSurface radius={layout.glassButtonSize / 2} style={styles.round}>
+        <Icon name={icon} size={22} color={color.textPrimary} />
+      </GlassSurface>
+    </Tap>
   );
 }
 
@@ -180,16 +174,16 @@ export function TextLink({
   testID,
 }: TextLinkProps) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+      style={styles.link}
     >
       <AppText variant="link" tone={tone}>
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -217,19 +211,14 @@ export function GoogleButton({
 }: GoogleButtonProps) {
   const inactive = !!disabled || !!loading;
   return (
-    <Pressable
+    <Tap
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy: !!loading }}
       disabled={inactive}
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        styles.google,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
+      style={[styles.button, styles.google, disabled && styles.disabled]}
     >
       {loading ? (
         <ActivityIndicator color={color.googleLabel} style={styles.googleBusy} />
@@ -247,7 +236,7 @@ export function GoogleButton({
       >
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -304,7 +293,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  pressedOverlay: { ...StyleSheet.absoluteFill, backgroundColor: "#ffffff1f" },
   link: {
     minHeight: layout.minTouchTarget,
     justifyContent: "center",
@@ -324,6 +312,5 @@ const styles = StyleSheet.create({
   divider: { flexDirection: "row", alignItems: "center", height: 28 },
   dividerLine: { flex: 1, height: 1, backgroundColor: color.separator },
   dividerLabel: { width: 56, textAlign: "center" },
-  pressed: { opacity: 0.82 },
   disabled: { opacity: 0.45 },
 });

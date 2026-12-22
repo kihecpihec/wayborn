@@ -4,7 +4,7 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { AppText, Button, InfoNotice, LandscapeState, color } from "../ui";
+import { AppText, Button, InfoNotice, LandscapeState, Appear, LoadingText, color } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { mergeFeed } from "./model";
 import { FriendCard, GoneCard, Notice, OfflineNotice } from "./parts";
@@ -27,7 +27,7 @@ export function FriendsFeed({ story, onCloseStory }: { story?: string; onCloseSt
 function StoryPage({ story, seen, remember, onClose }: { story: string; seen: Keys; remember: (keys: Keys) => void; onClose?: () => void }) {
   const { api } = useSocial();
   const read = useLoad(() => api.story(story), `story:${story}`);
-  if (read.status === "loading") return <AppText tone="textSecondary" accessibilityLiveRegion="polite">Loading the summary…</AppText>;
+  if (read.status === "loading") return <LoadingText>Loading the summary…</LoadingText>;
   if (read.status === "offline" || !read.data) return <OfflineNotice what="this summary" retry={() => void read.reload()} />;
   if (read.data.status !== "ok" || !read.data.card)
     return (
@@ -91,9 +91,7 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
   return (
     <View>
       {status === "loading" ? (
-        <AppText tone="textSecondary" accessibilityLiveRegion="polite">
-          Loading friends&apos; activity…
-        </AppText>
+        <LoadingText>Loading friends&apos; activity…</LoadingText>
       ) : null}
       {status === "offline" ? <OfflineNotice what="your friends' activity" retry={() => void reload()} /> : null}
       {status === "ready" && items.length === 0 ? (
@@ -103,7 +101,7 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
         />
       ) : null}
       {groups.map((group, index) => (
-        <View key={`${group.title}-${index}`} style={index === 0 ? styles.firstBlock : styles.laterBlock}>
+        <Appear key={`${group.title}-${index}`} style={index === 0 ? styles.firstBlock : styles.laterBlock}>
           <View style={styles.head}>
             <AppText variant="blockHeading" accessibilityRole="header">
               {group.title}
@@ -122,7 +120,7 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
               ),
             )}
           </View>
-        </View>
+        </Appear>
       ))}
       {hasMore ? (
         <Button

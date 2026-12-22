@@ -9,7 +9,6 @@ import {
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   type StyleProp,
@@ -18,7 +17,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppText, GlassRoundButton, Icon, NavHeader, color, layout } from "../ui";
+import { AppText, GlassRoundButton, Icon, NavHeader, Fill, Tap, color, layout } from "../ui";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import {
   ArtLayer,
@@ -334,24 +333,19 @@ export function InlineLink({
   dimWhenDisabled?: boolean;
 }) {
   return (
-    <Pressable
+    <Tap
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
       hitSlop={8}
-      style={({ pressed }) => [
-        styles.inlineLink,
-        align && { alignSelf: align },
-        pressed && { opacity: 0.7 },
-        disabled && dimWhenDisabled && { opacity: 0.45 },
-      ]}
+      style={[styles.inlineLink, align && { alignSelf: align }, disabled && dimWhenDisabled && { opacity: 0.45 }]}
     >
       <AppText variant={variant} tone={tone}>
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -403,7 +397,10 @@ export function SetupHeader({ step, of = 4 }: { step: number; of?: number }) {
       <AppText variant="setupStep" tone="textAccent">{`SET UP   /   ${step} OF ${of}`}</AppText>
       <View style={styles.segments}>
         {Array.from({ length: of }, (_, i) => (
-          <View key={i} style={[styles.segment, i < step && styles.segmentDone]} />
+          <View key={i} style={[styles.segment, i < step - 1 && styles.segmentDone]}>
+            {/* The step just reached fills in. */}
+            {i === step - 1 ? <Fill share={1} style={[styles.segmentNow, styles.segmentDone]} /> : null}
+          </View>
         ))}
       </View>
     </View>
@@ -417,6 +414,7 @@ const styles = StyleSheet.create({
   segments: { flexDirection: "row", gap: 6, marginTop: 12 },
   segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: color.progressTrack },
   segmentDone: { backgroundColor: color.accent },
+  segmentNow: { height: 5, borderRadius: 3 },
   scroll: { flexGrow: 1 },
   header: {
     height: layout.glassButtonSize,

@@ -2,8 +2,9 @@
 // backgrounds, one quiet rule between groups, a row of three figures and short section
 // heads. Presentational: values and callbacks only.
 import type { ReactNode } from "react";
-import { Image, Pressable, StyleSheet, View, type ImageSourcePropType, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { AppText, type AppTextProps } from "./AppText";
+import { Tap, Turn } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
@@ -95,7 +96,7 @@ export function FlatRow({
             {parts.map((part, i) => (
               <View key={i} style={styles.detailPart}>
                 {i > 0 && <View style={styles.detailRule} />}
-                <AppText variant={ruled ? "rowNote" : "rowDetail"} tone={detailTone}>
+                <AppText variant={ruled ? "rowNote" : "rowDetail"} tone={detailTone} style={styles.detailText}>
                   {part}
                 </AppText>
               </View>
@@ -115,9 +116,9 @@ export function FlatRow({
       ) : null}
       {trailing}
       {chevron ? (
-        <View style={expanded ? styles.turned : undefined}>
+        <Turn on={!!expanded}>
           <Icon name="chevronRight" size={ruled ? 16 : 18} color={color.textSecondary} />
-        </View>
+        </Turn>
       ) : null}
       {ruled && rule && <View style={[styles.rowRule, { left: inset }]} />}
     </>
@@ -133,7 +134,7 @@ export function FlatRow({
     );
   }
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={disabled}
       accessibilityRole={checked !== undefined ? "radio" : "button"}
@@ -146,10 +147,10 @@ export function FlatRow({
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [rowStyle, pressed && styles.pressed]}
+      style={rowStyle}
     >
       {content}
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -232,7 +233,7 @@ export function MetaLine({ items, variant = "explanation", tone = "textSecondary
       {items.map((item, i) => (
         <View key={i} style={styles.detailPart}>
           {i > 0 && <View style={[styles.metaRule, { height: ruleHeight, backgroundColor: lineColor[tone] }]} />}
-          <AppText variant={variant} tone={tone}>
+          <AppText variant={variant} tone={tone} style={styles.detailText}>
             {item}
           </AppText>
         </View>
@@ -310,7 +311,7 @@ export function TextAction({ label, onPress, testID, tone = "textAccent", access
   compact?: boolean;
 }) {
   return (
-    <Pressable
+    <Tap
       testID={testID}
       disabled={disabled}
       accessibilityRole="button"
@@ -322,12 +323,12 @@ export function TextAction({ label, onPress, testID, tone = "textAccent", access
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [pressed && styles.pressed, disabled && styles.disabled]}
+      style={disabled && styles.disabled}
     >
       <AppText variant={large ? "rewardValue" : compact ? "rowStatus" : "textAction"} tone={tone}>
         {label}
       </AppText>
-    </Pressable>
+    </Tap>
   );
 }
 
@@ -348,14 +349,14 @@ export function PairRow({ label, value, valueTone = "textPrimary", testID, value
     </>
   );
   return onPress ? (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint={accessibilityHint}
+    <Tap testID={testID} accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint={accessibilityHint}
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [styles.pair, pressed && styles.pressed]}>
+      style={styles.pair}>
       {content}
-    </Pressable>
+    </Tap>
   ) : (
     <View style={styles.pair} testID={testID} accessible accessibilityLabel={`${label}, ${value}`}>{content}</View>
   );
@@ -395,14 +396,14 @@ export function FactRow({ label, value, valueTone = "textPrimary", height = 54, 
   );
   const style = [styles.fact, { minHeight: height }];
   return onPress ? (
-    <Pressable testID={testID} accessibilityRole={role} accessibilityLabel={[label, value].filter(Boolean).join(", ")} accessibilityHint={accessibilityHint}
+    <Tap testID={testID} accessibilityRole={role} accessibilityLabel={[label, value].filter(Boolean).join(", ")} accessibilityHint={accessibilityHint}
       onPress={() => {
         haptics.selection();
         onPress();
       }}
-      style={({ pressed }) => [style, pressed && styles.pressed]}>
+      style={style}>
       {content}
-    </Pressable>
+    </Tap>
   ) : (
     <View style={style} testID={testID} accessible={!children} accessibilityLabel={children ? undefined : [label, value].filter(Boolean).join(", ")}>{content}</View>
   );
@@ -439,7 +440,9 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: 3 },
   ruledText: { flex: 1, gap: 1 },
   detail: { flexDirection: "row", flexWrap: "wrap", alignItems: "center" },
-  detailPart: { flexDirection: "row", alignItems: "center" },
+  // A part longer than the row (an email address) breaks inside it instead of running off the screen.
+  detailPart: { flexDirection: "row", alignItems: "center", maxWidth: "100%" },
+  detailText: { flexShrink: 1 },
   // design/journeys 29: a 1 × 13 rule at 52 % between metadata parts.
   detailRule: { width: 1, height: 13, marginHorizontal: 10, backgroundColor: color.textSecondary, opacity: 0.52 },
   value: { flexShrink: 1, textAlign: "right" },
@@ -469,7 +472,5 @@ const styles = StyleSheet.create({
   figureValue: { lineHeight: 33 },
   figureLabel: { lineHeight: 22 },
   figureRule: { position: "absolute", left: 0, top: 11, width: 1, height: 42, backgroundColor: color.separator },
-  pressed: { opacity: 0.82 },
   disabled: { opacity: 0.45 },
-  turned: { transform: [{ rotate: "90deg" }] },
 });

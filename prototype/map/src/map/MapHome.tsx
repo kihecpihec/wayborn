@@ -10,7 +10,6 @@ import {
   AccessibilityInfo,
   Linking,
   Platform,
-  Pressable,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -65,6 +64,9 @@ import {
   ModeChooser,
   PlayerChip,
   SheetStatusLine,
+  Appear,
+  Breathe,
+  Tap,
   color,
   confirmAction,
   haptics,
@@ -469,19 +471,19 @@ export default function MapHome() {
               onPress={() => void settleDraft("recover")}
               style={styles.save}
             />
-            <Pressable
+            <Tap
               accessibilityRole="button"
               disabled={busy || walks.busy}
               onPress={() => {
                 haptics.selection();
                 void settleDraft("discard");
               }}
-              style={({ pressed }) => [styles.discard, pressed && styles.pressed, (busy || walks.busy) && styles.disabled]}
+              style={[styles.discard, (busy || walks.busy) && styles.disabled]}
             >
               <AppText variant="rowTitle" tone="textDanger" align="center" chrome>
                 Discard adventure…
               </AppText>
-            </Pressable>
+            </Tap>
           </MapSheet>
         );
       default:
@@ -665,28 +667,30 @@ export default function MapHome() {
 
       <View style={[styles.top, { top }]} pointerEvents="box-none">
         {showChip ? (
-          <Pressable
-            testID="map-player-chip"
-            accessibilityRole="button"
-            accessibilityHint="Shows the players just above and below you"
-            hitSlop={6}
-            onPress={() => {
-              haptics.selection();
-              router.push("/standing-peek");
-            }}
-            style={({ pressed }) => [styles.playerChip, pressed && styles.pressed]}
-          >
-            <PlayerChip
-              portrait={faceSprite(look)}
-              level={profile.kind === "ready" ? profile.level : null}
-              confirmedXp={profile.kind === "ready" ? profile.confirmedXp : 0}
-              levelStartXp={profile.kind === "ready" ? profile.levelStartXp : 0}
-              levelEndXp={profile.kind === "ready" ? profile.levelEndXp : 1}
-            />
-          </Pressable>
+          <Appear rise={-8} style={styles.playerChip}>
+            <Tap
+              press="control"
+              testID="map-player-chip"
+              accessibilityRole="button"
+              accessibilityHint="Shows the players just above and below you"
+              hitSlop={6}
+              onPress={() => {
+                haptics.selection();
+                router.push("/standing-peek");
+              }}
+            >
+              <PlayerChip
+                portrait={faceSprite(look)}
+                level={profile.kind === "ready" ? profile.level : null}
+                confirmedXp={profile.kind === "ready" ? profile.confirmedXp : 0}
+                levelStartXp={profile.kind === "ready" ? profile.levelStartXp : 0}
+                levelEndXp={profile.kind === "ready" ? profile.levelEndXp : 1}
+              />
+            </Tap>
+          </Appear>
         ) : null}
         {showReset && season?.endsAt ? (
-          <View style={[styles.reset, showChip && styles.resetBeside]}>
+          <Appear rise={-8} style={[styles.reset, showChip && styles.resetBeside]}>
             <MapCountdownPill
               label={ground.stale || season.endsAt <= frontier.now
                 ? "Refreshing territory"
@@ -694,11 +698,11 @@ export default function MapHome() {
               accessibilityHint="Opens the season"
               onPress={() => router.push({ pathname: "/frontier", params: { page: "season" } })}
             />
-          </View>
+          </Appear>
         ) : null}
         {showHud ? (
           <>
-            <View style={styles.hud}>
+            <Appear rise={-12} style={styles.hud}>
               <MapHud
                 testID="map-hud"
                 distance={distance}
@@ -707,7 +711,7 @@ export default function MapHome() {
                 statusLabel={modeLabel(shownMode)}
                 activityIcon={MODE_ICON[shownMode]}
               />
-            </View>
+            </Appear>
           </>
         ) : null}
       </View>
@@ -717,7 +721,11 @@ export default function MapHome() {
         pointerEvents="box-none"
         onLayout={onControlsLayout}
       >
-        <View style={[styles.side, compactCredit && styles.sideOverCredit, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]} pointerEvents={showSide ? "box-none" : "none"}>
+        <View
+          // This view and the unicorn's button stay mounted: focus returns to that button when its sheet closes.
+          style={[styles.side, compactCredit && styles.sideOverCredit, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]}
+          pointerEvents={showSide ? "box-none" : "none"}
+        >
           {showPet ? (
             <View style={styles.petPlace}>
               <MapPetButton
@@ -735,7 +743,8 @@ export default function MapHome() {
               </MapPetButton>
             </View>
           ) : null}
-          <View style={styles.sideButtons} pointerEvents="box-none">
+          {/* A new key each time the buttons come back, so they fade in where the sheet left them room. */}
+          <Appear key={showSide ? "shown" : "hidden"} rise={0} style={styles.sideButtons} pointerEvents="box-none">
           <MapRoundButton
             icon="layers"
             accessibilityLabel={
@@ -762,7 +771,7 @@ export default function MapHome() {
               if (!point && !idle.granted) void idle.askToLocate();
             }}
           />
-          </View>
+          </Appear>
         </View>
         <View
           style={[styles.lower, compactCredit && styles.lowerOverCredit, petOpen && styles.hidden]}
@@ -807,7 +816,9 @@ export default function MapHome() {
             <MapSheet testID="gps-search" bottom={bottomPad} gap={0}>
               <View style={styles.search} testID="gps-status" accessible accessibilityRole="text">
                 <View style={styles.searchIcon}>
-                  <Icon name="locate" size={29} color={color.info} />
+                  <Breathe>
+                    <Icon name="locate" size={29} color={color.info} />
+                  </Breathe>
                 </View>
                 <View style={styles.searchText}>
                   <AppText variant="statusHeading" numberOfLines={1} style={styles.searchTitle}>
@@ -904,7 +915,6 @@ const styles = StyleSheet.create({
   // Beside the level chip: the chip keeps its place top left and the countdown stays top right.
   resetBeside: { position: "absolute", right: -1, top: 12, marginTop: 0 },
   playerChip: { alignSelf: "flex-start", marginTop: 10 },
-  pressed: { opacity: 0.7 },
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
   // 05: two 46 pt buttons 6 pt apart, 17 pt from the edge, 85 pt above the action; the
   // attribution bar sits between them.

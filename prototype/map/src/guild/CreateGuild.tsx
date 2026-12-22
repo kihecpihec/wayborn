@@ -1,10 +1,10 @@
 // Create guild (GLD-03, design/journeys U04) and, for the Leader, Edit guild (U05: the same form; the name is fixed after
 // creation, D26 point 3). Six original pixel emblems. The description is one line, as the shared text field is single-line.
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Segmented, TextField, color, haptics } from "../ui";
+import { AppText, Button, Segmented, TextField, LoadingText, Tap, color, haptics } from "../ui";
 import { OfflineNotice } from "../social/parts";
 import { Emblem } from "./parts";
 import { useGuild } from "./GuildProvider";
@@ -17,7 +17,7 @@ export function CreateGuildScreen({ editing = false }: { editing?: boolean }) {
   const title = editing ? "Edit guild" : "Create guild";
   if (!state && status === "offline") return <PushedScreen title={title} testID="create-guild-screen" onBack={() => router.back()}><OfflineNotice what="guilds" retry={() => void refresh()} /></PushedScreen>;
   // Opened before the guild has loaded (a cold start or a deep link): fill the form only once it arrives.
-  if (editing && !state?.guild) return <PushedScreen title={title} testID="create-guild-screen" onBack={() => router.back()}><AppText tone="textSecondary">Loading…</AppText></PushedScreen>;
+  if (editing && !state?.guild) return <PushedScreen title={title} testID="create-guild-screen" onBack={() => router.back()}><LoadingText /></PushedScreen>;
   return <GuildForm key={editing ? state?.guild?.id : "new"} editing={editing} />;
 }
 
@@ -83,7 +83,7 @@ function GuildForm({ editing }: { editing: boolean }) {
       </View>
       <View style={styles.emblems} accessibilityRole="radiogroup" accessibilityLabel="Emblem">
         {EMBLEMS.map((e) => (
-          <Pressable
+          <Tap press="control"
             key={e.id}
             accessibilityRole="radio"
             accessibilityState={{ selected: emblem === e.id }}
@@ -96,7 +96,7 @@ function GuildForm({ editing }: { editing: boolean }) {
             testID={`emblem-${e.id}`}
           >
             <Emblem id={e.id} width={(36 * 16) / 19} />
-          </Pressable>
+          </Tap>
         ))}
       </View>
       <View style={styles.name}>

@@ -11,7 +11,7 @@ import { Group, RewardRow } from "../progression/parts";
 import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { levelBounds } from "../progressDisplay";
-import { AppText, Button, Coin, LandscapeHero, ProgressTrack, ScreenBackground, color, layout } from "../ui";
+import { AppText, Button, Coin, LandscapeHero, ProgressTrack, ScreenBackground, Land, color, layout } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { grouped } from "./model";
@@ -51,8 +51,10 @@ export function CollectedScreen() {
       <SafeAreaView style={styles.safe} testID="collected-screen">
         <ScrollView contentContainerStyle={styles.content}>
           <LandscapeHero source={BACKDROP_STILLS.bloom} height={295} fadeTop={112} fadeBottom={147.5} style={styles.landscape}>
-            <Image source={burst} resizeMode="contain" style={[styles.burst, pixelated]} accessibilityIgnoresInvertColors />
-            <View style={[styles.coin]}><Coin size={94} /></View>
+            <Land from={0.5} style={styles.burst}>
+              <Image source={burst} resizeMode="contain" style={[styles.burstArt, pixelated]} accessibilityIgnoresInvertColors />
+            </Land>
+            <Land from={0.3} delay={70} style={styles.coin}><Coin size={94} /></Land>
           </LandscapeHero>
           <AppText variant="collectedTitle" tone="textAccent" accessibilityRole="header" align="center" style={styles.title}>Goal collected</AppText>
           <View style={styles.totals} accessible accessibilityLabel={`${params.title ?? "Goal"}: ${xp} XP and ${coins} coins collected`}>
@@ -95,6 +97,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: layout.screenMargin, paddingTop: 57, paddingBottom: 19 },
   landscape: {},
   burst: { position: "absolute", top: 7, alignSelf: "center", width: 246, height: 246 },
+  burstArt: { width: 246, height: 246 },
   coin: { position: "absolute", top: 80, alignSelf: "center", ...pixelated },
   title: { marginTop: 23 },
   totals: { flexDirection: "row", alignItems: "center", justifyContent: "center", marginTop: 14 },

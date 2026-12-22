@@ -8,7 +8,7 @@ import { grouped } from "../economy/model";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, ArtRow, FlatRow, HeaderIconButton, InfoNotice, ProgressTrack, Segmented, color } from "../ui";
+import { AppText, ArtRow, FlatRow, HeaderIconButton, InfoNotice, ProgressTrack, Segmented, Appear, color } from "../ui";
 import { honorName, levelProgress, nextLevelReward, numberRanges } from "./model";
 import { LEVEL_ITEMS, PATHS, PATH_NAMES, levelCoins, levelXp, signaturePath, stepName, type Path } from "./rules";
 import { ProgressState, ProgressUnavailable } from "./states";
@@ -106,7 +106,7 @@ export function RoadmapScreen() {
         <Segmented label="Levels" value={range} onChange={setRange} options={[{ value: "low", label: "Levels 1–40" }, { value: "high", label: "Level 41+" }]} />
       </View>
       {!view ? <ProgressUnavailable what="your levels" /> : (
-        <View style={styles.roadmap}>
+        <Appear key={range} style={styles.roadmap}>
           {steps.map((step) => {
             const reached = step.level <= level;
             const isNext = step.level === nextAt;
@@ -125,13 +125,15 @@ export function RoadmapScreen() {
             <FlatRow testID="coin-rewards" ruled icon="coins" title="Coin rewards" height={56} expanded={payouts} onPress={() => setPayouts((value) => !value)} />
           </View>
           {payouts ? (
-            <AppText variant="explanation" tone="textSecondary" testID="coin-rewards-detail" style={styles.payouts}>
-              {range === "low"
-                ? "Levels 2–24 pay 5 Coins each, except levels 5 and 10. Those achievements pay 15 and 50 Coins instead. Levels 25–49 pay 8 each."
-                : "From level 50, each level pays 10 Coins. After level 100, a new numbered patch arrives every 25 levels."}
-            </AppText>
+            <Appear rise={-6}>
+              <AppText variant="explanation" tone="textSecondary" testID="coin-rewards-detail" style={styles.payouts}>
+                {range === "low"
+                  ? "Levels 2–24 pay 5 Coins each, except levels 5 and 10. Those achievements pay 15 and 50 Coins instead. Levels 25–49 pay 8 each."
+                  : "From level 50, each level pays 10 Coins. After level 100, a new numbered patch arrives every 25 levels."}
+              </AppText>
+            </Appear>
           ) : null}
-        </View>
+        </Appear>
       )}
     </PushedScreen>
   );

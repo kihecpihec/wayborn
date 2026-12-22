@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, FlatRow, Icon, InfoNotice, MetaLine, ProgressTrack, color, type IconName } from "../ui";
+import { AppText, Button, Figures, FlatRow, Icon, InfoNotice, MetaLine, ProgressTrack, Appear, color, type IconName } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { usePendingPlaces, useServerNow } from "./GoalsScreen";
@@ -141,7 +141,7 @@ function Detail({ goal, window, now }: GoalCard & { now: number }) {
     <View style={style}>
       <FlatRow icon="help" ruled title="What counts?" accessibilityLabel="What counts?" expanded={expanded} onPress={() => setExpanded(!expanded)} />
       {expanded && (
-        <View style={styles.rules} testID="goal-rules">
+        <Appear rise={-6} style={styles.rules} testID="goal-rules">
           {rules.map((row) => (
             <View key={row.text} style={styles.rule}>
               <Icon name={row.icon} size={18} color={color.accent} />
@@ -150,7 +150,7 @@ function Detail({ goal, window, now }: GoalCard & { now: number }) {
               </AppText>
             </View>
           ))}
-        </View>
+        </Appear>
       )}
     </View>
   );

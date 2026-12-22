@@ -3,7 +3,7 @@
 // while an adventure is under way. The typed confirmation and the missing re-authentication step are
 // proposals in the design, kept as designed.
 import { useState } from "react";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
 import { accountRpc } from "../auth/accountRpc";
@@ -14,7 +14,7 @@ import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { useOnline } from "../useOnline";
 import { sharedWalkDatabase } from "../adventure/useAccountWalks";
 import { useWalkSession } from "../WalkSession";
-import { AppText, Button, InfoNotice, TextField, color } from "../ui";
+import { AppText, Button, InfoNotice, TextField, Tap, color } from "../ui";
 import { PushedScreen } from "../navigation/TabScreen";
 import { useEconomy } from "../economy/EconomyProvider";
 import { largeSprite } from "../avatar/sprites";
@@ -125,9 +125,9 @@ export function DeleteAccountSheet() {
           {error}
         </AppText>
       )}
-      <Pressable accessibilityRole="button" disabled={busy} onPress={close} hitSlop={8} style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+      <Tap accessibilityRole="button" disabled={busy} onPress={close} hitSlop={8} style={styles.cancel}>
         <AppText variant="textAction" align="center">Cancel</AppText>
-      </Pressable>
+      </Tap>
     </PushedScreen>
   );
 }
@@ -142,5 +142,4 @@ const styles = StyleSheet.create({
   confirm: { marginTop: 23 },
   erase: { marginTop: 36 },
   cancel: { marginTop: 12, minHeight: 44, justifyContent: "center" },
-  pressed: { opacity: 0.82 },
 });

@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { accountRpc } from "../auth/accountRpc";
 import { SeasonHero, points, type Entry } from "../competition/pieces";
@@ -6,7 +6,7 @@ import { largeSprite } from "../avatar/sprites";
 import { normalizeAvatar } from "../avatar/appearance";
 import { Emblem } from "../guild/parts";
 import type { EmblemId } from "../guild/types";
-import { AppText as T, Button, FlatRow, Icon, LandscapeHero, LeagueBadge, color, journeys, type IconName } from "../ui";
+import { AppText as T, Button, FlatRow, Icon, LandscapeHero, LeagueBadge, Appear, Fill, Tap, color, journeys, type IconName } from "../ui";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { leagueQualifying, leagueTier, leagueTitle, movement, outlook, type Movement } from "./leagueTier";
 import { compactLeft, ordinal } from "./model";
@@ -160,15 +160,15 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
   const title = tier ? leagueTitle(tier, ladder) : guild ? "Guild league" : "Player league";
   const tint = outlookColor(look, true);
   return (
-    <View>
+    <Appear>
       {/* S23/S03: the league heading opens the ladder (F15/S24). */}
-      <Pressable
+      <Tap
         testID="league-ranks"
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${round}, ${left}`}
         accessibilityHint="Shows every league rank"
         onPress={() => router.push({ pathname: "/frontier", params: { page: "leagues", section } })}
-        style={({ pressed }) => [styles.heading, pressed && styles.pressed]}
+        style={styles.heading}
       >
         <LeagueBadge ladder={ladder} tier={data.tier} size={64} label={false} />
         <View style={styles.headingText}>
@@ -180,7 +180,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
           </View>
         </View>
         <Icon name="chevronRight" size={21} color={color.textSecondary} />
-      </Pressable>
+      </Tap>
       <LandscapeHero source={BACKDROP_STILLS[guild ? "harvest" : "frost"]} height={168} fadeTop={63.8} fadeBottom={84}>
         {guild ? (
           mine.emblem ? <Crest id={mine.emblem} box={84} style={{ left: 153, top: 33 }} /> : null
@@ -239,7 +239,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
           onPress={() => router.push({ pathname: "/frontier", params: { page: "contribution", section: "guilds" } })} style={styles.contribution} />
       ) : null}
       <View style={guild ? styles.linksAfterContribution : styles.linksAfterRows}>{links}</View>
-    </View>
+    </Appear>
   );
 }
 
@@ -287,7 +287,7 @@ export function GuildContribution({ data }: { data: League }) {
         </T>
       </View>
       <View style={styles.shareTrack} accessible accessibilityLabel={`Your contribution, ${total} of ${guildTotal} points`}>
-        <View style={[styles.shareFill, { width: `${Math.round(share * 1000) / 10}%` }]} />
+        <Fill share={share} style={styles.shareFill} />
       </View>
       <View style={styles.shareLabel}>
         <T variant="sectionLabel" tone="textSuccess" style={styles.shrink}>Your contribution</T>
@@ -327,7 +327,6 @@ function outlookColor(m: Movement, strong: boolean) {
 }
 
 const styles = StyleSheet.create({
-  pressed: { opacity: 0.65 },
   shrink: { flexShrink: 1 },
   rule: { height: 1, backgroundColor: journeys.rule },
   wideScene: { marginTop: -10 },

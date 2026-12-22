@@ -1,11 +1,11 @@
 // design/pets T12: adventures together widened the unicorn's reach. Shown once for each new reach; closing it marks it seen.
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEconomy } from "../economy/EconomyProvider";
 import { Reveal } from "../progression/parts";
-import { AppText, Button, Icon, color, haptics, layout } from "../ui";
+import { AppText, Button, Icon, Tap, color, haptics, layout } from "../ui";
 import { grownPet, kmToGrow, kmTogether } from "./model";
 import { PetHero } from "./PetArt";
 import { PetFact } from "./PetFact";
@@ -29,9 +29,9 @@ export function PetGrewScreen() {
     <SafeAreaView style={styles.safe} testID="pet-grew">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.close}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close} style={({ pressed }) => pressed && styles.pressed}>
+          <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}>
             <Icon name="close" size={21} color={color.textPrimary} />
-          </Pressable>
+          </Tap>
         </View>
         <AppText variant="playerName" tone="textAccent" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.title}>
           Your unicorn grew!
@@ -65,11 +65,10 @@ const styles = StyleSheet.create({
   // 492 and the action at 682.
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   close: { alignItems: "flex-end", paddingTop: 14, marginRight: 4 },
-  title: { marginTop: -28, lineHeight: 50 },
+  title: { marginTop: -28, marginHorizontal: 16, lineHeight: 50 },
   together: { marginTop: -16, lineHeight: 24 },
   scene: { marginTop: -4 },
   reach: { marginTop: 8, lineHeight: 44 },
   facts: { marginTop: 11 },
   actions: { paddingHorizontal: layout.screenMargin, paddingBottom: 74 },
-  pressed: { opacity: 0.7 },
 });

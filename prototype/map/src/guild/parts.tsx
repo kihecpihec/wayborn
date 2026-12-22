@@ -2,7 +2,7 @@
 // (GLD-07) and the report picker. Players are drawn with the shared portrait of the social screens.
 import { useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
-import { ActionSheet, AppText, Chip, FlatRow, color, palette, radius } from "../ui";
+import { ActionSheet, AppText, Chip, FlatRow, Fill, color, palette, radius } from "../ui";
 import { Portrait, REPORT_REASONS } from "../social/parts";
 import { formatArea } from "../progressDisplay";
 import { roleLabel } from "./model";
@@ -70,7 +70,7 @@ export function RosterRow({ entry, share, trailing }: { entry: RosterEntry; shar
       <View style={styles.amount} accessible accessibilityLabel={`Contribution ${formatArea(entry.areaM2)}`}>
         <AppText variant="rowLabel" tone={entry.you ? "textAccent" : "textPrimary"}>{formatArea(entry.areaM2)}</AppText>
         <View style={styles.bar}>
-          <View style={[styles.fill, entry.you && styles.fillYou, { width: `${Math.max(entry.areaM2 > 0 ? 6 : 0, Math.round(share * 100))}%` }]} />
+          <Fill share={Math.max(entry.areaM2 > 0 ? 0.06 : 0, share)} style={[styles.fill, entry.you && styles.fillYou]} />
         </View>
       </View>
       {trailing}

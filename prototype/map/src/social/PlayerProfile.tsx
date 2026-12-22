@@ -10,7 +10,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, Icon, LandscapeHero, ModeArt, Rule, color } from "../ui";
+import { AppText, Button, Figures, Icon, LandscapeHero, ModeArt, Rule, LoadingText, color } from "../ui";
 import { normalizeAvatar } from "../avatar/appearance";
 import { modeLabel } from "../activityMode";
 import { useGuild } from "../guild/GuildProvider";
@@ -87,7 +87,7 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
         />
       ) : undefined}
     >
-      {view.status === "loading" ? <AppText tone="textSecondary">Loading…</AppText> : null}
+      {view.status === "loading" ? <LoadingText /> : null}
       {view.status === "offline" && !profile ? <OfflineNotice what="this profile" retry={() => void view.reload()} /> : null}
       {notice ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText> : null}
       {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}

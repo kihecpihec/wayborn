@@ -26,6 +26,9 @@ import {
   ModeArt,
   Segmented,
   TextAction,
+  Appear,
+  LoadingText,
+  Pop,
   color,
 } from "./ui";
 import { BACKDROP_STILLS } from "./showcase/sources.generated";
@@ -208,7 +211,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
               accessibilityLabel={social.unread > 0 ? `Inbox, ${social.unread} unread` : "Inbox"}
               onPress={() => router.push("/inbox")}
             />
-            {social.unread > 0 ? <View style={styles.unread} pointerEvents="none" /> : null}
+            <Pop show={social.unread > 0} style={styles.unreadAt}><View style={styles.unread} /></Pop>
           </View>
         </View>
       }
@@ -225,9 +228,11 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
         />
       </View>
       {tab === "friends" ? (
-        <FriendsFeed story={story} onCloseStory={() => router.setParams({ story: undefined, view: undefined })} />
+        <Appear key="friends">
+          <FriendsFeed story={story} onCloseStory={() => router.setParams({ story: undefined, view: undefined })} />
+        </Appear>
       ) : (
-        <View>
+        <Appear key="journal">
           {saveError !== "" && session.phase !== "finished" && (
             <MapNotice
               kind="storage"
@@ -271,9 +276,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
             </AppText>
           )}
           {walks.status === "loading" && (
-            <AppText tone="textSecondary" accessibilityLiveRegion="polite">
-              Opening saved adventures…
-            </AppText>
+            <LoadingText>Opening saved adventures…</LoadingText>
           )}
           {empty && (
             // design/journeys 57: the beacon landscape with a footprints mark, then the way to the Map.
@@ -297,7 +300,7 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
               <AppText variant="explanation" tone="textSecondary" style={styles.scopeText}>{scope}</AppText>
             </View>
           ) : null}
-        </View>
+        </Appear>
       )}
     </TabScreen>
   );
@@ -307,7 +310,8 @@ export function ActivityList({ onOpen }: { onOpen: (id: string) => void }) {
 // rows of 76 pt from 231, the notice at 324, Earlier at 419 and the private line at 697.
 const styles = StyleSheet.create({
   accessory: { flexDirection: "row", gap: 9, marginRight: -7 },
-  unread: { position: "absolute", right: 9, top: 9, width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
+  unreadAt: { position: "absolute", right: 9, top: 9, pointerEvents: "none" },
+  unread: { width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
   views: { marginHorizontal: -2 },
   grow: { flex: 1 },
   firstBlock: { marginTop: 20 },

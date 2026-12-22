@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { PushedScreen } from "../navigation/TabScreen";
 import { formatArea, placesArea, summaryDistance } from "../progressDisplay";
-import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, color } from "../ui";
+import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, Appear, color } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { achievementLine, grouped } from "./model";
@@ -54,7 +54,7 @@ function Records() {
   const { records } = useEconomy();
   if (!records) return <OfflineNotice what="your records" />;
   return (
-    <View style={styles.records} testID="records">
+    <Appear style={styles.records} testID="records">
       <View accessible accessibilityLabel={`Confirmed distance: ${summaryDistance(records.distanceM)}`} testID="profile-distance">
         <AppText variant="recordDistance" tone="textAccent" align="center">{summaryDistance(records.distanceM)}</AppText>
         <AppText variant="explanation" tone="textSecondary" align="center" style={styles.recordLabel}>Confirmed distance</AppText>
@@ -83,7 +83,7 @@ function Records() {
           );
         })}
       </View>
-    </View>
+    </Appear>
   );
 }
 
