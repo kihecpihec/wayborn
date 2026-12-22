@@ -996,6 +996,7 @@ Rules:
 - Delivery receipts are checked 15 minutes after sending: devices reported unregistered are dropped, unanswered tickets are retried and forgotten after 24 hours.
 - Season start (20 December 2026, design/journeys FS03, FS04): when an official season becomes active, every player account gets one season_start inbox event. Its push has its own Frontier switch, on by default, and follows Allow notifications and quiet hours. It reads "The Frontier is open" and "New season has started. Climb the leaderboard!", names no place and opens /inbox. Inbox filters an installed app already uses never return the new kind.
 - After onboarding, automatically request iPhone alert permission once if undecided and account alerts are enabled. Wait for a foreground tab with no adventure or recovery. Never override denial or change delivery preferences. Keep Settings and inbox controls.
+- Pet trips (22 December 2026, design/pets T06, T13): a finished trip gives its player one pet_back inbox event. Its push reads "Your unicorn is back" and how many places it captured, names no place and opens /pet-trip, the result on the Map. It is not sent once the player has seen the result. It follows Allow notifications and quiet hours and has no switch of its own. Inbox filters an installed app already uses never return the new kind.
 
 End result: An inbox and optional grouped push that opens current relevant detail.
 
@@ -1013,10 +1014,11 @@ Acceptance scenarios:
 - **NOTIFY-08** (integration): Given A takeover event is queued and the player has a live and a dead device; when the delivery worker runs twice; then one generic message with only an inbox path and the unread badge is sent to the live device, the dead device is dropped, the outbox row is sent once and the inbox still holds one event.
 - **NOTIFY-09** (integration): Given The push service is unavailable; when the delivery worker runs; then the notification stays pending with its attempt counted and the inbox event is unchanged.
 - **NOTIFY-10** (ui): Given A territory-loss event covers ground that is revealed to the player and ground that never was; when the player opens the event and taps Show on map; then only revealed ground is returned and framed; an event with no revealed ground offers no Show on map.
-- **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) is opened; any other path is ignored.
+- **NOTIFY-11** (domain): Given A notification carries any data; when it is tapped; then only an inbox path (/inbox or /inbox/<event id>) or /pet-trip, the result on the Map, is opened; any other path is ignored.
 - **NOTIFY-12** (integration): Given The push service accepted a notification but later reports a device unregistered in its delivery receipt; when the delivery worker checks receipts; then that device stops receiving pushes, answered tickets are forgotten, unanswered ones are kept (leased) and expire after 24 hours.
 - **NOTIFY-13** (integration): Given An official season becomes active while a player, a player with the Frontier switch off and a reviewer account exist, and the activation is repeated; when the season start is recorded and the delivery worker runs; then each player account has exactly one season_start event; the first player gets one push reading "The Frontier is open" and "New season has started. Climb the leaderboard!" with the path /inbox; the player with the switch off gets no push but keeps the event; the reviewer gets nothing; the existing inbox filters do not return the event.
 - **NOTIFY-14** (domain): Given a signed-in player on a supported phone after onboarding; when a foreground tab becomes idle and permission is checked again on resume; then request once only for undecided permission with alerts enabled, defer during an adventure or recovery and skip unsupported, denied, granted, offline or stale account checks.
+- **NOTIFY-15** (integration): Given a trip that ends while the app is closed, and one whose result the player has already seen; when the delivery worker runs and the alert is tapped; then one push without a place, trip or name opens the result on the Map, the seen trip sends none, and the inbox keeps both.
 
 ## COMPETITION: Guild competitions and standings
 
@@ -1491,9 +1493,9 @@ Rules:
 - Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, economy/CustomizeScreen.tsx, map/MapHome.tsx and progression_view.
 - Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. The first pet is the unicorn, unlocked at confirmed level 5 via reward_grants beside the existing Field satchel, with one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate or automatic equip. Owning or equipping a pet changes no stat, movement, reward or rank. Its only ability is PET_CAPTURE.
 - Reward or Customize → Equipment → Pet → preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only the equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).
-- The unicorn stands beside the player's own character and never marks another position, except for one quick lap around the ground it just captured. It is a still during an active recording and always with Reduce Motion.
+- The unicorn stands beside the player's own character, except while it is on a trip (PET_CAPTURE), when it stands on the trail around the ground it was sent to. Only its own player sees that. It is a still during an active recording and always with Reduce Motion.
 - Omitted pet fields are unchanged. Only a confirmed explicit unequip clears the loadout.
-- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 01–06 and 09. The still art and the capture lap are approved. Any other animation needs its own art approval.
+- Approved design/pets/Pets.fig, screens.json and trips.json frame IDs and 2× review exports 01–03, 05, 06 and T11, which replaces 04. The still art and the trail of a trip are approved. Any other animation needs its own art approval.
 
 End result: One saved pet appears consistently on authorized surfaces.
 
@@ -1507,43 +1509,78 @@ Acceptance scenarios:
 - **PETS-04** (integration): Given a player equips an earned pet and an older app changes the base character; when the latest app reloads the authorized profile; then the original companion stays equipped and the older client never gains another unlock.
 - **PETS-05** (integration): Given a level-four player and a player who confirms level 5; when each opens the unicorn; then the first sees it locked with the XP still needed, the second receives the unicorn and the Field satchel once each and neither has it equipped.
 
-## PET_CAPTURE: Unicorn capture around the player
+## PET_CAPTURE: Unicorn trips that capture ground
 
 Owner: Ismar. Milestone: M15. Status: **planned**.
 
-Goal: Capture the ground where the player stands, three times a day, and score for it.
+Goal: Send the unicorn to capture the ground where the player stands while they walk on, three times a day, and score for it.
 
 Rules:
 
 - Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_CAPTURE. Targets under prototype/map/src unless qualified — map/MapHome.tsx, map/mapDocument.ts, a new pets/ folder, an additive migration and a server function. This ID ships without Gems. Extra captures belong to PET_USES.
-- Contract pet-capture-v1. Reach is 20 m around the player's latest accepted position. Capture every resolution-11 cell that the circle touches, whole, on the rules sphere. The server recomputes the cells. The client preview is provisional. The camera, a manual selection or a developer coordinate never sets the position.
-- Requires the equipped unicorn, a username, a connection, an explicit confirmation and a fresh accepted fix. It works on the idle Map and during an adventure in any mode, and never changes that adventure's samples, distance, loops, state or result. Trial fix limits are 10 m accuracy and 10 s age. The speed limit and both trial values need field evidence before activation.
-- Three free captures per player and UTC day, shared across pets, modes and devices. No carry-over. Use the server date. A new day always starts with three.
-- Ownership follows CLAIM with the server receipt as the activity time. Rival and unowned cells change owner. The player's own cells and ground held by a guild member stay as they are. Captured cells are revealed permanently under D15 and never count as discovery. Existing territory-loss alerts apply to the previous owner.
-- A free pet capture earns ownership, reveal and rank. Each captured cell scores once per round under the existing first-claim rules in Frontier's local and national totals and qualification, the player and guild leagues and guild rounds, and counts as held ground in tie-breaks. It earns no XP, Coins, goal, mastery, achievement or season reward. The Walk, Run and Cycle boards leave it out, and there a later validated loop is still that cell's claim. Store origin pet on the transfer and attribute the cells to municipalities before the capture commits. A failed attribution never blocks the capture and is logged without the cells. A later loop of an owned cell pays no capture XP, as before.
-- If no cell would change owner, refuse without using a capture. Offline, weak or stale position, a missing username, a reached limit and any failure also use nothing. Commit ownership, reveal, counter and receipt together. A retry with the same key returns the same receipt.
-- Keep only the resulting cells, time and receipt. Discard the submitted position after evaluation and never log it. The preview names a rival only on ground the player has revealed.
-- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 06–11 and 16–19. Until PET_USES is active, frame 11 omits the Gem action. The unicorn button shows only while the unicorn is equipped.
-- After a confirmed capture on an idle Map the unicorn trots once around the captured ground and returns to the player. A pixel rainbow in its mane's colours grows behind it, drops sparkles, then flashes and scatters. At most four seconds, once per receipt, ended when the sheet closes. No lap with Reduce Motion or during a recording. Nothing waits for it.
+- Contract pet-trip-v1. Reach is 20 m around the player's latest accepted position when the unicorn is sent, or what it has grown to (PET_GROWTH), never more than 30 m. The trip is for every resolution-11 cell that the circle touches, whole, on the rules sphere. The server works out the reach and the cells. The client preview is provisional. The camera, a manual selection or a developer coordinate never sets the position.
+- Sending requires the equipped unicorn, a username, a connection, an explicit confirmation and a fresh accepted fix. It works on the idle Map and during an adventure in any mode, and never changes that adventure's samples, distance, loops, state or result. Trial fix limits are 10 m accuracy and 10 s age. The speed limit and both trial values need field evidence.
+- A trip takes 30 minutes by the server's clock. One pet is out at a time, and the player can walk on, record, close the app or lose the connection meanwhile. The server ends the trip on its own. The unicorn can be left at home only once it is back.
+- Three trips per player and UTC day, shared across pets, modes and devices, counted when the unicorn is sent. No carry-over. Use the server date. A new day always starts with three. A trip that ends without a place is given back to the day it was sent on.
+- Ownership changes when the trip ends, and the places count in the round that is running then. A place goes to whoever claims it by an adventure after the unicorn left, also when that adventure arrives after the trip has ended, and it stays with the player who walked around it. Of two pets sent to the same ground the one that is home first gets it. Otherwise rival and unowned cells change owner. The player's own cells and ground held by a guild member stay as they are. Captured cells are revealed permanently under D15 and never count as discovery. Existing territory-loss alerts apply to the previous owner.
+- The player's own loop around the ground during the trip is an ordinary capture with its XP, also when it arrives after the unicorn is back.
+- A trip earns ownership, reveal and rank. Each captured cell scores once per round under the existing first-claim rules in Frontier's local and national totals and qualification, the player and guild leagues and guild rounds, and counts as held ground in tie-breaks. It earns no XP, Coins, goal, mastery, achievement or season reward. The Walk, Run and Cycle boards leave it out, and there a later validated loop is still that cell's claim. Store origin pet on the transfer and attribute the cells to municipalities before the trip is committed. A failed attribution never blocks the trip and is logged without the cells.
+- If no cell would change owner, refuse without using a trip. Offline, weak or stale position, a missing username, a pet already out, a reached limit and any failure also use nothing. Commit the trip and the counter together, and later ownership, reveal and receipt together. A retry with the same key finds the same trip.
+- Keep only the cells, times, reach and receipt. Discard the submitted position after evaluation and never log it. The preview names a rival only on ground the player has revealed. No other player ever sees that a pet is out or where, because it would show where its player stood.
+- When the trip ends the player gets one inbox event and one push, unless they have already seen the result in the app. Neither names a place, and both open the result on the Map. The result shows how many places were captured and who was faster, by name only on ground the player has revealed. On an idle Map it opens by itself once.
+- The rainbow trail around the ground covers the share of the 30 minutes that has passed, worked out from the start time, so it is right whenever the app opens. The ring on the unicorn button and the bar in the sheet show the same share, with the minutes in words. When the loop closes on ground that was captured, the rainbow flashes and scatters once. With Reduce Motion, or during a recording, the unicorn is a still and the trail only grows. Nothing waits for an animation.
+- Approved design/pets/Pets.fig, screens.json and trips.json frame IDs and 2× review exports T01–T10, T13 and 16–19. The unicorn button shows only while the unicorn is equipped.
 
-End result: One confirmed tap captures exactly the previewed kind of ground, at most three free times a day, and that ground counts towards rank.
+End result: One confirmed tap sends the unicorn for exactly the previewed kind of ground. 30 minutes later the places it still finds become the player’s, count towards rank, and the player is told once.
 
 Dependencies: PETS, CLAIM, API, PRIVACY, COMPETITION, SCOREBOARD.
 
 Acceptance scenarios:
 
 - **PET_CAPTURE-01** (domain): Given independent H3 fixtures where the 20 m circle touches one, two, three and four cells; when evaluate each position; then exactly the touched cells are captured, including those whose centre lies outside the circle.
-- **PET_CAPTURE-02** (integration): Given a player with three free captures and enough capturable ground; when confirm four captures on one UTC day; then three succeed, the fourth is refused without a change and the first capture after 00:00 UTC succeeds.
-- **PET_CAPTURE-03** (integration): Given one unowned, one rival, one own and one guild-mate cell inside reach; when capture once; then the unowned and rival cells change owner, the other two keep theirs and one capture is used.
-- **PET_CAPTURE-04** (integration): Given a circle that touches only own and guild-mate cells; when ask to capture; then a clear refusal, no changed cell and no capture used.
-- **PET_CAPTURE-05** (integration): Given two identical players in an active official round, one of whom adds three pet captures; when compare XP, Coins, goals, mastery, achievements, Frontier, league, guild and season totals; then Frontier, league and guild totals rise by exactly the captured cells, the Walk, Run and Cycle totals and every XP, Coin, goal, mastery, achievement and season reward total stay equal.
-- **PET_CAPTURE-06** (integration): Given a cell taken by a pet capture in an active round; when the same player later encloses it with a valid loop; then the combined totals count the cell once, the loop is its claim on that activity's board and it pays no capture XP for a cell already owned.
-- **PET_CAPTURE-07** (integration): Given one remaining capture shown on two devices; when confirm on both, lose the winning response and retry it; then one capture used, one receipt, one ownership change and a refreshed zero on the other device.
-- **PET_CAPTURE-08** (integration): Given a fix with 11 m accuracy, a fix 11 s old, a panned camera and a submission without the equipped unicorn; when ask to capture in each case; then no change and no capture used in any case.
-- **PET_CAPTURE-09** (ui): Given an idle Map with an equipped unicorn; when open the capture sheet, cancel, open it again and confirm; then the sheet shows the places, any revealed rival and captures left, cancelling uses nothing and focus returns to the unicorn button.
-- **PET_CAPTURE-10** (device): Given a recording walk on a physical phone; when capture once, lose signal, background and finish; then the walk keeps every sample and the same distance and loops as a control without the capture.
-- **PET_CAPTURE-11** (integration): Given a confirmed capture; when inspect stored rows and logs, then delete the account; then no submitted position exists, and the capture records and ownership are erased with the account.
-- **PET_CAPTURE-12** (integration): Given a capture through the server function in a municipality with an active round; when it is confirmed, and again while attribution fails; then the first scores in that municipality and nationally, the second still captures and its cells appear in no log.
+- **PET_CAPTURE-02** (integration): Given a player with three trips and enough capturable ground; when send the unicorn four times on one UTC day, each time after it is back; then three succeed, the fourth is refused without a change and the first trip after 00:00 UTC succeeds.
+- **PET_CAPTURE-03** (integration): Given one unowned, one rival, one own and one guild-mate cell inside reach; when send the unicorn once and let the trip end; then the unowned and rival cells change owner, the other two keep theirs and one trip is used.
+- **PET_CAPTURE-04** (integration): Given a circle that touches only own and guild-mate cells; when ask to send the unicorn; then a clear refusal, no changed cell and no trip used.
+- **PET_CAPTURE-05** (integration): Given two identical players in an active official round, one of whom adds three trips; when compare XP, Coins, goals, mastery, achievements, Frontier, league, guild and season totals; then Frontier, league and guild totals rise by exactly the captured cells, the Walk, Run and Cycle totals and every XP, Coin, goal, mastery, achievement and season reward total stay equal.
+- **PET_CAPTURE-06** (integration): Given a cell taken by a trip in an active round; when the same player later encloses it with a valid loop; then the combined totals count the cell once, the loop is its claim on that activity's board and it pays no capture XP for a cell already owned.
+- **PET_CAPTURE-07** (integration): Given one remaining trip shown on two devices; when confirm on both, lose the winning response and retry it; then one trip used, one pet out, one ownership change and a refreshed zero on the other device.
+- **PET_CAPTURE-08** (integration): Given a fix with 11 m accuracy, a fix 11 s old, a panned camera and a submission without the equipped unicorn; when ask to send the unicorn in each case; then no change and no trip used in any case.
+- **PET_CAPTURE-09** (ui): Given an idle Map with an equipped unicorn; when open the sheet, cancel, open it again and send the unicorn; then the sheet shows the places, any revealed rival, the 30 minutes and the trips left, cancelling uses nothing, sending uses one trip and changes no owner yet, and focus returns to the unicorn button.
+- **PET_CAPTURE-10** (device): Given a recording walk on a physical phone; when send the unicorn once, lose signal, background and finish; then the walk keeps every sample and the same distance and loops as a control without the trip.
+- **PET_CAPTURE-11** (integration): Given a finished trip; when inspect stored rows and logs, then delete the account; then no submitted position exists, and the trips and ownership are erased with the account.
+- **PET_CAPTURE-12** (integration): Given a trip through the server function in a municipality with an active round; when it ends, and again while attribution fails; then the first scores in that municipality and nationally, the second still captures and its cells appear in no log.
+- **PET_CAPTURE-13** (integration): Given a unicorn sent shortly before a round ends; when read ownership and standings during the 30 minutes and after them; then nothing changes until the trip ends, then the places count once in the round that is running then.
+- **PET_CAPTURE-14** (integration): Given a unicorn on a trip to three places; when a rival loops one after it left and uploads the walk later, the player loops another, and a second unicorn is sent to the third; then the rival and the player keep what they walked around, the player is paid XP for their loop, and of two unicorns the first one home gets the place.
+- **PET_CAPTURE-15** (integration): Given a trip whose every place was taken by others meanwhile; when it ends on the same UTC day, and again on the next one; then no place changes owner and the trip is given back to the day it was sent on, never as a fourth trip of the next day.
+- **PET_CAPTURE-16** (integration): Given a player with a registered phone; when one trip ends unseen and another is seen in the app before the alert leaves; then the first gives one inbox event and one alert that name no place, the second gives no alert, and the inbox filters of older apps return neither.
+- **PET_CAPTURE-17** (ui): Given a unicorn that is 18 minutes into its trip; when open the app again, then let the trip end while the app is closed and open it twice; then the button says 12 min, three fifths of the trail are rainbow, and the result opens by itself on the first opening only.
+
+## PET_GROWTH: A unicorn that reaches further
+
+Owner: Ismar. Milestone: M15. Status: **planned**.
+
+Goal: Widen the unicorn’s reach slowly through adventures made together.
+
+Rules:
+
+- Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_GROWTH. Targets under prototype/map/src unless qualified — pets/, progression/ReceiptHost.tsx and the pet trip migration.
+- Reach grows from 20 m to 30 m, one metre per step, after another 5, 10, 20, 30, 40, 50, 65, 80, 95 and 105 km together: 500 km in total. It never shrinks and never exceeds 30 m.
+- Only the confirmed distance of adventures finished while the pet was equipped, and after growth was switched on, counts. Walking and running count fully, cycling a third. Each adventure counts once and follows a corrected result. Trips, purchases, Coins and Gems never add distance.
+- The server works out the distance and the reach. A trip uses the reach at the moment the pet is sent.
+- Growth belongs to one player and one pet and is private. Deleting the account erases it.
+- The pet’s page shows the reach and the kilometres to the next metre. A new reach has one screen, after any reward, and never during an adventure. It is shown once on all devices together.
+- Approved design/pets/Pets.fig, trips.json frame IDs and 2× review exports T11 and T12.
+
+End result: A player who keeps walking with the unicorn reaches a little more ground, at the same pace for everyone.
+
+Dependencies: PETS, PET_CAPTURE, CYCLING.
+
+Acceptance scenarios:
+
+- **PET_GROWTH-01** (integration): Given a player who walks with and without the unicorn equipped; when confirm a walk, a run and a ride, confirm one of them twice, correct one and finish a trip; then only distance with the unicorn counts, once, cycling for a third, as corrected, and the trip adds nothing.
+- **PET_GROWTH-02** (domain): Given a unicorn just below and exactly at 5, 15, 35, 65, 105, 155, 220, 300, 395 and 500 km; when read its reach; then one more metre at each distance and not before, and 30 m from 500 km on.
+- **PET_GROWTH-03** (integration): Given a unicorn grown to 23 m and a request that names another reach or cells; when send it from a position that touches more places at 23 m than at 20 m; then the server uses 23 m and its own cells, and the request is refused when it names others.
+- **PET_GROWTH-04** (integration): Given a unicorn whose reach grew by two metres on another device; when open the app on both devices; then one screen shows the new reach once, and closing it never marks a reach that was not shown.
 
 ## GEMS: Gem balances and ledger
 
@@ -1612,19 +1649,19 @@ Acceptance scenarios:
 - **PREMIUM-03** (ui): Given an owned premium cosmetic; when return from preview offline; then show ownership, preserve existing outfit and require explicit online save.
 - **PREMIUM-04** (integration): Given an item is already granted while a purchase confirmation is open; when the player confirms the stale offer; then return owned with no second right or debit and preserve the original grant source.
 
-## PET_USES: Extra captures with Gems
+## PET_USES: Extra trips with Gems
 
 Owner: Ismar. Milestone: M17. Status: **planned**.
 
-Goal: Offer up to three extra captures a day for a clearly confirmed, rising Gem price.
+Goal: Offer up to three extra trips a day for a clearly confirmed, rising Gem price.
 
 Rules:
 
 - Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented and inactive until GEMS and SEASON_GEMS are active. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PET_USES. Targets under prototype/map/src unless qualified — pets/, economy/ and map/.
-- After the three free captures of PET_CAPTURE, extra captures that UTC day cost 5, 10 and 20 Gems. Six captures in total is the hard limit, with at most 35 Gems a day. Apply [use protocol](economy.md).
-- An extra capture has the reach, checks and ownership effect of a free one, but not its rank. Ownership may change. Store its own origin so no ranking counts it. Discovery, evidence, XP, rewards, competition and rank never do. No automatic or unconfirmed capture and no larger radius. On proven non-delivery reverse the failed charge and reprice later successful uses in original daily order without a second debit.
+- After the three free trips of PET_CAPTURE, extra trips that UTC day cost 5, 10 and 20 Gems. Six trips in total is the hard limit, with at most 35 Gems a day. One pet is out at a time, and Gems never shorten a trip. Apply [use protocol](economy.md).
+- An extra trip has the time, reach, checks and ownership effect of a free one, but not its rank. Ownership may change. Store its own origin so no ranking counts it. Discovery, evidence, XP, rewards, competition, rank and growth never do. No automatic or unconfirmed trip and no wider reach. A paid trip that ends without a place is given back with its Gems. On proven non-delivery reverse the failed charge and reprice later successful uses in original daily order without a second debit.
 - Every charge needs its own second confirmation with the price, the balance after it and the next price. The Gem action is never the highlighted default on the first sheet. Never offer a real-money purchase here.
-- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 11–15 and 19. Prices and balances in the frames are the approved trial values.
+- Approved design/pets/Pets.fig, screens.json frame IDs and 2× review exports 11–15 and 19 for the price, balance and confirmation. They were drawn for instant captures and must be redrawn for trips before this starts. Prices and balances in the frames are the approved trial values.
 
 End result: One confirmed attempt consumes exactly the quoted allowance or cost.
 
@@ -1636,11 +1673,11 @@ Acceptance scenarios:
 - **PET_USES-02** (integration): Given two devices showing the last free slot; when confirm concurrently then replay the winner; then one free receipt, no implicit charge, stale quote for the other.
 - **PET_USES-03** (integration): Given a paid quote crossing UTC midnight or a failed effect; when confirm and retry; then no debit or slot used and a new day starts free.
 - **PET_USES-04** (integration): Given a committed paid effect and lost response; when retry then replay an authorized reversal twice; then one effect, one refund to original buckets and no duplicated use.
-- **PET_USES-05** (integration): Given a free and an extra capture from the same position on identical isolated worlds; when compare both with a control without a pet; then both change exactly the same cells and reveal, only the free one scores, and discovery, XP, Coins and cooldowns match the control.
-- **PET_USES-06** (integration): Given an equipped unicorn near 100 unowned cells; when attempt a capture without confirmation or with a larger radius in any mode; then zero changed cells, XP, fog or standings.
+- **PET_USES-05** (integration): Given a free and an extra trip from the same position on identical isolated worlds; when compare both with a control without a pet; then both change exactly the same cells and reveal, only the free one scores, and discovery, XP, Coins and cooldowns match the control.
+- **PET_USES-06** (integration): Given an equipped unicorn near 100 unowned cells; when attempt a trip without confirmation or with a wider reach in any mode; then zero changed cells, XP, fog or standings.
 - **PET_USES-07** (device): Given a connected player confirming with Reduce Motion; when close the app during the response and reopen; then one accessible receipt and no repeated effect or spend.
 - **PET_USES-08** (integration): Given 5 and 10 Gems charged in sequence after free uses, with the first effect proven undelivered; when the compensating job runs twice after the second success; then refund 10 in total, leave one 5-Gem extra use and quote 10 for the next extra that day.
-- **PET_USES-09** (ui): Given three free captures used and a balance of 3 Gems; when open the capture sheet; then the price and balance are shown, nothing can be charged and no purchase is offered.
+- **PET_USES-09** (ui): Given three free trips used and a balance of 3 Gems; when open the unicorn’s sheet; then the price and balance are shown, nothing can be charged and no purchase is offered.
 
 ## TERRITORY_STYLE: Revealed territory customization
 

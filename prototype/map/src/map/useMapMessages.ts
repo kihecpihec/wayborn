@@ -16,7 +16,7 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     reduceMotion,
     look,
     pet,
-    petCapture,
+    petTrip,
     discovery,
     territory,
     capture,
@@ -43,8 +43,8 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
   }, [point, path, segments, phase, weak, top, bottom, attribution, compact, recenter, focus, pixel, reduceMotion, look, pet, send]);
 
   useEffect(() => {
-    send?.({ type: "wayborn-pet", pet: petCapture ?? null });
-  }, [petCapture, send]);
+    send?.({ type: "wayborn-pet", pet: petTrip ?? null });
+  }, [petTrip, send]);
 
   const { confirmed, provisional } = discovery ?? {};
   useEffect(() => {

@@ -52,9 +52,9 @@ export function socialApi(accountId: string) {
       call<Status>(accountId, "capture_shape_attach", { p_expedition: expeditionId, p_silhouette: silhouette }),
     inbox: (filter: InboxFilter, before?: { at: number; id: string }) =>
       call<InboxPage>(accountId, "inbox_view", {
-        // "all_kinds" also returns season starts (NOTIFY-13); older apps keep "everything", which never sends a kind
-        // they cannot draw. A server without it treats it like "all".
-        p_kind: filter === "all" ? "all_kinds" : filter,
+        // "all_with_pets" also returns season starts (NOTIFY-13) and trips (NOTIFY-15); older apps keep their own filters,
+        // which never send a kind they cannot draw. A server without it treats it like "all".
+        p_kind: filter === "all" ? "all_with_pets" : filter,
         ...(before ? { p_before_at: before.at, p_before_id: before.id } : {}),
       }, page => Array.isArray(page.events) && typeof page.hasMore === "boolean"),
     unread: () => call<number>(accountId, "inbox_unread", undefined, Number.isInteger),

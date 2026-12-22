@@ -436,7 +436,7 @@
       ]
     },
     "NOTIFY": {
-      "digest": "3944df7347d90489d03829405738bdafb1786fe27ee23c62c2622f3c533eb378",
+      "digest": "719b256bb623870abccbf3f540985edf37104c2d697427dd05699856fad342e0",
       "status": "planned",
       "scenarios": [
         "NOTIFY-01",
@@ -452,7 +452,8 @@
         "NOTIFY-11",
         "NOTIFY-12",
         "NOTIFY-13",
-        "NOTIFY-14"
+        "NOTIFY-14",
+        "NOTIFY-15"
       ]
     },
     "COMPETITION": {
@@ -685,7 +686,7 @@
       ]
     },
     "PETS": {
-      "digest": "6a19be25cd6724864a0a271f0697d79ec38edb54046f131cc0d05d4e25cddcb1",
+      "digest": "89688944af9bee3094435d9e78c5ff5031b67fa2086aa3ce5284714c0438325f",
       "status": "planned",
       "scenarios": [
         "PETS-01",
@@ -696,7 +697,7 @@
       ]
     },
     "PET_CAPTURE": {
-      "digest": "33c157a23f0a6ca33a8df6f43df682229bb850cc7910c4c7c11208e85fab04cd",
+      "digest": "2159c641651859cd7bfdd6070e88535bffdf69e30015681024f5b8ea51f1ec01",
       "status": "planned",
       "scenarios": [
         "PET_CAPTURE-01",
@@ -710,7 +711,22 @@
         "PET_CAPTURE-09",
         "PET_CAPTURE-10",
         "PET_CAPTURE-11",
-        "PET_CAPTURE-12"
+        "PET_CAPTURE-12",
+        "PET_CAPTURE-13",
+        "PET_CAPTURE-14",
+        "PET_CAPTURE-15",
+        "PET_CAPTURE-16",
+        "PET_CAPTURE-17"
+      ]
+    },
+    "PET_GROWTH": {
+      "digest": "fb3d672e56263b89d91db0c342f40c32d4efd9fbc37ea237d03a3b2b78ca65bf",
+      "status": "planned",
+      "scenarios": [
+        "PET_GROWTH-01",
+        "PET_GROWTH-02",
+        "PET_GROWTH-03",
+        "PET_GROWTH-04"
       ]
     },
     "GEMS": {
@@ -745,7 +761,7 @@
       ]
     },
     "PET_USES": {
-      "digest": "b23fef3787a36771986fb499a5c2876652d532717aaafb0b36e15a451775db1f",
+      "digest": "15dd942fa8e7ac863505407506166aebec958901109be6a4997bfa7942d5fec8",
       "status": "planned",
       "scenarios": [
         "PET_USES-01",

@@ -1,5 +1,6 @@
 // Pure rules for the social screens: card and inbox copy, grouping, the silhouette codec, quiet-hour
 // times and the feed's no-longer-shared notice. No React, so Node tests run it.
+import { countLabel } from "../progression/model";
 import { formatArea, formatPlaces } from "../progressDisplay";
 import { guildEventText } from "../guild/model";
 import type { Card, InboxEvent, InboxKind } from "./types";
@@ -66,6 +67,7 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
     case "territory_loss":
       return { title: "Territory changed", detail: formatArea(event.areaM2 ?? 0) };
     case "guild_result": return {title:"Frontier results",detail:""};
+    case "pet_back": return { title: "Your unicorn is back", detail: event.count ? `${countLabel(event.count, "place")} captured` : "No places this time" };
     case "season_start": return { title: "The Frontier is open", detail: "New season has started" };
     case "guild_disqualified": return {title:"Competition update",detail:"A moderation decision affected your round."};
     case "territory_reset":

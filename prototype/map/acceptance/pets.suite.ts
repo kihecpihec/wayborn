@@ -6,8 +6,9 @@ import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cellToLatLng, gridDisk, gridPathCells, latLngToCell } from "h3-js";
+import { claimOwn } from "./pushClaim.ts";
 
-// PETS and PET_CAPTURE (D31, changes 0048 and 0049) against the real local Supabase and the served `pets` function. Expected
+// PETS, PET_CAPTURE and PET_GROWTH (D31, changes 0048 to 0050) against the real local Supabase and the served `pets` function. Expected
 // values are written out from the approved scenarios, never taken from the functions under test. Pets are switched on
 // for this suite only and off again afterwards. Municipalities are a synthetic fixture, as in scoreboard.suite.ts.
 
@@ -78,10 +79,23 @@ const take = (count: number) => {
   return pool.slice(next, (next += count));
 };
 const owner = (cell: string) => sql(`select owner_id from public.territory where cell = '${cell}'`);
-const commit = (p: Player, cells: string[], key: string = randomUUID(), refuse: string | null = null) =>
-  rpc(admin, "pet_capture_commit", { p_user: p.id, p_key: key, p_pet: "unicorn", p_cells: cells, p_refuse: refuse });
+/** Sends the unicorn for these places, as the `pets` function does once it has turned a position into places. */
+const leave = (p: Player, cells: string[], key: string = randomUUID(), refuse: string | null = null, reach = 20) =>
+  rpc(admin, "pet_trip_send", { p_user: p.id, p_key: key, p_pet: "unicorn", p_reach: reach, p_cells: cells, p_refuse: refuse });
+/** The trip's time is over. Nothing else about it moves, so what happened since it was sent keeps its order. */
+const elapse = (p: Player) => sql(`update pet_trip set due_at = sent_at + 1 where user_id = '${p.id}' and settled_at is null`);
+async function comeBack(p: Player): Promise<Result> {
+  elapse(p);
+  assert.equal((await rpc(admin, "pet_trips_tick")).failed, 0);
+  return JSON.parse(sql(`select receipt from pet_trip where user_id = '${p.id}' order by settled_at desc, sent_at desc limit 1`));
+}
+/** A whole trip: sent, out for its time and back. */
+async function commit(p: Player, cells: string[], key?: string, refuse?: string | null): Promise<Result> {
+  const sent = await leave(p, cells, key, refuse);
+  return sent.status === "ok" && !sent.replayed ? { status: "ok", receipt: await comeBack(p), left: await left(p) } : sent;
+}
 async function send(p: Player, body: Record<string, unknown>) {
-  const response = await fetch(`${url}/functions/v1/pets/capture`, {
+  const response = await fetch(`${url}/functions/v1/pets/trip`, {
     method: "POST",
     headers: { Authorization: `Bearer ${p.token}`, apikey: status.PUBLISHABLE_KEY, "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -92,7 +106,7 @@ const position = (cell: string, extra: Record<string, unknown> = {}) => {
   const [latitude, longitude] = cellToLatLng(cell);
   return { key: randomUUID(), pet: "unicorn", latitude, longitude, accuracyM: 5, ageMs: 1_000, ...extra };
 };
-const left = async (p: Player) => (await pets(p)).capture.left as number;
+const left = async (p: Player) => (await pets(p)).trip.left as number;
 
 let clock = Date.now() - 3_000_000;
 type Loop = { mode?: "walk" | "run" | "cycle"; at?: number; finished?: number; meters?: number };
@@ -172,7 +186,7 @@ describe("activation", () => {
     assert.equal((await rpc(admin, "pets_activate")).status, "ok");
     assert.deepEqual(await rpc(admin, "pets_activate"), { status: "ok", granted: 0 });
     const v = await pets(veteran);
-    assert.deepEqual([v.level, v.pets.map((x: Result) => [x.id, x.owned]), v.equipped, v.capture], [5, [["unicorn", true]], null, null]);
+    assert.deepEqual([v.level, v.pets.map((x: Result) => [x.id, x.owned]), v.equipped, v.trip], [5, [["unicorn", true]], null, null]);
     assert.deepEqual(v.receipts.map((g: Result) => [g.kind, g.ref, g.origin]), [["pet", "unicorn", "history"]]);
     assert.equal(sql(`select count(*) from pet_right where user_id = '${veteran.id}'`), "1");
     assert.equal(sql(`select count(*) from reward_grants where user_id = '${veteran.id}' and kind = 'pet'`), "1");
@@ -194,12 +208,13 @@ describe("activation", () => {
 
   test("clients cannot read pet tables or call the service functions", async () => {
     const p = await rider();
-    for (const table of ["pet_right", "pet_loadout", "pet_config", "pet_use_day", "pet_definition", "pet_use_policy"])
+    for (const table of ["pet_right", "pet_loadout", "pet_config", "pet_use_day", "pet_definition", "pet_use_policy", "pet_trip", "pet_bond", "pet_bond_walk"])
       assert.ok((await p.client.from(table).select("*")).error, table);
     assert.ok((await p.client.from("pet_use").select("receipt")).error, "receipts are not selectable");
     for (const [name, args] of [
       ["pets_activate", {}], ["pet_capture_activate", {}],
-      ["pet_capture_commit", { p_user: p.id, p_key: randomUUID(), p_pet: "unicorn", p_cells: take(1) }],
+      ["pet_trip_send", { p_user: p.id, p_key: randomUUID(), p_pet: "unicorn", p_reach: 20, p_cells: take(1) }],
+      ["pet_trip_reach", { p_user: p.id }], ["pet_trip_settle", { p_user: p.id }], ["pet_trip_state", { p_user: p.id }], ["pet_trips_tick", {}],
       ["pet_settle", { p_user: p.id, p_level: 5, p_origin: "sync" }],
     ] as const) assert.ok((await p.client.rpc(name, args)).error, name);
     const anon = createClient(url, status.PUBLISHABLE_KEY, options);
@@ -266,26 +281,26 @@ describe("ownership", () => {
 });
 
 describe("capture", () => {
-  test("PET_CAPTURE-02 three captures succeed, the fourth changes nothing and the next UTC day starts with three", async () => {
+  test("PET_CAPTURE-02 three trips succeed, the fourth changes nothing and the next UTC day starts with three", async () => {
     const p = await rider();
     const cells = take(5);
     for (const [i, cell] of cells.slice(0, 3).entries()) {
       const done = await commit(p, [cell]);
-      assert.deepEqual([done.status, done.receipt.cells, done.receipt.capture.left], ["ok", [cell], 2 - i]);
+      assert.deepEqual([done.status, done.receipt.cells, done.left], ["ok", [cell], 2 - i]);
       assert.equal(owner(cell), p.id);
     }
     const refused = await commit(p, [cells[3]]);
-    assert.deepEqual([refused.status, refused.capture.left, owner(cells[3])], ["limit", 0, ""]);
-    const midnight = new Date(refused.capture.resetsAt);
-    assert.deepEqual([midnight.getUTCHours(), midnight.getUTCMinutes(), refused.capture.resetsAt > Date.now(), refused.capture.resetsAt - Date.now() <= 86_400_000], [0, 0, true, true]);
+    assert.deepEqual([refused.status, refused.trip.left, owner(cells[3])], ["limit", 0, ""]);
+    const midnight = new Date(refused.trip.resetsAt);
+    assert.deepEqual([midnight.getUTCHours(), midnight.getUTCMinutes(), refused.trip.resetsAt > Date.now(), refused.trip.resetsAt - Date.now() <= 86_400_000], [0, 0, true, true]);
     // Midnight passes: everything used so far belongs to yesterday.
-    sql(`update pet_use_day set day = day - 1 where user_id = '${p.id}'; update pet_use set day = day - 1 where user_id = '${p.id}'`);
+    sql(`update pet_use_day set day = day - 1 where user_id = '${p.id}'; update pet_use set day = day - 1 where user_id = '${p.id}'; update pet_trip set day = day - 1 where user_id = '${p.id}'`);
     assert.equal(await left(p), 3, "never more than three");
     const today = await commit(p, [cells[4]]);
-    assert.deepEqual([today.status, today.receipt.capture.left], ["ok", 2]);
+    assert.deepEqual([today.status, today.left], ["ok", 2]);
   });
 
-  test("PET_CAPTURE-03 takes the open and the rival's place, leaves its own and a guild mate's, and uses one capture", async () => {
+  test("PET_CAPTURE-03 takes the open and the rival's place, leaves its own and a guild mate's, and uses one trip", async () => {
     const [p, mate, rival, viewer] = [await rider(), await player(), await player(), await player()];
     const guild = await guildOf(p);
     assert.equal((await rpc(mate.client, "guild_request", { p_guild: guild })).status, "joined");
@@ -297,7 +312,7 @@ describe("capture", () => {
     const before = Number(sql(`select coalesce(cursor, 0) from progress where user_id = '${p.id}'`));
     const done = await commit(p, [open, theirs, own, mates]);
     assert.equal(done.status, "ok");
-    assert.deepEqual([done.receipt.cells, done.receipt.fromRivals, done.receipt.capture.left], [[open, theirs].sort(), [{ name: rival.name, cells: 1 }], 2]);
+    assert.deepEqual([done.receipt.cells, done.receipt.fromRivals, done.left], [[open, theirs].sort(), [{ name: rival.name, cells: 1 }], 2]);
     assert.deepEqual([open, theirs, own, mates].map(owner), [p.id, p.id, p.id, mate.id]);
     assert.equal(sql(`select captured_at from territory where cell = '${own}'`), held, "own ground is not renewed");
     // Every device learns the revealed ground from the ordered page older apps already read.
@@ -310,19 +325,19 @@ describe("capture", () => {
     assert.equal(sql(`select payload->>'count' from inbox_events where user_id = '${rival.id}' and kind = 'territory_loss'`), "1");
   });
 
-  test("PET_CAPTURE-04 only own and guild ground is a clear refusal without a used capture", async () => {
+  test("PET_CAPTURE-04 only own and guild ground is a clear refusal without a used trip", async () => {
     const [p, mate] = [await rider(), await player()];
     assert.equal((await rpc(mate.client, "guild_request", { p_guild: await guildOf(p) })).status, "joined");
     const [own, mates] = take(2);
     await loop(p, [own]);
     await loop(mate, [mates]);
     const refused = await commit(p, [own, mates]);
-    assert.deepEqual([refused.status, refused.capture.left], ["nothing", 3]);
+    assert.deepEqual([refused.status, refused.trip.left], ["nothing", 3]);
     assert.deepEqual([owner(own), owner(mates)], [p.id, mate.id]);
     assert.equal(sql(`select count(*) from pet_use where user_id = '${p.id}'`), "0");
   });
 
-  test("PET_CAPTURE-05 three pet captures raise every rank by their places and nothing else", async () => {
+  test("PET_CAPTURE-05 three trips raise every rank by their places and nothing else", async () => {
     const [a, b, victim] = [await rider(), await rider(), await player()];
     const guilds = [await crew(a), await crew(b)];
     for (const p of [a, b]) await competitor(p);
@@ -405,14 +420,15 @@ describe("capture", () => {
     assert.deepEqual([await points(p, c), claims(), board("walk"), board("run")], [1, "1", "1", "0"], "once");
     assert.equal(sql(`select origin from territory where cell = '${cell}'`), "adventure");
 
-    // The loop closed just before the capture, inside the same adventure: it still counts.
+    // The loop closed just before the send, inside the adventure that ends after the trip: it took the ground first, so it
+    // is paid and counted like any loop.
     const closed = Date.now();
     await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal((await commit(p, [early])).status, "ok");
     const heldSince = Number(sql(`select captured_at from territory where cell = '${early}'`));
     assert.ok(heldSince > closed);
     const during = await loop(p, [early], { at: closed, finished: Date.now() + 1_000 });
-    assert.equal(during.capture.takenCells, 0);
+    assert.deepEqual([during.capture.takenCells, during.capture.xp, during.capture.fromRivals], [1, 10, []]);
     assert.deepEqual([await points(p, c), board("walk")], [2, "2"]);
     assert.equal(Number(sql(`select captured_at from territory where cell = '${early}'`)), heldSince, "time never runs back");
   });
@@ -428,29 +444,36 @@ describe("capture", () => {
     assert.equal(owner(cell), p.id);
   });
 
-  test("PET_CAPTURE-07 two phones share the last capture and a retry returns the first receipt", async () => {
+  test("PET_CAPTURE-07 two phones share the last trip and a retry finds the trip that left", async () => {
     const p = await rider();
     const cells = take(5);
     await commit(p, [cells[0]]);
     await commit(p, [cells[1]]);
     const keys = [randomUUID(), randomUUID()];
-    const answers = await Promise.all([commit(p, [cells[2]], keys[0]), commit(p, [cells[3]], keys[1])]);
-    assert.deepEqual(answers.map((x) => x.status).sort(), ["limit", "ok"]);
+    const answers = await Promise.all([leave(p, [cells[2]], keys[0]), leave(p, [cells[3]], keys[1])]);
+    assert.deepEqual(answers.map((x) => x.status).sort(), ["away", "ok"]);
     const won = answers.findIndex((x) => x.status === "ok");
+    // Both phones know the same trip and that none is left.
+    for (const answer of answers) assert.deepEqual([answer.trip.away.cells, answer.trip.left], [[cells[2 + won]], 0]);
     // The response was lost: the same key again, even with a position that has aged.
-    const retry = await commit(p, [cells[4]], keys[won]);
-    assert.deepEqual([retry.status, retry.replayed, retry.receipt], ["ok", true, answers[won].receipt]);
-    assert.deepEqual(await commit(p, [], keys[won], "stale_fix"), retry);
+    const retry = await leave(p, [cells[4]], keys[won]);
+    assert.deepEqual([retry.status, retry.replayed, retry.trip], ["ok", true, answers[won].trip]);
+    assert.deepEqual(await leave(p, [], keys[won], "stale_fix"), retry);
+    const receipt = await comeBack(p);
+    assert.deepEqual([(await leave(p, [cells[4]], keys[won])).trip.back, receipt.cells], [receipt, [cells[2 + won]]], "the key still names its trip");
     assert.deepEqual([owner(cells[4]), owner(cells[3 - won])], ["", ""]);
     assert.equal(sql(`select count(*) from pet_use where user_id = '${p.id}'`), "3");
-    assert.equal(await left(p), 0);
-    // Two copies of one request at once are one capture too.
+    assert.equal((await leave(p, [cells[4]])).status, "limit");
+    // Two copies of one request at once are one trip, and so are two calls that end it.
     const twin = await rider();
     const key = randomUUID();
     const [cell] = take(1);
-    const both = await Promise.all([commit(twin, [cell], key), commit(twin, [cell], key)]);
+    const both = await Promise.all([leave(twin, [cell], key), leave(twin, [cell], key)]);
     assert.deepEqual(both.map((x) => x.replayed).sort(), [false, true]);
-    assert.equal(await left(twin), 2);
+    elapse(twin);
+    await Promise.all([rpc(admin, "pet_trips_tick"), pets(twin), pets(twin), rpc(admin, "pet_trips_tick")]);
+    assert.deepEqual([owner(cell), await left(twin), sql(`select count(*) from pet_use where user_id = '${twin.id}'`)], [twin.id, 2, "1"]);
+    assert.equal(sql(`select count(*) from inbox_events where user_id = '${twin.id}' and kind = 'pet_back'`), "1");
   });
 
   test("PET_CAPTURE-08 a weak, old or unusable position, or no equipped unicorn, changes nothing", async () => {
@@ -473,7 +496,7 @@ describe("capture", () => {
     assert.deepEqual([await left(p), await left(nameless)], [3, 3]);
   });
 
-  test("PET_CAPTURE-11 the position is stored nowhere, and deleting the account erases the captures and the ground", async () => {
+  test("PET_CAPTURE-11 the position is stored nowhere, and deleting the account erases the trips and the ground", async () => {
     const [p, rival] = [await rider(), await player()];
     // Three places meet where the frozen fixture stands (src/pets.test.ts); here only the server's answer matters.
     const [a, b] = [take(1)[0], origin];
@@ -482,14 +505,17 @@ describe("capture", () => {
     const body = position(a, { latitude: latitude + 0.0000123, longitude: longitude + 0.0000123 });
     const done = await send(p, body);
     assert.deepEqual([done.status, done.body.status], [200, "ok"]);
-    assert.ok(done.body.receipt.cells.length >= 1);
+    const receipt = await comeBack(p);
+    assert.ok(receipt.cells.length >= 1);
     const stored = sql(`select coalesce(string_agg(x, ' '), '') from (
       select to_jsonb(t)::text as x from pet_use t where user_id = '${p.id}' union all
+      select to_jsonb(t)::text from pet_trip t where user_id = '${p.id}' union all
+      select to_jsonb(t)::text from inbox_events t where user_id = '${p.id}' union all
       select to_jsonb(t)::text from pet_use_day t where user_id = '${p.id}' union all
       select to_jsonb(t)::text from capture_transfers t where to_owner = '${p.id}' union all
       select to_jsonb(t)::text from inbox_events t where actor_id = '${p.id}') s`);
-    assert.ok(stored.includes(done.body.receipt.id));
-    for (const text of [stored, JSON.stringify(done.body)])
+    assert.ok(stored.includes(receipt.id));
+    for (const text of [stored, JSON.stringify(done.body), JSON.stringify(receipt)])
       for (const value of [body.latitude, body.longitude] as number[]) assert.ok(!text.includes(String(Math.abs(value)).slice(0, 8)), "no position");
     // The function's only log lines name a failed step and a status, nothing about the player or the place.
     const logs = readFileSync(new URL("../../../supabase/functions/pets/index.ts", import.meta.url), "utf8").match(/console\..*/g);
@@ -497,12 +523,12 @@ describe("capture", () => {
 
     assert.ifError((await admin.auth.admin.deleteUser(p.id)).error);
     created.splice(created.indexOf(p.id), 1);
-    for (const table of ["pet_use", "pet_use_day", "pet_right", "pet_loadout", "capture_reveals"])
+    for (const table of ["pet_use", "pet_use_day", "pet_trip", "pet_bond", "pet_bond_walk", "pet_right", "pet_loadout", "capture_reveals"])
       assert.equal(sql(`select count(*) from ${table} where user_id = '${p.id}'`), "0", table);
     assert.equal(sql(`select count(*) from territory where owner_id = '${p.id}'`), "0");
   });
 
-  test("PET_CAPTURE-12 the served function attributes the places, and a capture survives a failed attribution", async () => {
+  test("PET_CAPTURE-12 the served function attributes the places, and a trip survives a failed attribution", async () => {
     // A real (non-fixture) release: one municipality around this run's patch of ocean. Removed again below.
     const version = `${release}-real`;
     const [latitude, longitude] = cellToLatLng(origin);
@@ -519,15 +545,16 @@ describe("capture", () => {
       assert.equal((await c.tick()).started, 1);
       const first = await send(p, position(take(1)[0]));
       assert.equal(first.body.status, "ok");
-      const cells = first.body.receipt.cells.length as number;
+      const cells = (await comeBack(p)).cells.length as number;
       assert.ok(cells >= 1);
       assert.deepEqual([await points(p, c), await points(p, c, "SI")], [cells, cells]);
 
       sql(`revoke execute on ${mapping} from service_role`);
       const second = await send(p, position(pool[pool.length - 1]));
       assert.deepEqual([second.status, second.body.status], [200, "ok"]);
-      assert.equal(owner(second.body.receipt.cells[0]), p.id);
-      assert.equal(sql(`select count(*) from cell_regions where version = '${version}' and cell = '${second.body.receipt.cells[0]}'`), "0");
+      const [place] = (await comeBack(p)).cells;
+      assert.equal(owner(place), p.id);
+      assert.equal(sql(`select count(*) from cell_regions where version = '${version}' and cell = '${place}'`), "0");
     } finally {
       sql(`grant execute on ${mapping} to service_role`);
       for (const id of rounds) await admin.from("competitions").delete().eq("id", id);
@@ -536,5 +563,193 @@ describe("capture", () => {
            delete from boundary_masks where version = '${version}'; delete from municipalities where version = '${version}';
            delete from boundary_releases where version = '${version}'`);
     }
+  });
+
+  test("PET_CAPTURE-13 nothing changes for 30 minutes, then the places count in the round that is running", async () => {
+    const p = await competitor(await rider());
+    const [a, b, late] = attribute(take(3));
+    const sent = await leave(p, [a, b]);
+    const { away } = sent.trip;
+    assert.deepEqual([away.dueAt - away.sentAt, away.cells, away.reachM, sent.trip.left], [1_800_000, [a, b].sort(), 20, 2]);
+    assert.ok(Math.abs(away.sentAt - Date.now()) < 5_000);
+    // One pet out at a time, and neither the schedule nor the app ends a trip early.
+    const second = await leave(p, [late]);
+    assert.deepEqual([second.status, second.trip.away.id, second.trip.left], ["away", away.id, 2]);
+    await rpc(admin, "pet_trips_tick");
+    assert.deepEqual([(await pets(p)).trip.away.id, (await pets(p)).trip.back, owner(a)], [away.id, null, ""]);
+    // The round starts while the unicorn is out.
+    const c = await round();
+    assert.equal((await c.tick()).started, 1);
+    assert.equal(await points(p, c), 0);
+    // Without the schedule the player's own app ends it.
+    elapse(p);
+    const { trip } = await pets(p);
+    assert.deepEqual([trip.away, trip.back.id, trip.back.cells, trip.back.faster], [null, away.id, [a, b].sort(), []]);
+    assert.deepEqual([owner(a), owner(b), await points(p, c)], [p.id, p.id, 2]);
+    assert.equal((await rpc(p.client, "pet_trip_seen", { p_trip: away.id })).status, "ok");
+    assert.equal((await pets(p)).trip.back, null, "shown once");
+    assert.equal((await leave(p, [late])).status, "ok");
+  });
+
+  test("PET_CAPTURE-14 whoever walks around a place after the unicorn left keeps it, also when the walk arrives later", async () => {
+    const [p, luka, mate] = [await rider(), await player(), await player()];
+    assert.equal((await rpc(mate.client, "guild_request", { p_guild: await guildOf(p) })).status, "joined");
+    const [before, early, late, own, mates] = take(5);
+    // Only on revealed ground does the player learn a name.
+    sql(`insert into capture_reveals (user_id, cell) values ('${p.id}', '${early}')`);
+    await loop(luka, [before], { at: Date.now() - 60_000 });
+    const sent = (await leave(p, [before, early, late, own, mates])).trip.away.sentAt as number;
+    await loop(luka, [early], { at: sent + 1 });
+    await loop(p, [own], { at: sent + 1 });
+    await loop(mate, [mates], { at: sent + 1 });
+    const receipt = await comeBack(p);
+    assert.deepEqual(receipt.cells, [before, late].sort());
+    assert.deepEqual(receipt.faster, [{ by: "guild", name: null, cells: 1 }, { by: "player", name: luka.name, cells: 1 }, { by: "you", name: null, cells: 1 }]);
+    assert.deepEqual([before, early, late, own, mates].map(owner), [p.id, luka.id, p.id, p.id, mate.id]);
+    assert.equal(await left(p), 2);
+    // Luka closed this loop while the unicorn was out and uploads it now.
+    const uploaded = await loop(luka, [late], { at: sent + 2, finished: Date.now() });
+    assert.deepEqual([uploaded.capture.takenCells, owner(late)], [1, luka.id]);
+    assert.ok(Number(sql(`select count(*) from inbox_events where user_id = '${p.id}' and kind = 'territory_loss'`)) >= 1);
+    // An older walk is not faster.
+    await loop(luka, [before], { at: sent - 1, finished: Date.now() });
+    assert.equal(owner(before), p.id);
+  });
+
+  test("PET_CAPTURE-14 the player's own loop during the trip is paid, and of two unicorns the first one home wins", async () => {
+    const p = await rider();
+    const [cell, shared] = take(2);
+    const xp = () => Number(sql(`select xp from progress where user_id = '${p.id}'`));
+    const sent = (await leave(p, [cell])).trip.away.sentAt as number;
+    await comeBack(p);
+    const start = xp();
+    // The walk ends after the unicorn is back, but its loop was closed before.
+    const walked = await loop(p, [cell], { at: sent, finished: Date.now() });
+    assert.deepEqual([walked.capture.takenCells, walked.capture.xp, walked.capture.fromRivals, xp() - start], [1, 10, [], 10]);
+    const again = await loop(p, [cell], { at: Date.now() + 1_000 });
+    assert.deepEqual([again.capture.takenCells, again.capture.xp], [0, 0], "own ground pays nothing");
+
+    const rival = await rider();
+    await leave(rival, [shared]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await leave(p, [shared]);
+    assert.deepEqual((await comeBack(rival)).cells, [shared]);
+    const second = await comeBack(p);
+    assert.deepEqual([second.cells, second.faster, owner(shared)], [[], [{ by: "pet", name: null, cells: 1 }], rival.id]);
+  });
+
+  test("PET_CAPTURE-15 a trip that brings nothing home is given back, but never as a fourth trip tomorrow", async () => {
+    const [p, luka] = [await rider(), await player()];
+    const [cell, other] = take(2);
+    let sent = (await leave(p, [cell])).trip;
+    assert.equal(sent.left, 2);
+    await loop(luka, [cell], { at: sent.away.sentAt + 1 });
+    const cursor = () => sql(`select cursor from progress where user_id = '${p.id}'`);
+    const before = cursor();
+    const receipt = await comeBack(p);
+    assert.deepEqual([receipt.cells, receipt.returned, await left(p), cursor()], [[], true, 3, before]);
+    assert.equal(sql(`select count(*) from pet_use where user_id = '${p.id}'`), "0");
+    // Sent before midnight, back after it: the day it belonged to is over.
+    sent = (await leave(p, [other])).trip;
+    await loop(luka, [other], { at: sent.away.sentAt + 1 });
+    sql(`update pet_use_day set day = day - 1 where user_id = '${p.id}'; update pet_trip set day = day - 1 where user_id = '${p.id}'`);
+    assert.deepEqual([(await comeBack(p)).returned, await left(p)], [false, 3]);
+    assert.equal(sql(`select free_used from pet_use_day where user_id = '${p.id}'`), "0");
+  });
+
+  test("PET_CAPTURE-16 one notification per trip names no place, and none is sent once the player has seen it", async () => {
+    const p = await rider();
+    const token = `ExponentPushToken[pet-${randomUUID().slice(0, 12)}]`;
+    assert.equal((await rpc(p.client, "push_token_register", { p_token: token, p_platform: "ios" })).status, "ok");
+    const mine = () => claimOwn(admin, (t) => t === token);
+    const cells = take(4);
+    await leave(p, cells.slice(0, 3));
+    assert.deepEqual(await mine(), [], "nothing while it is out");
+    const receipt = await comeBack(p);
+    await rpc(admin, "pet_trips_tick");
+    const [push, ...rest] = (await mine()) as Result[];
+    assert.deepEqual([push.title, push.body, push.link, push.count, rest.length], ["Your unicorn is back", "It captured 3 places for you.", "/pet-trip", 1, 0]);
+    assert.ok(![...cells, receipt.id, p.name].some((x) => JSON.stringify(push).includes(x)), "no place, trip or name");
+    const inbox = async (kind: string) => ((await rpc(p.client, "inbox_view", { p_kind: kind })).events as Result[]).filter((e) => e.kind === "pet_back");
+    assert.deepEqual((await inbox("all_with_pets")).map((e) => [e.count, e.actor, e.read]), [[3, null, false]]);
+    for (const older of ["all_kinds", "everything", "every", "territory", "friends", "guild"]) assert.deepEqual(await inbox(older), [], older);
+    assert.equal((await rpc(p.client, "pet_trip_seen", { p_trip: receipt.id })).status, "ok");
+    assert.equal((await inbox("all_with_pets"))[0].read, true);
+    // Seen in the app before the push left: no alert. One place reads as one.
+    const next = await commit(p, [cells[3]]);
+    sql(`update push_outbox o set next_attempt_at = now() from inbox_events e where e.id = o.event_id and e.user_id = '${p.id}'`);
+    await rpc(p.client, "pet_trip_seen", { p_trip: next.receipt.id });
+    assert.deepEqual(await mine(), []);
+    const other = await player();
+    assert.equal((await rpc(other.client, "pet_trip_seen", { p_trip: next.receipt.id })).status, "not_found");
+  });
+});
+
+describe("growth", () => {
+  const growth = async (p: Player) => (await pets(p)).pets[0].growth as Result;
+
+  test("PET_GROWTH-01 confirmed distance with the unicorn counts once, cycling for a third, and nothing before it", async () => {
+    const p = await player(1_000);
+    const at = Date.now() + 1_000;
+    const walk = (extra: Loop = {}) => loop(p, take(1), { at, ...extra });
+    await walk({ meters: 4_000 });
+    assert.deepEqual(await growth(p), { metres: 0, reachM: 20, fromMetres: 0, nextMetres: 5_000, maxReachM: 30, seenReachM: 20 }, "the unicorn was at home");
+    assert.equal((await save(p, "unicorn", 0)).status, "ok");
+    await walk({ meters: 3_000 });
+    await walk({ meters: 1_000, mode: "run" });
+    await walk({ meters: 2_997, mode: "cycle" });
+    assert.deepEqual([(await growth(p)).metres, (await growth(p)).reachM], [4_999, 20]);
+    // An adventure from before growth began adds nothing, and a trip never does.
+    await walk({ at: Number(sql("select growth_from from pet_config")) - 1, meters: 9_000 });
+    await commit(p, take(1));
+    assert.equal((await growth(p)).metres, 4_999);
+    // The same adventure confirmed twice counts once; a corrected result corrects the distance.
+    const id = randomUUID();
+    const same = () => rpc(admin, "finalize_expedition", {
+      p_user: p.id, p_id: id, p_content_hash: "e".repeat(64), p_mode: "walk", p_rules_version: "h3-walk-segments-v1", p_started_at: at - 1_000, p_finished_at: at,
+      p_distance_m: 2_001, p_accepted_samples: 12, p_rejected_samples: {}, p_cells: [], p_received_at: null, p_capture: null,
+    });
+    await same();
+    await same();
+    assert.deepEqual([(await growth(p)).metres, (await growth(p)).reachM, (await growth(p)).nextMetres], [7_000, 21, 15_000]);
+    sql(`update expeditions set result = result || '{"distanceM": 1}' where user_id = '${p.id}' and id = '${id}'`);
+    assert.deepEqual([(await growth(p)).metres, (await growth(p)).reachM], [5_000, 21]);
+  });
+
+  test("PET_GROWTH-02 one metre more after 5, 15, 35, 65, 105, 155, 220, 300, 395 and 500 km, and never more than 30", () => {
+    const reach = (km: number) => Number(sql(`select pet_growth(${km * 1_000}) ->> 'reachM'`));
+    for (const [km, metres] of [[5, 21], [15, 22], [35, 23], [65, 24], [105, 25], [155, 26], [220, 27], [300, 28], [395, 29], [500, 30]] as const)
+      assert.deepEqual([reach(km - 0.001), reach(km)], [metres - 1, metres], `${km} km`);
+    assert.deepEqual([reach(0), reach(5_000), sql("select pet_growth(600000) ->> 'nextMetres'")], [20, 30, ""]);
+  });
+
+  test("PET_GROWTH-03 the server uses the reach the unicorn has grown to, whatever the phone believes", async () => {
+    const [young, grown] = [await rider(), await rider()];
+    sql(`insert into pet_bond (user_id, pet_id, metres) values ('${grown.id}', 'unicorn', 500000)`);
+    // 22 m from the nearest border: outside 20 m, inside 30 m. The border point is the middle of two neighbours' centres.
+    const [cell] = take(1);
+    const [here, there] = [cellToLatLng(cell), cellToLatLng(gridDisk(cell, 1).find((x) => x !== cell)!)];
+    const metres = Math.hypot((there[0] - here[0]) * 111_195, (there[1] - here[1]) * 111_195 * Math.cos((here[0] * Math.PI) / 180));
+    const share = 0.5 - 22 / metres;
+    const spot = { latitude: here[0] + (there[0] - here[0]) * share, longitude: here[1] + (there[1] - here[1]) * share };
+    const [a, b] = [await send(young, position(cell, spot)), await send(grown, position(cell, spot))];
+    assert.deepEqual([a.body.trip.away.reachM, a.body.trip.away.cells], [20, [cell]]);
+    assert.equal(b.body.trip.away.reachM, 30);
+    assert.ok(b.body.trip.away.cells.length > 1 && b.body.trip.away.cells.includes(cell));
+    assert.equal((await send(young, { ...position(cell, spot), reachM: 30 })).status, 400);
+    assert.ok((await admin.rpc("pet_trip_send", { p_user: young.id, p_key: randomUUID(), p_pet: "unicorn", p_reach: 21, p_cells: [cell], p_refuse: null })).error === null, "one is out already");
+    await comeBack(young);
+    assert.ok((await admin.rpc("pet_trip_send", { p_user: young.id, p_key: randomUUID(), p_pet: "unicorn", p_reach: 21, p_cells: take(1), p_refuse: null })).error, "more than it has grown to");
+  });
+
+  test("PET_GROWTH-04 a new reach is shown once, and only up to what was reached", async () => {
+    const p = await rider();
+    sql(`insert into pet_bond (user_id, pet_id, metres) values ('${p.id}', 'unicorn', 35000)`);
+    assert.deepEqual([(await growth(p)).reachM, (await growth(p)).seenReachM], [23, 20]);
+    await rpc(p.client, "pet_growth_seen", { p_pet: "unicorn", p_reach: 30 });
+    assert.equal((await growth(p)).seenReachM, 20);
+    await rpc(p.client, "pet_growth_seen", { p_pet: "unicorn", p_reach: 23 });
+    await rpc(p.client, "pet_growth_seen", { p_pet: "unicorn", p_reach: 21 });
+    assert.equal((await growth(p)).seenReachM, 23);
   });
 });

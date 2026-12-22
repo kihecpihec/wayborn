@@ -1,14 +1,13 @@
 // How the unicorn reads on screen. A preview only: the server decides which places change owner. Pure; no react-native.
-import { cellsToMultiPolygon } from "h3-js";
 import type { TerritoryCell } from "../contracts/expedition.ts";
 import { countLabel } from "../progression/model.ts";
 import { fixRefusal, touchedCells } from "./rules.ts";
-import type { CaptureAnswer, CaptureState } from "./types.ts";
+import type { Growth, PetView, TripAnswer, TripReceipt, TripState } from "./types.ts";
 
-/** What an HTTP response means for the capture. Only an answer that rules out a commit is "failed". */
-export function captureAnswer(status: number, body: unknown): CaptureAnswer {
+/** What an HTTP response means for the trip. Only an answer that rules out a commit is "failed". */
+export function tripAnswer(status: number, body: unknown): TripAnswer {
   const value = body as { status?: unknown } | null;
-  if (status === 200 && typeof value?.status === "string") return value as CaptureAnswer;
+  if (status === 200 && typeof value?.status === "string") return value as TripAnswer;
   return status >= 400 && status < 500 ? { status: "failed" } : { status: "lost" };
 }
 
@@ -38,7 +37,7 @@ export function steadyFix(shown: PetFix | null, next: PetFix, now: number): PetF
 export type CapturePreview = {
   /** Every place the circle touches. */
   touched: string[];
-  /** The places a capture would ask for. */
+  /** The places a trip would be for. */
   targets: string[];
   open: number;
   rivals: { name: string; cells: number }[];
@@ -52,8 +51,9 @@ export function previewCapture(
   territory: readonly TerritoryCell[],
   guildNames: ReadonlySet<string>,
   revealed: ReadonlySet<string>,
+  reachM: number,
 ): CapturePreview {
-  const touched = touchedCells(fix.latitude, fix.longitude);
+  const touched = touchedCells(fix.latitude, fix.longitude, reachM);
   const held = new Map(territory.map(([cell, name, mine]) => [cell, { name, mine }]));
   const rivals = new Map<string, number>();
   const targets: string[] = [];
@@ -90,23 +90,52 @@ export function previewLine({ targets, open, rivals, hidden }: CapturePreview): 
   return listed([...(open ? [countLabel(open, "open place")] : []), ...rivals.map((r) => `${r.cells} of ${r.name}’s`)]);
 }
 
-/** The way around captured ground: the outer edge of each connected part. */
-export const lapRings = (cells: readonly string[]): [number, number][][] =>
-  cellsToMultiPolygon([...cells]).map(([edge]) => edge as [number, number][]);
+/** Today's trips on the server's clock: after 00:00 UTC the full number is back without asking. */
+export const tripsLeft = (trip: Pick<TripState, "left" | "limit" | "resetsAt">, serverNow: number) =>
+  serverNow >= trip.resetsAt ? trip.limit : trip.left;
+export const leftLabel = (left: number) => `${countLabel(left, "trip")} left today`;
 
-/** Today's captures on the server's clock: after 00:00 UTC the full number is back without asking. */
-export const capturesLeft = (capture: Pick<CaptureState, "left" | "limit" | "resetsAt">, serverNow: number) =>
-  serverNow >= capture.resetsAt ? capture.limit : capture.left;
-export const leftLabel = (left: number) => `${countLabel(left, "free capture")} left today`;
+type Times = { sentAt: number; dueAt: number };
+/** The share of the trip's time that has passed. The trail, the button's ring and the sheet's bar all show this. */
+export const tripShare = ({ sentAt, dueAt }: Times, serverNow: number) => Math.max(0, Math.min(1, (serverNow - sentAt) / (dueAt - sentAt)));
+/** Whole minutes still to go, never less than one before it is back, and never more than the trip takes: the phone's idea
+    of the server's clock can be a little behind. */
+export const minutesLeft = ({ sentAt, dueAt }: Times, serverNow: number) => Math.max(1, Math.ceil((dueAt - Math.max(serverNow, sentAt)) / 60_000));
+/** How much of each quarter of the ring is filled. */
+export const quarters = (share: number) => [0, 1, 2, 3].map((i) => Math.max(0, Math.min(1, share * 4 - i)));
 
-export type SheetState = "captured" | "checking" | "failed" | "offline" | "limit" | "finding" | "held" | "ready";
-/** The one thing the capture sheet says. A capture whose answer is missing is settled before anything new is offered. */
+/** What the result says under its title: whose the places are now. */
+export function resultLine({ cells, faster }: Pick<TripReceipt, "cells" | "faster">): string {
+  const missed = faster.reduce((sum, entry) => sum + entry.cells, 0);
+  if (!missed) return cells.length === 1 ? "It’s yours until someone takes it." : "They’re yours until someone takes them.";
+  const them = cells.length ? (missed === 1 ? "the other one" : `the other ${missed}`) : missed === 1 ? "it" : "them";
+  if (faster.length > 1) return `Others were faster at ${them}.`;
+  const [{ by, name }] = faster;
+  if (by === "you") return `You walked around ${them} yourself.`;
+  if (by === "guild") return `Your guild holds ${them} now.`;
+  return `${name ?? "Someone"} ${by === "pet" ? "got to" : "walked around"} ${them} first.`;
+}
+
+/** The growth of the pet that is with the player, when its reach is wider than the player has been shown. */
+export function grownPet(view: Pick<PetView, "pets" | "equipped"> | null): Growth | null {
+  const growth = view?.pets.find((entry) => entry.id === view.equipped)?.growth;
+  return growth && growth.reachM > growth.seenReachM ? growth : null;
+}
+/** Kilometres walked together count when they are complete; those still to go are rounded up. */
+export const kmTogether = ({ metres }: Pick<Growth, "metres">) => `${Math.floor(metres / 1000)} km`;
+export const kmToGrow = ({ metres, nextMetres }: Pick<Growth, "metres" | "nextMetres">) =>
+  nextMetres === null ? null : `${Math.max(1, Math.ceil((nextMetres - metres) / 1000))} km`;
+
+export type SheetState = "back" | "checking" | "sent" | "away" | "returning" | "failed" | "offline" | "limit" | "finding" | "held" | "ready";
+/** The one thing the unicorn's sheet says. A send whose answer is missing is settled before anything new is offered. */
 export function sheetState(given: {
-  captured: boolean; pending: boolean; failed: boolean; online: boolean; left: number; fix: boolean; targets: number;
+  back: boolean; pending: boolean; away: boolean; due: boolean; sent: boolean; failed: boolean; online: boolean; left: number; fix: boolean; targets: number;
 }): SheetState {
-  if (given.captured) return "captured";
+  if (given.back) return "back";
   if (given.pending) return "checking";
+  if (given.away && !given.due) return given.sent ? "sent" : "away";
   if (!given.online) return "offline";
+  if (given.away) return "returning";
   if (given.failed) return "failed";
   if (given.left < 1) return "limit";
   if (!given.fix) return "finding";

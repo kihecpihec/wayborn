@@ -2,10 +2,11 @@ import { pixelRendererSource } from "./pixelRenderer";
 import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
 import { fogLayerSource, fogStyle } from "./fogLayer";
+import { tripTrailSource } from "./tripTrail";
 import { worldPresenceSprite } from "./mapSprites";
 import { crownIconUri } from "../avatar/spriteUris";
 import { leafletCss, leafletJs } from "../vendor/leafletSource";
-import { color } from "../ui/tokens";
+import { color, rainbow } from "../ui/tokens";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
@@ -475,14 +476,14 @@ const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divI
 const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
 let avatarSprite="${worldPresenceSprite}";
-let petSprite='',petTrot=[],petLap=null;
-function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="'+(petSprite?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!petLap?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
+let petSprite='',petTrot=[];
+function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
 const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
-/* The unicorn's capture (design/pets 07 to 19), only while its sheet is open: a close view centred on the position the
-   capture would use, the 20 m circle, the places in the question on the fog's grid and everything else dimmed. */
+/* The unicorn's sheet (design/pets T01 to T10 and 16 to 19), only while it is open: a close view centred on the position
+   the trip would start from or on its ground, the reach, the places in the question on the fog's grid and everything else dimmed. */
 const PETZOOM=18;
 map.createPane('pet').style.zIndex=395;
 const petCanvas=document.createElement('canvas');petCanvas.className='fog-layer';map.getPane('pet').appendChild(petCanvas);
@@ -495,10 +496,11 @@ function petEdges(ctx,mask,cols,rows){
 }
 function drawPet(){
   petFrame=0;
-  const pet=latestPet,rings=pet?(pet.targets.length?pet.targets:pet.captured):[];
+  /* The ground turns the player's when the rainbow closes. */
+  const pet=latestPet&&latestPet.open?latestPet:null,rings=pet?(pet.targets.length?pet.targets:pet.away.length?pet.away:!trip||trip.home?pet.captured:[]):[];
   petCanvas.style.display=rings.length||(pet&&pet.sparks)?'':'none';
   if(!rings.length&&!(pet&&pet.sparks))return;
-  const burst=pet.sparks&&!petLap;
+  const burst=pet.sparks&&(!trip||trip.home);
   const z=map.getZoom(),size=map.getSize(),origin=map.getPixelOrigin(),tl=map.containerPointToLayerPoint([0,0]).add(origin);
   const gx0=Math.floor(tl.x/STEP)-MARGIN,gy0=Math.floor(tl.y/STEP)-MARGIN;
   const cols=Math.ceil(size.x/STEP)+2*MARGIN+1,rows=Math.ceil(size.y/STEP)+2*MARGIN+1,w=cols*STEP,h=rows*STEP;
@@ -513,6 +515,8 @@ function drawPet(){
     const masks=world.map(ring=>Fog.rasterize([ring],gx0,gy0,cols,rows,STEP));
     ctx.strokeStyle='#101d34';ctx.lineWidth=7;masks.forEach(m=>{petEdges(ctx,m,cols,rows);ctx.stroke()});
     ctx.lineCap='butt';ctx.strokeStyle='#ffce51';ctx.lineWidth=3;ctx.setLineDash([8,4]);masks.forEach(m=>{petEdges(ctx,m,cols,rows);ctx.stroke()});ctx.setLineDash([]);
+  }else if(pet.away.length){
+    ctx.fillStyle='#0a122480';squares(false);
   }else{
     ctx.fillStyle='#69d7a066';squares(true);
     ctx.strokeStyle='#2f6b4a';ctx.lineWidth=3;petEdges(ctx,all,cols,rows);ctx.stroke();
@@ -521,98 +525,102 @@ function drawPet(){
       ctx.fillStyle=colour;const px=Math.round(c.x+x),py=Math.round(c.y+y);ctx.fillRect(px,py-2*s,s,3*s);ctx.fillRect(px-s,py-s,3*s,s)});
   }
 }
-/* After a capture the pet leaves the player's side and trots once around the captured ground. A rainbow in its mane's
-   colours grows behind it and drops sparkles; when the loop closes the rainbow flashes and scatters, the pet returns and
-   the sparks burst. Quick, once per capture, and ended at once when the sheet closes. */
-const petRunner=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1050,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="wb-runner"><div class="pet-ground"></div><img alt=""></div>'})});
+/* A trip (design/pets T02 to T07). White dashes show the way around the ground, and a rainbow in the unicorn's mane's
+   colours covers the share of the time that has passed. The unicorn stands at its end. When the trip is back the rainbow
+   runs once around, flashes and stays closed while its sheet is open. */
+const Trail=${tripTrailSource};
+const RAINBOW=${JSON.stringify(rainbow)},GLINT=['#ffd3e8','#fff0b8','#d8fff4','#d9c4ff'],STARS=['#fffefb','#ffce51','#88edd6','#f796c4'];
+const petRunner=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="wb-runner"><div class="pet-ground"></div><img alt="" class="pet"></div>'})});
 const petTrail=document.createElement('canvas');petTrail.className='fog-layer';petTrail.style.imageRendering='pixelated';petTrail.style.display='none';map.getPane('pet').appendChild(petTrail);
-const RAINBOW=['#f796c4','#ffce51','#88edd6','#a67ce8'],GLINT=['#ffd3e8','#fff0b8','#d8fff4','#d9c4ff'],TRAILPX=3;
-/* A fixed pattern, so every pixel scatters at its own moment without a random generator. */
+const RUNMS=1700;
+let trip=null,tripTimer=0;
+/* A fixed pattern, so every star has its own place without a random generator. */
 const speckle=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233)*43758.5453;return v-Math.floor(v)};
-let petLapId=null;
-function stopLap(){
-  if(!petLap)return;
-  cancelAnimationFrame(petLap.frame);petLap=null;
-  show(petRunner,false);petTrail.style.display='none';petTrail.width=petTrail.height=0;
-  avatar.setIcon(avatarIcon(avatarHeld));soonPet();
+function tripShare(){
+  const t=trip.trail;
+  if(!t.closed)return Math.max(0,Math.min(1,(Date.now()-t.sentAt)/(t.dueAt-t.sentAt)));
+  return trip.runs?Math.min(1,(performance.now()-trip.started)/RUNMS):1;
 }
-map.on('zoomstart',stopLap);
-function startLap(rings,at){
-  const z=map.getZoom(),home=map.project(at,z).add([36,0]),stops=[{p:home,line:-1}];
-  let here=home;
-  rings.forEach((ring,line)=>{
-    const points=ring.map(p=>map.project(p,z));
-    let first=0;points.forEach((p,i)=>{if(p.distanceTo(here)<points[first].distanceTo(here))first=i});
-    for(let i=0;i<=points.length;i++)stops.push({p:points[(first+i)%points.length],line:i?line:-1});
-    here=points[first];
+function placeTrip(){
+  const z=map.getZoom(),scale=Math.pow(2,z-18);
+  trip.z=z;trip.scale=scale;
+  /* Far out only the unicorn stays. The trail would be a blot. */
+  trip.line=z>=15.5?Trail.build(trip.loops,scale,z>=17.5?3:2,z>=17.5?2:z>=16.5?1.6:1.2):null;
+  if(trip.line){
+    const l=trip.line;petTrail.width=l.cols;petTrail.height=l.rows;petTrail.style.width=l.cols*l.px+'px';petTrail.style.height=l.rows*l.px+'px';
+    L.DomUtil.setPosition(petTrail,L.point(l.left*l.px,l.top*l.px).subtract(map.getPixelOrigin()));
+  }
+  petTrail.style.display=trip.line?'':'none';
+}
+function star(ctx,x,y,size,colour){
+  ctx.fillStyle=colour;ctx.fillRect(x-size,y,2*size+1,1);ctx.fillRect(x,y-size,1,2*size+1);
+  if(size===2){ctx.fillStyle='#fffefb';ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3)}
+}
+function paintTrip(share,beat,lively){
+  const l=trip.line;if(!l)return;
+  const ctx=petTrail.getContext('2d'),run=share*l.length,over=trip.runs?performance.now()-trip.started-RUNMS:1e9,flash=over>=0&&over<140;
+  ctx.clearRect(0,0,l.cols,l.rows);
+  /* The sheet of a trip on which somebody was faster shows only who holds the ground now. */
+  if(trip.trail.closed&&!trip.trail.whole)return;
+  l.pixels.forEach(q=>{
+    if(share>0&&q.at<=run){
+      const shine=lively?(((q.at-beat*8)%90)+90)%90:99;
+      ctx.fillStyle=q.band<0?(flash?'#ffce51':'#101d34'):flash?'#fffefb':shine<9?GLINT[q.band]:RAINBOW[q.band];
+    }else if(!trip.trail.closed&&q.off<2)ctx.fillStyle=q.off<1&&(q.at/18)%1<.5?'#f9faff':'#101d34';
+    else return;
+    ctx.fillRect(q.x,q.y,1,1);
   });
-  let length=0;stops.forEach((s,i)=>{if(i)length+=s.p.distanceTo(stops[i-1].p);s.at=length});
-  const closed=length;
-  stops.push({p:home,line:-1});length+=home.distanceTo(here);stops[stops.length-1].at=length;
-  const lasts=Math.max(1600,Math.min(3200,length/.36)),closes=lasts*closed/length,ends=Math.max(lasts,closes+650),started=performance.now();
-  /* The rainbow's pixels are worked out once: where along the lap and which band. */
-  const box=L.bounds(stops.map(s=>s.p)),pad=48,corner=L.point(Math.floor((box.min.x-pad)/TRAILPX),Math.floor((box.min.y-pad)/TRAILPX));
-  const cols=Math.ceil((box.max.x+pad)/TRAILPX)-corner.x,rows=Math.ceil((box.max.y+pad)/TRAILPX)-corner.y;
-  const near=new Map(),sparkles=[];
-  for(let i=1;i<stops.length;i++){
-    const a=stops[i-1],b=stops[i],span=b.at-a.at;if(b.line<0||!span)continue;
-    const ux=(b.p.x-a.p.x)/span,uy=(b.p.y-a.p.y)/span,ax=a.p.x/TRAILPX-corner.x,ay=a.p.y/TRAILPX-corner.y,long=span/TRAILPX;
-    const bx=ax+ux*long,by=ay+uy*long;
-    for(let y=Math.floor(Math.min(ay,by))-4;y<=Math.max(ay,by)+4;y++)for(let x=Math.floor(Math.min(ax,bx))-4;x<=Math.max(ax,bx)+4;x++){
-      const dx=x+.5-ax,dy=y+.5-ay,along=Math.max(0,Math.min(long,dx*ux+dy*uy)),ox=dx-along*ux,oy=dy-along*uy,off=Math.hypot(ox,oy),key=y*cols+x;
-      if(off<3&&!(near.has(key)&&near.get(key).off<=off))near.set(key,{x,y,off,at:a.at+along*TRAILPX,band:off>=2?-1:Math.max(0,Math.min(3,Math.floor(2+(ox*-uy+oy*ux))))});
-    }
-    for(let s=Math.ceil(a.at/20)*20;s<b.at;s+=20){
-      const side=(s/20%2?1:-1)*(5+4*speckle(s,1)),along=(s-a.at)/TRAILPX;
-      sparkles.push({at:s,x:Math.round(ax+ux*along-uy*side),y:Math.round(ay+uy*along+ux*side),colour:['#fffefb','#ffce51','#88edd6','#f796c4'][Math.floor(4*speckle(s,2))]});
+  if(!trip.trail.closed||share<1)for(let i=0;i<7;i++){
+    const g=share-.018*(i+.4);if(g<=0)break;
+    const p=Trail.point(l,g),seed=Math.floor(g*200)+i,spread=trip.z>=17.5?17:9;
+    star(ctx,Math.floor(p[0]/l.px-l.left+(speckle(seed,0)-.5)*spread),Math.floor(p[1]/l.px-l.top+(speckle(0,seed)-.5)*spread),[2,1,2,0,1,1,0][(i+(lively?beat>>1:0))%7],STARS[seed%4]);
+  }
+}
+function stepTrip(){
+  clearTimeout(tripTimer);tripTimer=0;
+  if(!trip)return;
+  if(trip.z!==map.getZoom())placeTrip();
+  const {trail}=trip,share=tripShare(),running=trail.closed&&trip.runs&&share<1,home=trail.closed&&!running;
+  /* During an adventure and with Reduce Motion the unicorn stands still. The time still moves the trail. */
+  const lively=trail.lively&&!still&&!document.hidden,beat=Math.floor(performance.now()/(running?80:160));
+  petRunner.setLatLng(map.unproject(home||!trip.line?[trip.middle[0]*trip.scale,trip.middle[1]*trip.scale]:Trail.point(trip.line,share),trip.z));
+  show(petRunner,true);
+  const element=petRunner.getElement();
+  if(element){
+    const image=element.querySelector('img'),pose=home||!lively?1:[0,1,2,1][beat%4];
+    const a=trip.line&&!home?Trail.point(trip.line,Math.max(0,share-.012)):null,b=a&&Trail.point(trip.line,Math.min(1,share+.012));
+    const left=!a||b[0]<=a[0],look=pose+':'+left+':'+(trip.z>=17.5);
+    if(look!==trip.look){
+      trip.look=look;image.src=petTrot[pose]||petSprite;
+      image.style.transform=(left?'':'scaleX(-1) ')+(pose===2?'translateY(-4px)':'');
+      element.querySelector('.wb-runner').style.transform=trip.z>=17.5?'':'scale(.62)';
     }
   }
-  const pixels=[...near.values()],ctx=petTrail.getContext('2d');
-  petTrail.width=cols;petTrail.height=rows;petTrail.style.width=cols*TRAILPX+'px';petTrail.style.height=rows*TRAILPX+'px';petTrail.style.display='';
-  L.DomUtil.setPosition(petTrail,corner.multiplyBy(TRAILPX).subtract(map.getPixelOrigin()));
-  /* One twinkle: a dot, a small star, a large star with a bright heart, and back. */
-  const twinkle=(x,y,age,colour)=>{
-    const size=[0,1,2,1,0][Math.floor(age*5)];if(size===undefined)return;
-    ctx.fillStyle=colour;ctx.fillRect(x-size,y,2*size+1,1);ctx.fillRect(x,y-size,1,2*size+1);
-    if(size===2){ctx.fillStyle='#fffefb';ctx.fillRect(x-1,y,3,1);ctx.fillRect(x,y-1,1,3)}
-  };
-  petLap={frame:0};avatar.setIcon(avatarIcon(avatarHeld));show(petRunner,true);
-  let shown='',left=true;
-  const step=()=>{
-    const passed=performance.now()-started,run=Math.min(length,length*passed/lasts),over=passed-closes;
-    if(passed>=ends){stopLap();return}
-    const next=Math.max(1,stops.findIndex(s=>s.at>=run)),b=stops[next],a=stops[next-1],part=b.at>a.at?(run-a.at)/(b.at-a.at):1;
-    const p=a.p.add(b.p.subtract(a.p).multiplyBy(part));
-    ctx.clearRect(0,0,cols,rows);
-    const flash=over>=0&&over<110,gone=Math.max(0,(over-110)/480);
-    pixels.forEach(q=>{
-      if(q.at>run||gone>0&&speckle(q.x,q.y)*.55+.45*q.at/closed<gone)return;
-      const shine=(q.at-passed*.5)%90;
-      ctx.fillStyle=q.band<0?(flash?'#ffce51':'#101d34'):flash?'#fffefb':(shine<0?shine+90:shine)<9?GLINT[q.band]:RAINBOW[q.band];
-      ctx.fillRect(q.x,q.y,1,1);
-    });
-    sparkles.forEach(s=>{
-      const born=s.at/length*lasts+60,age=(passed-born)/620;
-      if(age>=0&&age<1)twinkle(s.x,s.y-Math.floor(age*3),age,s.colour);
-      const burst=(over-110-260*speckle(s.at,3))/380;
-      if(burst>=0&&burst<1)twinkle(s.x+Math.round((s.x-cols/2)*.12*burst),s.y+Math.round((s.y-rows/2)*.12*burst),burst,s.colour);
-    });
-    petRunner.setLatLng(map.unproject(p,z));
-    if(Math.abs(b.p.x-a.p.x)>4)left=b.p.x<a.p.x;
-    const beat=Math.floor(passed/80)%4,pose=[0,1,2,1][beat],look=pose+':'+left;
-    const element=petRunner.getElement();
-    if(element&&look!==shown){
-      shown=look;const image=element.querySelector('img');
-      image.src=petTrot[pose];image.style.transform=(left?'':'scaleX(-1) ')+(pose===2?'translateY(-4px)':'');
-    }
-    petLap.frame=requestAnimationFrame(step);
-  };
-  step();
+  /* The trail moves about a pixel in two seconds. Only the open sheet repaints its shine and stars. */
+  const now=performance.now(),every=running||home&&now-trip.started<RUNMS+400?0:trail.open&&lively?160:still||!trail.lively?60000:2000;
+  if(now-trip.painted>=every||trip.dirty){trip.painted=now;trip.dirty=false;paintTrip(share,beat,lively&&trail.open)}
+  if(home&&!trip.home){trip.home=true;soonPet()}
+  if(home&&(!trip.runs||now-trip.started>RUNMS+400))return;
+  tripTimer=setTimeout(stepTrip,running||home?33:lively?160:Math.min(every,5000));
 }
+function setTrip(trail){
+  if(!trail){if(trip){trip=null;clearTimeout(tripTimer);tripTimer=0;show(petRunner,false);petTrail.style.display='none';petTrail.width=petTrail.height=0;avatar.setIcon(avatarIcon(avatarHeld))}return}
+  if(!trip||trip.id!==trail.id||trip.trail.closed!==trail.closed){
+    const loops=Trail.path(project(trail.rings,18)),points=project(trail.rings,18).flat();
+    const middle=[0,1].map(i=>points.reduce((sum,p)=>sum+p[i],0)/points.length);
+    trip={id:trail.id,loops,middle,trail,z:null,scale:1,line:null,look:'',painted:-1e9,dirty:true,home:false,started:performance.now(),runs:trail.closed&&trail.whole&&!still&&trail.lively&&!document.hidden};
+    avatar.setIcon(avatarIcon(avatarHeld));
+  }
+  trip.trail=trail;trip.dirty=true;stepTrip();
+}
+map.on('zoomstart',()=>{if(trip)petTrail.style.display='none'});
+map.on('zoomend viewreset',()=>{if(trip){trip.z=null;trip.dirty=true;trip.look='';stepTrip()}});
+document.addEventListener('visibilitychange',()=>{if(trip&&!document.hidden){trip.dirty=true;stepTrip()}});
 function soonPet(){if(!petFrame)petFrame=requestAnimationFrame(drawPet)}
 map.on('moveend zoomend viewreset resize',()=>{if(latestPet)soonPet()});
 applyPet=()=>{
-  const pet=latestPet,at=pet&&pet.center?[pet.center.latitude,pet.center.longitude]:last;
+  setTrip(latestPet&&latestPet.trail);
+  const pet=latestPet&&latestPet.open?latestPet:null,at=pet&&pet.center?[pet.center.latitude,pet.center.longitude]:last;
   show(petReach,!!(pet&&pet.reach&&pet.center));show(petLabel,!!(pet&&pet.reach==='solid'&&pet.center));
   if(pet&&pet.center){
     petReach.setLatLng(at);petReach.setRadius(pet.reachM);petReach.setStyle({dashArray:pet.reach==='dashed'?'8 6':null});
@@ -627,12 +635,10 @@ applyPet=()=>{
     const back=petView;petView=null;following=back.following;
     if(following&&last)map.setView(placed(last,back.zoom),back.zoom,{animate:false});else map.setView(back.center,back.zoom,{animate:false});
   }
-  if(pet&&pet.lap&&at&&petTrot.length){if(petLapId!==pet.lap.id){petLapId=pet.lap.id;if(!still&&pet.lap.rings.length)startLap(pet.lap.rings,at)}}
-  else stopLap();
   soonPet();
 };
 /* Read-only inspection for browser tests. */
-window.wbPet={sprite:()=>!!petSprite,targets:()=>latestPet?latestPet.targets.length:0,captured:()=>latestPet?latestPet.captured.length:0,reach:()=>latestPet&&latestPet.reach,open:()=>!!petView,lap:()=>!!petLap};
+window.wbPet={sprite:()=>!!petSprite&&!trip,targets:()=>latestPet?latestPet.targets.length:0,captured:()=>latestPet?latestPet.captured.length:0,reach:()=>latestPet&&latestPet.reach,open:()=>!!petView,trail:()=>trip&&{id:trip.id,share:tripShare(),closed:trip.trail.closed,home:trip.home,at:petRunner.getLatLng()}};
 let following=true,last=null,nonce=-1,focusNonce=0,insets={top:0,bottom:0};
 /* The view to return to after the capture sheet, while it is open. */
 let petView=null;

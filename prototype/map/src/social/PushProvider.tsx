@@ -16,7 +16,8 @@ import {
   useTappedNotification,
   type PushPermission,
 } from "./push";
-import { pushPath, setPushRevoker } from "./pushRoute";
+import { PET_TRIP_PATH, pushPath, setPushRevoker } from "./pushRoute";
+import { requestPetSheet } from "../pets/petRequest";
 import { useWalkSession } from "../WalkSession";
 import { automaticPrompt, idleForAlerts } from "./automaticPrompt";
 import { useSocial } from "./SocialProvider";
@@ -112,7 +113,11 @@ export function PushProvider({ children }: { children: ReactNode }) {
     const path = pushPath(tapped.data);
     if (!path) return;
     // From a cold start the navigator may not be ready on the first try; one retry is enough in practice.
-    const open = () => router.push(path as Href);
+    const open = () => {
+      if (path !== PET_TRIP_PATH) return router.push(path as Href);
+      requestPetSheet();
+      router.navigate("/");
+    };
     try {
       open();
     } catch {

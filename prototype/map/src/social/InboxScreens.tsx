@@ -10,6 +10,8 @@ import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { ZoneImage } from "../territory/ZoneImage";
 import { formatArea } from "../progressDisplay";
 import { focusBounds, requestMapFocus } from "../map/mapFocus";
+import { requestPetSheet } from "../pets/petRequest";
+import { PetImage } from "../pets/PetArt";
 import { ago, areaOfCells, inboxSections, inboxText } from "./model";
 import { OfflineNotice, PlayerPortrait } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
@@ -63,6 +65,10 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
     else if (event.kind === "territory_reset") router.push({pathname:"/frontier",params:{page:"reset"}});
     // NOTIFY-13: a season start opens the Frontier; its own screen showed once already.
     else if (event.kind === "season_start") router.push("/frontier");
+    else if (event.kind === "pet_back") {
+      requestPetSheet();
+      router.navigate("/");
+    }
     else if (event.competitionId) router.push({pathname:"/frontier",params:{page:"results",id:event.competitionId}});
     else if (event.kind.startsWith("guild_")) router.navigate("/guild");
     // FEED-12: a shared adventure opens on its story in Activity › Friends (J08 once it is gone).
@@ -144,7 +150,9 @@ function EventRow({ event, first, onOpen, onRespond }: { event: InboxEvent; firs
         ruled
         small
         height={ground ? 79 : pending ? 76 : 72}
-        {...(icon ? { ...icon, iconSize: 24 } : { leading: <PlayerPortrait look={event.look} /> })}
+        {...(icon ? { ...icon, iconSize: 24 }
+          // design/pets T13: the unicorn's face, 33 pt wide.
+          : { leading: event.kind === "pet_back" ? <PetImage art="face" cell={1.74} /> : <PlayerPortrait look={event.look} /> })}
         title={text.title}
         detail={detail}
         accessibilityLabel={`${text.title}. ${detail.join(", ")}${event.read ? "" : ". Unread"}`}

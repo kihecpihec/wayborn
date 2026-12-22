@@ -193,7 +193,7 @@ The decisions above govern the rows below where settled. Other proposals remain 
 | P3 | 20 preserves sole claims, rival checks, participant and guild protection, deterministic split and bounded late settlement under D29. Approve window-limited loops and hard unresolved stop explicitly. | Empty-only reduces displacement. Holding disputed inputs indefinitely conflicts with retention. Test withholding before choosing. |
 | P4 | 20 excludes even sole party claims from all competition. Review indirect effects on tiebreaks. | If displacement is still exploitable, hold cooperative land. Review any future ranked shares against the linear scoring rules. |
 | C1 | **Accepted 22 December 2026.** The unicorn at level 5, optional equip, approved stills. | The capture lap is approved. Other animation art needs its own approval. |
-| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership, reveal and, since [change 0049](../specifications/changes/0049-pet-ranking.json), rank. | Contract review and field evidence remain. A larger radius stays rejected. |
+| C2 | **Decided 22 December 2026, replacing the display-only recommendation.** The ability is a 20 m capture with ownership, reveal and, since [change 0049](../specifications/changes/0049-pet-ranking.json), rank. Since [change 0050](../specifications/changes/0050-pet-trips.json) it is a trip of 30 minutes, and the reach grows to 30 m by walking. | Contract review and field evidence remain. More than 30 m, and any reach for Gems, stay rejected. |
 | C3 | **Accepted 22 December 2026.** One shared daily counter, three free, then 5, 10 and 20 Gems, six in total, with explicit confirmations and compensating refunds. | Waits for G1 and G2. |
 | G1 | GEMS uses nonexpiring earned-first split ledger, no conversion and D29 erasure. | A single undifferentiated pool loses refund attribution. Purchased-first reduces refund exposure but spends paid value sooner. |
 | G2 | SEASON_GEMS uses revision 7 highest-tier amounts, prospective only. Amend Coins-only competition scope. | Placement bonuses compound competitive gaps. M10 16 daily 10 Gems would add a second supply, keep deferred. |
@@ -271,3 +271,15 @@ After his first captures Ismar decided that they should count towards rank. Cont
 Known effect: three captures usually take nine places, so a player can qualify in two days without a loop. A modified app that sends false positions can now win rank as well as ground, which makes Hanan's review more urgent.
 
 Open: whether captures bought with Gems should ever rank. Until Ismar decides, they don't.
+
+### 22 December 2026 · Pet trips, growth and guard pets
+
+Ismar approved the [trip frames](../../design/pets/README.md#trips) and their rules, and asked to start building. Contract: [change 0050](../specifications/changes/0050-pet-trips.json). It replaces the instant capture and the 20 m ceiling in C2.
+
+- **Trips.** Every pet capture takes 30 minutes, one pet at a time, three free trips per UTC day, counted when the pet is sent. The player can walk, capture and earn as usual meanwhile. One notification without a location tells them the pet is back. The rainbow trail shows the share of the time that has passed.
+- **Who gets the ground.** Whoever walks around a place after the pet left keeps it. A trip that ends without a place is given back. Nobody else sees a pet at work.
+- **Growth.** Reach grows from 20 m to 30 m, one metre at a time, after 500 km together in all. Cycling counts for a third. Trips add nothing.
+- **Rank.** Pet captures alone are enough to qualify and rank. No loop is required. They count in the round that is running when the pet comes home.
+- **Different pets.** Pets get different jobs. Ismar especially wants ones that defend ground against other pets. Their rules and art are not designed yet.
+
+Open: a speed limit, phone evidence and the review of position spoofing. Trips have no notification switch of their own. They follow Allow notifications and quiet hours.

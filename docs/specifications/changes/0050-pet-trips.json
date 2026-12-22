@@ -1,0 +1,44 @@
+{
+  "changes": [
+    {
+      "feature": "PETS",
+      "before": "6a19be25cd6724864a0a271f0697d79ec38edb54046f131cc0d05d4e25cddcb1",
+      "after": "89688944af9bee3094435d9e78c5ff5031b67fa2086aa3ce5284714c0438325f",
+      "rationale": "Ismar, 22 December 2026. The unicorn goes on trips of 30 minutes.",
+      "impact": "It stands on the trail while it is out. The four-second lap of change 0049 is gone. All cases stay.",
+      "review": "Check that nobody else sees a unicorn that is out, and the still with Reduce Motion and during a recording."
+    },
+    {
+      "feature": "PET_CAPTURE",
+      "before": "33c157a23f0a6ca33a8df6f43df682229bb850cc7910c4c7c11208e85fab04cd",
+      "after": "2159c641651859cd7bfdd6070e88535bffdf69e30015681024f5b8ea51f1ec01",
+      "rationale": "Ismar, 22 December 2026: every trip takes about 30 minutes, the player is told when the pet is back, and the animation follows the time.",
+      "impact": "Replaces the instant capture. Cases 02 to 12 keep their meaning with trips, and 13 to 17 are new. Three a day, free, with rank and without XP are unchanged. Ownership now changes 30 minutes after the tap.",
+      "review": "Check the order against walks that arrive late, the round a place counts in, the returned trip across midnight, the lock order, and that installed apps keep working until they update."
+    },
+    {
+      "feature": "PET_GROWTH",
+      "before": null,
+      "after": "fb3d672e56263b89d91db0c342f40c32d4efd9fbc37ea237d03a3b2b78ca65bf",
+      "rationale": "Ismar, 22 December 2026: pets can grow to 30 m, but it must take a long time.",
+      "impact": "New ID with 4 cases. Replaces the 20 m ceiling of C2 and economy.md with 30 m, reached after 500 km. At 30 m a trip is for about 4.7 places instead of 3.2.",
+      "review": "Check which distance counts, corrected results, and that Gems can never buy reach."
+    },
+    {
+      "feature": "PET_USES",
+      "before": "b23fef3787a36771986fb499a5c2876652d532717aaafb0b36e15a451775db1f",
+      "after": "15dd942fa8e7ac863505407506166aebec958901109be6a4997bfa7942d5fec8",
+      "rationale": "The free part is now a trip, so an extra one is too.",
+      "impact": "Wording only, plus two limits: Gems never shorten a trip and never add growth, and an empty paid trip returns its Gems. Not built.",
+      "review": "Redraw frames 11 to 15 for trips before this starts."
+    },
+    {
+      "feature": "NOTIFY",
+      "before": "3944df7347d90489d03829405738bdafb1786fe27ee23c62c2622f3c533eb378",
+      "after": "719b256bb623870abccbf3f540985edf37104c2d697427dd05699856fad342e0",
+      "rationale": "Ismar, 22 December 2026: players are notified when a pet has captured, so they return to the app.",
+      "impact": "One new event kind and one new path. Case 11 allows /pet-trip, and 15 is new. Every other event is unchanged.",
+      "review": "Check that the text and the payload name no place, and that older apps never receive a kind they cannot draw."
+    }
+  ]
+}

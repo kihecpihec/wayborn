@@ -18,10 +18,10 @@ import type { BackdropId } from "../progression/rules";
 import type { AppearancePatch, ProgressionView, SaveResult } from "../progression/types";
 import { petApi } from "../pets/api";
 import { knownPet, type PetId } from "../pets/art";
-import type { CaptureState, PetSaveResult, PetView } from "../pets/types";
+import type { PetSaveResult, PetView, TripState } from "../pets/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
-type CachedPet = { id: PetId; capture: CaptureState | null; offset: number };
+type CachedPet = { id: PetId; trip?: TripState | null; offset: number };
 type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null };
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
@@ -85,12 +85,15 @@ type Value = {
   pets: PetView | null;
   /** The pet beside the player's character, or null. Only pets this app can draw. */
   pet: PetId | null;
-  /** Today's captures of the pet that is with the player, and how far the server's clock is ahead of this phone's. */
-  petCapture: { state: CaptureState; offset: number } | null;
+  /** Today's trips of the pet that is with the player, and how far the server's clock is ahead of this phone's. */
+  petTrip: { state: TripState; offset: number } | null;
   /** Equips an owned pet, or none. null: the server couldn't be reached. */
   savePet: (pet: PetId | null) => Promise<PetSaveResult | null>;
-  /** The captures left, as the capture's own answer states them. */
-  noteCapture: (state: CaptureState) => void;
+  /** The trips as the send's own answer states them. */
+  noteTrip: (state: TripState) => void;
+  /** The player has seen a trip's result, or how far the pet reaches now. Neither is shown again. */
+  seeTrip: (id: string) => void;
+  seeGrowth: (pet: PetId, reachM: number) => void;
   pinObjective: (objective: string | null) => Promise<boolean>;
 };
 const Context = createContext<Value | null>(null);
@@ -110,6 +113,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   const petCalls = useMemo(() => petApi(accountId), [accountId]);
   const [pets, setPets] = useState<{ view: PetView | null; offset: number } | null>(null);
   const latestPets = useRef<PetView | null>(null);
+  /** Results shown in this run, so an answer that was already under way can't bring one back. */
+  const seenTrips = useRef(new Set<string>());
   /** The equipped pet as it is cached on the phone. */
   const keptPet = useRef<CachedPet | null>(null);
   /** The latest progression answer, for saves and merges between renders. */
@@ -141,10 +146,14 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     if (mine !== generation.current) return;
     if (petAnswer) {
       latestPets.current = petAnswer.status === "ok" ? petAnswer : null;
+      if (latestPets.current?.trip?.back && seenTrips.current.has(latestPets.current.trip.back.id))
+        latestPets.current = { ...latestPets.current, trip: { ...latestPets.current.trip, back: null } };
       const offset = petAnswer.status === "ok" ? petAnswer.serverNow - Date.now() : 0;
       setPets({ view: latestPets.current, offset });
       const id = knownPet(latestPets.current?.equipped);
-      keptPet.current = id && { id, capture: latestPets.current!.capture, offset };
+      const trip = latestPets.current?.trip;
+      // A result waits on the server; the phone keeps only what it needs to draw the Map offline.
+      keptPet.current = id && { id, trip: trip ? { ...trip, back: null } : null, offset };
     }
     // A failed read keeps the last answer; only the server can say progression is not there.
     if (answer) {
@@ -240,11 +249,33 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     },
     [petCalls, refresh],
   );
-  const noteCapture = useCallback((capture: CaptureState) => {
-    latestPets.current = latestPets.current && { ...latestPets.current, capture };
-    setPets((current) => (current?.view ? { ...current, view: { ...current.view, capture } } : current));
-    setCached((current) => (current?.pet ? { ...current, pet: { ...current.pet, capture } } : current));
+  const noteTrip = useCallback((trip: TripState) => {
+    latestPets.current = latestPets.current && { ...latestPets.current, trip };
+    setPets((current) => (current?.view ? { ...current, view: { ...current.view, trip } } : current));
+    setCached((current) => (current?.pet ? { ...current, pet: { ...current.pet, trip: { ...trip, back: null } } } : current));
   }, []);
+  const seeTrip = useCallback(
+    (id: string) => {
+      if (seenTrips.current.has(id)) return;
+      seenTrips.current.add(id);
+      const trip = latestPets.current?.trip;
+      if (trip?.back?.id === id) noteTrip({ ...trip, back: null });
+      // If the server can't be told, the result is shown once more in the next run.
+      void petCalls.seen(id);
+    },
+    [petCalls, noteTrip],
+  );
+  const seeGrowth = useCallback(
+    (pet: PetId, reachM: number) => {
+      const grown = (view: PetView): PetView => ({
+        ...view, pets: view.pets.map((entry) => (entry.id === pet && entry.growth ? { ...entry, growth: { ...entry.growth, seenReachM: reachM } } : entry)),
+      });
+      latestPets.current = latestPets.current && grown(latestPets.current);
+      setPets((current) => (current?.view ? { ...current, view: grown(current.view) } : current));
+      void petCalls.growthSeen(pet, reachM);
+    },
+    [petCalls],
+  );
   const pinObjective = useCallback(
     async (objective: string | null) => {
       const result = await progressionCalls.pin(objective);
@@ -269,19 +300,21 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     [api, refresh, trigger],
   );
 
-  // Until the server answers in this run, the pet and its captures are the ones last confirmed on this phone.
+  // Until the server answers in this run, the pet and its trips are the ones last confirmed on this phone.
   const pet = pets ? knownPet(pets.view?.equipped) : (cached?.pet?.id ?? null);
-  const petCapture = useMemo(() => {
-    const state = pets ? pets.view?.capture : cached?.pet?.capture;
+  const petTrip = useMemo(() => {
+    const state = pets ? pets.view?.trip : cached?.pet?.trip;
     return pet && state ? { state, offset: pets ? pets.offset : (cached?.pet?.offset ?? 0) } : null;
   }, [pets, cached, pet]);
   const value = useMemo<Value>(
     () => ({
       pets: pets?.view ?? null,
       pet,
-      petCapture,
+      petTrip,
       savePet,
-      noteCapture,
+      noteTrip,
+      seeTrip,
+      seeGrowth,
       status,
       state,
       balance: state?.wallet.balance ?? cached?.balance ?? null,
@@ -304,7 +337,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       claim,
     }),
     [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
-      pets, pet, petCapture, savePet, noteCapture],
+      pets, pet, petTrip, savePet, noteTrip, seeTrip, seeGrowth],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

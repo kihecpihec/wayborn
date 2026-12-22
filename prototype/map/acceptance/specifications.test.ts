@@ -280,9 +280,9 @@ for (const id of scoreboardScenarios) executable[id] = exerciseScoreboard;
 for (const id of retentionScenarios) executable[id] = exerciseRetention;
 // M10.1: level rewards, mastery and showcases (progression.suite.ts switches progression on and off itself).
 for (const id of progressionScenarios) executable[id] = exerciseProgression;
-// PETS and PET_CAPTURE: pets.suite.ts switches them on and off itself. PETS-03 and PET_CAPTURE-10 await phones.
+// PETS, PET_CAPTURE and PET_GROWTH: pets.suite.ts switches them on and off itself. PETS-03 and PET_CAPTURE-10 await phones.
 for (const id of petScenarios) executable[id] = exercisePets;
-executable["PET_CAPTURE-09"] = browserCase("PET_CAPTURE-09");
+for (const id of ["PET_CAPTURE-09", "PET_CAPTURE-17"]) executable[id] = browserCase(id);
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
 executable["PROGRESS-03"] = () => {

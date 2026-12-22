@@ -15,6 +15,20 @@ Ismar asked on 22 December 2026 to turn on pets and captures at once, before the
 
 Not verified: anything on a physical phone, and a capture through the hosted function with a signed-in player.
 
+## Captures count towards rank (22 December 2026, later the same day)
+
+Ismar asked for this after his first captures ([change 0049](../specifications/changes/0049-pet-ranking.json), PR #89, merged as `2a07fb3`).
+
+| Step | Result |
+| --- | --- |
+| Rehearsal | In a rolled-back transaction the 4 places taken so far scored 4 points locally and nationally |
+| Edge function | `pets` version 2 deployed first. It attributes places to municipalities before the capture commits |
+| Attribution | The 7 places taken by then were attributed once with `scoreboard_map_cells` |
+| Migration | `202612300001_pet_ranking.sql` applied alone. `202612280001_default_standings.sql` is still held back |
+| Result | Season 2, round 1: 7 points locally, nationally and in the guild round, no unattributed place |
+| Preservation | XP 23,440 and 530 Coins unchanged |
+| OTA | Beta update group `2ef3383f-07fe-47e1-9c71-2347d6c48f43` (iOS update `01a29d58-17b7-77e4-81d9-a8dd25ad1471`, runtime `42506b9e3e43…`) |
+
 ## Operator reminders
 
 - Stop captures: `update pet_config set capture_activated_at = null where singleton;`. The unicorn button disappears. Captured ground stays.

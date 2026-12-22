@@ -24,12 +24,12 @@ import { usePathname, useRouter } from "expo-router";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import type { PetMarks, TilesState } from "./mapMessages";
-import { cellToBoundary } from "h3-js";
-import { usePetCapture } from "../pets/usePetCapture";
-import { PetCaptureSheet } from "../pets/PetCaptureSheet";
+import { cellToBoundary, cellToLatLng } from "h3-js";
+import { usePetTrip } from "../pets/usePetTrip";
+import { PetTripSheet } from "../pets/PetTripSheet";
 import { PetImage } from "../pets/PetArt";
-import { PET_CAPTURE_RULES } from "../pets/rules";
-import { lapRings, leftLabel } from "../pets/model";
+import { leftLabel, quarters } from "../pets/model";
+import { clearPetRequest, usePetRequest } from "../pets/petRequest";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { useEconomy } from "../economy/EconomyProvider";
 import { contextualLocationRequest } from "../location/locationExplanation";
@@ -158,7 +158,7 @@ export default function MapHome() {
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
-  const { look, pet } = useEconomy();
+  const { look, pet, pets } = useEconomy();
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
   const { mapLayer } = useGuild();
@@ -214,9 +214,9 @@ export default function MapHome() {
   }, [confirmed, confirmedRings, walks.provisional, walks.provisionalCaptures, walks.status, discovery.cells,
     capturePreview.cells, phase]);
 
-  // The unicorn's capture: its own sheet and its own position. Nothing here reaches the adventure being recorded.
-  const petCapture = usePetCapture({ online, territory: ground.cells, guildNames: mapLayer?.names ?? NO_NAMES, revealed: confirmed });
-  const petOpen = !!petCapture?.open;
+  // The unicorn's trips: their own sheet and their own position. Nothing here reaches the adventure being recorded.
+  const petTrip = usePetTrip({ online, territory: ground.cells, guildNames: mapLayer?.names ?? NO_NAMES, revealed: confirmed });
+  const petOpen = !!petTrip?.open;
   const [petSheet, setPetSheet] = useState(0);
   const [homeHeight, setHomeHeight] = useState(0);
   const petButton = useRef<ComponentRef<typeof View>>(null);
@@ -225,24 +225,37 @@ export default function MapHome() {
   const recoveredTrail = recovering && recovery ? recovery.trail : null;
   const lastPoint = recoveredTrail?.at(-1)?.at(-1) ?? null;
   const position = shownPosition(model.mode, recoveredTrail ? lastPoint : track.position, idle.position);
-  const petFix = petOpen ? petCapture.fix : null;
-  // While the sheet is open without an adventure, the player stands where the capture would be made.
+  const petFix = petOpen ? petTrip.fix : null;
+  // While the sheet is open without an adventure, the player stands where the unicorn would set off.
   const point = petFix && model.mode === "idle" ? petFix : position;
+  const petLively = model.mode === "idle" || model.mode === "finished";
   const petMarks = useMemo((): PetMarks | null => {
-    if (!petOpen) return null;
-    const { state, preview, receipt } = petCapture;
-    const mine = new Set(ground.cells.filter(([, , own]) => own).map(([cell]) => cell));
+    if (!petTrip || (!petOpen && !petTrip.away)) return null;
+    const { state, preview, result, away, reachM } = petTrip;
+    // Not a new object for each second that passes: the map document runs the trail on its own clock.
+    const places = result ? (result.cells.length ? result.cells : result.asked) : (away?.cells ?? []);
+    const middle = places.map((cell) => cellToLatLng(cell));
+    const asking = !result && !away;
+    const mine = new Set(result ? ground.cells.filter(([, , own]) => own).map(([cell]) => cell) : []);
     return {
-      center: petFix ?? position,
-      reach: state === "captured" ? null : petFix ? "solid" : "dashed",
-      reachM: PET_CAPTURE_RULES.reachM,
-      targets: state === "ready" || state === "limit" || state === "checking" ? (preview?.targets ?? []).map(outline) : [],
-      captured: state === "captured" ? receipt!.cells.filter((cell) => !mine.has(cell)).map(outline) : [],
-      sparks: state === "captured",
-      lap: state === "captured" && model.mode === "idle" ? { id: receipt!.id, rings: lapRings(receipt!.cells) } : null,
+      open: petOpen,
+      center: petFix ?? (middle.length
+        ? { latitude: middle.reduce((sum, [lat]) => sum + lat, 0) / middle.length, longitude: middle.reduce((sum, [, lng]) => sum + lng, 0) / middle.length }
+        : position),
+      reach: !petOpen || !asking || state === "offline" || state === "failed" ? null : petFix ? "solid" : "dashed",
+      reachM,
+      targets: petOpen && asking && (state === "ready" || state === "limit" || state === "checking") ? (preview?.targets ?? []).map(outline) : [],
+      away: petOpen && away && !result ? away.cells.map(outline) : [],
+      captured: petOpen && result ? result.cells.filter((cell) => !mine.has(cell)).map(outline) : [],
+      sparks: petOpen && !!result?.cells.length,
+      trail: result
+        ? { id: result.id, rings: places.map(outline), sentAt: result.sentAt, dueAt: result.at, closed: true, whole: result.cells.length > 0 && !result.faster.length, open: true, lively: petLively }
+        : away
+          ? { id: away.id, rings: places.map(outline), sentAt: away.sentAt, dueAt: away.dueAt, closed: false, whole: false, open: petOpen, lively: petLively }
+          : null,
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the capture object is new on every render; these are its parts
-  }, [petOpen, petCapture?.state, petCapture?.preview, petCapture?.receipt, petFix, position, ground.cells, model.mode]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the trip object is new on every render; these are its parts
+  }, [petOpen, petTrip?.state, petTrip?.preview, petTrip?.result, petTrip?.away?.id, petTrip?.away?.dueAt, petTrip?.reachM, petFix, position, ground.cells, petLively]);
   const petWasOpen = useRef(false);
   useEffect(() => {
     // Focus returns to the unicorn (PET_CAPTURE-09); a browser does this itself.
@@ -252,12 +265,12 @@ export default function MapHome() {
   }, [petOpen]);
   const openPet = async () => {
     haptics.selection();
-    if (!position && !idle.granted) {
+    if (!position && !idle.granted && !petTrip?.away && !petTrip?.waiting) {
       await idle.askToLocate();
       const allowed = await Location.getForegroundPermissionsAsync().then((permission) => permission.granted, () => false);
       if (!allowed) return;
     }
-    petCapture?.show();
+    petTrip?.show();
   };
 
   const meters = recovering ? (recovery?.summary?.meters ?? 0) : track.meters;
@@ -350,7 +363,8 @@ export default function MapHome() {
   // The completion sheet (a route above the tabs) covers the lower part of the Map; keep the
   // player visible above it, as on M2-06 to M2-08.
   const reduceMotion = useReduceMotion();
-  const sheetRoute = usePathname().startsWith("/adventure/");
+  const path = usePathname();
+  const sheetRoute = path.startsWith("/adventure/");
   const { height: windowHeight } = useWindowDimensions();
   const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
   const bottomPad = Math.max(insets.bottom, 12) + 8;
@@ -578,8 +592,26 @@ export default function MapHome() {
   // "Reset in 2d 6h": only on the idle Map.
   const showReset = !petOpen && model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
   const showChip = !petOpen && model.mode === "idle" && !choosing && !panel && !blocking;
-  const showPet = !!petCapture && !!displayName && !blocking && ((idleControls && !choosing) || model.mode === "recording");
-  // The capture sheet is measured from the window's edge, the map from the top of the tab bar where there is one below it.
+  const showPet = !!petTrip && !!displayName && !blocking && ((idleControls && !choosing) || model.mode === "recording");
+  // The unicorn is back: its result opens by itself on the calm idle Map, a moment after anything else that is waiting. A
+  // tapped notification opens it at once, also during an adventure.
+  const asked = usePetRequest();
+  const petNews = petTrip?.waiting ?? null;
+  const petCalm = path === "/" && model.mode === "idle" && !choosing && !decision && !petOpen;
+  const showPetSheet = petTrip?.show;
+  useEffect(() => {
+    if (!petNews || !petCalm || !showPetSheet) return;
+    const timer = setTimeout(showPetSheet, 900);
+    return () => clearTimeout(timer);
+  }, [petNews, petCalm, showPetSheet]);
+  const petKnown = !!pets;
+  const petOut = !!petTrip?.away || !!petNews;
+  useEffect(() => {
+    if (!asked) return;
+    if (petOut) showPetSheet?.();
+    if (petOut || petKnown) clearPetRequest();
+  }, [asked, petOut, petKnown, showPetSheet]);
+  // The unicorn's sheet is measured from the window's edge, the map from the top of the tab bar where there is one below it.
   const petCover = petSheet - Math.max(0, windowHeight - (homeHeight || windowHeight));
   // Frontier review 08: on the idle Map the providers fit one line under Play, so no strip crosses the terrain.
   const compactCredit = !petOpen && model.mode === "idle" && !sheetUp && !decision;
@@ -590,7 +622,7 @@ export default function MapHome() {
         <MapView
           look={look}
           pet={pet}
-          petCapture={petMarks}
+          petTrip={petMarks}
           point={point}
           path={recoveredTrail ? [] : track.path}
           segments={recoveredTrail ?? trail}
@@ -691,11 +723,15 @@ export default function MapHome() {
               <MapPetButton
                 ref={petButton}
                 testID="map-pet"
-                left={petCapture.left}
-                accessibilityLabel={`Unicorn. ${leftLabel(petCapture.left)}. Capture around you`}
+                left={petTrip.left}
+                trip={petTrip.waiting || petTrip.away?.due ? { quarters: [1, 1, 1, 1], label: "Back" }
+                  : petTrip.away ? { quarters: quarters(petTrip.away.share), label: `${petTrip.away.minutes} min` } : null}
+                accessibilityLabel={petTrip.waiting || petTrip.away?.due ? "Unicorn. It is back. Show what it captured"
+                  : petTrip.away ? `Unicorn. Away, ${petTrip.away.minutes} min to go. Show its trip`
+                    : `Unicorn. ${leftLabel(petTrip.left)}. Send it to capture around you`}
                 onPress={() => void openPet()}
               >
-                <PetImage art="face" cell={1.9} />
+                <PetImage art="face" cell={petTrip.waiting || petTrip.away ? 1.74 : 1.9} />
               </MapPetButton>
             </View>
           ) : null}
@@ -842,7 +878,7 @@ export default function MapHome() {
           {decision && model.mode !== "paused" ? null : panel}
         </View>
       </View>
-      {petOpen ? <PetCaptureSheet capture={petCapture} onHeight={setPetSheet} /> : null}
+      {petOpen ? <PetTripSheet trip={petTrip} recording={underway} onHeight={setPetSheet} /> : null}
       {!petOpen && needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
         <FirstCaptureSheet name={displayName} onDone={markExplained} />
       )}
