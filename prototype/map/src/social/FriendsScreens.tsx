@@ -138,7 +138,6 @@ export function FriendsScreen() {
           ) : null}
         </Appear>
       ) : null}
-      {safety.picker}
     </PushedScreen>
   );
 }

@@ -336,3 +336,24 @@ test('FRIENDS-02: an unsuccessful block leaves the profile open and authorizatio
   await expect(page.getByTestId('friend-card')).toHaveCount(0);
   await expect(page.getByText("Can’t reach Wayborn")).toBeVisible();
 });
+
+test('Back dismisses Report player without submitting or losing the profile', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.route('**/rpc/player_profile', (route) =>
+    route.fulfill({ json: { status: 'ok', name: 'Forest', relation: 'friend', cards: [] } }),
+  );
+  let reports = 0;
+  await page.route('**/rpc/player_report', (route) => {
+    reports++;
+    return route.fulfill({ json: { status: 'ok' } });
+  });
+  await page.goto('/players/Forest');
+  const menu = page.getByRole('button', { name: 'More for Forest' });
+  await menu.click();
+  await page.getByRole('menuitem', { name: 'Report' }).click();
+  await expect(page.getByTestId('report-screen')).toContainText('Report Forest');
+  await page.goBack();
+  await expect(menu).toBeVisible();
+  expect(reports).toBe(0);
+});

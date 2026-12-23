@@ -325,7 +325,6 @@ function Overview({ state, offline }: { state: GuildState; offline: boolean }) {
         />
       ) : null}
       {report.picker}
-      {safety.picker}
     </TabScreen>
   );
 }

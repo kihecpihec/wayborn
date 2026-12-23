@@ -1,19 +1,28 @@
 // Block and report from any player menu. Both ask first, finish on the server and say so; nothing is assumed
 // when the server cannot be reached. Reporting is a full screen (design/journeys J03); blocking asks with the
 // native alert (J04).
-import { useCallback, useState } from "react";
-import { Modal, StyleSheet, View } from "react-native";
+import { Redirect, useRouter } from "expo-router";
+import { createContext, useCallback, useContext, useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AppText, FlatRow, NavHeader, ScreenBackground, TextAction, confirmAction } from "../ui";
 import { useSocial } from "./SocialProvider";
 import { PlayerPortrait, REPORT_REASONS } from "./parts";
 import type { Look, ReportReason } from "./types";
 
-type Reported = { name: string; look?: Look };
+// Keep the target and feedback callback scoped to this account and out of route URLs.
+type Reported = { name: string; look?: Look; notify: (message: string) => void };
+const ReportContext = createContext<[Reported | null, Dispatch<SetStateAction<Reported | null>>] | null>(null);
+
+export function ReportProvider({ children }: { children: ReactNode }) {
+  const state = useState<Reported | null>(null);
+  return <ReportContext.Provider value={state}>{children}</ReportContext.Provider>;
+}
 
 export function useSafety(onChanged?: () => void) {
   const { api } = useSocial();
-  const [reporting, setReporting] = useState<Reported | null>(null);
+  const router = useRouter();
+  const [, setReporting] = useContext(ReportContext)!;
   const [message, setMessage] = useState("");
   /** `friend`: the player is a friend, so blocking also ends the friendship (blocks remove it on the server). */
   const block = useCallback(
@@ -36,49 +45,58 @@ export function useSafety(onChanged?: () => void) {
     },
     [api, onChanged],
   );
-  const sendReport = useCallback(
-    async (reason: ReportReason) => {
-      const name = reporting?.name;
-      setReporting(null);
-      if (!name) return;
-      const result = await api.report(name, reason);
-      setMessage(result?.status === "ok" ? "Thanks. Your report was sent for review." : "Can't send the report right now. Try again later.");
-    },
-    [api, reporting],
-  );
-  const report = useCallback((name: string, look?: Look) => setReporting({ name, look }), []);
-  const close = () => setReporting(null);
-  const picker = (
-    <Modal visible={reporting !== null} animationType="slide" presentationStyle="fullScreen" onRequestClose={close}>
-      <ScreenBackground>
-        <SafeAreaView style={styles.safe} edges={["top", "left", "right", "bottom"]} testID="report-screen">
-          <NavHeader title="Report player" onBack={close} />
-          <View style={styles.body}>
-            {reporting?.look !== undefined ? (
-              <View style={styles.portrait}>
-                <PlayerPortrait look={reporting.look} size={72} />
-              </View>
-            ) : null}
-            <AppText variant="reportTitle" align="center" accessibilityRole="header" style={styles.title}>
-              {`Report ${reporting?.name ?? ""}`}
-            </AppText>
-            <AppText variant="explanation" tone="textSecondary" align="center" style={styles.line}>
-              Choose a reason for your report.
-            </AppText>
-            <View style={styles.reasons}>
-              {REPORT_REASONS.map((item) => (
-                <FlatRow key={item.reason} ruled height={68} icon={item.icon} title={item.label} onPress={() => void sendReport(item.reason)} />
-              ))}
+  const report = useCallback((name: string, look?: Look) => {
+    setReporting({ name, look, notify: setMessage });
+    router.push("/report-player");
+  }, [router, setReporting]);
+  return { block, report, message };
+}
+
+export function ReportPlayerScreen() {
+  const router = useRouter();
+  const { api } = useSocial();
+  const [pending, setReporting] = useContext(ReportContext)!;
+  // Consume the target once. A later deep link must never reuse a dismissed report.
+  const [reporting] = useState(pending);
+  useEffect(() => {
+    setReporting(current => current === reporting ? null : current);
+  }, [reporting, setReporting]);
+  if (!reporting) return <Redirect href="/" />;
+
+  const close = () => router.back();
+  const sendReport = async (reason: ReportReason) => {
+    close();
+    const result = await api.report(reporting.name, reason);
+    reporting.notify(result?.status === "ok" ? "Thanks. Your report was sent for review." : "Can't send the report right now. Try again later.");
+  };
+  return (
+    <ScreenBackground>
+      <SafeAreaView style={styles.safe} edges={["top", "left", "right", "bottom"]} testID="report-screen">
+        <NavHeader title="Report player" onBack={close} />
+        <View style={styles.body}>
+          {reporting.look !== undefined ? (
+            <View style={styles.portrait}>
+              <PlayerPortrait look={reporting.look} size={72} />
             </View>
-            <View style={styles.cancel}>
-              <TextAction label="Cancel" tone="textPrimary" onPress={close} />
-            </View>
+          ) : null}
+          <AppText variant="reportTitle" align="center" accessibilityRole="header" style={styles.title}>
+            {`Report ${reporting.name}`}
+          </AppText>
+          <AppText variant="explanation" tone="textSecondary" align="center" style={styles.line}>
+            Choose a reason for your report.
+          </AppText>
+          <View style={styles.reasons}>
+            {REPORT_REASONS.map((item) => (
+              <FlatRow key={item.reason} ruled height={68} icon={item.icon} title={item.label} onPress={() => void sendReport(item.reason)} />
+            ))}
           </View>
-        </SafeAreaView>
-      </ScreenBackground>
-    </Modal>
+          <View style={styles.cancel}>
+            <TextAction label="Cancel" tone="textPrimary" onPress={close} />
+          </View>
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
-  return { block, report, picker, message };
 }
 
 // design/journeys J03: the portrait 41 under the header, the name 22 under it, the line 14 under that, the reasons
