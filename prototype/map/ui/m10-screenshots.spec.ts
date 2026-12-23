@@ -180,11 +180,11 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     await shot(page, "late-sync");
     await close(page);
 
-    // D06: the level that walk crossed, replayed from the roadmap.
+    // D06: the piece of the level that walk crossed, from the roadmap.
     await open("/profile/level-rewards", "roadmap-screen");
     await page.getByTestId("reward-ridgeline_jacket").click();
-    await expect(page.getByTestId("level-replay-screen").getByLabel(/You reached level 20 on this walk\.$/)).toBeVisible();
-    await shot(page, "level-replay");
+    await expect(page.getByTestId("item-sheet").getByLabel(/You reached level 20 on this walk\.$/)).toBeVisible();
+    await shot(page, "level-gear");
 
     // The saved backdrop (Petal Crossing, from day 20) on every showcase.
     await open("/profile/customize?section=backdrops", "customize-screen");
@@ -211,10 +211,10 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     });
     await open("/item/ridgeline_jacket", "item-sheet");
     await page.getByTestId("save-item").click();
-    await expect(page.getByTestId("still-equipped")).toBeVisible();
+    await expect(page.getByTestId("item-owned")).toHaveAccessibleName(/, Owned/);
     await shot(page, "saving");
     release();
-    await expect(page.getByTestId("saved-appearance")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("save-item")).toHaveAccessibleName("You’re wearing it", { timeout: 30_000 });
     await shot(page, "equipped");
     await page.unroute(save);
     // S04: the server refuses a piece the collection still shows.

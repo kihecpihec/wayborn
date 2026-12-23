@@ -8,7 +8,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cellToLatLng, gridDisk, gridPathCells, latLngToCell } from "h3-js";
 import { claimOwn } from "./pushClaim.ts";
 
-// PETS, PET_CAPTURE and PET_GROWTH (D31, changes 0048 to 0050) against the real local Supabase and the served `pets` function. Expected
+// PETS, PET_CAPTURE and PET_GROWTH (D31, changes 0048 to 0051) against the real local Supabase and the served `pets` function. Expected
 // values are written out from the approved scenarios, never taken from the functions under test. Pets are switched on
 // for this suite only and off again afterwards. Municipalities are a synthetic fixture, as in scoreboard.suite.ts.
 
@@ -220,6 +220,7 @@ describe("activation", () => {
     const anon = createClient(url, status.PUBLISHABLE_KEY, options);
     assert.ok((await anon.rpc("pet_view")).error);
     assert.ok((await anon.rpc("pet_save", { p_pet: null, p_revision: 0, p_key: randomUUID() })).error);
+    assert.ok((await anon.rpc("pet_rename", { p_pet: "unicorn", p_name: "Biscuit" })).error);
   });
 });
 
@@ -273,10 +274,50 @@ describe("ownership", () => {
     assert.equal((await pets(p)).equipped, "unicorn");
     const seen = await rpc(other.client, "player_profile", { p_name: p.name });
     assert.equal(seen.pet, "unicorn");
-    assert.deepEqual(Object.keys(seen).filter((k) => /pet|capture/i.test(k)), ["pet"], "no revision, right or captures left");
+    assert.deepEqual(Object.keys(seen).filter((k) => /pet|capture/i.test(k)), ["pet", "petName"], "no revision, right or captures left");
     assert.equal(sql(`select count(*) from pet_right where user_id = '${p.id}'`), "1");
     assert.equal((await save(p, null, 1)).status, "ok");
     assert.equal((await rpc(other.client, "player_profile", { p_name: p.name })).pet, null);
+  });
+
+  test("PETS-06 the latest name reaches its player and visitors, and naming leaves the equipped pet alone", async () => {
+    const [p, other, none] = [await rider(), await player(), await player(600)];
+    const rename = (who: Player, name: string) => rpc(who.client, "pet_rename", { p_pet: "unicorn", p_name: name });
+    const seen = async () => { const v = await rpc(other.client, "player_profile", { p_name: p.name }); return [v.pet, v.petName]; };
+    const before = await pets(p);
+    assert.equal(before.pets[0].givenName, null);
+    assert.deepEqual(await seen(), ["unicorn", null]);
+
+    assert.deepEqual(await rename(p, "Biscuit"), { status: "ok", name: "Biscuit" });
+    assert.deepEqual(await seen(), ["unicorn", "Biscuit"]);
+    assert.deepEqual(await rename(p, "  Žuta   zvezda 7 "), { status: "ok", name: "Žuta zvezda 7" });
+    assert.equal((await rpc(p.client, "appearance_save", { p_appearance: { backdrop: "sunward" } })).status, "ok");
+    const after = await pets(p);
+    assert.deepEqual([after.pets[0].givenName, after.equipped, after.revision], ["Žuta zvezda 7", "unicorn", before.revision]);
+    assert.deepEqual(await seen(), ["unicorn", "Žuta zvezda 7"]);
+
+    // Two players can use the same name.
+    const twin = await rider();
+    assert.deepEqual(await rename(twin, "Žuta zvezda 7"), { status: "ok", name: "Žuta zvezda 7" });
+    assert.deepEqual(await rename(none, "Biscuit"), { status: "not_owned" });
+    assert.deepEqual(await rpc(p.client, "pet_rename", { p_pet: "dragon", p_name: "Biscuit" }), { status: "not_owned" });
+
+    // A unicorn that stays home is nobody else's business.
+    assert.equal((await save(p, null, after.revision)).status, "ok");
+    assert.deepEqual(await seen(), [null, null]);
+    assert.equal((await pets(p)).pets[0].givenName, "Žuta zvezda 7");
+  });
+
+  test("PETS-07 a name that is empty, too long or refused changes nothing", async () => {
+    const p = await rider();
+    const rename = async (name: string | null) => (await rpc(p.client, "pet_rename", { p_pet: "unicorn", p_name: name })).status;
+    assert.equal(await rename("Sixteen letters1"), "ok");
+    for (const name of ["", "   ", null, "Seventeen letters", "Bis-cuit", "Biscuit!", "🦄", "Bis\ncuit", "Бисквит", "a×b"])
+      assert.equal(await rename(name), "invalid", JSON.stringify(name));
+    for (const name of ["Wayborn", "Wayborn Support", "the ADMIN", "Shithead", "Shít", "s h i t", "Pička", "M o d 1"])
+      assert.equal(await rename(name), "not_allowed", name);
+    assert.equal((await pets(p)).pets[0].givenName, "Sixteen letters1");
+    assert.equal(await rename("Modest"), "ok", "a refused word inside an ordinary one is fine");
   });
 });
 

@@ -18,11 +18,12 @@ import type { BackdropId } from "../progression/rules";
 import type { AppearancePatch, ProgressionView, SaveResult } from "../progression/types";
 import { petApi } from "../pets/api";
 import { knownPet, type PetId } from "../pets/art";
-import type { PetSaveResult, PetView, TripState } from "../pets/types";
+import type { PetRenameResult, PetSaveResult, PetView, TripState } from "../pets/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
-type CachedPet = { id: PetId; trip?: TripState | null; offset: number };
-type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null };
+type CachedPet = { id: PetId; name?: string | null; trip?: TripState | null; offset: number };
+type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null; shelf?: string[] };
+const NO_HONORS: readonly string[] = [];
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
@@ -38,6 +39,7 @@ async function readCache(accountId: string): Promise<Cached | null> {
       ? {
           balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined,
           pet: knownPet(value.pet?.id) ? value.pet : null,
+          shelf: Array.isArray(value.shelf) ? value.shelf.filter((key: unknown) => typeof key === "string") : undefined,
         }
       : null;
   } catch {
@@ -77,6 +79,8 @@ type Value = {
   progression: ProgressionView | null;
   /** The saved backdrop of this player's showcases. */
   backdrop: string;
+  /** The honors on the camp's shelf, in the order they were earned. */
+  shelf: readonly string[];
   /** One atomic appearance save (progression only). */
   saveAppearance: (patch: AppearancePatch) => Promise<SaveResult | null>;
   /** Marks receipts as seen. Never changes what was granted. */
@@ -85,6 +89,10 @@ type Value = {
   pets: PetView | null;
   /** The pet beside the player's character, or null. Only pets this app can draw. */
   pet: PetId | null;
+  /** What the player called the pet that is with them, or null. */
+  petName: string | null;
+  /** null: the server couldn't be reached. */
+  renamePet: (pet: PetId, name: string) => Promise<PetRenameResult | null>;
   /** Today's trips of the pet that is with the player, and how far the server's clock is ahead of this phone's. */
   petTrip: { state: TripState; offset: number } | null;
   /** Equips an owned pet, or none. null: the server couldn't be reached. */
@@ -157,7 +165,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       const id = knownPet(latestPets.current?.equipped);
       const trip = latestPets.current?.trip;
       // A result waits on the server; the phone keeps only what it needs to draw the Map offline.
-      keptPet.current = id && { id, trip: trip ? { ...trip, back: null } : null, offset };
+      const name = latestPets.current?.pets.find((entry) => entry.id === id)?.givenName;
+      keptPet.current = id && { id, name, trip: trip ? { ...trip, back: null } : null, offset };
     }
     // A failed read keeps the last answer; only the server can say progression is not there.
     if (answer) {
@@ -178,6 +187,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
         look: normalizeAvatar({ ...merged.appearance, palettes: palettesOf(confirmed.current?.appearance.styles) }),
         backdrop: confirmed.current?.appearance.backdrop,
         pet: keptPet.current,
+        shelf: confirmed.current?.shelf,
       };
       setCached(value);
       void writeCache(accountId, value);
@@ -253,6 +263,14 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     },
     [petCalls, refresh],
   );
+  const renamePet = useCallback(
+    async (pet: PetId, name: string) => {
+      const result = await petCalls.rename(pet, name);
+      if (result) await refresh();
+      return result;
+    },
+    [petCalls, refresh],
+  );
   const noteTrip = useCallback((trip: TripState) => {
     latestPets.current = latestPets.current && { ...latestPets.current, trip };
     setPets((current) => (current?.view ? { ...current, view: { ...current.view, trip } } : current));
@@ -306,6 +324,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
 
   // Until the server answers in this run, the pet and its trips are the ones last confirmed on this phone.
   const pet = pets ? knownPet(pets.view?.equipped) : (cached?.pet?.id ?? null);
+  const petName = (pets ? pets.view?.pets.find((entry) => entry.id === pet)?.givenName : cached?.pet?.name) ?? null;
+  const shelf = progression?.shelf ?? (progression ? NO_HONORS : (cached?.shelf ?? NO_HONORS));
   const petTrip = useMemo(() => {
     const state = pets ? pets.view?.trip : cached?.pet?.trip;
     return pet && state ? { state, offset: pets ? pets.offset : (cached?.pet?.offset ?? 0) } : null;
@@ -314,6 +334,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
     () => ({
       pets: pets?.view ?? null,
       pet,
+      petName,
+      renamePet,
       petTrip,
       collecting,
       setCollecting,
@@ -329,6 +351,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
         : (cached?.look ?? DEFAULT_AVATAR),
       progression,
       backdrop: progression?.appearance.backdrop ?? cached?.backdrop ?? ("sunward" satisfies BackdropId),
+      shelf,
       saveAppearance,
       acknowledge,
       pinObjective,
@@ -343,7 +366,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       claim,
     }),
     [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
-      pets, pet, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
+      pets, pet, petName, renamePet, shelf, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -1,7 +1,7 @@
 // The shell of a tab that is a place (design/places): its scene behind, the title and section switch fixed on top, the
 // content scrolling between them. The active-adventure banner stays above the tab bar, as on every tab.
 import { useState, type ReactNode } from "react";
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -64,10 +64,10 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
   const [headerHeight, setHeaderHeight] = useState(insets.top + 100);
   const [banner, setBanner] = useState(0);
   const top = art.anchor === undefined ? 0 : headerHeight - art.anchor * scale;
-  const scene = (from: number) => (
+  const scene = (from: number, life = true) => (
     <View style={[styles.scene, { top: from }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={art.source} resizeMode="stretch" style={[{ width: art.width * scale, height: art.height * scale }, pixelated]} accessibilityIgnoresInvertColors />
-      {art.children?.(scale)}
+      <Image source={art.source} resizeMode="stretch" style={[{ width: art.width * scale, height: art.height * scale, marginLeft: ((FRAME - art.width) / 2) * scale }, pixelated]} accessibilityIgnoresInvertColors />
+      {life ? art.children?.(scale) : null}
     </View>
   );
   return (
@@ -77,7 +77,8 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
         {top > 0 ? <View style={[styles.above, { height: top + 1, backgroundColor: art.above }]} /> : null}
         {art.scrolls ? null : scene(top)}
         <View style={[styles.header, { paddingTop: insets.top }]} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
-          {art.scrolls ? scene(top) : null}
+          {/* Nobody stands behind the header, so the moving parts are drawn once. */}
+          {art.scrolls ? scene(top, false) : null}
           <PlaceThemeProvider place={headerPlace}>{header}</PlaceThemeProvider>
         </View>
         <ScrollView key={contentKey} style={styles.scroll} contentContainerStyle={styles.content} alwaysBounceVertical={false}>
@@ -124,14 +125,25 @@ export function PlaceTabHeader({ title, actions = [], children }: { title: strin
   );
 }
 
+/**
+ * What stands under a scene: `from` is where it starts in the frame, and `headerEnd` where the frame's header ends. The
+ * scene's part grows with the phone; the text keeps its size.
+ */
+export function UnderScene({ from, headerEnd, bottom, children, style }: { from: number; headerEnd: number; bottom: PlaceBottom; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const scale = useSceneScale();
+  return <View style={[styles.under, { paddingTop: (from - headerEnd) * scale, paddingBottom: bottom.inset + bottom.banner + 16 }, style]}>{children}</View>;
+}
+
 /** A screen pushed inside the place: the shared back button and title, and a switch when it has one. */
-export function PlaceNavHeader({ title, playerName, onBack, actions, accessory, children }: {
-  title: string; playerName?: boolean; onBack: () => void; actions?: readonly HeaderAction[]; accessory?: ReactNode; children?: ReactNode;
+export function PlaceNavHeader({ title, playerName, titleAction, onBack, actions, accessory, tight = false, children }: {
+  title: string; titleAction?: ReactNode; playerName?: boolean; onBack: () => void; actions?: readonly HeaderAction[]; accessory?: ReactNode; children?: ReactNode;
+  /** The switch right under the title: frame y 100 to 144 (design/places profile 14 to 22). */
+  tight?: boolean;
 }) {
   return (
     <View>
-      <NavHeader title={title} playerName={playerName} onBack={onBack} accessory={<View style={styles.navActions}>{accessory ?? (actions ? <Actions actions={actions} /> : null)}</View>} />
-      {children ? <View style={styles.switch}>{children}</View> : null}
+      <NavHeader title={title} playerName={playerName} titleAction={titleAction} onBack={onBack} accessory={<View style={styles.navActions}>{accessory ?? (actions ? <Actions actions={actions} /> : null)}</View>} />
+      {children ? <View style={[styles.switch, tight && styles.switchTight]}>{children}</View> : null}
     </View>
   );
 }
@@ -152,5 +164,7 @@ const styles = StyleSheet.create({
   mark: { width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
   // design/places goals 01: the title row 56 to 100, the switch 108 to 152 under a 52 pt status bar.
   tabHeader: { paddingTop: 4 },
+  under: { flexGrow: 1, paddingHorizontal: layout.screenMargin },
+  switchTight: { marginTop: 0 },
   switch: { marginTop: 8, marginHorizontal: layout.screenMargin },
 });

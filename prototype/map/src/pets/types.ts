@@ -46,6 +46,8 @@ export type Growth = {
 };
 export type PetEntry = {
   id: string; revision: number; name: string; art: string; unlockLevel: number; owned: boolean;
+  /** What the player called it. Null until they do; missing from a server that has no names yet. */
+  givenName?: string | null;
   /** Null for a locked pet and until trips are switched on. */
   growth?: Growth | null;
 };
@@ -74,3 +76,5 @@ export type TripAnswer =
   | { status: "failed" }
   /** No answer. The trip may have started, so only the same key may ask again. */
   | { status: "lost" };
+
+export type PetRenameResult = { status: "ok"; name: string } | { status: "invalid" | "not_allowed" | "not_owned" | "inactive" };

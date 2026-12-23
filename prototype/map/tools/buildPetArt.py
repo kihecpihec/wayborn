@@ -14,7 +14,10 @@ ART = ROOT / "design/pets/art"
 TARGET = ROOT / "prototype/map/src/pets/art.generated.ts"
 KEYS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 NAMES = {"big": "unicorn-big", "mini": "unicorn-mini", "face": "unicorn-face",
-         "stride": "unicorn-mini-stride", "gather": "unicorn-mini-gather"}
+         "stride": "unicorn-mini-stride", "gather": "unicorn-mini-gather",
+         # Idle poses, drawn by tools/buildPetIdleArt.py from the first two.
+         "bigBlink": "unicorn-big-blink", "bigEar": "unicorn-big-ear", "bigNod": "unicorn-big-nod", "bigLow": "unicorn-big-low",
+         "bigTail": "unicorn-big-tail", "bigSwish": "unicorn-big-swish", "miniBlink": "unicorn-mini-blink", "miniTail": "unicorn-mini-tail"}
 
 sprites = {}
 for name, file in NAMES.items():

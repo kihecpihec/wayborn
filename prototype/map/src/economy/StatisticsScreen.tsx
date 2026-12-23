@@ -1,12 +1,14 @@
-// Statistics (design/journeys 19, 20): confirmed records and achievements. Only confirmed
-// server data is shown; awards are automatic, so there is nothing to claim here.
+// Statistics (design/places profile 13 to 15): confirmed records on the pages of a notebook, achievements in a cabinet.
+// Only confirmed server data is shown; awards are automatic, so there is nothing to claim here.
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
-import { PushedScreen } from "../navigation/TabScreen";
+import { campGround } from "../places/Camp";
+import { pixelated } from "../places/Paper";
+import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { formatArea, placesArea, summaryDistance } from "../progressDisplay";
-import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, Appear, color } from "../ui";
+import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, placeThemes, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { achievementLine, grouped } from "./model";
@@ -15,24 +17,63 @@ import type { Achievement } from "./types";
 
 type Section = "records" | "achievements";
 
+const book = {
+  top: require("../../assets/places/profile/notebook.png"),
+  page: require("../../assets/places/profile/notebook-page.png"),
+  more: require("../../assets/places/profile/notebook-more.png"),
+  end: require("../../assets/places/profile/notebook-end.png"),
+} satisfies Record<string, ImageSourcePropType>;
+/** Heights in the frame: the rings, the page, its foot, and one board of the desk. */
+const TOP = 252;
+const PAGE = 441;
+const FOOT = 153;
+const BOARD = 63;
+
 export function StatisticsScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<Section>(params.section === "achievements" ? "achievements" : "records");
+  const [boards, setBoards] = useState(0);
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
+  const header = (
+    <PlaceNavHeader title="Statistics" onBack={back} tight={section === "achievements"}>
+      <Segmented
+        label="Statistics section"
+        value={section}
+        onChange={setSection}
+        options={[{ value: "records", label: "Records" }, { value: "achievements", label: "Achievements" }]}
+      />
+    </PlaceNavHeader>
+  );
+  const records = section === "records";
   return (
-    <PushedScreen title="Statistics" testID="statistics-screen" onBack={() => router.back()}>
-      <View style={styles.switch}>
-        <Segmented
-          label="Statistics section"
-          value={section}
-          onChange={setSection}
-          options={[{ value: "records", label: "Records" }, { value: "achievements", label: "Achievements" }]}
-        />
-      </View>
-      {section === "records" ? <Records /> : <Achievements />}
-    </PushedScreen>
+    <PlaceScreen testID="statistics-screen" place="camp" headerPlace="campHeader" ground={records ? places.notebookWood : campGround}
+      art={records ? notebook(boards) : cabinet} contentKey={section} header={header}>
+      {(bottom) => (records ? <Records bottom={bottom} boards={boards} onBoards={setBoards} /> : <Achievements bottom={bottom} />)}
+    </PlaceScreen>
   );
 }
+
+/** The open notebook; more boards make its page longer when the text needs the room. */
+const notebook = (boards: number): PlaceArt => ({
+  source: book.top, above: places.notebookWood, width: 390, height: TOP, anchor: 152, scrolls: true,
+  children: (scale) => {
+    const piece = (source: ImageSourcePropType, top: number, height: number, key?: number) => (
+      <Image key={key} source={source} resizeMode="stretch" accessibilityIgnoresInvertColors style={[{ position: "absolute", left: 0, top: top * scale, width: 390 * scale, height: height * scale + 0.5 }, pixelated]} />
+    );
+    return (
+      <>
+        {piece(book.page, TOP, PAGE)}
+        {Array.from({ length: boards }, (_, n) => piece(book.more, TOP + PAGE + n * BOARD, BOARD, n))}
+        {piece(book.end, TOP + PAGE + boards * BOARD, FOOT)}
+      </>
+    );
+  },
+});
+const cabinet: PlaceArt = {
+  source: require("../../assets/places/profile/cabinet.png"), above: places.cabinetTop, width: 392, height: 448, anchor: 144, scrolls: true,
+  children: () => <Trophies />,
+};
 
 const MODES = [
   { mode: "walk", label: "Walk" },
@@ -40,109 +81,152 @@ const MODES = [
   { mode: "cycle", label: "Cycle" },
 ] as const;
 
+const ink = { color: places.ink };
+const quiet = { color: places.inkQuiet };
+
 function Line({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.line} accessible accessibilityLabel={`${label}: ${value}`}>
-      <AppText variant="cutoffLabel" tone="textSecondary" style={styles.grow}>{label}</AppText>
-      <AppText variant="cutoffValue">{value}</AppText>
+    <View style={[styles.line, styles.ruled]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <AppText variant="cutoffLabel" style={[styles.grow, quiet]}>{label}</AppText>
+      <AppText variant="cutoffValue" style={ink}>{value}</AppText>
     </View>
   );
 }
 
-// design/journeys 19: the confirmed distance, three ruled 54 pt lines, then the adventures by mode in 60 pt rows.
-function Records() {
+/** 13: the distance at 208, three lines from 296, then the adventures by mode from 488, in dark ink on paper. */
+function Records({ bottom, boards, onBoards }: { bottom: PlaceBottom; boards: number; onBoards: (boards: number) => void }) {
   const { records } = useEconomy();
-  if (!records) return <OfflineNotice what="your records" />;
+  const scale = useSceneScale();
+  if (!records)
+    return (
+      <View style={{ paddingTop: 56 * scale, paddingHorizontal: 44 * scale }}>
+        <OfflineNotice what="your records" />
+      </View>
+    );
   return (
-    <Appear style={styles.records} testID="records">
-      <View accessible accessibilityLabel={`Confirmed distance: ${summaryDistance(records.distanceM)}`} testID="profile-distance">
-        <AppText variant="recordDistance" tone="textAccent" align="center">{summaryDistance(records.distanceM)}</AppText>
-        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.recordLabel}>Confirmed distance</AppText>
-      </View>
-      <View style={styles.lines}>
-        <Line label="Longest adventure" value={summaryDistance(records.longestM)} />
-        <Line label="Explored, lifetime" value={formatArea(placesArea(records.discoveredCells))} />
-        <Line label="Territory held now" value={formatArea(placesArea(records.territoryCells))} />
-      </View>
-      <AppText variant="blockHeading" accessibilityRole="header" style={styles.adventures}>
-        {`${grouped(records.adventures)} ${records.adventures === 1 ? "adventure" : "adventures"}`}
-      </AppText>
-      <View style={styles.modes}>
-        {MODES.map(({ mode, label }) => {
-          const { adventures, distanceM } = records.byMode[mode];
-          return (
-            <View key={mode} style={styles.mode} accessible accessibilityLabel={`${label}: ${adventures} adventures, ${summaryDistance(distanceM)}`} testID={`record-${mode}`}>
-              <ModeArt mode={mode} size={44} />
-              <View style={styles.modeText}>
-                <AppText variant="rewardTitle">{label}</AppText>
-                <View style={styles.modeRule} />
-                <AppText variant="rewardTitle" style={styles.grow}>{grouped(adventures)}</AppText>
-                <AppText variant="headNote">{summaryDistance(distanceM)}</AppText>
+    <View style={{ paddingTop: 52 * scale, paddingLeft: 44 * scale, paddingRight: 50 * scale, paddingBottom: bottom.inset + bottom.banner + 120 }}>
+      {/* The paper ends at 724 in the frame; longer text takes one more board at a time. */}
+      <View testID="records" onLayout={(event) => {
+        const over = event.nativeEvent.layout.height - (700 - 204) * scale;
+        const needed = Math.max(0, Math.ceil(over / (BOARD * scale)));
+        if (needed !== boards) onBoards(needed);
+      }}>
+        <View accessible accessibilityLabel={`Confirmed distance: ${summaryDistance(records.distanceM)}`} testID="profile-distance">
+          <AppText variant="notebookTotal" align="center" style={ink}>{summaryDistance(records.distanceM)}</AppText>
+          <AppText variant="placeLine" align="center" style={[styles.recordLabel, quiet]}>Confirmed distance</AppText>
+        </View>
+        <View style={styles.lines}>
+          <Line label="Longest adventure" value={summaryDistance(records.longestM)} />
+          <Line label="Explored, lifetime" value={formatArea(placesArea(records.discoveredCells))} />
+          <Line label="Territory held now" value={formatArea(placesArea(records.territoryCells))} />
+        </View>
+        <AppText variant="gearTitle" accessibilityRole="header" style={[styles.adventures, ink]}>
+          {`${grouped(records.adventures)} ${records.adventures === 1 ? "adventure" : "adventures"}`}
+        </AppText>
+        <View style={styles.modes}>
+          {MODES.map(({ mode, label }, i) => {
+            const { adventures, distanceM } = records.byMode[mode];
+            return (
+              <View key={mode} style={[styles.mode, i < MODES.length - 1 && styles.ruled]} accessible accessibilityLabel={`${label}: ${adventures} adventures, ${summaryDistance(distanceM)}`} testID={`record-${mode}`}>
+                <View style={styles.plate}><ModeArt mode={mode} size={34} /></View>
+                <AppText variant="noteTitle" style={[styles.grow, ink]}>{`${label}  ·  ${grouped(adventures)}`}</AppText>
+                <AppText variant="cutoffValue" style={ink}>{summaryDistance(distanceM)}</AppText>
               </View>
-            </View>
-          );
-        })}
+            );
+          })}
+        </View>
       </View>
-    </Appear>
+    </View>
   );
 }
 
-// design/journeys 20: what is in progress, each with a 7 pt track in place of its rule, then what is unlocked.
-function Achievements() {
+/** What each achievement puts in the cabinet, in its places from the top left (14); a shadow until it is earned. */
+const TROPHIES: readonly (readonly [id: string, earned: ImageSourcePropType, shadow: ImageSourcePropType])[] = [
+  ["first_steps", require("../../assets/places/profile/trophy-steps.png"), require("../../assets/places/profile/spot-shadow-steps.png")],
+  ["regular", require("../../assets/places/profile/trophy-regular.png"), require("../../assets/places/profile/spot-shadow-regular.png")],
+  ["first_loop", require("../../assets/places/profile/trophy-loop.png"), require("../../assets/places/profile/spot-shadow-loop.png")],
+  ["ten_km", require("../../assets/places/profile/trophy-ten-km.png"), require("../../assets/places/profile/spot-shadow-ten-km.png")],
+  ["first_run", require("../../assets/places/profile/trophy-run.png"), require("../../assets/places/profile/spot-shadow-run.png")],
+  ["first_ride", require("../../assets/places/profile/trophy-ride.png"), require("../../assets/places/profile/spot-shadow-ride.png")],
+  ["level_5", require("../../assets/places/profile/trophy-level-5.png"), require("../../assets/places/profile/spot-shadow-level-5.png")],
+  ["level_10", require("../../assets/places/profile/trophy-level-10.png"), require("../../assets/places/profile/spot-shadow-level-10.png")],
+  ["veteran", require("../../assets/places/profile/trophy-veteran.png"), require("../../assets/places/profile/spot-shadow-veteran.png")],
+  ["trailblazer", require("../../assets/places/profile/trophy-trailblazer.png"), require("../../assets/places/profile/spot-shadow-trailblazer.png")],
+  ["cartographer", require("../../assets/places/profile/trophy-cartographer.png"), require("../../assets/places/profile/spot-shadow-cartographer.png")],
+  ["hundred_km", require("../../assets/places/profile/trophy-hundred-km.png"), require("../../assets/places/profile/spot-shadow-hundred-km.png")],
+];
+
+function Trophies() {
+  const scale = useSceneScale();
+  const earned = new Set(useEconomy().achievements?.achievements.filter((a) => a.unlockedAt !== null).map((a) => a.id));
+  return TROPHIES.map(([id, trophy, shadow], i) => (
+    <Image key={id} testID={earned.has(id) ? `trophy-${id}` : undefined} source={earned.has(id) ? trophy : shadow} resizeMode="stretch" accessibilityIgnoresInvertColors
+      style={[{ position: "absolute", left: ((6 + 22 * (i % 4)) * 4 - 1) * scale, top: (42 + 21 * Math.floor(i / 4)) * 4 * scale, width: 80 * scale, height: 68 * scale }, pixelated]} />
+  ));
+}
+
+// 14, 15: what is in progress, each with its track, then what is unlocked.
+function Achievements({ bottom }: { bottom: PlaceBottom }) {
   const economy = useEconomy();
   const view = economy.achievements;
-  if (!view) return <OfflineNotice what="your achievements" />;
+  if (!view)
+    return (
+      <UnderScene from={458} headerEnd={144} bottom={bottom}>
+        <OfflineNotice what="your achievements" />
+      </UnderScene>
+    );
   const open = view.achievements.filter((a) => a.unlockedAt === null);
   const done = view.achievements.filter((a) => a.unlockedAt !== null);
   const count = `${done.length} of ${view.achievements.length} unlocked`;
-  const row = (a: Achievement) => {
-    const unlocked = a.unlockedAt !== null;
+  const parts = (a: Achievement) => {
     const item = a.unlockItem ? economy.state?.catalog.find((c) => c.id === a.unlockItem) : undefined;
-    const detail = [
-      achievementLine(a),
-      unlocked ? new Date(a.unlockedAt!).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : item?.name,
-    ].filter((part): part is string => !!part);
-    return (
-      <View key={a.id} style={unlocked ? undefined : styles.openRow} testID={`achievement-${a.id}`}
-        accessible accessibilityLabel={[a.title, a.description, ...detail, a.coins > 0 ? `${a.coins} coins` : null, unlocked ? "Unlocked" : null].filter(Boolean).join(", ")}>
-        <ArtRow art={a.unlockItem ? itemIcon(a.unlockItem) : goalIcon(a.icon)} title={a.title} detail={detail} height={unlocked ? 79 : 77}
-          note={a.coins > 0 ? { label: `+${grouped(a.coins)} coins`, tone: unlocked ? "textSuccess" : "textAccent" } : undefined} />
-        {unlocked ? null : (
-          <View style={styles.achievementTrack}>
+    return [achievementLine(a), a.unlockedAt !== null ? new Date(a.unlockedAt).toLocaleDateString(undefined, { day: "numeric", month: "short" }) : item?.name]
+      .filter((part): part is string => !!part);
+  };
+  const label = (a: Achievement) =>
+    [a.title, a.description, ...parts(a), a.coins > 0 ? `${a.coins} coins` : null, a.unlockedAt !== null ? "Unlocked" : null].filter(Boolean).join(", ");
+  const note = (a: Achievement) => (a.coins > 0 ? `+${grouped(a.coins)} coins` : null);
+  return (
+    <UnderScene from={458} headerEnd={144} bottom={bottom}>
+      <View testID="achievements">
+        {open.length ? <BlockHead large title="In progress" note={count} noteTone="textSuccess" /> : null}
+        {open.map((a) => (
+          <View key={a.id} style={styles.openRow} testID={`achievement-${a.id}`} accessible accessibilityLabel={label(a)}>
+            <View style={styles.openText}>
+              <View style={styles.grow}>
+                <AppText variant="noteTitle">{a.title}</AppText>
+                <AppText variant="stripLine" tone="textSecondary" style={styles.openDetail}>{parts(a).join("  ·  ")}</AppText>
+              </View>
+              {note(a) ? <AppText variant="noteValue" tone="textAccent">{note(a)}</AppText> : null}
+            </View>
             <ProgressTrack height={7} value={Math.min(a.progress, a.target)} max={a.target} label={`${a.title}: ${achievementLine(a)}`} />
           </View>
-        )}
+        ))}
+        {done.length ? <View style={open.length ? styles.doneHead : undefined}><BlockHead large title="Unlocked" note={open.length ? undefined : count} noteTone="textSuccess" /></View> : null}
+        {done.map((a) => (
+          <View key={a.id} testID={`achievement-${a.id}`} accessible accessibilityLabel={label(a)}>
+            <ArtRow art={a.unlockItem ? itemIcon(a.unlockItem) : goalIcon(a.icon)} title={a.title} detail={parts(a)} height={67}
+              note={a.coins > 0 ? { label: note(a)!, tone: "textSuccess" } : undefined} />
+          </View>
+        ))}
       </View>
-    );
-  };
-  return (
-    <View testID="achievements">
-      {open.length ? <View style={styles.progressHead}><BlockHead title="In progress" note={count} noteTone="textSuccess" /></View> : null}
-      <View style={styles.rows}>{open.map(row)}</View>
-      {done.length ? <View style={open.length ? styles.doneHead : styles.progressHead}><BlockHead title="Unlocked" note={open.length ? undefined : count} noteTone="textSuccess" /></View> : null}
-      <View style={styles.doneRows}>{done.map(row)}</View>
-    </View>
+    </UnderScene>
   );
 }
 
 const styles = StyleSheet.create({
   grow: { flex: 1 },
-  switch: { marginTop: 0, marginHorizontal: -2 },
-  // design/journeys 19: the distance at 192, its label 252, lines of 54 from 313, the head 497, rows of 60 from 544.
-  records: { marginTop: 25 },
-  recordLabel: { marginTop: 6, lineHeight: 35 },
-  lines: { marginTop: 26 },
-  line: { flexDirection: "row", alignItems: "center", gap: 12, height: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: color.separator },
-  adventures: { marginTop: 23, marginLeft: 2, lineHeight: 29 },
-  modes: { marginTop: 18 },
-  mode: { flexDirection: "row", alignItems: "center", height: 60 },
-  modeText: { flex: 1, flexDirection: "row", alignItems: "center", alignSelf: "stretch", marginLeft: 14, paddingRight: 1, borderBottomWidth: 1, borderBottomColor: color.separator },
-  modeRule: { width: 1, height: 16, marginHorizontal: 10, backgroundColor: color.textPrimary, opacity: 0.52 },
-  // design/journeys 20: the head at 193, rows of 77 from 244 every 109, "Unlocked" at 589, rows of 79 from 632.
-  progressHead: { marginTop: 24, marginHorizontal: 2 },
-  rows: { marginTop: 20 },
-  openRow: { marginBottom: 32 },
-  achievementTrack: { position: "absolute", left: 58, right: 0, top: 76 },
-  doneHead: { marginTop: 18, marginHorizontal: 2 },
-  doneRows: { marginTop: 14 },
+  recordLabel: { marginTop: 3 },
+  lines: { marginTop: 13, gap: 0 },
+  line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingTop: 4 },
+  ruled: { borderBottomWidth: 1, borderBottomColor: places.inkRule },
+  adventures: { marginTop: 22 },
+  modes: { marginTop: 8 },
+  mode: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, marginLeft: -3 },
+  plate: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.camp.surface },
+  // 14: the head at 458, an achievement every 78 from 496 with its track at 546.
+  openRow: { marginTop: 6, minHeight: 72, justifyContent: "flex-end", gap: 8, paddingBottom: 15 },
+  openText: { flexDirection: "row", gap: 12, minHeight: 42 },
+  openDetail: { marginTop: 1 },
+  doneHead: { marginTop: 14 },
 });

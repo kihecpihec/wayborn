@@ -1,13 +1,19 @@
 // D25: the server decides the audience of each confirmed adventure.
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { ActionSheet, AppText, Button, FlatRow, color } from "../ui";
+import { ActionSheet, AppText, Button, FlatRow, color, type IconName } from "../ui";
 import { zoneBlocks } from "../territory/overlay";
 import { encodeSilhouette, silhouetteUsable, SILHOUETTE_COLUMNS, SILHOUETTE_ROWS } from "./model";
 import { useLoad, useSocial } from "./SocialProvider";
 import type { Audience } from "./types";
 
-/** Who can see a confirmed adventure; the row opens "Share this walk" with Friends and Private (design/journeys E12). */
+const AUDIENCES = {
+  everyone: { label: "Everyone", icon: "globe", title: "Everyone can see this" },
+  friends: { label: "Friends", icon: "friends", title: "Shared with friends" },
+  private: { label: "Private", icon: "lock", title: "Only you can see this" },
+} as const satisfies Record<Audience, { label: string; icon: IconName; title: string }>;
+
+/** Who can see a confirmed adventure; the row opens "Share this walk" with Everyone, Friends and Private (design/journeys E12). */
 export function ShareRow({ expeditionId, cells = [], outing = "adventure" }: { expeditionId: string; cells?: readonly string[]; outing?: string }) {
   const { api } = useSocial();
   const current = useLoad(() => api.audience(expeditionId), expeditionId);
@@ -32,7 +38,7 @@ export function ShareRow({ expeditionId, cells = [], outing = "adventure" }: { e
     );
   const change = async (next: Audience) => {
     setBusy(true);
-    const result = await api.setAudience(expeditionId, next, next === "friends" && zone ? shape : undefined);
+    const result = await api.setAudience(expeditionId, next, next !== "private" && zone ? shape : undefined);
     setBusy(false);
     if (result?.status === "ok" && result.audience === next) {
       setAudience(next);
@@ -54,10 +60,10 @@ export function ShareRow({ expeditionId, cells = [], outing = "adventure" }: { e
       <FlatRow
         ruled
         small
-        icon={shown === "friends" ? "friends" : "lock"}
+        icon={AUDIENCES[shown].icon}
         iconSize={24}
         iconColor={color.info}
-        title={shown === "friends" ? "Shared with friends" : "Only you can see this"}
+        title={AUDIENCES[shown].title}
         onPress={() => setOpen(true)}
         accessibilityHint="Chooses who can see this adventure"
         disabled={busy}
@@ -67,10 +73,9 @@ export function ShareRow({ expeditionId, cells = [], outing = "adventure" }: { e
         title={`Share this ${outing}`}
         open={open}
         onClose={() => setOpen(false)}
-        actions={[
-          { label: "Friends", icon: "friends", onPress: () => void (shown !== "friends" && change("friends")) },
-          { label: "Private", icon: "lock", onPress: () => void (shown !== "private" && change("private")) },
-        ]}
+        actions={(["everyone", "friends", "private"] as const).map((next) => ({
+          label: AUDIENCES[next].label, icon: AUDIENCES[next].icon, onPress: () => void (shown !== next && change(next)),
+        }))}
       />
       {error ? (
         <AppText accessibilityLiveRegion="polite" tone="textDanger">

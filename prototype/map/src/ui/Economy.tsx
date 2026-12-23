@@ -25,9 +25,11 @@ export function CoinBalance({
 }: {
   balance: number | null;
   onPress?: () => void;
-  size?: "regular" | "small";
+  /** place: a 44 pt capsule on the place's own colour (design/places profile 01). */
+  size?: "regular" | "small" | "place";
   testID?: string;
 }) {
+  const place = usePlaceTheme();
   const value = balance === null ? "–" : balance.toLocaleString("en");
   // A claim or a purchase counts to the new balance; assistive technology hears the exact one.
   const shown = useCountTo(balance);
@@ -41,7 +43,7 @@ export function CoinBalance({
       hitSlop={8}
       press="control"
       onPress={onPress}
-      style={[styles.balance, size === "small" && styles.balanceSmall]}
+      style={[styles.balance, size === "small" && styles.balanceSmall, size === "place" && [styles.balancePlace, { backgroundColor: place?.surface }]]}
     >
       <Coin size={size === "small" ? 16 : 20} />
       <AppText variant={size === "small" ? "coinSmall" : "balanceValue"} tone="textAccent" chrome style={tabular}>
@@ -83,14 +85,16 @@ export function Segmented<T extends string>({
   const radio = role === "radio";
   const place = usePlaceTheme();
   const chosen = place && place.button !== place.surface ? { backgroundColor: place.button } : null;
-  const [width, setWidth] = useState(0);
+  const [track, setTrack] = useState(0);
+  // Divided here, so a switch that changes its options keeps the right pill.
+  const width = track / options.length;
   const at = options.findIndex((option) => option.value === value);
   return (
     <View
       style={[styles.segmented, place && { backgroundColor: place.surface }]}
       accessibilityRole={radio ? "radiogroup" : "tablist"}
       accessibilityLabel={label}
-      onLayout={(event) => setWidth((event.nativeEvent.layout.width - 2 * TRACK_INSET) / options.length)}
+      onLayout={(event) => setTrack(event.nativeEvent.layout.width - 2 * TRACK_INSET)}
     >
       {width > 0 && at >= 0 ? <SlidingPill index={at} count={options.length} width={width} style={[styles.pill, chosen]} /> : null}
       {options.map((option) => {
@@ -302,6 +306,7 @@ export function OptionTile({
   testID?: string;
 }) {
   const large = size === "large";
+  const place = usePlaceTheme();
   return (
     <Tap
       testID={testID}
@@ -316,7 +321,7 @@ export function OptionTile({
       }}
       style={large ? styles.optionLarge : styles.optionSmall}
     >
-      <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, selected && styles.optionChosen]}>
+      <View style={[styles.optionTile, large ? styles.optionTileLarge : styles.optionTileSmall, place && { backgroundColor: selected ? place.button : place.surface }, selected && !place && styles.optionChosen]}>
         <Image source={source} resizeMode="contain" style={[large ? styles.portraitLarge : styles.portraitSmall, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
       </View>
       {showLabel ? (
@@ -345,6 +350,7 @@ export function Swatch({
   /** Draws the small disc of the simplified screens, with this tick inside the chosen one. */
   checkColour?: string;
 }) {
+  const place = usePlaceTheme();
   return (
     <Tap
       testID={testID}
@@ -357,7 +363,7 @@ export function Swatch({
         haptics.selection();
         onPress();
       }}
-      style={checkColour ? styles.swatchCompactTarget : styles.swatchTarget}
+      style={checkColour ? styles.swatchCompactTarget : place?.well ? styles.swatchPlaceTarget : styles.swatchTarget}
     >
       {checkColour ? (
         <View style={[styles.swatchCompact, { backgroundColor: colour }]}>
@@ -366,9 +372,9 @@ export function Swatch({
           </Pop>
         </View>
       ) : (
-        <View style={styles.swatchRing}>
-          <Pop show={selected} style={styles.swatchRingSelected}><View /></Pop>
-          <View style={[styles.swatch, { backgroundColor: colour }]} />
+        <View style={place?.well ? styles.swatchPlaceRing : styles.swatchRing}>
+          <Pop show={selected} style={place?.well ? styles.swatchPlaceSelected : styles.swatchRingSelected}><View /></Pop>
+          <View style={[place?.well ? styles.swatchPlace : styles.swatch, { backgroundColor: colour }]} />
         </View>
       )}
     </Tap>
@@ -390,6 +396,11 @@ const styles = StyleSheet.create({
   swatchRing: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
   swatchRingSelected: { position: "absolute", width: 42, height: 42, borderRadius: 21, backgroundColor: color.textPrimary },
   swatch: { width: 34, height: 34, borderRadius: 17 },
+  // design/places profile 16: 38 pt discs every 62 pt; the chosen one in a gold ring.
+  swatchPlaceTarget: { width: 62, height: 56, alignItems: "center", justifyContent: "center" },
+  swatchPlaceRing: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
+  swatchPlaceSelected: { position: "absolute", width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: color.accent },
+  swatchPlace: { width: 38, height: 38, borderRadius: 19 },
   swatchCompactTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   swatchCompact: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#ffffff26", alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -405,6 +416,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: color.surfaceCard,
   },
+  balancePlace: { height: 44, borderRadius: 22, gap: 7, paddingLeft: 13, paddingRight: 13 },
   balanceSmall: { height: 30, minWidth: 0, paddingLeft: 4, paddingRight: 4, backgroundColor: "transparent" },
   // design/journeys segmented controls: a 44 pt surface track (r16) with a raised 38 pt pill (r13) inset 3.
   segmented: { flexDirection: "row", padding: TRACK_INSET, borderRadius: 16, backgroundColor: color.surfaceRaised },

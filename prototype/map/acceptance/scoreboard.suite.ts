@@ -767,6 +767,34 @@ test("LEAGUES-14 repair a locked round without changing peers or publication", a
   }
 });
 
+test("LEAGUES-12 LEAGUES-13 everyone sees a confirmed league until its player chooses otherwise", async () => {
+  const [seated, unseated, friend, stranger, blocked] = await Promise.all([player(), player(), player(), player(), player()]);
+  const c = await round();
+  await start(c);
+  sql(`insert into league_rounds(competition_id, locked_at) values ('${c.id}', now());
+    insert into league_seats(competition_id,player,tier,pool) values ('${c.id}','${seated.id}',2,1);
+    insert into friendships(user_low, user_high, requester, status) values (least('${seated.id}'::uuid,'${friend.id}'::uuid), greatest('${seated.id}'::uuid,'${friend.id}'::uuid), '${friend.id}', 'accepted');
+    insert into blocks(blocker, blocked) values ('${seated.id}','${blocked.id}')`);
+  const seen = (viewer: Player, p: Player) => rpc(viewer.client, "profile_league", { p_name: p.name });
+  const choose = (p: Player, audience: string) => rpc(p.client, "league_profile_audience_set", { p_audience: audience });
+  const silver = { status: "ok", tier: 2 }, hidden = { status: "hidden" };
+  try {
+    // Nobody chose: the tier alone, for everyone who is not blocked.
+    assert.equal((await rpc(seated.client, "league_profile_audience_get")).audience, "everyone");
+    assert.deepEqual([await seen(friend, seated), await seen(stranger, seated), await seen(blocked, seated)], [silver, silver, hidden]);
+    await choose(seated, "friends");
+    assert.deepEqual([await seen(friend, seated), await seen(stranger, seated), await seen(blocked, seated)], [silver, hidden, hidden]);
+    await choose(seated, "private");
+    assert.deepEqual([await seen(friend, seated), await seen(stranger, seated)], [hidden, hidden]);
+    // Without a seat there is nothing to show, never Bronze, and the choice stays.
+    await choose(unseated, "everyone");
+    assert.deepEqual(await seen(stranger, unseated), hidden);
+    assert.equal((await rpc(unseated.client, "league_profile_audience_get")).audience, "everyone");
+  } finally {
+    sql(`delete from league_rounds where competition_id='${c.id}'`);
+  }
+});
+
 test("LEAGUES-10 guild counts a shared cell once and only its top fifteen contributors",async()=>{
   const members=await many(16);
   const c=await round();

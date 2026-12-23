@@ -52,8 +52,9 @@ export function LoadingText({ children = "Loading…" }: { children?: ReactNode 
 
 /** Raised translucent surface: grouped lists, reward rows, identity cards. */
 export function RaisedSurface({ children, style, ...rest }: SurfaceProps) {
+  const place = usePlaceTheme();
   return (
-    <View {...rest} style={[styles.raised, style]}>
+    <View {...rest} style={[styles.raised, place && { backgroundColor: place.surface }, style]}>
       {children}
     </View>
   );

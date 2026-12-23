@@ -1,6 +1,6 @@
 import { verifySuite } from "./verifySuite.ts";
 
-// PETS, PET_CAPTURE and PET_GROWTH (changes 0048 to 0050). The backend cases run against the real local database and the
+// PETS, PET_CAPTURE and PET_GROWTH (changes 0048 to 0052). The backend cases run against the real local database and the
 // served `pets` function in pets.suite.ts, which switches pets on and off itself; PET_CAPTURE-01 compares the reach rule
 // with independently sampled fixtures. PET_CAPTURE-09 and 17 are browser cases. PETS-03 and PET_CAPTURE-10 need a
 // physical phone, so the features stay planned until that evidence exists.
@@ -9,6 +9,8 @@ const cases: Record<string, string> = {
   "PETS-02": "PETS-02 two stale saves leave one equipped pet",
   "PETS-04": "PETS-04 an older app changes the character and the unicorn stays",
   "PETS-05": "PETS-05 level 4 sees a locked unicorn",
+  "PETS-06": "PETS-06 the latest name reaches its player and visitors",
+  "PETS-07": "PETS-07 a name that is empty, too long or refused",
   "PET_CAPTURE-02": "PET_CAPTURE-02 three trips succeed",
   "PET_CAPTURE-03": "PET_CAPTURE-03 takes the open and the rival's place",
   "PET_CAPTURE-04": "PET_CAPTURE-04 only own and guild ground is a clear refusal",
@@ -29,10 +31,11 @@ const cases: Record<string, string> = {
   "PET_GROWTH-03": "PET_GROWTH-03 the server uses the reach",
   "PET_GROWTH-04": "PET_GROWTH-04 a new reach is shown once",
 };
-export const petScenarios = [...Object.keys(cases), "PET_CAPTURE-01"];
+export const petScenarios = [...Object.keys(cases), "PET_CAPTURE-01", "PETS-08"];
 
 export async function exercisePets({ id }: { id: string }) {
   if (id === "PET_CAPTURE-01") return verifySuite("src/pets.test.ts", id, "PET_CAPTURE-01 the circle takes exactly the places it touches");
+  if (id === "PETS-08") return verifySuite("src/pets.test.ts", id, "PETS-08 at rest the unicorn|PETS-08 every idle pose");
   if (id === "PET_CAPTURE-07") await verifySuite("src/pets.test.ts", id, "a send without an answer is settled before anything else");
   if (id === "PET_CAPTURE-08") await verifySuite("src/pets.test.ts", id, "PET_CAPTURE-08 the phone refuses the positions the server refuses");
   if (id === "NOTIFY-15") await verifySuite("src/socialModel.test.ts", id, "a tapped notification opens only");

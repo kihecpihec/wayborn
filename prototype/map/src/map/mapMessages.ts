@@ -4,6 +4,7 @@ import type { Character } from "../avatar/character.ts";
 import { miniUri } from "../avatar/spriteUris.ts";
 import type { Coordinate } from "../geo";
 import { TROT, petUri, type PetId } from "../pets/art.ts";
+import { REST_ART, restBeats } from "../pets/idle.ts";
 import type { DiscoveryOverlay } from "../discovery.ts";
 import type { TerritoryOverlay } from "../territory/overlay.ts";
 
@@ -110,6 +111,8 @@ export function locationMessage(props: MapProps) {
   // The document cannot load bundled assets, so only the chosen look's sprite travels with the message.
   const avatar = normalizeAvatar(props.look);
   const look = avatarKey(avatar);
-  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar), pet: props.pet ? petUri("mini") : "", trot: props.pet ? TROT.map((art) => petUri(art)) : [] };
+  return { type: "wayborn-location", point, path, segments, phase, weak, insets, recenter, focus, pixel, reduceMotion, look, sprite: miniUri(avatar), pet: props.pet ? petUri("mini") : "", trot: props.pet ? TROT.map((art) => petUri(art)) : [],
+    // It blinks and swishes its tail while nothing records.
+    rest: props.pet && phase === "idle" && !reduceMotion ? { art: REST_ART.map((art) => petUri(art)), beats: restBeats } : null };
 }
 

@@ -1,15 +1,15 @@
-// COS-04 Item preview and purchase. The server confirms price, funds and ownership; buying never equips.
+// COS-04 Item preview and purchase. The server confirms price, funds and ownership; buying never equips. Gear earned with a
+// level or a path has its own page in the tent (GearScreen).
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { miniSprite } from "../avatar/sprites";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, ArtRow, Button, FactRow, FlatRow, HeaderIconButton, InfoNotice, Segmented, TextAction, color, haptics } from "../ui";
+import { AppText, ArtRow, Button, FactRow, HeaderIconButton, InfoNotice, Segmented, TextAction, color, haptics } from "../ui";
 import { SceneShowcase } from "../showcase/SceneShowcase";
-import { entranceLead } from "../progression/model";
-import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { CollectionStale } from "../progression/states";
 import { useEconomy } from "./EconomyProvider";
+import { GearScreen, isEarnedGear } from "./GearScreen";
 import { SLOT_LABELS, grouped, shortfall } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { PurchaseResult } from "./types";
@@ -56,6 +56,7 @@ export function ItemSheet() {
   );
 
   if (!item) return frame("Item", <OfflineNotice what="this item" />);
+  if (isEarnedGear(item)) return <GearScreen item={item} onBack={close} />;
 
   const owned = economy.owned.has(item.id);
   const balance = economy.balance ?? 0;
@@ -63,8 +64,6 @@ export function ItemSheet() {
   const short = shortfall(price, balance);
   const look = view === "preview" ? { ...economy.look, [item.slot]: item.id } : economy.look;
   const forSale = item.source === "shop" && item.price !== null;
-  /** M10.1 pieces play their entrance when tried on (C02 to C04). */
-  const earned = item.source === "level" || item.source === "mastery";
   const equipped = economy.look[item.slot] === item.id;
   const saveLook = async () => {
     setSave({ step: "saving", was: economy.look[item.slot] });
@@ -93,14 +92,10 @@ export function ItemSheet() {
     } else haptics.failure();
   };
 
-  const level = LEVEL_ITEMS.find((entry) => entry.id === item.id)?.level;
-  const path = signaturePath(item.id);
   const slotName = SLOT_LABELS[item.slot];
-  const from = level ? `Level ${level}` : path ? PATH_NAMES[path]
-    : item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward"
+  const from = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward"
       : item.source === "shop" ? "Shop" : item.source === "achievement" ? "Achievement" : null;
-  // design/journeys P09: a path's signature piece is "Signature | Loopkeeper".
-  const source = [path ? "Signature" : slotName, from].filter((part): part is string => !!part);
+  const source = [slotName, from].filter((part): part is string => !!part);
 
   if (save) {
     const savedId = save.step === "saving" ? save.was : item.id;
@@ -134,7 +129,7 @@ export function ItemSheet() {
   const status = owned
     ? equipped ? { label: "Equipped", tone: "textSuccess" as const } : { label: "Owned", tone: "textSuccess" as const }
     : forSale ? { label: `${grouped(price)} coins`, tone: "textAccent" as const }
-      : level ? { label: `Level ${level}`, tone: "textAccent" as const } : { label: "Locked", tone: "textSecondary" as const };
+      : { label: "Locked", tone: "textSecondary" as const };
 
   // design/journeys P14: the saved look of an item it doesn't include only explains how to try the item on.
   const savedView = view === "equipped" && !equipped;
@@ -148,8 +143,7 @@ export function ItemSheet() {
           options={[{ value: "preview", label: "Preview" }, { value: "equipped", label: "Saved look" }]} />
       </View>
       <View style={styles.scene}>
-        <SceneShowcase bleed look={look} backdrop={economy.backdrop}
-          entrance={view === "preview" && earned ? entranceLead(look, economy.progression?.appearance, item.id) : null} />
+        <SceneShowcase bleed look={look} backdrop={economy.backdrop} />
       </View>
       <View style={styles.onMap}>
         <ArtRow testID={owned ? "item-owned" : "item-on-map"} art={miniSprite(look)} title="On map"
@@ -164,10 +158,6 @@ export function ItemSheet() {
           <AppText variant="explanation" tone="textSecondary" align="center" style={styles.after} testID="founder-reward">Yours to keep. Not sold in the shop.</AppText>
         ) : bought ? (
           <AppText variant="explanation" tone="textSecondary" align="center" style={styles.after} testID="item-bought">Purchased. Your saved look hasn’t changed.</AppText>
-        ) : path ? (
-          <View style={styles.signature}>
-            <FlatRow ruled icon="sparkles" title="Colors and entrance" height={56} onPress={() => router.push(`/profile/signature/${item.id}`)} />
-          </View>
         ) : null
       ) : unaffordable ? (
         <View style={styles.balance} testID="price-panel">
@@ -209,14 +199,13 @@ export function ItemSheet() {
 }
 
 // design/journeys 26, P07 to P09 (screen y): the switch at 113, the scene 183 (full width), On map 460 (84 tall), the
-// notice or note 568, Colors and entrance 578, the action 700 and Close 765.
+// notice or note 568, the action 700 and Close 765.
 const styles = StyleSheet.create({
   shown: { marginTop: 0 },
   scene: { marginTop: 16 },
   onMap: { marginTop: 24 },
   notice: { marginTop: 14, marginHorizontal: -2 },
   after: { marginTop: 14, minHeight: 65, lineHeight: 65 },
-  signature: { marginTop: 24 },
   actions: { marginTop: "auto", paddingTop: 12 },
   // Close ends on the home indicator's inset: the pushed screen's 24 pt bottom padding is taken back.
   close: { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 1, marginBottom: -24 },

@@ -127,6 +127,7 @@ export const icons = {
   demote: symbol("chevron.down.2", "keyboard_double_arrow_down"), // chevrons-down
   shieldOff: symbol("shield.slash", "remove_moderator"), // shield-off (Profile "No guild")
   walker: symbol("figure.walk", "directions_walk"), // person-walking (Profile specialty)
+  tent: symbol("tent", "camping"), // tent (design/places profile 26)
   hold: symbol("minus", "remove"), // minus (S03 "Holding")
 } as const satisfies Record<string, PlatformSymbol>;
 

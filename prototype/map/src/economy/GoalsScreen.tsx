@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { largeSprite } from "../avatar/sprites";
-import { PetImage } from "../pets/PetArt";
+import { LivingPet } from "../pets/PetArt";
 import { EDGE_WIDTH, pixelated } from "../places/Paper";
 import { PlaceScreen, PlaceTabHeader, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { AppText, Icon, Segmented, Appear, color, places } from "../ui";
@@ -99,7 +99,7 @@ function Visitor({ bottom }: { bottom: number }) {
   return (
     <View style={[styles.visitor, { bottom, left: beside ? "52.8%" : "42%" }]}>
       <Image source={largeSprite(look)} resizeMode="stretch" style={[styles.player, pixelated]} accessibilityIgnoresInvertColors />
-      {beside ? <PetImage art="mini" cell={3} style={styles.pet} /> : null}
+      {beside ? <LivingPet art="mini" cell={3} style={styles.pet} /> : null}
     </View>
   );
 }

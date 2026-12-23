@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { REVEAL_STEPS, REVEAL_STEP_MS } from "../showcase/motion";
-import { AppText, Icon, Tap, color, haptics, radius, useReduceMotion } from "../ui";
+import { AppText, Icon, Tap, color, haptics, radius, usePlaceTheme, useReduceMotion } from "../ui";
 
 const burst = require("../../assets/progression/burst.png");
 
@@ -30,7 +30,8 @@ export function Actions({ children }: { children: ReactNode }) {
 }
 
 export function Group({ children, testID }: { children: ReactNode; testID?: string }) {
-  return <View style={styles.group} testID={testID}>{children}</View>;
+  const place = usePlaceTheme();
+  return <View style={[styles.group, place && { backgroundColor: place.surface }]} testID={testID}>{children}</View>;
 }
 
 export function RewardRow({
@@ -48,6 +49,7 @@ export function RewardRow({
   rail?: "first" | "middle" | "last";
   testID?: string;
 }) {
+  const place = usePlaceTheme();
   return (
     <Tap
       testID={testID}
@@ -58,11 +60,11 @@ export function RewardRow({
         haptics.selection();
         onPress?.();
       }}
-      style={[styles.row, divided && styles.divided, highlight && styles.highlight]}
+      style={[styles.row, divided && [styles.divided, place && { borderTopColor: place.separator }], highlight && styles.highlight]}
     >
       {rail ? <View pointerEvents="none" style={[styles.rail, rail === "first" && styles.railFirst, rail === "last" && styles.railLast]} /> : null}
       {image ? (
-        <View style={[styles.tile, rail ? styles.node : null]}>
+        <View style={[styles.tile, place && { backgroundColor: place.button }, rail ? styles.node : null]}>
           <Image source={image} resizeMode="contain" style={styles.icon} accessibilityIgnoresInvertColors />
         </View>
       ) : null}
@@ -71,7 +73,7 @@ export function RewardRow({
         {detail ? <AppText variant="caption" tone="textSecondary">{detail}</AppText> : null}
       </View>
       {trailing ? <AppText variant="link" tone={trailing.tone}>{trailing.text}</AppText> : null}
-      {onPress && !trailing ? <Icon name="chevronRight" size={18} color={color.textSecondary} /> : null}
+      {onPress && !trailing ? <Icon name="chevronRight" size={18} color={place?.textSecondary ?? color.textSecondary} /> : null}
     </Tap>
   );
 }

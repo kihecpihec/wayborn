@@ -1,6 +1,6 @@
 # Profile · Your camp
 
-**Approved by Ismar on 23 December 2026. Nothing here is built.** [Overview](overview.png) · [Your camp everywhere](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026. [Built](../../../docs/places-implementation.md#profile), with the differences listed there.** [Overview](overview.png) · [Your camp everywhere](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). Profile is the player's camp: their tent, their character, their unicorn and a shelf with what they earned. The pages behind it are parts of the same camp. The 27 frames are 390 × 844 pt with 2× exports. Names and numbers are illustrative.
 
@@ -30,15 +30,9 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 ## Decided
 
 1. **The shelf shows the four newest honors.** An honor here is a mastery emblem or the Trial crest. The player doesn't pick or arrange them.
-2. **Everyone can see the shelf.** There is no setting. [Activity](../activity/README.md) has the visits. A player without honors has no shelf for visitors. Titles, frames and achievements stay private, and so do the dates.
+2. **Everyone can see the shelf.** There is no setting. [Activity](../activity/README.md) has the visits. A player without honors has no shelf for visitors. Achievements and dates stay private. Ismar later opened titles and frames, too: the title waits for a new position, and the frame stands only around small portraits ([open profiles](../../../docs/decisions/next.md#23-december-2026--open-profiles)).
 3. **The unicorn leaves the camp while it is on a trip.** A rainbow trail and "On a trip · 18 min" take its place. Only the owner sees this. Visitors always see the unicorn, because nobody else may know that a pet is out.
 4. **Each player names their unicorn.** The pencil beside its name opens frame 26. Until then it is called Unicorn. A name has up to 16 letters, numbers and spaces, can be changed as often as the player likes, and doesn't have to be unique. The words that are blocked in usernames are blocked here too, because visitors see the name. The lock screen alert keeps saying "Your unicorn is back", because alerts never show names.
-
-## Before it is built
-
-- The shelf and the name both need a specification change. The planned HIGHLIGHTS feature says up to three honors, chosen by the player and private by default, which no longer matches.
-- The app no longer says "Only you can see these honors." That edit went to the iOS beta on 23 December 2026.
-- The server doesn't send honors to other players yet.
 
 ## Unchanged
 
@@ -58,4 +52,4 @@ Shop and Coins follow with the market stall. Friends, Inbox and other players' c
 
 [build_profile.py](build_profile.py) draws the new scenery into [art](art/). The backdrops, character, unicorn, outfits, honors and activity icons are existing art. Four trophies are new and small: a milestone for Ten kilometres, a stopwatch for First run, a wheel for First ride and a map for Cartographer. The other eight use the art the app has.
 
-Text on the camp's colors has a contrast of at least 4.5 to 1. Large titles over a scene have at least 3 to 1. Device checks have not been done, because nothing is built.
+Text on the camp's colors has a contrast of at least 4.5 to 1. Large titles over a scene have at least 3 to 1. Device checks have not been done.

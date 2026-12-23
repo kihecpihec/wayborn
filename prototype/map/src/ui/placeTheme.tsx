@@ -17,6 +17,8 @@ export type PlaceTheme = {
   track: string | null;
   /** Feature icons. */
   icon: string;
+  /** Icons that start a row; without it they take the quiet text's colour. */
+  rowIcon?: string;
 };
 
 const navy: PlaceTheme = {
@@ -38,8 +40,12 @@ export const placeThemes = {
   cave: { background: "#0e1024", separator: "#2f3563", textSecondary: "#c9d4e8", surface: "#2f3563", button: "#2f3563", well: null, track: null, icon: "#7fe3dc" },
   /** Activity by the fire (design/places activity). */
   campfire: { background: places.night, separator: "#40344e", textSecondary: "#c9bcd6", surface: "#2e2438", button: "#5a4a6a", well: "#40344e", track: "#40344e", icon: "#ffc98a" },
-  /** Another player's camp (design/places activity 23 to 26). */
-  camp: { background: places.dusk, separator: "#5a3a4a", textSecondary: "#e3c4c0", surface: "#472d3e", button: "#6a4258", well: "#5a3a4a", track: "#5a3a4a", icon: "#ffd9b0" },
+  /** The player's camp and everything behind it (design/places profile), and a visit to another (activity 23 to 26). */
+  camp: { background: places.dusk, separator: "#5a3a4a", textSecondary: "#e3c4c0", surface: "#472d3e", button: "#6a4258", well: "#5a3a4a", track: "#5a3a4a", icon: "#ffd9b0", rowIcon: "#ffd9b0" },
+  /** A switch over a camp scene: the ground's own colour (design/places profile 10, 13 to 22). */
+  campHeader: { background: places.dusk, separator: "#5a3a4a", textSecondary: "#e3c4c0", surface: places.dusk, button: "#6a4258", well: "#5a3a4a", track: "#5a3a4a", icon: "#ffd9b0" },
+  /** The unicorn's meadow (design/places profile 23, 26, 27). */
+  meadow: { background: places.meadow, separator: "#2d5a4c", textSecondary: "#cfe8d8", surface: "#1f4a40", button: "#2d5a4c", well: "#2d5a4c", track: "#2d5a4c", icon: "#ffd9b0", rowIcon: "#ffd9b0" },
 } as const satisfies Record<string, PlaceTheme>;
 export type PlaceName = keyof typeof placeThemes;
 

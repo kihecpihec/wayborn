@@ -424,22 +424,53 @@ describe("appearance, backdrops and older apps", () => {
     assert.deepEqual([off.appearance.title, off.appearance.styles.meridian_mantle], [null, {}]);
   });
 
-  test("another player sees the look, palette and backdrop and nothing private; a block hides all of it", async () => {
+  test("another player sees the look, palette, backdrop, honor shelf, title and frame and nothing private; a block hides all of it", async () => {
     const owner = await player(), stranger = await player();
-    await seedDays(owner, "loopkeeper", 100);
+    await seedDays(owner, "loopkeeper", 365);
     await setXp(owner, 4_500);
     await rpc(admin, "progression_reconcile", { p_user: owner.id });
+    const before = await rpc(stranger.client, "player_profile", { p_name: owner.name });
+    assert.deepEqual([before.title, before.look.frame], [null, undefined], "nothing is shown before it is chosen");
     await rpc(owner.client, "appearance_save", { p_appearance: {
-      outfit: "meridian_mantle", backdrop: "hollow", title: "loopkeeper:5",
+      outfit: "meridian_mantle", backdrop: "hollow", title: "loopkeeper:5", frame: "loopkeeper:365",
       styles: { meridian_mantle: { palette: "solstice", entrance: true } } } });
     const seen = await rpc(stranger.client, "player_profile", { p_name: owner.name });
     assert.deepEqual([seen.status, seen.backdrop, seen.look.outfit, seen.look.palettes], ["ok", "hollow", "meridian_mantle", { meridian_mantle: "solstice" }]);
+    assert.deepEqual(seen.shelf, ["loopkeeper:1"]);
+    assert.deepEqual([seen.title, seen.look.frame, seen.level], ["loopkeeper:5", "loopkeeper:365", 10]);
     const raw = JSON.stringify(seen);
-    for (const secret of ["entrance", "title", "frame", "inventory", "days", "grantedAt", "styles", owner.id]) {
+    for (const secret of ["entrance", "inventory", "days", "grantedAt", "styles", owner.id]) {
       assert.ok(!raw.includes(secret), `${secret} must not be in a public profile`);
     }
     await rpc(stranger.client, "player_block", { p_name: owner.name });
     assert.deepEqual(await rpc(stranger.client, "player_profile", { p_name: owner.name }), { status: "not_found" });
+  });
+});
+
+describe("honor shelf", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+
+  test("everyone sees the emblems and the crest in the order they were earned, without dates", async () => {
+    const owner = await player(), newcomer = await player(), stranger = await player();
+    // Earned out of alphabetical order: Wayfarer, the crest, then Loopkeeper with its title and level patches.
+    await seedDays(owner, "wayfarer", 1);
+    await rpc(admin, "progression_reconcile", { p_user: owner.id });
+    sql(`select public.progression_grant('${owner.id}', 'trial:triple_compass', 'crest', 'triple_compass', 'history')`);
+    await seedDays(owner, "loopkeeper", 20);
+    await setXp(owner, 4_500);
+    await rpc(admin, "progression_reconcile", { p_user: owner.id });
+    const expected = ["wayfarer:1", "trial:triple_compass", "loopkeeper:1"];
+    const own = await view(owner);
+    assert.deepEqual(own.shelf, expected);
+    assert.ok(own.honors.includes("loopkeeper:5"), "the title is earned");
+    const seen = await rpc(stranger.client, "player_profile", { p_name: owner.name });
+    assert.deepEqual(seen.shelf, expected);
+    assert.equal(seen.title, null, "an earned title is shown only once chosen");
+    assert.deepEqual((await rpc(stranger.client, "player_profile", { p_name: newcomer.name })).shelf, []);
+    assert.deepEqual((await view(newcomer)).shelf, []);
+    assert.ok((await stranger.client.rpc("honor_shelf", { p_user: owner.id })).error, "only through a profile");
+    deactivate();
+    assert.deepEqual((await rpc(stranger.client, "player_profile", { p_name: owner.name })).shelf, []);
   });
 });
 

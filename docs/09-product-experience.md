@@ -68,8 +68,9 @@ outside fog, anonymous by default" direction.
 - Raw routes, exact live position, start/end points and precise capture times are
   never shown to others. Owner names reveal where someone is active: explain this
   before a player's first capture (exact wording is still open, see D15).
-- Personal activity records are private by default. Friends/public posts require an
-  explicit audience. Generate thumbnails from confirmed territory geometry, not raw
+- A summary of each confirmed adventure is visible to everyone who can open the
+  player's profile, unless the player chooses Friends or Private ([open profiles](decisions/next.md#23-december-2026--open-profiles)).
+  It never holds a route, a place or an exact time. Generate thumbnails from confirmed territory geometry, not raw
   route endpoints; server-side audience enforcement applies to images as well as JSON.
 - Blocking removes social access and notifications. Territory queries are bounded,
   rate-limited and filtered by the viewer's revealed cells on the server, never by

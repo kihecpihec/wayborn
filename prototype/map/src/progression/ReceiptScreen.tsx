@@ -1,5 +1,5 @@
 // One receipt for everything newly granted (R03, R05, L02, L07). Skippable; closing it only marks it seen.
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -9,7 +9,7 @@ import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, PlaceThemeProvider, ProgressTrack, TextAction, Tap, color, haptics, layout, placeThemes } from "../ui";
+import { AppText, Button, Capsule, FlatRow, HeaderIconButton, Icon, NavHeader, PlaceThemeProvider, ProgressTrack, TextAction, Tap, color, haptics, layout, placeThemes, type PlaceName } from "../ui";
 import { knownPet, petUri, type PetId } from "../pets/art";
 import { PetHero } from "../pets/PetArt";
 import { PetFact } from "../pets/PetFact";
@@ -74,9 +74,11 @@ export function ReceiptScreen() {
     const piece = signature ? SIGNATURES[signaturePath(signature)!].name.split(" ").at(-1)!.toLowerCase() : null;
     const worn = receipt.items.reduce((look, id) => ({ ...look, [slot(id)]: id }), economy.look);
     return (
-      <SafeAreaView style={styles.safe} testID="receipt-screen">
+      <ReceiptPage place="crossroads">
         <ScrollView contentContainerStyle={styles.content}>
-          <NavHeader title={paths.length === 1 ? PATH_NAMES[paths[0]] : "Mastery"} onBack={close} />
+          <View style={styles.header}>
+            <NavHeader title={paths.length === 1 ? PATH_NAMES[paths[0]] : "Mastery"} onBack={close} />
+          </View>
           <View>
             <CharacterShowcase look={worn} backdrop={economy.backdrop} height={215} footInset={32} cell={5.5}
               entrance={signature ? signature : null}>
@@ -116,7 +118,7 @@ export function ReceiptScreen() {
             <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
           )}
         </View>
-      </SafeAreaView>
+      </ReceiptPage>
     );
   }
 
@@ -128,11 +130,12 @@ export function ReceiptScreen() {
     const scene = receipt.backdrops[0];
     const worn = { ...economy.look, [slot(signature)]: signature };
     return (
-      <PlaceThemeProvider place="crossroads">
-      <SafeAreaView style={[styles.safe, { backgroundColor: placeThemes.crossroads.background }]} testID="receipt-screen">
+      <ReceiptPage place="crossroads">
         <ScrollView contentContainerStyle={styles.masteryContent}>
-          <NavHeader title="Mastery unlocked" onBack={close}
-            accessory={<HeaderIconButton icon="close" accessibilityLabel="Close" onPress={close} />} />
+          <View style={styles.header}>
+            <NavHeader title="Mastery unlocked" onBack={close}
+              accessory={<HeaderIconButton icon="close" accessibilityLabel="Close" onPress={close} />} />
+          </View>
           <View style={styles.masteryScene}>
             <SceneShowcase bleed look={worn} backdrop={scene ?? economy.backdrop} entrance={signature} />
             <Reveal />
@@ -165,8 +168,7 @@ export function ReceiptScreen() {
             <TextAction tone="textPrimary" label="View collection" onPress={() => go("/profile/collection")} />
           </View>
         </ScrollView>
-      </SafeAreaView>
-      </PlaceThemeProvider>
+      </ReceiptPage>
     );
   }
 
@@ -174,7 +176,7 @@ export function ReceiptScreen() {
   if (single && preview) {
     const coins = receipt.coins ? `+${grouped(receipt.coins)} coins` : null;
     return (
-      <SafeAreaView style={styles.safe} testID="receipt-screen">
+      <ReceiptPage place="camp">
         <ScrollView contentContainerStyle={styles.content}>
           <View style={styles.levelClose}>
             <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={close}>
@@ -212,7 +214,7 @@ export function ReceiptScreen() {
           <Button label="Try it on" icon="shirt" onPress={() => go(`/item/${single}`)}
             style={levelUp ? styles.tryOn : styles.tryOnAlone} />
         </ScrollView>
-      </SafeAreaView>
+      </ReceiptPage>
     );
   }
 
@@ -244,10 +246,10 @@ export function ReceiptScreen() {
   ] : [];
 
   return (
-    <SafeAreaView style={styles.safe} testID="receipt-screen">
+    <ReceiptPage place="camp">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.closeRow}>
-          <GlassRoundButton icon="close" accessibilityLabel="Close" onPress={close} />
+          <HeaderIconButton filled icon="close" accessibilityLabel="Close" onPress={close} />
         </View>
         <AppText variant={receipt.past ? "windowHeading" : "goalsTitle"} tone={receipt.past ? "textPrimary" : "textAccent"} align="center" accessibilityRole="header">
           {receiptTitle(receipt)}
@@ -296,7 +298,16 @@ export function ReceiptScreen() {
           <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
         )}
       </View>
-    </SafeAreaView>
+    </ReceiptPage>
+  );
+}
+
+/** A receipt in the colours of the place its rewards belong to: the camp, the meadow or the crossroads. */
+function ReceiptPage({ place, children }: { place: PlaceName; children: ReactNode }) {
+  return (
+    <PlaceThemeProvider place={place}>
+      <SafeAreaView style={[styles.safe, { backgroundColor: placeThemes[place].background }]} testID="receipt-screen">{children}</SafeAreaView>
+    </PlaceThemeProvider>
   );
 }
 
@@ -324,7 +335,7 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
     router.navigate("/");
   };
   return (
-    <SafeAreaView style={styles.safe} testID="receipt-screen">
+    <ReceiptPage place="meadow">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.levelClose}>
           <Tap press="control" accessibilityRole="button" accessibilityLabel="Close" hitSlop={12} onPress={onClose}>
@@ -357,7 +368,7 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
           <TextAction label="Not now" tone="textPrimary" onPress={onClose} />
         </View>
       </View>
-    </SafeAreaView>
+    </ReceiptPage>
   );
 }
 
@@ -371,12 +382,14 @@ const styles = StyleSheet.create({
   petFacts: { marginTop: 11 },
   petActions: { paddingHorizontal: layout.screenMargin, paddingBottom: 18, gap: 12 },
   petLater: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  safe: { flex: 1, backgroundColor: color.background },
+  safe: { flex: 1 },
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },
   closeRow: { alignItems: "flex-end", paddingTop: 8 },
   chip: { position: "absolute", left: 20, top: 16 },
   // design/journeys G04: the scene at 120, the path's name at 407, its days at 457, 72 pt rows from 511, the preview
   // at 704 and "View collection" at 765.
+  // The header brings its own margins.
+  header: { marginHorizontal: -layout.screenMargin },
   masteryContent: { paddingHorizontal: layout.screenMargin, paddingBottom: 20 },
   masteryScene: { marginTop: 19 },
   masteryName: { marginTop: 43, lineHeight: 45 },

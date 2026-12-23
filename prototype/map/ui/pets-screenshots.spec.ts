@@ -230,7 +230,7 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     await expect(page.getByTestId("pet-unicorn")).toBeVisible();
     await shot(page, "02");
     await page.goto("/profile");
-    await expect(page.getByTestId("showcase-pet")).toBeVisible();
+    await expect(page.getByTestId("camp-pet")).toBeVisible();
     await shot(page, "03");
     await page.goto("/profile/pet");
     await expect(page.getByTestId("pet-state")).toHaveText("With you");

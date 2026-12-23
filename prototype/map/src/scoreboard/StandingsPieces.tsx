@@ -147,7 +147,7 @@ export function PinnedPlace({ rank, name, look, line, points, progress, testID, 
       accessibilityLabel={accessibilityLabel}>
       <T variant="pinnedFigure" align="center" style={[styles.ink, styles.pinnedRank]}>{rank}</T>
       <View style={leading ? styles.pinnedCrest : styles.pinnedPortrait}>
-        {leading ?? <PlayerPortrait look={normalizeAvatar(look ?? {})} size={40} well={journeys.portraitWell} />}
+        {leading ?? <PlayerPortrait look={look} size={40} well={journeys.portraitWell} />}
       </View>
       <View style={styles.pinnedText}>
         {guild ? (
@@ -202,7 +202,7 @@ export function StandingRow({ rank, name, look, points, onOpen, detail, detailTo
     <>
       <T variant="standingRank" tone="textSecondary" align="center" style={styles.rowRank}>{rank}</T>
       <View style={leading ? styles.rowCrest : styles.rowPortrait}>
-        {leading ?? <PlayerPortrait look={normalizeAvatar(look ?? {})} size={36} well={journeys.rule} />}
+        {leading ?? <PlayerPortrait look={look} size={36} well={journeys.rule} />}
       </View>
       <View style={styles.rowMain}>
         <View style={styles.rowText}>

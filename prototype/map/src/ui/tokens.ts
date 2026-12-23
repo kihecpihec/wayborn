@@ -147,6 +147,23 @@ export const places = {
   nightTop: "#0b0d1f",
   night: "#1a1422",
   dusk: "#33202e",
+  meadow: "#17352f",
+  /** Above the scenes of the profile (design/places profile), on a phone with a taller status bar. */
+  levelDay: "#1d5480",
+  levelNight: "#141a3a",
+  roadGround: "#132422",
+  roadGrass: "#24423e",
+  notebookWood: "#2c1619",
+  cabinetTop: "#351e22",
+  tentTop: "#1f4259",
+  chestTop: "#1f4560",
+  shelfTop: "#301b1f",
+  meadowSky: "#2c5f78",
+  /** Behind a character shown as the map draws them (design/places shop 25). */
+  mapGrass: "#5c8f5a",
+  /** Quiet words and rules on the notebook's paper (13). */
+  inkQuiet: "#694743",
+  inkRule: "#33191f33",
   /** The campfire's sky: a route as a constellation and captured ground (design/places activity 01 to 05, 11, 21). */
   sky: {
     star: "#ffffff",

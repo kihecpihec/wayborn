@@ -5,7 +5,6 @@ import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { AppState, Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused } from "expo-router";
 import { BARE_HEAD, normalizeAvatar } from "../avatar/appearance";
-import { petSize, petUri, type PetId } from "../pets/art";
 import { largeSprite, type Wearing } from "../avatar/sprites";
 import type { Palettes } from "../avatar/character";
 import { idleEffects } from "../progression/model";
@@ -83,8 +82,6 @@ export type ShowcaseProps = {
   /** Lists and small previews: no motion at all. */
   still?: boolean;
   bareHead?: boolean;
-  /** The pet beside a centred character (design/pets 02, 03). Always a still. */
-  pet?: PetId | null;
   /** false: the scene without a wearer (an item or emblem stage). */
   wearer?: boolean;
   /** false: the wearer and their effects only, over whatever is behind (design/places goals 22). */
@@ -103,7 +100,7 @@ export type ShowcaseProps = {
 
 export function CharacterShowcase({
   look, backdrop, height, footX, footInset = 30, fade = [30, 90], cell = 6, entrance = null, replay = 0, still = false,
-  bareHead = false, pet = null, wearer = true, scenery = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
+  bareHead = false, wearer = true, scenery = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
 }: ShowcaseProps) {
   const [width, setWidth] = useState(0);
   const focused = useIsFocused();
@@ -121,10 +118,7 @@ export function CharacterShowcase({
   const feetX = footX === undefined ? width / 2 : footX < 0 ? width + footX : footX;
   const feetY = height - footInset;
   const placed = placeScene(width || 1, height, feetX, feetY);
-  // With a pet the two share the stage: the character steps 8 pixels aside and the pet starts right of the middle.
-  const companion = wearer && footX === undefined ? pet : null;
-  const mini = petSize("mini");
-  const charLeft = feetX - (companion ? 18.5 : 10.5) * cell;
+  const charLeft = feetX - 10.5 * cell;
   const charTop = feetY - 26 * cell;
   const effectAt = { left: charLeft - 10 * cell, top: charTop - 4 * cell, cell };
   // Text sits on the open side of an off-centre character: fade to the card colour before the scene's edge.
@@ -163,23 +157,11 @@ export function CharacterShowcase({
           accessibilityIgnoresInvertColors
         />
       ) : null}
-      {width && companion ? (
-        <Image
-          source={{ uri: petUri("mini", { scale: 12 }) }}
-          resizeMode="stretch"
-          accessibilityRole="image"
-          accessibilityLabel="Unicorn"
-          testID="showcase-pet"
-          style={[{ position: "absolute", left: feetX + 0.6 * cell, top: feetY - mini.height * cell, width: mini.width * cell, height: mini.height * cell }, pixelated]}
-          accessibilityIgnoresInvertColors
-        />
-      ) : null}
       {children}
     </View>
   );
 }
 
-const pixelated = { imageRendering: "pixelated" } as object;
 const styles = StyleSheet.create({
   stage: { borderRadius: radius.panel, overflow: "hidden", backgroundColor: color.backgroundDeep, borderWidth: 1, borderColor: color.strokeSheet },
   bare: { borderRadius: 0, borderWidth: 0, backgroundColor: "transparent", overflow: "visible" },

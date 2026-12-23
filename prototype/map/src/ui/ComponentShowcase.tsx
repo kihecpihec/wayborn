@@ -26,7 +26,7 @@ import { haptics } from "./haptics";
 import { AdventurePanel, DiscoveryEstimateChip, MapHud } from "./WorldMap";
 import { AdventureResultView } from "../adventure/AdventureResult";
 import { resultModel } from "../adventure/adventureResultModel";
-import { ProgressBlock } from "../profile/ProfileScreen";
+import { LevelBlock } from "../profile/ProfileScreen";
 import { profileModel } from "../profile/profileModel";
 import { SignOutSheetView } from "../profile/SignOutSheet";
 import { signOutModel } from "../profile/signOutModel";
@@ -695,7 +695,7 @@ function Showcase() {
               accessory={<GlassRoundButton icon="settings" accessibilityLabel="Settings" onPress={() => undefined} />}
             />
             <View style={styles.profileBody}>
-              <ProgressBlock model={model} onPending={() => undefined} onRetry={() => undefined} />
+              <LevelBlock large={false} model={model} onPending={() => undefined} onRetry={() => undefined} />
             </View>
           </View>
         ))}

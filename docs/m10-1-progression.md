@@ -11,7 +11,7 @@ Implementation record and finite checklist for D30. Design sources:
   `mastery_days`, `objective_pins` and `reward_cursor` hold days, the pin and seen receipts.
 - Grants settle in triggers, in the same transaction as the adventure, goal claim or XP change.
 - Client calls: `progression_view`, `progression_adventure`, `appearance_save`, `reward_ack`,
-  `objective_pin`. `player_profile` adds only the equipped backdrop.
+  `objective_pin`. `player_profile` adds only the equipped backdrop, and since change 0051 the honor shelf (path emblems and the Trial crest, without dates).
 - Older apps: `economy_state` hides level and mastery items and reads worn ones as starters;
   `equip_appearance` keeps the newer item when the starter is saved back.
 

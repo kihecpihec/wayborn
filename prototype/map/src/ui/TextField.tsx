@@ -89,6 +89,8 @@ export function TextField({
           hideLabel && styles.quiet,
           // design/places activity 16: the place's own ground, with a rule around it.
           themed && { backgroundColor: themed.surface, borderColor: themed.button },
+          // design/places profile: the camp's own ground under any other field.
+          leadingIcon !== "search" && !!place?.well && { backgroundColor: place.surface },
           focused && styles.focused,
           error && styles.error,
           !editable && !fixed && styles.readOnly,

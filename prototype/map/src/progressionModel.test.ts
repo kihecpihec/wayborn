@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { EconomyState } from "./economy/types.ts";
 import {
-  buildReceipt, comparison, crestRows, dailyGoalsClosed, dayName, entranceLead, idleEffects, ladder, lateDay, levelStory, levelUnlock,
-  mergeProgression, nextLevelReward, numberRanges, objective, receiptCounts, receiptTitle,
+  buildReceipt, comparison, crestRows, dailyGoalsClosed, dayName, entranceLead, idleEffects, ladder, lateDay, levelStory, levelUnlock, framePath,
+  mergeProgression, nextLevelReward, numberRanges, objective, receiptCounts, receiptTitle, titleName,
 } from "./progression/model.ts";
 import type { Grant, ProgressionView } from "./progression/types.ts";
 
@@ -135,4 +135,13 @@ test("two walks are compared only when they moved a path and neither met the tri
   assert.equal(comparison({ today, honors: ["trial:triple_compass"] }), null, "nothing to explain once earned");
   assert.equal(comparison({ today: { ...today, paths: [] }, honors: [] }), null);
   assert.equal(comparison({ today: { ...today, adventures: [walk(8, 3_000, 20, true)] }, honors: [] }), null);
+});
+
+test("a title and a frame are shown only when this app knows them", () => {
+  assert.equal(titleName("loopkeeper:5"), "Loopkeeper");
+  assert.equal(titleName("wayfarer:200"), "Veteran Wayfarer");
+  for (const key of [null, undefined, "", "loopkeeper:1", "loopkeeper:365", "duelist:5"]) assert.equal(titleName(key), null);
+  assert.equal(framePath("pathfinder:365"), "pathfinder");
+  assert.equal(framePath("pathfinder:1095"), "pathfinder");
+  for (const key of [null, undefined, 365, "pathfinder:0", "pathfinder:200", "duelist:365"]) assert.equal(framePath(key), null);
 });

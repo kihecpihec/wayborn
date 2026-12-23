@@ -267,6 +267,17 @@ export function honorName(key: string): string {
   return PATHS.includes(path) ? stepName(path, Number(days)) : key;
 }
 
+/** A title as others read it: "Loopkeeper", then "Veteran Loopkeeper". Null for one this app doesn't know. */
+export function titleName(key: string | null | undefined): string | null {
+  const [path, days] = (key ?? "").split(":") as [Path, string];
+  return !PATHS.includes(path) ? null : days === "200" ? `Veteran ${PATH_NAMES[path]}` : days === "5" ? PATH_NAMES[path] : null;
+}
+/** The path whose frame this is, or null for one this app can't draw. */
+export function framePath(key: unknown): Path | null {
+  const [path, days] = (typeof key === "string" ? key : "").split(":") as [Path, string];
+  return PATHS.includes(path) && Number(days) > 0 && Number(days) % 365 === 0 ? path : null;
+}
+
 /** The next new equipment or patch after a level. */
 export function nextLevelReward(level: number): { level: number; id: string | null; name: string; slot: string } {
   const item = LEVEL_ITEMS.find((entry) => entry.level > level);
