@@ -4,7 +4,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 
 | Place | Tab | Status |
 | --- | --- | --- |
-| [The village notice board](goals/README.md) | Goals | Approved 23 December 2026 |
+| [The village notice board](goals/README.md) | Goals | Approved 23 December 2026, [built](../../docs/places-implementation.md) |
 | [Your camp](profile/README.md) | Profile | Approved 23 December 2026 |
 | [The campfire](activity/README.md) | Activity | Approved 23 December 2026 |
 | [The guild hall](guild/README.md) | Guild | Approved 23 December 2026 |

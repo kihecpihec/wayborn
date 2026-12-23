@@ -1,6 +1,6 @@
 # Goals · The village notice board
 
-**Approved by Ismar on 23 December 2026. Nothing here is built yet.** [Overview](overview.png) · [Notes and collecting](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026 and [built the same day](../../../docs/places-implementation.md#goals).** [Overview](overview.png) · [Notes and collecting](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md), where every tab is a place in the Wayborn world. Today's goals hang on a village notice board, Mastery is a signpost at a crossroads, and the Trial crest stands in a cave. The 24 frames are 390 × 844 pt with 2× exports. Numbers are illustrative.
 
@@ -46,4 +46,4 @@ Goal rules, rewards, deadlines, pinning and the server contract stay as they are
 
 [build_goals.py](build_goals.py) draws the new scenery and papers into [art](art/), and [overview.py](../overview.py) joins the exports. The character, unicorn, icons, rewards and crest are existing art. The papers repeat in the middle and the board repeats downward, so both fit any phone width and text size.
 
-Text on paper, wood and dark ground has a contrast of at least 4.5 to 1, and progress bars at least 3 to 1. Device checks have not been done, because nothing is built.
+Text on paper, wood and dark ground has a contrast of at least 4.5 to 1, and progress bars at least 3 to 1. Device checks have not been done.

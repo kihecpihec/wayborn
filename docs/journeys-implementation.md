@@ -288,6 +288,8 @@ requests, a real takeover of a capture and guild invitations. Unit tests pass. N
 
 ## Page 07 · Goals and rewards
 
+> The Goals, Mastery and Trials layouts here were replaced on 23 December 2026 by the [notice board](places-implementation.md#goals). Frame 31 and `FeatureCard` are gone.
+
 Goals reuse page 06's tab title and switch. The pinned objective and every reward waiting to be claimed use one
 `FeatureCard`: a 116 pt card over backdrop art (Hollow for the pin, Bloom for rewards) behind a dark gradient,
 with a spaced kicker, an ExtraBold 19 title and SemiBold 14 figures split by thin rules. Goal rows show 39 pt art,
@@ -329,6 +331,8 @@ through `finalize_expedition`, mastery days are inserted for the pin, and reward
 31, 69, 50 and 71 use the frames' 52/34 pt insets. Unit tests and `ui/economy.spec.ts` pass. No device evidence yet.
 
 ## Page 08 · Mastery and trials
+
+> The Goals, Mastery and Trials layouts here were replaced on 23 December 2026 by the [notice board](places-implementation.md#goals). Frames 15, 16, 49 and G05 keep their layout in the new colors.
 
 Path cards on Mastery are 150 pt raised cards with the next prize's 70 pt art, the path name in ExtraBold 20, its
 rule and the prize line, and a 7 pt track toned per path: gold for Loopkeeper, green for Pathfinder, blue for

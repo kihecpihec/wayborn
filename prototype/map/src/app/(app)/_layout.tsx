@@ -75,7 +75,6 @@ export default function SignedInLayout() {
                 <Stack.Screen name="delete-account" />
                 {/* Item preview and purchase (COS-04, design/journeys 26, P07 to P09): a full screen with its own Close. */}
                 <Stack.Screen name="item/[id]" options={fullScreenOptions} />
-                <Stack.Screen name="claim" options={{ presentation: "modal" }} />
                 <Stack.Screen name="collected" />
                 {/* M10.1: newly granted rewards. */}
                 <Stack.Screen name="reward" options={{ presentation: "modal" }} />

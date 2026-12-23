@@ -109,6 +109,45 @@ export const journeys = {
   switchOff: "#51546b", // an off switch's track (62 "Guild news")
 } as const;
 
+/**
+ * The approved Places (design/places): ink on paper and wood, and the ground colour of each place. A paper's `fill` and
+ * `shade` continue its drawn edges (assets/places, tools/buildPlaceArt.py).
+ */
+export const places = {
+  ink: "#33191f",
+  gold: "#ffcc43",
+  paper: {
+    ready: { fill: "#fff4cf", shade: "#ecd79c" },
+    distance: { fill: "#fbe9c6", shade: "#e3c896" },
+    places: { fill: "#dbe8f7", shade: "#b5cbe6" },
+    loop: { fill: "#d9ecdf", shade: "#b4d0bf" },
+    days: { fill: "#fbdcc6", shade: "#e6b99c" },
+    pinned: { fill: "#e6def5", shade: "#c4b6de" },
+    closed: { fill: "#cfc7c4", shade: "#aca29f" },
+    plain: { fill: "#f3ead9", shade: "#d9cbb2" },
+  },
+  /** The pin that holds each paper. */
+  pin: { ready: "#ffce51", distance: "#c98a2e", places: "#4d8fd6", loop: "#4aa56c", days: "#e2574c", pinned: "#ffce51", closed: "#8d92a8", plain: "#8d92a8" },
+  /** Progress on paper: at least 3:1 on its own fill. */
+  bar: { ready: "#b0691f", distance: "#a8621c", places: "#2f6bb0", loop: "#2f7f52", days: "#b2512a", pinned: "#7a56b8", closed: "#5e5350", plain: "#b0691f" },
+  paperShadow: "#28121678",
+  track: "#33191f2e",
+  rule: "#33191f40",
+  sign: "#e9c58f",
+  signTrack: "#33191f38",
+  signBar: { loopkeeper: "#2f7f52", pathfinder: "#2f6bb0", wayfarer: "#8a4a12" },
+  grass: "#234636",
+  hills: "#4f8a55",
+  skyTop: "#24638f",
+  wood: "#3a2018",
+  woodTop: "#452b1b",
+  woodButton: "#5c3b35",
+  trailTop: "#26336a",
+  caveTop: "#0e1024",
+} as const;
+
+export type PaperKind = keyof typeof places.paper;
+
 /** The unicorn's mane, in order: the trail, the button's quarters and the sheet's bar (design/pets T02 to T05). */
 export const rainbow = ["#f796c4", journeys.gold, "#88edd6", "#a67ce8"] as const;
 
@@ -154,6 +193,18 @@ export const color = {
   textDanger: journeys.danger,
   textSuccess: journeys.mint,
   textInfo: journeys.info, // privacy and map notices (T01 lock, T04 map)
+  // Text on paper, wood signs and the wooden board (design/places)
+  textInk: places.ink,
+  textInkSoft: "#694743",
+  textInkSign: "#5e3d36",
+  textInkClosed: "#4f3531",
+  textInkDone: "#1f6b45",
+  textInkFailed: "#a32a22",
+  textInkPinned: "#6540a3",
+  textInkPlaces: "#24548c",
+  textInkDays: "#93401f",
+  textInkDistance: "#8a4a12",
+  textOnWood: "#fff4cf",
   // Actions and accents
   actionPrimary: journeys.gold,
   accent: journeys.gold,

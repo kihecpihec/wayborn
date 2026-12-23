@@ -3,7 +3,7 @@
 import { formatDistance } from "../navigation/adventureBannerModel";
 import { summaryDistance } from "../progressDisplay.ts";
 import { sameCharacter, type Avatar } from "../avatar/character";
-import type { Appearance, CatalogItem, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
+import type { Appearance, CatalogItem, ClaimResult, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
 
 export const SLOTS: readonly CosmeticSlot[] = ["head", "outfit", "pack"];
 export const SLOT_LABELS: Record<CosmeticSlot, string> = { head: "Head", outfit: "Outfit", pack: "Pack" };
@@ -134,6 +134,58 @@ export const findGoal = (view: GoalsView | null, goalId: string, windowStart: nu
   return window && goal ? { goal, window } : null;
 };
 
+export const goalKey = ({ goal, window }: GoalCard) => `${goal.id}:${window.start}`;
+
+/** The paper of each kind of goal on the notice board (design/places goals M01). */
+export function goalPaper({ metric }: Pick<Goal, "metric">): "distance" | "places" | "loop" | "days" {
+  if (countsPlaces({ metric })) return "places";
+  if (metric === "captures") return "loop";
+  return metric === "active_days" ? "days" : "distance";
+}
+
+export type BoardNote = { type: "goal"; card: GoalCard } | { type: "pinned" };
+export type GoalBoard = {
+  /** Finished goals, the oldest deadline first. */
+  ready: GoalCard[];
+  /** The notes under them, a row at a time: two side by side, or one across the board. */
+  rows: BoardNote[][];
+  /** Collected goals of the windows that are still running. */
+  collected: GoalCard[];
+  /** When the next daily goals come, once every daily goal is collected. */
+  nextDaily: number | null;
+};
+
+/**
+ * The notice board (design/places goals, "How the board works"): ready goals, then the daily goals, the weekly goal and
+ * the pinned objective in two columns. With an odd number the pinned objective goes across the board above them; with
+ * nothing pinned the last note, the weekly goal, does.
+ */
+export function goalBoard(view: GoalsView, pinned: boolean, columns: 1 | 2 = 2): GoalBoard {
+  const { daily, weekly, earlier } = goalSections(view);
+  const current = [...daily, ...weekly];
+  const goals: BoardNote[] = current.filter((card) => card.goal.status === "in_progress").map((card) => ({ type: "goal", card }));
+  const pin: BoardNote[] = pinned ? [{ type: "pinned" }] : [];
+  const rows: BoardNote[][] = [];
+  if (columns === 1) rows.push(...[...pin, ...goals].map((note) => [note]));
+  else {
+    const across = pinned && goals.length % 2 === 0;
+    if (across) rows.push(pin);
+    const pairs = across ? goals : [...goals, ...pin];
+    for (let i = 0; i < pairs.length; i += 2) rows.push(pairs.slice(i, i + 2));
+  }
+  return {
+    ready: [...earlier, ...current.filter((card) => card.goal.status === "complete")].sort((a, b) => a.window.claimUntil - b.window.claimUntil),
+    rows,
+    collected: current.filter((card) => card.goal.status === "claimed"),
+    nextDaily: daily.length && daily.every((card) => card.goal.status === "claimed") ? daily[0].window.end : null,
+  };
+}
+
+/** Why a goal wasn't collected. No answer says nothing about the reward, so trying again is safe: it is never paid twice. */
+export type CollectProblem = "unreachable" | "closed" | "unconfirmed";
+export const collectProblem = (result: ClaimResult | null): CollectProblem =>
+  !result ? "unreachable" : result.status === "window_closed" ? "closed" : "unconfirmed";
+
 const DAY = 86_400_000;
 export const weekStart = (time: number) => {
   const day = Math.floor(time / DAY);
@@ -169,8 +221,8 @@ export function historyWeek(entries: readonly HistoryEntry[], serverNow: number,
 
 export const HISTORY_STATUS: Record<HistoryEntry["status"], string> = {
   claimed: "Collected",
-  complete: "Complete · not claimed",
-  lapsed: "Not claimed in time",
+  complete: "Complete · not collected",
+  lapsed: "Not collected in time",
   late: "Synced late · not eligible",
   in_progress: "In progress",
   missed: "Not reached",

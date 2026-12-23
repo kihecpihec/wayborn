@@ -1,0 +1,137 @@
+// The shell of a tab that is a place (design/places): its scene behind, the title and section switch fixed on top, the
+// content scrolling between them. The active-adventure banner stays above the tab bar, as on every tab.
+import { useState, type ReactNode } from "react";
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
+import { useIsFocused } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BannerSlot } from "../navigation/TabScreen";
+import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, layout, type IconName, type PlaceName } from "../ui";
+import { pixelated } from "./Paper";
+
+/** The frames are 390 pt wide; scenes keep their proportions on every phone. */
+const FRAME = 390;
+export const useSceneScale = () => useWindowDimensions().width / FRAME;
+
+/**
+ * Text this large needs one column: two notes side by side would break words (design/places goals 11).
+ * The browser has no text size setting, so a development test can state one.
+ */
+export function useLargeText() {
+  const { fontScale } = useWindowDimensions();
+  const stated = __DEV__ ? (globalThis as { __waybornTestLargeText?: boolean }).__waybornTestLargeText : undefined;
+  return stated ?? fontScale >= 1.25;
+}
+
+export type PlaceArt = {
+  source: ImageSourcePropType;
+  /** Size in the frame, in points. */
+  width: number;
+  height: number;
+  /** The frame's y that meets the lower edge of the header, whatever the phone's status bar height is. None: the top of the screen. */
+  anchor?: number;
+  /** Above the scene on a phone with a taller status bar. */
+  above: string;
+  /** The scene moves with the content; its upper part stays behind the header. */
+  scrolls?: boolean;
+  /** Drawn in the scene at frame coordinates (the player's character). */
+  children?: (scale: number) => ReactNode;
+};
+
+export type PlaceBottom = {
+  /** The safe area under the content, with the tab bar where content runs behind it. */
+  inset: number;
+  /** The active-adventure banner's height, or 0. */
+  banner: number;
+};
+
+export function PlaceScreen({ testID, place = "navy", ground, art, header, contentKey, children }: {
+  testID: string;
+  place?: PlaceName;
+  /** Under and below the scene. */
+  ground: string;
+  art: PlaceArt;
+  header: ReactNode;
+  /** Change it when the content is replaced, so the new content starts at its top. */
+  contentKey?: string;
+  children: (bottom: PlaceBottom) => ReactNode;
+}) {
+  const focused = useIsFocused();
+  const insets = useSafeAreaInsets();
+  const scale = useSceneScale();
+  const [headerHeight, setHeaderHeight] = useState(insets.top + 100);
+  const [banner, setBanner] = useState(0);
+  const top = art.anchor === undefined ? 0 : headerHeight - art.anchor * scale;
+  const scene = (from: number) => (
+    <View style={[styles.scene, { top: from }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Image source={art.source} resizeMode="stretch" style={[{ width: art.width * scale, height: art.height * scale }, pixelated]} accessibilityIgnoresInvertColors />
+      {art.children?.(scale)}
+    </View>
+  );
+  return (
+    <PlaceThemeProvider place={place}>
+      <View testID={testID} style={[styles.screen, { backgroundColor: ground, paddingLeft: insets.left, paddingRight: insets.right }]}>
+        {focused && <StatusBar style="light" />}
+        {top > 0 ? <View style={[styles.above, { height: top + 1, backgroundColor: art.above }]} /> : null}
+        {art.scrolls ? null : scene(top)}
+        <View style={[styles.header, { paddingTop: insets.top }]} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
+          {art.scrolls ? scene(top) : null}
+          {/* The title and the switch are navy in every place. */}
+          <PlaceThemeProvider place="navy">{header}</PlaceThemeProvider>
+        </View>
+        <ScrollView key={contentKey} style={styles.scroll} contentContainerStyle={styles.content} alwaysBounceVertical={false}>
+          {art.scrolls ? scene(top - headerHeight) : null}
+          {children({ inset: insets.bottom, banner })}
+        </ScrollView>
+        <View style={[styles.banner, { bottom: insets.bottom }]} pointerEvents="box-none" onLayout={(event) => setBanner(event.nativeEvent.layout.height)}>
+          <BannerSlot />
+        </View>
+      </View>
+    </PlaceThemeProvider>
+  );
+}
+
+export type HeaderAction = { icon: IconName; label: string; onPress: () => void; testID?: string };
+
+function Actions({ actions }: { actions: readonly HeaderAction[] }) {
+  return (
+    <View style={styles.actions}>
+      {actions.map(({ label, ...action }) => <HeaderIconButton key={label} filled size={21} accessibilityLabel={label} {...action} />)}
+    </View>
+  );
+}
+
+/** A tab's own title over its scene, with round actions and the section switch under it. */
+export function PlaceTabHeader({ title, actions = [], children }: { title: string; actions?: readonly HeaderAction[]; children?: ReactNode }) {
+  return (
+    <View style={styles.tabHeader}>
+      <LargeTitleHeader title={title} accessory={<Actions actions={actions} />} />
+      {children ? <View style={styles.switch}>{children}</View> : null}
+    </View>
+  );
+}
+
+/** A screen pushed inside the place: the shared back button and title, and a switch when it has one. */
+export function PlaceNavHeader({ title, onBack, actions, children }: { title: string; onBack: () => void; actions?: readonly HeaderAction[]; children?: ReactNode }) {
+  return (
+    <View>
+      <NavHeader title={title} onBack={onBack} accessory={actions ? <Actions actions={actions} /> : undefined} />
+      {children ? <View style={styles.switch}>{children}</View> : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, overflow: "hidden" },
+  above: { position: "absolute", left: 0, right: 0, top: 0 },
+  // Ends with its content, so a scene longer than the screen adds nothing to scroll.
+  scene: { position: "absolute", left: 0, right: 0, bottom: 0, overflow: "hidden" },
+  header: { overflow: "hidden" },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1 },
+  banner: { position: "absolute", left: 0, right: 0 },
+  actions: { flexDirection: "row", gap: 8 },
+  // design/places goals 01: the title row 56 to 100, the switch 108 to 152 under a 52 pt status bar.
+  tabHeader: { paddingTop: 4 },
+  switch: { marginTop: 8, marginHorizontal: layout.screenMargin },
+});

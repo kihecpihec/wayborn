@@ -26,7 +26,7 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
   // M7: a player without a guild lands on guild discovery, so the Guild tab's heading is "Guilds".
-  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Guilds'], ['Goals', 'Daily', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
+  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Guilds'], ['Goals', 'Walk 3 km', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
     await expect(page.getByText(text).first()).toBeVisible();

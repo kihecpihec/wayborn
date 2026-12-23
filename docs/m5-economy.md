@@ -131,6 +131,8 @@ refunds, item selling, Outfit/Pack artwork beyond the designed 14 items, new Wal
 
 ## Screens and deviations from the canonical frames
 
+> Since 23 December 2026 Goals is the [village notice board](places-implementation.md#goals). Its Claim sheet, detail and "Ready to claim" rows below are history.
+
 Browser screenshots at 390x844 are in `docs/testing/m5-screens/`. They are not device evidence.
 
 | Where | Difference | Why |

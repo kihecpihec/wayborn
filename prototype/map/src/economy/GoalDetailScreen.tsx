@@ -1,14 +1,18 @@
-// A goal (design/journeys 13): its art, the target, its reward and both cutoffs.
-import { useState } from "react";
+// One goal, its note filling the screen (design/places goals 12, 13, 14, 17): the target, its reward and both cutoffs.
+import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, FlatRow, Icon, InfoNotice, MetaLine, ProgressTrack, Appear, color, type IconName } from "../ui";
+import { PaperTrack, pixelated } from "../places/Paper";
+import { PlaceNavHeader, PlaceScreen } from "../places/PlaceScreen";
+import { PaperFact, PaperFigures, PaperLine, PaperRule, Sheet, onWood, woodArt } from "../places/wood";
+import { AppText, Button, Icon, Appear, Tap, Turn, color, haptics, places, type ColorRole, type IconName } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { usePendingPlaces, useServerNow } from "./GoalsScreen";
-import { countsPlaces, findGoal, goalHeading, grouped, progressLabel, type GoalCard } from "./model";
+import { countLabel, facts } from "./goalText";
+import { countsPlaces, findGoal, goalHeading, goalKey, goalPaper, grouped, type CollectProblem, type GoalCard } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
+import { usePendingPlaces, useServerNow } from "./serverTime";
+import { useCollect } from "./useCollect";
 
 export function GoalDetailScreen() {
   const router = useRouter();
@@ -16,22 +20,20 @@ export function GoalDetailScreen() {
   const economy = useEconomy();
   const card = findGoal(economy.goals, id, Number(window));
   const now = useServerNow(economy.goals?.serverNow ?? 0, economy.goalsAt);
-  const back = () =>
-    router.canGoBack() ? router.back() : router.navigate("/goals");
+  const back = () => (router.canGoBack() ? router.back() : router.navigate("/goals"));
   const state = card ? goalState(card, now) : null;
+  const title = !card ? "Goal"
+    : state === "ended" ? "Expired goal"
+      : state === "complete" ? "Goal complete"
+        : card.window.cadence === "daily" ? "Daily goal" : "Weekly goal";
   return (
-    <PushedScreen
-      title={
-        !card ? "Goal"
-          : state === "expired" ? "Expired goal"
-            : state === "complete" ? "Goal complete"
-              : card.window.cadence === "daily" ? "Daily goal" : "Weekly goal"
-      }
-      testID="goal-screen"
-      onBack={back}
-    >
-      {card ? <Detail {...card} now={now} /> : <OfflineNotice what="this goal" />}
-    </PushedScreen>
+    <PlaceScreen testID="goal-screen" ground={places.wood} art={woodArt} header={<PlaceNavHeader title={title} onBack={back} />}>
+      {({ inset, banner }) => (
+        <View style={[styles.body, { paddingBottom: inset + banner + 22 }]}>
+          {card ? <Detail {...card} now={now} /> : <OfflineNotice what="this goal" />}
+        </View>
+      )}
+    </PlaceScreen>
   );
 }
 
@@ -69,8 +71,8 @@ function criteria({
       icon: "clock",
       text:
         window.cadence === "daily"
-          ? "Today's window, shown in your timezone"
-          : "This week's window, shown in your timezone",
+          ? "Today’s window, in your timezone"
+          : "This week’s window, in your timezone",
     },
   ];
 }
@@ -78,15 +80,10 @@ function criteria({
 const cutoff = (time: number) =>
   new Date(time).toLocaleString(undefined, { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
-/**
- * Which frame a goal follows: 13 (daily, in progress), G01 (weekly, in progress), G02 (complete, ready to claim)
- * or G03 (the claim window closed while it was open). A claimed goal keeps its in-progress layout.
- */
-type GoalState = "daily" | "weekly" | "complete" | "expired";
+/** Which frame a goal follows: 12 and 13 (running), 14 (complete, ready to collect) or 17 (its time passed). A collected goal keeps its running layout. */
+type GoalState = "running" | "complete" | "ended";
 const goalState = ({ goal, window }: GoalCard, now: number): GoalState =>
-  goal.status !== "claimed" && now >= window.claimUntil ? "expired"
-    : goal.status === "complete" ? "complete"
-      : window.cadence === "daily" ? "daily" : "weekly";
+  goal.status !== "claimed" && now >= window.claimUntil ? "ended" : goal.status === "complete" ? "complete" : "running";
 
 /** "All 20 credits confirmed." under a complete goal (design/journeys G02). */
 function confirmedLine(goal: GoalCard["goal"]): string {
@@ -104,197 +101,169 @@ function confirmedLine(goal: GoalCard["goal"]): string {
   }
 }
 
-/** The count under the goal's name: "3 / 5 days" for days (design/journeys G01). */
-const countLabel = (goal: GoalCard["goal"]) => (goal.metric === "active_days" ? `${progressLabel(goal)} days` : progressLabel(goal));
+/** The ink of a goal's own figure on its paper. */
+const VALUE_TONE: Record<ReturnType<typeof goalPaper>, ColorRole> = {
+  distance: "textInkDistance", places: "textInkPlaces", loop: "textInkDone", days: "textInkDays",
+};
+const PROBLEM: Record<CollectProblem, string> = {
+  unreachable: "Couldn’t reach Wayborn. Try again. A reward is never paid twice.",
+  closed: "The time to collect this reward has passed.",
+  unconfirmed: "Wayborn hasn’t confirmed enough progress for this goal yet.",
+};
 
 function Detail({ goal, window, now }: GoalCard & { now: number }) {
   const router = useRouter();
-  const [expanded, setExpanded] = useState(false);
-  const places = usePendingPlaces(window);
+  const card = { goal, window };
+  const { current, problems, collect, finish } = useCollect();
+  // Here the note stays up: the result opens as soon as the server has paid.
+  const paid = current?.stage === "paid";
+  useEffect(() => {
+    if (paid) finish();
+  }, [paid, finish]);
+  const syncing = usePendingPlaces(window);
   const done = Math.min(goal.progress, goal.target);
-  const pending =
-    countsPlaces(goal) && goal.status === "in_progress"
-      ? Math.min(places, goal.target - done)
-      : 0;
-  const rules = criteria({ goal, window });
+  const pending = countsPlaces(goal) && goal.status === "in_progress" ? Math.min(syncing, goal.target - done) : 0;
   const heading = goalHeading(goal, true);
-  const conversion = goal.metric === "effort_places" ? "One new place or five revisits earn one credit." : (heading.detail ?? goal.subtitle);
-  const state = goalState({ goal, window }, now);
-  const art = <Image source={goalIcon(goal.icon)} style={[styles.art, state !== "daily" && styles.largeArt, state === "expired" && styles.expiredArt, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />;
-  const track = (tone: "gold" | "green" | "muted", style: object) => (
-    <View style={style}>
-      <ProgressTrack value={done} max={goal.target} pending={pending} height={7} tone={tone} label={progressLabel(goal)} />
-    </View>
+  const state = goalState(card, now);
+  const kind = goalPaper(goal);
+  const weekly = window.cadence === "weekly";
+  const art = (size: number) => (
+    <Image source={goalIcon(goal.icon)} style={[styles.art, { width: size, height: size }, state === "ended" && styles.endedArt, pixelated]} accessibilityIgnoresInvertColors />
   );
-  const figures = (style: object) => (
-    <View style={[style, state !== "daily" && styles.figureBox]}>
-      <Figures items={[{ value: `+${grouped(goal.xp)}`, label: "XP" }, { value: `+${grouped(goal.coins)}`, label: "Coins" }]} />
-    </View>
-  );
-  const cutoffRow = (label: string, time: number) => (
-    <View key={label} style={styles.cutoff} accessible accessibilityLabel={`${label} ${cutoff(time)}`}>
-      <AppText variant="cutoffLabel" tone="textSecondary" style={styles.grow}>{label}</AppText>
-      <AppText variant="cutoffValue">{cutoff(time)}</AppText>
-    </View>
-  );
-  const counts = (style: object) => (
-    <View style={style}>
-      <FlatRow icon="help" ruled title="What counts?" accessibilityLabel="What counts?" expanded={expanded} onPress={() => setExpanded(!expanded)} />
-      {expanded && (
-        <Appear rise={-6} style={styles.rules} testID="goal-rules">
-          {rules.map((row) => (
-            <View key={row.text} style={styles.rule}>
-              <Icon name={row.icon} size={18} color={color.accent} />
-              <AppText variant="rowValue" tone="textSecondary" style={styles.grow}>
-                {row.text}
-              </AppText>
-            </View>
-          ))}
-        </Appear>
-      )}
-    </View>
-  );
+  const track = (colour: string) => <PaperTrack value={done} max={goal.target} pending={pending} height={10} colour={colour} label={countLabel(goal)} />;
+  const figures = <PaperFigures items={[{ value: `+${grouped(goal.xp)}`, label: "XP" }, { value: `+${grouped(goal.coins)}`, label: "Coins" }]} />;
 
-  // design/journeys G03: the window closed with the goal unfinished or unclaimed.
-  if (state === "expired")
+  if (state === "ended")
     return (
-      <View style={styles.body}>
-        <View style={styles.expiredArtSlot}>{art}</View>
-        <AppText variant="goalStateTitle" align="center" accessibilityRole="header" style={styles.expiredTitle}>Claim window closed</AppText>
-        <View style={styles.expiredMeta}>
-          <MetaLine center items={[heading.title, `${countLabel(goal)} confirmed`]} testID="goal-progress" />
+      <Sheet kind="closed" contentStyle={styles.ended}>
+        {art(72)}
+        <AppText variant="sheetGoal" tone="textInk" align="center" accessibilityRole="header" style={styles.endedTitle}>This goal has ended</AppText>
+        <AppText variant="stripReward" tone="textInkClosed" align="center" style={styles.endedMeta} testID="goal-progress">{facts(heading.title, `${countLabel(goal)} confirmed`)}</AppText>
+        <View style={styles.endedTrack}>{track(places.bar.closed)}</View>
+        <PaperRule style={styles.endedRule} />
+        <View style={styles.endedNote}>
+          <Icon name="time" size={20} color={places.ink} />
+          <AppText variant="sheetRow" tone="textInkClosed" style={styles.grow}>Late syncs can still count toward mastery.</AppText>
         </View>
-        {track("muted", styles.expiredTrack)}
-        <View style={styles.expiredNotice}>
-          <InfoNotice icon="time" iconColor={color.info} minHeight={80} text="Late syncs can still count toward mastery. This goal has ended." />
-        </View>
-      </View>
+      </Sheet>
     );
 
-  // design/journeys G02: everything counted, the reward waiting.
-  if (state === "complete")
+  if (state === "complete") {
+    const problem = problems[goalKey(card)];
     return (
-      <View style={styles.body}>
-        <View style={styles.completeArtSlot}>{art}</View>
-        <AppText variant="goalStateTitle" align="center" accessibilityRole="header" style={styles.stateTitle}>{heading.title}</AppText>
-        <AppText variant="goalDoneValue" tone="textSuccess" align="center" style={styles.completeValue} testID="goal-progress">{countLabel(goal)}</AppText>
-        {track("green", styles.completeTrack)}
-        <View style={styles.completeLine}>
-          <AppText variant="explanation" tone="textSecondary" align="center">{confirmedLine(goal)}</AppText>
-        </View>
-        {figures(styles.completeFigures)}
-        <View style={styles.completeCutoff}>{cutoffRow("Claim by", window.claimUntil)}</View>
-        <View style={styles.completeAction}>
-          <Button label="Claim reward" icon="gift" onPress={() => router.push(`/claim?goal=${goal.id}&window=${window.start}`)} />
-        </View>
-      </View>
-    );
-
-  const action = (
-    goal.status === "claimed" ? (
-      <View style={styles.collected}>
-        <Icon name="confirmed" size={22} color={color.success} />
-        <AppText variant="primaryButton" tone="textSuccess">Reward collected</AppText>
-      </View>
-    ) : (
-      <Button label="Go to Map" icon="map" onPress={() => router.navigate("/")} />
-    )
-  );
-
-  // design/journeys G01: a weekly goal has its count, reward and one cutoff.
-  if (state === "weekly")
-    return (
-      <View style={styles.body}>
-        <View style={styles.weeklyArtSlot}>{art}</View>
-        <AppText variant="goalStateTitle" align="center" accessibilityRole="header" style={styles.weeklyTitle}>{heading.title}</AppText>
-        <AppText variant="goalWeekValue" tone="textAccent" align="center" style={styles.weeklyValue} testID="goal-progress">{countLabel(goal)}</AppText>
-        {track("gold", styles.weeklyTrack)}
-        {pending > 0 && (
-          <AppText variant="caption" tone="textSecondary" align="center" style={styles.pending}>
-            {done} confirmed · {pending} syncing, not counted yet
-          </AppText>
+      <>
+        <Sheet kind="ready" pinned={false} style={styles.sheet} contentStyle={styles.complete}>
+          {art(108)}
+          <AppText variant="sheetGoal" tone="textInk" align="center" accessibilityRole="header" style={styles.completeTitle}>{heading.title}</AppText>
+          <AppText variant="sheetValue" tone="textInkDone" align="center" style={styles.value} testID="goal-progress">{countLabel(goal)}</AppText>
+          <View style={styles.completeTrack}>{track(color.textInkDone)}</View>
+          <AppText variant="sheetRow" tone="textInkSoft" align="center" style={styles.completeLine}>{confirmedLine(goal)}</AppText>
+          <View style={styles.completeFigures}>{figures}</View>
+          <PaperRule style={styles.completeRule} />
+          <PaperFact label="Collect by" value={cutoff(window.claimUntil)} height={59} />
+          <PaperRule />
+        </Sheet>
+        {problem ? <AppText variant="stripReward" tone="textOnWood" align="center" accessibilityRole="alert" style={styles.problem}>{PROBLEM[problem]}</AppText> : null}
+        {problem === "closed" ? null : (
+          <Button testID="collect-reward" label={problem ? "Try again" : "Collect"} accessibilityLabel={problem ? "Try again to collect" : "Collect"} icon={problem ? "retry" : "gift"}
+            loading={!!current} onPress={() => void collect(card)} style={[styles.action, onWood]} />
         )}
-        {figures(styles.weeklyFigures)}
-        <View style={styles.weeklyCutoff}>{cutoffRow("Finish by", window.end)}</View>
-        {now >= window.end && goal.status === "in_progress" ? (
-          <AppText variant="rowValue" tone="textSecondary" style={styles.ended}>Goal ended</AppText>
-        ) : null}
-        {counts(styles.weeklyCounts)}
-        <View style={styles.weeklyAction}>{action}</View>
-      </View>
+      </>
     );
+  }
 
-  // design/journeys 13: the goal's art, its name and count, a track, what earns credit, the reward, both cutoffs.
+  const conversion = goal.metric === "effort_places" ? "One new place or five revisits earn one credit." : (heading.detail ?? goal.subtitle);
+  const factHeight = weekly ? 45 : 54;
   return (
-    <View style={styles.body}>
-      {art}
-      <AppText variant="goalDetailTitle" align="center" accessibilityRole="header" style={styles.title}>{heading.title}</AppText>
-      <AppText variant="goalDetailValue" tone="textAccent" align="center" style={styles.value} testID="goal-progress">{progressLabel(goal)}</AppText>
-      {track("gold", styles.track)}
-      {pending > 0 && (
-        <AppText variant="caption" tone="textSecondary" align="center" style={styles.pending}>
-          {done} confirmed · {pending} syncing, not counted yet
-        </AppText>
+    <>
+      <Sheet kind={kind} style={styles.sheet} contentStyle={weekly ? styles.weekly : styles.daily}>
+        {art(weekly ? 60 : 72)}
+        <AppText variant="sheetGoal" tone="textInk" align="center" accessibilityRole="header" style={weekly ? styles.weeklyTitle : styles.title}>{heading.title}</AppText>
+        <AppText variant="sheetValue" tone={VALUE_TONE[kind]} align="center" style={weekly ? undefined : styles.value} testID="goal-progress">{countLabel(goal)}</AppText>
+        <View style={weekly ? styles.weeklyTrack : styles.track}>{track(places.bar[kind])}</View>
+        {pending > 0 ? (
+          <AppText variant="noteLine" tone="textInkSoft" align="center" style={styles.pending}>{`${done} confirmed · ${pending} syncing, not counted yet`}</AppText>
+        ) : null}
+        {weekly ? null : <AppText variant="noteLine" tone="textInkSoft" align="center" style={styles.conversion}>{conversion}</AppText>}
+        <View style={weekly ? styles.weeklyFigures : styles.figures}>{figures}</View>
+        <PaperRule style={weekly ? styles.weeklyRule : styles.rule} />
+        <PaperFact label="Finish by" value={cutoff(window.end)} height={factHeight} />
+        <PaperRule />
+        <PaperFact label="Sync and collect by" value={cutoff(window.claimUntil)} height={factHeight} />
+        <PaperRule />
+        {now >= window.end && goal.status === "in_progress" ? <AppText variant="sheetRow" tone="textInkSoft" style={styles.over}>Goal ended</AppText> : null}
+        <WhatCounts card={card} tint={places.bar[kind]} />
+      </Sheet>
+      {goal.status === "claimed" ? (
+        <View style={[styles.action, styles.collected]}>
+          <Icon name="confirmed" size={22} color={color.success} />
+          <AppText variant="primaryButton" tone="textSuccess">Reward collected</AppText>
+        </View>
+      ) : (
+        <Button label="Go to Map" icon="map" onPress={() => router.navigate("/")} style={[styles.action, onWood]} />
       )}
-      <AppText variant="explanation" tone="textSecondary" align="center" style={styles.conversion}>{conversion}</AppText>
-      {figures(styles.rewards)}
-      <View style={styles.cutoffs}>
-        {cutoffRow("Finish by", window.end)}
-        {cutoffRow("Sync and claim by", window.claimUntil)}
-      </View>
-      {now >= window.end && goal.status === "in_progress" ? (
-        <AppText variant="rowValue" tone="textSecondary" style={styles.ended}>Goal ended</AppText>
-      ) : null}
-      {counts(styles.counts)}
-      <View style={styles.action}>{action}</View>
-    </View>
+    </>
   );
 }
 
-// design/journeys 13, measured from the frame: art at 119, title 204, count 253, track 312, line 333, reward 394,
-// cutoff rows 459 and 513 (54 pt, ruled), "What counts?" 581, the action 671.
+function WhatCounts({ card, tint }: { card: GoalCard; tint: string }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <>
+      <Tap accessibilityRole="button" accessibilityLabel="What counts?" accessibilityState={{ expanded }} aria-expanded={expanded} style={styles.counts}
+        onPress={() => {
+          haptics.selection();
+          setExpanded(!expanded);
+        }}>
+        <Icon name="help" size={20} color={places.ink} />
+        <AppText variant="sheetRowStrong" tone="textInk" style={styles.grow}>What counts?</AppText>
+        <Turn on={expanded} degrees={180}><Icon name="chevronDown" size={20} color={places.ink} /></Turn>
+      </Tap>
+      {expanded ? (
+        <Appear rise={-6} style={styles.rules} testID="goal-rules">
+          {criteria(card).map((row) => <PaperLine key={row.text} {...row} tint={tint} />)}
+        </Appear>
+      ) : null}
+    </>
+  );
+}
+
+// Papers start 113 down the frame, 13 under the header. Distances inside are the frames' own.
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: 2 },
-  art: { width: 80, height: 80, alignSelf: "center", marginTop: 4 },
-  title: { marginTop: 7 },
-  value: { marginTop: 5 },
-  track: { marginTop: 9 },
-  pending: { marginTop: 6 },
-  conversion: { marginTop: 14, lineHeight: 48 },
-  rewards: { marginTop: 13, marginHorizontal: -6 },
-  cutoffs: { marginTop: 8 },
-  cutoff: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, borderBottomWidth: 1, borderBottomColor: color.separator, marginHorizontal: -2, paddingHorizontal: 2 },
+  body: { flexGrow: 1, paddingTop: 13, paddingHorizontal: 24 },
+  sheet: { flexGrow: 1, minHeight: 480 },
   grow: { flex: 1 },
-  ended: { marginTop: 8 },
-  counts: { marginTop: 16, marginHorizontal: -2 },
-  rules: { gap: 10, paddingVertical: 8 },
-  rule: { flexDirection: "row", alignItems: "center", gap: 10 },
-  action: { marginTop: 36, marginHorizontal: -2 },
-  // design/journeys G01 to G03 (frame positions under the 115 pt content top): the 108 pt art, a 26 pt name in a
-  // 42 pt line, the count, a 7 pt track and what follows.
-  figureBox: { minHeight: 67 },
-  largeArt: { width: 108, height: 108, marginTop: 0 },
-  expiredArt: { width: 110, height: 110 },
-  stateTitle: { marginTop: 32, lineHeight: 42 },
-  weeklyArtSlot: { marginTop: 23 },
-  weeklyTitle: { marginTop: 28, lineHeight: 42 },
-  weeklyValue: { marginTop: 11, lineHeight: 47 },
-  weeklyTrack: { marginTop: 26 },
-  weeklyFigures: { marginTop: 30, marginHorizontal: -6 },
-  weeklyCutoff: { marginTop: 15 },
-  weeklyCounts: { marginTop: 17, marginHorizontal: -2 },
-  weeklyAction: { marginTop: 26, marginHorizontal: -2 },
-  completeArtSlot: { marginTop: 39 },
-  completeValue: { marginTop: 6, lineHeight: 49 },
-  completeTrack: { marginTop: 14 },
-  completeLine: { marginTop: 20, minHeight: 43, justifyContent: "center" },
-  completeFigures: { marginTop: 14, marginHorizontal: -6 },
-  completeCutoff: { marginTop: 16 },
-  completeAction: { marginTop: 43, marginHorizontal: -2 },
-  expiredArtSlot: { marginTop: 52 },
-  expiredTitle: { marginTop: 27, lineHeight: 42 },
-  expiredMeta: { marginTop: 15, minHeight: 45, justifyContent: "center" },
-  expiredTrack: { marginTop: 30 },
-  expiredNotice: { marginTop: 66 },
+  art: { alignSelf: "center" },
+  daily: { paddingTop: 21, paddingBottom: 24 },
+  weekly: { paddingTop: 15, paddingBottom: 24 },
+  title: { marginTop: 12 },
+  weeklyTitle: { marginTop: 8 },
+  weeklyTrack: { marginTop: 7 },
+  value: { marginTop: 3 },
+  track: { marginTop: 13 },
+  pending: { marginTop: 8 },
+  conversion: { marginTop: 12 },
+  figures: { marginTop: 21 },
+  weeklyFigures: { marginTop: 14 },
+  rule: { marginTop: 23 },
+  weeklyRule: { marginTop: 14 },
+  over: { marginTop: 8 },
+  counts: { flexDirection: "row", alignItems: "center", gap: 11, minHeight: 48, marginTop: 8 },
+  rules: { gap: 6, paddingTop: 2 },
+  action: { marginTop: 28 },
   collected: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, minHeight: 54 },
+  complete: { paddingTop: 29, paddingBottom: 36 },
+  completeTitle: { marginTop: 24 },
+  completeTrack: { marginTop: 20 },
+  completeLine: { marginTop: 16 },
+  completeFigures: { marginTop: 32 },
+  completeRule: { marginTop: 31 },
+  problem: { marginTop: 18 },
+  ended: { paddingTop: 23, minHeight: 360, paddingBottom: 40 },
+  endedArt: { opacity: 0.45 },
+  endedTitle: { marginTop: 15 },
+  endedMeta: { marginTop: 11 },
+  endedTrack: { marginTop: 18 },
+  endedRule: { marginTop: 30 },
+  endedNote: { flexDirection: "row", gap: 12, marginTop: 20 },
 });

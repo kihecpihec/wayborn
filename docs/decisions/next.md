@@ -291,7 +291,7 @@ Ismar chose [Places](../../design/places/README.md) as the new visual direction:
 - **Collect.** A finished goal is collected in one tap, on the board or on its note. The separate Claim reward screen goes. The server still confirms every reward before it is shown, and never pays one twice.
 - **Wording.** "Collect" replaces "Claim" in this tab.
 
-Goal rules, rewards, deadlines and contracts do not change. Nothing is built yet. Each other place needs its own approval.
+Goal rules, rewards, deadlines and contracts do not change. Goals is [built](../places-implementation.md#goals) but not released. Each other place needs its own approval.
 
 He then approved the [Profile frames](../../design/places/profile/README.md), where Profile is the player's camp.
 

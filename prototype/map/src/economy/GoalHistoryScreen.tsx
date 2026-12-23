@@ -1,13 +1,16 @@
-// Completed goals (design/journeys 50): this week and last week, with what was actually collected.
+// Completed goals (design/places goals 18, 19): this week and last week, with what was actually collected.
 import { useEffect, useMemo, useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
-import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, Segmented, Appear, LoadingText, color } from "../ui";
+import { pixelated } from "../places/Paper";
+import { PlaceNavHeader, PlaceScreen } from "../places/PlaceScreen";
+import { PaperFigures, PaperRule, Sheet, onWood, woodArt } from "../places/wood";
+import { AppText, Button, Segmented, Appear, places } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
+import { facts } from "./goalText";
 import { HISTORY_STATUS, grouped, historyTitle, historyWeek } from "./model";
 import type { HistoryEntry } from "./types";
 
@@ -30,90 +33,87 @@ export function GoalHistoryScreen() {
   const goals = Object.fromEntries((economy.goals?.windows ?? []).flatMap((w) => w.goals.map((g) => [g.id, g])));
   const serverNow = economy.goals?.serverNow ?? entries?.[0]?.windowStart ?? 0;
   const shown = entries ? historyWeek(entries, serverNow, week === "0" ? 0 : 1) : null;
-  const day = (time: number) => new Date(time).toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
+  const icon = (entry: HistoryEntry) => goalIcon(goals[entry.goalId]?.icon ?? "xp");
 
-  // design/journeys 50: the week's totals, then each goal with its day, its state and the XP it paid.
   return (
-    <PushedScreen title="Completed goals" testID="history-screen" onBack={() => (router.canGoBack() ? router.back() : router.navigate("/goals"))}>
-      <View style={styles.views}>
-        <Segmented
-          label="Week"
-          value={week}
-          onChange={setWeek}
-          options={[
-            { value: "0", label: "This week" },
-            { value: "1", label: "Last week" },
-          ]}
-        />
-      </View>
-      {entries === undefined ? (
-        <LoadingText />
-      ) : !shown ? (
-        <>
-          <AppText tone="textSecondary">{"Can't reach Wayborn. Your rewards are safe."}</AppText>
-          <Button variant="secondary" label="Try again" icon="retry" onPress={() => setAttempt((n) => n + 1)} />
-        </>
-      ) : (
-        <>
-          <Appear key={`totals-${week}`} style={styles.totals}>
-            <Figures items={[
-              { value: `+${grouped(shown.xp)}`, label: "XP collected", testID: "history-xp" },
-              { value: `+${grouped(shown.coins)}`, label: "Coins", testID: "history-coins" },
-            ]} />
-          </Appear>
-          {shown.rows.length === 0 ? (
-            <AppText tone="textSecondary" style={styles.rows}>Nothing here yet.</AppText>
+    <PlaceScreen testID="history-screen" ground={places.wood} art={woodArt} contentKey={week}
+      header={
+        <PlaceNavHeader title="Completed goals" onBack={() => (router.canGoBack() ? router.back() : router.navigate("/goals"))}>
+          <Segmented label="Week" value={week} onChange={setWeek} options={[{ value: "0", label: "This week" }, { value: "1", label: "Last week" }]} />
+        </PlaceNavHeader>
+      }>
+      {({ inset, banner }) => (
+        <View style={[styles.body, { paddingBottom: inset + banner + 22 }]}>
+          {entries === undefined ? (
+            <Sheet kind="plain" style={styles.page} contentStyle={styles.message}><LoadingInk /></Sheet>
+          ) : !shown ? (
+            <>
+              <Sheet kind="plain" contentStyle={styles.message}>
+                <AppText variant="stripTitle" tone="textInk" align="center">Can’t reach Wayborn</AppText>
+                <AppText variant="sheetRow" tone="textInkSoft" align="center" style={styles.messageLine}>Your rewards are safe.</AppText>
+              </Sheet>
+              <Button label="Try again" icon="retry" onPress={() => setAttempt((n) => n + 1)} style={[styles.retry, onWood]} />
+            </>
+          ) : shown.rows.length === 0 ? (
+            <Appear style={styles.empty}>
+              <Sheet kind="plain" contentStyle={styles.message}><AppText variant="stripTitle" tone="textInk" align="center">Nothing here yet.</AppText></Sheet>
+            </Appear>
           ) : (
-            <Appear key={`rows-${week}`} style={styles.rows}>
-              {shown.rows.map((e) => {
-                const claimed = e.status === "claimed";
-                const state = claimed ? "Collected"
-                  : e.status === "in_progress"
-                    ? `${grouped(Math.min(e.progress, e.target))} / ${grouped(e.target)}`
-                    : HISTORY_STATUS[e.status];
-                const title = historyTitle(e, goals[e.goalId]);
-                const when = e.cadence === "weekly" ? "Weekly" : day(e.windowStart);
-                return (
-                  <View key={`${e.goalId}:${e.windowStart}`} style={styles.entry} testID={`history-${e.goalId}-${e.status}`}
-                    accessible accessibilityLabel={`${title}, ${day(e.windowStart)}, ${e.cadence === "daily" ? "daily" : "weekly"}, ${state}${claimed ? `, ${e.xp} XP and ${e.coins} coins` : ""}`}>
-                    <Image
-                      source={goalIcon(goals[e.goalId]?.icon ?? "xp")}
-                      style={[styles.icon, pixelated, (e.status === "late" || e.status === "lapsed") && styles.dim]}
-                    />
-                    <View style={styles.text}>
-                      <View style={styles.line}>
-                        <AppText variant="historyTitle" numberOfLines={1} style={styles.grow}>{title}</AppText>
-                        {claimed ? <AppText variant="headNote" tone="textSuccess">{`+${grouped(e.xp)} XP`}</AppText> : null}
-                      </View>
-                      <View style={styles.line}>
-                        <AppText variant="rowNote" tone="textSecondary">{when}</AppText>
-                        <View style={styles.metaRule} />
-                        <AppText variant="rowNote" tone="textSecondary">{state}</AppText>
-                      </View>
-                    </View>
-                  </View>
-                );
-              })}
+            <Appear style={styles.page}>
+              <Sheet kind="plain" style={styles.page} contentStyle={styles.ledger}>
+                <PaperFigures items={[
+                  { value: `+${grouped(shown.xp)}`, label: "XP collected", testID: "history-xp" },
+                  { value: `+${grouped(shown.coins)}`, label: "Coins", testID: "history-coins" },
+                ]} />
+                <PaperRule style={styles.firstRule} />
+                {shown.rows.map((entry) => <Entry key={`${entry.goalId}:${entry.windowStart}`} entry={entry} title={historyTitle(entry, goals[entry.goalId])} art={icon(entry)} />)}
+                {/* The rest of the notebook page stays ruled. */}
+                {Array.from({ length: Math.max(0, 5 - shown.rows.length) }, (_, i) => <View key={i} style={styles.line} />)}
+              </Sheet>
             </Appear>
           )}
-        </>
+        </View>
       )}
-    </PushedScreen>
+    </PlaceScreen>
   );
 }
 
-const pixelated = { imageRendering: "pixelated" } as object;
+const dayOf = (time: number) => new Date(time).toLocaleDateString(undefined, { weekday: "long", timeZone: "UTC" });
 
-// design/journeys 50: the switch at 113, the totals at 203, rows of 87 from 311 with the rule under the text.
+const LoadingInk = () => <AppText variant="sheetRow" tone="textInkSoft" align="center" accessibilityLiveRegion="polite">Loading…</AppText>;
+
+/** One line of the page: the goal, its day, its state and the XP it paid. */
+function Entry({ entry, title, art }: { entry: HistoryEntry; title: string; art: ImageSourcePropType }) {
+  const { status, cadence, windowStart, xp, coins } = entry;
+  const claimed = status === "claimed";
+  const state = status === "in_progress" ? `${grouped(Math.min(entry.progress, entry.target))} / ${grouped(entry.target)}` : HISTORY_STATUS[status];
+  const day = dayOf(windowStart);
+  return (
+    <View style={styles.line} testID={`history-${entry.goalId}-${status}`} accessible
+      accessibilityLabel={`${title}, ${day}, ${cadence}, ${state}${claimed ? `, ${xp} XP and ${coins} coins` : ""}`}>
+      <Image source={art} style={[styles.icon, pixelated, (status === "late" || status === "lapsed") && styles.dim]} accessibilityIgnoresInvertColors />
+      <View style={styles.grow}>
+        <AppText variant="noteTitle" tone="textInk">{title}</AppText>
+        <AppText variant="stripLine" tone="textInkSoft" style={styles.detail}>{facts(cadence === "weekly" ? "Weekly" : day, state)}</AppText>
+      </View>
+      {claimed ? <AppText variant="sheetRowStrong" tone="textInkDone">{`+${grouped(xp)} XP`}</AppText> : null}
+    </View>
+  );
+}
+
+// 18: the page starts 23 under the switch, its first rule 103 into it, a line every 74.
 const styles = StyleSheet.create({
-  views: { marginHorizontal: -2 },
-  totals: { marginTop: 36, marginHorizontal: -4 },
-  rows: { marginTop: 41 },
-  entry: { flexDirection: "row", alignItems: "flex-start", minHeight: 87 },
-  icon: { width: 44, height: 44, marginTop: 21.5 },
-  text: { flex: 1, minHeight: 87, marginLeft: 14, paddingTop: 20.5, borderBottomWidth: 1, borderBottomColor: color.separator },
-  line: { flexDirection: "row", alignItems: "center", gap: 12 },
+  body: { flexGrow: 1, paddingTop: 23, paddingHorizontal: 24 },
+  page: { flexGrow: 1 },
+  ledger: { paddingTop: 24, paddingBottom: 80 },
+  firstRule: { marginTop: 30 },
+  line: { flexDirection: "row", alignItems: "center", gap: 16, minHeight: 74, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: places.rule },
+  icon: { width: 36, height: 36 },
   grow: { flex: 1 },
-  metaRule: { width: 1, height: 13, marginHorizontal: -1.5, backgroundColor: color.textSecondary, opacity: 0.52 },
+  detail: { marginTop: 2 },
   dim: { opacity: 0.5 },
+  empty: { marginTop: 34 },
+  message: { minHeight: 123, justifyContent: "center" },
+  messageLine: { marginTop: 6 },
+  retry: { marginTop: 22 },
 });

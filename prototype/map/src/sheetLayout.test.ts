@@ -28,8 +28,8 @@ test("every short native form sheet fits to contents and none uses a fixed fract
   assert.doesNotMatch(layout, /sheetAllowedDetents: \[/);
   for (const name of ["standings-agreement", "standing-peek"])
     assert.ok(layout.includes(`name="${name}" options={sheetOptions}`), `${name} uses sheetOptions`);
-  // The claim screen (design/simplicity 31) fills the screen, so it must not be a fitToContents sheet.
-  assert.ok(layout.includes('name="claim" options={{ presentation: "modal" }}'));
+  // A finished goal is collected where it is (design/places goals 03, 14): no claim screen comes between.
+  assert.doesNotMatch(layout, /name="claim"/);
 });
 
 test("Profile shows no permanent saved-look badge; Customize badges only previews and a fresh save", () => {

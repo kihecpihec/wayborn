@@ -15,6 +15,7 @@ import {
   fontFamilyTokens,
   layout,
   palette,
+  places,
   space,
   tokenNumbers,
 } from "./ui/tokens.ts";
@@ -156,6 +157,28 @@ test("Pixelify Sans is never used for the approximation sign", () => {
   assert.doesNotThrow(() => assertDisplaySafe("rewardValue", "≈ +60 XP"));
 });
 
+test("text on every paper, sign and place ground reaches 4.5:1 and progress bars 3:1 (design/places)", () => {
+  const readable = (tone: string, ground: string, least: number, what: string) =>
+    assert.ok(contrastRatio(tone, ground) >= least, `${what}: ${contrastRatio(tone, ground).toFixed(2)}`);
+  for (const [kind, { fill }] of Object.entries(places.paper)) {
+    readable(color.textInk, fill, 4.5, `ink on ${kind}`);
+    if (kind !== "closed") readable(color.textInkSoft, fill, 4.5, `soft ink on ${kind}`);
+    // The rule of the design: the filled part against its own paper. The value is always written beside it too.
+    readable(places.bar[kind as keyof typeof places.bar], fill, 3, `bar on ${kind}`);
+  }
+  readable(color.textInkClosed, places.paper.closed.fill, 4.5, "an ended goal");
+  for (const tone of [color.textInkDone, color.textInkFailed]) readable(tone, places.paper.ready.fill, 4.5, "a ready note's state");
+  readable(color.textInkDone, places.paper.plain.fill, 4.5, "Collected");
+  readable(color.textInkPinned, places.paper.pinned.fill, 4.5, "Pinned");
+  readable(color.textInkPlaces, places.paper.places.fill, 4.5, "places");
+  readable(color.textInkDays, places.paper.days.fill, 4.5, "days");
+  readable(color.textInkDistance, places.paper.distance.fill, 4.5, "distance");
+  readable(color.textInkDone, places.paper.loop.fill, 4.5, "a loop");
+  readable(color.textInkSign, places.sign, 4.5, "a sign");
+  for (const bar of Object.values(places.signBar)) readable(bar, places.sign, 3, "a sign's bar");
+  readable(color.textOnWood, places.wood, 4.5, "wood");
+});
+
 test("display styles use Pixelify Sans and functional styles use Inter (design/journeys)", () => {
   const display = [
     "largeTitle",
@@ -188,7 +211,6 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
     "unavailableTitle",
     "reportTitle",
     "goalDetailTitle",
-    "goalDetailValue",
     "claimTitle",
     "collectedTitle",
     "rewardName",
@@ -200,8 +222,7 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
     "leaveTitle",
     "seasonCountdown",
     "goalStateTitle",
-    "goalWeekValue",
-    "goalDoneValue",
+    "trialTitle",
     "roundRewards",
     "resultTitle",
     "stateTitle",

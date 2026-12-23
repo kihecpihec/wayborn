@@ -920,14 +920,14 @@ test("Page 07: Goals (54, 02, 68)", async ({ page }) => {
     sql(`delete from objective_pins where user_id='${me}'`);
     await walked(me, 0, cells.slice(15, 20));
     await goals(page);
-    await expect(page.getByTestId("claim-daily_places").filter({ visible: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId("collect-daily_places").filter({ visible: true })).toBeVisible({ timeout: 30_000 });
     await shot(page, "68");
   } finally {
     await admin.from("progression_config").delete().neq("activated_at", -1);
   }
 });
 
-test("Page 07: Claim, collected, completed goals, replace pin (31, 69, 50, 71)", async ({ page }) => {
+test("Page 07: Collected, completed goals, replace pin (69, 50, 71)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(240_000);
   page.setDefaultTimeout(20_000);
@@ -940,21 +940,17 @@ test("Page 07: Claim, collected, completed goals, replace pin (31, 69, 50, 71)",
        from generate_series(0,18) g, (values ('loopkeeper'),('pathfinder')) v(p)`);
   expect((await admin.rpc("progression_activate")).error).toBeNull();
   try {
-    // Yesterday's 3 km and today's 20 places, both ready to claim (synthetic).
+    // Yesterday's 3 km and today's 20 places, both ready to collect (synthetic).
     const cells = gridDisk(latLngToCell(-23 - Math.random(), -129, 11), 3).sort();
     await walked(me, 3_000, [cells[30]], 1);
     await walked(me, 900, cells.slice(0, 20));
     await goals(page);
-    await page.getByTestId("claim-daily_places").filter({ visible: true }).click();
-    await expect(page.getByTestId("claim-sheet")).toContainText("20 / 20 confirmed");
-    await shot(page, "31");
-    await page.getByTestId("collect-reward").click();
+    await page.getByTestId("collect-daily_places").filter({ visible: true }).click();
     await expect(page.getByTestId("collected-screen")).toContainText("Goal collected");
     await shot(page, "69");
     await page.getByTestId("collected-screen").getByRole("button", { name: "Done" }).click();
     await goals(page);
-    await page.getByTestId("claim-daily_distance").filter({ visible: true }).click();
-    await page.getByTestId("collect-reward").click();
+    await page.getByTestId("collect-daily_distance").filter({ visible: true }).click();
     await page.getByTestId("collected-screen").getByRole("button", { name: "Done" }).click();
     await goals(page, "/goals/history", "history-screen");
     await expect(page.getByTestId("history-xp")).toContainText("+100");
@@ -1841,7 +1837,7 @@ test("Page 16: Weekly, complete and expired goals, what counts (G03, G01, G02, G
     const cells = gridDisk(latLngToCell(-25 - Math.random(), -127, 11), 3).sort();
     await walked(me, 600, cells.slice(0, 15));
     for (const daysAgo of [1, 2]) await walked(me, 600, [cells[20 + daysAgo]], daysAgo);
-    // G03: the screen stays open while today's claim window closes.
+    // G03: the screen stays open while the time to collect today's goal passes.
     await page.route("**/rest/v1/rpc/goals_view", async (route) => {
       const response = await route.fetch();
       const json = await response.json();
@@ -1849,7 +1845,7 @@ test("Page 16: Weekly, complete and expired goals, what counts (G03, G01, G02, G
       await route.fulfill({ response, json });
     });
     await goals(page, `/goals/daily_places?window=${today}`, "goal-screen");
-    await expect(page.getByText("Claim window closed", { exact: true })).toBeVisible();
+    await expect(page.getByText("This goal has ended", { exact: true })).toBeVisible();
     await shot(page, "G03");
     await page.unroute("**/rest/v1/rpc/goals_view");
     await goals(page, "/goals");
@@ -1858,7 +1854,7 @@ test("Page 16: Weekly, complete and expired goals, what counts (G03, G01, G02, G
     await shot(page, "G01");
     await walked(me, 0, cells.slice(15, 20));
     await goals(page, `/goals/daily_places?window=${today}`, "goal-screen");
-    await expect(page.getByRole("button", { name: "Claim reward" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Collect", exact: true })).toBeVisible();
     await shot(page, "G02");
     await goals(page, "/goals/what-counts", "trial-rules-screen");
     await shot(page, "G05");

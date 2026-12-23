@@ -13,6 +13,7 @@ import type { IconName } from "./icons";
 import { Appear } from "./motion";
 import type { NoticeTone } from "./statusAppearance";
 import { color, layout, radius, shadow } from "./tokens";
+import { usePlaceTheme } from "./placeTheme";
 
 type SurfaceProps = ViewProps & {
   children?: ReactNode;
@@ -21,8 +22,9 @@ type SurfaceProps = ViewProps & {
 
 /** Flat navy screen. */
 export function ScreenBackground({ children, style, ...rest }: SurfaceProps) {
+  const place = usePlaceTheme();
   return (
-    <View {...rest} style={[styles.screen, style]}>
+    <View {...rest} style={[styles.screen, place && { backgroundColor: place.background }, style]}>
       {children}
     </View>
   );
