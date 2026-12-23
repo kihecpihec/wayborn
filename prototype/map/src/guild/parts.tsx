@@ -16,6 +16,8 @@ const emblems: Record<EmblemId, ImageSourcePropType> = {
   starfall: require("../../assets/guilds/emblem-starfall.png"),
   riverbend: require("../../assets/guilds/emblem-riverbend.png"),
 };
+/** An emblem this version of the app can draw. */
+export const isEmblem = (id: string): id is EmblemId => id in emblems;
 const pixel = { imageRendering: "pixelated" } as object;
 
 /** The 16 x 19 pixel shield at a whole-number scale. */

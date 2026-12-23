@@ -144,6 +144,27 @@ export const places = {
   woodButton: "#5c3b35",
   trailTop: "#26336a",
   caveTop: "#0e1024",
+  nightTop: "#0b0d1f",
+  night: "#1a1422",
+  dusk: "#33202e",
+  /** The campfire's sky: a route as a constellation and captured ground (design/places activity 01 to 05, 11, 21). */
+  sky: {
+    star: "#ffffff",
+    route: "#ffce51",
+    routeShade: "#785338",
+    routeFill: "#ffce5126",
+    pending: "#8fc2ff",
+    refused: "#8a7f9c",
+    ahead: "#8d92c4",
+    head: "#fff3b8",
+    ownZone: { edge: "#ffce51", fill: "#a86f35" },
+    friendZone: { edge: "#9bc9ff", fill: "#4d8fd6" },
+    lostZone: { edge: "#ffb38a", fill: "#8a4a50" },
+  },
+  /** The night at the lower edge of the header. */
+  headerNight: "#141530",
+  /** A name over someone at the fire. */
+  nameTag: "#1a1422",
 } as const;
 
 export type PaperKind = keyof typeof places.paper;

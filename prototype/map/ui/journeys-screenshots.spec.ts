@@ -186,9 +186,9 @@ test("Page 00: Territory owners (M03, T01, 36, T02, T04, J02, T03)", async ({ pa
   await shared(maja, "walk", 38, 2100, gridDisk(latLngToCell(-70 + Math.random() * 8, -150 + Math.random() * 300, 11), 2).slice(0, 14), blob);
   await seat(me, 2);
 
-  // M03: a friend's territory. Level, start year and what they shared; back to the map.
+  // M03: a friend's territory. Level, start year and what they shared.
   await page.goto("/players/Luka?from=territory");
-  await expect(page.getByRole("heading", { name: "Territory owner" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Luka" })).toBeVisible();
   await expect(page.getByTestId("profile-connection")).toContainText("Friends");
   await expect(page.getByTestId("friend-card")).toHaveCount(2);
   await expect(page.getByTestId("profile-league")).toHaveCount(0); // no tier in the profile read
@@ -203,15 +203,14 @@ test("Page 00: Territory owners (M03, T01, 36, T02, T04, J02, T03)", async ({ pa
   await expect(page.getByText("Only friends see shared adventures")).toBeVisible();
   await expect(page.getByTestId("profile-guild")).toHaveCount(0);
   await shot(page, "T02");
-  // 36: a friend from anywhere else: no footer link.
+  // 36: a friend from anywhere else: the same camp.
   await page.goto("/players/Maja");
-  await expect(page.getByRole("heading", { name: "Player profile" })).toBeVisible();
-  await expect(page.getByTestId("silhouette-image")).toBeVisible();
-  await expect(page.getByTestId("profile-footer-link")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Maja" })).toBeVisible();
+  await expect(page.getByTestId("zone-mini")).toBeVisible();
   await shot(page, "36");
   // J02: a stranger found by search.
-  await page.goto("/players/Nika?from=search");
-  await expect(page.getByTestId("profile-footer-link")).toHaveText("Back to search");
+  await page.goto("/players/Nika");
+  await expect(page.getByRole("button", { name: "Add friend" })).toBeVisible();
   await shot(page, "J02");
   // T03: the owner can't be shown.
   await page.goto("/players/Nobody?from=territory");
@@ -473,7 +472,7 @@ test("Page 03: Confirmed walk and XP breakdown (29, M11)", async ({ page }) => {
     await walk(cells, at);
     await page.goto("/activity");
     await close();
-    await page.getByTestId("adventure-card").first().click();
+    await page.getByTestId("open-adventure").click();
     const result = page.getByTestId("adventure-result");
     await expect(result.getByTestId("result-sync")).toHaveText("Confirmed");
     await expect(result.getByTestId("share-row")).toBeVisible();
@@ -681,7 +680,7 @@ test("Page 06: Empty journal (57)", async ({ page }) => {
   await stubGps(page, "forbid");
   await newPlayer(page, "Trailkeeper");
   await page.getByRole("tab", { name: "Activity", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Go to Map", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Go to map", exact: true })).toBeVisible();
   await shot(page, "57");
 });
 
@@ -708,7 +707,7 @@ test("Page 06: Journal (06)", async ({ page }) => {
   // The journal reads them while online.
   await page.reload();
   await page.getByRole("tab", { name: "Activity", exact: true }).click();
-  await expect(page.getByTestId("adventure-card")).toHaveCount(3, { timeout: 30_000 });
+  await expect(page.getByTestId("all-adventures")).toHaveAccessibleName("All adventures, 3", { timeout: 30_000 });
   await page.getByRole("tab", { name: "Map", exact: true }).click();
   await record(page);
   await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
@@ -722,7 +721,7 @@ test("Page 06: Journal (06)", async ({ page }) => {
   await expect(page.getByTestId("adventure-result")).toContainText("Saved offline", { timeout: 30_000 });
   await page.getByTestId("adventure-result").getByRole("button", { name: /^(Done|Close)$/ }).first().click();
   await page.getByRole("tab", { name: "Activity", exact: true }).click();
-  await expect(page.getByTestId("adventure-card")).toHaveCount(4, { timeout: 20_000 });
+  await expect(page.getByTestId("all-adventures")).toHaveAccessibleName("All adventures, 4", { timeout: 20_000 });
   await shot(page, "06");
 });
 
@@ -789,9 +788,8 @@ test("Page 18: Friend requests (J07)", async ({ page }) => {
   test.setTimeout(180_000);
   const me = await newPlayer(page, "Trailkeeper");
   pending(me, await other("Eva", "bloom", "feminine"));
-  await page.goto("/find?view=requests");
-  await page.getByRole("tab", { name: "Sent", exact: true }).click();
-  await expect(page.getByTestId("request-Eva")).toBeVisible();
+  await page.goto("/friends");
+  await expect(page.getByTestId("sent-Eva")).toBeVisible();
   await page.waitForTimeout(1_000);
   await shot(page, "J07");
 });

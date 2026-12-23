@@ -4,42 +4,66 @@
 import React, { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { AppText, Button, InfoNotice, LandscapeState, Appear, LoadingText, color } from "../ui";
-import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { mergeFeed } from "./model";
-import { FriendCard, GoneCard, Notice, OfflineNotice } from "./parts";
+import { outingLabel } from "../activityMode";
+import { Campfire, Sitting, You, type Seat } from "../activity/Campfire";
+import { zoneInStars } from "../activity/constellation";
+import { FireMessage } from "../activity/FireMessage";
+import { ZoneInSky } from "../activity/PixelSky";
+import { normalizeAvatar } from "../avatar/appearance";
+import { useSceneScale, type PlaceBottom } from "../places/PlaceScreen";
+import { AppText, Appear, Button, Icon, LoadingText, color, layout, places } from "../ui";
+import { cardStats, decodeSilhouette, mergeFeed } from "./model";
+import { FriendCard, GoneCard } from "./parts";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
 import type { Card } from "./types";
 
-export function FriendsFeed({ story, onCloseStory }: { story?: string; onCloseStory?: () => void } = {}) {
+export function FriendsFeed({ bottom, story, onCloseStory }: { bottom: PlaceBottom; story?: string; onCloseStory?: () => void }) {
   const session = useCardSession();
   // Only the cursor keys survive reauthorization, never a protected card.
   const [seen, remember] = useState<Pick<Card, "id" | "sharedAt">[]>([]);
-  if (session === null) return null;
-  if (story) return <StoryPage key={`${session}:${story}`} story={story} seen={seen} remember={remember} onClose={onCloseStory} />;
-  return <FeedPage key={session} seen={seen} remember={remember} />;
+  return (
+    <View style={{ paddingBottom: bottom.inset + bottom.banner + 12 }}>
+      {session === null ? <Campfire fire="solo"><You withPet={false} /></Campfire>
+        : story ? <StoryPage key={`${session}:${story}`} story={story} seen={seen} remember={remember} onClose={onCloseStory} />
+        : <FeedPage key={session} seen={seen} remember={remember} />}
+    </View>
+  );
+}
+
+const Unlit = () => <Campfire fire="cold"><You cold withPet={false} /></Campfire>;
+function Unreachable({ what, retry }: { what: string; retry: () => void }) {
+  return (
+    <>
+      <Unlit />
+      <FireMessage title="Can’t reach Wayborn" line={`Connect to the internet to load ${what}.`} action={<Button icon="retry" label="Try again" onPress={retry} />} />
+    </>
+  );
+}
+function Waiting({ children }: { children: string }) {
+  return (
+    <>
+      <Campfire fire="solo"><You withPet={false} /></Campfire>
+      <View style={styles.loading}><LoadingText>{children}</LoadingText></View>
+    </>
+  );
 }
 
 /**
  * FEED-12: an inbox link to one shared story. While the feed's rules still allow it, the story joins the feed; once
- * it was unshared, the friendship ended or a block exists, design/journeys J08 says so without saying why.
+ * it was unshared, the friendship ended or a block exists, design/places activity 14 says so without saying why.
  */
 function StoryPage({ story, seen, remember, onClose }: { story: string; seen: Keys; remember: (keys: Keys) => void; onClose?: () => void }) {
   const { api } = useSocial();
   const read = useLoad(() => api.story(story), `story:${story}`);
-  if (read.status === "loading") return <LoadingText>Loading the summary…</LoadingText>;
-  if (read.status === "offline" || !read.data) return <OfflineNotice what="this summary" retry={() => void read.reload()} />;
+  if (read.status === "loading") return <Waiting>Loading the summary…</Waiting>;
+  if (read.status === "offline" || !read.data) return <Unreachable what="this summary" retry={() => void read.reload()} />;
   if (read.data.status !== "ok" || !read.data.card)
     return (
-      <LandscapeState
-        testID="story-unavailable"
-        source={BACKDROP_STILLS.beacon}
-        icon="shield"
-        title="Summary unavailable"
-        line="The player removed this summary or changed who can see it."
-        style={styles.unavailable}
-        action={<Button variant="tonal" label="Back to friends" onPress={() => onClose?.()} />}
-      />
+      <>
+        <Unlit />
+        <FireMessage pixel testID="story-unavailable" title="Summary unavailable" line="The player removed this summary or changed who can see it."
+          action={<Button label="Back to friends" onPress={() => onClose?.()} />} />
+      </>
     );
   return <FeedPage seen={seen} remember={remember} pinned={read.data.card} />;
 }
@@ -87,27 +111,48 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
     groups.at(-1)!.items.push(item);
   }
 
-  // One child of the tab's content, so its gap does not add to the frame's spacing.
+  // The newest shared zone is in the sky; the last three who shared sit at the fire. That says nothing about who is online.
+  const newest = cards.find((card) => card.silhouette);
+  const zone = React.useMemo(() => (newest?.silhouette ? zoneInStars(decodeSilhouette(newest.silhouette), 58, 38) : null), [newest]);
+  const atTheFire = cards.filter((card, i) => cards.findIndex((c) => c.author === card.author) === i).slice(0, SEATS.length);
+  const scale = useSceneScale();
+
+  if (status === "loading" && !data) return <Waiting>Loading friends’ activity…</Waiting>;
+  if (status === "offline" && !data) return <Unreachable what="your friends’ activity" retry={() => void reload()} />;
+  if (!items.length)
+    return (
+      <>
+        <Campfire fire="solo"><You withPet={false} /></Campfire>
+        <FireMessage title="No shared stories yet" line="When friends share an adventure it appears here."
+          action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />}>
+          <Private />
+        </FireMessage>
+      </>
+    );
   return (
     <View>
-      {status === "loading" ? (
-        <LoadingText>Loading friends&apos; activity…</LoadingText>
-      ) : null}
-      {status === "offline" ? <OfflineNotice what="your friends' activity" retry={() => void reload()} /> : null}
-      {status === "ready" && items.length === 0 ? (
-        <Notice
-          title="No shared stories yet"
-          body="When friends share an adventure it appears here. Find players to add friends."
-        />
-      ) : null}
+      <Campfire fire="friends">
+        <You withPet={false} name="You" />
+        {atTheFire.map((card, i) => <Sitting key={card.author} seat={SEATS[i]} look={normalizeAvatar(card.look)} name={card.author} marked={!!zone && card.author === newest?.author} />)}
+        {zone && newest ? (
+          <Appear rise={0} style={[styles.sky, { top: 160 * scale, height: 178 * scale }]}>
+            <View style={styles.zone}><ZoneInSky zone={zone} owner="friend" px={3 * scale} testID="friend-zone" /></View>
+            <View style={styles.caption}>
+              <AppText variant="skyCaption" align="center" numberOfLines={1}>{`${newest.author}’s ${outingLabel(newest.mode)}`}</AppText>
+              <AppText variant="rowDetail" tone="textSecondary" align="center">{[cardStats(newest).area, cardStats(newest).duration].filter(Boolean).join("  ·  ")}</AppText>
+            </View>
+          </Appear>
+        ) : null}
+      </Campfire>
+      <View style={styles.list}>
       {groups.map((group, index) => (
         <Appear key={`${group.title}-${index}`} style={index === 0 ? styles.firstBlock : styles.laterBlock}>
           <View style={styles.head}>
-            <AppText variant="blockHeading" accessibilityRole="header">
+            <AppText variant="subheading" accessibilityRole="header">
               {group.title}
             </AppText>
           </View>
-          <View style={styles.rows}>
+          <View>
             {group.items.map((item) =>
               item.kind === "card" ? (
                 <FriendCard
@@ -131,21 +176,32 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
           style={styles.more}
         />
       ) : null}
-      <View style={styles.privacy}>
-        <InfoNotice icon="lock" iconColor={color.success} text="Shared summaries and zone shapes only. Routes and live locations stay private." minHeight={65} />
+      <Private />
       </View>
     </View>
   );
 }
 
+/** Newest beside the fire, then the seat next to the player, then the outer one. */
+const SEATS = ["right", "farLeft", "farRight"] as const satisfies readonly Seat[];
+
+const Private = () => (
+  <View style={styles.privacy}>
+    <Icon name="lock" size={15} color={color.success} />
+    <AppText variant="rowDetail" tone="textSecondary">Routes and live locations stay private.</AppText>
+  </View>
+);
+
+// design/places activity 11: "Today" at 518 under a scene that ends at 516, rows 60 apart from 546, the private line 4 under them.
 const styles = StyleSheet.create({
-  // design/journeys J08: the landscape 33 pt under the switch.
-  unavailable: { marginTop: 18 },
-  // design/journeys 33: "Today" 33 below the switch, its first row 11 below it; the notice 21 after the last row.
-  firstBlock: { marginTop: 20 },
-  laterBlock: { marginTop: 30 },
-  head: { minHeight: 29, justifyContent: "center", paddingHorizontal: 2 },
-  rows: { marginTop: 11 },
-  more: { marginTop: 21 },
-  privacy: { marginTop: 21, paddingBottom: 16 },
+  list: { paddingHorizontal: layout.screenMargin },
+  firstBlock: { marginTop: 2 },
+  laterBlock: { marginTop: 18 },
+  head: { minHeight: 28, justifyContent: "center" },
+  loading: { paddingTop: 20, alignItems: "center" },
+  sky: { position: "absolute", left: 0, right: 0, alignItems: "center", justifyContent: "flex-end" },
+  zone: { flex: 1, justifyContent: "center" },
+  caption: { maxWidth: 230, minWidth: 142, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 5, backgroundColor: places.nameTag },
+  more: { marginTop: 18 },
+  privacy: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, minHeight: 22, marginTop: 14 },
 });

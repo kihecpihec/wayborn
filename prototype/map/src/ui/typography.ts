@@ -107,7 +107,6 @@ export const typography = {
   playerName: display(33), // "Luka"
   reportTitle: display(26), // design/journeys J03: "Report Maja"
   unavailableTitle: display(26), // T03 "Profile unavailable"
-  privacyTitle: body(800, 17, 1.3), // "Only friends see shared adventures"
   // Places (design/places): notes, signs and the scenes they hang in.
   noteTitle: body(800, 16, 21 / 16), // goals 01 "Walk 3 km"
   noteLine: body(600, 13, 17 / 13), // goals 01 "6h 12m left"
@@ -129,6 +128,18 @@ export const typography = {
   prizeTitle: body(800, 19, 25 / 19), // goals 22 "Meridian mantle"
   trialTitle: { ...display(30), lineHeight: 39 }, // goals 23 "Triple compass"
   signTitle: body(800, 20, 26 / 20), // goals 20 "Loopkeeper"
+  campName: { ...display(28), lineHeight: 44 }, // activity 23 "Maja"
+  campTotal: body(800, 20, 1.3), // activity 23 "24"
+  campPrivate: body(800, 18, 23 / 18), // activity 24 "Only friends see shared adventures"
+  adventureTitle: body(800, 21, 27 / 21), // activity 01 "Morning walk"
+  adventureWhen: body(600, 14, 18 / 14), // activity 01 "Today, 8:12"
+  adventureTotal: body(800, 19, 25 / 19), // activity 01 "3.2 km"
+  adventureUnit: body(600, 13, 17 / 13), // activity 01 "Distance"
+  placeTitle: { ...display(29), lineHeight: 38 }, // activity 07 "No adventures yet"
+  placeLine: body(600, 15, 21 / 15), // activity 07 "Start on the map…"
+  lossWho: { ...display(27), lineHeight: 35 }, // activity 21 "Luka claimed this area"
+  nameTag: body(700, 12, 16 / 12), // activity 11 "Maja" over a character
+  skyCaption: body(800, 17, 22 / 17), // activity 11 "Maja’s walk"
   explanation: body(400, 15, 1.35), // Inter Medium 15 explanations
   introLine: body(400, 17, 1.3), // design/journeys 61, 44: the intro sentence
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
@@ -205,8 +216,6 @@ export const typography = {
   firstMapTitle: body(800, 18, 26 / 18), // design/journeys M17: "Move to lift the fog"
   firstMapLine: body(400, 14, 20 / 14), // design/journeys M17: "Places you discover stay visible." // design/journeys 10 "Recording with good GPS"
   sheetMessage: body(700, 16, 1.25), // design/journeys 11 "Move to open sky. …"
-  sectionHead: body(800, 18, 1.3), // "Shared with friends"
-  sharedTitle: body(700, 16, 1.3), // shared adventure rows: "Run"
   noticeText: body(600, 14, 1.35), // T04 "You hold this ground…"
   // Journeys Profile (design/journeys 01)
   balanceValue: body(800, 15, 1.25), // wallet "410"

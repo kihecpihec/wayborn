@@ -1,4 +1,4 @@
-// Shared pieces of the Journeys profile screens (design/journeys page 00: 01, 53, M03, T01–T04,
+// Shared pieces of the Journeys profile screens (design/journeys page 00: 01, 53, T04):
 // 36, J02): the equipped scene, the league badge pill, the guild pair row and the footer link.
 import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -84,12 +84,12 @@ export function LeaguePill({ tier, onPress }: { tier: LeagueTier; onPress?: () =
 export type GuildRef = { id?: string; name: string; emblem: string } | null | undefined;
 
 const emblemIds: readonly string[] = ["heron", "northgate", "mossgate", "ember", "starfall", "riverbend"] satisfies EmblemId[];
-/** The crest art fills 38 of a 45 pt box (01, M03, T04) and 46 of a 54 pt box (T01). */
-function Crest({ guild, big }: { guild: GuildRef; big?: boolean }) {
+/** The crest art fills 38 of a 45 pt box (01, T04). */
+function Crest({ guild }: { guild: GuildRef }) {
   return guild && emblemIds.includes(guild.emblem) ? (
-    <Emblem id={guild.emblem as EmblemId} width={big ? 46 : 38} />
+    <Emblem id={guild.emblem as EmblemId} width={38} />
   ) : (
-    <Icon name="shieldOff" size={big ? 35 : 31} color={color.textSecondary} />
+    <Icon name="shieldOff" size={31} color={color.textSecondary} />
   );
 }
 
@@ -154,36 +154,7 @@ export function PairRow({
   );
 }
 
-/** T01, T02, J02: a visitor who is not a friend sees the guild alone, with a 54 pt crest. */
-export function GuildRow({ guild, onGuild }: { guild: GuildRef; onGuild?: () => void }) {
-  return (
-    <Tap
-      testID="profile-guild"
-      disabled={!onGuild}
-      accessibilityRole={onGuild ? "button" : "text"}
-      accessibilityLabel={guild ? `Guild: ${guild.name}` : "Guild: No guild"}
-      accessibilityHint={onGuild ? "Opens the guild" : undefined}
-      onPress={() => {
-        haptics.selection();
-        onGuild?.();
-      }}
-      style={styles.guildRow}
-    >
-      <View style={[styles.bigCrest, !guild && styles.noCrest]}>
-        <Crest guild={guild} big />
-      </View>
-      <View style={styles.pairText}>
-        <AppText variant="pairLabel" tone="textSecondary">Guild</AppText>
-        <AppText variant="guildName" tone={guild ? "textPrimary" : "textSecondary"} numberOfLines={1}>
-          {guild ? guild.name : "No guild"}
-        </AppText>
-      </View>
-      {guild && onGuild ? <Icon name="chevronRight" size={20} color={color.textSecondary} /> : null}
-    </Tap>
-  );
-}
-
-/** "Back to map", "Back to search": Inter Bold 15 in a 44 pt row. */
+/** "Back to map": Inter Bold 15 in a 44 pt row. */
 export function FooterLink({ label, onPress, tone }: { label: string; onPress: () => void; tone: "textAccent" | "textSecondary" | "textPrimary" }) {
   return (
     <Tap
@@ -219,8 +190,6 @@ const styles = StyleSheet.create({
   },
   leagueChevron: { marginLeft: -4 },
   shrink: { flexShrink: 1 },
-  // T02: the shield sits 3 pt left of the crest's centre.
-  noCrest: { transform: [{ translateX: -3 }] },
   pair: { flexDirection: "row", alignItems: "center", height: 68 },
   guild: { width: 192, height: 68, flexDirection: "row", alignItems: "center", paddingRight: 15 },
   crest: { width: 45, height: 45, marginRight: 9, alignItems: "center", justifyContent: "center" },
@@ -228,7 +197,5 @@ const styles = StyleSheet.create({
   pairText: { flex: 1, gap: 5, transform: [{ translateY: -2 }] },
   divider: { width: 1, height: 43, backgroundColor: color.separator },
   right: { flex: 1, height: 68, flexDirection: "row", alignItems: "center", paddingLeft: 15, gap: 10 },
-  guildRow: { flexDirection: "row", alignItems: "center", height: 68, paddingLeft: 2, paddingRight: 6, gap: 14 },
-  bigCrest: { width: 54, height: 54, alignItems: "center", justifyContent: "center" },
   footer: { height: 44, alignItems: "center", justifyContent: "center" },
 });

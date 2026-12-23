@@ -73,9 +73,13 @@ test('NAV-05: completed walks accumulate in Activity', async ({ page }) => {
     await finishFromMap(page);
     await page.getByRole('button', { name: 'Done', exact: true }).click();
     await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-    const cards = screen(page, 'Activity').getByTestId('adventure-card');
+    // The fire shows the newest one; the full list has them all.
+    await expect(screen(page, 'Activity').getByTestId('journal-adventure')).toContainText('0.01 km');
+    await screen(page, 'Activity').getByTestId('all-adventures').click();
+    const cards = page.getByTestId('adventures-screen').getByTestId('adventure-card');
     await expect(cards).toHaveCount(walk);
     for (let n = 0; n < walk; n++) await expect(cards.nth(n)).toContainText('0.01 km');
+    await page.goBack();
   }
   // The Map keeps its Start control.
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -121,7 +125,7 @@ test('NAV-01: cancelling the finish confirmation restores the paused walk and it
   expect(await hudTotals(page)).toBe(totals);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await expect(banner(page, 'Activity').getByLabel(/^Paused · Walk, /)).toBeVisible();
-  await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
+  await expect(screen(page, 'Activity').getByTestId('journal-adventure')).toHaveCount(0);
 });
 
 test('NAV-01: cancelling the finish confirmation keeps an active walk recording', async ({ page }) => {
@@ -139,7 +143,7 @@ test('NAV-01: cancelling the finish confirmation keeps an active walk recording'
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
+  await expect(screen(page, 'Activity').getByTestId('journal-adventure')).toHaveCount(0);
 });
 
 test('NAV-06: switching tabs never interrupts a recording adventure; other tabs show the live banner', async ({ page }) => {
@@ -176,7 +180,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   expect(before).toBeGreaterThanOrEqual(previous);
   await expect.poll(distance).toBeGreaterThan(before);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
+  await expect(screen(page, 'Activity').getByTestId('journal-adventure')).toHaveCount(0);
 });
 
 test('NAV-07: a paused adventure stays paused with unchanged totals across tabs and the banner shortcut', async ({ page }) => {
@@ -207,5 +211,5 @@ test('NAV-07: a paused adventure stays paused with unchanged totals across tabs 
   await expect(banner(page, 'Map')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await expect(banner(page, 'Activity').getByLabel(/^Paused · Walk, /)).toBeVisible();
-  await expect(screen(page, 'Activity').getByTestId('adventure-card')).toHaveCount(0);
+  await expect(screen(page, 'Activity').getByTestId('journal-adventure')).toHaveCount(0);
 });

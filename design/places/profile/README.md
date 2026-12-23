@@ -37,7 +37,7 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 ## Before it is built
 
 - The shelf and the name both need a specification change. The planned HIGHLIGHTS feature says up to three honors, chosen by the player and private by default, which no longer matches.
-- The app no longer says "Only you can see these honors." That edit is in this worktree and not released.
+- The app no longer says "Only you can see these honors." That edit went to the iOS beta on 23 December 2026.
 - The server doesn't send honors to other players yet.
 
 ## Unchanged

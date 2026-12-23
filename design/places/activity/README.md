@@ -1,6 +1,6 @@
 # Activity · The campfire
 
-**Approved by Ismar on 23 December 2026. Nothing here is built.** [Overview](overview.png) · [The sky and the shelf](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026. [Built](../../../docs/places-implementation.md#activity), except the shelf and the unicorn's name.** [Overview](overview.png) · [The sky and the shelf](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). At the end of the day you sit by the fire and look back. Your adventures are drawn in the stars, friends who shared one sit beside you, and news waits in the mailbox. The 26 frames are 390 × 844 pt with 2× exports. Names and numbers are illustrative.
 
@@ -41,4 +41,4 @@ Sync, rewards, sharing, friend limits, blocking and what other players may see s
 
 [build_activity.py](build_activity.py) draws the scenes, constellations, zone shapes and portraits into [art](art/). Other camps come from the [Profile script](../profile/build_profile.py). Characters, unicorn, honors, badges and activity icons are existing art.
 
-Text on the campfire's colors has a contrast of at least 4.5 to 1. Device checks have not been done, because nothing is built.
+Text on the campfire's colors has a contrast of at least 4.5 to 1. Device checks have not been done.

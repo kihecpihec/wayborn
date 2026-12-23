@@ -1,13 +1,13 @@
-// Shared pieces of the social screens: player rows (SOC-03/04), the pop-over menu, the offline/empty notices and
+// Shared pieces of the social screens: portraits, the pop-over menu, the offline/empty notices and
 // the feed entry (SOC-01, design/simplicity 33). Players are drawn with their current look through the shared
 // character renderer.
-import { useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
-import { ActionSheet, AppText, Button, FlatRow, HeaderIconButton, Icon, Tap, color, confirmAction, journeys, type IconName } from "../ui";
+import { ActionSheet, AppText, Button, FlatRow, HeaderIconButton, Icon, color, confirmAction, journeys, usePlaceTheme, type IconName } from "../ui";
 import { normalizeAvatar } from "../avatar/appearance";
 import { faceSprite, largeSprite } from "../avatar/sprites";
 import { modeLabel } from "../activityMode";
-import { SilhouetteImage } from "../territory/ZoneImage";
+import { MiniZone } from "../activity/PixelSky";
 import { ago, cardStats, decodeSilhouette } from "./model";
 import type { Card as FeedCard, Look } from "./types";
 
@@ -20,54 +20,6 @@ export const Portrait = ({ look, size = 44 }: { look: Look; size?: number }) => 
     accessibilityIgnoresInvertColors
   />
 );
-
-export function PlayerRow({
-  name,
-  look,
-  detail,
-  trailing,
-  onPress,
-  testID,
-  flat = false,
-}: {
-  name: string;
-  look: Look;
-  detail?: string;
-  trailing?: ReactNode;
-  onPress?: () => void;
-  testID?: string;
-  /** A row on the screen itself, without a surrounding group. */
-  flat?: boolean;
-}) {
-  // The tappable part and the trailing control are siblings: a button never sits inside another button.
-  const main = (
-    <>
-      <Portrait look={look} size={flat ? 56 : 44} />
-      <View style={styles.rowText}>
-        <AppText variant={flat ? "blockHeading" : "cardTitle"} numberOfLines={1}>
-          {name}
-        </AppText>
-        {detail ? (
-          <AppText variant="caption" tone="textSecondary" numberOfLines={1}>
-            {detail}
-          </AppText>
-        ) : null}
-      </View>
-    </>
-  );
-  return (
-    <View style={[styles.row, flat && styles.flatRow]} testID={testID}>
-      {onPress ? (
-        <Tap accessibilityRole="button" accessibilityLabel={`${name}${detail ? `, ${detail}` : ""}`} onPress={onPress} style={[styles.rowMain, flat && styles.flatMain]}>
-          {main}
-        </Tap>
-      ) : (
-        <View style={[styles.rowMain, flat && styles.flatMain]}>{main}</View>
-      )}
-      {trailing}
-    </View>
-  );
-}
 
 export type MenuItem = { label: string; icon: IconName; destructive?: boolean; onPress: () => void };
 /**
@@ -87,11 +39,11 @@ export const confirmRemoveFriend = () =>
 export const confirmUnblock = (name: string) =>
   confirmAction({ title: `Unblock ${name}?`, message: `${name} will be able to find your profile again.`, confirmLabel: "Unblock", cancelLabel: "Cancel" });
 
-export function ActionMenu({ label, title, items, testID }: { label: string; title: string; items: MenuItem[]; testID?: string }) {
+export function ActionMenu({ label, title, items, testID, filled }: { label: string; title: string; items: MenuItem[]; testID?: string; filled?: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <HeaderIconButton testID={testID} icon="more" accessibilityLabel={label} onPress={() => setOpen(true)} />
+      <HeaderIconButton testID={testID} filled={filled} icon="more" accessibilityLabel={label} onPress={() => setOpen(true)} />
       <ActionSheet title={title} actions={items} open={open} onClose={() => setOpen(false)} />
     </>
   );
@@ -119,6 +71,15 @@ export const OfflineNotice = ({ retry, what }: { retry: () => void; what: string
  * coloured well. The sprite is 1.06 × the circle wide and starts 1.7/42 below its top, as in the frames.
  */
 export function PlayerPortrait({ look, size = 42, well }: { look: Look; size?: number; well?: string }) {
+  const place = usePlaceTheme();
+  if (place?.well && !well && size === 42)
+    // design/places activity 11, 15: 44 pt across, every drawn pixel exactly 2 pt.
+    return (
+      <View style={[styles.portrait, styles.placePortrait, { backgroundColor: place.well }]}>
+        <Image source={largeSprite(normalizeAvatar(look))} resizeMode="stretch" accessibilityIgnoresInvertColors
+          style={[{ position: "absolute", left: 1, top: 8, width: 42, height: 52 }, { imageRendering: "pixelated" } as object]} />
+      </View>
+    );
   const k = size / 42;
   return (
     <View style={[styles.portrait, { width: size, height: size, borderRadius: size / 2 }, well ? { backgroundColor: well } : null]}>
@@ -132,29 +93,21 @@ export function PlayerPortrait({ look, size = 42, well }: { look: Look; size?: n
   );
 }
 
-/** A friend's shared adventure (SOC-01, design/journeys 33): who, the permitted summary and the zone's shape only. */
+/** A friend's shared adventure (SOC-01, design/places activity 11): who, the permitted summary and the zone's shape only. */
 export function FriendCard({ card, now, onOpen }: { card: FeedCard; now?: number; onOpen?: () => void }) {
   const stats = cardStats(card);
   const figures = [modeLabel(card.mode), stats.duration, stats.area ?? stats.distance];
   return (
-    <View testID="friend-card">
-      <FlatRow
-        ruled
-        small
-        height={72}
-        leading={<PlayerPortrait look={card.look} />}
-        title={card.author}
-        detail={figures}
-        accessibilityLabel={[card.author, ...figures, stats.places, ago(card.sharedAt, now)].filter(Boolean).join(", ")}
-        onPress={onOpen}
-      />
-      {card.silhouette ? (
-        <View style={styles.zone}>
-          <SilhouetteImage card height={143} rows={decodeSilhouette(card.silhouette)} label={`Zone snapshot of ${stats.area}`} />
-        </View>
-      ) : null}
-    </View>
+    <FlatRow testID="friend-card" ruled small height={60} leading={<PlayerPortrait look={card.look} />} title={card.author} detail={figures.join("  ·  ")}
+      trailing={<SharedZone card={card} />}
+      accessibilityLabel={[card.author, ...figures, card.silhouette ? "with its captured zone" : null, stats.places, ago(card.sharedAt, now)].filter(Boolean).join(", ")} onPress={onOpen} />
   );
+}
+/** The shared shape beside its row; nothing when the adventure captured nothing. */
+export function SharedZone({ card }: { card: FeedCard }) {
+  const ground = usePlaceTheme()?.background ?? color.background;
+  const rows = useMemo(() => (card.silhouette ? decodeSilhouette(card.silhouette) : null), [card.silhouette]);
+  return rows ? <MiniZone rows={rows} ground={ground} label={`Shape of ${cardStats(card).area}`} /> : null;
 }
 
 /** Where a card used to be after its author stopped sharing it (SOC-11 pattern, SOC-01). */
@@ -173,17 +126,11 @@ export function GoneCard() {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8, paddingHorizontal: 12 },
-  // design/simplicity 34: rows 91 apart, the name 22 from the face.
-  flatRow: { paddingHorizontal: 0, paddingVertical: 17.5, gap: 16 },
-  flatMain: { gap: 22 },
-  rowMain: { flex: 1, flexDirection: "row", alignItems: "center", gap: 16 },
   rowText: { flex: 1, gap: 2 },
   notice: { paddingVertical: 32, gap: 8, alignItems: "center" },
   noticeAction: { alignSelf: "stretch", marginTop: 12 },
   portrait: { overflow: "hidden", backgroundColor: journeys.portraitWellPlayer },
-  // design/journeys 33: the zone shape sits 19 below its row and 21 above the next.
-  zone: { marginTop: 19, marginBottom: 21 },
+  placePortrait: { width: 44, height: 44, borderRadius: 22 },
   gone: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 72 },
 });
 

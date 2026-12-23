@@ -9,6 +9,7 @@ import { AppText } from "./AppText";
 import { Appear, Pop, Tap } from "./motion";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, layout } from "./tokens";
 import { maxFontScale, typography } from "./typography";
 
@@ -64,6 +65,8 @@ export function TextField({
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const place = usePlaceTheme();
+  const themed = leadingIcon === "search" && place?.well ? place : null;
   const error = helper?.tone === "error";
   const look = helper && helperLook[helper.tone];
   return (
@@ -84,6 +87,8 @@ export function TextField({
           // design/simplicity 08: the search field is a quiet filled bar.
           leadingIcon === "search" && styles.search,
           hideLabel && styles.quiet,
+          // design/places activity 16: the place's own ground, with a rule around it.
+          themed && { backgroundColor: themed.surface, borderColor: themed.button },
           focused && styles.focused,
           error && styles.error,
           !editable && !fixed && styles.readOnly,
@@ -112,7 +117,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, leadingIcon === "search" && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
+          style={[styles.input, leadingIcon === "search" && !themed && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
         />
         {secure ? (
           <Tap

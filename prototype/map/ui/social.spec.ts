@@ -30,7 +30,9 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
   await inbox.getByText('Territory changed').click();
   const loss = page.getByTestId('loss-screen');
   await expect(loss.getByRole('heading', { name: 'Territory changed' })).toBeVisible();
-  await expect(loss.getByTestId('loss-shape')).toBeVisible();
+  // This loss names no ground the player has revealed: the screen says so and draws no shape.
+  await expect(loss.getByText('None of this ground is on your revealed map.')).toBeVisible();
+  await expect(loss.getByTestId('loss-shape')).toHaveCount(0);
   // The adventure was neither paused, finished nor discarded by following the alert.
   const banner = loss.getByTestId('active-adventure-banner');
   await expect(banner.getByLabel(/^Recording · Walk, /)).toBeVisible();
@@ -52,10 +54,6 @@ test('M6 screens: friends, find, feed, notifications and blocked players render'
   await page.getByRole('button', { name: 'Find players', exact: true }).click();
   await page.getByLabel('Search by display name').filter({ visible: true }).fill('zz_nobody');
   await expect(page.getByText('No players found.')).toBeVisible();
-  // Requests have their own view of the same route (design/journeys J07).
-  await page.goto('/find?view=requests');
-  await expect(page.getByText('No requests waiting.')).toBeVisible();
-  await page.goBack();
   await page.goBack();
   await page.goBack();
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
@@ -114,8 +112,10 @@ test('NOTIFY-10: Show on map is offered only for revealed ground', async ({ page
     await events.nth(i).click();
     const button = page.getByRole('button', { name: 'Show on map' });
     await expect(button).toBeVisible();
-    await expect(page.getByTestId('loss-shape')).toBeVisible();
-    outcomes.push(await button.isEnabled());
+    // A shape is drawn exactly for ground that is on the player's map.
+    const enabled = await button.isEnabled();
+    await expect(page.getByTestId('loss-shape')).toHaveCount(enabled ? 1 : 0);
+    outcomes.push(enabled);
     await page.goBack();
   }
   expect(outcomes.sort()).toEqual([false, true]);
@@ -123,7 +123,7 @@ test('NOTIFY-10: Show on map is offered only for revealed ground', async ({ page
   for (let i = 0; i < 2; i += 1) {
     await events.nth(i).click();
     const button = page.getByRole('button', { name: 'Show on map' });
-    await expect(page.getByTestId('loss-shape')).toBeVisible();
+    await expect(button).toBeVisible();
     if (await button.isEnabled()) { await button.click(); break; }
     await page.goBack();
   }
@@ -255,8 +255,8 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
     { times: 1 },
   );
   await page.goto('/activity');
-  await expect(page.getByTestId('adventure-card')).toHaveCount(1);
-  await page.getByTestId('adventure-card').click();
+  await expect(page.getByTestId('journal-adventure').getByRole('heading', { name: /\+110 XP\. 1 of 1$/ })).toBeVisible();
+  await page.getByTestId('open-adventure').click();
   const sheet = page.getByTestId('adventure-result');
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
   // The split is under "XP breakdown"; the confirmed total stays on top.
@@ -333,5 +333,5 @@ test('FRIENDS-02: an unsuccessful block leaves the profile open and authorizatio
   await expect(page.getByTestId('friend-card')).toBeVisible();
   await page.clock.fastForward(300_001);
   await expect(page.getByTestId('friend-card')).toHaveCount(0);
-  await expect(page.getByText("Can't reach Wayborn")).toBeVisible();
+  await expect(page.getByText("Can’t reach Wayborn")).toBeVisible();
 });

@@ -52,7 +52,7 @@ test('MODE-03: a Walker who chooses Cycle records a cycling adventure and stays 
   await finishFromMap(page);
   await page.getByTestId('adventure-result').getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(page.getByTestId('adventure-card').first()).toContainText(/^(Morning|Afternoon|Evening|Night) ride/);
+  await expect(page.getByTestId('journal-adventure').getByRole('heading', { name: /^(Morning|Afternoon|Evening|Night) ride, / })).toBeVisible();
   // The saved specialization was not touched.
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await page.getByTestId('profile-screen').getByRole('button', { name: 'Settings', exact: true }).click();
@@ -99,5 +99,5 @@ test('SPECIALIZATION-02: changing the preference during a Run keeps the Run and 
   await expect(option(page, 'cycle')).toHaveAttribute('aria-checked', 'true');
   await expect(option(page, 'cycle')).toContainText('Default');
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
-  await expect(page.getByTestId('adventure-card').first()).toContainText(/^(Morning|Afternoon|Evening|Night) run/);
+  await expect(page.getByTestId('journal-adventure').getByRole('heading', { name: /^(Morning|Afternoon|Evening|Night) run, / })).toBeVisible();
 });

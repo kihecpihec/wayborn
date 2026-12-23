@@ -106,7 +106,7 @@ export function Button({
         if (variant === "primary") haptics.primaryAction();
         onPress();
       }}
-      style={[styles.button, quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary, place && variant === "secondary" && { backgroundColor: place.surface }, disabled && !quiet && styles.disabled, style]}
+      style={[styles.button, quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary, place && (variant === "secondary" || quiet) && { backgroundColor: place.button }, disabled && !quiet && styles.disabled, style]}
     >
       {loading ? (
         <ActivityIndicator color={look.icon} />
