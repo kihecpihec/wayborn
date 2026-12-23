@@ -1,0 +1,72 @@
+{
+ "status": "Proposal for review, 23 December 2026",
+ "page": "Avatar options · for review",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Head, wearing a hat",
+   "frameId": "1309807665:4",
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Head, no hat",
+   "frameId": "1309807665:104",
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Head, another hat",
+   "frameId": "1309807665:206",
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Hair",
+   "frameId": "1309807665:308",
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Outfit, a dress",
+   "frameId": "1309807665:416",
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Outfit, for climbing",
+   "frameId": "1309807665:518",
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Head, a flower crown",
+   "frameId": "1309807665:620",
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Your camp, no hat",
+   "frameId": "1309807665:722",
+   "export": "review/08.png"
+  },
+  {
+   "key": "M01",
+   "title": "Today and proposed",
+   "frameId": "1309807665:830",
+   "export": "review/M01.png"
+  },
+  {
+   "key": "M02",
+   "title": "Hair with and without hats",
+   "frameId": "1309807665:1069",
+   "export": "review/M02.png"
+  },
+  {
+   "key": "M03",
+   "title": "Mix and match",
+   "frameId": "1309807665:1213",
+   "export": "review/M03.png"
+  }
+ ]
+}
