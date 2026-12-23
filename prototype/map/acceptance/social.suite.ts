@@ -94,7 +94,7 @@ describe("friendship lifecycle", () => {
     assert.equal((await feed(asker)).cards.length, 0);
     const profile = await rpc(asker.client, "player_profile", { p_name: author.name });
     assert.equal(profile.relation, "requested");
-    assert.equal(profile.cards, undefined);
+    assert.deepEqual([profile.cards, profile.sharedCount], [[], 0]);
     assert.equal((await rpc(author.client, "friend_respond", { p_friendship: sent.friendshipId, p_accept: true })).status, "friends");
     assert.equal((await feed(asker)).cards.length, 1);
   });
@@ -110,7 +110,7 @@ describe("friendship lifecycle", () => {
     assert.equal((await feed(reader)).cards.length, 1);
     assert.equal((await rpc(reader.client, "friend_remove", { p_friendship: f1 })).status, "ok");
     assert.equal((await feed(reader)).cards.length, 0);
-    assert.equal((await rpc(reader.client, "player_profile", { p_name: author.name })).cards, undefined);
+    assert.deepEqual((await rpc(reader.client, "player_profile", { p_name: author.name })).cards, []);
     assert.equal((await feed(reader2)).cards.length, 1);
     await rpc(author.client, "player_block", { p_name: reader2.name });
     assert.equal((await feed(reader2)).cards.length, 0);
@@ -205,7 +205,8 @@ describe("sharing and the feed", () => {
     await share(author, id);
     assert.equal((await feed(friend)).cards[0].id, id);
     assert.equal((await feed(stranger)).cards.length, 0);
-    assert.equal((await rpc(stranger.client, "player_profile", { p_name: author.name })).cards, undefined);
+    const seen = await rpc(stranger.client, "player_profile", { p_name: author.name });
+    assert.deepEqual([seen.cards, seen.sharedCount], [[], 0]);
     // The friend is told once, in the inbox only.
     assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 1);
   });
@@ -308,13 +309,16 @@ describe("automatic sharing and the default audience", () => {
   const setDefault = (p: Player, audience: string) => rpc(p.client, "sharing_prefs_set", { p_audience: audience });
   const audienceOf = async (p: Player, id: string) => (await rpc(p.client, "capture_audience_get", { p_expedition: id })).audience;
 
-  test("a new player shares confirmed adventures with friends by default, and the shape follows from the device", async () => {
+  test("a new player shares confirmed adventures with everyone by default, and the shape follows from the device", async () => {
     const author = await player(true, "new");
     const friend = await player();
     await befriend(friend, author);
-    assert.deepEqual(await prefs(author), { audience: "friends", chosen: false });
+    const stranger = await player();
+    assert.deepEqual(await prefs(author), { audience: "everyone", chosen: false });
     const id = await capture(author, take(4));
-    assert.equal(await audienceOf(author, id), "friends");
+    assert.equal(await audienceOf(author, id), "everyone");
+    assert.deepEqual((await rpc(stranger.client, "player_profile", { p_name: author.name })).cards.map((c: Result) => c.id), [id]);
+    assert.equal((await inbox(stranger)).events.length, 0);
     const card = (await feed(friend)).cards[0];
     assert.equal(card.id, id);
     assert.equal(card.silhouette, null); // a summary until the author's device draws the shape
@@ -335,7 +339,7 @@ describe("automatic sharing and the default audience", () => {
     assert.equal((await rpc(friend.client, "capture_shape_attach", { p_expedition: id, p_silhouette: silhouette })).status, "not_found");
     // An adventure that captured nothing is shared too, as a summary, and needs no shape.
     const walk = await finalizeEmpty(author);
-    assert.equal(await audienceOf(author, walk), "friends");
+    assert.equal(await audienceOf(author, walk), "everyone");
     assert.deepEqual(await rpc(author.client, "capture_shapes_pending"), []);
   });
 
@@ -369,7 +373,7 @@ describe("automatic sharing and the default audience", () => {
     const friend = await player();
     await befriend(friend, author);
     const first = await capture(author, take(3));
-    assert.equal(await audienceOf(author, first), "friends");
+    assert.equal(await audienceOf(author, first), "everyone");
     assert.equal((await rpc(author.client, "capture_audience_set", { p_expedition: first, p_audience: "private" })).status, "ok");
     assert.equal((await feed(friend)).cards.length, 0);
     assert.equal((await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length, 0);
@@ -405,10 +409,62 @@ describe("automatic sharing and the default audience", () => {
     assert.equal(card.id, id);
     assert.deepEqual(Object.keys(card).sort(), ["areaM2", "author", "distanceM", "id", "look", "minutes", "mode", "newCells", "sharedAt", "silhouette"]);
     assert.equal(card.sharedAt % 3_600_000, 0);
+    // A stranger has no feed of it, and on the profile only the day.
     const stranger = await player();
     assert.equal((await feed(stranger)).cards.length, 0);
+    const open = (await rpc(stranger.client, "player_profile", { p_name: author.name })).cards[0];
+    assert.deepEqual(Object.keys(open).sort(), Object.keys(card).sort());
+    assert.equal(open.sharedAt % 86_400_000, 0);
+    assert.ok(open.sharedAt <= card.sharedAt);
+    assert.equal((await rpc(blocked.client, "player_profile", { p_name: author.name })).status, "not_found");
     // Tables stay closed to clients; the preference is reachable only through its RPCs.
     assert.ok((await author.client.from("sharing_prefs").select("*")).error);
+  });
+});
+
+describe("open profiles", () => {
+  const seenBy = (viewer: Player, p: Player) => rpc(viewer.client, "player_profile", { p_name: p.name });
+  const ids = (profile: Result) => profile.cards.map((c: Result) => c.id).sort();
+
+  test("everyone sees level and open adventures, friends also those for friends, and nobody the private ones", async () => {
+    const author = await player(), friend = await player(), stranger = await player();
+    await befriend(friend, author);
+    const [open, close, hidden] = [await capture(author, take(3)), await capture(author, take(3)), await capture(author, take(3))];
+    assert.deepEqual(await share(author, open, "everyone"), { status: "ok", audience: "everyone" });
+    await share(author, close, "friends");
+    assert.equal((await rpc(author.client, "capture_audience_get", { p_expedition: hidden })).audience, "private");
+    const [asFriend, asStranger] = [await seenBy(friend, author), await seenBy(stranger, author)];
+    assert.deepEqual([ids(asFriend), asFriend.sharedCount], [[open, close].sort(), 2]);
+    assert.deepEqual([ids(asStranger), asStranger.sharedCount], [[open], 1]);
+    for (const seen of [asFriend, asStranger]) {
+      assert.equal(seen.level, 1);
+      assert.equal(seen.since, new Date().getUTCFullYear());
+    }
+    // Opening one from Friends to Everyone tells friends nothing new; closing it hides it at once.
+    const notices = async () => (await inbox(friend, "friends")).events.filter((e: Result) => e.kind === "friend_share").length;
+    assert.equal(await notices(), 2);
+    assert.equal((await share(author, close, "everyone")).audience, "everyone");
+    assert.equal(await notices(), 2);
+    assert.deepEqual(ids(await seenBy(stranger, author)), [open, close].sort());
+    assert.equal((await feed(friend)).cards.length, 2);
+    await share(author, close, "private");
+    assert.deepEqual(ids(await seenBy(stranger, author)), [open]);
+    // A block hides everything, both ways.
+    await rpc(author.client, "player_block", { p_name: stranger.name });
+    assert.deepEqual(await seenBy(stranger, author), { status: "not_found" });
+    assert.deepEqual(await seenBy(author, stranger), { status: "not_found" });
+  });
+
+  test("a chosen default is followed exactly: Everyone, Friends or Private", async () => {
+    const author = await player(), stranger = await player();
+    const confirmed: string[] = [];
+    for (const audience of ["everyone", "friends", "private"]) {
+      assert.deepEqual(await rpc(author.client, "sharing_prefs_set", { p_audience: audience }), { status: "ok", audience });
+      const id = await capture(author, take(2));
+      confirmed.push(id);
+      assert.equal((await rpc(author.client, "capture_audience_get", { p_expedition: id })).audience, audience);
+    }
+    assert.deepEqual(ids(await seenBy(stranger, author)), [confirmed[0]]);
   });
 });
 

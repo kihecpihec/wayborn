@@ -9,6 +9,8 @@ import { faceSprite, largeSprite } from "../avatar/sprites";
 import { modeLabel } from "../activityMode";
 import { MiniZone } from "../activity/PixelSky";
 import { ago, cardStats, decodeSilhouette } from "./model";
+import { framePath } from "../progression/model";
+import { FRAME_ART } from "../showcase/sources.generated";
 import type { Card as FeedCard, Look } from "./types";
 
 /** The player's face, in pixel art without a frame. */
@@ -66,13 +68,16 @@ export const OfflineNotice = ({ retry, what }: { retry: () => void; what: string
   <Notice title="Can't reach Wayborn" body={`Connect to the internet to load ${what}.`} action={{ label: "Try again", onPress: retry }} />
 );
 
+/** In a place's lists the usual portrait is 44 pt across, on the place's own well. */
+const onPlaceWell = (place: ReturnType<typeof usePlaceTheme>, size: number, well?: string) => !!place?.well && !well && size === 42;
+
 /**
- * A player's round portrait (design/journeys `Portrait / <name>`): the equipped character, head and shoulders, in a
+ * The round portrait without its frame (design/journeys `Portrait / <name>`): the equipped character, head and shoulders, in a
  * coloured well. The sprite is 1.06 × the circle wide and starts 1.7/42 below its top, as in the frames.
  */
-export function PlayerPortrait({ look, size = 42, well }: { look: Look; size?: number; well?: string }) {
+function RoundPortrait({ look, size, well }: { look: Look; size: number; well?: string }) {
   const place = usePlaceTheme();
-  if (place?.well && !well && size === 42)
+  if (place?.well && onPlaceWell(place, size, well))
     // design/places activity 11, 15: 44 pt across, every drawn pixel exactly 2 pt.
     return (
       <View style={[styles.portrait, styles.placePortrait, { backgroundColor: place.well }]}>
@@ -89,6 +94,25 @@ export function PlayerPortrait({ look, size = 42, well }: { look: Look; size?: n
         style={[{ position: "absolute", left: -1.3 * k, top: 1.7 * k, width: 44.6 * k, height: 55 * k }, { imageRendering: "pixelated" } as object]}
         accessibilityIgnoresInvertColors
       />
+    </View>
+  );
+}
+
+/** A player's round portrait, inside the frame they chose (change 0052). The frame takes no room of its own. */
+export function PlayerPortrait({ look, size = 42, well }: { look: Look; size?: number; well?: string }) {
+  const place = usePlaceTheme();
+  const portrait = <RoundPortrait look={look} size={size} well={well} />;
+  const path = framePath((look as { frame?: unknown } | null | undefined)?.frame);
+  if (!path) return portrait;
+  const across = onPlaceWell(place, size, well) ? 44 : size;
+  // 33 art pixels; the ring stands on the picture's edge.
+  const ring = Math.round(across * 1.12);
+  const out = (across - ring) / 2;
+  return (
+    <View style={{ width: across, height: across }}>
+      {portrait}
+      <Image source={FRAME_ART[path]} resizeMode="stretch" accessibilityIgnoresInvertColors
+        style={[{ position: "absolute", left: out, top: out, width: ring, height: ring }, { imageRendering: "pixelated" } as object]} />
     </View>
   );
 }

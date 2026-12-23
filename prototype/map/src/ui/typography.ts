@@ -130,7 +130,6 @@ export const typography = {
   signTitle: body(800, 20, 26 / 20), // goals 20 "Loopkeeper"
   campName: { ...display(28), lineHeight: 44 }, // activity 23 "Maja"
   campTotal: body(800, 20, 1.3), // activity 23 "24"
-  campPrivate: body(800, 18, 23 / 18), // activity 24 "Only friends see shared adventures"
   petTag: body(700, 13, 17 / 13), // profile 01 "Comet" over the unicorn
   campLevelLarge: body(800, 26, 34 / 26), // profile 08 "Level 19" at large text sizes
   postNumber: body(800, 22, 29 / 22), // profile 09 "19" on a signpost

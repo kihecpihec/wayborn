@@ -479,6 +479,15 @@ let avatarSprite="${worldPresenceSprite}";
 let petSprite='',petTrot=[];
 function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
+/* The unicorn at rest beside you: whole poses, one after another. The tail's pose is one pixel wider. */
+let petRest=null,restTimer=0,restAt=0;
+function restPet(){clearTimeout(restTimer);restTimer=0;
+  const box=petRest&&petSprite&&!trip&&avatar.getElement(),img=box&&box.querySelector('img.pet');if(!img)return;
+  const beat=petRest.beats[restAt%petRest.beats.length];restAt++;
+  img.src=petRest.art[beat[0]];img.style.width=beat[0]===2?'41.2px':'';restTimer=setTimeout(restPet,beat[1])}
+function setRest(rest){
+  if(!rest&&petRest){petRest=null;clearTimeout(restTimer);restTimer=0;restAt=0;avatar.setIcon(avatarIcon(avatarHeld))}
+  if(rest){petRest=rest;if(!restTimer)restPet()}}
 let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
 const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
@@ -680,6 +689,7 @@ if(data.point){
   if(petView){if(reframed&&petView.at)focus(petView.at,false)}
   else if(following&&(moved||recentered||reframed))focus(last,true);
 }else{show(avatar,false);show(uncertainty,false)}
+setRest(data.rest);
 const segments=(data.segments||[]).concat(data.path&&data.path.length?[data.path]:[]).map(s=>s.map(p=>[p.latitude,p.longitude])).filter(s=>s.length);
 pathPts=segments.length?segments[segments.length-1]:[];
 casing.setLatLngs(segments);line.setLatLngs(segments);

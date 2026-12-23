@@ -627,14 +627,22 @@ describe("blocking inside a guild and guild identity", () => {
     const g = await makeGuild(lead);
     await join(g.id, lead, mate);
     await befriend(lead, friend);
+    // Being in the same guild opens no more adventures than a stranger gets (change 0052).
+    const forFriends = await capture(lead, take(2), 20_000);
+    const forEveryone = await capture(lead, take(2), 10_000);
+    assert.equal((await rpc(lead.client, "capture_audience_set", { p_expedition: forFriends, p_audience: "friends" })).status, "ok");
+    assert.equal((await rpc(lead.client, "capture_audience_set", { p_expedition: forEveryone, p_audience: "everyone" })).status, "ok");
     const asFriend = await rpc(friend.client, "player_profile", { p_name: lead.name });
+    assert.equal(asFriend.cards.length, 2, "a friend gets both adventures");
     assert.deepEqual([asFriend.guild.name, asFriend.guild.emblem, asFriend.guild.id], [g.name, "heron", g.id]);
     const asMate = await rpc(mate.client, "player_profile", { p_name: lead.name });
     assert.equal(asMate.guild.name, g.name);
-    assert.equal(asMate.cards, undefined, "a fellow member who is not a friend gets no cards");
+    assert.equal(asMate.cards.length, 1, "a fellow member who is not a friend gets only what everyone gets");
+    assert.ok(asFriend.cards.some((card: Result) => card.id === asMate.cards[0].id));
     const asStranger = await rpc(stranger.client, "player_profile", { p_name: lead.name });
     assert.equal(asStranger.status, "ok");
     assert.equal(asStranger.guild, undefined);
+    assert.deepEqual(asStranger.cards, asMate.cards);
     assert.equal((await rpc(stranger.client, "player_profile", { p_name: mate.name })).guild, undefined);
     // A friend who is in no guild shows none, and leaving removes the chip.
     assert.equal((await rpc(lead.client, "player_profile", { p_name: friend.name })).guild, undefined);

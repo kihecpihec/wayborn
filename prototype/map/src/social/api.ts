@@ -16,7 +16,7 @@ import type {
   SharingPrefs,
 } from "./types";
 
-const knownAudience = (v: {audience: Audience}) => v.audience === "private" || v.audience === "friends";
+const knownAudience = (v: {audience: Audience}) => ["private", "friends", "everyone"].includes(v.audience);
 type Status = { status: string };
 
 export function socialApi(accountId: string) {

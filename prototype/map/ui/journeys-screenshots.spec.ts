@@ -200,7 +200,7 @@ test("Page 00: Territory owners (M03, T01, 36, T02, T04, J02, T03)", async ({ pa
   await shot(page, "T01");
   // T02: a stranger outside it. The guild is withheld, so "No guild" is never claimed.
   await page.goto("/players/Nika?from=territory");
-  await expect(page.getByText("Only friends see shared adventures")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Adventures" })).toBeVisible();
   await expect(page.getByTestId("profile-guild")).toHaveCount(0);
   await shot(page, "T02");
   // 36: a friend from anywhere else: the same camp.
@@ -2419,10 +2419,11 @@ test("Frontier F4: league on profiles (S16, L01, L02, LEAGUES-12, LEAGUES-13)", 
   sql(`insert into league_seats(competition_id,player,tier,pool) select competition_id, '${maja}', 3, 1 from league_rounds order by locked_at desc nulls last limit 1`);
   sql(`insert into blocks(blocker, blocked) values ('${eva}', '${maja}')`);
 
-  // S16, L01, L02: your league is yours alone until you choose; the choice is kept.
+  // L02, S16, L01: everyone sees your league until you choose otherwise; the choice is kept.
   await goals(page, "/profile/standings", "standings-settings");
   const choice = page.getByTestId("league-audience");
-  await expect(choice.getByRole("radio", { name: "Only me" })).toBeChecked();
+  await expect(choice.getByRole("radio", { name: "Everyone" })).toBeChecked();
+  await choice.getByRole("radio", { name: "Only me" }).click();
   await expect(page.getByText("Only you can see your league on your profile.", { exact: false })).toBeVisible();
   await shot(page, "S16");
   await choice.getByRole("radio", { name: "Friends" }).click();
@@ -2437,8 +2438,9 @@ test("Frontier F4: league on profiles (S16, L01, L02, LEAGUES-12, LEAGUES-13)", 
   await expect(page.getByTestId("league-audience").getByRole("radio", { name: "Everyone" })).toBeChecked({ timeout: 20_000 });
   expect(sql(`select audience from league_profile_audience where user_id = '${me}'`)).toBe("everyone");
 
-  // LEAGUES-12: Maja shares with friends. Only a friend sees Gold, and only the tier.
-  expect(asPlayer(me, "public.profile_league('Maja')")).toContain('"status": "hidden"');
+  // LEAGUES-13: Maja never chose, so everyone but the one she blocked sees Gold, and only the tier.
+  expect(JSON.parse(asPlayer(luka, "public.profile_league('Maja')"))).toEqual({ status: "ok", tier: 3 });
+  // LEAGUES-12: now only her friends do.
   sql(`insert into league_profile_audience(user_id, audience) values ('${maja}', 'friends')`);
   const shown = JSON.parse(asPlayer(me, "public.profile_league('Maja')"));
   expect(shown).toEqual({ status: "ok", tier: 3 });
@@ -2451,7 +2453,7 @@ test("Frontier F4: league on profiles (S16, L01, L02, LEAGUES-12, LEAGUES-13)", 
   // Back to Only me: hidden at the next read.
   sql(`update league_profile_audience set audience = 'private' where user_id = '${maja}'`);
   expect(asPlayer(me, "public.profile_league('Maja')")).toContain('"status": "hidden"');
-  // LEAGUES-13: never chose, or Everyone without a seat: no badge, never Bronze; the choice is kept.
+  // LEAGUES-13: without a seat there is no badge, never Bronze; the choice is kept.
   expect(asPlayer(luka, "public.profile_league('Ana')")).toContain('"status": "hidden"');
   sql(`insert into league_profile_audience(user_id, audience) values ('${ana}', 'everyone')`);
   expect(asPlayer(luka, "public.profile_league('Ana')")).toContain('"status": "hidden"');

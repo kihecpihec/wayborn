@@ -2,13 +2,13 @@
 import { View } from "react-native";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { places } from "../ui";
-import { PetImage } from "./PetArt";
+import { LivingPet } from "./PetArt";
 
 export const meadowGround = places.meadow;
 
 export const meadow = (away = false): PlaceArt => ({
   source: require("../../assets/places/profile/meadow.png"), above: places.meadowSky, width: 390, height: 420, anchor: 100, scrolls: true,
-  children: (scale) => (away ? null : <PetImage art="big" cell={5 * scale} style={{ position: "absolute", left: 115 * scale, top: 250 * scale }} />),
+  children: (scale) => (away ? null : <LivingPet hops art="big" cell={5 * scale} style={{ position: "absolute", left: 115 * scale, top: 250 * scale }} />),
 });
 
 /** Names the unicorn in the scene for assistive technology: the picture itself is silent. */

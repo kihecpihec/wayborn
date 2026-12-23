@@ -106,9 +106,11 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 23 The meadow | `pets/PetScreen.tsx`, `pets/Meadow.tsx` |
 | 26, 27 Name | `pets/PetNameScreen.tsx`, route `/profile/pet-name` |
 | 24 Settings | `settings/SettingsScreens.tsx` |
-| M01 Motion | `useCampMotion` in `places/Camp.tsx`, `Walker` in `progression/LevelScreens.tsx` |
+| M01 Motion | `useCampMotion` in `places/Camp.tsx`, `Walker` in `progression/LevelScreens.tsx`, `LivingPet` in `pets/PetArt.tsx` |
 
 - **Shelf.** The server returns the path emblems and the Trial crest in the order they were earned. There are four of them in all, so the shelf always has room. `player_profile` gives them to everyone who can open the profile. Without honors, visitors see no shelf at all.
+- **Open profiles** ([change 0052](specifications/changes/0052-open-profiles.json)). The level, title, frame, league and shared adventures are there for everyone. The title stands under the name, at the player's own camp and for visitors. The frame stands only around the small portraits in lists.
+- **The unicorn moves** at the camp, in the meadow, by the campfire, at the Goals board and on the map: it blinks, flicks an ear, looks down and swishes its tail. It hops only in the meadow. During an adventure and with Reduce Motion it is the still.
 - **Name.** `pet_rename` checks the length, the characters and the words blocked in usernames. Visitors get the name, never the trip.
 - **An older server** sends neither. The app then shows an empty shelf, calls the pet Unicorn and offers no pencil. The migration can go out before or after the app.
 - **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Crests, Colors and entrance, More equipment, Sign out, Delete account and the level receipts. The new pet, "Reach level 5" and "Your unicorn grew!" take the meadow's colors.
@@ -120,6 +122,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | --- | --- |
 | Your territory, opened by tapping your own ground | The tap opens Profile, which shows the same things |
 | Level reward, frame 11 | The reward opens the piece itself in the tent, with the level and how it arrived. They were two pages about one item. |
+| "Map data and licences" under Map & display | The same row in Settings, which opened the same page |
 | Mastery gear in Collection | The row opens Mastery in Goals, where each path already shows its gear |
 
 ### Differences from the frames
@@ -128,6 +131,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | --- | --- | --- |
 | All | Title sizes, icons and the browser's tab bar | As in Goals |
 | 01 to 07 | The bar is fuller than drawn for the same XP | The frames drew the share by hand |
+| 01 to 08 | The chosen title under the name | Not drawn. Ismar asked for titles to be seen. |
 | 08 | In the browser the text keeps its size | A browser has no text size setting |
 | 09 | No "Past rewards" when nothing came from earlier play | It would open an empty page |
 | 14, 15 | Achievements in progress keep the server's order. A list of the unlocked ones follows. | The cabinet has no room for names and dates |
@@ -135,6 +139,6 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 17 | The rail shows up to two owned outfits, without the one being worn | It is a picture of the choice below |
 | 23 | The meadow is empty while the unicorn is on a trip | Follows the camp's rule (frame 03) |
 | 26 | The line about visitors takes two lines | The app's Inter is wider |
-| M01 | The flag's second frame moves its tip by one pixel. The unicorn stands still. | A blink or a tail flick needs new art |
+| M01 | The flag's second frame moves its tip by one pixel. | Small, so the flag stays quiet |
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the keyboard over the name field, safe areas and scrolling on an iPhone and an Android phone before release.

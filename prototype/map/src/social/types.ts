@@ -33,7 +33,9 @@ export type FeedPage = { cards: Card[]; hasMore: boolean };
 export type Profile =
   | { status: "ok"; name: string; look: Look; backdrop?: string; pet?: string | null;
       /** What the player called the pet, and the honors on their shelf in the order they were earned. */
-      petName?: string | null; shelf?: string[]; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number; guild?: { id: string; name: string; emblem: string } }
+      petName?: string | null; shelf?: string[];
+      /** The title they chose, as its honor key. Their frame travels in `look`. */
+      title?: string | null; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number; guild?: { id: string; name: string; emblem: string } }
   | { status: "not_found" | "self" };
 
 export type InboxKind =
@@ -86,7 +88,7 @@ export type NotificationPrefs = {
   quietEnd: number;
   utcOffset: number;
 };
-export type Audience = "private" | "friends";
+export type Audience = "private" | "friends" | "everyone";
 /** The default for new adventures (D25 amendment). `chosen` is false until the player picks one. */
 export type SharingPrefs = { audience: Audience; chosen: boolean };
 export type ReportReason = "harassment" | "inappropriate_name" | "cheating" | "other";

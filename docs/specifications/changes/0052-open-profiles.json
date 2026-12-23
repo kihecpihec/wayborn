@@ -1,0 +1,52 @@
+{
+  "changes": [
+    {
+      "feature": "FEED",
+      "before": "db76855b7d889564ad65d44cc9b9f5bd40dd606fe8f0916576311154b85232bb",
+      "after": "8526bdc0a058e38a7f37d008c7900c9f30441b374be73464eb38fed111a3088f",
+      "rationale": "Ismar, 23 December 2026: \"every activity ... is automatically seen by everyone\". Replaces the two audiences and the Friends default of D25.",
+      "impact": "Adds the audience Everyone and makes it the default for everyone who never chose, including players a migration had set to Private. Only adventures confirmed afterwards follow it. Chosen defaults and existing adventures keep their audience. Cases 07, 08, 10 and 11 change their expected answer, 13 is new. Friends and Private stay.",
+      "review": "Check that no adventure confirmed before the migration reaches anyone new, that a chosen Friends or Private stays, that a stranger never gets the hour, and that a block hides everything."
+    },
+    {
+      "feature": "SHOWCASE",
+      "before": "bd5cc92a1c3c11699576d21f626d3bed47d43c689516b3be15ee25d734a0e396",
+      "after": "b556027e010b437ea50194a6d6a9c72b88174f2a769c603523edb5561b61a8fb",
+      "rationale": "Ismar, 23 December 2026: \"titles and frames also appear and can be seen by everyone\", after \"I want others to see the shelf\" (change 0051, same pull request).",
+      "impact": "Adds the honor shelf and the chosen title to the profile. The chosen frame travels with the look and is drawn only around small round portraits. Cases 04 and 14 change their expected answer. Earned but unchosen honors, days and inventory stay private.",
+      "review": "Check that nothing shows before it is chosen, that the map read stays as it was, and that dates and day counts never leave the server."
+    },
+    {
+      "feature": "LEAGUES",
+      "before": "e1a48965f6847de26dba5361c9469c48fc110da48a369dabe4d7b3124cd3b3a5",
+      "after": "0f17e3bc30bb46d5478d6165aae24e8f65ce8f2008fb701c290f99b37f68c7d8",
+      "rationale": "Ismar, 23 December 2026: \"every league shown ... is automatically seen by everyone\". Replaces the Only me default of change 0044.",
+      "impact": "A player who never chose now shows their current confirmed tier to everyone who can open the profile. Every saved choice stays. Case 13 changes, and 12 and 13 now have an executable adapter.",
+      "review": "Check that only the tier leaves the server, that Only me and Friends still hide it, and that a player without a seat shows nothing."
+    },
+    {
+      "feature": "HIGHLIGHTS",
+      "before": "685369dcc3dd4db57339d4da0a93f2aeed63e95f2d8e568c9881b76d9e857fad",
+      "after": "ff09452e02f0324a4cf3d5f8da1eafa4efd9e5daf40af2f778c3746b7084547b",
+      "rationale": "The shelf, level, league, chosen title and frame are visible to everyone without a setting (changes 0051 and 0052), so they no longer need a choice here.",
+      "impact": "Narrows this planned feature to the best tier and up to three highlights. All cases stay, 03 names a highlight instead of a frame. Not built.",
+      "review": "Confirm the remaining scope with Ismar under row R2 before HIGHLIGHTS starts."
+    },
+    {
+      "feature": "PETS",
+      "before": "89688944af9bee3094435d9e78c5ff5031b67fa2086aa3ce5284714c0438325f",
+      "after": "1ef0b3b3510668d0b6d47fbfab15874302e417fd61a5e686effc4d58561ea851",
+      "rationale": "Ismar, 23 December 2026: \"add for the unicorn also animations so he doesn't just stand still\", and each player can name it (change 0051, same pull request).",
+      "impact": "New rules and cases 06 to 08. The motion moves pixels of the approved stills and adds no colour. Owning, equipping and trips do not change.",
+      "review": "Look at every pose, check the still with Reduce Motion and during an adventure, and check the name rules of change 0051."
+    },
+    {
+      "feature": "NAV",
+      "before": "186d559cd484377c0609be682ff7ff85d15e7d643d8c0f04798abda144d4e5f8",
+      "after": "829ce359cea51cc0f45fdffb7ff8850f03a174ad211ca7c9a26b8cb579aca746",
+      "rationale": "The Activity sharing row in Settings names the audience, and Everyone is a new one with a new default (FEED).",
+      "impact": "NAV-08 allows Everyone beside Friends and Private. Nothing else changes.",
+      "review": "Check that a new player's row says Everyone and that a chosen Friends or Private is still named."
+    }
+  ]
+}

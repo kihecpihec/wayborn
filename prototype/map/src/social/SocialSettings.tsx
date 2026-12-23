@@ -167,19 +167,26 @@ export function BlockedScreen() {
   );
 }
 
-// Activity sharing (D25 amendment): the default for adventures confirmed from now on. Friends for new players; a player
-// who existed before it keeps Private until they choose. It never changes an adventure that already exists: each one
+// Activity sharing (D25 amendment): the default for adventures confirmed from now on: Everyone until the player chooses
+// (change 0052). It never changes an adventure that already exists: each one
 // can still be shared or hidden from its own screen (design/journeys 63).
 const OPTIONS: { value: Audience; label: string; testID: string }[] = [
+  { value: "everyone", label: "Everyone", testID: "sharing-everyone" },
   { value: "friends", label: "Friends", testID: "sharing-friends" },
   { value: "private", label: "Private", testID: "sharing-private" },
 ];
 
-// design/journeys 63 "Shared silhouette": an illustration of the zone shape friends see (no player's data).
+// design/journeys 63 "Shared silhouette": an illustration of the zone shape others see (no player's data).
 const SILHOUETTE: readonly [number, number, number][] = [
   [80.6, 12, 165.2], [57, 23.8, 224.2], [92.4, 35.6, 188.8], [68.8, 47.4, 236], [45.2, 59.2, 259.6],
   [80.6, 71, 200.6], [57, 82.8, 188.8], [80.6, 94.6, 141.6], [57, 106.4, 106.2], [80.6, 118.2, 82.6],
 ];
+
+const SEEN: Record<Audience, string> = {
+  everyone: "Anyone who opens your profile can see summaries of new adventures, including time, distance, the number of new places and the zone’s shape. Blocked players can’t.",
+  friends: "Only friends can see summaries of new adventures, including time, distance, the number of new places and the zone’s shape.",
+  private: "New adventures are visible only to you. You can share one later.",
+};
 
 export function ActivitySharingScreen() {
   const router = useRouter();
@@ -216,21 +223,16 @@ export function ActivitySharingScreen() {
           <View style={styles.choices}>
             <Segmented role="radio" label="New adventures" options={OPTIONS} value={current} onChange={(next) => void choose(next)} />
           </View>
-          {current === "friends" ? (
+          {current !== "private" ? (
             <View style={styles.silhouette} accessible accessibilityRole="image" accessibilityLabel="A shared zone shape">
               {SILHOUETTE.map(([left, top, width]) => <View key={top} style={[styles.band, { left, top, width }]} />)}
             </View>
           ) : null}
-          <View style={current === "friends" ? styles.explain : styles.explainAlone}>
+          <View style={current !== "private" ? styles.explain : styles.explainAlone}>
             <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
-              {current === "friends"
-                ? "Friends can see shared summaries, including time, distance, places and zone shapes. Blocked players can’t see these summaries."
-                : "New adventures are visible only to you. You can share one later."}
+              {SEEN[current]}
             </AppText>
           </View>
-          {view.data?.audience === "private" && !view.data.chosen && !edited && (
-            <AppText variant="explanation" tone="textSecondary" style={styles.lines}>You joined before automatic sharing, so yours stays private unless you change it.</AppText>
-          )}
           <View style={styles.privateNote}>
             <InfoNotice icon="lock" iconColor={color.textPrimary} minHeight={90} text="Routes and live locations stay private. Earlier adventures keep their settings." />
           </View>

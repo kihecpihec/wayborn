@@ -7,9 +7,9 @@ import { normalizeAvatar } from "../avatar/appearance";
 import type { Wearing } from "../avatar/sprites";
 import type { Palettes } from "../avatar/character";
 import { Emblem, isEmblem } from "../guild/parts";
-import { PetImage } from "../pets/PetArt";
+import { LivingPet } from "../pets/PetArt";
 import { knownPet } from "../pets/art";
-import { honorName } from "../progression/model";
+import { honorName, titleName } from "../progression/model";
 import type { BackdropId } from "../progression/rules";
 import { CharacterShowcase, knownBackdrop } from "../showcase/CharacterShowcase";
 import { SYMBOL_ICONS } from "../showcase/sources.generated";
@@ -95,7 +95,7 @@ function Life({ look, backdrop, shelf, pet, away = false }: CampLife) {
       {away ? piece(pieces.trail, [263, 372, 128, 24]) : knownPet(pet) ? (
         <>
           {piece(pieces.petShadow, [251, 372, 92, 20])}
-          <PetImage art="big" cell={4 * scale} style={{ position: "absolute", left: 241 * scale, top: 276 * scale }} />
+          <LivingPet art="big" cell={4 * scale} style={{ position: "absolute", left: 241 * scale, top: 276 * scale }} />
         </>
       ) : null}
     </>
@@ -125,6 +125,17 @@ export function ShelfLabel({ shelf, headerEnd = 100, box = [3, 200, 140, 152] }:
     <View testID="honor-shelf" accessible accessibilityRole="image" pointerEvents="none" style={at(scale, box[0], box[1] - headerEnd, box[2], box[3])}
       accessibilityLabel={shelf.length ? `Honors: ${shelf.map(honorName).join(", ")}` : "Honor shelf, empty"} />
   );
+}
+
+/** The title a player chose, under their name. Everyone who visits reads it. */
+export function CampTitle({ title, visit = false }: { title: string | null | undefined; visit?: boolean }) {
+  const scale = useSceneScale();
+  const name = titleName(title);
+  return name ? (
+    <View testID="camp-title" accessible accessibilityLabel={`Title: ${name}`} pointerEvents="none" style={[styles.tag, styles.tagPlain, styles.titleTag, { top: 6 * scale, left: visit ? 53 : 20 }]}>
+      <AppText variant="petTag" tone="textAccent" chrome numberOfLines={1}>{name}</AppText>
+    </View>
+  ) : null;
 }
 
 /**
@@ -201,6 +212,7 @@ const styles = StyleSheet.create({
   tagRow: { alignItems: "center" },
   tag: { maxWidth: "100%", minHeight: 30, borderRadius: 15, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 16, paddingRight: 12, backgroundColor: places.dusk },
   tagPlain: { paddingRight: 16 },
+  titleTag: { position: "absolute", maxWidth: 250 },
   shrink: { flexShrink: 1 },
   grow: { flex: 1 },
   // The facts at 416, 44 high; at large text sizes 60 high and 6 apart.

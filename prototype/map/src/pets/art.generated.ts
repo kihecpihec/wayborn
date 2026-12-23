@@ -527,5 +527,921 @@ export const UNICORN = {
       "......aooaooapa...",
       ".......aa.aa.a...."
     ]
+  },
+  "bigBlink": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        253,
+        253,
+        253
+      ],
+      "f": [
+        247,
+        150,
+        196
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "....a.......................",
+      "...aba......................",
+      "...acba.....................",
+      "....acda....a...............",
+      "....acbdaaaaea..............",
+      ".....accafffeeaa............",
+      ".....acfffgfehiia...........",
+      "....aeeffgeeehiiia..........",
+      "...aeeeefeeeeeijiia.........",
+      "..aeeeeeeeeeeehiikka........",
+      "..aeeeeeeeeeeehjikka........",
+      ".aeeellleeeeeehkikma....aa..",
+      ".aeeeeeenneeeehkkmia...affa.",
+      ".aeoeeeeneeeehhikiia..affffa",
+      ".aheeeeeeeeehhoiijiaaaffgiia",
+      "..ahhheeehhhoeeiieeeeefgiiia",
+      "...aaahhhooeeeeeeeeeeeegijka",
+      "......aaaheeeeeeeeeeeeehjkka",
+      "........aeeeeeeeeeeeeeehkmka",
+      "........aeeeeeeeeeeeeeehkkia",
+      "........aheeeeeeeeeeeehhmiia",
+      ".........ahheehhhhheeehojia.",
+      ".........aeeaheaaaaeeahoaia.",
+      ".........aeeahea..aeeahoaa..",
+      ".........aehahoa..aehahoa...",
+      ".........appaqqa..appaqqa...",
+      "..........aa.aa....aa.aa...."
+    ]
+  },
+  "bigEar": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        247,
+        150,
+        196
+      ],
+      "f": [
+        253,
+        253,
+        253
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "....a.......................",
+      "...aba......................",
+      "...acba.....................",
+      "....acda....................",
+      "....acbdaaaaaa..............",
+      ".....accaeeeffaa............",
+      ".....aceeegefhiia...........",
+      "....affeegfffhiiia..........",
+      "...affffefffffijiia.........",
+      "..afffffffffffhiikka........",
+      "..affflfffffffhjikka........",
+      ".afffflfffffffhkikma....aa..",
+      ".affffffnnffffhkkmia...aeea.",
+      ".afoffffnffffhhikiia..aeeeea",
+      ".ahfffffffffhhoiijiaaaeegiia",
+      "..ahhhfffhhhoffiifffffegiiia",
+      "...aaahhhooffffffffffffgijka",
+      "......aaahfffffffffffffhjkka",
+      "........affffffffffffffhkmka",
+      "........affffffffffffffhkkia",
+      "........ahffffffffffffhhmiia",
+      ".........ahhffhhhhhfffhojia.",
+      ".........affahfaaaaffahoaia.",
+      ".........affahfa..affahoaa..",
+      ".........afhahoa..afhahoa...",
+      ".........appaqqa..appaqqa...",
+      "..........aa.aa....aa.aa...."
+    ]
+  },
+  "bigNod": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        253,
+        253,
+        253
+      ],
+      "f": [
+        247,
+        150,
+        196
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "............................",
+      "....a.......................",
+      "...aba......................",
+      "...acba.....................",
+      "....acda....a...............",
+      "....acbdaaaaea..............",
+      ".....accafffeeaa............",
+      ".....acfffgfehiia...........",
+      "....aeeffgeeehiiia..........",
+      "...aeeeefeeeeeijiia.........",
+      "..aeeeeeeeeeeehiikka........",
+      "..aeeeleeeeeeehjikka....aa..",
+      ".aeeeeleeeeeeehkikma...affa.",
+      ".aeeeeeenneeeehkkmia..affffa",
+      ".aeoeeeeneeeehhikiiaaaffgiia",
+      ".aheeeeeeeeehhoiijieeefgiiia",
+      "..ahhheeehhhoeeiieeeeeegijka",
+      "...aaahhhooeeeeeeeeeeeehjkka",
+      "......aaaeeeeeeeeeeeeeehkmka",
+      "........aeeeeeeeeeeeeeehkkia",
+      "........aheeeeeeeeeeeehhmiia",
+      ".........ahheehhhhheeehojia.",
+      ".........aeeaheaaaaeeahoaia.",
+      ".........aeeahea..aeeahoaa..",
+      ".........aehahoa..aehahoa...",
+      ".........appaqqa..appaqqa...",
+      "..........aa.aa....aa.aa...."
+    ]
+  },
+  "bigLow": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        253,
+        253,
+        253
+      ],
+      "f": [
+        247,
+        150,
+        196
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "............................",
+      "............................",
+      "....a.......................",
+      "...aba......................",
+      "...acba.....................",
+      "....acda....a...............",
+      "....acbdaaaaea..............",
+      ".....accafffeeaa............",
+      ".....acfffgfehiia...........",
+      "....aeeffgeeehiiia..........",
+      "...aeeeefeeeeeijiia.........",
+      "..aeeeeeeeeeeehiikka....aa..",
+      "..aeeeleeeeeeehjikka...affa.",
+      ".aeeeeleeeeeeehkikma..affffa",
+      ".aeeeeeenneeeehkkmiaaaffgiia",
+      ".aeoeeeeneeeehhikiiaeefgiiia",
+      ".aheeeeeeeeehhoiijieeeegijka",
+      "..ahhheeehhhoeeiieeeeeehjkka",
+      "...aaahhhooeeeeeeeeeeeehkmka",
+      "......aaaeeeeeeeeeeeeeehkkia",
+      "........aheeeeeeeeeeeehhmiia",
+      ".........ahheehhhhheeehojia.",
+      ".........aeeaheaaaaeeahoaia.",
+      ".........aeeahea..aeeahoaa..",
+      ".........aehahoa..aehahoa...",
+      ".........appaqqa..appaqqa...",
+      "..........aa.aa....aa.aa...."
+    ]
+  },
+  "bigTail": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        253,
+        253,
+        253
+      ],
+      "f": [
+        247,
+        150,
+        196
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "....a.........................",
+      "...aba........................",
+      "...acba.......................",
+      "....acda....a.................",
+      "....acbdaaaaea................",
+      ".....accafffeeaa..............",
+      ".....acfffgfehiia.............",
+      "....aeeffgeeehiiia............",
+      "...aeeeefeeeeeijiia...........",
+      "..aeeeeeeeeeeehiikka..........",
+      "..aeeeleeeeeeehjikka..........",
+      ".aeeeeleeeeeeehkikma....aa....",
+      ".aeeeeeenneeeehkkmia...affa...",
+      ".aeoeeeeneeeehhikiia..affffa..",
+      ".aheeeeeeeeehhoiijiaaaffgiia..",
+      "..ahhheeehhhoeeiieeeeefgiiia..",
+      "...aaahhhooeeeeeeeeeeeegijka..",
+      "......aaaheeeeeeeeeeeeehjjkka.",
+      "........aeeeeeeeeeeeeeehkkmka.",
+      "........aeeeeeeeeeeeeeehkkkia.",
+      "........aheeeeeeeeeeeehhmmiia.",
+      ".........ahheehhhhheeehoajia..",
+      ".........aeeaheaaaaeeahoaaia..",
+      ".........aeeahea..aeeahoaaa...",
+      ".........aehahoa..aehahoa.....",
+      ".........appaqqa..appaqqa.....",
+      "..........aa.aa....aa.aa......"
+    ]
+  },
+  "bigSwish": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        253,
+        253,
+        253
+      ],
+      "f": [
+        247,
+        150,
+        196
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        219,
+        214,
+        240
+      ],
+      "i": [
+        166,
+        124,
+        232
+      ],
+      "j": [
+        112,
+        78,
+        178
+      ],
+      "k": [
+        136,
+        237,
+        214
+      ],
+      "l": [
+        50,
+        30,
+        26
+      ],
+      "m": [
+        70,
+        176,
+        176
+      ],
+      "n": [
+        255,
+        190,
+        205
+      ],
+      "o": [
+        171,
+        162,
+        212
+      ],
+      "p": [
+        241,
+        181,
+        51
+      ],
+      "q": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "....a.........................",
+      "...aba........................",
+      "...acba.......................",
+      "....acda....a.................",
+      "....acbdaaaaea................",
+      ".....accafffeeaa..............",
+      ".....acfffgfehiia.............",
+      "....aeeffgeeehiiia............",
+      "...aeeeefeeeeeijiia...........",
+      "..aeeeeeeeeeeehiikka..........",
+      "..aeeeleeeeeeehjikka..........",
+      ".aeeeeleeeeeeehkikma....aa....",
+      ".aeeeeeenneeeehkkmia...affa...",
+      ".aeoeeeeneeeehhikiia..affffa..",
+      ".aheeeeeeeeehhoiijiaaaffgiia..",
+      "..ahhheeehhhoeeiieeeeefgiiia..",
+      "...aaahhhooeeeeeeeeeeeegiijka.",
+      "......aaaheeeeeeeeeeeeehjjkka.",
+      "........aeeeeeeeeeeeeeehkkkmka",
+      "........aeeeeeeeeeeeeeehkkkkia",
+      "........aheeeeeeeeeeeehhmmmiia",
+      ".........ahheehhhhheeehoaajia.",
+      ".........aeeaheaaaaeeahoa.aia.",
+      ".........aeeahea..aeeahoa.aa..",
+      ".........aehahoa..aehahoa.....",
+      ".........appaqqa..appaqqa.....",
+      "..........aa.aa....aa.aa......"
+    ]
+  },
+  "miniBlink": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        247,
+        150,
+        196
+      ],
+      "f": [
+        253,
+        253,
+        253
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        166,
+        124,
+        232
+      ],
+      "i": [
+        219,
+        214,
+        240
+      ],
+      "j": [
+        136,
+        237,
+        214
+      ],
+      "k": [
+        50,
+        30,
+        26
+      ],
+      "l": [
+        255,
+        190,
+        205
+      ],
+      "m": [
+        171,
+        162,
+        212
+      ],
+      "n": [
+        70,
+        176,
+        176
+      ],
+      "o": [
+        241,
+        181,
+        51
+      ],
+      "p": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "..a...............",
+      ".aba..............",
+      ".acba.aa.a........",
+      "..acdaeeafa.......",
+      "...aceegefha......",
+      "..afffeffihha.....",
+      ".afffffffihja.....",
+      ".affffffffjja..aa.",
+      "affkkflfffjha.aeea",
+      "afmffffffihhaaegha",
+      ".aiiiffiifffffghha",
+      "..aaaiifffffffihja",
+      ".....affffffffijja",
+      ".....aifffffffinha",
+      ".....affaiaffaiha.",
+      ".....afiamafiama..",
+      ".....aooapaooapa..",
+      "......aa.a.aa.a..."
+    ]
+  },
+  "miniTail": {
+    "palette": {
+      "a": [
+        33,
+        20,
+        22
+      ],
+      "b": [
+        255,
+        240,
+        168
+      ],
+      "c": [
+        255,
+        206,
+        81
+      ],
+      "d": [
+        190,
+        128,
+        40
+      ],
+      "e": [
+        247,
+        150,
+        196
+      ],
+      "f": [
+        253,
+        253,
+        253
+      ],
+      "g": [
+        206,
+        92,
+        158
+      ],
+      "h": [
+        166,
+        124,
+        232
+      ],
+      "i": [
+        219,
+        214,
+        240
+      ],
+      "j": [
+        136,
+        237,
+        214
+      ],
+      "k": [
+        50,
+        30,
+        26
+      ],
+      "l": [
+        255,
+        190,
+        205
+      ],
+      "m": [
+        171,
+        162,
+        212
+      ],
+      "n": [
+        70,
+        176,
+        176
+      ],
+      "o": [
+        241,
+        181,
+        51
+      ],
+      "p": [
+        152,
+        105,
+        29
+      ]
+    },
+    "rows": [
+      "..a................",
+      ".aba...............",
+      ".acba.aa.a.........",
+      "..acdaeeafa........",
+      "...aceegefha.......",
+      "..afffeffihha......",
+      ".afffffffihja......",
+      ".affkfffffjja..aa..",
+      "afffkflfffjha.aeea.",
+      "afmffffffihhaaegha.",
+      ".aiiiffiifffffghha.",
+      "..aaaiifffffffihhja",
+      ".....affffffffijjja",
+      ".....aifffffffinnha",
+      ".....affaiaffaiaha.",
+      ".....afiamafiama...",
+      ".....aooapaooapa...",
+      "......aa.a.aa.a...."
+    ]
   }
 } as const;

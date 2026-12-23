@@ -233,6 +233,11 @@ test("SOC-03 friends and every request on one screen, and finding players", asyn
   };
   await open(page, "/friends", "friend-requests");
   await shot(page, "15");
+  // The frame a player chose stands around their portrait (change 0052).
+  const { friends } = world.friends;
+  world.friends = { ...world.friends, friends: friends.map((friend, i) => ({ ...friend, look: { ...(friend.look as object), frame: ["loopkeeper:365", "pathfinder:365", "wayfarer:730"][i] } })) };
+  await open(page, "/friends", "friend-requests");
+  await shot(page, "frames");
   // What waits for others is here too, not on a screen of its own.
   world.friends = { ...world.friends, incoming: [], outgoing: [{ friendshipId: "f5", name: "Eva", look: LOOKS.nika, at: Date.now() - 30 * HOUR }] };
   await open(page, "/friends", "sent-requests");
@@ -295,15 +300,22 @@ test("SOC-14 visiting another player's camp", async ({ page }) => {
   await expect(visible(page, "friend-card")).toHaveCount(3);
   await shot(page, "23");
   world.league = { status: "ok", tier: 5 };
-  world.profile = { status: "ok", name: "Jure", look: LOOKS.jure, backdrop: "harvest", pet: null, relation: "none", friendshipId: null };
+  world.profile = { status: "ok", name: "Jure", look: LOOKS.jure, backdrop: "harvest", pet: null, relation: "none", friendshipId: null, title: "pathfinder:5", level: 11, since: 2026, sharedCount: 2,
+    cards: [card("p4", "Jure", "walk", { areaM2: 30_000, silhouette: MAJA }), card("p5", "Jure", "run", { minutes: 41 })] };
   await open(page, "/players/Jure", "profile-league");
   // Only friends and fellow members are told a guild; a stranger's stays unknown, never "No guild".
   await expect(visible(page, "profile-guild")).toHaveCount(0);
   await expect(page.getByText(/no guild/i)).toHaveCount(0);
+  // Change 0052: level, title and open adventures are there without being friends.
+  await expect(page.getByLabel("Level: 11")).toBeVisible();
+  await expect(visible(page, "camp-title")).toHaveText("Pathfinder");
+  await expect(visible(page, "friend-card")).toHaveCount(2);
+  await expect(visible(page, "friend-card").first()).not.toHaveAccessibleName(/shared/);
   await shot(page, "24");
   await page.getByRole("button", { name: "Add friend", exact: true }).click();
   await expect.poll(() => world.calls.filter(({ name }) => name === "friend_request").map(({ body }) => body)).toEqual([{ p_name: "Jure" }]);
   world.league = { status: "hidden" };
+  // A server without open profiles says no more than this; the camp still opens.
   world.profile = { status: "ok", name: "Nika", look: LOOKS.nika, backdrop: "hollow", pet: null, relation: "incoming", friendshipId: "f4" };
   await open(page, "/players/Nika", "player-screen");
   await expect(page.getByRole("button", { name: "Accept request", exact: true })).toBeVisible();

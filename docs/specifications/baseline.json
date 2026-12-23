@@ -36,7 +36,7 @@
       ]
     },
     "NAV": {
-      "digest": "186d559cd484377c0609be682ff7ff85d15e7d643d8c0f04798abda144d4e5f8",
+      "digest": "829ce359cea51cc0f45fdffb7ff8850f03a174ad211ca7c9a26b8cb579aca746",
       "status": "planned",
       "scenarios": [
         "NAV-01",
@@ -418,7 +418,7 @@
       ]
     },
     "FEED": {
-      "digest": "db76855b7d889564ad65d44cc9b9f5bd40dd606fe8f0916576311154b85232bb",
+      "digest": "8526bdc0a058e38a7f37d008c7900c9f30441b374be73464eb38fed111a3088f",
       "status": "planned",
       "scenarios": [
         "FEED-01",
@@ -432,7 +432,8 @@
         "FEED-09",
         "FEED-10",
         "FEED-11",
-        "FEED-12"
+        "FEED-12",
+        "FEED-13"
       ]
     },
     "NOTIFY": {
@@ -550,7 +551,7 @@
       ]
     },
     "SHOWCASE": {
-      "digest": "c66f16d56ed987ed3601a4310c9a565be56cfa094d6e91958c057e7b1271166e",
+      "digest": "b556027e010b437ea50194a6d6a9c72b88174f2a769c603523edb5561b61a8fb",
       "status": "planned",
       "scenarios": [
         "SHOWCASE-01",
@@ -608,7 +609,7 @@
       ]
     },
     "LEAGUES": {
-      "digest": "e1a48965f6847de26dba5361c9469c48fc110da48a369dabe4d7b3124cd3b3a5",
+      "digest": "0f17e3bc30bb46d5478d6165aae24e8f65ce8f2008fb701c290f99b37f68c7d8",
       "status": "planned",
       "scenarios": [
         "LEAGUES-01",
@@ -638,7 +639,7 @@
       ]
     },
     "HIGHLIGHTS": {
-      "digest": "d8d674603147c8dca5959227ac32d6b12da9a84ddfca68abcd03288d55eb2c49",
+      "digest": "ff09452e02f0324a4cf3d5f8da1eafa4efd9e5daf40af2f778c3746b7084547b",
       "status": "planned",
       "scenarios": [
         "HIGHLIGHTS-01",
@@ -687,7 +688,7 @@
       ]
     },
     "PETS": {
-      "digest": "368dda1c3040016d7229386c07fa2449b30cb2e99bfdcbad8f826c3b0b7899df",
+      "digest": "1ef0b3b3510668d0b6d47fbfab15874302e417fd61a5e686effc4d58561ea851",
       "status": "planned",
       "scenarios": [
         "PETS-01",
@@ -696,7 +697,8 @@
         "PETS-04",
         "PETS-05",
         "PETS-06",
-        "PETS-07"
+        "PETS-07",
+        "PETS-08"
       ]
     },
     "PET_CAPTURE": {

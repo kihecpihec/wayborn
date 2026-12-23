@@ -52,7 +52,7 @@ export function SettingsScreen() {
   useFocusEffect(useCallback(() => {
     let live = true;
     void api.sharingPrefs().then(prefs => {
-      if (live && prefs) setSharing(prefs.audience === "friends" ? "Friends" : "Private");
+      if (live && prefs) setSharing(prefs.audience === "everyone" ? "Everyone" : prefs.audience === "friends" ? "Friends" : "Private");
     });
     return () => {
       live = false;
@@ -194,7 +194,6 @@ export function SpecializationScreen() {
 
 export function MapDisplayScreen() {
   const back = useBack();
-  const router = useRouter();
   const { style, setStyle, guildLayer, setGuildLayer } = useMapStyle();
   const choose = (next: "pixel" | "standard") => () => {
     if (next !== style) haptics.selection();
@@ -214,9 +213,6 @@ export function MapDisplayScreen() {
       </View>
       <View style={styles.guildLayer}>
         <SwitchRow testID="pref-guild-layer" title="Guild territory" detail="Show zones you’ve explored" value={guildLayer} onChange={setGuildLayer} />
-      </View>
-      <View style={styles.mapData}>
-        <FlatRow ruled icon="info" title="Map data and licences" height={56} onPress={() => router.push("/profile/about")} />
       </View>
     </PushedScreen>
   );
@@ -292,7 +288,6 @@ const styles = StyleSheet.create({
   styles: { flexDirection: "row", gap: 10, marginTop: 16 },
   territoryHead: { marginTop: 42, marginLeft: 2 },
   guildLayer: { marginTop: 23 },
-  mapData: { marginTop: 58 },
   dataHead: { marginTop: 15, marginLeft: 2 },
   dataRows: { marginTop: 3, gap: 1 },
   licenceHead: { marginTop: 14, marginLeft: 2 },

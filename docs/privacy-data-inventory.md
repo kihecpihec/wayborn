@@ -33,7 +33,7 @@ applied, and no player data has been deleted or migrated (D28).
 | Competitions | `competition_*` | Scores, ranks, rewards | Published ranks survive anonymization (#59, to be reviewed by the owner) | Anonymize, per the competition deletion policy |
 | Scoreboard (SCOREBOARD, inactive) | `scoreboard_rounds`, `scoreboard_scores`, `scoreboard_results`, `account_classes`; boundary tables hold no personal data | Per-round points per municipality and country, which reveal where a player captured; account class | Life of the account; released results are own-only reads. Cross-round local history needs a retention review before any history surface | Delete (cascade); a player deleted before release leaves the ranks |
 | Notifications | `push_tokens`, `push_outbox`, `push_tickets`, `notification_prefs` | Device push token, quiet hours | Token until revoked or the account is deleted; outbox and tickets short-lived (to decide) | Delete |
-| Sharing | `sharing_prefs`, `capture_shares`, `competition_prefs`, `scoreboard_visibility`, `scoreboard_selection`, `scoreboard_homes` | Audience choices | Life of the account | Delete |
+| Sharing | `sharing_prefs`, `capture_shares`, `competition_prefs`, `scoreboard_visibility`, `scoreboard_selection`, `scoreboard_homes` | Audience choices. Since change 0052 the default for new adventures and the league is every signed-in player | Life of the account | Delete |
 | Rate counters | `social_rate`, `submission_rate`, `territory_rate` | Per-player counters | Rolling window; clean old windows | Delete |
 
 ## Compatibility of a 90-day limit

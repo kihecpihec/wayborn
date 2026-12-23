@@ -18,8 +18,8 @@ Tables have row-level security enabled and no client grants.
 | `friends_view()` | Friends, incoming and outgoing requests. |
 | `player_block(p_name)` / `player_unblock(p_name)` / `blocks_view()` | Block management. |
 | `player_report(p_name, p_reason, p_note)` | File a report. |
-| `player_profile(p_name)` | Public profile with look, backdrop, honor shelf and the pet with its name; friends additionally see level, year and shared cards. |
-| `capture_audience_set(p_expedition, p_audience, p_silhouette)` | Share or unshare any own confirmed adventure; the shape is kept only when it captured ground. |
+| `player_profile(p_name)` | Profile with look, title, backdrop, honor shelf, the pet with its name, level, year and the cards shared with everyone. Friends also get the cards shared with friends, and the hour of each instead of the day. |
+| `capture_audience_set(p_expedition, p_audience, p_silhouette)` | Set any own confirmed adventure to `everyone`, `friends` or `private`; the shape is kept only when it captured ground. |
 | `capture_audience_get(p_expedition)` | The player's own audience for one adventure. |
 | `friends_feed(p_before_at, p_before_id, p_limit)` | Friends' cards, keyset pagination (stable under new events). |
 | `inbox_view(p_kind, p_before, p_limit)` / `inbox_unread()` / `inbox_read(p_ids)` | Inbox. |
@@ -71,6 +71,20 @@ after 24 hours. Setup and credentials: `docs/m6-push-setup.md`. Android push is 
    version; testers must install the new build to get M6 at all.
 4. This native build also carries the corrected iOS location purpose string (approved; now in `app.json`).
 5. Operator cleanup: delete read inbox events older than 90 days (statement in the operations file).
+
+## Open profiles (23 December 2026)
+
+Migration `202701020001_open_profiles.sql`, [change 0052](specifications/changes/0052-open-profiles.json). It replaces the
+Friends default below with Everyone.
+
+- `capture_shares` and `sharing_prefs` accept `everyone`. No row in `sharing_prefs` means Everyone. Rows with `chosen = false`
+  move to Everyone, rows with `chosen = true` stay. No row of `capture_shares` changes.
+- `friends_feed`, `friend_story` and `friends_view` treat `everyone` like `friends`. There is no feed of strangers.
+- `profile_league` shows the tier unless the player chose otherwise. `social_look` carries the chosen frame.
+- Deploy it before the app. An app without this change can't read `everyone` and says it couldn't check who sees an
+  adventure. The new app on an older server shows the old profile and can't save Everyone.
+- Rollback: set `everyone` back to `friends` in both tables, restore the two constraints and the index, and restore the
+  functions from their last migrations.
 
 ## Hotfix: automatic sharing and faces (13 December 2026)
 

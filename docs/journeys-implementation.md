@@ -217,7 +217,7 @@ space above them shrinks first on a 59 pt status bar.
 
 Copy follows the frames: "Player name" (onboarding only; Settings and the Map prompt keep "Username"), "Choose
 later", "Find yourself on the map", "Walk, run or cycle to reveal the world. The places you discover stay visible."
-and "Friends can see summaries and zone shapes by default. Change this in Settings."
+and "Everyone can see summaries and zone shapes by default. Change this in Settings." ([open profiles](decisions/next.md#23-december-2026--open-profiles))
 
 ### Deviations
 
@@ -595,7 +595,7 @@ adventure in progress (from Sign out or Delete account) and Delete account follo
 | K01 | Change username | Built |
 | K02 | Specialization, Walker chosen | Built |
 | K03 | Map & display, Pixel, guild territory on | Built |
-| 63 | Activity sharing, Friends | Built |
+| 63 | Activity sharing, Friends | Built. Everyone is a third choice and the default since [open profiles](decisions/next.md#23-december-2026--open-profiles) |
 | 62 | Notifications, quiet hours on | Built (web shows its notice, see deviations) |
 | K04 | Blocked players, one player | Built |
 | 40 | Location | Built (web state, see deviations) |
@@ -1168,7 +1168,7 @@ There is no device evidence yet.
 Ismar approved the contracts on 20 December 2026 (decision register, change 0044). Migration
 `202612250001_league_profile_and_story.sql` adds:
 
-- `league_profile_audience`, defaulting to Only me with no row.
+- `league_profile_audience`, defaulting to Only me with no row. Since [open profiles](decisions/next.md#23-december-2026--open-profiles) no row means Everyone.
 - `league_confirmed_tier`.
 - `league_profile_audience_get` and `league_profile_audience_set`.
 - `profile_league`.

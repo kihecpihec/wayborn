@@ -1,5 +1,6 @@
 // Honors (design/places profile 22, design/journeys P04 to P06): the shelf everyone sees at the camp, then the title, frame,
-// crests and emblems. The title and frame are the player's own choice and only they see them.
+// crests and emblems. The title and frame are the player's own choice: everyone reads the title at their camp, and the frame stands
+// around their small portrait in lists.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -11,8 +12,8 @@ import { pixelated } from "../places/Paper";
 import { UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
 import { AppText, ArtRow, BlockHead, FlatRow, color, haptics, places } from "../ui";
-import { honorName } from "./model";
-import { PATHS, ROMAN, type Path } from "./rules";
+import { honorName, titleName } from "./model";
+import { PATHS, PATH_NAMES, ROMAN, type Path } from "./rules";
 import { ProgressUnavailable } from "./states";
 
 const split = (key: string) => key.split(":") as [Path, string];
@@ -35,18 +36,13 @@ function listed(keys: string[], days: Record<Path, number>, chosen: string | nul
   const rank = (key: string) => (key.startsWith("trial:") ? -1e9 : isPathHonor(key) ? PATHS.indexOf(split(key)[0]) - (days[split(key)[0]] ?? 0) * 10 : 1e9);
   return kept.sort((a, b) => rank(a) - rank(b) || Number(split(b)[1]) - Number(split(a)[1]));
 }
-export const titleName = (key: string) => {
-  const [path, days] = split(key);
-  const name = path[0].toUpperCase() + path.slice(1);
-  return days === "200" ? `Veteran ${name}` : name;
-};
 const frameTier = (key: string) => Math.round(Number(split(key)[1]) / 365);
-export const frameName = (key: string) => `${titleName(`${split(key)[0]}:5`)} ${ROMAN[frameTier(key)] ?? frameTier(key)}`;
+export const frameName = (key: string) => `${PATH_NAMES[split(key)[0]]} ${ROMAN[frameTier(key)] ?? frameTier(key)}`;
 const honorIcon = (key: string) => (key.startsWith("trial:") ? SYMBOL_ICONS.triple_compass : key.startsWith("patch:") ? SYMBOL_ICONS.expedition : SYMBOL_ICONS[split(key)[0]]);
 
 /** A crest or emblem's name in its own list (design/journeys P06): "Triple compass", "Loopkeeper". */
 const emblemName = (key: string) =>
-  key.startsWith("trial:") ? "Triple compass" : key.startsWith("patch:") ? honorName(key) : titleName(`${split(key)[0]}:5`);
+  key.startsWith("trial:") ? "Triple compass" : key.startsWith("patch:") ? honorName(key) : PATH_NAMES[split(key)[0]];
 
 /** The shelf of the Honors section: the same four honors as at the camp. */
 export const honorsScene = (shelf: readonly string[]): PlaceArt => ({
@@ -77,7 +73,7 @@ export function HonorsSection({ bottom }: { bottom: PlaceBottom }) {
       ) : null}
       <View style={title ? styles.rows : undefined}>
         <GearRow testID="honor-title" art={<PixelArt source={SYMBOL_ICONS[title ? split(title)[0] : "loopkeeper"]} />} title="Title"
-          detail={title ? titleName(title) : "None"} height={67} onPress={() => router.push("/profile/honors/title")} />
+          detail={title ? titleName(title) ?? "None" : "None"} height={67} onPress={() => router.push("/profile/honors/title")} />
         <GearRow testID="honor-frame" art={<PixelArt source={FRAME_ART[frame ? split(frame)[0] : "loopkeeper"]} size={44} />} title="Frame"
           detail={frame ? frameName(frame) : "None"} height={67} onPress={() => router.push("/profile/honors/frame")} />
         <GearRow testID="honor-crests" art={<PixelArt source={SYMBOL_ICONS.triple_compass} />} title="Crests and emblems" rule={false}
@@ -110,7 +106,7 @@ export function HonorsScreen() {
     }
   };
   const artOf = (key: string) => (field === "frame" ? FRAME_ART[split(key)[0]] : honorIcon(key));
-  const nameOf = (key: string) => (field === "title" ? titleName(key) : field === "frame" ? frameName(key) : emblemName(key));
+  const nameOf = (key: string) => (field === "title" ? titleName(key) ?? key : field === "frame" ? frameName(key) : emblemName(key));
   // The chosen title or frame; a crest list shows its first crest.
   const shown = view ? (field ? view.appearance[field] : keys[0] ?? null) : null;
   return (

@@ -276,7 +276,7 @@
           "id": "NAV-08",
           "given": "A signed-in player with no adventure under way",
           "when": "open Profile, then Settings, Account, Location, Map & display and Map data and licences, going back each time",
-          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 an Activity sharing row (showing Friends or Private), a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
+          "then": "Account shows the account email and its sign-in method, Location shows the permission status and how to change it, Map data and licences names the map providers and their licences, Settings shows the version and, from M3, a Specialization row with the saved Walker, Runner or Cyclist choice; from M6 an Activity sharing row (showing Everyone, Friends or Private), a Notifications row and a Blocked players row, and no coins, cosmetics, guild or territory settings, and going back returns to Profile",
           "level": "ui"
         }
       ]
@@ -2718,13 +2718,14 @@
       "owner": "Ismar",
       "wave": 6,
       "status": "planned",
-      "goal": "See friends’ captured areas without sharing raw movement by default.",
+      "goal": "See other players' adventures without anyone sharing raw movement.",
       "rules": [
-        "Audience is Private or Friends. Until the audience is verified, show neither as confirmed. Expire cached cards after at most five minutes even if a refresh fails. A public audience is not offered in M6 (D25).",
+        "Audience is Everyone, Friends or Private (change 0052). Everyone means any signed-in player who can open the author's profile. Until the audience is verified, show none as confirmed. Expire cached cards after at most five minutes even if a refresh fails. There is no feed of strangers: the feed holds friends only, and everyone else finds open adventures on the author's profile.",
         "Enforce audience on cards, media and pagination, not only UI.",
         "Show historical zone snapshots; no live tracking or raw route endpoints.",
-        "Activity sharing has a default audience (Friends or Private) chosen in Settings. It is Friends for a new player and stays Private for every player who existed before it was introduced until they choose (D25 amendment). A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default never changes an existing adventure, and an older adventure can still be shared by hand. Automatic sharing needs a display name, respects friendships and blocks, and never blocks or fails an expedition.",
-        "A single shared story (20 December 2026 follow-up): an inbox \"shared an adventure\" opens Activity › Friends on that story. The server returns the card only when the feed would (still shared with Friends, still friends, not blocked); otherwise it says the summary is unavailable without saying why."
+        "Activity sharing has a default audience (Everyone, Friends or Private) in Settings. It is Everyone for every player who never chose, also for players who joined before automatic sharing. A default the player chose stays. A confirmed adventure follows the default automatically; an explicit choice for one adventure always wins and is never overwritten; changing the default, and change 0052 itself, never change an existing adventure. Automatic sharing needs a display name, respects blocks, and never blocks or fails an expedition.",
+        "A single shared story (20 December 2026 follow-up): an inbox \"shared an adventure\" opens Activity › Friends on that story. The server returns the card only when the feed would (still shared with Friends or Everyone, still friends, not blocked); otherwise it says the summary is unavailable without saying why.",
+        "On a profile a friend sees adventures for Everyone and for Friends, and anyone else those for Everyone. Someone who is not a friend gets the day an adventure was shared, never the hour, because hours would show when a player is usually out. Friends are told once per adventure, not again when it opens from Friends to Everyone."
       ],
       "endResult": "A paginated own/friends feed with safe sharing and revocation.",
       "dependencies": [
@@ -2778,14 +2779,14 @@
           "id": "FEED-07",
           "given": "A new player who never chose a sharing default, with a friend",
           "when": "an adventure is confirmed by the server, then the author's device attaches the zone shape",
-          "then": "the default is Friends, the friend sees the card at once as a summary and then with the shape, is notified once in the inbox, a shape cannot be attached to an adventure that is not shared with friends, and an adventure that captured nothing is shared as a summary too",
+          "then": "the default is Everyone, a friend sees the card at once as a summary and then with the shape and is notified once in the inbox, a stranger finds it on the profile and is told nothing, a shape cannot be attached to an adventure that is private, and an adventure that captured nothing is shared as a summary too",
           "level": "integration"
         },
         {
           "id": "FEED-08",
           "given": "A player whose default is Private, then Friends, then Private again",
           "when": "adventures are confirmed and the default is changed",
-          "then": "only adventures confirmed while the default is Friends are shared, changing the default never changes an adventure that exists, an adventure confirmed earlier is not exposed, and anything but Private or Friends is refused",
+          "then": "only adventures confirmed while the default is Friends are shared, changing the default never changes an adventure that exists, an adventure confirmed earlier is not exposed, and anything but Everyone, Friends or Private is refused",
           "level": "integration"
         },
         {
@@ -2798,15 +2799,15 @@
         {
           "id": "FEED-10",
           "given": "A player without a display name, a blocked friend and a stranger",
-          "when": "adventures are confirmed with the default Friends",
-          "then": "nothing is shared without a display name, not even after one is chosen later, the blocked friend and the stranger see and are told nothing, and a shared card carries only its sanctioned fields with an hour-rounded time",
+          "when": "adventures are confirmed with the default Everyone",
+          "then": "nothing is shared without a display name, not even after one is chosen later, the blocked friend sees and is told nothing, the stranger finds the card on the profile only, with its day, and a shared card carries only its sanctioned fields with an hour-rounded time",
           "level": "integration"
         },
         {
           "id": "FEED-11",
           "given": "A signed-in new player",
           "when": "open Settings, then Activity sharing, choose Private, leave and return",
-          "then": "the row shows Friends at first, the screen says what Friends shares and that earlier adventures are unchanged, and the Private choice is kept on return",
+          "then": "the row shows Everyone at first, the screen says what Everyone shares and that earlier adventures are unchanged, and the Private choice is kept on return",
           "level": "ui"
         },
         {
@@ -2814,6 +2815,13 @@
           "given": "A friend's shared adventure opened from the inbox",
           "when": "the author makes it private, the friendship ends or either player blocks the other",
           "then": "the single-story read returns unavailable without the reason, and the app shows Summary unavailable with Back to friends instead of any part of the card",
+          "level": "integration"
+        },
+        {
+          "id": "FEED-13",
+          "given": "An author with one adventure for everyone, one for friends and one private, a friend and a stranger",
+          "when": "both open the author's profile, then the author opens the second to everyone, makes it private and blocks the stranger",
+          "then": "the friend sees two and the stranger one, each with its matching count; the opened one reaches the stranger without a second notice to the friend; the closed one is gone at the next read; and the block hides the whole profile in both directions",
           "level": "integration"
         }
       ]
@@ -3489,7 +3497,7 @@
         "Six backdrops: Sunward Meadow free; Beacon Coast at level 10; Frost Pass at level 50; Bloom Grove at 20 Pathfinder days; Harvest Ridge at 20 Wayfarer days; Hollow Ruins at 20 Loopkeeper days. Unlocks are permanent, automatic and retroactive; one backdrop applies to every character showcase.",
         "Nothing is equipped without an explicit save. A save with any unowned or unknown choice changes nothing. Simultaneous unlocks form one skippable receipt that counts equipment and backdrops separately.",
         "Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.",
-        "An authorized full character profile shows only the worn look, its palettes, the equipped backdrop and the honor shelf. Inventory, unlock history, days, titles, frames and entrance settings stay private.",
+        "An authorized full character profile shows the worn look, its palettes, the equipped backdrop, the honor shelf and the title the player chose (change 0052). The frame they chose stands only around their small round portrait, in every list that shows it, never at the camp or on the map. Inventory, unlock history, days, entrance settings, and titles and frames that were earned but not chosen stay private.",
         "The honor shelf holds the Loopkeeper, Pathfinder and Wayfarer emblems and the Triple compass crest a player has earned, in the order they were earned, at most four. Everyone who can open the profile sees it, without dates, day counts or how each was earned. There is no setting. A player without honors has no shelf for others and an empty one in their own camp.",
         "Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.",
         "Level replay, trial and late-confirmation screens state only what confirmed grants and adventures record. A replay pays nothing and gives no haptic.",
@@ -3527,7 +3535,7 @@
           "id": "SHOWCASE-04",
           "given": "another player and a blocked player",
           "when": "they open an owner's profile",
-          "then": "show only look, palettes, backdrop and the honor shelf, and nothing once blocked",
+          "then": "show only look, palettes, backdrop, honor shelf, level, the chosen title and the chosen frame for the small portrait, nothing of them before they are chosen, and nothing once blocked",
           "level": "integration"
         },
         {
@@ -3597,7 +3605,7 @@
           "id": "SHOWCASE-14",
           "given": "a player with two path emblems, the trial crest, crests of levels, titles and frames, and a player with none",
           "when": "a stranger opens both profiles and each player opens their own camp",
-          "then": "list the three honors in the order they were earned to both of them, without dates, days, titles or frames, and an empty shelf for the other player",
+          "then": "list the three honors in the order they were earned to both of them, without dates or days, no title that was earned but not chosen, and an empty shelf for the other player",
           "level": "integration"
         }
       ]
@@ -3869,7 +3877,7 @@
         "Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.",
         "Every player automatically enters each active league round, including the round in progress and mid-round sign-ups. No join or leave choice. Keep existing seats and guild rosters fixed. Group after previous review, count from the start, seed by tier with target 30 and add later players without moving peers. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.",
         "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.",
-        "Profile league audience (20 December 2026 follow-up): Only me by default for every player, Friends or Everyone by the player's own choice in Settings › Standings. A profile shows only the player's current confirmed player-league tier (the seat while a round runs, the reviewed result after release), never the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship; Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows no badge, never Bronze. The choice never changes standings or enrollment."
+        "Profile league audience (change 0052 replaces the default of 20 December 2026): Everyone until the player chooses Friends or Only me in Settings › Standings. A choice made earlier stays. A profile shows only the player's current confirmed player-league tier (the seat while a round runs, the reviewed result after release), never the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship; Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows no badge, never Bronze. The choice never changes standings or enrollment."
       ],
       "endResult": "One reviewed transition per player and round with private history and visible cut lines.",
       "dependencies": [
@@ -3962,9 +3970,9 @@
         },
         {
           "id": "LEAGUES-13",
-          "given": "A player who never chose and a player who chose Everyone without a seat this round",
+          "given": "A seated Silver player who never chose and a player who chose Everyone without a seat this round",
           "when": "any signed-in player opens either profile",
-          "then": "neither shows a league badge; nothing defaults to Bronze and the second player's choice is kept for later rounds",
+          "then": "the first shows Silver; the second shows no league badge, nothing defaults to Bronze, and the choice is kept for later rounds",
           "level": "integration"
         },
         {
@@ -4036,8 +4044,8 @@
       "goal": "Choose what recognition others can see.",
       "rules": [
         "Planning only. Approval rows R2 (08) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for HIGHLIGHTS. Targets under prototype/map/src unless qualified — social/, showcase/, player_profile.",
-        "Change 0051: the path emblems and the trial crest stand on the honor shelf of SHOWCASE, which everyone who can open the profile sees. They need no choice here. This feature covers only level, best tier, title and frame, which stay private until R2 is approved.",
-        "Requires an explicit SHOWCASE privacy amendment. Private selection(user,slot 1..3,grant,audience) unique per user/slot and user/grant with same-owner FK. Save full versioned set plus separate level, best tier, title and frame toggles through showcase_set. Default all new publication off. Limit audience to friends or explicit public. No municipality, streak dates, inventory or implied activity sharing. Revalidate grants and relation on reads. Preserve existing friend fields.",
+        "Changes 0051 and 0052: the honor shelf, the level, the chosen title and the current league are shown to everyone who can open the profile, the chosen frame on small portraits. They need no choice here. This feature covers only the best tier, which stays private until R2 is approved, and up to three highlights.",
+        "Requires an explicit SHOWCASE privacy amendment. Private selection(user,slot 1..3,grant,audience) unique per user/slot and user/grant with same-owner FK. Save full versioned set plus a separate best tier toggle through showcase_set. Default all new publication off. Limit audience to friends or explicit public. No municipality, streak dates, inventory or implied activity sharing. Revalidate grants and relation on reads. Preserve existing friend fields.",
         "Scope recognition consent to the surface and field. Never copy a profile toggle to geographic or league visibility."
       ],
       "endResult": "Only selected verified honors reach their permitted audience.",
@@ -4062,9 +4070,9 @@
         },
         {
           "id": "HIGHLIGHTS-03",
-          "given": "a private best tier and a single public frame",
+          "given": "a private best tier and one public highlight",
           "when": "a stranger opens profile and standings",
-          "then": "only the selected frame appears on the profile, with no tier, local rank or inferred publication on the board",
+          "then": "only the selected highlight appears on the profile, with no best tier, local rank or inferred publication on the board",
           "level": "integration"
         }
       ]
@@ -4303,10 +4311,10 @@
         "Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, economy/CustomizeScreen.tsx, map/MapHome.tsx and progression_view.",
         "Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. The first pet is the unicorn, unlocked at confirmed level 5 via reward_grants beside the existing Field satchel, with one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate or automatic equip. Owning or equipping a pet changes no stat, movement, reward or rank. Its only ability is PET_CAPTURE.",
         "Reward or Customize → Equipment → Pet → preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only the equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).",
-        "The unicorn stands beside the player's own character, except while it is on a trip (PET_CAPTURE), when it stands on the trail around the ground it was sent to. Only its own player sees that. It is a still during an active recording and always with Reduce Motion.",
+        "The unicorn stands beside the player's own character, except while it is on a trip (PET_CAPTURE), when it stands on the trail around the ground it was sent to. Only its own player sees that. At rest it blinks, flicks an ear, looks down and swishes its tail, and in its meadow it hops: whole poses drawn from the approved stills, about 14 seconds a round. It is a still during an active recording, on a hidden screen and always with Reduce Motion.",
         "Omitted pet fields are unchanged. Only a confirmed explicit unequip clears the loadout.",
         "A player names each pet they own with pet_rename(pet, name), as often as they like: 1 to 16 letters, numbers and single spaces, with accented Latin letters, trimmed and not unique. The words refused in usernames are refused in every word of the name, also with accents or spaces between the letters. A pet without a name is called by its kind. Everyone who can open the profile sees the name of the equipped pet. Lock-screen alerts never carry it. An operator can clear a name.",
-        "Approved design/pets/Pets.fig, screens.json and trips.json frame IDs and 2× review exports 01–03, 05, 06 and T11, which replaces 04. The still art and the trail of a trip are approved. Any other animation needs its own art approval."
+        "Approved design/pets/Pets.fig, screens.json and trips.json frame IDs and 2× review exports 01–03, 05, 06 and T11, which replaces 04. The still art and the trail of a trip are approved. Ismar asked for the animation at rest on 23 December 2026. Any other animation needs its own art approval."
       ],
       "endResult": "One saved pet appears consistently on authorized surfaces.",
       "dependencies": [
@@ -4363,6 +4371,13 @@
           "when": "they are saved",
           "then": "refuse each one with its reason and keep the earlier name",
           "level": "integration"
+        },
+        {
+          "id": "PETS-08",
+          "given": "the unicorn at rest in the camp, in its meadow and beside the player on the map",
+          "when": "a round of its motion passes, then an adventure records or Reduce Motion is on",
+          "then": "it shows whole poses in the approved colours, is mostly at rest, hops only in the meadow, and is the approved still in the other two cases",
+          "level": "domain"
         }
       ]
     },

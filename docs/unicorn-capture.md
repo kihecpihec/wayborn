@@ -45,7 +45,6 @@ Still open:
 - A speed limit.
 - Hanan's review of position spoofing and fairness. A modified app can still claim any position, and that now also earns rank.
 - Whether captures bought with Gems should ever rank.
-- An idle animation.
 - A notification switch for pets alone. Trips follow Allow notifications and quiet hours.
 
 ## Differences from the frames

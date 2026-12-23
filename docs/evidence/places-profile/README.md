@@ -14,10 +14,11 @@ Each pair puts the approved frame on the left and Chromium on the right, at 390 
 | 21, 22 | [collection.jpg](collection.jpg) | |
 | 23, 26, 27 | [meadow.jpg](meadow.jpg) | |
 | 24 | [settings.jpg](settings.jpg) | |
-| Shop 25 to 27, a visitor's view, a trip, choosing a pet | [gear.jpg](gear.jpg) | Built only |
+| Shop 25 to 27, your title, two visits, a trip, choosing a pet | [gear.jpg](gear.jpg) | Built only |
 | Rewards and "Reach level 5" | [recolored.jpg](recolored.jpg) | Built only. Same layout as before, new colors. |
+| Your title, a stranger's visit, frames in the friends list, the default for adventures | [open-profiles.jpg](open-profiles.jpg) | Built only |
 | Pages under Settings | [pages.jpg](pages.jpg) | Built only. Same layout as before, new colors. |
 
 Frame 11 has no page of its own: a level's reward opens the piece, as in gear.jpg.
 
-Reproduce from `prototype/map`, with `SUPABASE_WORKDIR` set to a disposable stack and `PLACES_SHOTS` to an output directory: `npx playwright test ui/places-profile.spec.ts`. Set `PLACES_SIZE=375x667` for another phone. All ten cases also passed at 375 × 667 and 430 × 932.
+Reproduce from `prototype/map`, with `SUPABASE_WORKDIR` set to a disposable stack and `PLACES_SHOTS` to an output directory: `npx playwright test ui/places-profile.spec.ts`. Set `PLACES_SIZE=375x667` for another phone. Before open profiles, all ten cases also passed at 375 × 667 and 430 × 932.

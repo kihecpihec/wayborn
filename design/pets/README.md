@@ -44,6 +44,15 @@ Finding your spot, Already yours, Offline and Checking keep frames 16 to 19, wit
 - Reach grows from 20 m to 30 m, one metre per step, after 5, 10, 20, 30, 40, 50, 65, 80, 95 and 105 km: 500 km in total, about six months at 20 km a week. Cycling counts for a third. Trips earn no growth.
 - At 30 m a trip takes about 4.7 places instead of 3.2.
 
+## At rest
+
+Ismar asked on 23 December 2026 that the unicorn doesn't just stand still. These poses wait for his look. [Poses](rest-poses.png) · [One round](rest.gif)
+
+- It blinks, flicks an ear, looks down and swishes its tail. In its meadow it also hops. One round takes about 14 seconds, and for most of it the unicorn just stands.
+- The small unicorn on the map, by the campfire and at the Goals board blinks and swishes its tail.
+- Every pose moves pixels of the approved stills and adds no color ([script](../../prototype/map/tools/buildPetIdleArt.py)).
+- It stays still while an adventure records, on hidden screens and with Reduce Motion.
+
 ## Reach
 
 A map place (H3 resolution 11) covers about 2,180 m² here, more than the 1,257 m² inside a 20 m circle. In 20,000 random positions around Maribor:

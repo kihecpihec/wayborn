@@ -443,23 +443,58 @@ test("The meadow: your unicorn has the name you gave it", async ({ page }) => {
   await shot(page, "pet-locked");
 });
 
-test("Visitors see the shelf and the unicorn's name, and nothing else that is yours", async ({ page }) => {
+test("Visitors see your progress, title, shelf and the unicorn's name", async ({ page }) => {
   const { world } = await start(page);
   const visited = {
-    status: "ok", name: "Maja", look: wearing, backdrop: "bloom", pet: "unicorn", petName: "Biscuit", shelf: SHELF.slice(0, 2), relation: "none", friendshipId: null,
+    status: "ok", name: "Maja", look: { ...wearing, frame: "loopkeeper:730" }, backdrop: "bloom", pet: "unicorn", petName: "Biscuit", shelf: SHELF.slice(0, 2), relation: "none", friendshipId: null,
+    title: "loopkeeper:200", level: 24, since: 2026, sharedCount: 1,
+    cards: [{ id: "p1", author: "Maja", look: wearing, mode: "run", areaM2: null, minutes: 41, distanceM: 6_400, newCells: 9, sharedAt: Date.now(), silhouette: null }],
   };
   world.profile = visited as unknown as Profile;
   await open(page, "/players/Maja", "camp-pet");
   await expect(visible(page, "camp-pet")).toContainText("Biscuit");
   await expect(page.getByLabel(/Loopkeeper emblem.*Wayfarer emblem/).filter({ visible: true })).toHaveCount(1);
-  await expect(page.getByText(/On a trip|Veteran/)).toHaveCount(0);
+  await expect(page.getByText(/On a trip/)).toHaveCount(0);
+  await expect(visible(page, "camp-title")).toHaveText("Veteran Loopkeeper");
+  await expect(page.getByLabel("Level: 24")).toBeVisible();
+  await expect(visible(page, "friend-card")).toHaveCount(1);
   await shot(page, "visit");
   // Nobody named it, and there is nothing on the shelf: no shelf at all.
-  world.profile = { ...visited, petName: null, shelf: [] } as unknown as Profile;
+  world.profile = { ...visited, look: wearing, title: null, petName: null, shelf: [], cards: [], sharedCount: 0 } as unknown as Profile;
   await open(page, "/players/Maja", "camp-pet");
   await expect(visible(page, "camp-pet")).toContainText("Unicorn");
   await expect(page.getByLabel(/emblem/).filter({ visible: true })).toHaveCount(0);
+  await expect(visible(page, "camp-title")).toHaveCount(0);
   await shot(page, "visit-new");
+});
+
+test("Your title stands at your own camp too", async ({ page }) => {
+  const { world, phone } = await start(page);
+  confirmed(phone, NOW);
+  world.progression.appearance = { ...wearing, title: "loopkeeper:200", frame: "loopkeeper:730" };
+  await open(page, "/profile", "camp-title");
+  await expect(visible(page, "camp-title")).toHaveText("Veteran Loopkeeper");
+  await shot(page, "titled");
+});
+
+test("The unicorn moves at rest and is the still with Reduce Motion", async ({ page }) => {
+  const { phone } = await start(page);
+  confirmed(phone, NOW);
+  await open(page, "/profile/pet", "living-pet");
+  /** Which pose shows, and how high it is. */
+  const pose = () => visible(page, "living-pet").evaluate((box) => {
+    const at = [...box.children].findIndex((child) => getComputedStyle(child).opacity !== "0");
+    return `${at}:${Math.round(box.children[at].getBoundingClientRect().top - box.getBoundingClientRect().top)}`;
+  });
+  const poses = new Set<string>();
+  for (const end = Date.now() + 15_000; Date.now() < end; await page.waitForTimeout(40)) poses.add(await pose());
+  expect([...poses].filter((p) => p.endsWith(":0")).length).toBeGreaterThanOrEqual(5);
+  expect([...poses].some((p) => !p.endsWith(":0"))).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(300);
+  const still = new Set<string>();
+  for (let i = 0; i < 40; i++, await page.waitForTimeout(100)) still.add(await pose());
+  expect([...still]).toEqual(["0:0"]);
 });
 
 test("New rewards open in the colors of the place they belong to", async ({ page }) => {

@@ -1,9 +1,9 @@
 // Another player's profile (SOC-14): a visit to their camp (design/places activity 23 to 26).
-// The read is `player_profile` (docs/m6-social.md): display name, look, scene, honor shelf, named companion, relation, guild and, for
-// friends only, level, start year and shared adventures. The league comes from `profile_league` (LEAGUES-12/13): the
-// player's current tier only when they let you see it; it never opens their race. The guild comes only for friends and
-// fellow members (decision 11), so a stranger's missing guild is unknown and nothing is said about it.
-import { useState } from "react";
+// The read is `player_profile` (docs/m6-social.md): display name, look with its frame, title, scene, honor shelf, named
+// companion, relation, level, start year and the adventures this viewer may see. The league comes from `profile_league`
+// (LEAGUES-12/13), unless the player hides it; it never opens their race. The guild comes only for friends and fellow
+// members (decision 11), so a stranger's missing guild is unknown and nothing is said about it.
+import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
@@ -12,11 +12,11 @@ import { modeLabel } from "../activityMode";
 import { normalizeAvatar } from "../avatar/appearance";
 import { useGuild } from "../guild/GuildProvider";
 import { knownPet } from "../pets/art";
-import { CampFacts, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
+import { CampFacts, CampTitle, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { scoreboardApi } from "../scoreboard/api";
 import { leagueTier } from "../scoreboard/leagueTier";
-import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, color, layout, usePlaceTheme } from "../ui";
+import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, color, layout } from "../ui";
 import { ago, cardStats } from "./model";
 import { ActionMenu, SharedZone, confirmRemoveFriend } from "./parts";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
@@ -116,14 +116,16 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
         const message = notice || safety.message;
         return (
           <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
+            <CampTitle visit title={ok.title} />
             {ok.shelf?.length ? <ShelfLabel shelf={ok.shelf} /> : null}
             {knownPet(ok.pet) ? <PetTag name={ok.petName ?? "Unicorn"} /> : null}
             {facts.length ? <CampFacts facts={facts} large={large} /> : null}
             {message ? <AppText accessibilityLiveRegion="polite" tone={notice ? "textDanger" : "textSecondary"} align="center" style={styles.notice}>{message}</AppText> : null}
-            {ok.relation === "friend" ? <Shared profile={ok} /> : (
-              <Stranger profile={ok} alone={!facts.length} busy={busy} onAdd={() => void act(() => api.request(ok.name))}
+            {/* A server before open profiles tells only friends the rest. */}
+            <Shared profile={ok} befriend={ok.relation === "friend" ? null : (
+              <Befriend profile={ok} busy={busy} onAdd={() => void act(() => api.request(ok.name))}
                 onAccept={ok.friendshipId ? () => void act(() => api.respond(ok.friendshipId!, true)) : undefined} />
-            )}
+            )} />
             {safety.picker}
           </UnderScene>
         );
@@ -134,14 +136,15 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
 
 type Known = Extract<Profile, { status: "ok" }>;
 
-/** 23: what a friend lets you see. */
-function Shared({ profile }: { profile: Known }) {
+/** 23: their progress and adventures, the same for everyone; someone you don't know yet can be added in between. */
+function Shared({ profile, befriend }: { profile: Known; befriend: ReactNode }) {
+  if (!profile.cards) return befriend;
   const totals = [
     { value: String(profile.level ?? 1), label: "Level" },
     { value: profile.since ? String(profile.since) : "–", label: "Since" },
     { value: String(profile.sharedCount ?? 0), label: "Shared" },
   ];
-  const cards = profile.cards ?? [];
+  const { cards } = profile;
   return (
     <Appear>
       <View style={styles.totals}>
@@ -152,42 +155,30 @@ function Shared({ profile }: { profile: Known }) {
           </View>
         ))}
       </View>
-      <View style={styles.sharedHead}><BlockHead large title="Shared with friends" /></View>
-      {cards.length ? cards.map((card, i) => <SharedRow key={card.id} card={card} last={i === cards.length - 1} />)
+      {befriend}
+      <View style={styles.sharedHead}><BlockHead large title="Adventures" /></View>
+      {cards.length ? cards.map((card, i) => <SharedRow key={card.id} card={card} friend={profile.relation === "friend"} last={i === cards.length - 1} />)
         : <AppText variant="placeLine" tone="textSecondary" style={styles.nothing}>Nothing shared yet.</AppText>}
     </Appear>
   );
 }
 
-/** One adventure a friend shared: its mode, "3 ha · 38 min" and the shape of its zone when it has one. */
-function SharedRow({ card, last }: { card: Card; last: boolean }) {
+/** One adventure they share: its mode, "3 ha · 38 min" and the shape of its zone when it has one. */
+function SharedRow({ card, friend, last }: { card: Card; friend: boolean; last: boolean }) {
   const stats = cardStats(card);
   const facts = [stats.area ?? stats.distance, stats.duration];
   return (
     <FlatRow testID="friend-card" ruled small rule={!last} ruleInset={54} height={64} leading={<ModeArt mode={card.mode} size={40} />}
       title={modeLabel(card.mode)} detail={facts.join("  ·  ")} trailing={<SharedZone card={card} />}
-      accessibilityLabel={`${modeLabel(card.mode)}, ${facts.join(", ")}, shared ${ago(card.sharedAt)}`} />
+      accessibilityLabel={`${modeLabel(card.mode)}, ${facts.join(", ")}${friend ? `, shared ${ago(card.sharedAt)}` : ""}`} />
   );
 }
 
 /** 24, 25: someone who is not a friend yet. */
-function Stranger({ profile, alone, busy, onAdd, onAccept }: { profile: Known; alone: boolean; busy: boolean; onAdd: () => void; onAccept?: () => void }) {
-  const place = usePlaceTheme();
-  return (
-    <Appear style={styles.stranger}>
-      <View style={[styles.lock, { marginTop: alone ? 50 : 36, backgroundColor: place?.surface }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Icon name="lock" size={23} color={place?.icon} />
-      </View>
-      <AppText variant="campPrivate" align="center" accessibilityRole="header" style={styles.privateTitle}>Only friends see shared adventures</AppText>
-      <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.privateLine}>
-        {`Add ${profile.name} to see their level and the adventures they choose to share.`}
-      </AppText>
-      <View style={[styles.room, !alone && styles.roomUnderFacts]} />
-      {profile.relation === "none" ? <Button label="Add friend" icon="personAdd" loading={busy} onPress={onAdd} style={styles.button} />
-        : profile.relation === "incoming" && onAccept ? <Button label="Accept request" icon="personAdd" loading={busy} onPress={onAccept} style={styles.button} />
-        : <Button variant="secondary" label="Request sent" icon="check" disabled onPress={() => undefined} style={styles.button} />}
-    </Appear>
-  );
+function Befriend({ profile, busy, onAdd, onAccept }: { profile: Known; busy: boolean; onAdd: () => void; onAccept?: () => void }) {
+  if (profile.relation === "none") return <Button label="Add friend" icon="personAdd" loading={busy} onPress={onAdd} style={styles.button} />;
+  if (profile.relation === "incoming" && onAccept) return <Button label="Accept request" icon="personAdd" loading={busy} onPress={onAccept} style={styles.button} />;
+  return <Button variant="secondary" label="Request sent" icon="check" disabled onPress={() => undefined} style={styles.button} />;
 }
 
 const styles = StyleSheet.create({
@@ -199,12 +190,5 @@ const styles = StyleSheet.create({
   total: { flex: 1, gap: 1 },
   sharedHead: { marginTop: 24, marginBottom: 6 },
   nothing: { paddingVertical: 12 },
-  // The lock at 496 (466 without facts), the title 16 under it, the line 11 lower, the button at 684 where there is room.
-  stranger: { flexGrow: 1 },
-  lock: { width: 56, height: 56, borderRadius: 28, alignSelf: "center", alignItems: "center", justifyContent: "center" },
-  privateTitle: { marginTop: 16 },
-  privateLine: { marginTop: 11, maxWidth: 270, alignSelf: "center" },
-  room: { flexGrow: 1, minHeight: 18, maxHeight: 71 },
-  roomUnderFacts: { maxHeight: 41 },
-  button: { minHeight: 50 },
+  button: { minHeight: 50, marginTop: 18 },
 });

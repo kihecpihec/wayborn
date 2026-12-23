@@ -154,7 +154,7 @@ export function LocationRoute() {
           Only adventures record your route, even with the screen locked. Your route stays private.
         </AppText>
         <View style={styles.notice}>
-          <InfoNotice icon="friends" iconColor={color.success} minHeight={78} text="Friends can see summaries and zone shapes by default. Change this in Settings." />
+          <InfoNotice icon="friends" iconColor={color.success} minHeight={78} text="Everyone can see summaries and zone shapes by default. Change this in Settings." />
         </View>
         <View style={styles.placeActions}>
           <Button label="Allow location access" icon="locate" onPress={allow} loading={busy} />

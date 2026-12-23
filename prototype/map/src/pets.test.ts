@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { knownPet, petSize, petUri } from "./pets/art";
+import { UNICORN } from "./pets/art.generated";
+import { REST_ART, idleRound, restBeats } from "./pets/idle";
 import { cellToBoundary } from "h3-js";
+import { locationMessage } from "./map/mapMessages";
 import { tripTrailSource } from "./map/tripTrail";
 import {
   grownPet, kmToGrow, kmTogether, leftLabel, minutesLeft, petFix, previewCapture, previewLine, quarters, resultLine, sheetState, steadyFix,
@@ -192,7 +195,7 @@ test("PET_GROWTH-04 only the pet that is with the player, and only a reach not s
 test("only a pet this app can draw is shown", () => {
   assert.equal(knownPet("unicorn"), "unicorn");
   assert.equal(knownPet("dragon"), null);
-  for (const art of ["big", "mini", "face", "stride", "gather"] as const) {
+  for (const art of ["big", "mini", "face", "stride", "gather", "bigBlink", "bigEar", "bigNod", "bigLow", "bigTail", "bigSwish", "miniBlink", "miniTail"] as const) {
     const { width, height } = petSize(art);
     assert.ok(width > 8 && height > 8);
     assert.match(petUri(art), /^data:image\/png;base64,/);
@@ -208,4 +211,33 @@ test("the level 5 reward is one screen about the unicorn; a longer list stays a 
   assert.equal(petReceipt(buildReceipt([level, pack, pet])!), "unicorn");
   assert.equal(petReceipt(buildReceipt([level, pack])!), null);
   assert.equal(petReceipt(buildReceipt([grant(4, "coins", "4", "level:4:coins", 12), level, pack, pet])!), null);
+});
+
+test("PETS-08 at rest the unicorn moves in whole poses, hops only where it may, and its small art only blinks and swishes", () => {
+  const total = (poses: readonly { ms: number }[]) => poses.reduce((sum, { ms }) => sum + ms, 0);
+  const open = idleRound("big", true), camp = idleRound("big"), small = idleRound("mini");
+  assert.equal(total(open), total(camp));
+  assert.equal(total(camp), total(small));
+  assert.ok(open.some(({ lift }) => lift > 0));
+  assert.ok([...camp, ...small].every(({ lift }) => lift === 0));
+  assert.deepEqual([...new Set(small.map(({ art }) => art))].sort(), ["mini", "miniBlink", "miniTail"]);
+  for (const poses of [open, camp, small]) {
+    assert.equal(poses[0].lift, 0);
+    assert.ok(poses.every(({ ms }) => ms >= 80), "slow enough to read");
+    // Mostly at rest: a companion, not a distraction.
+    assert.ok(total(poses.filter(({ art, lift }) => (art === "big" || art === "mini") && !lift)) > total(poses) / 2);
+  }
+  // On the map it rests only while nothing records and motion is allowed.
+  const onMap = (more: object) => locationMessage({ point: null, path: [], recenter: 0, pixel: true, pet: "unicorn", ...more } as never).rest;
+  assert.equal(onMap({ phase: "idle" })?.art.length, REST_ART.length);
+  for (const more of [{ phase: "recording" }, { phase: "paused" }, { phase: "idle", reduceMotion: true }, { phase: "idle", pet: null }]) assert.equal(onMap(more), null);
+  assert.ok(restBeats.every(([art, ms]) => art >= 0 && art < REST_ART.length && ms > 0));
+});
+
+test("PETS-08 every idle pose keeps the approved colours and stands where the still stands", () => {
+  const colours = (art: "big" | "mini" | "bigSwish" | "bigLow" | "miniTail") => new Set(Object.values(UNICORN[art].palette).map((rgb) => rgb.join()));
+  for (const [pose, still] of [["bigSwish", "big"], ["bigLow", "big"], ["miniTail", "mini"]] as const) {
+    for (const rgb of colours(pose)) assert.ok(colours(still).has(rgb), `${pose}: ${rgb}`);
+    assert.equal(petSize(pose).height, petSize(still).height);
+  }
 });

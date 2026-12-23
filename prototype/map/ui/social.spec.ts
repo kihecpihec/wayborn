@@ -140,19 +140,20 @@ test('NOTIFY-10: Show on map is offered only for revealed ground', async ({ page
   await admin.auth.admin.deleteUser(taker.id);
 });
 
-// FEED-11: the default audience for new adventures, chosen in Settings. A new account starts with Friends, says what that
+// FEED-11: the default audience for new adventures, chosen in Settings. A new account starts with Everyone, says what that
 // shares and that earlier adventures are unchanged, and a change to Private is kept.
-test('FEED-11: Activity sharing defaults to Friends for a new player and a change is kept', async ({ page }) => {
+test('FEED-11: Activity sharing defaults to Everyone for a new player and a change is kept', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await stubGps(page, 'forbid');
   await register(page);
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: /Settings/ }).first().click();
-  await expect(page.getByTestId('settings-sharing')).toContainText('Friends');
+  await expect(page.getByTestId('settings-sharing')).toContainText('Everyone');
   await page.getByTestId('settings-sharing').click();
   const screen = page.getByTestId('sharing-screen');
-  await expect(screen.getByTestId('sharing-friends')).toBeChecked();
+  await expect(screen.getByTestId('sharing-everyone')).toBeChecked();
+  await expect(screen.getByText('Anyone who opens your profile can see summaries of new adventures', { exact: false })).toBeVisible();
   // design/journeys 63: routes stay private and earlier adventures keep their own settings.
   await expect(screen.getByText('Routes and live locations stay private. Earlier adventures keep their settings.', { exact: true })).toBeVisible();
   await screen.getByTestId('sharing-private').click();
@@ -265,11 +266,11 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await expect(sheet.getByTestId('result-capture')).toContainText('+70 XP');
   await expect(sheet.getByTestId('result-total')).toContainText('+110 XP');
   await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
-  // The row opens "Share this walk" with Friends and Private (design/journeys E12).
-  await sheet.getByText('Shared with friends').click();
+  // The row opens "Share this walk" with Everyone, Friends and Private (design/journeys E12).
+  await sheet.getByText('Everyone can see this').click();
   const share = page.getByTestId('share-sheet');
   await expect(share.getByText('Share this walk')).toBeVisible();
-  await expect(share.getByRole('menuitem', { name: 'Private' })).toBeVisible();
+  for (const name of ['Everyone', 'Friends', 'Private']) await expect(share.getByRole('menuitem', { name })).toBeVisible();
   await share.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(share).toBeHidden();
   for (const [width, height] of [
@@ -288,10 +289,10 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await page.route('**/rpc/capture_audience_get', (route) =>
     route.fulfill({ status: 400, json: { message: 'offline' } }),
   );
-  await sheet.getByText('Shared with friends').click();
+  await sheet.getByText('Everyone can see this').click();
   await share.getByRole('menuitem', { name: 'Private' }).click();
   await expect(sheet.getByRole('button', { name: 'Retry sharing check' })).toBeVisible();
-  await expect(sheet.getByText('Shared with friends')).toHaveCount(0);
+  await expect(sheet.getByText('Everyone can see this')).toHaveCount(0);
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
   await page.goto('/adventure/unknown');
   await expect(page.getByText('Recovery unavailable')).toBeVisible();

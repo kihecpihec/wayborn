@@ -149,7 +149,7 @@ Ismar confirmed seven ranks and eight 14-day competitions for the two ladders, l
 
 Ismar approved building the Journeys frames S16, L01, L02 and J08 together with the contracts they need. See [change 0044](../specifications/changes/0044-league-profile-and-single-story.json).
 
-- **League on profiles (LEAGUES-12, LEAGUES-13).** Each player chooses who sees their current player league on their profile: Only me (the default for every player, new and existing), Friends or Everyone, in Settings › Standings. A profile shows only the current confirmed player tier: the seat while a round runs, the reviewed result after release. It never shows the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship, and Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows nothing, never Bronze. The choice never changes standings or enrollment. This is a separate opt-in field, not a HIGHLIGHTS or SHOWCASE item, and it publishes nothing until the player chooses.
+- **League on profiles (LEAGUES-12, LEAGUES-13).** (The default is Everyone since [open profiles](#23-december-2026--open-profiles).) Each player chooses who sees their current player league on their profile: Only me (the default for every player, new and existing), Friends or Everyone, in Settings › Standings. A profile shows only the current confirmed player tier: the seat while a round runs, the reviewed result after release. It never shows the guild league, group, peers, points, place, municipality or projected movement. Friends means an accepted friendship, and Everyone means any signed-in player allowed to open the profile. Blocks hide it in both directions. Missing or unseated shows nothing, never Bronze. The choice never changes standings or enrollment. This is a separate opt-in field, not a HIGHLIGHTS or SHOWCASE item, and it publishes nothing until the player chooses.
 - **Single shared story (FEED-12).** An inbox "shared an adventure" item opens Activity › Friends on that story. The server returns the card only under the feed's own rules (still shared with Friends, still friends, not blocked). Otherwise the app shows "Summary unavailable" without saying which condition failed.
 - **Migration and rollback.** Additive migration `202612250001_league_profile_and_story.sql`: one audience column defaulting to Only me, a setter, a profile league read and a single-story read. Rollback: drop the three functions and the column. No other data changes.
 
@@ -185,7 +185,7 @@ The decisions above govern the rows below where settled. Other proposals remain 
 | L2 | Use national points and the movement rule above. No mid-round replacement. | Monitor strategic inactivity and uncontested promotions. |
 | L3 | Own best and textual badge for round recognition. Season rewards are separate. Limit podium recognition to promotion quota. | Extra cosmetics need separate art and entitlement approval. Coins amplify existing wins. |
 | R1 | M10 07 INSPECTION after leagues, worn provenance with warning and viewer-only preview and pin. Recheck owner revision to prevent stale exposure. | Keep current permitted profiles only. Existing board links need no new inspection. |
-| R2 | M10 08 HIGHLIGHTS default private, up to three explicit verified highlights, separate tier permission, no local rank. Requires SHOWCASE amendment. | Existing D30 fields avoid achievement inference. |
+| R2 | M10 08 HIGHLIGHTS default private, up to three explicit verified highlights, separate tier permission, no local rank. Requires SHOWCASE amendment. Level, current league, title and frame are open since 23 December 2026. | Existing D30 fields avoid achievement inference. |
 | A1 | STREAK uses UTC interval split, movement union and bounded delayed repair. Keep D30 finish dates separate. | Device local days fit routines but complicate travel and replay. |
 | A2 | Use revision 7 milestones and revision 6 freezes. | Verify reward amounts, repeats and art. Random freezes are separate from milestone payouts. No chest, pet or paid repair implied. |
 | P1 | 18 allows immediate consented friend request and separate online bindings. Neither phone controls another. | Remote start undermines consent. Keep solo only if either declines. |
@@ -295,7 +295,7 @@ Goal rules, rewards, deadlines and contracts do not change. Goals is [built](../
 
 He then approved the [Profile frames](../../design/places/profile/README.md), where Profile is the player's camp.
 
-- **Shelf.** It shows the four newest honors, and every player who can open the profile sees it. There is no setting. Titles, frames and achievements stay private.
+- **Shelf.** It shows the four newest honors, and every player who can open the profile sees it. There is no setting. Titles and frames stayed private here, until the open profiles below.
 - **Unicorn on a trip.** It leaves the owner's camp until it is back. Visitors still see it, because PET_CAPTURE keeps trips hidden from everyone else.
 - **Unicorn name.** Each player names their own: up to 16 letters, numbers and spaces, not unique, with the words blocked in usernames blocked here too. Visitors see it.
 
@@ -311,4 +311,17 @@ He also approved the 40 [Frontier frames](../../design/places/frontier/README.md
 
 He then approved the 27 [Shop frames](../../design/places/shop/README.md), where the Shop is a market stall with an old trader. Trying on, buying and wearing happen on that one screen. "Wear it now" replaces "Save appearance" there and on earned gear, while Customize keeps it. The stall links to Collection, Coin history and Goals. Prices, coins and what is for sale do not change. With this, every place is designed.
 
-Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts need a reviewed change before implementation. Row R2 stays open for level, tier, title and frame.
+Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
+
+### 23 December 2026 · Open profiles
+
+Ismar asked that titles and frames, every activity, the league and a player's progress are automatically seen by everyone. Contract: [change 0052](../specifications/changes/0052-open-profiles.json). It replaces the Friends default and the "no public audience" of D25 (points 3 and 12), and the Only me default of LEAGUES-12.
+
+- **What everyone sees.** Everyone means any signed-in player who can open the profile. They see the level, the year they joined, the current league, the shelf, the chosen title and frame, and shared adventures. The frame stands only around the small round portraits in lists, never at the camp (Ismar, the same day). A block hides all of it in both directions.
+- **Adventures.** Everyone is the default for new adventures. Friends and Private stay, for all new adventures or for one.
+- **What does not change by itself.** Adventures confirmed before the update keep their audience. A Friends, Private or Only me that a player chose stays. Players who joined before automatic sharing were set to Private by a migration and never chose, so their next adventures follow the new default. These are the cautious reading of the request. Ismar can widen them.
+- **Still private.** Routes, places, exact times, exact XP, statistics, achievements, coins and unchosen honors. A stranger gets the day an adventure was shared, not the hour, because hours would show when someone is usually out. The guild on a profile stays visible to friends and fellow members only (D26).
+- **No feed of strangers.** The feed on Activity still holds friends only.
+- **Unicorn.** It moves at rest, from pixels of its approved stills ([poses](../../design/pets/README.md#at-rest)).
+
+Tell players before the server update goes live. The privacy text and the store's privacy answers have to name the new default too.

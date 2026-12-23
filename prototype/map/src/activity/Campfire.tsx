@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useIsFocused } from "expo-router";
 import { largeSprite, type Wearing } from "../avatar/sprites";
-import { PetImage } from "../pets/PetArt";
+import { LivingPet } from "../pets/PetArt";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { useEconomy } from "../economy/EconomyProvider";
@@ -102,7 +102,7 @@ export function You({ cold, withPet = true, name }: { cold?: boolean; withPet?: 
       {beside ? (
         <>
           <Shadow at={seats.right.shadow} cold={cold} />
-          <PetImage art="mini" cell={3 * scale} style={{ position: "absolute", left: 263 * scale, top: 438 * scale }} />
+          <LivingPet art="mini" cell={3 * scale} style={{ position: "absolute", left: 263 * scale, top: 438 * scale }} />
         </>
       ) : null}
     </>
