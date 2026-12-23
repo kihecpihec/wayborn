@@ -1,0 +1,23 @@
+# Places
+
+Every tab is a place in the Wayborn world, with its own colors and its own personality. Ismar chose this direction on 23 December 2026. The Map stays as it is.
+
+| Place | Tab | Status |
+| --- | --- | --- |
+| [The village notice board](goals/README.md) | Goals | Approved 23 December 2026, [built](../../docs/places-implementation.md) |
+| [Your camp](profile/README.md) | Profile | Approved 23 December 2026 |
+| [The campfire](activity/README.md) | Activity | Approved 23 December 2026 |
+| [The guild hall](guild/README.md) | Guild | Approved 23 December 2026 |
+| [The summit](frontier/README.md) | Frontier | Approved 23 December 2026 |
+| [The market stall](shop/README.md) | Shop | Approved 23 December 2026 |
+
+## Shared by every place
+
+- The tab bar, gold buttons, text and character look the same everywhere. Only the place changes.
+- The scene is scenery. Anything tappable is a labelled control with a tap area of at least 44 pt.
+- Each place has its own colors for paper, wood or cloth. Names and numbers always repeat what a color says.
+- Pages that are only lists or forms take the place's colors and no scene.
+
+## Making the art
+
+The frames can be edited from [source](source/README.md). [pixel.py](pixel.py) holds the drawing helpers. Each place has a build script beside its art. [overview.py](overview.py) joins a place's exports, for example `python3 design/places/overview.py goals`.

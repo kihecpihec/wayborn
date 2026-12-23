@@ -1,4 +1,5 @@
 import { Platform, Text, type TextProps } from "react-native";
+import { usePlaceTheme } from "./placeTheme";
 import { color as colors, type ColorRole } from "./tokens";
 import {
   assertDisplaySafe,
@@ -30,6 +31,7 @@ export function AppText({
   children,
   ...rest
 }: AppTextProps) {
+  const place = usePlaceTheme();
   if (__DEV__ && typeof children === "string")
     assertDisplaySafe(variant, children);
   return (
@@ -40,7 +42,7 @@ export function AppText({
       {...rest}
       style={[
         typography[variant],
-        { color: colors[tone] },
+        { color: place && tone === "textSecondary" ? place.textSecondary : colors[tone] },
         align && { textAlign: align },
         rest.numberOfLines === 1 && Platform.OS === "web" && keepSpaces,
         style,

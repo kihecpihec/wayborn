@@ -1,0 +1,491 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Frontier · for approval",
+ "pageId": "1414332081:13182",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Maribor",
+   "frameId": "1414332081:13293",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S01"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Slovenia",
+   "frameId": "1414332081:13421",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S02"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "On the podium",
+   "frameId": "1414332081:13546",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S33"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "You lead",
+   "frameId": "1414332081:13672",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S34"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Equal points",
+   "frameId": "1414332081:13796",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S35"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Choosing an activity",
+   "frameId": "1414332081:13911",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S04"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Not placed yet",
+   "frameId": "1414332081:14073",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S05"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Hidden from this board",
+   "frameId": "1414332081:14199",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S07"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "During an adventure",
+   "frameId": "1414332081:14318",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S08"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Large text",
+   "frameId": "1414332081:14440",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S01"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Before the round",
+   "frameId": "1414332081:14575",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S12"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "Waiting for more players",
+   "frameId": "1414332081:14651",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S06"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Results in review",
+   "frameId": "1414332081:14737",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S10"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Points being counted",
+   "frameId": "1414332081:14860",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S09"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Your result",
+   "frameId": "1414332081:14924",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S11"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Round cancelled",
+   "frameId": "1414332081:15004",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S28"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Can't refresh",
+   "frameId": "1414332081:15071",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S08"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Loading",
+   "frameId": "1414332081:15133",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S31"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "In another country",
+   "frameId": "1414332081:15184",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S19"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "No municipality yet",
+   "frameId": "1414332081:15241",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "Silver league",
+   "frameId": "1414332081:15319",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S23"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "Moving down",
+   "frameId": "1414332081:15430",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S23"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "Not placed yet in a league",
+   "frameId": "1414332081:15543",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S23"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "All player leagues",
+   "frameId": "1414332081:15656",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F15"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "25",
+   "title": "Gold guild league",
+   "frameId": "1414332081:15718",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S03"
+   ],
+   "export": "review/25.png"
+  },
+  {
+   "key": "26",
+   "title": "All guild leagues",
+   "frameId": "1414332081:15834",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S24"
+   ],
+   "export": "review/26.png"
+  },
+  {
+   "key": "27",
+   "title": "Your contribution",
+   "frameId": "1414332081:15896",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S29"
+   ],
+   "export": "review/27.png"
+  },
+  {
+   "key": "28",
+   "title": "No guild",
+   "frameId": "1414332081:15956",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S26"
+   ],
+   "export": "review/28.png"
+  },
+  {
+   "key": "29",
+   "title": "No guild seat this round",
+   "frameId": "1414332081:16021",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F14"
+   ],
+   "export": "review/29.png"
+  },
+  {
+   "key": "30",
+   "title": "League results in review",
+   "frameId": "1414332081:16085",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [],
+   "export": "review/30.png"
+  },
+  {
+   "key": "31",
+   "title": "Your league result",
+   "frameId": "1414332081:16136",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S25"
+   ],
+   "export": "review/31.png"
+  },
+  {
+   "key": "32",
+   "title": "Your guild's season result",
+   "frameId": "1414332081:16202",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "S25"
+   ],
+   "export": "review/32.png"
+  },
+  {
+   "key": "33",
+   "title": "The first season starts",
+   "frameId": "1414332081:16361",
+   "routes": [
+    "/season-start"
+   ],
+   "source": [
+    "FS01"
+   ],
+   "export": "review/33.png"
+  },
+  {
+   "key": "34",
+   "title": "A later season starts",
+   "frameId": "1414332081:16419",
+   "routes": [
+    "/season-start"
+   ],
+   "source": [
+    "FS02"
+   ],
+   "export": "review/34.png"
+  },
+  {
+   "key": "35",
+   "title": "Your standing, from the Map",
+   "frameId": "1414332081:16481",
+   "routes": [
+    "/standing-peek"
+   ],
+   "source": [
+    "S30"
+   ],
+   "export": "review/35.png"
+  },
+  {
+   "key": "36",
+   "title": "Choosing a municipality",
+   "frameId": "1414332081:16540",
+   "routes": [
+    "/standings-area"
+   ],
+   "source": [
+    "S14"
+   ],
+   "export": "review/36.png"
+  },
+  {
+   "key": "37",
+   "title": "The season",
+   "frameId": "1414332081:16607",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F01"
+   ],
+   "export": "review/37.png"
+  },
+  {
+   "key": "38",
+   "title": "After the reset",
+   "frameId": "1414332081:16655",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F02"
+   ],
+   "export": "review/38.png"
+  },
+  {
+   "key": "39",
+   "title": "Season history",
+   "frameId": "1414332081:16685",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F04"
+   ],
+   "export": "review/39.png"
+  },
+  {
+   "key": "40",
+   "title": "League rules",
+   "frameId": "1414332081:16749",
+   "routes": [
+    "/frontier"
+   ],
+   "source": [
+    "F11"
+   ],
+   "export": "review/40.png"
+  }
+ ],
+ "boards": [
+  {
+   "key": "M01",
+   "title": "Weather, camps and motion",
+   "frameId": "1414332081:16824",
+   "export": "review/M01.png"
+  }
+ ]
+}

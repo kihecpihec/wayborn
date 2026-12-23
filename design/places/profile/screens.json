@@ -1,0 +1,337 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Profile · for approval",
+ "pageId": "1414332081:5747",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Your camp",
+   "frameId": "1414332081:5849",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "First day",
+   "frameId": "1414332081:5959",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "53"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Unicorn on a trip",
+   "frameId": "1414332081:6056",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Another backdrop",
+   "frameId": "1414332081:6163",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "56"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Waiting to sync",
+   "frameId": "1414332081:6271",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Waiting for a connection",
+   "frameId": "1414332081:6383",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "During an adventure",
+   "frameId": "1414332081:6479",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Large text",
+   "frameId": "1414332081:6585",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "Level",
+   "frameId": "1414332081:6697",
+   "routes": [
+    "/profile/level"
+   ],
+   "source": [
+    "17"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Reward roadmap",
+   "frameId": "1414332081:6783",
+   "routes": [
+    "/profile/level-rewards"
+   ],
+   "source": [
+    "18"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Level 20 reward",
+   "frameId": "1414332081:6902",
+   "routes": [
+    "/profile/level-reward/[level]"
+   ],
+   "source": [
+    "P01"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "No saved progress",
+   "frameId": "1414332081:6964",
+   "routes": [
+    "/profile/level"
+   ],
+   "source": [
+    "64"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Records",
+   "frameId": "1414332081:7018",
+   "routes": [
+    "/profile/stats"
+   ],
+   "source": [
+    "19"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Achievements",
+   "frameId": "1414332081:7098",
+   "routes": [
+    "/profile/stats"
+   ],
+   "source": [
+    "20"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "First achievements",
+   "frameId": "1414332081:7168",
+   "routes": [
+    "/profile/stats"
+   ],
+   "source": [
+    "20"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Appearance",
+   "frameId": "1414332081:7240",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "21"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Equipment",
+   "frameId": "1414332081:7322",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "25"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Backdrops",
+   "frameId": "1414332081:7416",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "22"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "Locked backdrop",
+   "frameId": "1414332081:7519",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "72"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "Appearance not saved",
+   "frameId": "1414332081:7594",
+   "routes": [
+    "/profile/customize"
+   ],
+   "source": [
+    "E05"
+   ],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "Collection",
+   "frameId": "1414332081:7651",
+   "routes": [
+    "/profile/collection"
+   ],
+   "source": [
+    "23"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "Honors",
+   "frameId": "1414332081:8315",
+   "routes": [
+    "/profile/collection"
+   ],
+   "source": [
+    "24"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "Unicorn",
+   "frameId": "1414332081:8406",
+   "routes": [
+    "/profile/pet"
+   ],
+   "source": [
+    "T11"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "Settings",
+   "frameId": "1414332081:7944",
+   "routes": [
+    "/profile/settings"
+   ],
+   "source": [
+    "S15"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "25",
+   "title": "Silver without a guild",
+   "frameId": "1414332081:8491",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/25.png"
+  },
+  {
+   "key": "26",
+   "title": "Name your unicorn",
+   "frameId": "1414332081:8596",
+   "routes": [
+    "/profile/pet"
+   ],
+   "source": [],
+   "export": "review/26.png"
+  },
+  {
+   "key": "27",
+   "title": "Name not allowed",
+   "frameId": "1414332081:8653",
+   "routes": [
+    "/profile/pet"
+   ],
+   "source": [],
+   "export": "review/27.png"
+  },
+  {
+   "key": "M01",
+   "title": "Your camp everywhere",
+   "frameId": "1414332081:8098",
+   "routes": [
+    "/profile"
+   ],
+   "source": [],
+   "export": "review/M01.png"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
-// M5 browser cases against the real local backend: wallet, shop, customization, the map avatar and goal
-// claims. The service role only prepares confirmed data (coins, finished expeditions); everything under
+// M5 browser cases against the real local backend: wallet, shop, customization, the map avatar and
+// collecting goals. The service role only prepares confirmed data (coins, finished expeditions); everything under
 // test goes through the player's own session. Expected values come from docs/m5-economy.md.
 import { createClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
@@ -117,28 +117,25 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await expect(page.getByTestId('wallet-screen').getByLabel(/^Bought Star beanie, minus 120 coins/)).toBeVisible();
 });
 
-test('GOALS-05: completed goals are claimed once and shown in the history', async ({ page }) => {
+test('GOALS-05: completed goals are collected once and shown in the history', async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await register(page);
   await tab(page, 'Goals');
   const goals = page.getByTestId('goals-screen');
   await expect(goals.getByTestId('goal-daily_distance')).toContainText('0%');
-  await expect(goals.getByTestId('window-daily')).toContainText(/\d+[hdm].* left$/);
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText(/\d+[hdm][^·]* left/);
   await shot(page, 'goals-empty');
 
   await walk(await userId(email));
   await reopen(page, 'Goals');
-  // A complete goal moves to Ready to claim, where its claim is the state.
-  await expect(goals.getByTestId('claim-daily_distance')).toBeVisible();
-  await expect(goals.getByTestId('claim-daily_places')).toBeVisible();
+  // A finished goal comes loose with its own Collect button (design/places goals 03).
+  await expect(goals.getByTestId('collect-daily_distance')).toBeVisible();
+  await expect(goals.getByTestId('collect-daily_places')).toBeVisible();
   await expect(goals.getByTestId('goal-weekly_explore_5_days')).toContainText('1 / 5');
   await shot(page, 'goals-complete');
-  await goals.getByTestId('claim-daily_distance').click();
-  const sheet = page.getByTestId('claim-sheet');
-  // design/journeys 31: the reward as two figures, "+40" XP and the coins.
-  await expect(sheet.getByLabel('XP: +40', { exact: true })).toBeVisible();
-  await shot(page, 'claim');
-  await sheet.getByTestId('collect-reward').click();
+  await expect(goals.getByTestId('goal-daily_distance')).toContainText('40 XP');
+  // One tap asks the server and the result opens: no screen comes between.
+  await goals.getByTestId('collect-daily_distance').click();
   const collected = page.getByTestId('collected-screen');
   // 210 discovery XP + 40 goal XP.
   await expect(collected).toContainText('+40 XP');
@@ -147,13 +144,13 @@ test('GOALS-05: completed goals are claimed once and shown in the history', asyn
   await shot(page, 'collected');
   await collected.getByRole('button', { name: 'Done', exact: true }).click();
   await expect(goals.getByTestId('goal-daily_distance')).toContainText('Collected');
-  await expect(goals.getByTestId('claim-daily_distance')).toHaveCount(0);
+  await expect(goals.getByTestId('collect-daily_distance')).toHaveCount(0);
 
-  await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Explore 20 places/ }).first().click();
+  await goals.getByTestId('goal-daily_places').getByRole('button', { name: /^Explore 20 places/ }).click();
   const detail = page.getByTestId('goal-screen');
-  // A complete goal shows what was confirmed and its claim (design/journeys G02), without "What counts?".
+  // A complete goal shows what was confirmed and Collect (design/places goals 14), without "What counts?".
   await expect(detail).toContainText('All 20 credits confirmed.');
-  await expect(detail.getByRole('button', { name: 'Claim reward' })).toBeVisible();
+  await expect(detail.getByRole('button', { name: 'Collect', exact: true })).toBeVisible();
   await expect(detail.getByRole('button', { name: 'What counts?' })).toHaveCount(0);
   await shot(page, 'goal-detail');
   await detail.getByRole('button', { name: 'Back', exact: true }).click();

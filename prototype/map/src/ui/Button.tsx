@@ -12,6 +12,7 @@ import { GlassSurface } from "./Glass";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, layout, radius, shadow } from "./tokens";
 
 /**
@@ -91,6 +92,7 @@ export function Button({
 }: ButtonProps) {
   const quiet = waiting && disabled;
   const look = appearance[quiet ? "secondary" : variant];
+  const place = usePlaceTheme();
   const inactive = disabled || loading;
   return (
     <Tap
@@ -104,7 +106,7 @@ export function Button({
         if (variant === "primary") haptics.primaryAction();
         onPress();
       }}
-      style={[styles.button, quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary, disabled && !quiet && styles.disabled, style]}
+      style={[styles.button, quiet ? styles.secondary : variant === "primary" ? styles.primary : variant === "tonal" ? styles.tonal : variant === "mint" ? styles.mint : styles.secondary, place && variant === "secondary" && { backgroundColor: place.surface }, disabled && !quiet && styles.disabled, style]}
     >
       {loading ? (
         <ActivityIndicator color={look.icon} />

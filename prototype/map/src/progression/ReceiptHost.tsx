@@ -13,12 +13,12 @@ export function ReceiptHost() {
   const router = useRouter();
   const path = usePathname();
   const recording = useRecording();
-  const { progression, acknowledge, pets } = useEconomy();
+  const { progression, acknowledge, pets, collecting } = useEconomy();
   const receipt = buildReceipt(progression?.receipts ?? []);
   const shown = useRef(0);
   const through = receipt?.through ?? 0;
   const compact = !!receipt?.compact;
-  const calm = CALM.includes(path) && !recording;
+  const calm = CALM.includes(path) && !recording && !collecting;
   useEffect(() => {
     if (!through || through <= shown.current || !calm) return;
     shown.current = through;

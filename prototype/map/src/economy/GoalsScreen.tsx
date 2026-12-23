@@ -1,283 +1,185 @@
-// Goals (design/simplicity 02, 54, 68). Windows, progress and claim state are the server's; the
+// Goals, the village notice board (design/places goals 01 to 11). Windows, progress and rewards are the server's; the
 // countdown runs on the server's clock. Places waiting to sync are drawn dashed and never counted.
 import { useEffect, useState } from "react";
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { TabScreen } from "../navigation/TabScreen";
-import { useWalkSession } from "../WalkSession";
-import {
-  AppText,
-  BlockHead,
-  Button,
-  FeatureCard,
-  HeaderIconButton,
-  ProgressTrack,
-  Segmented,
-  Appear,
-  Tap,
-  color,
-  haptics,
-} from "../ui";
-import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { largeSprite } from "../avatar/sprites";
+import { PetImage } from "../pets/PetArt";
+import { EDGE_WIDTH, pixelated } from "../places/Paper";
+import { PlaceScreen, PlaceTabHeader, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
+import { AppText, Icon, Segmented, Appear, color, places } from "../ui";
+import { MasterySection, TrialsSection, crossroads, objectiveRoute, trialsCave } from "../progression/MasteryScreens";
+import { objective } from "../progression/model";
+import { useRecording } from "../WalkSession";
 import { useEconomy } from "./EconomyProvider";
-import { MasterySection, TrialsSection, objectiveIcon, objectiveRoute } from "../progression/MasteryScreens";
-import { objective, type Objective } from "../progression/model";
-import { PATH_NAMES, PATH_RULES } from "../progression/rules";
-import { goalIcon } from "./goalIcons";
-import { countsPlaces, goalHeading, goalSections, grouped, progressLabel, timeLeft, type GoalCard } from "./model";
-import { OfflineNotice } from "./OfflineNotice";
-import type { GoalWindow } from "./types";
+import { BlankNotes, BoardMessage, CollectedStub, GoalNote, NoteRow, PinnedNote, ReadyNote } from "./GoalNotes";
+import { goalBoard, goalKey, goalSections, timeLeft, type GoalCard } from "./model";
+import { useServerNow } from "./serverTime";
+import { useCollect } from "./useCollect";
 
-/** The server's clock, ticking: its time at the last answer plus the time since. */
-export function useServerNow(serverNow: number, receivedAt: number): number {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 30_000);
-    return () => clearInterval(timer);
-  }, []);
-  return serverNow + Math.max(0, now - receivedAt);
-}
+type Section = "goals" | "mastery" | "trials";
 
-/** New places of adventures waiting to sync, when every one of them finished inside this window. */
-export function usePendingPlaces(window: GoalWindow): number {
-  const { walks } = useWalkSession();
-  const waiting = walks.entries.filter((e) => ["pending", "uploading", "held"].includes(e.state.state));
-  if (!waiting.length || walks.discoveryIncomplete) return 0;
-  if (!waiting.every((e) => e.finishedAt >= window.start && e.finishedAt < window.end)) return 0;
-  return [...walks.waitingCells].filter((cell) => !walks.confirmed.has(cell)).length;
-}
-
-/** "01:00", or "Wed 01:00" when that is not today on this device. */
-export function deadline(time: number, now: number) {
-  const at = new Date(time);
-  const clock = at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  return at.toDateString() === new Date(now).toDateString() ? clock : `${at.toLocaleDateString(undefined, { weekday: "short" })} ${clock}`;
-}
+/** Sky and village: they stay while the board scrolls. The ridge of the roof is at 165 in the frame. */
+const village: PlaceArt = { source: require("../../assets/places/goals/board-back.png"), width: 390, height: 300, anchor: 152, above: places.skyTop };
+const board = {
+  roof: require("../../assets/places/goals/board-roof.png"),
+  planks: require("../../assets/places/goals/board-planks.png"),
+  ground: require("../../assets/places/goals/board-ground.png"),
+};
 
 export function GoalsScreen() {
   const router = useRouter();
   const economy = useEconomy();
-  const view = economy.goals;
-  const now = useServerNow(view?.serverNow ?? 0, economy.goalsAt);
-  const sections = view ? goalSections(view) : null;
-  const end = (cards: GoalCard[]) => cards[0]?.window.end;
-  const progression = economy.progression;
-  const [segment, setSegment] = useState<"goals" | "mastery" | "trials">("goals");
+  const { progression } = economy;
+  const recording = useRecording();
+  const [segment, setSegment] = useState<Section>("goals");
   // Another screen can ask for a segment once ("View mastery"); the request is cleared when honoured.
   const { section } = useLocalSearchParams<{ section?: string }>();
   if (section === "mastery" && segment !== "mastery") setSegment("mastery");
   useEffect(() => {
     if (section) router.setParams({ section: undefined });
   }, [section, router]);
-  const pinned = progression?.pin ? objective(progression.pin.objective, progression) : null;
+  const shown = progression ? segment : "goals";
+
+  // Mastery and Trials add help beside the history; on Trials it shows what counts.
+  const help: HeaderAction[] =
+    shown === "mastery" ? [{ icon: "help", label: "How mastery works", testID: "mastery-help", onPress: () => router.push("/goals/mastery-how") }]
+      : shown === "trials" ? [{ icon: "help", label: "What counts?", testID: "trial-help", onPress: () => router.push("/goals/what-counts") }] : [];
+  const header = (
+    <PlaceTabHeader title="Goals" actions={[...help, { icon: "history", label: "Completed goals", testID: "goal-history", onPress: () => router.push("/goals/history") }]}>
+      {progression ? (
+        <Segmented label="Goals sections" value={shown} onChange={setSegment}
+          options={[{ value: "goals", label: "Now" }, { value: "mastery", label: "Mastery" }, { value: "trials", label: "Trials" }]} />
+      ) : null}
+    </PlaceTabHeader>
+  );
+  const scene = shown === "mastery" ? crossroads(economy.look, recording) : shown === "trials" ? trialsCave : { art: village, ground: places.hills, place: "navy" as const };
+  return (
+    <PlaceScreen testID="goals-screen" header={header} contentKey={shown} {...scene}>
+      {(bottom) => (shown === "mastery" ? <MasterySection bottom={bottom} /> : shown === "trials" ? <TrialsSection bottom={bottom} /> : <Board bottom={bottom} />)}
+    </PlaceScreen>
+  );
+}
+
+function Board({ bottom }: { bottom: PlaceBottom }) {
+  const scale = useSceneScale();
+  const recording = useRecording();
+  const plank = Math.floor(312 * scale);
+  // The frame's meadow is 79 pt high above the tab bar. The banner covers it while an adventure records.
+  const meadow = Math.max(79, bottom.banner + 7) + bottom.inset;
+  return (
+    <View style={styles.scene} testID="goals-now">
+      <Image source={board.roof} resizeMode="stretch" style={[{ width: 390 * scale, height: 93 * scale, marginTop: 12 }, pixelated]} accessibilityIgnoresInvertColors />
+      <View style={styles.board}>
+        <View style={styles.planks} pointerEvents="none">
+          {/* One more point each, so no gap shows between two pieces. */}
+          {Array.from({ length: 10 }, (_, i) => (
+            <Image key={i} source={board.planks} resizeMode="stretch" style={[{ position: "absolute", left: 0, top: i * plank, width: 390 * scale, height: plank + 1 }, pixelated]} accessibilityIgnoresInvertColors />
+          ))}
+        </View>
+        <Appear style={[styles.notes, { marginTop: -25 * scale }]}>
+          <Notes />
+        </Appear>
+      </View>
+      <View style={[styles.meadow, { height: meadow }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={styles.lawn}>
+          <View style={[styles.grass, { top: 170 * scale }]} />
+          <Image source={board.ground} resizeMode="stretch" style={[styles.ground, { width: 390 * scale, height: 180 * scale }, pixelated]} accessibilityIgnoresInvertColors />
+        </View>
+        {recording ? null : <Visitor bottom={bottom.inset + 4} />}
+      </View>
+    </View>
+  );
+}
+
+/** The player in front of the board, with the unicorn unless it is away on a trip. */
+function Visitor({ bottom }: { bottom: number }) {
+  const { look, pet, petTrip } = useEconomy();
+  const beside = pet && !petTrip?.state.away;
+  return (
+    <View style={[styles.visitor, { bottom, left: beside ? "52.8%" : "42%" }]}>
+      <Image source={largeSprite(look)} resizeMode="stretch" style={[styles.player, pixelated]} accessibilityIgnoresInvertColors />
+      {beside ? <PetImage art="mini" cell={3} style={styles.pet} /> : null}
+    </View>
+  );
+}
+
+function Notes() {
+  const router = useRouter();
+  const economy = useEconomy();
+  const { goals: view, progression, refresh } = economy;
+  const now = useServerNow(view?.serverNow ?? 0, economy.goalsAt);
+  const large = useLargeText();
+  const { current, problems, collect, finish } = useCollect();
 
   // A window that rolled over while the screen was open: ask the server for the new one.
-  const refresh = economy.refresh;
-  const passed = !!sections && [end(sections.daily), end(sections.weekly)].some((e) => e !== undefined && now >= e);
+  const sections = view ? goalSections(view) : null;
+  const passed = !!sections && [...sections.daily, ...sections.weekly].some((card) => now >= card.window.end);
   useEffect(() => {
     if (!passed) return;
     const timer = setTimeout(() => void refresh(), 1000);
     return () => clearTimeout(timer);
   }, [passed, refresh]);
 
-  // Every reward that can be claimed now comes first, whichever window earned it.
-  const ready = sections
-    ? [...sections.daily, ...sections.weekly, ...sections.earlier].filter((card) => card.goal.status === "complete")
-    : [];
+  if (!view) return economy.status === "loading" ? <View style={styles.firstNotes}><BlankNotes /></View> : <BoardMessage kind="empty" onRetry={() => void refresh()} />;
 
+  const pinned = progression?.pin ? objective(progression.pin.objective, progression) : null;
+  const { ready, rows, collected, nextDaily } = goalBoard(view, !!pinned, large ? 1 : 2);
+  // The note being collected stays in its place until it has dropped, also when the server's next answer already has it collected.
+  const held = current && !ready.some((card) => goalKey(card) === goalKey(current.card)) ? current : null;
+  const finished = held ? [...ready, held.card].sort((a, b) => a.window.claimUntil - b.window.claimUntil) : ready;
+  const stubs = collected.filter((card) => !held || goalKey(card) !== goalKey(held.card));
+  const open = ({ goal, window }: GoalCard) => router.push(`/goals/${goal.id}?window=${window.start}`);
+  const stale = economy.status === "offline";
+  const first = stale ? undefined : finished.length ? styles.firstReady : rows[0]?.length === 2 ? styles.firstNotes : undefined;
   return (
-    <TabScreen
-      title="Goals"
-      headerAccessory={
-        <View style={styles.accessory}>
-          {/* design/journeys 03, 04: Mastery and Trials add help beside the history; on Trials it shows what counts. */}
-          {progression && segment === "mastery" ? (
-            <HeaderIconButton icon="help" accessibilityLabel="How mastery works" testID="mastery-help"
-              onPress={() => router.push("/goals/mastery-how")} />
-          ) : progression && segment === "trials" ? (
-            <HeaderIconButton icon="help" accessibilityLabel="What counts?" testID="trial-help"
-              onPress={() => router.push("/goals/what-counts")} />
-          ) : null}
-          <HeaderIconButton
-            icon="history"
-            accessibilityLabel="Completed goals"
-            testID="goal-history"
-            onPress={() => {
-              haptics.selection();
-              router.push("/goals/history");
-            }}
-          />
-        </View>
-      }
-    >
-      {progression ? (
-        <View style={styles.views}>
-          <Segmented label="Goals sections" value={segment} onChange={setSegment}
-            options={[{ value: "goals", label: "Now" }, { value: "mastery", label: "Mastery" }, { value: "trials", label: "Trials" }]} />
+    <View style={first}>
+      {stale ? <BoardMessage kind="stale" onRetry={() => void refresh()} /> : null}
+      {finished.map((card, index) => {
+        const mine = current && goalKey(current.card) === goalKey(card) ? current : null;
+        return (
+          <ReadyNote key={goalKey(card)} card={card} now={now} index={index} stage={mine?.stage ?? null} problem={problems[goalKey(card)]} blocked={!!current && !mine}
+            onOpen={() => open(card)} onCollect={() => void collect(card)} onDropped={finish} />
+        );
+      })}
+      {rows.map((row) => (
+        <NoteRow key={row.map((note) => (note.type === "goal" ? goalKey(note.card) : "pinned")).join()}>
+          {row.map((note) => note.type === "goal"
+            ? <GoalNote key={goalKey(note.card)} card={note.card} now={now} wide={row.length === 1} onOpen={() => open(note.card)} />
+            : pinned ? <PinnedNote key="pinned" item={pinned} wide={row.length === 1} onOpen={() => router.push(objectiveRoute(pinned))} /> : null)}
+        </NoteRow>
+      ))}
+      {stubs.length ? (
+        <View style={styles.stubs}>
+          {stubs.map((card) => <CollectedStub key={goalKey(card)} card={card} onOpen={() => open(card)} />)}
         </View>
       ) : null}
-      {progression && segment === "mastery" ? <MasterySection /> : progression && segment === "trials" ? <TrialsSection /> : (
-        <Appear style={styles.now} testID="goals-now">
-          {/* design/journeys 68 and 02: rewards to claim first, then the pin, each on a backdrop card. */}
-          {ready.map((card, index) => (
-            <ReadyCard key={`${card.goal.id}:${card.window.start}`} {...card} now={now} style={index === 0 ? styles.firstCard : styles.nextCard} />
-          ))}
-          {pinned ? <Pinned item={pinned} style={ready.length ? styles.nextCard : styles.firstCard} /> : null}
-          {!view || !sections ? (
-            <OfflineNotice what="your goals" />
-          ) : (
-            <>
-              <Section title="Daily" left={end(sections.daily) ? `${timeLeft(end(sections.daily)!, now)} left` : null} cards={sections.daily}
-                style={ready.length || pinned ? styles.afterCard : styles.first} />
-              <Section title="Weekly" left={end(sections.weekly) ? `${timeLeft(end(sections.weekly)!, now)} left` : null} cards={sections.weekly}
-                style={styles.weekly} rowsStyle={styles.weeklyRows} />
-              {economy.status === "offline" ? (
-                <>
-                  <AppText variant="caption" tone="textSecondary">
-                    Offline. This is the last progress received.
-                  </AppText>
-                  <Button variant="secondary" label="Try again" icon="retry" onPress={() => void economy.refresh()} />
-                </>
-              ) : null}
-            </>
-          )}
-        </Appear>
-      )}
-    </TabScreen>
-  );
-}
-
-/** The one private pin (design/journeys 02): its path, what to do, the days and the prize it leads to. */
-function Pinned({ item, style }: { item: Objective; style: StyleProp<ViewStyle> }) {
-  const router = useRouter();
-  const title = item.path ? PATH_RULES[item.path].action : item.title;
-  const figures = item.done ? ["Completed", item.title] : item.path ? [`${item.value} of ${item.max} days`, item.title] : [item.detail];
-  return (
-    <FeatureCard
-      testID="goals-pinned"
-      style={style}
-      source={BACKDROP_STILLS.hollow}
-      kicker={`Pinned   /   ${item.path ? PATH_NAMES[item.path] : "Compass trials"}`}
-      title={title}
-      figures={figures}
-      accessibilityLabel={`Pinned: ${item.title}. ${title}, ${figures.join(", ")}`}
-      onPress={() => router.push(objectiveRoute(item))}
-      trailing={<Image source={objectiveIcon(item)} resizeMode="contain" style={[styles.prize, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />}
-    />
-  );
-}
-
-/** A reward that can be claimed now (design/journeys 68): when it must be claimed by, what it pays, Claim. */
-function ReadyCard({ goal, window, now, style }: GoalCard & { now: number; style: StyleProp<ViewStyle> }) {
-  const router = useRouter();
-  const title = goalHeading(goal, true).title;
-  return (
-    <FeatureCard
-      testID={`goal-${goal.id}`}
-      style={style}
-      source={BACKDROP_STILLS.bloom}
-      kicker={`Claim by ${deadline(window.claimUntil, now)}`}
-      kickerTone="textSuccess"
-      title={title}
-      figures={[`${grouped(goal.xp)} XP`, `${grouped(goal.coins)} coins`]}
-      accessibilityLabel={`${title}, complete, reward ${goal.xp} XP and ${goal.coins} coins, claim by ${deadline(window.claimUntil, now)}`}
-      onPress={() => open(router, { goal, window })}
-      trailing={
-        <Button
-          testID={`claim-${goal.id}`}
-          label="Claim"
-          accessibilityLabel={`Claim ${title}`}
-          onPress={() => router.push(`/claim?goal=${goal.id}&window=${window.start}`)}
-          style={styles.claim}
-        />
-      }
-    />
-  );
-}
-
-function Section({ title, left, cards, style, rowsStyle }: {
-  title: string;
-  left: string | null;
-  cards: GoalCard[];
-  style: StyleProp<ViewStyle>;
-  rowsStyle?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <View style={style}>
-      <BlockHead title={title} note={left ?? undefined} testID={`window-${title.toLowerCase()}`} />
-      <View style={[styles.rows, rowsStyle]}>
-        {cards.filter((card) => card.goal.status !== "complete").map((card) => (
-          <GoalRow key={`${card.goal.id}:${card.window.start}`} {...card} />
-        ))}
-      </View>
+      {nextDaily ? (
+        <View style={styles.next}>
+          <Icon name="time" size={18} color={color.textOnWood} />
+          <AppText variant="boardLine" tone="textOnWood">{`New daily goals in ${timeLeft(nextDaily, now)}`}</AppText>
+        </View>
+      ) : null}
     </View>
   );
 }
 
-function open(router: ReturnType<typeof useRouter>, { goal, window }: GoalCard) {
-  haptics.selection();
-  router.push(`/goals/${goal.id}?window=${window.start}`);
-}
-
-/** design/journeys 02: the goal's art, its task and progress, what it pays and a thin track. */
-function GoalRow({ goal, window }: GoalCard) {
-  const router = useRouter();
-  const places = usePendingPlaces(window);
-  const pending = countsPlaces(goal) && goal.status === "in_progress" ? places : 0;
-  const claimed = goal.status === "claimed";
-  const heading = goalHeading(goal, true);
-  const value = progressLabel(goal);
-  const label = `${value}${claimed ? " · collected" : ""}${pending ? ` · +${pending} waiting to sync` : ""}`;
-  return (
-    <Tap
-      testID={`goal-${goal.id}`}
-      accessibilityRole="button"
-      accessibilityLabel={[heading.title, heading.detail, label, `reward ${goal.xp} XP and ${goal.coins} coins`].filter(Boolean).join(", ")}
-      onPress={() => open(router, { goal, window })}
-      style={styles.goal}
-    >
-      <Image source={goalIcon(goal.icon)} style={[styles.goalArt, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
-      <View style={styles.goalText}>
-        <View style={styles.line}>
-          <AppText variant="goalTitle" numberOfLines={1} style={styles.grow}>{heading.title}</AppText>
-          <AppText variant="goalValue" tone={claimed ? "textSuccess" : "textPrimary"}>{claimed ? "Collected" : value}</AppText>
-        </View>
-        <View style={styles.rewards}>
-          <AppText variant="goalReward" tone="textSecondary">{`${grouped(goal.xp)} XP`}</AppText>
-          <View style={styles.rewardRule} />
-          <AppText variant="goalReward" tone="textSecondary">{`${grouped(goal.coins)} coins`}</AppText>
-        </View>
-        <View style={styles.track}>
-          <ProgressTrack value={goal.progress} max={goal.target} pending={pending} tone={claimed ? "green" : "gold"} height={6} label={`${heading.title}: ${label}`} />
-        </View>
-        {pending ? <AppText variant="caption" tone="textSecondary" style={styles.pending}>{`+${pending} waiting to sync`}</AppText> : null}
-      </View>
-    </Tap>
-  );
-}
-
-// design/journeys 02, 54, 68: the card 24 under the switch, "Daily" 26 under the card (28 under the switch without
-// one), rows on an 83 pt pitch 14 under their heading; "Weekly" 6 after the last daily row, its rows 9 lower.
 const styles = StyleSheet.create({
-  accessory: { flexDirection: "row", gap: 9, marginRight: -7 },
-  views: { marginHorizontal: -2 },
-  now: {},
-  firstCard: { marginTop: 10 },
-  nextCard: { marginTop: 12 },
-  first: { marginTop: 12.5 },
-  afterCard: { marginTop: 24.5 },
-  weekly: { marginTop: 6.5 },
-  weeklyRows: { marginTop: 8.5 },
-  rows: { marginTop: 11.5 },
-  prize: { width: 76, height: 76 },
-  claim: { width: 84, height: 54, minHeight: 54, borderRadius: 17, paddingHorizontal: 0, marginTop: 6 },
-  goal: { flexDirection: "row", alignItems: "flex-start", minHeight: 83, paddingTop: 4 },
-  goalArt: { width: 39, height: 39, marginTop: 5 },
-  goalText: { flex: 1, marginLeft: 15 },
-  grow: { flex: 1 },
-  line: { flexDirection: "row", alignItems: "center", gap: 12 },
-  rewards: { flexDirection: "row", alignItems: "center", marginTop: 3 },
-  rewardRule: { width: 1, height: 13, marginHorizontal: 10, backgroundColor: color.textSecondary, opacity: 0.52 },
-  track: { marginTop: 9 },
-  pending: { marginTop: 4 },
+  scene: { flexGrow: 1 },
+  board: { flexGrow: 1 },
+  planks: { ...StyleSheet.absoluteFill, overflow: "hidden" },
+  // Papers start 24 from the left edge and end 30 from the right one, where their shadow ends at 24.
+  notes: { flexGrow: 1, alignSelf: "center", width: "100%", maxWidth: EDGE_WIDTH, paddingLeft: 24, paddingRight: 24, paddingBottom: 6 },
+  firstReady: { paddingTop: 18 },
+  firstNotes: { paddingTop: 8 },
+  stubs: { marginTop: 6 },
+  next: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 26, marginBottom: 8 },
+  // The player's cap reaches over the frame of the board.
+  meadow: { zIndex: 1 },
+  lawn: { ...StyleSheet.absoluteFill, overflow: "hidden" },
+  ground: { position: "absolute", left: 0, top: 0 },
+  grass: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: places.grass },
+  visitor: { position: "absolute", flexDirection: "row", alignItems: "flex-end" },
+  player: { width: 63, height: 78 },
+  pet: { marginLeft: -7, marginBottom: 2 },
 });

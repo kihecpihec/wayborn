@@ -95,6 +95,9 @@ type Value = {
   seeTrip: (id: string) => void;
   seeGrowth: (pet: PetId, reachM: number) => void;
   pinObjective: (objective: string | null) => Promise<boolean>;
+  /** A goal is being collected: its own result comes first, so no other receipt opens over it. */
+  collecting: boolean;
+  setCollecting: (collecting: boolean) => void;
 };
 const Context = createContext<Value | null>(null);
 
@@ -112,6 +115,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   const [progression, setProgression] = useState<ProgressionView | null>(null);
   const petCalls = useMemo(() => petApi(accountId), [accountId]);
   const [pets, setPets] = useState<{ view: PetView | null; offset: number } | null>(null);
+  const [collecting, setCollecting] = useState(false);
   const latestPets = useRef<PetView | null>(null);
   /** Results shown in this run, so an answer that was already under way can't bring one back. */
   const seenTrips = useRef(new Set<string>());
@@ -311,6 +315,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       pets: pets?.view ?? null,
       pet,
       petTrip,
+      collecting,
+      setCollecting,
       savePet,
       noteTrip,
       seeTrip,
@@ -337,7 +343,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       claim,
     }),
     [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
-      pets, pet, petTrip, savePet, noteTrip, seeTrip, seeGrowth],
+      pets, pet, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

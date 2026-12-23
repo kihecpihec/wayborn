@@ -108,6 +108,27 @@ export const typography = {
   reportTitle: display(26), // design/journeys J03: "Report Maja"
   unavailableTitle: display(26), // T03 "Profile unavailable"
   privacyTitle: body(800, 17, 1.3), // "Only friends see shared adventures"
+  // Places (design/places): notes, signs and the scenes they hang in.
+  noteTitle: body(800, 16, 21 / 16), // goals 01 "Walk 3 km"
+  noteLine: body(600, 13, 17 / 13), // goals 01 "6h 12m left"
+  noteExtra: body(700, 13, 17 / 13), // goals 06 "+3 to sync"
+  noteValue: body(800, 14, 18 / 14), // goals 01 "70%"
+  noteKicker: body(800, 13, 17 / 13), // goals 03 "Finished"
+  stripTitle: body(800, 18, 23 / 18), // goals 03 "Explore 20 places"
+  stripLine: body(600, 14, 18 / 14), // goals 01 "19 of 20 days"
+  stripReward: body(700, 14, 18 / 14), // goals 03 "60 XP · 18 coins"
+  stubTitle: body(700, 15, 20 / 15), // goals 05 "Walk 3 km"
+  boardLine: body(700, 16, 21 / 16), // goals 05 "New daily goals in 6h 12m"
+  messageTitle: body(800, 20, 26 / 20), // goals 08 "Can’t reach Wayborn"
+  sheetGoal: body(800, 25, 33 / 25), // goals 12 "Explore 20 places"
+  sheetValue: body(800, 30, 39 / 30), // goals 12 "15 / 20"
+  sheetFigure: body(800, 23, 30 / 23), // goals 12 "+60"
+  sheetRow: body(600, 15, 20 / 15), // goals 12 "Finish by"
+  sheetRowStrong: body(800, 15, 20 / 15), // goals 12 "Thu 01:00"
+  sheetReward: body(800, 20, 26 / 20), // goals 15 "+60 XP · +18 coins"
+  prizeTitle: body(800, 19, 25 / 19), // goals 22 "Meridian mantle"
+  trialTitle: { ...display(30), lineHeight: 39 }, // goals 23 "Triple compass"
+  signTitle: body(800, 20, 26 / 20), // goals 20 "Loopkeeper"
   explanation: body(400, 15, 1.35), // Inter Medium 15 explanations
   introLine: body(400, 17, 1.3), // design/journeys 61, 44: the intro sentence
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
@@ -246,19 +267,9 @@ export const typography = {
   linkSmall: body(800, 14), // "Forgot password?"
   textAction: body(700, 15), // design/journeys: gold text actions ("Find players", "Show older", "Back to map")
   headNote: body(700, 14, 1.25),
-  cardHeadline: body(800, 19, 1.58), // design/journeys 02, 68: "Close a valid loop", in a 30 pt line
-  featureFigure: body(600, 14, 1.43), // design/journeys 02, 68: "19 of 20 days", in a 20 pt line
-  goalTitle: body(800, 16, 1.69), // design/journeys 02: "Walk 3 km", in a 27 pt line
-  goalValue: body(800, 14, 1.93), // design/journeys 02: "70%", in a 27 pt line
-  goalReward: body(400, 13, 1.62), // design/journeys 02: "40 XP | 10 coins", Inter Medium in a 21 pt line
   goalDetailTitle: { ...display(28), lineHeight: 44 }, // design/journeys 13: "Explore 20 places"
-  goalDetailValue: { ...display(34), lineHeight: 50 }, // design/journeys 13: "15 / 20"
   goalStateTitle: { ...display(26), lineHeight: 42 }, // design/journeys G01 to G03: "Explore on 5 days"
-  goalWeekValue: { ...display(31), lineHeight: 47 }, // design/journeys G01: "3 / 5 days"
-  goalDoneValue: { ...display(33), lineHeight: 49 }, // design/journeys G02: "20 / 20"
   pathName: body(800, 20, 1.35), // design/journeys 03: "Loopkeeper" on its card
-  pathRule: body(600, 14, 1.57), // design/journeys 03: "Close a valid loop"
-  pathPrize: body(700, 14, 1.57), // design/journeys 03: "Meridian mantle", "19 / 20 days"
   ruleTitle: body(800, 17, 1.7), // design/journeys 14: today's task
   howRule: body(400, 14, 1.3), // design/journeys 49: a path's rule
   historyTitle: body(700, 16, 1.5), // design/journeys 50: "Explore places", in a 24 pt line
@@ -266,7 +277,6 @@ export const typography = {
   cutoffValue: body(800, 15), // design/journeys 13: "Tue 01:00"
   claimTitle: { ...display(27), lineHeight: 43 }, // design/journeys 31: the goal's name
   collectedTitle: { ...display(33), lineHeight: 49 }, // design/journeys 69: "Goal collected"
-  collectedFigure: body(400, 20, 2.25), // design/journeys 69: "+60 XP | +18 coins", Inter Medium in a 45 pt line
   levelAway: body(400, 16, 1.3), // design/journeys 17: "640 XP to level 20", Inter Medium
   rewardName: { ...display(26), lineHeight: 42 }, // design/journeys P01: "Ridgeline jacket"
   recordDistance: { ...display(38), lineHeight: 54 }, // design/journeys 19: "84.6 km"

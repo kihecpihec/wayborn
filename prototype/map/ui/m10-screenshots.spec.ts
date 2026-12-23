@@ -252,20 +252,18 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
     await expect(page.getByTestId("trial-earned")).toBeVisible();
     await shot(page, "trial-earned");
 
-    // R08: a goal claim that crosses a level.
+    // R08: a collected goal that crosses a level.
     const level = (await service.from("progress").select("xp").eq("user_id", id).single()).data!.xp as number;
     let next = 2;
     while (50 * next * (next - 1) <= level) next++;
     expect((await service.from("progress").update({ xp: 50 * next * (next - 1) - 20 }).eq("user_id", id)).error).toBeNull();
     await open("/goals", "goals-now");
-    await page.getByTestId("claim-daily_distance").click();
-    await page.getByTestId("claim-sheet").getByTestId("collect-reward").click();
+    await page.getByTestId("collect-daily_distance").click();
     await expect(page.getByTestId("collected-level-reward")).toBeVisible({ timeout: 30_000 });
     await shot(page, "goal-level");
     await page.getByTestId("collected-screen").getByRole("button", { name: "Done", exact: true }).click();
     // GOL-04 without a new level, on the saved scene.
-    await page.getByTestId("claim-daily_places").click();
-    await page.getByTestId("claim-sheet").getByTestId("collect-reward").click();
+    await page.getByTestId("collect-daily_places").click();
     await expect(page.getByTestId("collected-screen")).toContainText("Goal collected", { timeout: 30_000 });
     await shot(page, "goal-collected");
   } finally {

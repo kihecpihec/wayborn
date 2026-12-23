@@ -87,6 +87,8 @@ export type ShowcaseProps = {
   pet?: PetId | null;
   /** false: the scene without a wearer (an item or emblem stage). */
   wearer?: boolean;
+  /** false: the wearer and their effects only, over whatever is behind (design/places goals 22). */
+  scenery?: boolean;
   shadow?: boolean;
   /** An item stage is dimmed behind its pieces unless this is false. */
   dim?: boolean;
@@ -101,7 +103,7 @@ export type ShowcaseProps = {
 
 export function CharacterShowcase({
   look, backdrop, height, footX, footInset = 30, fade = [30, 90], cell = 6, entrance = null, replay = 0, still = false,
-  bareHead = false, pet = null, wearer = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
+  bareHead = false, pet = null, wearer = true, scenery = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
 }: ShowcaseProps) {
   const [width, setWidth] = useState(0);
   const focused = useIsFocused();
@@ -133,16 +135,16 @@ export function CharacterShowcase({
   const toStage = (textSide === "right" ? feetX : width - feetX) + fadeTo;
 
   return (
-    <View style={[styles.stage, { height }, style]} onLayout={measure} testID={testID}>
+    <View style={[styles.stage, !scenery && styles.bare, { height }, style]} onLayout={measure} testID={testID}>
       {width ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {placed.top > 0 ? <View style={{ position: "absolute", left: placed.left, top: 0, width: placed.width, height: placed.top + 1, backgroundColor: scene.above }} /> : null}
-          <View style={{ position: "absolute", left: placed.left, top: placed.top + placed.height - 1, width: placed.width, bottom: 0, backgroundColor: scene.below }} />
-          <Image source={BACKDROP_STILLS[slug]} resizeMode="stretch" style={{ position: "absolute", left: placed.left, top: placed.top, width: placed.width, height: placed.height }} accessibilityIgnoresInvertColors />
-          {motion.ambient !== null ? <Pixels runs={scene.ambient.frames[motion.ambient]} colours={scene.ambient.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
-          {textSide ? <View style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(${textSide === "right" ? "90deg" : "270deg"}, ${color.backgroundDeep}00 ${fromStage}px, ${color.backgroundDeep} ${toStage}px)` }]} /> : null}
+          {scenery && placed.top > 0 ? <View style={{ position: "absolute", left: placed.left, top: 0, width: placed.width, height: placed.top + 1, backgroundColor: scene.above }} /> : null}
+          {scenery ? <View style={{ position: "absolute", left: placed.left, top: placed.top + placed.height - 1, width: placed.width, bottom: 0, backgroundColor: scene.below }} /> : null}
+          {scenery ? <Image source={BACKDROP_STILLS[slug]} resizeMode="stretch" style={{ position: "absolute", left: placed.left, top: placed.top, width: placed.width, height: placed.height }} accessibilityIgnoresInvertColors /> : null}
+          {scenery && motion.ambient !== null ? <Pixels runs={scene.ambient.frames[motion.ambient]} colours={scene.ambient.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
+          {scenery && textSide ? <View style={[StyleSheet.absoluteFill, { backgroundImage: `linear-gradient(${textSide === "right" ? "90deg" : "270deg"}, ${color.backgroundDeep}00 ${fromStage}px, ${color.backgroundDeep} ${toStage}px)` }]} /> : null}
           {!wearer && dim ? <View style={[StyleSheet.absoluteFill, styles.dim]} /> : null}
-          {wearer && shadow ? <Pixels runs={scene.shadow.runs} colours={scene.shadow.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
+          {scenery && wearer && shadow ? <Pixels runs={scene.shadow.runs} colours={scene.shadow.colours} left={placed.left} top={placed.top} cell={placed.scale} /> : null}
           {lead && motion.entrance !== null ? <Pixels runs={EFFECTS[lead].entrance.frames[motion.entrance]} colours={EFFECTS[lead].entrance.colours} {...effectAt} /> : null}
           {motion.idle !== null ? idle.map((variant) => {
             const strip = EFFECTS[variant]?.idle;
@@ -156,7 +158,7 @@ export function CharacterShowcase({
           source={largeSprite(bareHead ? { ...avatar, head: BARE_HEAD } : avatar)}
           resizeMode="stretch"
           accessibilityRole="image"
-          accessibilityLabel={`${label}. ${BACKDROP_NAMES[slug]} backdrop`}
+          accessibilityLabel={scenery ? `${label}. ${BACKDROP_NAMES[slug]} backdrop` : label}
           style={{ position: "absolute", left: charLeft, top: charTop, width: 21 * cell, height: 26 * cell }}
           accessibilityIgnoresInvertColors
         />
@@ -180,5 +182,6 @@ export function CharacterShowcase({
 const pixelated = { imageRendering: "pixelated" } as object;
 const styles = StyleSheet.create({
   stage: { borderRadius: radius.panel, overflow: "hidden", backgroundColor: color.backgroundDeep, borderWidth: 1, borderColor: color.strokeSheet },
+  bare: { borderRadius: 0, borderWidth: 0, backgroundColor: "transparent", overflow: "visible" },
   dim: { backgroundColor: "#12203a42" },
 });

@@ -9,7 +9,7 @@ import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, ProgressTrack, TextAction, Tap, color, haptics, layout } from "../ui";
+import { AppText, Button, Capsule, FlatRow, GlassRoundButton, HeaderIconButton, Icon, NavHeader, PlaceThemeProvider, ProgressTrack, TextAction, Tap, color, haptics, layout, placeThemes } from "../ui";
 import { knownPet, petUri, type PetId } from "../pets/art";
 import { PetHero } from "../pets/PetArt";
 import { PetFact } from "../pets/PetFact";
@@ -120,7 +120,7 @@ export function ReceiptScreen() {
     );
   }
 
-  // design/journeys G04: a path's 20-day step, worn in the scene it unlocks.
+  // design/journeys G04 in the crossroads' colours (design/places goals): a path's 20-day step, worn in the scene it unlocks.
   if (!receipt.past && receipt.late === null && paths.length === 1 && !receipt.levels.length && receipt.items.length === 1
     && signaturePath(receipt.items[0]) === paths[0] && receipt.backdrops.length <= 1 && !receipt.patches.length && !receipt.pets.length) {
     const signature = receipt.items[0];
@@ -128,7 +128,8 @@ export function ReceiptScreen() {
     const scene = receipt.backdrops[0];
     const worn = { ...economy.look, [slot(signature)]: signature };
     return (
-      <SafeAreaView style={styles.safe} testID="receipt-screen">
+      <PlaceThemeProvider place="crossroads">
+      <SafeAreaView style={[styles.safe, { backgroundColor: placeThemes.crossroads.background }]} testID="receipt-screen">
         <ScrollView contentContainerStyle={styles.masteryContent}>
           <NavHeader title="Mastery unlocked" onBack={close}
             accessory={<HeaderIconButton icon="close" accessibilityLabel="Close" onPress={close} />} />
@@ -146,7 +147,7 @@ export function ReceiptScreen() {
             <FlatRow ruled small height={72} leading={<Image source={itemIcon(signature)} resizeMode="contain" style={styles.masteryArt} accessibilityIgnoresInvertColors />}
               title={name(signature)} detail={["Signature", "Unlocked"]} onPress={() => go(`/item/${signature}`)} />
             {scene ? (
-              <FlatRow ruled small height={72} icon="image" iconSize={24} iconColor={color.textSecondary} title={BACKDROP_NAMES[scene]}
+              <FlatRow ruled small height={72} icon="image" iconSize={24} title={BACKDROP_NAMES[scene]}
                 detail={["Backdrop", "Unlocked"]} onPress={() => go("/profile/customize", { section: "backdrops" })} />
             ) : null}
             {/* Earlier steps of the path granted in the same sync (not drawn). */}
@@ -165,6 +166,7 @@ export function ReceiptScreen() {
           </View>
         </ScrollView>
       </SafeAreaView>
+      </PlaceThemeProvider>
     );
   }
 

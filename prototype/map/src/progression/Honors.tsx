@@ -67,7 +67,6 @@ export function HonorsSection() {
         <ArtRow testID="honor-crests" art={SYMBOL_ICONS.triple_compass} title="Crests and emblems"
           detail={emblems.length ? `${emblems.length} earned` : "None yet"} height={72} onPress={() => router.push("/profile/honors/crests")} />
       </View>
-      <AppText variant="introNote" tone="textSecondary" align="center" style={styles.privacy}>Only you can see these honors.</AppText>
     </>
   );
 }
@@ -136,14 +135,13 @@ export function HonorsScreen() {
   );
 }
 
-// design/journeys 24 (screen y): the scene at 173, the title 407, rows 461 (72 tall), the privacy line 693.
+// design/journeys 24 (screen y): the scene at 173, the title 407, rows 461 (72 tall).
 // P04 to P06: the art at 152 (132 pt), its name 304, the list head 392 and rows from 431 (61 tall).
 const styles = StyleSheet.create({
   scene: { marginTop: 6 },
   title: { marginTop: 5, lineHeight: 37 },
   rows: { marginTop: 7 },
   rowsUntitled: { marginTop: 9 },
-  privacy: { marginTop: 6, lineHeight: 34 },
   hero: { alignItems: "center", marginTop: 35 },
   heroArt: { width: 132, height: 132 },
   heroName: { marginTop: 25, alignSelf: "stretch" },

@@ -8,6 +8,7 @@ import { Tap, Turn } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, layout } from "./tokens";
 
 export type FlatRowProps = {
@@ -61,11 +62,13 @@ export function FlatRow({
   testID, accessibilityLabel, accessibilityHint, expanded, checked, small = false, ruled = false,
   iconSize, iconColor, ruleInset, status, rule = true,
 }: FlatRowProps) {
+  const place = usePlaceTheme();
+  const quiet = place?.textSecondary ?? color.textSecondary;
   const parts = detail === undefined ? [] : typeof detail === "string" ? [detail] : detail;
   const size = iconSize ?? (ruled ? 20 : 22);
   const inset = ruleInset ?? (icon ? (size > 20 ? 42 : 41) : 58);
   const iconView = icon ? (
-    <Icon name={icon} size={size} color={destructive ? color.danger : (iconColor ?? color.textSecondary)} />
+    <Icon name={icon} size={size} color={destructive ? color.danger : (iconColor ?? quiet)} />
   ) : null;
   const rowStyle = [styles.row, { minHeight: height ?? (ruled ? 52 : 56) }, ruled && styles.ruledRow, disabled && styles.disabled];
   const content = (
@@ -95,7 +98,7 @@ export function FlatRow({
           <View style={styles.detail}>
             {parts.map((part, i) => (
               <View key={i} style={styles.detailPart}>
-                {i > 0 && <View style={styles.detailRule} />}
+                {i > 0 && <View style={[styles.detailRule, { backgroundColor: quiet }]} />}
                 <AppText variant={ruled ? "rowNote" : "rowDetail"} tone={detailTone} style={styles.detailText}>
                   {part}
                 </AppText>
@@ -117,10 +120,10 @@ export function FlatRow({
       {trailing}
       {chevron ? (
         <Turn on={!!expanded}>
-          <Icon name="chevronRight" size={ruled ? 16 : 18} color={color.textSecondary} />
+          <Icon name="chevronRight" size={ruled ? 16 : 18} color={quiet} />
         </Turn>
       ) : null}
-      {ruled && rule && <View style={[styles.rowRule, { left: inset }]} />}
+      {ruled && rule && <View style={[styles.rowRule, { left: inset }, place && { backgroundColor: place.separator }]} />}
     </>
   );
   const label = accessibilityLabel ?? [title, ...parts, value, status?.label].filter(Boolean).join(", ");
@@ -192,8 +195,9 @@ export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, al
   alert?: boolean;
   testID?: string;
 }) {
+  const place = usePlaceTheme();
   return (
-    <View style={[styles.notice, minHeight ? { minHeight } : null]} testID={testID} accessible={!alert} accessibilityLabel={alert ? undefined : text}>
+    <View style={[styles.notice, place && { backgroundColor: place.surface }, minHeight ? { minHeight } : null]} testID={testID} accessible={!alert} accessibilityLabel={alert ? undefined : text}>
       <Icon name={icon} size={20} color={iconColor} />
       <AppText
         variant="rowDetail"
@@ -268,7 +272,8 @@ export function TextBlocks({ blocks, testID }: { blocks: readonly { title: strin
 }
 
 export function Rule({ style }: { style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.rule, style]} />;
+  const place = usePlaceTheme();
+  return <View style={[styles.rule, place && { backgroundColor: place.separator }, style]} />;
 }
 
 /** "Daily · 6h 12m left". `action` makes the right side a gold text button. */
@@ -413,11 +418,12 @@ export type Figure = { value: string; label: string; testID?: string };
 
 /** Three centred figures, e.g. Adventures · Explored · Held now. */
 export function Figures({ items, testID }: { items: Figure[]; testID?: string }) {
+  const place = usePlaceTheme();
   return (
     <View style={styles.figures} testID={testID}>
       {items.map(({ value, label, testID: id }, i) => (
         <View key={label} style={styles.figure} accessible accessibilityLabel={`${label}: ${value}`} testID={id}>
-          {i > 0 && <View style={styles.figureRule} />}
+          {i > 0 && <View style={[styles.figureRule, place && { backgroundColor: place.separator }]} />}
           <AppText variant="figure" align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.figureValue}>
             {value}
           </AppText>

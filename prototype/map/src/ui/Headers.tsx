@@ -17,12 +17,15 @@ export function HeaderIconButton({
   onPress,
   testID,
   size = 22,
+  filled = false,
 }: {
   icon: IconName;
   accessibilityLabel: string;
   onPress: () => void;
   testID?: string;
   size?: number;
+  /** A round navy ground, for a control over a scene (design/places). */
+  filled?: boolean;
 }) {
   return (
     <Tap
@@ -35,7 +38,7 @@ export function HeaderIconButton({
         haptics.selection();
         onPress();
       }}
-      style={headerStyles.icon}
+      style={[headerStyles.icon, filled && headerStyles.filled]}
     >
       <Icon name={icon} size={size} color={color.textPrimary} />
     </Tap>
@@ -44,6 +47,7 @@ export function HeaderIconButton({
 
 const headerStyles = StyleSheet.create({
   icon: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center" },
+  filled: { borderRadius: layout.glassButtonSize / 2, backgroundColor: color.surfaceRaised },
 });
 
 /** Tab root title, e.g. "Goals": Pixelify, with trailing controls and an optional line below. */

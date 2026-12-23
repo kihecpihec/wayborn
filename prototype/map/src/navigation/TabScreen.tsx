@@ -6,8 +6,10 @@ import { StatusBar } from "expo-status-bar";
 import {
   LargeTitleHeader,
   NavHeader,
+  PlaceThemeProvider,
   ScreenBackground,
   layout,
+  type PlaceName,
 } from "../ui";
 import { bannerInTabBarAccessory, SessionAdventureBanner, useAdventureBanner } from "./AdventureBanner";
 
@@ -58,7 +60,7 @@ export function TabScreen({
 }
 
 /** The banner panel above the tab bar. Without an adventure it takes no space, so content and bottom actions reach the bar. */
-function BannerSlot() {
+export function BannerSlot() {
   if (!useAdventureBanner()) return null;
   return (
     <View style={styles.bannerSlot}>
@@ -77,8 +79,11 @@ export function PushedScreen({
   onBack,
   accessory,
   wordmark,
+  place = "navy",
   children,
 }: {
+  /** The place this screen belongs to (design/places): its colours only. */
+  place?: PlaceName;
   accessory?: ReactNode;
   title: string;
   wordmark?: boolean;
@@ -88,6 +93,7 @@ export function PushedScreen({
 }) {
   const focused = useIsFocused();
   return (
+    <PlaceThemeProvider place={place}>
     <ScreenBackground>
       {focused && <StatusBar style="light" />}
       <SafeAreaView testID={testID} style={styles.safe} edges={["top", "left", "right", "bottom"]}>
@@ -98,6 +104,7 @@ export function PushedScreen({
         {!bannerInTabBarAccessory && <BannerSlot />}
       </SafeAreaView>
     </ScreenBackground>
+    </PlaceThemeProvider>
   );
 }
 
