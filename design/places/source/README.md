@@ -1,6 +1,6 @@
 # Editable source
 
-The Places designs, exported from OpenPencil on 23 December 2026. OpenPencil can't save its own `.fig` file into this worktree, because the folder is inside a hidden one.
+Open [Places.fig](../Places.fig) in OpenPencil for all six editable pages. This document was rebuilt from the JSX and artwork exported on 23 December 2026. Keep these sources for rebuilding individual rows.
 
 - **`goals-*`, `profile-*`, `activity-*`, `guild-*`, `frontier-*`, `shop-*`**: every approved frame, one file per row of the page, and the motion boards.
 - **`mockup-*`**: the earlier mockups that the guild hall, the summit podium and the market stall start from.
