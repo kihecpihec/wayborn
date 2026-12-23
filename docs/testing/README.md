@@ -96,3 +96,12 @@ For M3–M8, test free preference changes independently from activity mode, perm
 ## Memory-capped test runs
 
 On a developer machine run `prototype/map/tools/test-capped.sh unit` or `acceptance` (4 GB Node heap, one test file at a time). Do not put heap flags into `package.json` scripts: the Expo fingerprint hashes them and the next push to `dev` would start a native build instead of an OTA update (seen on 12 December 2026).
+
+## Native back navigation
+
+On iPhone, open an adventure from Activity, an item from Collection and Report player
+from Friends. For each screen, start a left-edge swipe and cancel it. The same
+detail should remain visible. Complete the swipe and verify the original screen
+and scroll position return, just as with Back or Close. Repeat with Android system
+Back. Dismissing a report must send nothing. Reopen it for a different player
+and check the name and portrait before choosing a reason.

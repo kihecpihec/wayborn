@@ -82,7 +82,6 @@ export function GuildDetailScreen() {
         </>
       ) : null}
       {report.picker}
-      {safety.picker}
     </PushedScreen>
   );
 }

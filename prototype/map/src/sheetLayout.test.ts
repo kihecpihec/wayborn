@@ -6,16 +6,18 @@ import test from "node:test";
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("the scrolling native sheet fills a full-height modal and never a fitToContents sheet", () => {
+test("full-height detail screens support native swipe-back and never use fitToContents", () => {
   const frame = read("./economy/SheetFrame.tsx");
   assert.match(frame, /fill:\s*\{\s*flex:\s*1/);
   assert.doesNotMatch(frame, /windowHeight|useWindowDimensions/);
   const layout = read("./app/(app)/_layout.tsx");
   // design/journeys 29, 47, 48, M12: the adventure result fills the screen, with its own close button.
   assert.ok(layout.includes('name="adventure/[id]" options={fullScreenOptions}'));
-  assert.match(layout, /presentation: "fullScreenModal", contentStyle: \{ backgroundColor: color\.background \}/);
+  assert.match(layout, /presentation: "card", gestureEnabled: true, contentStyle: \{ backgroundColor: color\.background \}/);
   // design/journeys 26, P07 to P09: the item screen is a full screen too, with Close at the bottom.
   assert.ok(layout.includes('name="item/[id]" options={fullScreenOptions}'));
+  assert.ok(layout.includes('name="report-player" options={fullScreenOptions}'));
+  assert.doesNotMatch(read("./social/useSafety.tsx"), /<Modal/);
   // design/journeys K01, K06, K07, 39, F10: Change username, Sign out, Delete account and Ranking visibility are pushed
   // screens with a back chevron.
   for (const name of ["sign-out", "delete-account", "username", "frontier-visibility"])

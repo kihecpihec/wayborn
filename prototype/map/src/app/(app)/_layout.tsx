@@ -6,6 +6,7 @@ import { AccountProvider } from "../../AccountContext";
 import { useAuthSession } from "../../entry/AuthSession";
 import { SyncProvider } from "../../SyncProvider";
 import { EconomyProvider } from "../../economy/EconomyProvider";
+import { ReportProvider } from "../../social/useSafety";
 import { SocialProvider } from "../../social/SocialProvider";
 import { ShareShapeSync } from "../../social/ShareShapeSync";
 import { ReceiptHost } from "../../progression/ReceiptHost";
@@ -37,7 +38,7 @@ const sheetOptions =
 const fullScreenOptions =
   Platform.OS === "web"
     ? ({ presentation: "transparentModal", animation: "fade", contentStyle: { backgroundColor: color.background } } as const)
-    : ({ presentation: "fullScreenModal", contentStyle: { backgroundColor: color.background } } as const);
+    : ({ presentation: "card", gestureEnabled: true, contentStyle: { backgroundColor: color.background } } as const);
 
 // The signed-in app. The root layout only makes this group available with a session
 // and finished onboarding (Stack.Protected). Recording state lives here, above the
@@ -66,6 +67,7 @@ export default function SignedInLayout() {
               <ReceiptHost />
               <SeasonStartGate />
               <AutomaticPushPrompt />
+              <ReportProvider>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="(tabs)" />
                 {/* Adventure results (design/journeys 29, 47, 48, M12): a full screen over the Map. */}
@@ -83,6 +85,7 @@ export default function SignedInLayout() {
                 {/* Change username (design/journeys K01): pushed over Account, with a back chevron. */}
                 <Stack.Screen name="username" />
                 {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}
+                <Stack.Screen name="report-player" options={fullScreenOptions} />
                 <Stack.Screen name="friends" />
                 <Stack.Screen name="find" />
                 <Stack.Screen name="inbox/index" />
@@ -102,6 +105,7 @@ export default function SignedInLayout() {
                 <Stack.Screen name="guild/edit" />
                 <Stack.Screen name="guild/invite" />
               </Stack>
+              </ReportProvider>
               <ConfirmHost />
               </GuildProvider>
               </SpecializationProvider>

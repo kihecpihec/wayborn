@@ -125,7 +125,6 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
               <Befriend profile={ok} busy={busy} onAdd={() => void act(() => api.request(ok.name))}
                 onAccept={ok.friendshipId ? () => void act(() => api.respond(ok.friendshipId!, true)) : undefined} />
             )} />
-            {safety.picker}
           </UnderScene>
         );
       }}
