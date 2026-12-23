@@ -5,6 +5,7 @@ import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type
 import { AppText } from "./AppText";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color } from "./tokens";
 
 export function LandscapeHero({
@@ -28,6 +29,8 @@ export function LandscapeHero({
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
+  // The art fades into the ground of the place the screen belongs to.
+  const ground = usePlaceTheme()?.background ?? color.background;
   return (
     <View style={[styles.landscape, { height }, style]}>
       <Image
@@ -36,10 +39,10 @@ export function LandscapeHero({
         style={[styles.art, { imageRendering: "pixelated" } as object]}
         accessibilityIgnoresInvertColors
       />
-      <View style={[styles.fadeTop, { height: fadeTop }]} />
-      <View style={[styles.fadeBottom, { height: fadeBottom }]} />
+      <View style={[styles.fadeTop, { height: fadeTop, backgroundImage: `linear-gradient(180deg, ${ground}, ${ground}00)` }]} />
+      <View style={[styles.fadeBottom, { height: fadeBottom, backgroundImage: `linear-gradient(180deg, ${ground}00, ${ground})` }]} />
       {icon || markContent ? (
-        <View style={[styles.mark, { top: markTop, width: mark, height: mark, borderRadius: mark / 2 }]}>
+        <View style={[styles.mark, { top: markTop, width: mark, height: mark, borderRadius: mark / 2, backgroundColor: ground }]}>
           {markContent ?? <Icon name={icon!} size={iconSize} color={iconColor} />}
         </View>
       ) : null}
@@ -89,18 +92,16 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    backgroundImage: `linear-gradient(180deg, ${color.background}, ${color.background}00)`,
   },
   fadeBottom: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    backgroundImage: `linear-gradient(180deg, ${color.background}00, ${color.background})`,
   },
   stateTitle: { marginTop: 2, lineHeight: 40 },
   stateLine: { marginTop: 4, justifyContent: "center", paddingHorizontal: 2 },
   stateText: { lineHeight: 18 },
   stateAction: { marginTop: 28 },
-  mark: { position: "absolute", alignSelf: "center", alignItems: "center", justifyContent: "center", backgroundColor: color.background },
+  mark: { position: "absolute", alignSelf: "center", alignItems: "center", justifyContent: "center" },
 });

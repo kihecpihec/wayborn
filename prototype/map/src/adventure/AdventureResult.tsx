@@ -31,6 +31,7 @@ import {
   Icon,
   LandscapeHero,
   LandscapeState,
+  PlaceThemeProvider,
   ProgressTrack,
   Rule,
   Appear,
@@ -38,6 +39,7 @@ import {
   color,
   confirmAction,
   haptics,
+  placeThemes,
   radius,
   type IconName,
 } from "../ui";
@@ -123,7 +125,7 @@ export function AdventureResult({ id }: { id: string }) {
     const loading = walks.status === "loading" || sync.snapshot.running;
     return (
       // design/journeys M20: a pushed screen with the beacon state; back returns to where it was opened.
-      <PushedScreen testID="adventure-unavailable" title={loading ? "Loading adventure…" : "Recovery unavailable"} onBack={close}>
+      <PushedScreen place="campfire" testID="adventure-unavailable" title={loading ? "Loading adventure…" : "Recovery unavailable"} onBack={close}>
         {loading ? (
           <ActivityIndicator color={color.textSecondary} style={styles.loading} />
         ) : (
@@ -564,20 +566,24 @@ function QuietAction({ label, onPress, tone = "textPrimary", disabled, style }: 
 /** The full screen; the showcase draws it inline. */
 function ResultScreen({ testID, inline = false, children }: { testID: string; inline?: boolean; children: ReactNode }) {
   const insets = useSafeAreaInsets();
-  if (inline) return <View style={styles.inline} testID={testID}>{children}</View>;
+  // The story of an adventure keeps the campfire's colours, wherever it was opened (design/places activity).
   return (
-    <View style={styles.screen} testID={testID}>
-      <ScrollView bounces={false} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
-        {children}
-      </ScrollView>
-    </View>
+    <PlaceThemeProvider place="campfire">
+      {inline ? <View style={styles.inline} testID={testID}>{children}</View> : (
+        <View style={styles.screen} testID={testID}>
+          <ScrollView bounces={false} contentContainerStyle={[styles.content, { paddingTop: insets.top, paddingBottom: Math.max(insets.bottom, 16) + 12 }]}>
+            {children}
+          </ScrollView>
+        </View>
+      )}
+    </PlaceThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.background },
+  screen: { flex: 1, backgroundColor: placeThemes.campfire.background },
   content: { paddingHorizontal: 20, flexGrow: 1 },
-  inline: { padding: 20, backgroundColor: color.background, borderRadius: radius.sheet },
+  inline: { padding: 20, backgroundColor: placeThemes.campfire.background, borderRadius: radius.sheet },
   grow: { flex: 1 },
   disabled: { opacity: 0.45 },
   // M20: the landscape at 134, the title at 354, the line at 398 and Try again at 493.
@@ -616,7 +622,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingHorizontal: 2,
     borderBottomWidth: 1,
-    borderBottomColor: color.separator,
+    borderBottomColor: placeThemes.campfire.separator,
   },
   shareAfterSplit: { marginTop: 33 },
   // M18: landscape at 111 with the player at 186, the count at 373, the line at 427 (53 pt box), figures

@@ -5,6 +5,7 @@ import { Tap } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, layout } from "./tokens";
 
 /**
@@ -27,6 +28,7 @@ export function HeaderIconButton({
   /** A round navy ground, for a control over a scene (design/places). */
   filled?: boolean;
 }) {
+  const place = usePlaceTheme();
   return (
     <Tap
       testID={testID}
@@ -38,7 +40,7 @@ export function HeaderIconButton({
         haptics.selection();
         onPress();
       }}
-      style={[headerStyles.icon, filled && headerStyles.filled]}
+      style={[headerStyles.icon, filled && headerStyles.filled, filled && place && { backgroundColor: place.surface }]}
     >
       <Icon name={icon} size={size} color={color.textPrimary} />
     </Tap>
@@ -94,12 +96,15 @@ export function NavHeader({
   backLabel = "Back",
   accessory,
   wordmark = false,
+  playerName = false,
 }: {
   /** Trailing control, e.g. "More" or the coin balance on the Shop (COS-03). */
   accessory?: React.ReactNode;
   title?: string;
   /** design/journeys S01: the title set as the Black Italic "FRONTIER" wordmark. */
   wordmark?: boolean;
+  /** design/places activity 23: a camp is titled with its player's name, in Pixelify. */
+  playerName?: boolean;
   onBack?: () => void;
   backLabel?: string;
 }) {
@@ -120,7 +125,7 @@ export function NavHeader({
         </Tap>
       )}
       {title && (
-        <AppText variant={wordmark ? "frontierWordmark" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={[styles.navTitle, wordmark && styles.wordmark]}>
+        <AppText variant={wordmark ? "frontierWordmark" : playerName ? "campName" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={[styles.navTitle, wordmark && styles.wordmark]}>
           {title}
         </AppText>
       )}

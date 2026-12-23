@@ -2,7 +2,7 @@
 // device from the player's own data: no image file or URL exists, and no route or endpoint is drawn.
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
-import { color, radius } from "../ui";
+import { color, radius, usePlaceTheme } from "../ui";
 import { zoneBlocks } from "./overlay";
 
 const COLUMNS = 32;
@@ -24,13 +24,14 @@ export function ZoneImage({ cells, label, compact = false, card = false, grid, h
   return <SilhouetteImage rows={rows} label={label} compact={compact} card={card} height={height} testID={testID} />;
 }
 
-export function SilhouetteImage({ rows, label, compact, card, height, testID = "silhouette-image" }: {
+function SilhouetteImage({ rows, label, compact, card, height, testID = "silhouette-image" }: {
   rows: readonly (readonly boolean[])[]; label: string; compact?: boolean; card?: boolean;
   /** A card's height when it differs from the result card's 151 (design/journeys 33: 143). */
   height?: number; testID?: string;
 }) {
+  const place = usePlaceTheme();
   return (
-    <View style={[styles.image, compact && styles.compact, card && styles.card, card && height ? { height } : null]} accessible accessibilityRole="image" accessibilityLabel={label} testID={testID}>
+    <View style={[styles.image, place?.well ? { backgroundColor: place.surface } : null, compact && styles.compact, card && styles.card, card && height ? { height } : null]} accessible accessibilityRole="image" accessibilityLabel={label} testID={testID}>
       {rows.map((row, y) => {
         const runs = [];
         for (let start = 0; start < row.length;) {

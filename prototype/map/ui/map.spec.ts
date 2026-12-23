@@ -58,8 +58,8 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   await page.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
-  await expect(activity.getByTestId('adventure-card')).toHaveCount(1);
-  await expect(activity.getByTestId('adventure-card')).toContainText(walked);
+  await expect(activity.getByTestId('journal-adventure')).toHaveCount(1);
+  await expect(activity.getByTestId('journal-adventure')).toContainText(walked);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   // Still unavailable on return. Showing the map again makes Leaflet ask for raster tiles,
   // and a tile that loads clears the message by itself. So tiles come back only once those
@@ -106,7 +106,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   const activity = page.getByTestId('activity-screen');
   await expect(activity.getByText('No adventures yet', { exact: true })).toBeVisible();
-  await expect(activity.getByTestId('adventure-card')).toHaveCount(0);
+  await expect(activity.getByTestId('journal-adventure')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Guild', exact: true }).click();
   await expect(page.getByTestId('guild-screen').getByText('Create guild').first()).toBeVisible();
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
@@ -136,7 +136,7 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   // Valid readings return: tracking resumes without the player doing anything.
   await setGpsAccuracy(page, 5);
   await expect(activity.getByTestId('active-adventure-banner').getByLabel(/^Recording · Walk, /)).toBeVisible();
-  await expect(activity.getByTestId('adventure-card')).toHaveCount(0);
+  await expect(activity.getByTestId('journal-adventure')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-notice')).toHaveCount(0);

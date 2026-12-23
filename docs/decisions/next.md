@@ -291,7 +291,7 @@ Ismar chose [Places](../../design/places/README.md) as the new visual direction:
 - **Collect.** A finished goal is collected in one tap, on the board or on its note. The separate Claim reward screen goes. The server still confirms every reward before it is shown, and never pays one twice.
 - **Wording.** "Collect" replaces "Claim" in this tab.
 
-Goal rules, rewards, deadlines and contracts do not change. Goals is [built](../places-implementation.md#goals) but not released. Each other place needs its own approval.
+Goal rules, rewards, deadlines and contracts do not change. Goals is [built](../places-implementation.md#goals) and went to the iOS beta on 23 December 2026. Each other place needs its own approval.
 
 He then approved the [Profile frames](../../design/places/profile/README.md), where Profile is the player's camp.
 
@@ -300,6 +300,8 @@ He then approved the [Profile frames](../../design/places/profile/README.md), wh
 - **Unicorn name.** Each player names their own: up to 16 letters, numbers and spaces, not unique, with the words blocked in usernames blocked here too. Visitors see it.
 
 He also approved the 26 [Activity frames](../../design/places/activity/README.md), where Activity is a campfire at night. The Journal shows one adventure at a time, with the full list one tap away. A player's own route is drawn in the stars, only for them and only on the phone that recorded it.
+
+Activity is [built](../places-implementation.md#activity). Ismar asked for no useless or double screens, so requests moved into Friends (frame 17), the interrupted notice gave way to the banner (frame 08), and the extra "Back to map" and "Back to search" links went.
 
 He then approved the 28 [Guild frames](../../design/places/guild/README.md), where a guild has a hall in the colors of its emblem. Members and Guild territory become their own pages instead of opening inside the tab. Guild rules do not change.
 

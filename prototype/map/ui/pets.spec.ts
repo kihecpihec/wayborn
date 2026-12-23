@@ -165,5 +165,5 @@ test("PET_CAPTURE-17 the trail, the ring and the minutes show the time that has 
   // The inbox keeps it, and without a new result it leads back to the Map.
   await page.goto("/inbox");
   await expect(page.getByText("Your unicorn is back", { exact: true })).toBeVisible();
-  await expect(page.getByText("1 place captured", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("inbox-pet_back").getByText(/^1 place captured\s+·\s/)).toBeVisible();
 });

@@ -4,7 +4,8 @@ import type { Page } from '@playwright/test';
 /**
  * Gives the web build a real SQLite database (in Node, per page) through the WalkDatabase seam, so that the sync worker
  * pulls revealed cells and territory exactly as on a phone. The data is never injected into the map: it arrives from the
- * backend through the app's own sync, storage and renderer.
+ * backend through the app's own sync, storage and renderer. Returns the phone's database, for a test that needs an
+ * adventure recorded earlier on it.
  */
 export async function bridgeWalkDatabase(page: Page) {
   const sqlite = new DatabaseSync(':memory:');
@@ -25,4 +26,5 @@ export async function bridgeWalkDatabase(page: Page) {
       all: (sql: string, ...values: unknown[]) => call('all', sql, values),
     };
   });
+  return sqlite;
 }

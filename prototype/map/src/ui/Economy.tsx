@@ -7,6 +7,7 @@ import { Fill, Pop, SlidingPill, Tap, useCountTo } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, radius } from "./tokens";
 
 const art = { coin: require("../../assets/ui/coin.png") };
@@ -80,16 +81,18 @@ export function Segmented<T extends string>({
   role?: "tab" | "radio";
 }) {
   const radio = role === "radio";
+  const place = usePlaceTheme();
+  const chosen = place && place.button !== place.surface ? { backgroundColor: place.button } : null;
   const [width, setWidth] = useState(0);
   const at = options.findIndex((option) => option.value === value);
   return (
     <View
-      style={styles.segmented}
+      style={[styles.segmented, place && { backgroundColor: place.surface }]}
       accessibilityRole={radio ? "radiogroup" : "tablist"}
       accessibilityLabel={label}
       onLayout={(event) => setWidth((event.nativeEvent.layout.width - 2 * TRACK_INSET) / options.length)}
     >
-      {width > 0 && at >= 0 ? <SlidingPill index={at} count={options.length} width={width} style={styles.pill} /> : null}
+      {width > 0 && at >= 0 ? <SlidingPill index={at} count={options.length} width={width} style={[styles.pill, chosen]} /> : null}
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -106,7 +109,7 @@ export function Segmented<T extends string>({
               onChange(option.value);
             }}
             // Until the track is measured the chosen segment carries the pill itself.
-            style={[styles.segment, selected && !width && styles.segmentSelected]}
+            style={[styles.segment, selected && !width && [styles.segmentSelected, chosen]]}
           >
             <AppText variant="segmentLabel" tone={selected ? "textPrimary" : "textSecondary"} chrome>
               {option.label}
@@ -254,10 +257,11 @@ export function ProgressTrack({
   /** 8 pt by default; the result and level-up tracks are 7 (design/journeys 29, 30). */
   height?: number;
 }) {
+  const ground = usePlaceTheme()?.track;
   const share = (n: number) => (max > 0 ? Math.min(1, Math.max(0, n / max)) : 0);
   return (
     <View
-      style={[styles.track, height !== undefined && { height, borderRadius: height / 2 }]}
+      style={[styles.track, height !== undefined && { height, borderRadius: height / 2 }, ground ? { backgroundColor: ground } : null]}
       accessible
       accessibilityRole="progressbar"
       accessibilityLabel={label}

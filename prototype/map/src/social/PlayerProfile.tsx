@@ -1,34 +1,35 @@
-// Another player's profile (SOC-14), laid out as design/journeys page 00:
-//   M03 friend reached from their territory, T01/T02 a stranger's territory (with and without a guild),
-//   36 a friend from anywhere else, J02 a stranger from search, T03 an owner whose profile is unavailable.
-// The read is `player_profile` (docs/m6-social.md): display name, look, relation, guild and, for
-// friends only, level, start year and shared adventures. The league pill comes from `profile_league`
-// (LEAGUES-12/13): the player's current tier only when they let you see it; it never opens their race.
-// The guild comes only for friends and fellow members (decision 11), so T02's "No guild" is never
-// claimed for a stranger.
-import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+// Another player's profile (SOC-14): a visit to their camp (design/places activity 23 to 26).
+// The read is `player_profile` (docs/m6-social.md): display name, look, scene, companion, relation, guild and, for
+// friends only, level, start year and shared adventures. The league comes from `profile_league` (LEAGUES-12/13): the
+// player's current tier only when they let you see it; it never opens their race. The guild comes only for friends and
+// fellow members (decision 11), so a stranger's missing guild is unknown and nothing is said about it.
+import { useState, type ReactNode } from "react";
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
-import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Figures, Icon, LandscapeHero, ModeArt, Rule, LoadingText, color } from "../ui";
-import { normalizeAvatar } from "../avatar/appearance";
-import { modeLabel } from "../activityMode";
-import { useGuild } from "../guild/GuildProvider";
-import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { SilhouetteImage } from "../territory/ZoneImage";
-import { FooterLink, GuildRow, LeaguePill, PairRow, ProfileScene } from "../profile/parts";
-import { knownPet } from "../pets/art";
 import { useAccountId } from "../AccountContext";
+import { FireMessage } from "../activity/FireMessage";
+import { modeLabel } from "../activityMode";
+import { normalizeAvatar } from "../avatar/appearance";
+import { largeSprite } from "../avatar/sprites";
+import { useGuild } from "../guild/GuildProvider";
+import { Emblem, isEmblem } from "../guild/parts";
+import { PetImage } from "../pets/PetArt";
+import { knownPet } from "../pets/art";
+import { pixelated } from "../places/Paper";
+import { PlaceNavHeader, PlaceScreen, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
+import type { BackdropId } from "../progression/rules";
 import { scoreboardApi } from "../scoreboard/api";
 import { leagueTier } from "../scoreboard/leagueTier";
-import { ago, cardStats, decodeSilhouette } from "./model";
-import { ActionMenu, Notice, OfflineNotice, confirmRemoveFriend } from "./parts";
+import { knownBackdrop } from "../showcase/CharacterShowcase";
+import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, Tap, color, haptics, layout, places, usePlaceTheme } from "../ui";
+import { ago, cardStats } from "./model";
+import { ActionMenu, SharedZone, confirmRemoveFriend } from "./parts";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
-import type { Card } from "./types";
+import type { Card, Profile } from "./types";
 
-/** Where the profile was opened from: a territory on the map, search, or anywhere else. */
-export type ProfileOrigin = "territory" | "search" | "other";
+/** Where the profile was opened from: a territory on the map or anywhere else. */
+export type ProfileOrigin = "territory" | "other";
 
 export function PlayerProfileScreen({ name, from = "other" }: { name: string; from?: ProfileOrigin }) {
   const session = useCardSession();
@@ -48,241 +49,223 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
   const [busy, setBusy] = useState(false);
   const profile = view.data;
   const ok = profile && profile.status === "ok" ? profile : null;
-  const friend = ok?.relation === "friend";
   const back = () => (router.canGoBack() ? router.back() : router.navigate("/"));
-
-  // T03: the owner of the tapped ground can't be shown (blocked, removed or renamed).
-  if (from === "territory" && profile && !ok) return <ProfileUnavailable onBack={back} />;
 
   const act = async (run: () => Promise<unknown>) => {
     setBusy(true);
     try {
-      await run();
+      setNotice((await run()) ? "" : "Can’t reach Wayborn. Nothing changed.");
       await view.reload();
     } finally {
       setBusy(false);
     }
   };
+  const remove = async (friendshipId: string) => {
+    if (!(await confirmRemoveFriend())) return;
+    if ((await api.remove(friendshipId))?.status === "ok") router.back();
+    else setNotice("Couldn’t remove this friend. Check your connection and try again.");
+  };
   const openGuild = (guild: { id: string }) =>
     guild.id === ownGuild?.id ? router.navigate("/guild") : router.push({ pathname: "/guild/[id]", params: { id: guild.id, from: "profile" } });
 
+  if (!ok)
+    // Nobody camps here (26): the player is blocked, removed or renamed, still loading, or out of reach.
+    return (
+      <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={places.dusk} art={clearing} contentKey="nobody"
+        header={<PlaceNavHeader title={profile ? (from === "territory" ? "Territory" : "Player") : name} playerName={!profile} onBack={back} />}>
+        {({ inset, banner }) => (
+          <Under bottom={inset + banner}>
+            {view.status === "loading" ? <View style={styles.loading}><LoadingText /></View> : null}
+            {view.status === "offline" && !profile ? (
+              <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load this profile." style={styles.message}
+                action={<Button icon="retry" label="Try again" onPress={() => void view.reload()} />} />
+            ) : null}
+            {profile ? (
+              <FireMessage pixel testID="profile-unavailable" title="Profile unavailable" style={styles.message}
+                line={from === "territory" ? "You can still explore this area and see the ground you’ve discovered." : "This player can’t be shown."}
+                action={from === "territory" ? <Button label="Back to map" icon="map" onPress={back} /> : undefined} />
+            ) : null}
+          </Under>
+        )}
+      </PlaceScreen>
+    );
+
   return (
-    <PushedScreen
-      title={from === "territory" ? "Territory owner" : "Player profile"}
-      testID="player-screen"
-      onBack={back}
-      accessory={ok ? (
-        <ActionMenu
-          label={`More for ${ok.name}`}
-          title={ok.name}
-          items={[
-            ...(ok.relation === "friend" && ok.friendshipId
-              ? [{ label: "Remove friend", icon: "personRemove" as const, onPress: async () => { if (!(await confirmRemoveFriend())) return;
-                if ((await api.remove(ok.friendshipId!))?.status === "ok") router.back();
-                else setNotice("Couldn’t remove this friend. Check your connection and try again."); } }]
-              : []),
-            { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(ok.name, ok.relation === "friend") },
-            { label: "Report", icon: "flag", onPress: () => safety.report(ok.name, ok.look) },
-          ]}
-        />
-      ) : undefined}
-    >
-      {view.status === "loading" ? <LoadingText /> : null}
-      {view.status === "offline" && !profile ? <OfflineNotice what="this profile" retry={() => void view.reload()} /> : null}
-      {notice ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{notice}</AppText> : null}
-      {profile && !ok ? <Notice title="Player not found" body="This player isn't available." /> : null}
-      {ok ? (
-        <View>
-          <ProfileScene look={normalizeAvatar(ok.look)} backdrop={ok.backdrop} pet={knownPet(ok.pet)} raised={!!league}>
-            {league ? <LeaguePill tier={league} /> : null}
-          </ProfileScene>
-          <View style={styles.name}>
-            <AppText variant="playerName" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
-              {ok.name}
-            </AppText>
-          </View>
-          {friend ? (
-            <>
-              <View style={styles.pair}>
-                <PairRow
-                  guild={ok.guild}
-                  onGuild={ok.guild ? () => openGuild(ok.guild!) : undefined}
-                  right={{ icon: "friends", iconColor: color.success, label: "Connection", value: "Friends", testID: "profile-connection" }}
-                />
-              </View>
-              <Rule style={styles.pairRule} />
-              <View style={styles.summary}>
-                <Figures
-                  items={[
-                    { value: String(ok.level ?? 1), label: "Level" },
-                    { value: ok.since ? String(ok.since) : "–", label: "Since" },
-                    { value: String(ok.sharedCount ?? 0), label: "Shared" },
-                  ]}
-                />
-              </View>
-              <View style={styles.sharedHead}>
-                <AppText variant="sectionHead" accessibilityRole="header">Shared with friends</AppText>
-              </View>
-              <View style={styles.shared}>
-                {(ok.cards ?? []).length === 0 ? (
-                  <AppText variant="explanation" tone="textSecondary" style={styles.nothing}>Nothing shared yet.</AppText>
-                ) : (
-                  (ok.cards ?? []).map((card) => <SharedRow key={card.id} card={card} />)
-                )}
-              </View>
-              {from !== "other" ? (
-                <View style={styles.friendFooter}>
-                  <FooterLink label={from === "territory" ? "Back to map" : "Back to search"} tone="textAccent" onPress={back} />
-                </View>
-              ) : null}
-            </>
-          ) : (
-            <>
-              {/* Decision 11 (identity amendment): a guild is returned only to friends and fellow
-                  members, so a stranger's missing guild is unknown, not "No guild" (T01/T02 conflict). */}
-              {ok.guild ? (
-                <>
-                  <View style={styles.guildRow}>
-                    <GuildRow guild={ok.guild} onGuild={() => openGuild(ok.guild!)} />
-                  </View>
-                  <Rule style={styles.guildRule} />
-                </>
-              ) : (
-                <Rule style={styles.pairRule} />
-              )}
-              <View style={styles.lock} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                <Icon name="lock" size={22} color={color.info} />
-              </View>
-              <View style={styles.privacyTitle}>
-                <AppText variant="privacyTitle" align="center" accessibilityRole="header">Only friends see shared adventures</AppText>
-              </View>
-              <View style={styles.privacyBody}>
-                <AppText variant="explanation" tone="textSecondary" align="center">
-                  {`Add ${ok.name} to see their level and the adventures they choose to share.`}
-                </AppText>
-              </View>
-              <View style={styles.action}>
-                {ok.relation === "none" ? (
-                  <Button label="Add friend" icon="personAdd" loading={busy} onPress={() => void act(() => api.request(ok.name))} />
-                ) : ok.relation === "incoming" && ok.friendshipId ? (
-                  <Button label="Accept request" icon="personAdd" loading={busy} onPress={() => void act(() => api.respond(ok.friendshipId!, true))} />
-                ) : (
-                  <Button variant="secondary" label="Request sent" icon="check" disabled onPress={() => undefined} />
-                )}
-              </View>
-              {from !== "other" ? (
-                <View style={styles.footer}>
-                  <FooterLink label={from === "territory" ? "Back to map" : "Back to search"} tone="textSecondary" onPress={back} />
-                </View>
-              ) : null}
-            </>
-          )}
-        </View>
-      ) : null}
-      {safety.message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{safety.message}</AppText> : null}
-      {safety.picker}
-    </PushedScreen>
+    <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={places.dusk} contentKey="camp"
+      art={{ ...camps[knownBackdrop(ok.backdrop)], children: () => <Resident profile={ok} /> }}
+      header={
+        <PlaceNavHeader title={ok.name} playerName onBack={back} accessory={
+          <ActionMenu
+            filled
+            label={`More for ${ok.name}`}
+            title={ok.name}
+            items={[
+              ...(ok.relation === "friend" && ok.friendshipId
+                ? [{ label: "Remove friend", icon: "personRemove" as const, onPress: () => void remove(ok.friendshipId!) }]
+                : []),
+              { label: "Block", icon: "block", destructive: true, onPress: () => void safety.block(ok.name, ok.relation === "friend") },
+              { label: "Report", icon: "flag", onPress: () => safety.report(ok.name, ok.look) },
+            ]}
+          />
+        } />
+      }>
+      {({ inset, banner }) => {
+        const facts = [
+          ok.guild ? <GuildFact key="guild" guild={ok.guild} onPress={() => openGuild(ok.guild!)} /> : null,
+          league ? (
+            <Fact key="league" testID="profile-league" label={`${league.name} League`} mark={<LeagueBadge ladder="player" tier={league.rank} size={32} label={false} />}
+              text={ok.relation === "friend" && ok.guild ? league.name : `${league.name} League`} />
+          ) : null,
+          ok.relation === "friend" ? <Fact key="friend" testID="profile-connection" label="You are friends" mark={<Icon name="friends" size={20} color={color.success} />} text="Friends" /> : null,
+        ].filter((fact) => fact !== null);
+        const message = notice || safety.message;
+        return (
+          <Under bottom={inset + banner}>
+            {facts.length ? <View style={styles.facts}>{facts}</View> : null}
+            {message ? <AppText accessibilityLiveRegion="polite" tone={notice ? "textDanger" : "textSecondary"} align="center" style={styles.notice}>{message}</AppText> : null}
+            {ok.relation === "friend" ? <Shared profile={ok} /> : (
+              <Stranger profile={ok} alone={!facts.length} busy={busy} onAdd={() => void act(() => api.request(ok.name))}
+                onAccept={ok.friendshipId ? () => void act(() => api.respond(ok.friendshipId!, true)) : undefined} />
+            )}
+            {safety.picker}
+          </Under>
+        );
+      }}
+    </PlaceScreen>
   );
 }
 
-/** One adventure a friend shared (M03, 36): mode art, mode, "6.4 km | 38 min", and its zone if it has one. */
-function SharedRow({ card }: { card: Card }) {
+type Known = Extract<Profile, { status: "ok" }>;
+
+/** The words start where the camp's ground ends. */
+function Under({ bottom, children }: { bottom: number; children: ReactNode }) {
+  const scale = useSceneScale();
+  return <View style={[styles.under, { paddingTop: (416 - 100) * scale, paddingBottom: bottom + 16 }]}>{children}</View>;
+}
+
+/** The player as they look now, and their companion, in front of the tent. */
+function Resident({ profile }: { profile: Known }) {
+  const scale = useSceneScale();
+  const at = (left: number, top: number, width: number, height: number) => ({ position: "absolute" as const, left: left * scale, top: top * scale, width: width * scale, height: height * scale });
+  return (
+    <>
+      <Image source={largeSprite(normalizeAvatar(profile.look))} resizeMode="stretch" accessibilityIgnoresInvertColors style={[at(149, 284, 84, 104), pixelated]} />
+      {knownPet(profile.pet) ? (
+        <>
+          <Image source={petShadow} resizeMode="stretch" style={[at(251, 372, 92, 20), pixelated]} />
+          <PetImage art="big" cell={4 * scale} style={{ position: "absolute", left: 241 * scale, top: 276 * scale }} />
+        </>
+      ) : null}
+    </>
+  );
+}
+
+function Fact({ mark, text, label, testID, hint, onPress }: { mark: ReactNode; text: string; label: string; testID: string; hint?: string; onPress?: () => void }) {
+  const place = usePlaceTheme();
+  return (
+    <Tap testID={testID} press="control" disabled={!onPress} accessibilityRole={onPress ? "button" : "text"} accessibilityLabel={label} accessibilityHint={hint}
+      onPress={() => {
+        haptics.selection();
+        onPress?.();
+      }}
+      style={[styles.fact, { backgroundColor: place?.surface }]}>
+      {mark}
+      <AppText variant="rowTitle" chrome numberOfLines={1} style={styles.shrink}>{text}</AppText>
+    </Tap>
+  );
+}
+const GuildFact = ({ guild, onPress }: { guild: NonNullable<Known["guild"]>; onPress: () => void }) => (
+  <Fact testID="profile-guild" label={`Guild: ${guild.name}`} hint="Opens the guild" text={guild.name} onPress={onPress}
+    mark={isEmblem(guild.emblem) ? <Emblem id={guild.emblem} width={22} /> : <Icon name="shield" size={20} color={color.textPrimary} />} />
+);
+
+/** 23: what a friend lets you see. */
+function Shared({ profile }: { profile: Known }) {
+  const totals = [
+    { value: String(profile.level ?? 1), label: "Level" },
+    { value: profile.since ? String(profile.since) : "–", label: "Since" },
+    { value: String(profile.sharedCount ?? 0), label: "Shared" },
+  ];
+  const cards = profile.cards ?? [];
+  return (
+    <Appear>
+      <View style={styles.totals}>
+        {totals.map(({ value, label }) => (
+          <View key={label} style={styles.total} accessible accessibilityLabel={`${label}: ${value}`}>
+            <AppText variant="campTotal" align="center" numberOfLines={1}>{value}</AppText>
+            <AppText variant="adventureUnit" tone="textSecondary" align="center" numberOfLines={1}>{label}</AppText>
+          </View>
+        ))}
+      </View>
+      <View style={styles.sharedHead}><BlockHead large title="Shared with friends" /></View>
+      {cards.length ? cards.map((card, i) => <SharedRow key={card.id} card={card} last={i === cards.length - 1} />)
+        : <AppText variant="placeLine" tone="textSecondary" style={styles.nothing}>Nothing shared yet.</AppText>}
+    </Appear>
+  );
+}
+
+/** One adventure a friend shared: its mode, "3 ha · 38 min" and the shape of its zone when it has one. */
+function SharedRow({ card, last }: { card: Card; last: boolean }) {
   const stats = cardStats(card);
   const facts = [stats.area ?? stats.distance, stats.duration];
   return (
-    <View>
-      <View
-        style={styles.entry}
-        testID="friend-card"
-        accessible
-        accessibilityLabel={`${modeLabel(card.mode)}, ${facts.join(", ")}`}
-        accessibilityHint={`Shared ${ago(card.sharedAt)}`}
-      >
-        <ModeArt mode={card.mode} size={44} />
-        <View style={styles.entryText}>
-          <AppText variant="sharedTitle" numberOfLines={1}>{modeLabel(card.mode)}</AppText>
-          <View style={styles.facts}>
-            {facts.map((fact, i) => (
-              <View key={i} style={styles.fact}>
-                {i > 0 ? <View style={styles.factRule} /> : null}
-                <AppText variant="figureLabel" tone="textSecondary">{fact}</AppText>
-              </View>
-            ))}
-          </View>
-        </View>
-        <View style={styles.entryRule} />
-      </View>
-      {card.silhouette ? (
-        <View style={styles.zone}>
-          <View style={styles.zoneImage}>
-            <SilhouetteImage rows={decodeSilhouette(card.silhouette)} label={`Zone snapshot of ${stats.area}`} />
-          </View>
-        </View>
-      ) : null}
-    </View>
+    <FlatRow testID="friend-card" ruled small rule={!last} ruleInset={54} height={64} leading={<ModeArt mode={card.mode} size={40} />}
+      title={modeLabel(card.mode)} detail={facts.join("  ·  ")} trailing={<SharedZone card={card} />}
+      accessibilityLabel={`${modeLabel(card.mode)}, ${facts.join(", ")}, shared ${ago(card.sharedAt)}`} />
   );
 }
 
-/** T03: the owner of the tapped ground has no profile to show. */
-function ProfileUnavailable({ onBack }: { onBack: () => void }) {
+/** 24, 25: someone who is not a friend yet. */
+function Stranger({ profile, alone, busy, onAdd, onAccept }: { profile: Known; alone: boolean; busy: boolean; onAdd: () => void; onAccept?: () => void }) {
+  const place = usePlaceTheme();
   return (
-    <PushedScreen title="Territory" testID="player-screen" onBack={onBack}>
-      <View testID="profile-unavailable">
-        <LandscapeHero source={BACKDROP_STILLS.frost} height={275} fadeTop={104.5} fadeBottom={137.5} icon="shieldOff"
-          mark={72} markTop={166} style={styles.landscape} />
-        <View style={styles.unavailableTitle}>
-          <AppText variant="unavailableTitle" align="center" accessibilityRole="header">Profile unavailable</AppText>
-        </View>
-        <View style={styles.unavailableBody}>
-          <AppText variant="explanation" tone="textSecondary" align="center">
-            You can still explore this area and see the ground you’ve discovered.
-          </AppText>
-        </View>
-        <Button label="Back to map" icon="map" onPress={onBack} style={styles.unavailableAction} />
+    <Appear style={styles.stranger}>
+      <View style={[styles.lock, { marginTop: alone ? 50 : 36, backgroundColor: place?.surface }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Icon name="lock" size={23} color={place?.icon} />
       </View>
-    </PushedScreen>
+      <AppText variant="campPrivate" align="center" accessibilityRole="header" style={styles.privateTitle}>Only friends see shared adventures</AppText>
+      <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.privateLine}>
+        {`Add ${profile.name} to see their level and the adventures they choose to share.`}
+      </AppText>
+      <View style={[styles.room, !alone && styles.roomUnderFacts]} />
+      {profile.relation === "none" ? <Button label="Add friend" icon="personAdd" loading={busy} onPress={onAdd} style={styles.button} />
+        : profile.relation === "incoming" && onAccept ? <Button label="Accept request" icon="personAdd" loading={busy} onPress={onAccept} style={styles.button} />
+        : <Button variant="secondary" label="Request sent" icon="check" disabled onPress={() => undefined} style={styles.button} />}
+    </Appear>
   );
 }
 
-// Offsets are the frames' (content starts at y 113 under the header).
+const petShadow: ImageSourcePropType = require("../../assets/places/activity/shadow-pet.png");
+const scene = (source: ImageSourcePropType, above: string): PlaceArt => ({ source, above, width: 392, height: 424, anchor: 100, scrolls: true });
+const camps: Record<BackdropId, PlaceArt> = {
+  sunward: scene(require("../../assets/places/activity/camp-sunward.png"), "#273369"),
+  beacon: scene(require("../../assets/places/activity/camp-beacon.png"), "#11193e"),
+  frost: scene(require("../../assets/places/activity/camp-frost.png"), "#101635"),
+  bloom: scene(require("../../assets/places/activity/camp-bloom.png"), "#3b4151"),
+  harvest: scene(require("../../assets/places/activity/camp-harvest.png"), "#2f5178"),
+  hollow: scene(require("../../assets/places/activity/camp-hollow.png"), "#0c0c22"),
+};
+const clearing = scene(require("../../assets/places/activity/camp-gone.png"), "#101635");
+
 const styles = StyleSheet.create({
-  name: { height: 45, marginTop: 12.25, justifyContent: "center" },
-  // Friends (M03, 36): guild and connection at 394, rule at 474, summary at 490.
-  pair: { marginTop: 5 },
-  pairRule: { marginTop: 12 },
-  summary: { marginTop: 15, marginHorizontal: -4, height: 67 },
-  sharedHead: { height: 29, marginTop: 12, paddingLeft: 2, justifyContent: "center" },
-  shared: { marginTop: 9 },
-  nothing: { paddingVertical: 12, paddingLeft: 2 },
-  entry: { height: 71, flexDirection: "row", alignItems: "center", gap: 14 },
-  entryText: { flex: 1, gap: 1 },
-  facts: { flexDirection: "row", alignItems: "center", height: 21 },
-  fact: { flexDirection: "row", alignItems: "center" },
-  factRule: { width: 1, height: 13, marginHorizontal: 10, backgroundColor: color.textSecondary, opacity: 0.52 },
-  entryRule: { position: "absolute", left: 58, right: 0, bottom: 0, height: 1, backgroundColor: color.separator },
-  zone: { height: 116, marginTop: 12, borderRadius: 17, backgroundColor: color.backgroundDeep, alignItems: "center", justifyContent: "center" },
-  zoneImage: { height: 110, aspectRatio: 32 / 12 },
-  friendFooter: { marginTop: 13, marginHorizontal: -2 },
-  // Strangers (T01, T02, J02): guild at 394, rule at 474, privacy from 505.
-  guildRow: { marginTop: 3 },
-  guildRule: { marginTop: 14 },
-  lock: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    marginTop: 30,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: color.surfaceCard,
-  },
-  privacyTitle: { height: 34, marginTop: 13, justifyContent: "center" },
-  privacyBody: { minHeight: 59, marginTop: 1, paddingHorizontal: 2, justifyContent: "center" },
-  action: { marginTop: 23 },
-  footer: { marginTop: 15, marginHorizontal: -2 },
-  // T03: a 390 × 275 landscape at 160, a 72 pt mark at 326, title at 428, body at 487, button at 626.
-  landscape: { marginTop: 47 },
-  unavailableTitle: { height: 42, marginTop: -7, marginHorizontal: -4, justifyContent: "center" },
-  unavailableBody: { minHeight: 65, marginTop: 17, paddingHorizontal: 2, justifyContent: "center" },
-  unavailableAction: { marginTop: 74 },
+  under: { flexGrow: 1, paddingHorizontal: layout.screenMargin },
+  loading: { marginTop: 24 },
+  message: { marginHorizontal: -layout.screenMargin, paddingTop: 30 },
+  notice: { marginTop: 12 },
+  shrink: { flexShrink: 1 },
+  // The facts at 416, 44 high and 7 apart; the totals at 478, "Shared with friends" at 548, rows 64 apart from 584.
+  facts: { flexDirection: "row", gap: 7 },
+  fact: { flex: 1, minHeight: 44, borderRadius: 14, flexDirection: "row", gap: 8, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  totals: { flexDirection: "row", marginTop: 18 },
+  total: { flex: 1, gap: 1 },
+  sharedHead: { marginTop: 24, marginBottom: 6 },
+  nothing: { paddingVertical: 12 },
+  // The lock at 496 (466 without facts), the title 16 under it, the line 11 lower, the button at 684 where there is room.
+  stranger: { flexGrow: 1 },
+  lock: { width: 56, height: 56, borderRadius: 28, alignSelf: "center", alignItems: "center", justifyContent: "center" },
+  privateTitle: { marginTop: 16 },
+  privateLine: { marginTop: 11, maxWidth: 270, alignSelf: "center" },
+  room: { flexGrow: 1, minHeight: 18, maxHeight: 71 },
+  roomUnderFacts: { maxHeight: 41 },
+  button: { minHeight: 50 },
 });

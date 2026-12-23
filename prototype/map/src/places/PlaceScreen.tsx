@@ -6,7 +6,7 @@ import { useIsFocused } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BannerSlot } from "../navigation/TabScreen";
-import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, layout, type IconName, type PlaceName } from "../ui";
+import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, Pop, color, layout, type IconName, type PlaceName } from "../ui";
 import { pixelated } from "./Paper";
 
 /** The frames are 390 pt wide; scenes keep their proportions on every phone. */
@@ -45,9 +45,11 @@ export type PlaceBottom = {
   banner: number;
 };
 
-export function PlaceScreen({ testID, place = "navy", ground, art, header, contentKey, children }: {
+export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", ground, art, header, contentKey, children }: {
   testID: string;
   place?: PlaceName;
+  /** The title's controls and the switch: navy on the notice board, the place's own colours elsewhere. */
+  headerPlace?: PlaceName;
   /** Under and below the scene. */
   ground: string;
   art: PlaceArt;
@@ -76,8 +78,7 @@ export function PlaceScreen({ testID, place = "navy", ground, art, header, conte
         {art.scrolls ? null : scene(top)}
         <View style={[styles.header, { paddingTop: insets.top }]} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.height)}>
           {art.scrolls ? scene(top) : null}
-          {/* The title and the switch are navy in every place. */}
-          <PlaceThemeProvider place="navy">{header}</PlaceThemeProvider>
+          <PlaceThemeProvider place={headerPlace}>{header}</PlaceThemeProvider>
         </View>
         <ScrollView key={contentKey} style={styles.scroll} contentContainerStyle={styles.content} alwaysBounceVertical={false}>
           {art.scrolls ? scene(top - headerHeight) : null}
@@ -91,12 +92,24 @@ export function PlaceScreen({ testID, place = "navy", ground, art, header, conte
   );
 }
 
-export type HeaderAction = { icon: IconName; label: string; onPress: () => void; testID?: string };
+export type HeaderAction = {
+  icon: IconName;
+  label: string;
+  onPress: () => void;
+  testID?: string;
+  /** A gold dot: something new is behind it. The label says so too. */
+  marked?: boolean;
+};
 
 function Actions({ actions }: { actions: readonly HeaderAction[] }) {
   return (
     <View style={styles.actions}>
-      {actions.map(({ label, ...action }) => <HeaderIconButton key={label} filled size={21} accessibilityLabel={label} {...action} />)}
+      {actions.map(({ label, marked = false, ...action }) => (
+        <View key={action.icon}>
+          <HeaderIconButton filled size={21} accessibilityLabel={label} {...action} />
+          <Pop show={marked} style={styles.markAt}><View style={styles.mark} /></Pop>
+        </View>
+      ))}
     </View>
   );
 }
@@ -112,10 +125,12 @@ export function PlaceTabHeader({ title, actions = [], children }: { title: strin
 }
 
 /** A screen pushed inside the place: the shared back button and title, and a switch when it has one. */
-export function PlaceNavHeader({ title, onBack, actions, children }: { title: string; onBack: () => void; actions?: readonly HeaderAction[]; children?: ReactNode }) {
+export function PlaceNavHeader({ title, playerName, onBack, actions, accessory, children }: {
+  title: string; playerName?: boolean; onBack: () => void; actions?: readonly HeaderAction[]; accessory?: ReactNode; children?: ReactNode;
+}) {
   return (
     <View>
-      <NavHeader title={title} onBack={onBack} accessory={actions ? <Actions actions={actions} /> : undefined} />
+      <NavHeader title={title} playerName={playerName} onBack={onBack} accessory={<View style={styles.navActions}>{accessory ?? (actions ? <Actions actions={actions} /> : null)}</View>} />
       {children ? <View style={styles.switch}>{children}</View> : null}
     </View>
   );
@@ -131,6 +146,10 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1 },
   banner: { position: "absolute", left: 0, right: 0 },
   actions: { flexDirection: "row", gap: 8 },
+  // Round buttons end at the margin; the shared header leaves 7 pt less for a bare icon.
+  navActions: { marginRight: 7 },
+  markAt: { position: "absolute", left: 30, top: 8, pointerEvents: "none" },
+  mark: { width: 9, height: 9, borderRadius: 5, backgroundColor: color.accent },
   // design/places goals 01: the title row 56 to 100, the switch 108 to 152 under a 52 pt status bar.
   tabHeader: { paddingTop: 4 },
   switch: { marginTop: 8, marginHorizontal: layout.screenMargin },

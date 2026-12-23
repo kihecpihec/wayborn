@@ -38,6 +38,8 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await expect(result.getByTestId('zone-image')).toBeVisible();
   await result.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
+  await expect(page.getByTestId('journal-adventure').getByRole('heading', { name: /Capture pending/ })).toBeVisible();
+  await page.getByTestId('all-adventures').click();
   await expect(page.getByTestId('adventure-card').first()).toContainText('Capture pending');
   // The username is shown on Profile.
   await page.getByRole('tab', { name: 'Profile', exact: true }).click();
