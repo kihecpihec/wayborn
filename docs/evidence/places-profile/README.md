@@ -14,9 +14,9 @@ Each pair puts the approved frame on the left and Chromium on the right, at 390 
 | 21, 22 | [collection.jpg](collection.jpg) | |
 | 23, 26, 27 | [meadow.jpg](meadow.jpg) | |
 | 24 | [settings.jpg](settings.jpg) | |
-| Shop 25 to 27, your title, two visits, a trip, choosing a pet | [gear.jpg](gear.jpg) | Built only |
+| Shop 25 to 27, your camp, two visits, a trip, choosing a pet | [gear.jpg](gear.jpg) | Built only |
 | Rewards and "Reach level 5" | [recolored.jpg](recolored.jpg) | Built only. Same layout as before, new colors. |
-| Your title, a stranger's visit, frames in the friends list, the default for adventures | [open-profiles.jpg](open-profiles.jpg) | Built only |
+| A stranger's visit, frames in the friends list, the default for adventures | [open-profiles.jpg](open-profiles.jpg) | Built only. Taken before the title under the name was removed, also in gear.jpg. |
 | Pages under Settings | [pages.jpg](pages.jpg) | Built only. Same layout as before, new colors. |
 
 Frame 11 has no page of its own: a level's reward opens the piece, as in gear.jpg.

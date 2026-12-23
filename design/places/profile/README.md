@@ -30,7 +30,7 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 ## Decided
 
 1. **The shelf shows the four newest honors.** An honor here is a mastery emblem or the Trial crest. The player doesn't pick or arrange them.
-2. **Everyone can see the shelf.** There is no setting. [Activity](../activity/README.md) has the visits. A player without honors has no shelf for visitors. Achievements and dates stay private. Ismar later opened titles and frames, too: the title stands under the name, and the frame only around small portraits ([open profiles](../../../docs/decisions/next.md#23-december-2026--open-profiles)).
+2. **Everyone can see the shelf.** There is no setting. [Activity](../activity/README.md) has the visits. A player without honors has no shelf for visitors. Achievements and dates stay private. Ismar later opened titles and frames, too: the title waits for a new position, and the frame stands only around small portraits ([open profiles](../../../docs/decisions/next.md#23-december-2026--open-profiles)).
 3. **The unicorn leaves the camp while it is on a trip.** A rainbow trail and "On a trip · 18 min" take its place. Only the owner sees this. Visitors always see the unicorn, because nobody else may know that a pet is out.
 4. **Each player names their unicorn.** The pencil beside its name opens frame 26. Until then it is called Unicorn. A name has up to 16 letters, numbers and spaces, can be changed as often as the player likes, and doesn't have to be unique. The words that are blocked in usernames are blocked here too, because visitors see the name. The lock screen alert keeps saying "Your unicorn is back", because alerts never show names.
 

@@ -317,11 +317,11 @@ Before implementation: the line "Only you can see these honors" goes from the ap
 
 Ismar asked that titles and frames, every activity, the league and a player's progress are automatically seen by everyone. Contract: [change 0052](../specifications/changes/0052-open-profiles.json). It replaces the Friends default and the "no public audience" of D25 (points 3 and 12), and the Only me default of LEAGUES-12.
 
-- **What everyone sees.** Everyone means any signed-in player who can open the profile. They see the level, the year they joined, the current league, the shelf, the chosen title and frame, and shared adventures. The frame stands only around the small round portraits in lists, never at the camp (Ismar, the same day). A block hides all of it in both directions.
+- **What everyone sees.** Everyone means any signed-in player who can open the profile. They see the level, the year they joined, the current league, the shelf, the chosen title and frame, and shared adventures. The frame stands only around the small round portraits in lists, never at the camp (Ismar, the same day). The title was under the name at the camp, and Ismar removed it the same day until it has a new position. The server still sends it. A block hides all of it in both directions.
 - **Adventures.** Everyone is the default for new adventures. Friends and Private stay, for all new adventures or for one.
-- **What does not change by itself.** Adventures confirmed before the update keep their audience. A Friends, Private or Only me that a player chose stays. Players who joined before automatic sharing were set to Private by a migration and never chose, so their next adventures follow the new default. These are the cautious reading of the request. Ismar can widen them.
+- **What does not change by itself.** Adventures confirmed before the update keep their audience (Ismar confirmed this). A Friends, Private or Only me that a player chose stays. Players who joined before automatic sharing were set to Private by a migration and never chose, so their next adventures follow the new default.
 - **Still private.** Routes, places, exact times, exact XP, statistics, achievements, coins and unchosen honors. A stranger gets the day an adventure was shared, not the hour, because hours would show when someone is usually out. The guild on a profile stays visible to friends and fellow members only (D26).
 - **No feed of strangers.** The feed on Activity still holds friends only.
 - **Unicorn.** It moves at rest, from pixels of its approved stills ([poses](../../design/pets/README.md#at-rest)).
 
-Tell players before the server update goes live. The privacy text and the store's privacy answers have to name the new default too.
+Ismar tells the players. The privacy text and the store's privacy answers have to name the new default too.

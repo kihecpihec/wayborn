@@ -1,6 +1,6 @@
 // Honors (design/places profile 22, design/journeys P04 to P06): the shelf everyone sees at the camp, then the title, frame,
-// crests and emblems. The title and frame are the player's own choice: everyone reads the title at their camp, and the frame stands
-// around their small portrait in lists.
+// crests and emblems. The title and frame are the player's own choice: the frame stands around their small
+// portrait in lists. The title has no place on screen yet.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";

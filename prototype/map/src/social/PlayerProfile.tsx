@@ -12,7 +12,7 @@ import { modeLabel } from "../activityMode";
 import { normalizeAvatar } from "../avatar/appearance";
 import { useGuild } from "../guild/GuildProvider";
 import { knownPet } from "../pets/art";
-import { CampFacts, CampTitle, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
+import { CampFacts, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { scoreboardApi } from "../scoreboard/api";
 import { leagueTier } from "../scoreboard/leagueTier";
@@ -116,7 +116,6 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
         const message = notice || safety.message;
         return (
           <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
-            <CampTitle visit title={ok.title} />
             {ok.shelf?.length ? <ShelfLabel shelf={ok.shelf} /> : null}
             {knownPet(ok.pet) ? <PetTag name={ok.petName ?? "Unicorn"} /> : null}
             {facts.length ? <CampFacts facts={facts} large={large} /> : null}

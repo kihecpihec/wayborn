@@ -443,7 +443,7 @@ test("The meadow: your unicorn has the name you gave it", async ({ page }) => {
   await shot(page, "pet-locked");
 });
 
-test("Visitors see your progress, title, shelf and the unicorn's name", async ({ page }) => {
+test("Visitors see your progress, shelf and the unicorn's name", async ({ page }) => {
   const { world } = await start(page);
   const visited = {
     status: "ok", name: "Maja", look: { ...wearing, frame: "loopkeeper:730" }, backdrop: "bloom", pet: "unicorn", petName: "Biscuit", shelf: SHELF.slice(0, 2), relation: "none", friendshipId: null,
@@ -455,7 +455,8 @@ test("Visitors see your progress, title, shelf and the unicorn's name", async ({
   await expect(visible(page, "camp-pet")).toContainText("Biscuit");
   await expect(page.getByLabel(/Loopkeeper emblem.*Wayfarer emblem/).filter({ visible: true })).toHaveCount(1);
   await expect(page.getByText(/On a trip/)).toHaveCount(0);
-  await expect(visible(page, "camp-title")).toHaveText("Veteran Loopkeeper");
+  // The title waits for a new place (Ismar, 23 December 2026).
+  await expect(page.getByText("Veteran Loopkeeper")).toHaveCount(0);
   await expect(page.getByLabel("Level: 24")).toBeVisible();
   await expect(visible(page, "friend-card")).toHaveCount(1);
   await shot(page, "visit");
@@ -464,17 +465,7 @@ test("Visitors see your progress, title, shelf and the unicorn's name", async ({
   await open(page, "/players/Maja", "camp-pet");
   await expect(visible(page, "camp-pet")).toContainText("Unicorn");
   await expect(page.getByLabel(/emblem/).filter({ visible: true })).toHaveCount(0);
-  await expect(visible(page, "camp-title")).toHaveCount(0);
   await shot(page, "visit-new");
-});
-
-test("Your title stands at your own camp too", async ({ page }) => {
-  const { world, phone } = await start(page);
-  confirmed(phone, NOW);
-  world.progression.appearance = { ...wearing, title: "loopkeeper:200", frame: "loopkeeper:730" };
-  await open(page, "/profile", "camp-title");
-  await expect(visible(page, "camp-title")).toHaveText("Veteran Loopkeeper");
-  await shot(page, "titled");
 });
 
 test("The unicorn moves at rest and is the still with Reduce Motion", async ({ page }) => {

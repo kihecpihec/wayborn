@@ -308,7 +308,6 @@ test("SOC-14 visiting another player's camp", async ({ page }) => {
   await expect(page.getByText(/no guild/i)).toHaveCount(0);
   // Change 0052: level, title and open adventures are there without being friends.
   await expect(page.getByLabel("Level: 11")).toBeVisible();
-  await expect(visible(page, "camp-title")).toHaveText("Pathfinder");
   await expect(visible(page, "friend-card")).toHaveCount(2);
   await expect(visible(page, "friend-card").first()).not.toHaveAccessibleName(/shared/);
   await shot(page, "24");

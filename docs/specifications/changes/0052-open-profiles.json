@@ -11,9 +11,9 @@
     {
       "feature": "SHOWCASE",
       "before": "bd5cc92a1c3c11699576d21f626d3bed47d43c689516b3be15ee25d734a0e396",
-      "after": "b556027e010b437ea50194a6d6a9c72b88174f2a769c603523edb5561b61a8fb",
+      "after": "a85a963559221e866032e484218ce2ec192f5c1e9b4f8f86e836c07518f6e969",
       "rationale": "Ismar, 23 December 2026: \"titles and frames also appear and can be seen by everyone\", after \"I want others to see the shelf\" (change 0051, same pull request).",
-      "impact": "Adds the honor shelf and the chosen title to the profile. The chosen frame travels with the look and is drawn only around small round portraits. Cases 04 and 14 change their expected answer. Earned but unchosen honors, days and inventory stay private.",
+      "impact": "Adds the honor shelf and the chosen title to the profile. The app does not draw the title until it has a new position. The chosen frame travels with the look and is drawn only around small round portraits. Cases 04 and 14 change their expected answer. Earned but unchosen honors, days and inventory stay private.",
       "review": "Check that nothing shows before it is chosen, that the map read stays as it was, and that dates and day counts never leave the server."
     },
     {

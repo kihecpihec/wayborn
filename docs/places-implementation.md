@@ -109,7 +109,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | M01 Motion | `useCampMotion` in `places/Camp.tsx`, `Walker` in `progression/LevelScreens.tsx`, `LivingPet` in `pets/PetArt.tsx` |
 
 - **Shelf.** The server returns the path emblems and the Trial crest in the order they were earned. There are four of them in all, so the shelf always has room. `player_profile` gives them to everyone who can open the profile. Without honors, visitors see no shelf at all.
-- **Open profiles** ([change 0052](specifications/changes/0052-open-profiles.json)). The level, title, frame, league and shared adventures are there for everyone. The title stands under the name, at the player's own camp and for visitors. The frame stands only around the small portraits in lists.
+- **Open profiles** ([change 0052](specifications/changes/0052-open-profiles.json)). The level, title, frame, league and shared adventures are there for everyone. The title is public but has no place on screen yet: Ismar took it off the camp the same day, and it needs a new design. The frame stands only around the small portraits in lists.
 - **The unicorn moves** at the camp, in the meadow, by the campfire, at the Goals board and on the map: it blinks, flicks an ear, looks down and swishes its tail. It hops only in the meadow. During an adventure and with Reduce Motion it is the still.
 - **Name.** `pet_rename` checks the length, the characters and the words blocked in usernames. Visitors get the name, never the trip.
 - **An older server** sends neither. The app then shows an empty shelf, calls the pet Unicorn and offers no pencil. The migration can go out before or after the app.
@@ -131,7 +131,6 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | --- | --- | --- |
 | All | Title sizes, icons and the browser's tab bar | As in Goals |
 | 01 to 07 | The bar is fuller than drawn for the same XP | The frames drew the share by hand |
-| 01 to 08 | The chosen title under the name | Not drawn. Ismar asked for titles to be seen. |
 | 08 | In the browser the text keeps its size | A browser has no text size setting |
 | 09 | No "Past rewards" when nothing came from earlier play | It would open an empty page |
 | 14, 15 | Achievements in progress keep the server's order. A list of the unlocked ones follows. | The cabinet has no room for names and dates |

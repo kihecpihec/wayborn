@@ -13,7 +13,7 @@ import { useWalkSession } from "../WalkSession";
 import { useEconomy } from "../economy/EconomyProvider";
 import { minutesLeft } from "../pets/model";
 import { useServerNow } from "../pets/useServerNow";
-import { CampFacts, CampTitle, PetTag, PlaceRow, ShelfLabel, UNDER_CAMP, campArt, campGround, guildMark, type Fact } from "../places/Camp";
+import { CampFacts, PetTag, PlaceRow, ShelfLabel, UNDER_CAMP, campArt, campGround, guildMark, type Fact } from "../places/Camp";
 import { PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { formatArea, placesArea } from "../progressDisplay";
 import { AppText, Button, CoinBalance, HeaderIconButton, Icon, LeagueBadge, ModeArt, Tap, XpBar, color, haptics, layout, usePlaceTheme } from "../ui";
@@ -106,7 +106,6 @@ export function ProfileScreen() {
       art={campArt({ look: economy.look, backdrop: economy.backdrop, shelf: economy.shelf, pet: economy.pet, away: !!away })}>
       {(bottom) => (
         <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
-          <CampTitle title={economy.progression?.appearance.title} />
           <ShelfLabel shelf={economy.shelf} />
           {economy.pet ? (
             <PetTag name={economy.petName ?? "Unicorn"} trip={away ? `On a trip  ·  ${minutesLeft(away, now)} min` : undefined} onPress={() => router.push("/profile/pet")} />
