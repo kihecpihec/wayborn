@@ -1,0 +1,341 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Shop · for approval",
+ "pageId": "1414332081:16998",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Welcome",
+   "frameId": "1414332081:17093",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Trying on",
+   "frameId": "1414332081:17213",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27",
+    "P07"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Bought",
+   "frameId": "1414332081:17319",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P08"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Wearing it",
+   "frameId": "1414332081:17427",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P08"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "More coins needed",
+   "frameId": "1414332081:17548",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P15"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Head",
+   "frameId": "1414332081:17661",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Outfit",
+   "frameId": "1414332081:17759",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Pack",
+   "frameId": "1414332081:17856",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27",
+    "P15"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "Already yours",
+   "frameId": "1414332081:17952",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P08"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Everything bought",
+   "frameId": "1414332081:18059",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Buying",
+   "frameId": "1414332081:18211",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "No answer",
+   "frameId": "1414332081:18315",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "New price",
+   "frameId": "1414332081:18425",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Can’t be bought",
+   "frameId": "1414332081:18535",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Look not saved",
+   "frameId": "1414332081:18645",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Connection lost",
+   "frameId": "1414332081:18757",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Opening",
+   "frameId": "1414332081:18864",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Closed",
+   "frameId": "1414332081:18912",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "27"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "During an adventure",
+   "frameId": "1414332081:18967",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "Large text",
+   "frameId": "1414332081:19081",
+   "routes": [
+    "/profile/shop"
+   ],
+   "source": [
+    "P07"
+   ],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "Coins",
+   "frameId": "1414332081:19180",
+   "routes": [
+    "/profile/wallet"
+   ],
+   "source": [
+    "28"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "No coins yet",
+   "frameId": "1414332081:19251",
+   "routes": [
+    "/profile/wallet"
+   ],
+   "source": [
+    "28"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "Can’t load coins",
+   "frameId": "1414332081:19306",
+   "routes": [
+    "/profile/wallet"
+   ],
+   "source": [
+    "28"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "Loading coins",
+   "frameId": "1414332081:19360",
+   "routes": [
+    "/profile/wallet"
+   ],
+   "source": [
+    "28"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "25",
+   "title": "Before level 20",
+   "frameId": "1414332081:19413",
+   "routes": [
+    "/item/[id]"
+   ],
+   "source": [
+    "26"
+   ],
+   "export": "review/25.png"
+  },
+  {
+   "key": "26",
+   "title": "Earned gear",
+   "frameId": "1414332081:19473",
+   "routes": [
+    "/item/[id]"
+   ],
+   "source": [
+    "26"
+   ],
+   "export": "review/26.png"
+  },
+  {
+   "key": "27",
+   "title": "Signature gear",
+   "frameId": "1414332081:19532",
+   "routes": [
+    "/item/[id]"
+   ],
+   "source": [
+    "P09"
+   ],
+   "export": "review/27.png"
+  }
+ ],
+ "boards": [
+  {
+   "key": "M01",
+   "title": "The trader and his stall",
+   "frameId": "1414332081:19608",
+   "export": "review/M01.png"
+  }
+ ]
+}

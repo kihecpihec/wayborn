@@ -1,0 +1,327 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Activity · for approval",
+ "pageId": "1414332081:8744",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Journal",
+   "frameId": "1414332081:8785",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "An older adventure",
+   "frameId": "1414332081:8870",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Waiting to sync",
+   "frameId": "1414332081:8955",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Not accepted",
+   "frameId": "1414332081:9046",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "From another phone",
+   "frameId": "1414332081:9131",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "All adventures",
+   "frameId": "1414332081:9216",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "First evening",
+   "frameId": "1414332081:9327",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "57"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Interrupted adventure",
+   "frameId": "1414332081:9388",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "During an adventure",
+   "frameId": "1414332081:9470",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Large text",
+   "frameId": "1414332081:9554",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "06"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Friends at the fire",
+   "frameId": "1414332081:9638",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "33"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "Nobody has shared yet",
+   "frameId": "1414332081:9747",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "33"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Can’t load friends",
+   "frameId": "1414332081:9815",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "33"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "No longer shared",
+   "frameId": "1414332081:9879",
+   "routes": [
+    "/activity"
+   ],
+   "source": [
+    "J08"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Friends",
+   "frameId": "1414332081:9939",
+   "routes": [
+    "/friends"
+   ],
+   "source": [
+    "34"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Find players",
+   "frameId": "1414332081:10014",
+   "routes": [
+    "/find"
+   ],
+   "source": [
+    "J01"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Requests you sent",
+   "frameId": "1414332081:10056",
+   "routes": [
+    "/friends"
+   ],
+   "source": [
+    "J07"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "No friends yet",
+   "frameId": "1414332081:10093",
+   "routes": [
+    "/friends"
+   ],
+   "source": [
+    "E06"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "Inbox",
+   "frameId": "1414332081:10129",
+   "routes": [
+    "/inbox"
+   ],
+   "source": [
+    "35"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "All quiet",
+   "frameId": "1414332081:10228",
+   "routes": [
+    "/inbox"
+   ],
+   "source": [
+    "E07"
+   ],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "Territory changed",
+   "frameId": "1414332081:10266",
+   "routes": [
+    "/inbox/[id]"
+   ],
+   "source": [
+    "J05"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "Update unavailable",
+   "frameId": "1414332081:10300",
+   "routes": [
+    "/inbox/[id]"
+   ],
+   "source": [
+    "J06"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "A friend’s camp",
+   "frameId": "1414332081:10325",
+   "routes": [
+    "/players/[name]"
+   ],
+   "source": [
+    "36"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "Another player’s camp",
+   "frameId": "1414332081:10402",
+   "routes": [
+    "/players/[name]"
+   ],
+   "source": [
+    "T01"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "25",
+   "title": "No league or honors",
+   "frameId": "1414332081:10449",
+   "routes": [
+    "/players/[name]"
+   ],
+   "source": [
+    "J02"
+   ],
+   "export": "review/25.png"
+  },
+  {
+   "key": "26",
+   "title": "Profile unavailable",
+   "frameId": "1414332081:10490",
+   "routes": [
+    "/players/[name]"
+   ],
+   "source": [
+    "T03"
+   ],
+   "export": "review/26.png"
+  },
+  {
+   "key": "M01",
+   "title": "The sky and the shelf",
+   "frameId": "1414332081:10584",
+   "routes": [],
+   "source": [],
+   "export": "review/M01.png"
+  }
+ ]
+}

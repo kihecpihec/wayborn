@@ -1,0 +1,309 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Goals · for approval",
+ "pageId": "1414332081:3499",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Today’s goals",
+   "frameId": "1414332081:3598",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "First day",
+   "frameId": "1414332081:3691",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "54"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "Ready to collect",
+   "frameId": "1414332081:3772",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "68",
+    "31"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Several to collect",
+   "frameId": "1414332081:3866",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "68",
+    "31"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Today is done",
+   "frameId": "1414332081:3947",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Waiting to sync",
+   "frameId": "1414332081:4044",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Offline",
+   "frameId": "1414332081:4141",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Can’t load",
+   "frameId": "1414332081:4244",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "During an adventure",
+   "frameId": "1414332081:4305",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "58"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Couldn’t collect",
+   "frameId": "1414332081:4404",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "31"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Large text",
+   "frameId": "1414332081:4498",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "02"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "Daily goal",
+   "frameId": "1414332081:4588",
+   "routes": [
+    "/goals/[id]"
+   ],
+   "source": [
+    "13"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Weekly goal",
+   "frameId": "1414332081:4667",
+   "routes": [
+    "/goals/[id]"
+   ],
+   "source": [
+    "G01"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Goal complete",
+   "frameId": "1414332081:4763",
+   "routes": [
+    "/goals/[id]"
+   ],
+   "source": [
+    "G02"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Goal collected",
+   "frameId": "1414332081:4830",
+   "routes": [
+    "/collected"
+   ],
+   "source": [
+    "69"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Collected, with a new level",
+   "frameId": "1414332081:4863",
+   "routes": [
+    "/collected"
+   ],
+   "source": [
+    "69"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Goal has ended",
+   "frameId": "1414332081:4903",
+   "routes": [
+    "/goals/[id]"
+   ],
+   "source": [
+    "G03"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Completed goals",
+   "frameId": "1414332081:4958",
+   "routes": [
+    "/goals/history"
+   ],
+   "source": [
+    "50"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "Nothing collected yet",
+   "frameId": "1414332081:5030",
+   "routes": [
+    "/goals/history"
+   ],
+   "source": [
+    "50"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "Mastery",
+   "frameId": "1414332081:5084",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "03"
+   ],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "First mastery",
+   "frameId": "1414332081:5174",
+   "routes": [
+    "/goals"
+   ],
+   "source": [
+    "55"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "Loopkeeper",
+   "frameId": "1414332081:5260",
+   "routes": [
+    "/goals/mastery/[path]"
+   ],
+   "source": [
+    "14"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "Triple compass",
+   "frameId": "1414332081:5330",
+   "routes": [
+    "/goals",
+    "/goals/trial"
+   ],
+   "source": [
+    "04"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "Crest earned",
+   "frameId": "1414332081:5402",
+   "routes": [
+    "/goals",
+    "/goals/trial"
+   ],
+   "source": [
+    "67"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "M01",
+   "title": "Notes and collecting",
+   "frameId": "1414332081:5512",
+   "routes": [
+    "/goals"
+   ],
+   "source": [],
+   "export": "review/M01.png"
+  }
+ ]
+}

@@ -283,3 +283,28 @@ Ismar approved the [trip frames](../../design/pets/README.md#trips) and their ru
 - **Different pets.** Pets get different jobs. Ismar especially wants ones that defend ground against other pets. Their rules and art are not designed yet.
 
 Open: a speed limit, phone evidence and the review of position spoofing. Trips have no notification switch of their own. They follow Allow notifications and quiet hours.
+
+### 23 December 2026 · Places, starting with Goals
+
+Ismar chose [Places](../../design/places/README.md) as the new visual direction: every tab is a place in the Wayborn world, and the Map stays as it is. He approved the 24 [Goals frames](../../design/places/goals/README.md), where goals hang on a village notice board.
+
+- **Collect.** A finished goal is collected in one tap, on the board or on its note. The separate Claim reward screen goes. The server still confirms every reward before it is shown, and never pays one twice.
+- **Wording.** "Collect" replaces "Claim" in this tab.
+
+Goal rules, rewards, deadlines and contracts do not change. Nothing is built yet. Each other place needs its own approval.
+
+He then approved the [Profile frames](../../design/places/profile/README.md), where Profile is the player's camp.
+
+- **Shelf.** It shows the four newest honors, and every player who can open the profile sees it. There is no setting. Titles, frames and achievements stay private.
+- **Unicorn on a trip.** It leaves the owner's camp until it is back. Visitors still see it, because PET_CAPTURE keeps trips hidden from everyone else.
+- **Unicorn name.** Each player names their own: up to 16 letters, numbers and spaces, not unique, with the words blocked in usernames blocked here too. Visitors see it.
+
+He also approved the 26 [Activity frames](../../design/places/activity/README.md), where Activity is a campfire at night. The Journal shows one adventure at a time, with the full list one tap away. A player's own route is drawn in the stars, only for them and only on the phone that recorded it.
+
+He then approved the 28 [Guild frames](../../design/places/guild/README.md), where a guild has a hall in the colors of its emblem. Members and Guild territory become their own pages instead of opening inside the tab. Guild rules do not change.
+
+He also approved the 40 [Frontier frames](../../design/places/frontier/README.md), where Frontier is a mountain: the top three stand on the summit and each league is a ledge. The title is plain, Standings and Leagues stay two tabs with a switch, there is no tab bar, and buttons are gold. Scoring, leagues, seasons and privacy do not change.
+
+He then approved the 27 [Shop frames](../../design/places/shop/README.md), where the Shop is a market stall with an old trader. Trying on, buying and wearing happen on that one screen. "Wear it now" replaces "Save appearance" there and on earned gear, while Customize keeps it. The stall links to Collection, Coin history and Goals. Prices, coins and what is for sale do not change. With this, every place is designed.
+
+Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts need a reviewed change before implementation. Row R2 stays open for level, tier, title and frame.

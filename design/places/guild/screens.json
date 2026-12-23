@@ -1,0 +1,349 @@
+{
+ "status": "Approved 23 December 2026",
+ "page": "Guild · for approval",
+ "pageId": "1414332081:11007",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Your guild hall",
+   "frameId": "1414332081:11082",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S20"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Another guild, as a member",
+   "frameId": "1414332081:11185",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S20"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "A new guild",
+   "frameId": "1414332081:11275",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S20"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "During an adventure",
+   "frameId": "1414332081:11366",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S20"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Can't load your guild",
+   "frameId": "1414332081:11456",
+   "routes": [
+    "/guild"
+   ],
+   "source": [],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Large text",
+   "frameId": "1414332081:11505",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S20"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Members",
+   "frameId": "1414332081:11619",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U02"
+   ],
+   "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "A member's options",
+   "frameId": "1414332081:11723",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U08"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "About, as a member",
+   "frameId": "1414332081:11829",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U01",
+    "U07"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "About, as the Leader",
+   "frameId": "1414332081:11891",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U01",
+    "U07"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Leave guild",
+   "frameId": "1414332081:11961",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U09"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "Guild territory",
+   "frameId": "1414332081:11998",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U03"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "No territory visible yet",
+   "frameId": "1414332081:12030",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "U03"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Invite a friend",
+   "frameId": "1414332081:12059",
+   "routes": [
+    "/guild/invite"
+   ],
+   "source": [
+    "U06"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Find a guild",
+   "frameId": "1414332081:12127",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Invited to a guild",
+   "frameId": "1414332081:12220",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Request waiting",
+   "frameId": "1414332081:12308",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Waiting period",
+   "frameId": "1414332081:12391",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "No guild with that name",
+   "frameId": "1414332081:12472",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "Can't load guilds",
+   "frameId": "1414332081:12533",
+   "routes": [
+    "/guild"
+   ],
+   "source": [
+    "S21"
+   ],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "A guild by request",
+   "frameId": "1414332081:12598",
+   "routes": [
+    "/guild/[id]"
+   ],
+   "source": [
+    "U01"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "An open guild",
+   "frameId": "1414332081:12654",
+   "routes": [
+    "/guild/[id]"
+   ],
+   "source": [
+    "U01"
+   ],
+   "export": "review/22.png"
+  },
+  {
+   "key": "23",
+   "title": "Request sent",
+   "frameId": "1414332081:12712",
+   "routes": [
+    "/guild/[id]"
+   ],
+   "source": [
+    "U13"
+   ],
+   "export": "review/23.png"
+  },
+  {
+   "key": "24",
+   "title": "Another guild, as a member",
+   "frameId": "1414332081:12744",
+   "routes": [
+    "/guild/[id]"
+   ],
+   "source": [
+    "U14"
+   ],
+   "export": "review/24.png"
+  },
+  {
+   "key": "25",
+   "title": "Guild not available",
+   "frameId": "1414332081:12788",
+   "routes": [
+    "/guild/[id]"
+   ],
+   "source": [],
+   "export": "review/25.png"
+  },
+  {
+   "key": "26",
+   "title": "Create guild",
+   "frameId": "1414332081:12815",
+   "routes": [
+    "/guild/create"
+   ],
+   "source": [
+    "U04"
+   ],
+   "export": "review/26.png"
+  },
+  {
+   "key": "27",
+   "title": "Name taken",
+   "frameId": "1414332081:12868",
+   "routes": [
+    "/guild/create"
+   ],
+   "source": [
+    "U04"
+   ],
+   "export": "review/27.png"
+  },
+  {
+   "key": "28",
+   "title": "Edit guild",
+   "frameId": "1414332081:12922",
+   "routes": [
+    "/guild/edit"
+   ],
+   "source": [
+    "U05"
+   ],
+   "export": "review/28.png"
+  },
+  {
+   "key": "M01",
+   "title": "Six halls",
+   "frameId": "1414332081:13020",
+   "routes": [],
+   "source": [],
+   "export": "review/M01.png"
+  }
+ ]
+}
