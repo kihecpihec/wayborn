@@ -104,7 +104,7 @@ test("Page 00: Profile (01, 53, 56)", async ({ page }) => {
   await page.reload();
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   // 01: the owner's confirmed Silver seat and the guild crest.
-  await expect(page.getByTestId("profile-league")).toContainText("Silver League");
+  await expect(page.getByTestId("profile-league")).toHaveAccessibleName("Silver League");
   await expect(page.getByTestId("profile-guild")).toContainText("Heron");
   await shot(page, "01");
   // 56: the same Profile wearing an earned outfit (Meridian mantle) on the hollow backdrop.
@@ -115,7 +115,7 @@ test("Page 00: Profile (01, 53, 56)", async ({ page }) => {
   try {
     await page.reload();
     await page.getByRole("tab", { name: "Profile", exact: true }).click();
-    await expect(page.getByTestId("profile-league")).toContainText("Silver League");
+    await expect(page.getByTestId("profile-league")).toHaveAccessibleName("Silver League");
     await page.waitForTimeout(2_000);
     await shot(page, "56");
   } finally {
@@ -217,13 +217,6 @@ test("Page 00: Territory owners (M03, T01, 36, T02, T04, J02, T03)", async ({ pa
   await expect(page.getByTestId("profile-unavailable")).toBeVisible();
   await expect(page.getByText("Profile unavailable")).toBeVisible();
   await shot(page, "T03");
-  // T04: your own ground.
-  await page.goto("/territory");
-  await expect(page.getByTestId("territory-owner")).toContainText("You");
-  await expect(page.getByTestId("profile-league")).toContainText("Silver League");
-  await shot(page, "T04");
-  await page.getByRole("button", { name: "My profile" }).click();
-  await expect(page.getByTestId("profile-screen").getByTestId("profile-hero")).toBeVisible();
 });
 
 /** Owners the map has drawn (read-only test hook in the map document). */
@@ -1075,7 +1068,7 @@ test("Page 08: Compass Trials, trial result, earned crest (04, 16, 67)", async (
   }
 });
 
-test("Page 09: Level, offline, roadmap, level reward (17, 64, 18, P01)", async ({ page }) => {
+test("Page 09: Level, offline, roadmap, level gear (17, 64, 18, P01)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(240_000);
   page.setDefaultTimeout(20_000);
@@ -1099,8 +1092,9 @@ test("Page 09: Level, offline, roadmap, level reward (17, 64, 18, P01)", async (
     await goals(page, "/profile/level-rewards", "roadmap-screen");
     await shot(page, "18");
     expect((await admin.from("progress").update({ xp: 19_120 }).eq("user_id", me)).error).toBeNull();
-    await goals(page, "/profile/level-reward/20", "level-replay-screen");
-    await expect(page.getByRole("button", { name: "Try it on" })).toBeVisible();
+    // P01 became the piece itself in the tent (design/places shop 26).
+    await goals(page, "/item/ridgeline_jacket", "item-sheet");
+    await expect(page.getByRole("button", { name: "Wear it now" })).toBeVisible();
     await page.waitForTimeout(2500);
     await shot(page, "P01");
   } finally {
@@ -1218,7 +1212,7 @@ test("Page 10: Signature colors and entrance, Reduce Motion (51, 60)", async ({ 
   }
 });
 
-test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, P10, P11, 27, P07, P08, 28)", async ({ page }) => {
+test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, P11, 27, P07, P08, 28)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(300_000);
   page.setDefaultTimeout(20_000);
@@ -1236,8 +1230,8 @@ test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, 
     await goals(page, "/profile/collection", "collection-screen");
     await shot(page, "23");
     await page.getByTestId("open-mastery-gear").click();
-    await expect(page.getByTestId("collection-mastery-screen")).toBeVisible();
-    await shot(page, "P10");
+    // The gear of a path is on its page in Goals.
+    await expect(page).toHaveURL(/\/goals\?section=mastery/);
     await goals(page, "/profile/collection?view=more", "collection-more-screen");
     await shot(page, "P11");
     await goals(page, "/profile/shop", "shop-screen");

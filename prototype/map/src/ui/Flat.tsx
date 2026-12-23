@@ -68,7 +68,7 @@ export function FlatRow({
   const size = iconSize ?? (ruled ? 20 : 22);
   const inset = ruleInset ?? (icon ? (size > 20 ? 42 : 41) : 58);
   const iconView = icon ? (
-    <Icon name={icon} size={size} color={destructive ? color.danger : (iconColor ?? quiet)} />
+    <Icon name={icon} size={size} color={destructive ? color.danger : (iconColor ?? place?.rowIcon ?? quiet)} />
   ) : null;
   const rowStyle = [styles.row, { minHeight: height ?? (ruled ? 52 : 56) }, ruled && styles.ruledRow, disabled && styles.disabled];
   const content = (
@@ -337,36 +337,6 @@ export function TextAction({ label, onPress, testID, tone = "textAccent", access
   );
 }
 
-/** A plain fact: "Google · Connected", or a value that opens its editor when `onPress` is set. */
-export function PairRow({ label, value, valueTone = "textPrimary", testID, valueTestID, onPress, accessibilityHint }: {
-  label: string;
-  value: string;
-  valueTone?: "textPrimary" | "textSuccess" | "textSecondary";
-  testID?: string;
-  valueTestID?: string;
-  onPress?: () => void;
-  accessibilityHint?: string;
-}) {
-  const content = (
-    <>
-      <AppText variant="fieldValue" tone="textSecondary" style={styles.grow}>{label}</AppText>
-      <AppText variant="pairValue" tone={valueTone} testID={valueTestID}>{value}</AppText>
-    </>
-  );
-  return onPress ? (
-    <Tap testID={testID} accessibilityRole="button" accessibilityLabel={`${label}, ${value}`} accessibilityHint={accessibilityHint}
-      onPress={() => {
-        haptics.selection();
-        onPress();
-      }}
-      style={styles.pair}>
-      {content}
-    </Tap>
-  ) : (
-    <View style={styles.pair} testID={testID} accessible accessibilityLabel={`${label}, ${value}`}>{content}</View>
-  );
-}
-
 /**
  * A fact on a full-width rule (design/journeys 38, 40, 62, K05): "Google | Connected", "From | 22:00",
  * "Leaflet | BSD-2-Clause". `strong` titles a link row ("OpenStreetMap contributors | ODbL ↗").
@@ -388,6 +358,7 @@ export function FactRow({ label, value, valueTone = "textPrimary", height = 54, 
   /** A control in place of the value (a time field). */
   children?: ReactNode;
 }) {
+  const place = usePlaceTheme();
   const content = (
     <>
       <AppText variant={strong ? "rowTitle" : "cutoffLabel"} tone={strong ? "textPrimary" : "textSecondary"} style={styles.grow}>{label}</AppText>
@@ -395,8 +366,8 @@ export function FactRow({ label, value, valueTone = "textPrimary", height = 54, 
         <AppText variant={strong ? "introNote" : "cutoffValue"} tone={strong ? "textSecondary" : valueTone} testID={valueTestID}>{value}</AppText>
       ) : null}
       {children}
-      {trailingIcon ? <View style={styles.factIcon}><Icon name={trailingIcon} size={17} color={color.textSecondary} /></View> : null}
-      {rule ? <View style={styles.factRule} /> : null}
+      {trailingIcon ? <View style={styles.factIcon}><Icon name={trailingIcon} size={17} color={place?.textSecondary ?? color.textSecondary} /></View> : null}
+      {rule ? <View style={[styles.factRule, place && { backgroundColor: place.separator }]} /> : null}
     </>
   );
   const style = [styles.fact, { minHeight: height }];
@@ -455,7 +426,6 @@ const styles = StyleSheet.create({
   status: { alignSelf: "flex-start", maxWidth: 120, marginLeft: 8, marginRight: 8, textAlign: "right" },
   notice: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: -2, paddingLeft: 15, paddingRight: 8, paddingVertical: 12, borderRadius: 16, backgroundColor: color.surfaceRaised },
   noticeText: { flex: 1, lineHeight: 18 },
-  pair: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46 },
   // design/journeys 38: text 2 pt in from the rule's ends; the rule spans the column.
   fact: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 2 },
   factIcon: { marginLeft: -3, marginRight: 1 },

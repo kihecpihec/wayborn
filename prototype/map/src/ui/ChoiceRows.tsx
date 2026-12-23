@@ -6,6 +6,7 @@ import { Pop, Tap } from "./motion";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color } from "./tokens";
 
 export type Choice<T extends string> = { value: T; label: string; icon: IconName; accessibilityLabel?: string; testID?: string };
@@ -17,6 +18,7 @@ export function ChoiceRows<T extends string>({ options, value, onChange, disable
   disabled?: boolean;
   label?: string;
 }) {
+  const place = usePlaceTheme();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.rows}>
       {options.map((option) => {
@@ -35,7 +37,7 @@ export function ChoiceRows<T extends string>({ options, value, onChange, disable
               if (!active) haptics.selection();
               onChange(option.value);
             }}
-            style={[styles.row, active && styles.chosen]}
+            style={[styles.row, active && styles.chosen, place && { backgroundColor: active ? place.button : place.surface }]}
           >
             <Icon name={option.icon} size={24} color={active ? color.accent : color.textPrimary} />
             <AppText variant="choiceTitle" style={styles.grow}>

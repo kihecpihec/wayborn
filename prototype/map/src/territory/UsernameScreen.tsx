@@ -14,7 +14,7 @@ export function UsernameScreen() {
   const { look } = useEconomy();
   const back = () => (router.canGoBack() ? router.back() : router.navigate("/"));
   return (
-    <PushedScreen title="Change username" testID="username-screen" onBack={back}>
+    <PushedScreen place="camp" title="Change username" testID="username-screen" onBack={back}>
       <View style={styles.portrait}>
         <AvatarPortrait size={84} source={faceSprite(look)} well={journeys.portraitWell} />
       </View>

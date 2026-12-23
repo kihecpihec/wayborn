@@ -29,7 +29,7 @@ export function SignatureScreen() {
 
   if (!view || !path) {
     return (
-      <PushedScreen title="Signature item" testID="signature-screen" onBack={back}>
+      <PushedScreen place="camp" title="Signature item" testID="signature-screen" onBack={back}>
         <ProgressUnavailable what="your signature items" />
       </PushedScreen>
     );
@@ -78,7 +78,7 @@ export function SignatureScreen() {
 
   if (stale) {
     return (
-      <PushedScreen title="Collection" testID="signature-screen" onBack={back}>
+      <PushedScreen place="camp" title="Collection" testID="signature-screen" onBack={back}>
         <CollectionStale onRefreshed={() => {
           setStale(false);
           setMessage(null);
@@ -89,7 +89,7 @@ export function SignatureScreen() {
 
   // design/journeys 51 (60 with Reduce Motion): the item worn in the saved scene, its colors and entrance, Save.
   return (
-    <PushedScreen title={signature.name} testID="signature-screen" onBack={back}>
+    <PushedScreen place="camp" title={signature.name} testID="signature-screen" onBack={back}>
       <SceneShowcase containerStyle={styles.scene} look={preview} backdrop={economy.backdrop}
         entrance={replay || shownEntrance === "on" ? variant : null} replay={replay} />
       <View style={styles.colorsHead}>

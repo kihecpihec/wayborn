@@ -299,6 +299,8 @@ He then approved the [Profile frames](../../design/places/profile/README.md), wh
 - **Unicorn on a trip.** It leaves the owner's camp until it is back. Visitors still see it, because PET_CAPTURE keeps trips hidden from everyone else.
 - **Unicorn name.** Each player names their own: up to 16 letters, numbers and spaces, not unique, with the words blocked in usernames blocked here too. Visitors see it.
 
+Profile is [built](../places-implementation.md#profile) with [change 0051](../specifications/changes/0051-camp-shelf-and-pet-name.json). Ismar asked for no double screens, so Your territory, the level reward page and Mastery gear in Collection went. The new server functions are not on hosted yet.
+
 He also approved the 26 [Activity frames](../../design/places/activity/README.md), where Activity is a campfire at night. The Journal shows one adventure at a time, with the full list one tap away. A player's own route is drawn in the stars, only for them and only on the phone that recorded it.
 
 Activity is [built](../places-implementation.md#activity). Ismar asked for no useless or double screens, so requests moved into Friends (frame 17), the interrupted notice gave way to the banner (frame 08), and the extra "Back to map" and "Back to search" links went.

@@ -1,11 +1,11 @@
 // Standings agreement, area picker and Settings › Standings (design/journeys S13, S14, S16, S17/S18/S27).
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
+import { ActivityIndicator, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
-import { AppText as T, Button, FlatRow, Icon, LeagueBadge, Segmented, SwitchRow, TextAction, TextField, Tap, color, journeys } from "../ui";
+import { AppText as T, Button, FlatRow, Icon, LeagueBadge, Segmented, SwitchRow, TextAction, TextField, Tap, color, journeys, usePlaceTheme } from "../ui";
 import { leagueRead } from "./LeaguePanel";
 import { confirmedTier } from "./leagueTier";
 import { useAreaHint } from "./useAreaHint";
@@ -62,7 +62,7 @@ export function StandingsAgreement() {
         <View style={styles.private}>
           <T variant="explanation" tone="textSuccess">Your routes, exact locations and activity times stay private.</T>
         </View>
-        <View style={[styles.rule, styles.sheetRule]} />
+        <Rule style={styles.sheetRule} />
         <View style={styles.switchFirst}>
           <SwitchRow title="Local standings" detail="Shows where you play when you qualify" value={local} onChange={setLocal} />
         </View>
@@ -125,7 +125,7 @@ export function StandingsSettingsScreen() {
     setNote(result?.status === "ok" ? null : result?.status === "stale" ? "Your choices changed on another device. Showing the latest." : "Couldn’t confirm the change. Try again.");
   };
   return (
-    <PushedScreen title="Standings" testID="standings-settings" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Standings" testID="standings-settings" onBack={() => router.back()}>
       {settings === undefined ? (
         <ActivityIndicator color={color.accent} />
       ) : settings === null ? (
@@ -151,7 +151,7 @@ export function StandingsSettingsScreen() {
           </View>
           {audience ? (
             <>
-              <View style={[styles.rule, styles.pageRule]} />
+              <Rule style={styles.pageRule} />
               <T variant="sectionLabel" tone="textSuccess" style={styles.sectionKicker}>On my profile</T>
               <View style={styles.league} accessible accessibilityLabel={league ? `Current player league, ${league.name}` : "Current player league, none this round"}>
                 {league ? <LeagueBadge ladder="player" tier={league.rank} size={52} label={false} /> : <View style={styles.noBadge} />}
@@ -181,7 +181,7 @@ export function StandingsSettingsScreen() {
               </View>
             </>
           ) : null}
-          <View style={[styles.rule, audience ? styles.areaRule : styles.pageRule]} />
+          <Rule style={audience ? styles.areaRule : styles.pageRule} />
           <T variant="sectionLabel" tone="textSuccess" style={styles.areaKicker}>Default area</T>
           <View style={styles.areaRows}>
             <FlatRow ruled height={47} icon="globe" title="Country" value={countryName(settings.country)} onPress={() => router.push({ pathname: "/standings-area", params: { mode: "home" } })} />
@@ -202,6 +202,16 @@ const AUDIENCE_NOTE: Record<LeagueAudience, string> = {
 export function useStandingsSummary() {
   const { settings } = useSettings();
   return settings === undefined ? undefined : visibilitySummary(settings);
+}
+
+/** A hairline in the colour of the place the screen stands in; navy in onboarding's sheets. */
+function Rule({ style }: { style: StyleProp<ViewStyle> }) {
+  const line = usePlaceTheme()?.separator ?? journeys.rule;
+  return <View style={[styles.rule, { backgroundColor: line }, style]} />;
+}
+function RegionRow(props: ComponentProps<typeof Tap>) {
+  const line = usePlaceTheme()?.separator ?? journeys.rule;
+  return <Tap {...props} style={[styles.region, { borderColor: line }]} />;
 }
 
 /**
@@ -303,7 +313,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
               <T variant="nearArea" style={styles.nearName} numberOfLines={1}>{hint.label}</T>
               {hint.code === home ? <Icon name="check" size={22} color={color.success} /> : null}
             </Tap>
-            <View style={[styles.rule, styles.nearRule]} />
+            <Rule style={styles.nearRule} />
           </>
         ) : null}
         <T variant="sectionLabel" tone="textSecondary" style={hint?.country === chosenCountry && hint.code && !query ? styles.allKicker : styles.allKickerAlone}>
@@ -316,18 +326,17 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         ) : (
           <View style={styles.regions}>
             {regions.map((r) => (
-              <Tap
+              <RegionRow
                 key={r.code}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: r.code === home }}
                 onPress={() => pick(r.code)}
-                style={styles.region}
               >
                 <T variant="rowLabel" style={styles.grow}>
                   {r.label}
                 </T>
                 {r.code === home && <Icon name="check" size={20} color={color.success} />}
-              </Tap>
+              </RegionRow>
             ))}
           </View>
         )}
@@ -338,7 +347,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
     );
   if (onDone) return <ScrollView contentContainerStyle={styles.gap}>{body}</ScrollView>;
   return (
-    <PushedScreen title="Municipality" testID="standings-area" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Municipality" testID="standings-area" onBack={() => router.back()}>
       {body}
     </PushedScreen>
   );
@@ -348,7 +357,7 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   gap: { gap: 12 },
   toggle: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64 },
-  region: { flexDirection: "row", alignItems: "center", height: 47, paddingLeft: 3, paddingRight: 4, borderBottomWidth: 1, borderColor: journeys.rule },
+  region: { flexDirection: "row", alignItems: "center", height: 47, paddingLeft: 3, paddingRight: 4, borderBottomWidth: 1 },
   // S14.
   country: { marginTop: 5 },
   search: { marginTop: 21, marginHorizontal: -1 },
@@ -363,7 +372,7 @@ const styles = StyleSheet.create({
   loadingRegions: { marginTop: 16 },
   footer: { marginTop: 19, minHeight: 37, marginHorizontal: 2, justifyContent: "center" },
   center: { alignItems: "center" },
-  rule: { height: 1, backgroundColor: journeys.rule },
+  rule: { height: 1 },
   // S13 (SheetFrame content starts 36 pt under the sheet's top).
   sheet: { marginTop: -1, marginBottom: 0 },
   sheetTitle: { marginTop: 8, height: 42, marginLeft: 2 },

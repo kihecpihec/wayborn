@@ -70,7 +70,7 @@ export function DeleteAccountSheet() {
   const matches = confirmationMatches(typed, word);
   if (model.kind === "adventure")
     return (
-      <PushedScreen title="Adventure in progress" testID="delete-account-sheet" onBack={close}>
+      <PushedScreen place="camp" title="Adventure in progress" testID="delete-account-sheet" onBack={close}>
         <AdventureFirst sprite={largeSprite(look)} outing={outingLabel(session.mode ?? "walk")} onCancel={close}
           onGoToMap={() => {
             close();
@@ -79,7 +79,7 @@ export function DeleteAccountSheet() {
       </PushedScreen>
     );
   return (
-    <PushedScreen title="Delete account?" testID="delete-account-sheet" onBack={busy ? () => undefined : close}>
+    <PushedScreen place="camp" title="Delete account?" testID="delete-account-sheet" onBack={busy ? () => undefined : close}>
       <AppText variant="setupStep" tone="textDanger" style={styles.kicker}>PERMANENT DELETION</AppText>
       <View style={styles.losses}>
         <AppText variant="explanation" style={styles.lines}>

@@ -131,6 +131,14 @@ export const typography = {
   campName: { ...display(28), lineHeight: 44 }, // activity 23 "Maja"
   campTotal: body(800, 20, 1.3), // activity 23 "24"
   campPrivate: body(800, 18, 23 / 18), // activity 24 "Only friends see shared adventures"
+  petTag: body(700, 13, 17 / 13), // profile 01 "Comet" over the unicorn
+  campLevelLarge: body(800, 26, 34 / 26), // profile 08 "Level 19" at large text sizes
+  postNumber: body(800, 22, 29 / 22), // profile 09 "19" on a signpost
+  levelTotal: body(800, 30, 39 / 30), // profile 09 "18,360 XP"
+  notebookTotal: body(800, 36, 47 / 36), // profile 13 "84.6 km"
+  gearTitle: body(800, 19, 25 / 19), // profile 18 "Beacon Bay"
+  petNameValue: body(700, 18, 23 / 18), // profile 26 "Comet"
+  gearLine: body(600, 16, 21 / 16), // shop 25 "Pine green shell with…"
   adventureTitle: body(800, 21, 27 / 21), // activity 01 "Morning walk"
   adventureWhen: body(600, 14, 18 / 14), // activity 01 "Today, 8:12"
   adventureTotal: body(800, 19, 25 / 19), // activity 01 "3.2 km"
@@ -219,10 +227,7 @@ export const typography = {
   noticeText: body(600, 14, 1.35), // T04 "You hold this ground…"
   // Journeys Profile (design/journeys 01)
   balanceValue: body(800, 15, 1.25), // wallet "410"
-  leagueLabel: body(800, 16, 1.25), // "Silver League"
   pairLabel: body(600, 14, 1.25), // "Guild", "Specialty", "640 XP to level 20"
-  guildName: body(800, 21, 1.25), // "Heron"
-  specialtyName: body(800, 19, 1.25), // "Walker"
   levelTitle: body(800, 18, 1.3), // "Level 19"
   figureLabel: body(600, 13, 1.3), // "Adventures"
   rowTitle: body(700, 15, 1.3), // flat link rows: "Stats & achievements"
@@ -286,7 +291,6 @@ export const typography = {
   cutoffValue: body(800, 15), // design/journeys 13: "Tue 01:00"
   claimTitle: { ...display(27), lineHeight: 43 }, // design/journeys 31: the goal's name
   collectedTitle: { ...display(33), lineHeight: 49 }, // design/journeys 69: "Goal collected"
-  levelAway: body(400, 16, 1.3), // design/journeys 17: "640 XP to level 20", Inter Medium
   rewardName: { ...display(26), lineHeight: 42 }, // design/journeys P01: "Ridgeline jacket"
   recordDistance: { ...display(38), lineHeight: 54 }, // design/journeys 19: "84.6 km"
   honorTitle: { ...display(21), lineHeight: 37 }, // design/journeys 24: "Veteran Loopkeeper" under the scene

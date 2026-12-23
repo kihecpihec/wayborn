@@ -247,7 +247,7 @@ export function SignOutSheetView({
   }
   if (inline) return <View style={styles.inline}>{content}</View>;
   return (
-    <PushedScreen title={model.kind === "adventure" ? "Adventure in progress" : "Sign out?"} testID="sign-out-sheet" onBack={close}>
+    <PushedScreen place="camp" title={model.kind === "adventure" ? "Adventure in progress" : "Sign out?"} testID="sign-out-sheet" onBack={close}>
       {content}
     </PushedScreen>
   );

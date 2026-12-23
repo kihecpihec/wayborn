@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "SHOWCASE",
+      "before": "bd5cc92a1c3c11699576d21f626d3bed47d43c689516b3be15ee25d734a0e396",
+      "after": "c66f16d56ed987ed3601a4310c9a565be56cfa094d6e91958c057e7b1271166e",
+      "rationale": "Ismar, 23 December 2026: \"I want others to see the shelf\" and \"make it visible for everyone\". Replaces the private honors of this feature.",
+      "impact": "Adds the shelf to an authorized profile and to the player's own view. Scenario 04 changes its expected answer and 14 is new. Titles, frames, days and inventory stay private.",
+      "review": "Check that only the four honor keys leave the server, that dates and day counts do not, and that a block still hides everything."
+    },
+    {
+      "feature": "PETS",
+      "before": "89688944af9bee3094435d9e78c5ff5031b67fa2086aa3ce5284714c0438325f",
+      "after": "368dda1c3040016d7229386c07fa2449b30cb2e99bfdcbad8f826c3b0b7899df",
+      "rationale": "Ismar, 23 December 2026: each player can name their unicorn how they want.",
+      "impact": "New rule and cases 06 and 07. Owning, equipping and trips do not change, and older apps ignore the name.",
+      "review": "Check the refused words, the rate limit, that a rename leaves the loadout alone, and that alerts on the lock screen never show a name."
+    },
+    {
+      "feature": "HIGHLIGHTS",
+      "before": "685369dcc3dd4db57339d4da0a93f2aeed63e95f2d8e568c9881b76d9e857fad",
+      "after": "d8d674603147c8dca5959227ac32d6b12da9a84ddfca68abcd03288d55eb2c49",
+      "rationale": "The shelf is visible to everyone without a setting, so honors no longer need a choice here.",
+      "impact": "Narrows this planned feature to level, tier, title and frame. All cases stay. Not built.",
+      "review": "Confirm the remaining scope with Ismar under row R2 before HIGHLIGHTS starts."
+    }
+  ]
+}

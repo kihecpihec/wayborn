@@ -89,7 +89,6 @@ export default function SignedInLayout() {
                 <Stack.Screen name="inbox/[id]" />
                 <Stack.Screen name="players/[name]" />
                 {/* design/journeys T04: your own ground, tapped on the Map. */}
-                <Stack.Screen name="territory" />
                 {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
                 <Stack.Screen name="guild/[id]" />
                 <Stack.Screen name="frontier" />

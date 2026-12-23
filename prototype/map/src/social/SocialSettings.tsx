@@ -61,7 +61,7 @@ export function NotificationsScreen() {
     setAsking(false);
   };
   return (
-    <PushedScreen title="Notifications" testID="notifications-screen" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Notifications" testID="notifications-screen" onBack={() => router.back()}>
       {view.status === "offline" && !prefs ? <OfflineNotice what="your notification choices" retry={() => void view.reload()} /> : null}
       {prefs ? (
         <>
@@ -112,7 +112,7 @@ export function AlertsHelpScreen() {
     { title: "Quiet hours", line: "Quiet hours affect alerts. You can still open your inbox at any time.", box: 84 },
   ];
   return (
-    <PushedScreen title="How alerts work" testID="alerts-help-screen" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="How alerts work" testID="alerts-help-screen" onBack={() => router.back()}>
       <View>
         {blocks.map((block, index) => (
           <View key={block.title} style={index === 0 ? styles.alertsFirst : index === 1 ? styles.alertsNext : styles.alertsLast}>
@@ -138,7 +138,7 @@ export function BlockedScreen() {
     void view.reload();
   };
   return (
-    <PushedScreen title="Blocked players" testID="blocked-screen" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Blocked players" testID="blocked-screen" onBack={() => router.back()}>
       <LandscapeHero source={BACKDROP_STILLS.hollow} height={215} fadeTop={81.7} fadeBottom={107.5}>
         <View style={styles.privacy} accessible accessibilityRole="image" accessibilityLabel="Privacy">
           <Icon name="shield" size={34} color={color.textSecondary} />
@@ -205,7 +205,7 @@ export function ActivitySharingScreen() {
     setSaving(false);
   };
   return (
-    <PushedScreen title="Activity sharing" testID="sharing-screen" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Activity sharing" testID="sharing-screen" onBack={() => router.back()}>
       {view.status === "loading" && <AppText tone="textSecondary">Checking your sharing choice…</AppText>}
       {view.status === "offline" && !current ? <OfflineNotice what="your sharing choice" retry={() => void view.reload()} /> : null}
       {current ? (

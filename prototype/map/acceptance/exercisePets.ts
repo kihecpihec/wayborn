@@ -1,6 +1,6 @@
 import { verifySuite } from "./verifySuite.ts";
 
-// PETS, PET_CAPTURE and PET_GROWTH (changes 0048 to 0050). The backend cases run against the real local database and the
+// PETS, PET_CAPTURE and PET_GROWTH (changes 0048 to 0051). The backend cases run against the real local database and the
 // served `pets` function in pets.suite.ts, which switches pets on and off itself; PET_CAPTURE-01 compares the reach rule
 // with independently sampled fixtures. PET_CAPTURE-09 and 17 are browser cases. PETS-03 and PET_CAPTURE-10 need a
 // physical phone, so the features stay planned until that evidence exists.
@@ -9,6 +9,8 @@ const cases: Record<string, string> = {
   "PETS-02": "PETS-02 two stale saves leave one equipped pet",
   "PETS-04": "PETS-04 an older app changes the character and the unicorn stays",
   "PETS-05": "PETS-05 level 4 sees a locked unicorn",
+  "PETS-06": "PETS-06 the latest name reaches its player and visitors",
+  "PETS-07": "PETS-07 a name that is empty, too long or refused",
   "PET_CAPTURE-02": "PET_CAPTURE-02 three trips succeed",
   "PET_CAPTURE-03": "PET_CAPTURE-03 takes the open and the rival's place",
   "PET_CAPTURE-04": "PET_CAPTURE-04 only own and guild ground is a clear refusal",

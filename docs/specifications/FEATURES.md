@@ -1239,7 +1239,8 @@ Rules:
 - Six backdrops: Sunward Meadow free; Beacon Coast at level 10; Frost Pass at level 50; Bloom Grove at 20 Pathfinder days; Harvest Ridge at 20 Wayfarer days; Hollow Ruins at 20 Loopkeeper days. Unlocks are permanent, automatic and retroactive; one backdrop applies to every character showcase.
 - Nothing is equipped without an explicit save. A save with any unowned or unknown choice changes nothing. Simultaneous unlocks form one skippable receipt that counts equipment and backdrops separately.
 - Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.
-- An authorized full character profile shows only the worn look, its palettes and the equipped backdrop. Inventory, unlock history, days, titles, frames and entrance settings stay private.
+- An authorized full character profile shows only the worn look, its palettes, the equipped backdrop and the honor shelf. Inventory, unlock history, days, titles, frames and entrance settings stay private.
+- The honor shelf holds the Loopkeeper, Pathfinder and Wayfarer emblems and the Triple compass crest a player has earned, in the order they were earned, at most four. Everyone who can open the profile sees it, without dates, day counts or how each was earned. There is no setting. A player without honors has no shelf for others and an empty one in their own camp.
 - Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.
 - Level replay, trial and late-confirmation screens state only what confirmed grants and adventures record. A replay pays nothing and gives no haptic.
 - Low-power pausing needs a native module that is not in the current build and is not delivered until it is decided.
@@ -1253,7 +1254,7 @@ Acceptance scenarios:
 - **SHOWCASE-01** (integration): Given an account wearing a newer level item; when an older app reads its state and saves it back; then show a starter without offering new items and keep the newer item.
 - **SHOWCASE-02** (integration): Given an account without some choices; when it saves a look including one unowned, unknown or unrelated field; then refuse the whole save and keep the previous look.
 - **SHOWCASE-03** (integration): Given owned palette, entrance, title and frame; when they are saved, resaved and cleared; then persist each choice and keep the time an entrance or item was equipped until it is equipped again.
-- **SHOWCASE-04** (integration): Given another player and a blocked player; when they open an owner's profile; then show only look, palettes and backdrop, and nothing once blocked.
+- **SHOWCASE-04** (integration): Given another player and a blocked player; when they open an owner's profile; then show only look, palettes, backdrop and the honor shelf, and nothing once blocked.
 - **SHOWCASE-05** (integration): Given confirmed XP around levels 10 and 50; when it is settled; then unlock Beacon Coast at exactly level 10 and Frost Pass at exactly level 50.
 - **SHOWCASE-06** (domain): Given effect strips and ambient loops with their frame times; when time passes, the surface pauses or Reduce Motion is on; then show floor(elapsed / frame time) frames, stop one-shots and show stills when motion is off.
 - **SHOWCASE-07** (domain): Given several equipped signature entrances and a preview; when a showcase chooses the entrance; then play the previewed item's entrance, else the most recently equipped, never two.
@@ -1263,6 +1264,7 @@ Acceptance scenarios:
 - **SHOWCASE-11** (device): Given a physical iPhone with unlocked signature items; when the showcases are opened, backgrounded, recorded and used with Reduce Motion; then match the approved animation and pause rules without affecting recording.
 - **SHOWCASE-12** (domain): Given rewards from one earlier UTC date confirmed later; when the receipt is worded; then call it late by that date only, name the weekday within six days, and say goals closed only after their grace.
 - **SHOWCASE-13** (domain): Given a reached level; when its replay is worded; then name a walk, goal or earlier play only when the grant records it, and pay nothing.
+- **SHOWCASE-14** (integration): Given a player with two path emblems, the trial crest, crests of levels, titles and frames, and a player with none; when a stranger opens both profiles and each player opens their own camp; then list the three honors in the order they were earned to both of them, without dates, days, titles or frames, and an empty shelf for the other player.
 
 ## SCOREBOARD: Municipal and national standings
 
@@ -1390,6 +1392,7 @@ Goal: Choose what recognition others can see.
 Rules:
 
 - Planning only. Approval rows R2 (08) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for HIGHLIGHTS. Targets under prototype/map/src unless qualified — social/, showcase/, player_profile.
+- Change 0051: the path emblems and the trial crest stand on the honor shelf of SHOWCASE, which everyone who can open the profile sees. They need no choice here. This feature covers only level, best tier, title and frame, which stay private until R2 is approved.
 - Requires an explicit SHOWCASE privacy amendment. Private selection(user,slot 1..3,grant,audience) unique per user/slot and user/grant with same-owner FK. Save full versioned set plus separate level, best tier, title and frame toggles through showcase_set. Default all new publication off. Limit audience to friends or explicit public. No municipality, streak dates, inventory or implied activity sharing. Revalidate grants and relation on reads. Preserve existing friend fields.
 - Scope recognition consent to the surface and field. Never copy a profile toggle to geographic or league visibility.
 
@@ -1495,6 +1498,7 @@ Rules:
 - Reward or Customize → Equipment → Pet → preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only the equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).
 - The unicorn stands beside the player's own character, except while it is on a trip (PET_CAPTURE), when it stands on the trail around the ground it was sent to. Only its own player sees that. It is a still during an active recording and always with Reduce Motion.
 - Omitted pet fields are unchanged. Only a confirmed explicit unequip clears the loadout.
+- A player names each pet they own with pet_rename(pet, name), as often as they like: 1 to 16 letters, numbers and single spaces, with accented Latin letters, trimmed and not unique. The words refused in usernames are refused in every word of the name, also with accents or spaces between the letters. A pet without a name is called by its kind. Everyone who can open the profile sees the name of the equipped pet. Lock-screen alerts never carry it. An operator can clear a name.
 - Approved design/pets/Pets.fig, screens.json and trips.json frame IDs and 2× review exports 01–03, 05, 06 and T11, which replaces 04. The still art and the trail of a trip are approved. Any other animation needs its own art approval.
 
 End result: One saved pet appears consistently on authorized surfaces.
@@ -1508,6 +1512,8 @@ Acceptance scenarios:
 - **PETS-03** (device): Given a walking player with an equipped pet; when pause, background, enable Reduce Motion, reopen and unequip; then a still unicorn while recording and with Reduce Motion, unchanged recording and no pet on the next authorized profile.
 - **PETS-04** (integration): Given a player equips an earned pet and an older app changes the base character; when the latest app reloads the authorized profile; then the original companion stays equipped and the older client never gains another unlock.
 - **PETS-05** (integration): Given a level-four player and a player who confirms level 5; when each opens the unicorn; then the first sees it locked with the XP still needed, the second receives the unicorn and the Field satchel once each and neither has it equipped.
+- **PETS-06** (integration): Given a player who owns the unicorn, a player who does not and a visitor; when the first names it, renames it and saves another look, and the second tries to name theirs; then show the latest name to its player and the visitor while the unicorn is equipped, keep the equipped pet and its revision, and refuse the player without one.
+- **PETS-07** (integration): Given names that are empty, too long, hold other characters or a refused word, also with accents or spaced letters; when they are saved; then refuse each one with its reason and keep the earlier name.
 
 ## PET_CAPTURE: Unicorn trips that capture ground
 

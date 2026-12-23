@@ -1,12 +1,23 @@
-// B01 to B08: the Backdrops section of Customize (design/journeys 22 and 72). A tile only previews; every
-// showcase changes after the server saves. A locked scene shows what unlocks it instead of the list.
-import { Image, StyleSheet, View } from "react-native";
+// The Backdrops section of Customize (design/places profile 18, 19). A view only previews; every camp changes after the
+// server saves. A locked scene shows what unlocks it instead of the list.
+import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
 import { BACKDROPS, BACKDROP_NAMES, BACKDROP_UNLOCKS, PATH_NAMES, levelXp, unlockLabel, type BackdropId } from "../progression/rules";
 import type { ProgressionView } from "../progression/types";
-import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, ArtRow, Button, Icon, Appear, Tap, color, haptics } from "../ui";
+import { GearCard, PixelArt } from "../places/Gear";
+import { pixelated } from "../places/Paper";
+import { SYMBOL_ICONS } from "../showcase/sources.generated";
+import { AppText, Button, Icon, Appear, ProgressTrack, Tap, color, haptics, placeThemes } from "../ui";
 import { grouped } from "./model";
+
+const VIEWS: Record<BackdropId, ImageSourcePropType> = {
+  sunward: require("../../assets/places/profile/view-sunward.png"),
+  beacon: require("../../assets/places/profile/view-beacon.png"),
+  frost: require("../../assets/places/profile/view-frost.png"),
+  bloom: require("../../assets/places/profile/view-bloom.png"),
+  harvest: require("../../assets/places/profile/view-harvest.png"),
+  hollow: require("../../assets/places/profile/view-hollow.png"),
+};
 
 export const ownsBackdrop = (progression: ProgressionView | null, id: BackdropId) =>
   id === "sunward" || !!progression?.honors.includes(`backdrop:${id}`);
@@ -23,11 +34,12 @@ export function BackdropSection({
   const owned = ownsBackdrop(progression, shown);
   const unlock = BACKDROP_UNLOCKS[shown];
   const state = !owned ? "Locked" : shown === saved ? "Equipped" : "Preview";
-  // design/journeys 22, 72: the scene's name and its state on one line.
+  // The scene's name and its state on one line.
   const heading = (
-    <View style={[styles.nameRow, !owned && styles.lockedName]}>
-      <AppText variant="blockHeading" style={styles.name} accessibilityRole="header">{BACKDROP_NAMES[shown]}</AppText>
-      <AppText variant="headNote" tone={state === "Equipped" ? "textSuccess" : state === "Preview" ? "textInfo" : "textSecondary"} testID="backdrop-state">{state}</AppText>
+    <View style={styles.nameRow}>
+      <AppText variant="gearTitle" style={styles.name} accessibilityRole="header">{BACKDROP_NAMES[shown]}</AppText>
+      {owned ? null : <Icon name="lock" size={15} color={placeThemes.camp.textSecondary} />}
+      <AppText variant="noteValue" tone={state === "Equipped" ? "textSuccess" : state === "Preview" ? "textAccent" : "textSecondary"} testID="backdrop-state">{state}</AppText>
     </View>
   );
   if (!owned && unlock.kind !== "starter") {
@@ -35,28 +47,27 @@ export function BackdropSection({
     const value = unlock.kind === "path" ? Math.min(progression.days[unlock.path], unlock.days) : progression.xp;
     const max = unlock.kind === "path" ? unlock.days : levelXp(unlock.level);
     const title = path ? PATH_NAMES[path] : "Level rewards";
-    const detail = unlock.kind === "path" ? `${value} / ${unlock.days} days` : [`${grouped(value)} / ${grouped(max)} XP`, `Level ${unlock.level}`];
+    const detail = unlock.kind === "path" ? `${value} / ${unlock.days} days` : `${grouped(value)} / ${grouped(max)} XP  ·  Level ${unlock.level}`;
     const open = () => router.push(path ? `/goals/mastery/${path}` : "/profile/level-rewards");
-    // design/journeys 72: what unlocks it and how far along the player is, then the way there.
+    // 19: what unlocks it and how far along the player is, then the way there.
     return (
       <>
         {heading}
-        <View style={styles.lockedNote}>
-          <AppText variant="explanation" tone="textSecondary" testID="backdrop-locked">
-            {`Preview only. ${BACKDROP_NAMES[saved]} is still equipped.`}
-          </AppText>
-        </View>
-        <View style={styles.requirement}>
-          <ArtRow testID="backdrop-requirement" art={path ? SYMBOL_ICONS[path] : SYMBOL_ICONS.expedition} title={title} detail={detail} height={80} onPress={open}
-            accessibilityLabel={`${title}, ${typeof detail === "string" ? detail : detail.join(", ")}, ${BACKDROP_NAMES[shown]}: ${unlockLabel(shown)}`} />
-        </View>
+        <AppText variant="placeLine" tone="textSecondary" testID="backdrop-locked" style={styles.lockedNote}>
+          {`Preview only. ${BACKDROP_NAMES[saved]} is still equipped.`}
+        </AppText>
+        <GearCard testID="backdrop-requirement" height={92} title={title} detail={detail} onPress={open}
+          art={<PixelArt source={path ? SYMBOL_ICONS[path] : SYMBOL_ICONS.expedition} size={60} />}
+          accessibilityLabel={`${title}, ${detail.replace("  ·  ", ", ")}, ${BACKDROP_NAMES[shown]}: ${unlockLabel(shown)}`}>
+          <View style={styles.requirementTrack}><ProgressTrack height={8} value={value} max={max} label={`${title}: ${detail}`} /></View>
+        </GearCard>
         <View style={styles.action}>
-          <Button label={path ? "View mastery" : "View level rewards"} icon={path ? "award" : "star"} onPress={open} />
+          <Button label={path ? "View mastery" : "View level rewards"} icon={path ? "award" : "map"} onPress={open} style={styles.actionButton} />
         </View>
       </>
     );
   }
-  // design/journeys 22: 110 × 66 scenes three to a row; the shown one in a gold frame, locked ones with a lock.
+  // 18: views of 110 × 64, three to a row; the shown one in a gold frame, locked ones with a lock.
   return (
     <>
       {heading}
@@ -79,17 +90,12 @@ export function BackdropSection({
               }}
               style={styles.cell}
             >
-              <View style={[styles.frame, shownHere && styles.frameShown]}>
-                <View style={styles.thumb}>
-                  <Image source={BACKDROP_THUMBS[id]} resizeMode="cover" style={[styles.image, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
-                  {has ? null : (
-                    <View style={styles.badge}>
-                      <Icon name="lock" size={14} color={color.textPrimary} />
-                    </View>
-                  )}
-                </View>
+              <View style={styles.thumb}>
+                <Image source={VIEWS[id]} resizeMode="cover" style={[styles.image, pixelated]} accessibilityIgnoresInvertColors />
+                <View style={[styles.frame, shownHere && styles.frameShown]} />
+                {has ? null : <View style={styles.badge}><Icon name="lock" size={13} color={color.textPrimary} /></View>}
               </View>
-              <AppText variant="captionStrong" align="center" tone={shownHere ? "textAccent" : "textSecondary"} numberOfLines={1} style={styles.label} chrome>
+              <AppText variant="noteExtra" align="center" tone={shownHere ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.label} chrome>
                 {BACKDROP_NAMES[id]}
               </AppText>
             </Tap>
@@ -101,20 +107,20 @@ export function BackdropSection({
 }
 
 const styles = StyleSheet.create({
-  // design/journeys 22: the name at 404, scenes at 452 and 551, names under them at 521 and 620.
-  nameRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 0, marginHorizontal: 2 },
-  name: { flex: 1, lineHeight: 29 },
-  // design/journeys 72: the name at 415, the note 457 (53 pt), the requirement 530, the button 670.
-  lockedName: { marginTop: 11 },
-  lockedNote: { height: 53, marginTop: 3, marginHorizontal: 2, justifyContent: "center" },
-  requirement: { marginTop: 10 },
-  grid: { flexDirection: "row", flexWrap: "wrap", columnGap: 10, rowGap: 7, marginTop: 9 },
+  // design/places profile 18: the name at 418, the views 460 and 568, their names 71 under them.
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 28 },
+  name: { flex: 1 },
+  // 19: the name at 424, the note 464, the requirement 510, the button 684.
+  lockedNote: { marginTop: 12, marginBottom: 25 },
+  requirementTrack: { marginTop: 7, marginRight: 20 },
+  grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 19, marginTop: 14 },
   cell: { width: 110 },
-  frame: { margin: -3, padding: 0, borderRadius: 14, borderWidth: 3, borderColor: "transparent" },
-  frameShown: { borderColor: color.accent },
-  thumb: { width: 110, height: 66, borderRadius: 12, overflow: "hidden" },
+  thumb: { width: 110, height: 64, borderRadius: 10, overflow: "hidden" },
+  frame: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: 10, borderWidth: 1, borderColor: placeThemes.camp.separator },
+  frameShown: { borderWidth: 3, borderColor: color.accent },
   image: { width: "100%", height: "100%" },
-  badge: { position: "absolute", right: 6, top: 5, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: color.background },
-  label: { marginTop: 3, marginHorizontal: -3, lineHeight: 23 },
+  badge: { position: "absolute", right: 4, top: 5, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.camp.background },
+  label: { marginTop: 7, marginHorizontal: -3 },
   action: { marginTop: "auto", paddingTop: 16 },
+  actionButton: { minHeight: 50 },
 });

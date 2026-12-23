@@ -1,10 +1,9 @@
-// COS-01 / COS-01b / COS-05..07 Customize: Appearance (body, hair, face; free), Equipment (items you own) and
-// Backdrops (design/journeys 21, P02, P03, 25, 22, 72). A choice only previews; Profile and the Map change after the server
-// saves. One Save and one Reset cover all three.
-import { useEffect, useState } from "react";
-import { Image, ScrollView, StyleSheet, View } from "react-native";
+// Customize (design/places profile 16 to 20): Appearance (body, hair, face; free) and Equipment (items you own) in the
+// player's tent, Backdrops at their camp. A choice only previews; Profile and the Map change after the server saves. One
+// Save and one Reset cover all three.
+import { useEffect, useState, type ReactNode } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { itemIcon } from "../avatar/sprites";
 import { BARE_HEAD, type Look } from "../avatar/appearance";
 import {
   CHARACTER_OPTIONS,
@@ -15,9 +14,11 @@ import {
   type Character,
 } from "../avatar/character";
 import { portraitUri } from "../avatar/spriteUris";
-import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Capsule, FlatRow, Icon, InfoNotice, OptionTile, Segmented, Swatch, TextAction, Appear, Pop, Tap, color, haptics } from "../ui";
-import { SceneShowcase } from "../showcase/SceneShowcase";
+import { PlaceRow, ShelfLabel, campArt, campGround } from "../places/Camp";
+import { GearArt } from "../places/Gear";
+import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
+import { tentArt } from "../places/Tent";
+import { AppText, Button, Capsule, Icon, InfoNotice, OptionTile, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
 import { BACKDROPS, type BackdropId } from "../progression/rules";
@@ -163,65 +164,70 @@ export function CustomizeScreen() {
   );
   /** After a switch the head sits 30 below it (21), after tiles or a switch row 13 (P02, P03). */
   const heading = (title: string, afterTiles = false) => (
-    <AppText variant="rowTitle" accessibilityRole="header" style={[styles.heading, afterTiles && styles.headingAfterTiles]}>{title}</AppText>
+    <AppText variant="rewardValue" accessibilityRole="header" style={[styles.heading, afterTiles && styles.headingAfterTiles]}>{title}</AppText>
   );
   /** Changing tabs or leaving drops a locked preview: it can never be saved. */
   const dropLocked = () => {
     if (!sceneOwned) setScene(null);
   };
 
-  // design/journeys E05: a failed save keeps the preview on the scene and offers to retry or discard it.
+  /** Owned pieces of the chosen kind that aren't worn hang on the rail. */
+  const rail = owned.filter((item) => item.id !== preview[gear]).slice(-2).map((item) => item.id);
+  const atCamp = section === "backdrops" || (section === "equipment" && slot === "pet");
+  const art = (anchor: number) => atCamp ? campArt({ look: preview, backdrop: shownScene, shelf: economy.shelf, pet: shownPet }, anchor)
+    : tentArt({ look: preview, rail: section === "equipment" ? rail : undefined, anchor });
+
+  // 20: a failed save keeps the preview in the scene and offers to retry or discard it.
   if (error && !lockedScene)
     return (
-      <PushedScreen title="Appearance not saved" testID="customize-screen" onBack={() => setError(null)}>
-        <SceneShowcase bleed look={preview} pet={shownPet} backdrop={shownScene} containerStyle={styles.failedScene} />
-        <View style={styles.failedNotice}>
-          <InfoNotice
-            alert
-            icon="cloudOff"
-            iconColor={color.textSecondary}
-            minHeight={82}
-            text={error === PET_OFFLINE || error === PET_CONFLICT ? error : error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
-          />
-        </View>
-        <View style={styles.failedActions}>
-          <Button label="Try again" onPress={() => void save()} loading={saving} />
-          <Button variant="secondary" label="Discard preview" onPress={reset} />
-        </View>
-      </PushedScreen>
+      <PlaceScreen testID="customize-screen" place="camp" headerPlace="camp" ground={campGround} art={art(100)} contentKey="failed"
+        header={<PlaceNavHeader title="Appearance not saved" onBack={() => setError(null)} />}>
+        {(bottom) => (
+          <UnderScene from={448} headerEnd={100} bottom={bottom}>
+            <InfoNotice
+              alert
+              icon="cloudOff"
+              iconColor={placeThemes.camp.icon}
+              minHeight={84}
+              text={error === PET_OFFLINE || error === PET_CONFLICT ? error : error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
+            />
+            <View style={styles.failedActions}>
+              <Button label="Try again" icon="retry" onPress={() => void save()} loading={saving} style={styles.action} />
+              <Button variant="secondary" label="Discard preview" onPress={reset} style={[styles.action, styles.quiet]} />
+            </View>
+          </UnderScene>
+        )}
+      </PlaceScreen>
     );
-  return (
-    <PushedScreen
-      title="Customize"
-      testID="customize-screen"
-      onBack={() => (lockedScene ? setScene(null) : router.back())}
-    >
+  const header = (
+    <PlaceNavHeader title="Customize" tight onBack={() => (lockedScene ? setScene(null) : router.canGoBack() ? router.back() : router.replace("/profile"))}>
       {economy.state ? (
-        <View style={styles.sections}>
-          <Segmented
-            label="Customize section"
-            value={section}
-            onChange={(value) => {
-              dropLocked();
-              setSection(value);
-            }}
-            options={[
-              // A dot marks a section with an unsaved choice.
-              { value: "appearance", label: "Appearance", marked: characterChanged },
-              { value: "equipment", label: "Equipment", marked: itemsChanged || petChanged },
-              ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
-            ]}
-          />
-        </View>
+        <Segmented
+          label="Customize section"
+          value={section}
+          onChange={(value) => {
+            dropLocked();
+            setSection(value);
+          }}
+          options={[
+            // A dot marks a section with an unsaved choice.
+            { value: "appearance", label: "Appearance", marked: characterChanged },
+            { value: "equipment", label: "Equipment", marked: itemsChanged || petChanged },
+            ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
+          ]}
+        />
       ) : null}
-      <SceneShowcase look={preview} pet={shownPet} backdrop={shownScene} containerStyle={styles.scene}>
-        {justSaved ? <Capsule tone="success" label="Saved" icon="check" testID="stage-chip" style={styles.chip} /> : null}
-      </SceneShowcase>
-      {!economy.state ? (
-        <OfflineNotice />
-      ) : (
-        <>
-          {section === "backdrops" && economy.progression ? (
+    </PlaceNavHeader>
+  );
+  return (
+    <PlaceScreen testID="customize-screen" place="camp" headerPlace="campHeader" ground={campGround} art={art(economy.state ? 144 : 100)} header={header}>
+      {(bottom) => (
+        <UnderScene from={section === "backdrops" ? (lockedScene ? 424 : 418) : 422} headerEnd={economy.state ? 144 : 100} bottom={bottom}>
+          {atCamp ? <ShelfLabel shelf={economy.shelf} headerEnd={144} /> : null}
+          {justSaved ? <Capsule tone="success" label="Saved" icon="check" testID="stage-chip" style={styles.chip} /> : null}
+          {!economy.state ? (
+            <OfflineNotice />
+          ) : section === "backdrops" && economy.progression ? (
             <BackdropSection
               progression={economy.progression}
               saved={savedScene}
@@ -234,18 +240,16 @@ export function CustomizeScreen() {
             />
           ) : section === "appearance" ? (
             <>
-              <View style={styles.parts}>
-                <Segmented
-                  label="Appearance part"
-                  value={part}
-                  onChange={setPart}
-                  options={[
-                    { value: "body", label: "Body" },
-                    { value: "hair", label: "Hair" },
-                    { value: "face", label: "Face" },
-                  ]}
-                />
-              </View>
+              <Segmented
+                label="Appearance part"
+                value={part}
+                onChange={setPart}
+                options={[
+                  { value: "body", label: "Body" },
+                  { value: "hair", label: "Hair" },
+                  { value: "face", label: "Face" },
+                ]}
+              />
               {part === "body" ? (
                 <>
                   <View style={styles.base}>
@@ -269,126 +273,94 @@ export function CustomizeScreen() {
                     <Segmented label="Facial hair" value={preview.facialHair} onChange={(id) => choose("facialHair", id)}
                       options={CHARACTER_OPTIONS.facialHair.map((id) => ({ value: id, label: OPTION_NAMES.facialHair[id], testID: `facial-${id}` }))} />
                   </View>
-                  {heading("Eyes")}
+                  {heading("Eyes", true)}
                   {swatches("eyes", CHARACTER_OPTIONS.eyes, "eyes")}
                 </>
               )}
             </>
           ) : (
             <>
-              <View style={styles.slots}>
-                <Segmented
-                  label="Item type"
-                  value={slot}
-                  onChange={setSlot}
-                  options={[
-                    ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
-                    ...(unicorn ? [{ value: "pet" as const, label: "Pet", marked: petChanged }] : []),
-                  ]}
-                />
-              </View>
+              <Segmented
+                label="Item type"
+                value={slot}
+                onChange={setSlot}
+                options={[
+                  ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
+                  ...(unicorn ? [{ value: "pet" as const, label: "Pet", marked: petChanged }] : []),
+                ]}
+              />
               {slot === "pet" && unicorn ? (
-                // design/pets 02: "No pet" and the unicorn on the equipment cards, then what it does.
-                <>
-                  <Appear style={[styles.itemRow, styles.petRow]}>
-                    <Tap
-                      press="control"
-                      testID="pet-none"
-                      accessibilityRole="button"
-                      accessibilityLabel={`No pet${economy.pet === null ? ", Equipped" : shownPet === null ? ", Preview" : ""}`}
-                      accessibilityState={{ selected: shownPet === null }}
-                      aria-selected={shownPet === null}
-                      onPress={() => choosePet(null)}
-                      style={styles.item}
-                    >
-                      <View style={[styles.card, styles.petCard, shownPet === null && styles.cardChosen]}>
-                        <Icon name="block" size={26} color={color.textSecondary} />
-                      </View>
-                      <AppText variant="captionStrong" align="center" tone={shownPet === null ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>No pet</AppText>
-                    </Tap>
-                    <Tap
-                      press="control"
-                      testID="pet-unicorn"
-                      accessibilityRole="button"
-                      accessibilityLabel={unicorn.owned
-                        ? `Unicorn, ${economy.pet === "unicorn" ? "Equipped" : shownPet === "unicorn" ? "Preview" : "Owned"}`
-                        : `Unicorn, locked until level ${unicorn.unlockLevel}`}
-                      accessibilityState={{ selected: shownPet === "unicorn" }}
-                      aria-selected={shownPet === "unicorn"}
-                      onPress={() => (unicorn.owned ? choosePet(knownPet(unicorn.id)) : router.push("/profile/pet"))}
-                      style={styles.item}
-                    >
-                      <View style={[styles.card, styles.petCard, shownPet === "unicorn" && styles.cardChosen]}>
-                        <PetImage art="mini" cell={70 / 18} off={!unicorn.owned} />
-                        <Pop show={!unicorn.owned || economy.pet === "unicorn"} style={styles.equipped}>
-                          <Icon name={unicorn.owned ? "confirmed" : "lock"} size={18} color={unicorn.owned ? color.accent : color.textSecondary} />
-                        </Pop>
-                      </View>
-                      <AppText variant="captionStrong" align="center" tone={shownPet === "unicorn" ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>Unicorn</AppText>
-                    </Tap>
-                  </Appear>
-                  <View style={styles.shop}>
-                    <FlatRow testID="open-pet" ruled rule={false} icon="info" title="What your unicorn does" height={56} onPress={() => router.push("/profile/pet")} />
-                  </View>
-                </>
+                // "No pet" and the unicorn on the equipment tiles, then what it does.
+                <Appear style={[styles.items, styles.petRow]}>
+                  <ItemTile testID="pet-none" name="No pet" chosen={shownPet === null} onPress={() => choosePet(null)}
+                    label={`No pet${economy.pet === null ? ", Equipped" : shownPet === null ? ", Preview" : ""}`}>
+                    <Icon name="block" size={26} color={placeThemes.camp.textSecondary} />
+                  </ItemTile>
+                  <ItemTile testID="pet-unicorn" name={unicorn.givenName ?? "Unicorn"} chosen={shownPet === "unicorn"}
+                    mark={!unicorn.owned ? "lock" : economy.pet === "unicorn" ? "confirmed" : null}
+                    label={unicorn.owned
+                      ? `${unicorn.givenName ?? "Unicorn"}, ${economy.pet === "unicorn" ? "Equipped" : shownPet === "unicorn" ? "Preview" : "Owned"}`
+                      : `Unicorn, locked until level ${unicorn.unlockLevel}`}
+                    onPress={() => (unicorn.owned ? choosePet(knownPet(unicorn.id)) : router.push("/profile/pet"))}>
+                    <PetImage art="mini" cell={4} off={!unicorn.owned} />
+                  </ItemTile>
+                </Appear>
               ) : (
-              <>
-              {/* design/journeys 25: 110 × 92 cards 10 apart, the name under each; the chosen one is raised and gold. */}
-              <Appear key={slot}>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.itemRow]} contentContainerStyle={styles.items}>
-                  {owned.map((item) => {
-                    const equipped = saved[gear] === item.id;
-                    const chosen = preview[gear] === item.id;
-                    const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
-                    return (
-                      <Tap
-                        key={item.id}
-                        testID={`slot-${item.id}`}
-                        accessibilityRole="button"
-                        accessibilityLabel={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
-                        accessibilityState={{ selected: chosen }}
-                        aria-selected={chosen}
-                        press="control"
-                        onPress={() => {
-                          haptics.selection();
-                          choose(gear as keyof Look, item.id);
-                        }}
-                        style={styles.item}
-                      >
-                        <View style={[styles.card, chosen && styles.cardChosen]}>
-                          <Image source={itemIcon(item.id)} resizeMode="contain" style={[styles.itemArt, pixelated]} accessibilityIgnoresInvertColors />
-                          <Pop show={equipped} style={styles.equipped}>
-                            <Icon name="confirmed" size={18} color={color.accent} />
-                          </Pop>
-                        </View>
-                        <AppText variant="captionStrong" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>
-                          {item.name}
-                        </AppText>
-                      </Tap>
-                    );
-                  })}
-                </ScrollView>
-              </Appear>
-              <View style={styles.shop}>
-                <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
-              </View>
-              </>
+                // 17: tiles of 110 × 86, 10 apart, the name under each; the chosen one is raised and gold.
+                <Appear key={slot}>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.items}>
+                    {owned.map((item) => {
+                      const equipped = saved[gear] === item.id;
+                      const chosen = preview[gear] === item.id;
+                      const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
+                      return (
+                        <ItemTile key={item.id} testID={`slot-${item.id}`} name={item.name} chosen={chosen} mark={equipped ? "confirmed" : null}
+                          label={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
+                          onPress={() => {
+                            haptics.selection();
+                            choose(gear as keyof Look, item.id);
+                          }}>
+                          <GearArt id={item.id} cell={4} />
+                        </ItemTile>
+                      );
+                    })}
+                  </ScrollView>
+                </Appear>
+              )}
+              <Rule style={styles.tilesRule} />
+              {slot === "pet" ? (
+                <PlaceRow testID="open-pet" icon="info" title="What your unicorn does" rule={false} onPress={() => router.push("/profile/pet")} />
+              ) : (
+                <PlaceRow testID="open-shop" icon="shop" title="Shop" rule={false} onPress={() => router.push("/profile/shop")} />
               )}
             </>
           )}
-          {lockedScene ? null : (
-            <View style={styles.footer}>
-              <View style={styles.actions}>
-                <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={styles.grow} />
-                <View style={styles.reset}>
-                  <TextAction label="Reset" tone="textPrimary" disabled={(!changed && !scene) || saving} onPress={reset} />
-                </View>
-              </View>
+          {lockedScene || !economy.state ? null : (
+            <View style={styles.actions}>
+              <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={[styles.action, styles.grow]} />
+              <Button variant="secondary" label="Reset" disabled={(!changed && !scene) || saving} onPress={reset} style={[styles.action, styles.quiet, styles.reset]} />
             </View>
           )}
-        </>
+        </UnderScene>
       )}
-    </PushedScreen>
+    </PlaceScreen>
+  );
+}
+
+function ItemTile({ testID, name, label, chosen, mark, onPress, children }: {
+  testID: string; name: string; label: string; chosen: boolean; mark?: "confirmed" | "lock" | null; onPress: () => void; children: ReactNode;
+}) {
+  return (
+    <Tap press="control" testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} aria-selected={chosen}
+      onPress={onPress} style={styles.item}>
+      <View style={[styles.card, chosen && styles.cardChosen]}>
+        {children}
+        <Pop show={!!mark} style={styles.equipped}>
+          <Icon name={mark ?? "confirmed"} size={20} color={mark === "lock" ? placeThemes.camp.textSecondary : color.accent} />
+        </Pop>
+      </View>
+      <AppText variant="noteExtra" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>{name}</AppText>
+    </Tap>
   );
 }
 
@@ -397,41 +369,31 @@ const PET_CONFLICT = "Your pet was changed on another phone. Try again to use th
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";
 /** The face details in the order design/journeys P03 shows them. */
 const FACE_DETAILS = ["none", "freckles", "blush", "glasses"] as const satisfies readonly (typeof CHARACTER_OPTIONS.detail)[number][];
-const pixelated = { imageRendering: "pixelated" } as object;
 
 const styles = StyleSheet.create({
-  // design/journeys 21: the switch at 113, the scene 175, the part switch 416, then the part's own controls
-  // (Masculine / Feminine 480, "Skin tone" 554, swatches 595) and Save at 670. PushedScreen adds 10 between blocks.
-  sections: { marginTop: 0 },
-  scene: { marginTop: 8 },
-  // design/journeys E05: the scene at 118, the notice at 415, Try again at 552 and Discard preview at 627.
-  failedScene: { marginTop: 7 },
-  failedNotice: { marginTop: 43 },
-  failedActions: { marginTop: 45, gap: 21 },
-  chip: { position: "absolute", left: 12, top: 12 },
-  parts: { marginTop: 12 },
-  slots: { marginTop: 10 },
+  // design/places profile 16: the part switch at 422, Masculine / Feminine 476, "Skin tone" 540, its colours 572.
+  chip: { position: "absolute", left: 20, top: 10 },
   base: { marginTop: 10 },
-  heading: { marginTop: 20, marginLeft: 2, lineHeight: 27 },
-  headingAfterTiles: { marginTop: 3 },
+  heading: { marginTop: 20 },
+  headingAfterTiles: { marginTop: 12 },
   row: { marginHorizontal: -20, flexGrow: 0 },
-  tiles: { gap: 10, paddingHorizontal: 21, marginTop: 3 },
-  swatchRow: { marginTop: 4, paddingHorizontal: 20 },
-  facial: { marginTop: 0 },
-  // design/journeys 25: cards at 475, names at 571, Shop at 600.
-  itemRow: { marginTop: 7 },
-  items: { gap: 10, paddingHorizontal: 20 },
+  tiles: { gap: 10, paddingHorizontal: 20, marginTop: 14 },
+  swatchRow: { marginTop: 6, paddingHorizontal: 9 },
+  facial: { marginTop: 8 },
+  // 17: the tiles at 480, their names 572, the rule 608, Shop 614.
+  items: { gap: 10, paddingHorizontal: 20, paddingTop: 14 },
+  petRow: { flexDirection: "row", paddingHorizontal: 0 },
   item: { width: 110 },
-  petRow: { flexDirection: "row", gap: 10 },
-  petCard: { justifyContent: "center", paddingTop: 0 },
-  card: { height: 92, borderRadius: 14, backgroundColor: color.surfaceRaised, alignItems: "center", paddingTop: 8 },
-  cardChosen: { backgroundColor: color.surfaceSelected },
-  itemArt: { width: 74, height: 74 },
-  itemName: { marginTop: 4, lineHeight: 23 },
-  equipped: { position: "absolute", right: 8, top: 7 },
-  shop: { marginTop: -4 },
-  footer: { marginTop: "auto", paddingTop: 4, gap: 8 },
-  actions: { flexDirection: "row", alignItems: "center", gap: 8, marginLeft: -1 },
-  reset: { width: 92, alignItems: "center" },
+  card: { height: 86, borderRadius: 12, backgroundColor: placeThemes.camp.surface, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  cardChosen: { backgroundColor: placeThemes.camp.button },
+  itemName: { marginTop: 6 },
+  equipped: { position: "absolute", right: 6, top: 6 },
+  tilesRule: { marginTop: 19, marginBottom: 5 },
+  // Save 244 and Reset 96 at 684; 20: Try again at 564 and Discard preview at 626.
+  actions: { flexDirection: "row", gap: 10, marginTop: "auto", paddingTop: 16 },
+  action: { minHeight: 50 },
+  quiet: { backgroundColor: placeThemes.camp.surface },
+  reset: { width: 96, paddingHorizontal: 8 },
+  failedActions: { marginTop: 32, gap: 12 },
   grow: { flex: 1 },
 });

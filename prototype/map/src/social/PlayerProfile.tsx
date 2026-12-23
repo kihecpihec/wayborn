@@ -1,27 +1,22 @@
 // Another player's profile (SOC-14): a visit to their camp (design/places activity 23 to 26).
-// The read is `player_profile` (docs/m6-social.md): display name, look, scene, companion, relation, guild and, for
+// The read is `player_profile` (docs/m6-social.md): display name, look, scene, honor shelf, named companion, relation, guild and, for
 // friends only, level, start year and shared adventures. The league comes from `profile_league` (LEAGUES-12/13): the
 // player's current tier only when they let you see it; it never opens their race. The guild comes only for friends and
 // fellow members (decision 11), so a stranger's missing guild is unknown and nothing is said about it.
-import { useState, type ReactNode } from "react";
-import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { FireMessage } from "../activity/FireMessage";
 import { modeLabel } from "../activityMode";
 import { normalizeAvatar } from "../avatar/appearance";
-import { largeSprite } from "../avatar/sprites";
 import { useGuild } from "../guild/GuildProvider";
-import { Emblem, isEmblem } from "../guild/parts";
-import { PetImage } from "../pets/PetArt";
 import { knownPet } from "../pets/art";
-import { pixelated } from "../places/Paper";
-import { PlaceNavHeader, PlaceScreen, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
-import type { BackdropId } from "../progression/rules";
+import { CampFacts, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
+import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { scoreboardApi } from "../scoreboard/api";
 import { leagueTier } from "../scoreboard/leagueTier";
-import { knownBackdrop } from "../showcase/CharacterShowcase";
-import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, Tap, color, haptics, layout, places, usePlaceTheme } from "../ui";
+import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, color, layout, usePlaceTheme } from "../ui";
 import { ago, cardStats } from "./model";
 import { ActionMenu, SharedZone, confirmRemoveFriend } from "./parts";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
@@ -47,6 +42,7 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
   const safety = useSafety(() => router.back());
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const large = useLargeText();
   const profile = view.data;
   const ok = profile && profile.status === "ok" ? profile : null;
   const back = () => (router.canGoBack() ? router.back() : router.navigate("/"));
@@ -71,10 +67,10 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
   if (!ok)
     // Nobody camps here (26): the player is blocked, removed or renamed, still loading, or out of reach.
     return (
-      <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={places.dusk} art={clearing} contentKey="nobody"
+      <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={campGround} art={clearing} contentKey="nobody"
         header={<PlaceNavHeader title={profile ? (from === "territory" ? "Territory" : "Player") : name} playerName={!profile} onBack={back} />}>
-        {({ inset, banner }) => (
-          <Under bottom={inset + banner}>
+        {(bottom) => (
+          <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
             {view.status === "loading" ? <View style={styles.loading}><LoadingText /></View> : null}
             {view.status === "offline" && !profile ? (
               <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load this profile." style={styles.message}
@@ -85,14 +81,14 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
                 line={from === "territory" ? "You can still explore this area and see the ground you’ve discovered." : "This player can’t be shown."}
                 action={from === "territory" ? <Button label="Back to map" icon="map" onPress={back} /> : undefined} />
             ) : null}
-          </Under>
+          </UnderScene>
         )}
       </PlaceScreen>
     );
 
   return (
-    <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={places.dusk} contentKey="camp"
-      art={{ ...camps[knownBackdrop(ok.backdrop)], children: () => <Resident profile={ok} /> }}
+    <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={campGround} contentKey="camp"
+      art={campArt({ look: normalizeAvatar(ok.look), backdrop: ok.backdrop, pet: ok.pet, shelf: ok.shelf?.length ? ok.shelf : null })}
       header={
         <PlaceNavHeader title={ok.name} playerName onBack={back} accessory={
           <ActionMenu
@@ -109,26 +105,27 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
           />
         } />
       }>
-      {({ inset, banner }) => {
-        const facts = [
-          ok.guild ? <GuildFact key="guild" guild={ok.guild} onPress={() => openGuild(ok.guild!)} /> : null,
-          league ? (
-            <Fact key="league" testID="profile-league" label={`${league.name} League`} mark={<LeagueBadge ladder="player" tier={league.rank} size={32} label={false} />}
-              text={ok.relation === "friend" && ok.guild ? league.name : `${league.name} League`} />
-          ) : null,
-          ok.relation === "friend" ? <Fact key="friend" testID="profile-connection" label="You are friends" mark={<Icon name="friends" size={20} color={color.success} />} text="Friends" /> : null,
-        ].filter((fact) => fact !== null);
+      {(bottom) => {
+        const guild = ok.guild;
+        const facts: Fact[] = [
+          ...(guild ? [{ key: "guild", kind: "Guild", testID: "profile-guild", label: `Guild: ${guild.name}`, hint: "Opens the guild", text: guild.name, onPress: () => openGuild(guild), mark: guildMark(guild.emblem) }] : []),
+          ...(league ? [{ key: "league", kind: "League", testID: "profile-league", label: `${league.name} League`, text: ok.relation === "friend" && guild ? league.name : `${league.name} League`,
+            mark: (size: number) => <LeagueBadge ladder="player" tier={league.rank} size={size + 10} label={false} /> }] : []),
+          ...(ok.relation === "friend" ? [{ key: "friend", kind: "Connection", testID: "profile-connection", label: "You are friends", text: "Friends", mark: () => <Icon name="friends" size={20} color={color.success} /> }] : []),
+        ];
         const message = notice || safety.message;
         return (
-          <Under bottom={inset + banner}>
-            {facts.length ? <View style={styles.facts}>{facts}</View> : null}
+          <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
+            {ok.shelf?.length ? <ShelfLabel shelf={ok.shelf} /> : null}
+            {knownPet(ok.pet) ? <PetTag name={ok.petName ?? "Unicorn"} /> : null}
+            {facts.length ? <CampFacts facts={facts} large={large} /> : null}
             {message ? <AppText accessibilityLiveRegion="polite" tone={notice ? "textDanger" : "textSecondary"} align="center" style={styles.notice}>{message}</AppText> : null}
             {ok.relation === "friend" ? <Shared profile={ok} /> : (
               <Stranger profile={ok} alone={!facts.length} busy={busy} onAdd={() => void act(() => api.request(ok.name))}
                 onAccept={ok.friendshipId ? () => void act(() => api.respond(ok.friendshipId!, true)) : undefined} />
             )}
             {safety.picker}
-          </Under>
+          </UnderScene>
         );
       }}
     </PlaceScreen>
@@ -136,48 +133,6 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
 }
 
 type Known = Extract<Profile, { status: "ok" }>;
-
-/** The words start where the camp's ground ends. */
-function Under({ bottom, children }: { bottom: number; children: ReactNode }) {
-  const scale = useSceneScale();
-  return <View style={[styles.under, { paddingTop: (416 - 100) * scale, paddingBottom: bottom + 16 }]}>{children}</View>;
-}
-
-/** The player as they look now, and their companion, in front of the tent. */
-function Resident({ profile }: { profile: Known }) {
-  const scale = useSceneScale();
-  const at = (left: number, top: number, width: number, height: number) => ({ position: "absolute" as const, left: left * scale, top: top * scale, width: width * scale, height: height * scale });
-  return (
-    <>
-      <Image source={largeSprite(normalizeAvatar(profile.look))} resizeMode="stretch" accessibilityIgnoresInvertColors style={[at(149, 284, 84, 104), pixelated]} />
-      {knownPet(profile.pet) ? (
-        <>
-          <Image source={petShadow} resizeMode="stretch" style={[at(251, 372, 92, 20), pixelated]} />
-          <PetImage art="big" cell={4 * scale} style={{ position: "absolute", left: 241 * scale, top: 276 * scale }} />
-        </>
-      ) : null}
-    </>
-  );
-}
-
-function Fact({ mark, text, label, testID, hint, onPress }: { mark: ReactNode; text: string; label: string; testID: string; hint?: string; onPress?: () => void }) {
-  const place = usePlaceTheme();
-  return (
-    <Tap testID={testID} press="control" disabled={!onPress} accessibilityRole={onPress ? "button" : "text"} accessibilityLabel={label} accessibilityHint={hint}
-      onPress={() => {
-        haptics.selection();
-        onPress?.();
-      }}
-      style={[styles.fact, { backgroundColor: place?.surface }]}>
-      {mark}
-      <AppText variant="rowTitle" chrome numberOfLines={1} style={styles.shrink}>{text}</AppText>
-    </Tap>
-  );
-}
-const GuildFact = ({ guild, onPress }: { guild: NonNullable<Known["guild"]>; onPress: () => void }) => (
-  <Fact testID="profile-guild" label={`Guild: ${guild.name}`} hint="Opens the guild" text={guild.name} onPress={onPress}
-    mark={isEmblem(guild.emblem) ? <Emblem id={guild.emblem} width={22} /> : <Icon name="shield" size={20} color={color.textPrimary} />} />
-);
 
 /** 23: what a friend lets you see. */
 function Shared({ profile }: { profile: Known }) {
@@ -235,27 +190,11 @@ function Stranger({ profile, alone, busy, onAdd, onAccept }: { profile: Known; a
   );
 }
 
-const petShadow: ImageSourcePropType = require("../../assets/places/activity/shadow-pet.png");
-const scene = (source: ImageSourcePropType, above: string): PlaceArt => ({ source, above, width: 392, height: 424, anchor: 100, scrolls: true });
-const camps: Record<BackdropId, PlaceArt> = {
-  sunward: scene(require("../../assets/places/activity/camp-sunward.png"), "#273369"),
-  beacon: scene(require("../../assets/places/activity/camp-beacon.png"), "#11193e"),
-  frost: scene(require("../../assets/places/activity/camp-frost.png"), "#101635"),
-  bloom: scene(require("../../assets/places/activity/camp-bloom.png"), "#3b4151"),
-  harvest: scene(require("../../assets/places/activity/camp-harvest.png"), "#2f5178"),
-  hollow: scene(require("../../assets/places/activity/camp-hollow.png"), "#0c0c22"),
-};
-const clearing = scene(require("../../assets/places/activity/camp-gone.png"), "#101635");
-
 const styles = StyleSheet.create({
-  under: { flexGrow: 1, paddingHorizontal: layout.screenMargin },
   loading: { marginTop: 24 },
   message: { marginHorizontal: -layout.screenMargin, paddingTop: 30 },
   notice: { marginTop: 12 },
-  shrink: { flexShrink: 1 },
-  // The facts at 416, 44 high and 7 apart; the totals at 478, "Shared with friends" at 548, rows 64 apart from 584.
-  facts: { flexDirection: "row", gap: 7 },
-  fact: { flex: 1, minHeight: 44, borderRadius: 14, flexDirection: "row", gap: 8, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  // The totals at 478, "Shared with friends" at 548, rows 64 apart from 584.
   totals: { flexDirection: "row", marginTop: 18 },
   total: { flex: 1, gap: 1 },
   sharedHead: { marginTop: 24, marginBottom: 6 },

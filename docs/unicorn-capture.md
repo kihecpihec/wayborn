@@ -8,6 +8,7 @@ The features stay `planned`. PETS-03 and PET_CAPTURE-10 need a physical phone. P
 
 - `202612290001_pets.sql` holds what a player earned (`pet_right`), what they bring along (`pet_loadout`), the captures (`pet_use`) and the day's count (`pet_use_day`).
 - `202612310001_pet_trips.sql` adds `pet_trip`, `pet_bond` (metres together) and `pet_bond_walk` (what each adventure added). It replaces the instant capture. `pet_config.growth_from` is the moment growth began.
+- `202701010001_camp_shelf_and_pet_name.sql` adds `pet_right.name` and `pet_rename`. A name has up to 16 letters, numbers and spaces and uses the word list of usernames. Alerts and news keep saying "your unicorn".
 - `POST /pets/trip` takes the position, its accuracy and its age. It reads the reach from the database, works out the touched places and passes only those on. The position is neither stored nor logged. Before it sends the pet, it attributes the places to municipalities. If that fails, the trip still leaves and the log says only that the step failed.
 - `pet_trip_send` counts the trip and stores its places. `pet_trip_settle` ends it: ownership, reveal, receipt and inbox event in one transaction. It locks the territory before the player, as confirming an adventure does.
 - `pet_trips_tick()` ends every trip that is due. A cron job runs it each minute ([job](../supabase/operations/pet-trips.sql)). `pet_view` also ends the player's own trip, so an open app never waits for the job.

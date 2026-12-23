@@ -550,7 +550,7 @@
       ]
     },
     "SHOWCASE": {
-      "digest": "bd5cc92a1c3c11699576d21f626d3bed47d43c689516b3be15ee25d734a0e396",
+      "digest": "c66f16d56ed987ed3601a4310c9a565be56cfa094d6e91958c057e7b1271166e",
       "status": "planned",
       "scenarios": [
         "SHOWCASE-01",
@@ -565,7 +565,8 @@
         "SHOWCASE-10",
         "SHOWCASE-11",
         "SHOWCASE-12",
-        "SHOWCASE-13"
+        "SHOWCASE-13",
+        "SHOWCASE-14"
       ]
     },
     "SCOREBOARD": {
@@ -637,7 +638,7 @@
       ]
     },
     "HIGHLIGHTS": {
-      "digest": "685369dcc3dd4db57339d4da0a93f2aeed63e95f2d8e568c9881b76d9e857fad",
+      "digest": "d8d674603147c8dca5959227ac32d6b12da9a84ddfca68abcd03288d55eb2c49",
       "status": "planned",
       "scenarios": [
         "HIGHLIGHTS-01",
@@ -686,14 +687,16 @@
       ]
     },
     "PETS": {
-      "digest": "89688944af9bee3094435d9e78c5ff5031b67fa2086aa3ce5284714c0438325f",
+      "digest": "368dda1c3040016d7229386c07fa2449b30cb2e99bfdcbad8f826c3b0b7899df",
       "status": "planned",
       "scenarios": [
         "PETS-01",
         "PETS-02",
         "PETS-03",
         "PETS-04",
-        "PETS-05"
+        "PETS-05",
+        "PETS-06",
+        "PETS-07"
       ]
     },
     "PET_CAPTURE": {

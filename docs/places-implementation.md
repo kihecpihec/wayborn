@@ -1,19 +1,20 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
 | Village notice board | Goals | In the iOS beta since 23 December 2026 (PR #92, update group `a70891c6-16f7-4a23-b090-c12f8c28e6ad`), phone checks open |
-| Campfire | Activity | Built 23 December 2026, not released, web evidence only |
-| Camp, guild hall, summit, market stall | Profile, Guild, Frontier, Shop | Not built |
+| Campfire | Activity | In the iOS beta since 23 December 2026 (PR #93), phone checks open |
+| Camp | Profile | Built 23 December 2026, not released, web evidence only |
+| Guild hall, summit, market stall | Guild, Frontier, Shop | Not built. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`** and **`tools/buildActivityArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`** and **`tools/buildProfileArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -83,14 +84,57 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 01 to 05 | The sky is lower while the banner is shown and on short phones | Open adventure stays in view |
 | 05 | Active time is "–" | The server's result has no active time |
 | 05, 19, 21, 23 | Areas and distances read "3.0 ha", "8,700 m²" and "14.0 km" | The app's usual number format |
-| 19 | "Your unicorn is back" | Unicorn names are not built |
+| 19 | "Your unicorn is back" | Alerts and news never show the unicorn's name |
 | 21 | No shape when none of the lost ground is on the player's map, and a line says so | Fog is never uncovered |
-| 23 to 25 | No shelf of honors and no unicorn name | The server doesn't return them yet. Both come with Profile. |
 | 26 | Opened from anywhere but the map: "This player can't be shown." without a button | The frame's text is about ground |
 | M01 | The flame flickers in three frames | The frames draw one. The other two lean it, made by the same script. |
 
-### Double screens left in other tabs
-
-- **Your territory**, opened by tapping your own ground, repeats Profile almost completely. Decide with Profile whether the tap opens Profile instead.
+The shelf of honors and the unicorn's name (23 to 25) were added with Profile.
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, swiping between adventures, the route drawing with a long real walk, safe areas and scrolling on an iPhone and an Android phone before release.
+
+## Profile
+
+| Frames | Where |
+| --- | --- |
+| 01 to 08, 25 Your camp | `profile/ProfileScreen.tsx`, `places/Camp.tsx` |
+| 09, 10, 12 The trail | `progression/LevelScreens.tsx` |
+| 11 Level reward, Shop 25 to 27 Earned gear | `economy/GearScreen.tsx`, `places/Tent.tsx` |
+| 13 to 15 Notebook and cabinet | `economy/StatisticsScreen.tsx` |
+| 16 to 20 Inside the tent | `economy/CustomizeScreen.tsx`, `economy/BackdropSection.tsx` |
+| 21, 22 Chest and shelf | `economy/CollectionScreen.tsx`, `progression/Honors.tsx` |
+| 23 The meadow | `pets/PetScreen.tsx`, `pets/Meadow.tsx` |
+| 26, 27 Name | `pets/PetNameScreen.tsx`, route `/profile/pet-name` |
+| 24 Settings | `settings/SettingsScreens.tsx` |
+| M01 Motion | `useCampMotion` in `places/Camp.tsx`, `Walker` in `progression/LevelScreens.tsx` |
+
+- **Shelf.** The server returns the path emblems and the Trial crest in the order they were earned. There are four of them in all, so the shelf always has room. `player_profile` gives them to everyone who can open the profile. Without honors, visitors see no shelf at all.
+- **Name.** `pet_rename` checks the length, the characters and the words blocked in usernames. Visitors get the name, never the trip.
+- **An older server** sends neither. The app then shows an empty shelf, calls the pet Unicorn and offers no pencil. The migration can go out before or after the app.
+- **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Crests, Colors and entrance, More equipment, Sign out, Delete account and the level receipts. The new pet, "Reach level 5" and "Your unicorn grew!" take the meadow's colors.
+- Levels, rewards, prices and unlocks did not change. Server contract: [change 0051](specifications/changes/0051-camp-shelf-and-pet-name.json).
+
+### Screens that are gone
+
+| Gone | Now |
+| --- | --- |
+| Your territory, opened by tapping your own ground | The tap opens Profile, which shows the same things |
+| Level reward, frame 11 | The reward opens the piece itself in the tent, with the level and how it arrived. They were two pages about one item. |
+| Mastery gear in Collection | The row opens Mastery in Goals, where each path already shows its gear |
+
+### Differences from the frames
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | Title sizes, icons and the browser's tab bar | As in Goals |
+| 01 to 07 | The bar is fuller than drawn for the same XP | The frames drew the share by hand |
+| 08 | In the browser the text keeps its size | A browser has no text size setting |
+| 09 | No "Past rewards" when nothing came from earlier play | It would open an empty page |
+| 14, 15 | Achievements in progress keep the server's order. A list of the unlocked ones follows. | The cabinet has no room for names and dates |
+| 16 | The skin tones are the app's own. Save and Reset wait until something changes. | Existing palette and rule |
+| 17 | The rail shows up to two owned outfits, without the one being worn | It is a picture of the choice below |
+| 23 | The meadow is empty while the unicorn is on a trip | Follows the camp's rule (frame 03) |
+| 26 | The line about visitors takes two lines | The app's Inter is wider |
+| M01 | The flag's second frame moves its tip by one pixel. The unicorn stands still. | A blink or a tail flick needs new art |
+
+Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the keyboard over the name field, safe areas and scrolling on an iPhone and an Android phone before release.

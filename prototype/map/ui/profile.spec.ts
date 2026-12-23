@@ -66,7 +66,7 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   await expect(location.getByText('Your browser manages location access for this page.')).toBeVisible();
   await back(page, 'location-screen');
 
-  await settings(page).getByRole('button', { name: 'Map & display, Pixel' }).click();
+  await settings(page).getByRole('button', { name: 'Map & display', exact: true }).click();
   await expect(page.getByTestId('map-display-screen').getByRole('radio', { name: 'Pixel map' })).toBeChecked();
   await back(page, 'map-display-screen');
 
@@ -89,7 +89,7 @@ test('MAP-06: the standard style chosen in Settings applies to the Map and survi
   await stubGps(page, 'forbid');
   await register(page);
   await openSettings(page);
-  await settings(page).getByRole('button', { name: 'Map & display, Pixel' }).click();
+  await settings(page).getByRole('button', { name: 'Map & display', exact: true }).click();
   await page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' }).click();
   await expect(page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' })).toBeChecked();
   const styleButton = home(page).getByTestId('map-style');
@@ -106,7 +106,7 @@ test('MAP-06: the standard style chosen in Settings applies to the Map and survi
   // The Map's own control and Settings agree.
   await styleButton.click();
   await openSettings(page);
-  await expect(settings(page).getByRole('button', { name: 'Map & display, Pixel' })).toBeVisible();
+  await expect(settings(page).getByRole('button', { name: 'Map & display', exact: true })).toBeVisible();
 });
 
 test('ISOLATION-04: sign-out is not offered while an adventure records', async ({ page }) => {

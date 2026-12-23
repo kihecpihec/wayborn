@@ -1,14 +1,19 @@
-// Collection (design/journeys 23, 24, P10, P11): the level rewards around your level, then the ways into the rest of the
-// catalog. "Mastery gear" and "More equipment" open this screen again with that part of it. Ownership is the server's.
+// Collection (design/places profile 21, 22): your chest with the level rewards around your level, then the ways into the
+// rest. "More equipment" (design/journeys P11) opens this screen again with that part. Ownership is the server's.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { itemCells } from "../avatar/itemCells";
 import { itemIcon, largeSprite } from "../avatar/sprites";
-import { HonorsSection } from "../progression/Honors";
-import { LEVEL_ITEMS, PATHS, PATH_NAMES, SIGNATURES, signaturePath, type Path } from "../progression/rules";
+import { PlaceRow, campGround } from "../places/Camp";
+import { GearArt, GearRow, type Note } from "../places/Gear";
+import { pixelated } from "../places/Paper";
+import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
+import { HonorsSection, honorsScene } from "../progression/Honors";
+import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { PushedScreen } from "../navigation/TabScreen";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText, ArtRow, BlockHead, FlatRow, LandscapeHero, Segmented } from "../ui";
+import { AppText, ArtRow, FlatRow, LandscapeHero, Rule, Segmented, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, SLOTS, grouped, itemState } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -20,15 +25,18 @@ export const FILTERS: readonly { value: Filter; label: string }[] = [
   ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value] })),
 ];
 
-const pixelated = { imageRendering: "pixelated" } as object;
-type Note = { label: string; tone: "textSecondary" | "textSuccess" | "textAccent" };
-
-/** A path's next piece of gear (design/journeys P10): its signature item at 20 days, then its palette at 50. */
-function nextGear(path: Path, days: number) {
-  const signature = SIGNATURES[path];
-  if (days < 20) return { path, name: signature.name, art: itemIcon(signature.item), target: 20, days };
-  if (days < 50) return { path, name: `${signature.paletteName} palette`, art: itemIcon(signature.palette), target: 50, days };
-  return { path, name: signature.name, art: itemIcon(signature.item), target: null, days };
+/** The open chest with the newest three of your level rewards in it. */
+const chest = (inside: readonly string[]): PlaceArt => ({
+  source: require("../../assets/places/profile/chest.png"), above: places.chestTop, width: 392, height: 328, anchor: 144, scrolls: true,
+  children: () => <Inside ids={inside} />,
+});
+const spots = [[100, 200], [178, 212], [264, 218]] as const;
+function Inside({ ids }: { ids: readonly string[] }) {
+  const scale = useSceneScale();
+  return ids.map((id, i) => {
+    const size = itemCells(id) * 4 * scale;
+    return <GearArt key={id} id={id} cell={4 * scale} style={{ position: "absolute", left: spots[i][0] * scale - size / 2, top: spots[i][1] * scale - size / 2 }} />;
+  });
 }
 
 export function CollectionScreen() {
@@ -67,99 +75,86 @@ export function CollectionScreen() {
     if (economy.progression && path) return { label: `${PATH_NAMES[path]} day 20`, tone: "textAccent" };
     return { label: item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement", tone: "textSecondary" };
   };
-  const row = (item: CatalogItem, height: number) => (
-    <ArtRow key={item.id} testID={`item-${item.id}`} art={itemIcon(item.id)} title={item.name} note={note(item)} height={height}
-      onPress={() => router.push(`/item/${item.id}`)} />
-  );
-
-  const open = (next: "mastery" | "more") => router.push({ pathname: "/profile/collection", params: { view: next } });
-  // Without progression there are no level or mastery groups: the first screen lists the whole catalog.
-  const whole = view === "more" || !!economy.state && !economy.progression;
-  const title = view === "mastery" ? "Mastery gear" : view === "more" ? "More equipment" : "Collection";
+  const open = (item: CatalogItem) => () => router.push(`/item/${item.id}`);
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
   const progress = economy.progression;
 
+  // Without progression there are no level or mastery groups: the first screen lists the whole catalog.
+  if (view === "more" || (economy.state && !progress))
+    return (
+      <PushedScreen
+        place="camp"
+        title={view === "more" ? "More equipment" : "Collection"}
+        testID={view ? `collection-${view}-screen` : "collection-screen"}
+        onBack={back}
+        accessory={
+          // No frame lists the whole catalog before progression; it keeps its count (COSMETIC-03).
+          economy.state && !progress ? (
+            <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText>
+          ) : undefined
+        }
+      >
+        {economy.state ? (
+          <>
+            <LandscapeHero source={BACKDROP_STILLS.sunward} height={164} fadeTop={62.3} fadeBottom={82} style={styles.moreScene}>
+              <Image source={largeSprite(economy.look)} resizeMode="stretch" style={[styles.me, pixelated]}
+                accessibilityRole="image" accessibilityLabel="Your equipped look" />
+            </LandscapeHero>
+            <View style={styles.moreRows}>
+              {others.map((item) => (
+                <ArtRow key={item.id} testID={`item-${item.id}`} art={itemIcon(item.id)} title={item.name} note={note(item)} height={87} onPress={open(item)} />
+              ))}
+            </View>
+            <View style={styles.moreShop}>
+              <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
+            </View>
+          </>
+        ) : <OfflineNotice />}
+      </PushedScreen>
+    );
+
+  const honors = section === "honors" && !!progress;
+  const headerEnd = progress ? 144 : 100;
   return (
-    <PushedScreen
-      title={title}
-      testID={view ? `collection-${view}-screen` : "collection-screen"}
-      onBack={() => (router.canGoBack() ? router.back() : router.replace("/profile"))}
-      accessory={
-        // No frame lists the whole catalog before progression; it keeps its count (COSMETIC-03).
-        economy.state && whole && !progress ? (
-          <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText>
-        ) : undefined
-      }
-    >
-      {progress && !view ? (
-        <Segmented label="Collection section" options={[{ value: "equipment", label: "Equipment" }, { value: "honors", label: "Honors" }]} value={section} onChange={setSection} />
-      ) : null}
-      {!economy.state ? (
-        <OfflineNotice />
-      ) : !view && section === "honors" && progress ? (
-        <HonorsSection />
-      ) : view === "mastery" ? (
-        (() => {
-          const gear = progress ? PATHS.map((path) => nextGear(path, progress.days[path])) : [];
-          return (
+    <PlaceScreen testID="collection-screen" place="camp" headerPlace="campHeader" ground={campGround} contentKey={section}
+      art={{ ...(honors ? honorsScene(economy.shelf) : chest(reached.slice(-3).map((item) => item.id))), anchor: headerEnd }}
+      header={
+        <PlaceNavHeader title="Collection" onBack={back} tight>
+          {progress ? (
+            <Segmented label="Collection section" options={[{ value: "equipment", label: "Equipment" }, { value: "honors", label: "Honors" }]} value={section} onChange={setSection} />
+          ) : null}
+        </PlaceNavHeader>
+      }>
+      {(bottom) => honors ? <HonorsSection bottom={bottom} /> : (
+        <UnderScene from={336} headerEnd={headerEnd} bottom={bottom}>
+          {!economy.state ? <OfflineNotice /> : (
             <>
-              <LandscapeHero source={BACKDROP_STILLS.frost} height={175} fadeTop={66.5} fadeBottom={87.5} style={styles.gearScene}>
-                {gear[0] ? <Image source={gear[0].art} resizeMode="contain" style={[styles.gearArt, pixelated]} accessibilityIgnoresInvertColors /> : null}
-              </LandscapeHero>
-              <View style={styles.gearRows}>
-                {gear.map((entry) => (
-                  <ArtRow key={entry.path} testID={`gear-${entry.path}`} art={entry.art} title={entry.name} height={93}
-                    detail={[PATH_NAMES[entry.path], entry.target ? `${entry.days} / ${entry.target} days` : `${entry.days} days`]}
-                    note={entry.target ? undefined : { label: "Owned", tone: "textSuccess" }}
-                    onPress={() => router.push(`/goals/mastery/${entry.path}`)} />
+              <AppText variant="gearTitle" accessibilityRole="header">Level rewards</AppText>
+              <View testID="level-window" style={styles.window}>
+                {window.map((item, i) => (
+                  <GearRow key={item.id} testID={`item-${item.id}`} art={<GearArt id={item.id} />} title={item.name} note={note(item)}
+                    rule={i < window.length - 1} onPress={open(item)} />
                 ))}
               </View>
-              <View style={styles.gearLink}>
-                <FlatRow testID="open-mastery-paths" ruled icon="award" title="View mastery" height={56}
-                  onPress={() => router.push({ pathname: "/goals", params: { section: "mastery" } })} />
-              </View>
+              <Rule style={styles.links} />
+              {/* The gear of a path is on its own page in Goals. */}
+              <PlaceRow testID="open-mastery-gear" icon="award" title="Mastery gear" height={51} onPress={() => router.navigate({ pathname: "/goals", params: { section: "mastery" } })} />
+              <PlaceRow testID="open-more-equipment" icon="backpack" title="More equipment" height={51}
+                onPress={() => router.push({ pathname: "/profile/collection", params: { view: "more" } })} />
+              <PlaceRow testID="open-level-rewards" icon="map" title="All level rewards" height={51} rule={false} onPress={() => router.push("/profile/level-rewards")} />
             </>
-          );
-        })()
-      ) : whole ? (
-        <>
-          <LandscapeHero source={BACKDROP_STILLS.sunward} height={164} fadeTop={62.3} fadeBottom={82} style={styles.moreScene}>
-            <Image source={largeSprite(economy.look)} resizeMode="stretch" style={[styles.me, pixelated]}
-              accessibilityRole="image" accessibilityLabel="Your equipped look" />
-          </LandscapeHero>
-          <View style={styles.moreRows}>{others.map((item) => row(item, 87))}</View>
-          <View style={styles.moreShop}>
-            <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
-          </View>
-        </>
-      ) : (
-        <>
-          <View style={styles.levelHead}>
-            <BlockHead title="Level rewards" />
-          </View>
-          <View testID="level-window" style={styles.window}>{window.map((item) => row(item, 65))}</View>
-          <View style={styles.links}>
-            <FlatRow testID="open-mastery-gear" ruled icon="award" title="Mastery gear" height={56} onPress={() => open("mastery")} />
-            <FlatRow testID="open-more-equipment" ruled icon="backpack" title="More equipment" height={56} onPress={() => open("more")} />
-            <FlatRow testID="open-level-rewards" ruled icon="map" title="All level rewards" height={56} onPress={() => router.push("/profile/level-rewards")} />
-            <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
-          </View>
-        </>
+          )}
+        </UnderScene>
       )}
-    </PushedScreen>
+    </PlaceScreen>
   );
 }
 
-// design/journeys 23, P10, P11 (screen y): the switch at 113, "Level rewards" 178, rows 217 (65 tall), links 483;
-// Mastery gear: frost landscape 104 to 279, the gear 15 into it, rows 302 (93 tall), View mastery 605; More
-// equipment: sunward landscape 111 to 275, the explorer 19 into it, rows 284 (87 tall), Shop 10 under them.
+// design/places profile 21: "Level rewards" at 336, rows of 53 from 368, the rule 580, the ways on from 586 every 51.
+// design/journeys P11: the sunward landscape 111 to 275, the explorer 19 into it, rows 284 (87 tall), Shop 10 under them.
 const styles = StyleSheet.create({
-  levelHead: { marginTop: 9 },
-  window: { marginTop: -2 },
-  links: { marginTop: -3 },
-  gearScene: { marginTop: -7 },
-  gearArt: { position: "absolute", top: 15, alignSelf: "center", width: 134, height: 134 },
-  gearRows: { marginTop: 11 },
-  gearLink: { marginTop: 14 },
+  window: { marginTop: 7 },
+  links: { marginBottom: 5 },
   moreScene: { marginTop: 0 },
   me: { position: "absolute", top: 19, alignSelf: "center", width: 100.4, height: 124 },
   moreRows: { marginTop: -3 },

@@ -5,7 +5,7 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useEconomy } from "../economy/EconomyProvider";
 import { Reveal } from "../progression/parts";
-import { AppText, Button, Icon, Tap, color, haptics, layout } from "../ui";
+import { AppText, Button, Icon, PlaceThemeProvider, Tap, color, haptics, layout, placeThemes } from "../ui";
 import { grownPet, kmToGrow, kmTogether } from "./model";
 import { PetHero } from "./PetArt";
 import { PetFact } from "./PetFact";
@@ -26,6 +26,7 @@ export function PetGrewScreen() {
   if (!growth) return null;
   const more = kmToGrow(growth);
   return (
+    <PlaceThemeProvider place="meadow">
     <SafeAreaView style={styles.safe} testID="pet-grew">
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.close}>
@@ -56,11 +57,12 @@ export function PetGrewScreen() {
         <Button label="Continue" onPress={close} testID="pet-grew-continue" />
       </View>
     </SafeAreaView>
+    </PlaceThemeProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: color.background },
+  safe: { flex: 1, backgroundColor: placeThemes.meadow.background },
   // As design/pets 01: the title 74 to 124, the line 122 to 146, the scene at 156, the reach 422 to 466, the facts from
   // 492 and the action at 682.
   content: { paddingHorizontal: layout.screenMargin, paddingBottom: 20, gap: 14 },

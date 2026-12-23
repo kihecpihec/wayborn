@@ -18,7 +18,7 @@ Tables have row-level security enabled and no client grants.
 | `friends_view()` | Friends, incoming and outgoing requests. |
 | `player_block(p_name)` / `player_unblock(p_name)` / `blocks_view()` | Block management. |
 | `player_report(p_name, p_reason, p_note)` | File a report. |
-| `player_profile(p_name)` | Public profile; friends additionally see level, year and shared cards. |
+| `player_profile(p_name)` | Public profile with look, backdrop, honor shelf and the pet with its name; friends additionally see level, year and shared cards. |
 | `capture_audience_set(p_expedition, p_audience, p_silhouette)` | Share or unshare any own confirmed adventure; the shape is kept only when it captured ground. |
 | `capture_audience_get(p_expedition)` | The player's own audience for one adventure. |
 | `friends_feed(p_before_at, p_before_id, p_limit)` | Friends' cards, keyset pagination (stable under new events). |

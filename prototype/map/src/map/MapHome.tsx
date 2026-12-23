@@ -171,10 +171,10 @@ export default function MapHome() {
     [ground, look, guildLayer, mapLayer],
   );
   // T01–T04: tapping revealed, occupied ground opens its owner's profile; your own ground opens
-  // "Your territory". Only while idle, as the in-map detail was: a recording keeps the map.
+  // your own camp. Only while idle, as the in-map detail was: a recording keeps the map.
   const openTerritory = (owner: { name: string; mine: boolean }) => {
     if (model.mode !== "idle" || choosing) return;
-    if (owner.mine) router.push("/territory");
+    if (owner.mine) router.navigate("/profile");
     else router.push({ pathname: "/players/[name]", params: { name: owner.name, from: "territory" } });
   };
   // D21: the player is shown without an adventure too. Display only.

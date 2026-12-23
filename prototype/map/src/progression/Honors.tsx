@@ -1,12 +1,16 @@
-// C06 to C08 and D05: titles, frames, crests and emblems. Private: nothing here is shown to other players.
+// Honors (design/places profile 22, design/journeys P04 to P06): the shelf everyone sees at the camp, then the title, frame,
+// crests and emblems. The title and frame are the player's own choice and only they see them.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
-import { SceneShowcase } from "../showcase/SceneShowcase";
+import { ShelfLabel, honorArt } from "../places/Camp";
+import { GearRow, PixelArt } from "../places/Gear";
+import { pixelated } from "../places/Paper";
+import { UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { FRAME_ART, SYMBOL_ICONS } from "../showcase/sources.generated";
-import { AppText, ArtRow, BlockHead, FlatRow, color, haptics } from "../ui";
+import { AppText, ArtRow, BlockHead, FlatRow, color, haptics, places } from "../ui";
 import { honorName } from "./model";
 import { PATHS, ROMAN, type Path } from "./rules";
 import { ProgressUnavailable } from "./states";
@@ -43,31 +47,43 @@ const honorIcon = (key: string) => (key.startsWith("trial:") ? SYMBOL_ICONS.trip
 /** A crest or emblem's name in its own list (design/journeys P06): "Triple compass", "Loopkeeper". */
 const emblemName = (key: string) =>
   key.startsWith("trial:") ? "Triple compass" : key.startsWith("patch:") ? honorName(key) : titleName(`${split(key)[0]}:5`);
-const pixelated = { imageRendering: "pixelated" } as object;
 
-/** The Honors section of the Collection (design/journeys 24): the saved look, its title, then titles, frames and crests. */
-export function HonorsSection() {
+/** The shelf of the Honors section: the same four honors as at the camp. */
+export const honorsScene = (shelf: readonly string[]): PlaceArt => ({
+  source: require("../../assets/places/profile/honors-shelf.png"), above: places.shelfTop, width: 392, height: 328, anchor: 144, scrolls: true,
+  children: () => <Shelf shelf={shelf} />,
+});
+function Shelf({ shelf }: { shelf: readonly string[] }) {
+  const scale = useSceneScale();
+  return shelf.slice(0, 4).map((key, i) => (
+    <Image key={key} source={honorArt(key)} resizeMode="stretch" accessibilityIgnoresInvertColors
+      style={[{ position: "absolute", left: (29 + i * 92) * scale, top: 212 * scale, width: 60 * scale, height: 60 * scale }, pixelated]} />
+  ));
+}
+
+/** The Honors section of the Collection (22): the title you chose, then titles, frames and crests. */
+export function HonorsSection({ bottom }: { bottom: PlaceBottom }) {
   const router = useRouter();
   const economy = useEconomy();
   const view = economy.progression;
-  if (!view) return <ProgressUnavailable what="your honors" />;
+  if (!view) return <UnderScene from={344} headerEnd={144} bottom={bottom}><ProgressUnavailable what="your honors" /></UnderScene>;
   const { title, frame } = view.appearance;
   const emblems = emblemsOf(view.honors);
   return (
-    <>
-      <SceneShowcase look={economy.look} backdrop={economy.backdrop} still containerStyle={styles.scene} />
+    <UnderScene from={334} headerEnd={144} bottom={bottom}>
+      <ShelfLabel shelf={economy.shelf} headerEnd={144} box={[8, 204, 374, 88]} />
       {title ? (
-        <AppText variant="honorTitle" tone="textAccent" align="center" style={styles.title} testID="honor-shown-title">{titleName(title)}</AppText>
+        <AppText variant="title" tone="textAccent" align="center" style={styles.title} testID="honor-shown-title">{titleName(title)}</AppText>
       ) : null}
-      <View style={title ? styles.rows : styles.rowsUntitled}>
-        <ArtRow testID="honor-title" art={SYMBOL_ICONS[title ? split(title)[0] : "loopkeeper"]} title="Title"
-          detail={title ? titleName(title) : "None"} height={72} onPress={() => router.push("/profile/honors/title")} />
-        <ArtRow testID="honor-frame" art={FRAME_ART[frame ? split(frame)[0] : "loopkeeper"]} title="Frame"
-          detail={frame ? frameName(frame) : "None"} height={72} onPress={() => router.push("/profile/honors/frame")} />
-        <ArtRow testID="honor-crests" art={SYMBOL_ICONS.triple_compass} title="Crests and emblems"
-          detail={emblems.length ? `${emblems.length} earned` : "None yet"} height={72} onPress={() => router.push("/profile/honors/crests")} />
+      <View style={title ? styles.rows : undefined}>
+        <GearRow testID="honor-title" art={<PixelArt source={SYMBOL_ICONS[title ? split(title)[0] : "loopkeeper"]} />} title="Title"
+          detail={title ? titleName(title) : "None"} height={67} onPress={() => router.push("/profile/honors/title")} />
+        <GearRow testID="honor-frame" art={<PixelArt source={FRAME_ART[frame ? split(frame)[0] : "loopkeeper"]} size={44} />} title="Frame"
+          detail={frame ? frameName(frame) : "None"} height={67} onPress={() => router.push("/profile/honors/frame")} />
+        <GearRow testID="honor-crests" art={<PixelArt source={SYMBOL_ICONS.triple_compass} />} title="Crests and emblems" rule={false}
+          detail={emblems.length ? `${emblems.length} earned` : "None yet"} height={67} onPress={() => router.push("/profile/honors/crests")} />
       </View>
-    </>
+    </UnderScene>
   );
 }
 
@@ -98,7 +114,7 @@ export function HonorsScreen() {
   // The chosen title or frame; a crest list shows its first crest.
   const shown = view ? (field ? view.appearance[field] : keys[0] ?? null) : null;
   return (
-    <PushedScreen title={heading} testID="honors-screen" onBack={() => router.back()}>
+    <PushedScreen place="camp" title={heading} testID="honors-screen" onBack={() => (router.canGoBack() ? router.back() : router.replace("/profile"))}>
       {!view ? <ProgressUnavailable what="your honors" /> : (
         <>
           {shown ? (
@@ -135,13 +151,11 @@ export function HonorsScreen() {
   );
 }
 
-// design/journeys 24 (screen y): the scene at 173, the title 407, rows 461 (72 tall).
+// design/places profile 22: the title at 334, rows of 67 from 380.
 // P04 to P06: the art at 152 (132 pt), its name 304, the list head 392 and rows from 431 (61 tall).
 const styles = StyleSheet.create({
-  scene: { marginTop: 6 },
-  title: { marginTop: 5, lineHeight: 37 },
-  rows: { marginTop: 7 },
-  rowsUntitled: { marginTop: 9 },
+  title: { lineHeight: 36 },
+  rows: { marginTop: 8 },
   hero: { alignItems: "center", marginTop: 35 },
   heroArt: { width: 132, height: 132 },
   heroName: { marginTop: 25, alignSelf: "stretch" },

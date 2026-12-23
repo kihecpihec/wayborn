@@ -1,12 +1,12 @@
-// Profile settings (design/simplicity 37) and its pages (design/journeys 38, 40, K02, K03, K05).
+// Profile settings (design/places profile 24) and its pages (design/journeys 38, 40, K02, K03, K05).
 import React, { useCallback } from "react";
 import { useStandingsSummary } from "../scoreboard/StandingsScreens";
-import { StandingsLink } from "../scoreboard/StandingsPieces";
 import { Image, Linking, Platform, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSocial } from "../social/SocialProvider";
 import { PushedScreen } from "../navigation/TabScreen";
+import { PlaceRow } from "../places/Camp";
 import {
   AppText,
   BlockHead,
@@ -44,7 +44,6 @@ export function SettingsScreen() {
   const router = useRouter();
   const back = useBack();
   const location = describeLocationAccess(useLocationAccess());
-  const { style } = useMapStyle();
   const { specialization } = useSpecialization();
   const { api } = useSocial();
   const { displayName } = useTerritoryProfile();
@@ -63,18 +62,18 @@ export function SettingsScreen() {
   const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing" | "/profile/standings") => () =>
     router.push(path);
   return (
-    <PushedScreen title="Settings" testID="settings-screen" onBack={back}>
-      {/* design/journeys S15: even 63 pt ruled rows from 123, 3 pt apart; Standings on its highlight. */}
+    <PushedScreen place="camp" title="Settings" testID="settings-screen" onBack={back}>
+      {/* design/places profile 24: nine rows of 68 pt from 112, on the camp's ground alone. */}
       <View style={styles.list}>
-        <FlatRow ruled testID="settings-account" icon="person" title="Account" value={displayName ?? undefined} height={63} onPress={open("/profile/account")} />
-        <FlatRow ruled testID="settings-specialization" icon="compass" title="Specialization" value={specializationLabel(specialization)} height={63} onPress={open("/profile/specialization")} />
-        <FlatRow ruled icon="map" title="Map & display" value={style === "pixel" ? "Pixel" : "Standard"} height={63} onPress={open("/profile/map-display")} />
-        <FlatRow ruled testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={63} onPress={open("/profile/sharing")} />
-        <StandingsLink highlight testID="settings-standings" icon="trophy" title="Standings" value={standings} height={63} onPress={open("/profile/standings")} />
-        <FlatRow ruled testID="settings-notifications" icon="bell" title="Notifications" height={63} onPress={open("/profile/notifications")} />
-        <FlatRow ruled testID="settings-blocked" icon="block" title="Blocked players" height={63} onPress={open("/profile/blocked")} />
-        <FlatRow ruled icon="location" title="Location" value={location.value} height={63} onPress={open("/profile/location")} />
-        <FlatRow ruled icon="info" title="Map data and licences" height={63} onPress={open("/profile/about")} />
+        <PlaceRow testID="settings-account" icon="person" title="Account" value={displayName ?? undefined} height={68} onPress={open("/profile/account")} />
+        <PlaceRow testID="settings-specialization" icon="compass" title="Specialization" value={specializationLabel(specialization)} height={68} onPress={open("/profile/specialization")} />
+        <PlaceRow icon="map" title="Map & display" height={68} onPress={open("/profile/map-display")} />
+        <PlaceRow testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={68} onPress={open("/profile/sharing")} />
+        <PlaceRow testID="settings-standings" icon="trophy" title="Standings" value={standings} height={68} onPress={open("/profile/standings")} />
+        <PlaceRow testID="settings-notifications" icon="bell" title="Notifications" height={68} onPress={open("/profile/notifications")} />
+        <PlaceRow testID="settings-blocked" icon="block" title="Blocked players" height={68} onPress={open("/profile/blocked")} />
+        <PlaceRow icon="location" title="Location" value={location.value} height={68} onPress={open("/profile/location")} />
+        <PlaceRow icon="info" title="Map data and licences" height={68} rule={false} onPress={open("/profile/about")} />
       </View>
       {version && (
         <AppText variant="caption" tone="textTertiary" align="center" testID="app-version">
@@ -92,7 +91,7 @@ export function AccountScreen() {
   const methods = identity?.methods;
   const { displayName } = useTerritoryProfile();
   return (
-    <PushedScreen title="Account" testID="account-screen" onBack={back}>
+    <PushedScreen place="camp" title="Account" testID="account-screen" onBack={back}>
       <View style={styles.accountRows}>
         <FlatRow ruled small testID="account-email" icon="mail" iconSize={24} title="Email" detail={identity?.email ? [identity.email, "Private"] : "…"} height={80} />
         <FlatRow ruled small testID="account-username" icon="person" iconSize={24} title="Username" detail={displayName === undefined ? "…" : (displayName ?? "Not set")} height={72} onPress={() => router.push("/username")} />
@@ -123,7 +122,7 @@ export function LocationScreen() {
   // The browser manages its own permission; phones open the app's page in system Settings.
   const canOpenSettings = Platform.OS !== "web";
   return (
-    <PushedScreen title="Location" testID="location-screen" onBack={back}>
+    <PushedScreen place="camp" title="Location" testID="location-screen" onBack={back}>
       <View style={styles.access}>
         <FactRow label="Access" value={shown.value} valueTestID="location-status"
           valueTone={shown.tone === "textSuccess" ? "textSuccess" : "textSecondary"} />
@@ -174,7 +173,7 @@ export function SpecializationScreen() {
     accessibilityLabel: `${choice.label}, default activity ${modeLabel(defaultModeFor(choice.value))}`,
   }));
   return (
-    <PushedScreen title="Specialization" testID="specialization-screen" onBack={back}>
+    <PushedScreen place="camp" title="Specialization" testID="specialization-screen" onBack={back}>
       <LandscapeHero source={BACKDROP_STILLS.harvest} height={178} fadeTop={67.6} fadeBottom={89} style={styles.specHero}>
         <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.specMe, pixelated]} />
       </LandscapeHero>
@@ -202,7 +201,7 @@ export function MapDisplayScreen() {
     setStyle(next);
   };
   return (
-    <PushedScreen title="Map & display" testID="map-display-screen" onBack={back}>
+    <PushedScreen place="camp" title="Map & display" testID="map-display-screen" onBack={back}>
       <View style={styles.styleHead}>
         <BlockHead title="Map style" />
       </View>
@@ -243,7 +242,7 @@ export function AboutScreen() {
   const back = useBack();
   const open = (url: string) => () => void Linking.openURL(url);
   return (
-    <PushedScreen title="Map data" testID="about-screen" onBack={back}>
+    <PushedScreen place="camp" title="Map data" testID="about-screen" onBack={back}>
       <View style={styles.dataHead}>
         <BlockHead title="Map data" />
       </View>
@@ -267,8 +266,8 @@ const pixelated = { imageRendering: "pixelated" } as object;
 
 // Positions from design/journeys 38, 40, K02, K03 and K05 (screen y; the body starts at 111, 10 apart).
 const styles = StyleSheet.create({
-  // S15: the first row at 123 (10 pt under the header), then every 66 pt; the highlight sits 1 pt inside its row.
-  list: { marginTop: 0, gap: 3 },
+  // design/places profile 24: the first row at 112.
+  list: { marginTop: -1 },
   accountRows: { marginTop: 19 },
   nameNote: { marginTop: 4, lineHeight: 55, marginLeft: 2 },
   signInHead: { marginTop: 23, marginLeft: 2 },

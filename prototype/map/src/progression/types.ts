@@ -43,6 +43,8 @@ export type ProgressionView = {
   days: Record<Path, number>;
   today: { day: number; places: number; effortM: number; loop: boolean; paths: Path[]; adventures: TodayAdventure[] };
   honors: string[];
+  /** The path emblems and the trial crest in the order they were earned, as every visitor sees them. Missing from an older server. */
+  shelf?: string[];
   pin: { objective: string; pinnedAt: number } | null;
   receipts: Grant[];
   history: Grant[];

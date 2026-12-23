@@ -97,7 +97,10 @@ export function NavHeader({
   accessory,
   wordmark = false,
   playerName = false,
+  titleAction,
 }: {
+  /** design/places profile 23: a control right beside the title (the pencil that renames it). */
+  titleAction?: React.ReactNode;
   /** Trailing control, e.g. "More" or the coin balance on the Shop (COS-03). */
   accessory?: React.ReactNode;
   title?: string;
@@ -129,6 +132,7 @@ export function NavHeader({
           {title}
         </AppText>
       )}
+      {titleAction}
       {accessory && <View style={styles.accessory}>{accessory}</View>}
     </View>
   );

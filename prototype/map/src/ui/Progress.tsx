@@ -1,6 +1,7 @@
 import { StyleSheet, View } from "react-native";
 import { AppText } from "./AppText";
 import { Fill } from "./motion";
+import { usePlaceTheme } from "./placeTheme";
 import { color, radius } from "./tokens";
 import { xpBarSegments, type XpBarInput } from "./xpBar";
 
@@ -24,8 +25,9 @@ export function XpBar({
 }: XpBarProps) {
   const { confirmed, estimate } = xpBarSegments(input);
   const compact = size === "compact";
-  // Journeys level track: 7 pt, fully rounded (design/journeys 01).
-  const height = compact ? 5 : 7;
+  const place = usePlaceTheme();
+  // Journeys level track: 7 pt, fully rounded (design/journeys 01); 8 in the camp (design/places profile 01).
+  const height = compact ? 5 : place ? 8 : 7;
   const r = compact ? radius.barCompact : 3.5;
   return (
     <View
@@ -48,7 +50,7 @@ export function XpBar({
           width,
           backgroundColor: compact
             ? color.progressTrackCompact
-            : color.progressTrack,
+            : (place?.track ?? color.progressTrack),
         },
       ]}
     >
@@ -60,7 +62,12 @@ export function XpBar({
           backgroundColor: color.accent,
         }}
       />
-      {estimate > 0 && (
+      {estimate > 0 && place ? (
+        // design/places profile 05: 4 pt dashes after the confirmed end, never joined to it.
+        <View testID="xp-bar-estimate" style={[styles.dashes, { width: `${estimate * 100}%` }]}>
+          {Array.from({ length: Math.max(1, Math.ceil(estimate * 44)) }, (_, i) => <View key={i} style={styles.dash} />)}
+        </View>
+      ) : estimate > 0 && (
         <View
           testID="xp-bar-estimate"
           style={{
@@ -169,6 +176,8 @@ export function Stat({
 }
 
 const styles = StyleSheet.create({
+  dashes: { flexDirection: "row", gap: 4, marginLeft: 3, minWidth: 4, overflow: "hidden" },
+  dash: { width: 4, height: 8, backgroundColor: color.accent },
   track: { flexDirection: "row", overflow: "hidden" },
   row6: { flexDirection: "row", gap: 6 },
   row8: { flexDirection: "row", gap: 8, alignItems: "center" },

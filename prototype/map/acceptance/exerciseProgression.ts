@@ -24,6 +24,7 @@ const cases: Record<string, string> = {
   "SHOWCASE-02": "a save with anything unowned",
   "SHOWCASE-03": "owned styles, titles and frames",
   "SHOWCASE-04": "another player sees the look",
+  "SHOWCASE-14": "everyone sees the emblems and the crest",
   "SHOWCASE-05": "backdrops unlock at 4,500",
 };
 // Pure client rules run in their unit files. SHOWCASE-11 needs a physical iPhone and stays a TODO.

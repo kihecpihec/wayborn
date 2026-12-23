@@ -7,6 +7,7 @@ import { Tap } from "./motion";
 import { AvatarPortrait } from "./Avatar";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, radius } from "./tokens";
 
 // Canonical artwork copied unchanged from design/assets (PRF-01 hero stage, SET-04 previews).
@@ -122,6 +123,7 @@ export function MapStyleOption({
   selected: boolean;
   onPress: () => void;
 }) {
+  const place = usePlaceTheme();
   return (
     <Tap
       press="control"
@@ -130,7 +132,7 @@ export function MapStyleOption({
       aria-checked={selected}
       accessibilityState={{ checked: selected }}
       onPress={onPress}
-      style={[styles.option, selected && styles.optionSelected]}
+      style={[styles.option, selected && styles.optionSelected, place && { backgroundColor: selected ? place.button : place.surface }]}
     >
       <View style={styles.preview}>
         {/* Centred and cropped to fill 158 × 114, as drawn (the art keeps its aspect). */}
