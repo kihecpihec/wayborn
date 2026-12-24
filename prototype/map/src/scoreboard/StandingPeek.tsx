@@ -1,4 +1,4 @@
-// Map standing peek (design/journeys S30): tapping the level chip on the Map shows the rival just above you, your own
+// Map standing peek (design/places frontier 35): tapping the level chip on the Map shows the rival just above you, your own
 // place and the rival just below, with the points between you. Read fresh each time; a failed read shows no rival and
 // no guessed place. Built from the shared standings pieces.
 import { useCallback, useMemo, useState } from "react";
@@ -7,12 +7,15 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { SheetFrame } from "../economy/SheetFrame";
-import { AppText as T, Button, Icon, TextAction, color, journeys } from "../ui";
+import { AppText as T, Button, Icon, PlaceThemeProvider, TextAction, color, placeThemes } from "../ui";
 import { points } from "../competition/pieces";
 import { scoreboardApi } from "./api";
 import { countryName, nearbyStandings, ordinal, ownLine, panelState, roundLine, roundParts, type Nearby } from "./model";
 import { PinnedPlace, StandingRow as Row } from "./StandingsPieces";
 import type { OwnStanding, StandingRow, StandingsView } from "./types";
+
+const { summit } = placeThemes;
+const { sheet } = summit;
 
 type Peek =
   | { kind: "offline" }
@@ -43,7 +46,7 @@ export function StandingPeek() {
         let view: StandingsView | null = await api.view(target);
         const state = panelState(view);
         if (!view || state === "offline") return live && set({ kind: "offline" });
-        if (state !== "board" && state !== "suppressed" && state !== "released")
+        if (state !== "board" && state !== "released")
           return live && set({
             kind: "empty",
             title: state === "no_round" || state === "scheduled" ? "The next round starts soon" : state === "cancelled" ? "This round was cancelled" : "Standings are updating",
@@ -61,7 +64,7 @@ export function StandingPeek() {
         }
         const label = local ? (view.scope?.label ?? settings.municipalityLabel ?? "Your municipality") : countryName(settings.country);
         if (live)
-          set({ kind: "board", label, ...roundParts(view), own: view.own!, detail: ownLine(view.own!, local ? "local" : "national", state === "suppressed").detail, near });
+          set({ kind: "board", label, ...roundParts(view), own: view.own!, detail: ownLine(view.own!, local ? "local" : "national").detail, near });
       })();
       return () => {
         live = false;
@@ -72,21 +75,22 @@ export function StandingPeek() {
 
   const openFrontier = () => openTab("/frontier");
 
-  if (peek?.kind === "board") return <Board peek={peek} open={openFrontier} close={() => router.back()} />;
-  // S32: a failed read says so plainly and offers another try; no rival and no guessed place.
+  if (peek?.kind === "board") return <PlaceThemeProvider place="summit"><Board peek={peek} open={openFrontier} close={() => router.back()} /></PlaceThemeProvider>;
+  // A failed read says so plainly and offers another try; no rival and no guessed place.
   return (
-    <SheetFrame testID="standing-peek" surface={journeys.actionSheet}>
+    <PlaceThemeProvider place="summit">
+    <SheetFrame testID="standing-peek" surface={sheet.background} handle={sheet.handle}>
       <View style={styles.board}>
         {peek === undefined ? (
           <View style={styles.loading}><ActivityIndicator color={color.success} /></View>
         ) : (
           <View style={styles.stateIcon}>
-            <Icon name={peek.kind === "offline" ? "offline" : "clock"} size={32} color={journeys.lavender} />
+            <Icon name={peek.kind === "offline" ? "offline" : "clock"} size={32} color={summit.icon} />
           </View>
         )}
-        <T variant="peekWordmark" accessibilityRole="header" style={styles.stateTitle}>Your standing</T>
+        <T variant="peekTitle" accessibilityRole="header" style={styles.stateTitle}>Your standing</T>
         <View style={styles.stateLine}>
-          <T variant="explanation" tone="textSecondary">
+          <T variant="placeLine" tone="textSecondary">
             {peek === undefined
               ? "Loading your place…"
               : peek.kind === "offline"
@@ -95,15 +99,16 @@ export function StandingPeek() {
           </T>
         </View>
         {peek?.kind === "offline" ? (
-          <Button variant="tonal" label="Try again" onPress={() => retry((n) => n + 1)} style={styles.retry} />
+          <Button variant="secondary" icon="retry" label="Try again" onPress={() => retry((n) => n + 1)} style={styles.retry} />
         ) : null}
-        <Button variant="mint" label="Open Frontier" onPress={openFrontier} testID="standing-peek-frontier"
+        <Button icon="mountain" label="Open Frontier" onPress={openFrontier} testID="standing-peek-frontier"
           style={peek?.kind === "offline" ? styles.openAfterRetry : styles.openShort} />
         <View style={styles.close}>
           <TextAction large label="Close" tone="textPrimary" onPress={() => router.back()} />
         </View>
       </View>
     </SheetFrame>
+    </PlaceThemeProvider>
   );
 }
 
@@ -120,29 +125,24 @@ function Board({ peek, open, close }: { peek: Extract<Peek, { kind: "board" }>; 
   const { own, near } = peek;
   const progress = own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 ? own.points / (own.points + own.gap) : null;
   return (
-    <SheetFrame testID="standing-peek" surface={journeys.actionSheet}>
+    <SheetFrame testID="standing-peek" surface={sheet.background} handle={sheet.handle}>
       <View style={styles.board}>
         <View style={styles.kicker}>
-          <T variant="sectionLabel" tone="textSuccess" numberOfLines={1} style={styles.grow} testID="standing-peek-area">
-            {[peek.label, peek.round].filter(Boolean).join("   /   ")}
+          <T variant="outlook" tone="textSecondary" numberOfLines={1} style={styles.grow} testID="standing-peek-area">
+            {[peek.label, peek.round].filter(Boolean).join("  ·  ")}
           </T>
-          {peek.left ? (
-            <>
-              <Icon name="time" size={15} color={color.accent} />
-              <T variant="roundLeft" tone="textAccent">{peek.left}</T>
-            </>
-          ) : null}
+          {peek.left ? <T variant="outlook" tone="textAccent">{peek.left}</T> : null}
         </View>
         <T variant="peekTitle" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.title}>
           {headline(own, near.reference, peek.detail)}
         </T>
         <View style={styles.line}>
           {near.above && own.rank != null ? (
-            <T variant="explanation" tone="textSecondary" numberOfLines={1}>{`Pass ${near.above.row.name} with ${own.points + near.above.points} points.`}</T>
+            <T variant="placeLine" tone="textSecondary" numberOfLines={1}>{`Pass ${near.above.row.name} with ${own.points + near.above.points} points.`}</T>
           ) : null}
         </View>
         {near.above ? (
-          <Row testID="standing-peek-above" style={styles.above} rank={near.above.row.rank} name={near.above.row.name} look={near.above.row.look}
+          <Row ruled={false} testID="standing-peek-above" style={styles.above} rank={near.above.row.rank} name={near.above.row.name} look={near.above.row.look}
             points={near.above.row.points} detail={`${ordinal(near.above.row.rank)} place`} detailTone="textAccent" note={`${points(near.above.points)} to pass`} />
         ) : null}
         <PinnedPlace
@@ -157,10 +157,10 @@ function Board({ peek, open, close }: { peek: Extract<Peek, { kind: "board" }>; 
           style={near.above ? styles.pinned : styles.pinnedFirst}
         />
         {near.below ? (
-          <Row testID="standing-peek-below" style={styles.below} rank={near.below.row.rank} name={near.below.row.name} look={near.below.row.look}
+          <Row ruled={false} testID="standing-peek-below" style={styles.below} rank={near.below.row.rank} name={near.below.row.name} look={near.below.row.look}
             points={near.below.row.points} detail={near.below.points > 0 ? `${points(near.below.points)} behind you` : "Level with you"} />
         ) : null}
-        <Button variant="mint" label="Open Frontier" onPress={open} testID="standing-peek-frontier" style={near.below ? styles.open : styles.openShort} />
+        <Button icon="mountain" label="Open Frontier" onPress={open} testID="standing-peek-frontier" style={near.below ? styles.open : styles.openShort} />
         <View style={styles.close}>
           <TextAction large label="Close" tone="textPrimary" onPress={close} />
         </View>
@@ -170,26 +170,24 @@ function Board({ peek, open, close }: { peek: Extract<Peek, { kind: "board" }>; 
 }
 
 const styles = StyleSheet.create({
-  center: { alignItems: "center", paddingVertical: 4 },
   grow: { flex: 1 },
-  // S30, from the sheet's top at 256: the kicker at 291, the title at 317, the line at 367, the rival at 408, your card
-  // at 482, the next rival at 582, Open Frontier at 684 and Close at 753.
-  board: { marginTop: -1, marginBottom: 9 },
-  kicker: { height: 18, flexDirection: "row", alignItems: "center", gap: 6 },
-  title: { marginTop: 8, height: 46, marginLeft: 2 },
-  line: { marginTop: 4, height: 24, marginHorizontal: 2, justifyContent: "center" },
-  above: { marginTop: 17 },
-  pinned: { marginTop: 14 },
-  pinnedFirst: { marginTop: 17 },
-  below: { marginTop: 12 },
-  open: { marginTop: 42, minHeight: 55 },
-  openShort: { marginTop: 28, minHeight: 55 },
-  close: { marginTop: 14, alignItems: "center", height: 48, justifyContent: "center" },
-  // S32, from the sheet's top at 381: the symbol at 425, the title at 478, the line at 530, Try again at 606.
-  loading: { marginTop: 8, height: 32, alignItems: "flex-start", justifyContent: "center", marginLeft: 4 },
-  stateIcon: { marginTop: 8, marginLeft: 4, height: 32 },
-  stateTitle: { marginTop: 21, height: 44, marginLeft: 2 },
-  stateLine: { marginTop: 8, minHeight: 63, marginHorizontal: 2, justifyContent: "center" },
-  retry: { marginTop: 13, minHeight: 55 },
-  openAfterRetry: { marginTop: 23, minHeight: 55 },
+  // From the sheet's top at 318: the area at 350, the title at 378, the line at 416, the rival at 450, your card at 516,
+  // the next rival at 600, Open Frontier at 690 and Close at 746.
+  board: { marginTop: -4 },
+  kicker: { flexDirection: "row", alignItems: "center", gap: 12, marginHorizontal: 4 },
+  title: { marginTop: 10, marginHorizontal: 4 },
+  line: { marginTop: 3, minHeight: 21, marginHorizontal: 4 },
+  above: { marginTop: 13 },
+  pinned: { marginTop: 10 },
+  pinnedFirst: { marginTop: 13 },
+  below: { marginTop: 8 },
+  open: { marginTop: 34 },
+  openShort: { marginTop: 28 },
+  close: { marginTop: 6, alignItems: "center", minHeight: 48, justifyContent: "center" },
+  loading: { height: 32, alignItems: "flex-start", justifyContent: "center", marginLeft: 4 },
+  stateIcon: { marginLeft: 4, height: 32 },
+  stateTitle: { marginTop: 12, marginLeft: 4 },
+  stateLine: { marginTop: 3, marginHorizontal: 4 },
+  retry: { marginTop: 24 },
+  openAfterRetry: { marginTop: 10 },
 });

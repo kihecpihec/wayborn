@@ -407,29 +407,52 @@ describe("ranks and publication", () => {
     assert.equal((await view(viewer, c, MARIBOR, { p_cursor: `3.${"0".repeat(64)}` })).status, "stale", "a forged cursor is refused");
   });
 
-  test("SCOREBOARD-08 four published qualifiers and one at nine cells: suppressed, enabled, suppressed again without a post-release rewrite", async () => {
-    const qualifiers = await many(4);
-    const fifth = await player();
+  test("SCOREBOARD-08 ten cells place a player from the first one on and every viewer sees them, without a post-release rewrite", async () => {
+    const [first, second, viewer] = await many(3);
     const c = await round();
     await start(c);
-    for (const q of qualifiers) await capture(q, cellsIn(15, MARIBOR));
-    await capture(fifth, cellsIn(9, MARIBOR));
-    const sparse = await view(qualifiers[0], c, MARIBOR);
-    assert.equal(sparse.suppressed, true);
-    assert.deepEqual([sparse.rows, sparse.podium, sparse.own.rank, sparse.own.gap, sparse.total], [[], [], null, null, null]);
-    assert.equal(sparse.own.points, 15, "own points stay available");
-    assert.equal(sparse.own.name, qualifiers[0].name, "a suppressed board still shows only the viewer's own name");
-    await capture(fifth, cellsIn(1, MARIBOR));
-    assert.equal((await view(qualifiers[0], c, MARIBOR)).rows.length, 5);
+    const nobody = await view(viewer, c, MARIBOR);
+    assert.deepEqual([nobody.status, nobody.suppressed, nobody.total, nobody.rows, nobody.podium], ["ok", false, 0, [], []], "an empty board says so");
+    await capture(first, cellsIn(10, MARIBOR));
+    await capture(second, cellsIn(9, MARIBOR));
+    for (const who of [first, second, viewer]) {
+      for (const scope of [MARIBOR, "SI"]) {
+        const board = await view(who, c, scope);
+        assert.equal(board.suppressed, false);
+        assert.equal(board.total, 1);
+        assert.deepEqual(board.rows.map((r: Result) => [r.rank, r.name, r.points]), [[1, first.name, 10]], `${who.name} sees the only qualifier`);
+        assert.deepEqual(board.podium.map((r: Result) => r.name), [first.name]);
+      }
+    }
+    assert.deepEqual([(await view(first, c, MARIBOR)).own.rank, (await view(first, c, MARIBOR)).own.gap], [1, null], "alone means first");
+    const nine = (await view(second, c, MARIBOR)).own;
+    assert.deepEqual([nine.points, nine.qualified, nine.neededCells, nine.rank, nine.place, nine.gap], [9, false, 1, null, null, null]);
+    assert.deepEqual([(await view(viewer, c, MARIBOR)).own.points, (await view(viewer, c, MARIBOR)).own.neededCells], [0, 10]);
+
+    await capture(second, cellsIn(1, MARIBOR));
+    const two = await view(viewer, c, MARIBOR);
+    assert.deepEqual(two.rows.map((r: Result) => [r.rank, r.name]), [[1, first.name], [2, second.name]]);
+    assert.equal((await view(second, c, MARIBOR)).own.gap, 1);
+
+    const hidden = await settings(first);
+    assert.equal((await rpc(first.client, "scoreboard_visibility_set", { p_local: false, p_national: true, p_revision: hidden.revision })).status, "ok");
+    assert.deepEqual((await view(viewer, c, MARIBOR)).rows.map((r: Result) => [r.rank, r.name]), [[1, second.name]], "a hidden player stays hidden on a small board");
+    const own = (await view(first, c, MARIBOR)).own;
+    assert.deepEqual([own.rank, own.place, own.private], [null, 1, true]);
+    const back = await settings(first);
+    assert.equal((await rpc(first.client, "scoreboard_visibility_set", { p_local: true, p_national: true, p_revision: back.revision })).status, "ok");
+
     await freeze(c);
-    assert.equal((await rpc(admin, "competition_disqualify", { p_competition: c.id, p_kind: "user", p_user: fifth.id, p_guild: null, p_reason: "other" })).status, "recorded");
-    assert.equal((await view(qualifiers[0], c, MARIBOR)).suppressed, true, "an exclusion during review suppresses again");
+    assert.equal((await rpc(admin, "competition_disqualify", { p_competition: c.id, p_kind: "user", p_user: second.id, p_guild: null, p_reason: "other" })).status, "recorded");
+    assert.deepEqual((await view(viewer, c, MARIBOR)).rows.map((r: Result) => r.name), [first.name], "an exclusion during review leaves the others in place");
     await release_(c);
-    const released = await view(qualifiers[0], c, MARIBOR);
-    assert.deepEqual([released.own.points, released.own.rank], [15, null]);
-    const results = sql(`select string_agg(user_id || ':' || coalesce(rank::text, '-'), ',' order by user_id) from scoreboard_results where competition_id = '${c.id}'`);
+    const released = await view(first, c, MARIBOR);
+    assert.deepEqual([released.own.points, released.own.rank], [10, 1]);
+    assert.deepEqual([released.rows, released.podium], [[], []], "a released round still shows only your own result");
+    const stored = () => sql(`select string_agg(user_id || ':' || coalesce(rank::text, '-'), ',' order by user_id) from scoreboard_results where competition_id = '${c.id}'`);
+    const results = stored();
     await release_(c);
-    assert.equal(sql(`select string_agg(user_id || ':' || coalesce(rank::text, '-'), ',' order by user_id) from scoreboard_results where competition_id = '${c.id}'`), results, "no rewrite");
+    assert.equal(stored(), results, "no rewrite");
   });
 
   test("SCOREBOARD-12 a removal before release leaves the ranks, a flag after release keeps its frozen result once", async () => {
@@ -633,8 +656,10 @@ test("SCOREBOARD-28 activity is assigned after deduplication and survives releas
         const board = await view(p, c, scope, { p_mode: mode });
         assert.equal(board.phase, phase);
         assert.equal(board.own.points, expected);
-        assert.equal(board.suppressed, true);
-        assert.deepEqual(board.rows, []);
+        // Ten cells place in each activity on its own; a released round shows only your own result.
+        const placed = expected >= 10;
+        assert.equal(board.own.rank, placed ? 1 : null);
+        assert.deepEqual(board.rows.map((r: Result) => [r.rank, r.name, r.points]), placed && phase !== "released" ? [[1, p.name, expected]] : []);
       }
     }
   }

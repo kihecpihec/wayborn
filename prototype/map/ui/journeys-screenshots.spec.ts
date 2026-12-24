@@ -1554,8 +1554,9 @@ test("Page 14: Seasons and legacy rounds (52, F05, F06, F08, F10, F11, F12, F13,
     next += n + 5;
   }
   const frontier = (params: string, ready: string) => goals(page, `/frontier${params}`, ready);
-  // 52 is the guild race of a backend without geographic standings (legacy rounds): no Local or National.
-  await page.route("**/rest/v1/rpc/scoreboard_settings", (route) => route.fulfill({ status: 404, contentType: "application/json", body: "{}" }));
+  // 52 is the guild race where no country has standings yet: no Local or National.
+  await page.route("**/rest/v1/rpc/scoreboard_settings", (route) => route.fulfill({ json: {
+    status: "ok", agreement: "scoreboard-disclosure-v1", agreed: false, local: true, national: true, revision: 0, country: null, municipality: null, municipalityLabel: null, homes: {}, supported: [] } }));
   await frontier("", "frontier-overview");
   await expect(page.getByText("Guild race", { exact: true })).toBeVisible();
   await shot(page, "52");
@@ -1611,7 +1612,7 @@ test("Page 14: Player league without a seat (F14)", async ({ page }) => {
   const round = await seat(me, null);
   await goals(page, "/frontier/leagues?section=league", "frontier-leagues");
   await expect(page.getByText("Players enter automatically. Your rank isn’t available yet.")).toBeVisible();
-  await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
+  await expect(page.getByTestId("frontier-leagues").getByText("Current", { exact: true })).toHaveCount(0);
   await shot(page, "F15-unavailable");
   await goals(page, "/frontier?section=league", "frontier-overview");
   await expect(page.getByText("League unavailable", { exact: true })).toBeVisible();
@@ -2268,18 +2269,17 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
   await expect(page.getByTestId("standings-own")).toContainText("Final tomorrow at 01:00");
   await shot(page, "S10");
 
-  // S06: fewer than five publishers in Hoče-Slivnica.
-  await answer(board({ suppressed: true, scope: { country: "SI", code: "160", label: "Hoče-Slivnica", local: true }, podium: [], rows: [],
-    own: own({ points: 14, rank: null, gap: null }) }));
-  await open("standings-waiting");
-  await expect(page.getByTestId("standings-own")).toContainText("Qualified");
+  // S06, decided again on 24 December 2026: one player with ten cells is enough for a board, with no minimum.
+  const hoce = { country: "SI", code: "160", label: "Hoče-Slivnica", local: true };
+  await answer(board({ total: 1, scope: hoce, podium: [{ ...row(1, "Trailkeeper", 14), mine: true, profile: false }], rows: [], own: own({ points: 14, rank: 1, gap: null }) }));
+  await open("standings-own");
+  await expect(page.getByTestId("standings-own")).toContainText("You lead");
   await expect(page.getByTestId("standings-own-progress")).toHaveCount(0);
   await shot(page, "S06");
 
-  // S06, before qualifying: too few players to place anyone, but the own row still fills toward ten cells.
-  await answer(board({ suppressed: true, scope: { country: "SI", code: "160", label: "Hoče-Slivnica", local: true }, podium: [], rows: [],
-    own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
-  await open("standings-waiting");
+  // S06, before anyone has ten cells: the empty steps, and the own row still fills toward ten.
+  await answer(board({ total: 0, scope: hoce, podium: [], rows: [], own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
+  await open("standings-empty");
   await expect(page.getByTestId("standings-own")).toContainText("4 cells to qualify");
   await expect(page.getByTestId("standings-own-progress")).toBeVisible();
   await shot(page, "S06-qualifying");

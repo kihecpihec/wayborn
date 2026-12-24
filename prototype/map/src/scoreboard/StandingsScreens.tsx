@@ -8,6 +8,7 @@ import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
 import { AppText as T, Button, FlatRow, Icon, LeagueBadge, Segmented, SwitchRow, TextAction, TextField, Tap, color, journeys, usePlaceTheme } from "../ui";
 import { leagueRead } from "./LeaguePanel";
+import { SummitRow } from "./StandingsPieces";
 import { confirmedTier } from "./leagueTier";
 import { useAreaHint } from "./useAreaHint";
 import { scoreboardApi, type LeagueAudience } from "./api";
@@ -264,6 +265,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
     if (result?.status === "ok") finish();
     else setFailed(true);
   };
+  const theme = usePlaceTheme();
   const home = settings?.homes?.[chosenCountry ?? ""] ?? null;
 
   const body =
@@ -281,13 +283,9 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         ))}
       </View>
     ) : (
-      // design/journeys S14: Country at 118, the search at 195, From your location at 270 with its row at 297, the
-      // rule at 359, All municipalities at 389 and rows of 47 from 423.
-      <View>
-        <View style={styles.country}>
-          <FlatRow ruled height={56} icon="globe" title="Country" value={countryName(chosenCountry)}
-            onPress={settings.supported.length > 1 ? () => setCountry(null) : undefined} chevron={settings.supported.length > 1} />
-        </View>
+      // design/places frontier 36: Country at 106, the search at 164, your location at 232 and every municipality from 364.
+      <View style={styles.areaTop}>
+        <SummitRow icon="globe" title="Country" value={countryName(chosenCountry)} onPress={settings.supported.length > 1 ? () => setCountry(null) : undefined} />
         <View style={styles.search}>
           <TextField
             label="Search municipalities"
@@ -303,7 +301,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
         {failed && <T tone="textDanger" style={styles.failed}>Couldn’t save your choice. Try again.</T>}
         {!query && hint?.country === chosenCountry && hint.code && hint.label ? (
           <>
-            <T variant="sectionLabel" tone="textSuccess" style={styles.nearKicker}>From your location</T>
+            <T variant="prizeTitle" accessibilityRole="header" style={styles.group}>From your location</T>
             <Tap
               accessibilityRole="radio"
               accessibilityState={{ checked: hint.code === home }}
@@ -311,16 +309,13 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
               onPress={() => pick(hint.code!)}
               style={styles.near}
             >
-              <Icon name="location" size={21} color={color.success} />
-              <T variant="nearArea" style={styles.nearName} numberOfLines={1}>{hint.label}</T>
+              <Icon name="location" size={22} color={theme?.icon ?? color.success} />
+              <T variant="rewardTitle" style={styles.nearName} numberOfLines={1}>{hint.label}</T>
               {hint.code === home ? <Icon name="check" size={22} color={color.success} /> : null}
             </Tap>
-            <Rule style={styles.nearRule} />
           </>
         ) : null}
-        <T variant="sectionLabel" tone="textSecondary" style={hint?.country === chosenCountry && hint.code && !query ? styles.allKicker : styles.allKickerAlone}>
-          All municipalities
-        </T>
+        <T variant="prizeTitle" accessibilityRole="header" style={styles.group}>All municipalities</T>
         {regions === undefined ? (
           <ActivityIndicator color={color.accent} style={styles.loadingRegions} />
         ) : regions === null ? (
@@ -334,7 +329,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
                 accessibilityState={{ checked: r.code === home }}
                 onPress={() => pick(r.code)}
               >
-                <T variant="rowLabel" style={styles.grow}>
+                <T variant="fieldValue" style={styles.grow}>
                   {r.label}
                 </T>
                 {r.code === home && <Icon name="check" size={20} color={color.success} />}
@@ -343,13 +338,13 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
           </View>
         )}
         <View style={styles.footer}>
-          <T variant="introNote" tone="textSecondary" align="center">Browsing doesn’t change where you score.</T>
+          <T variant="stripLine" tone="textSecondary" align="center">Browsing doesn’t change where you score.</T>
         </View>
       </View>
     );
   if (onDone) return <ScrollView contentContainerStyle={styles.gap}>{body}</ScrollView>;
   return (
-    <PushedScreen place="camp" title="Municipality" testID="standings-area" onBack={() => router.back()}>
+    <PushedScreen place="summit" title="Municipality" testID="standings-area" onBack={() => router.back()}>
       {body}
     </PushedScreen>
   );
@@ -358,22 +353,16 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   gap: { gap: 12 },
-  toggle: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64 },
-  region: { flexDirection: "row", alignItems: "center", height: 47, paddingLeft: 3, paddingRight: 4, borderBottomWidth: 1 },
-  // S14.
-  country: { marginTop: 5 },
-  search: { marginTop: 21, marginHorizontal: -1 },
+  region: { flexDirection: "row", alignItems: "center", minHeight: 48, borderBottomWidth: 1 },
+  areaTop: { marginTop: -9 },
+  search: { marginTop: 8 },
   failed: { marginTop: 8 },
-  nearKicker: { marginTop: 27, height: 18, marginLeft: 2 },
-  near: { marginTop: 9, height: 48, flexDirection: "row", alignItems: "center", paddingLeft: 5, paddingRight: 9 },
-  nearName: { flex: 1, marginLeft: 18 },
-  nearRule: { marginTop: 14 },
-  allKicker: { marginTop: 29, height: 18, marginLeft: 2 },
-  allKickerAlone: { marginTop: 27, height: 18, marginLeft: 2 },
-  regions: { marginTop: 16 },
+  group: { marginTop: 20 },
+  near: { marginTop: 4, minHeight: 48, flexDirection: "row", alignItems: "center" },
+  nearName: { flex: 1, marginLeft: 16 },
+  regions: { marginTop: 5 },
   loadingRegions: { marginTop: 16 },
-  footer: { marginTop: 19, minHeight: 37, marginHorizontal: 2, justifyContent: "center" },
-  center: { alignItems: "center" },
+  footer: { marginTop: 19, minHeight: 37, justifyContent: "center" },
   rule: { height: 1 },
   // S13 (SheetFrame content starts 36 pt under the sheet's top).
   sheet: { marginTop: -1, marginBottom: 0 },

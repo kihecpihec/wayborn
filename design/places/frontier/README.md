@@ -1,6 +1,6 @@
 # Frontier · The summit
 
-**Approved by Ismar on 23 December 2026. Nothing here is built.** [Overview](overview.png) · [Weather, camps and motion](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026, [built](../../../docs/places-implementation.md#frontier) on 24 December.** [Overview](overview.png) · [Weather, camps and motion](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). Frontier is a mountain. The top three stand on a podium at the summit, everyone else climbs behind them, and the leagues are ledges on the way up. The 40 frames are 390 × 844 pt with 2× exports. Names, numbers and the season's name are illustrative.
 
@@ -15,7 +15,7 @@ Part of [Places](../README.md). Frontier is a mountain. The top three stand on a
 
 ## How it works
 
-- **The podium** shows the top three as full characters, only when places are published. Otherwise the steps stay empty.
+- **The podium** shows the top three as full characters, only when places are published. Otherwise the steps stay empty. Since 24 December 2026 there is no minimum number of players, so frame 12 is built as "Nobody on the board yet".
 - **Your place** is the bright card under the podium. It is mint while the round runs and ice blue while a place is hidden for now or in review. Its words always say why.
 - **The weather** repeats the gold words under the area's name: sunrise when scheduled, mist when updating, clouds when offline, snow when cancelled. It never carries the message alone.
 - **A final result** shows only you on the peak, never other players' places.
@@ -41,4 +41,4 @@ Scoring, places, leagues, seasons, visibility and all private data rules stay as
 
 [build_frontier.py](build_frontier.py) draws the podium, peak, camps, league mountain, trail and guild standards into [art](art/). Characters, league badges and emblems are existing art. The Map behind frame 35 is an [approved frame](../../frontier-review/review/08.png).
 
-When building, turn off the joined "fi" in Pixelify Sans, or "finished" reads as "Anished". The text check found no contrast or size problems, but it can't judge text over pictures, so that was checked by eye. Device checks have not been done, because nothing is built.
+When building, turn off the joined "fi" in Pixelify Sans, or "finished" reads as "Anished". The text check found no contrast or size problems, but it can't judge text over pictures, so that was checked by eye. Device checks are open.

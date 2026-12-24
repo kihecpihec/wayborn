@@ -31,8 +31,7 @@ export type PanelState =
   | "cancelled" // S28
   | "unavailable" // S09: never partial
   | "released" // S11: your own result only
-  | "suppressed" // S06: fewer than five published qualifiers
-  | "board"; // S01, S02, S05, S07, S10
+  | "board"; // S01, S02, S05, S07, S10: everyone who placed, however few (SCOREBOARD rule 6)
 
 export function panelState(view: StandingsView | null | undefined): PanelState {
   if (view === undefined) return "loading";
@@ -40,16 +39,15 @@ export function panelState(view: StandingsView | null | undefined): PanelState {
   if (view.status === "stale") return "loading"; // the caller restarts from the first page
   if (view.status === "no_round" || view.status === "scheduled" || view.status === "cancelled" || view.status === "unavailable") return view.status;
   if (view.phase === "released") return "released";
-  return view.suppressed ? "suppressed" : "board";
+  return "board";
 }
 
 /** The pinned own row: place, points and what to do next. Only a confirmed server value is ever shown. */
-export function ownLine(own: OwnStanding, scope: Scope, suppressed: boolean): { place: string; detail: string; tone: "success" | "accent" | "secondary" } {
+export function ownLine(own: OwnStanding, scope: Scope): { place: string; detail: string; tone: "success" | "accent" | "secondary" } {
   if (!own.qualified) {
     const n = own.neededCells;
     return { place: "–", detail: `${n} ${n === 1 ? "cell" : "cells"} to qualify`, tone: "accent" };
   }
-  if (suppressed) return { place: "–", detail: "Qualified  ·  places show at 5 players", tone: "secondary" };
   if (own.rank != null) {
     if (own.rank === 1) return { place: "1", detail: "You lead", tone: "success" };
     const gap = own.gap ?? 1;
@@ -60,7 +58,7 @@ export function ownLine(own: OwnStanding, scope: Scope, suppressed: boolean): { 
   return { place: "–", detail: scope === "local" ? "Not shown in Local standings" : "Not shown in National standings", tone: "secondary" };
 }
 
-/** S05, S06: the share of the qualifying cells already claimed, from the server's count; none once qualified. */
+/** S05: the share of the qualifying cells already claimed, from the server's count; none once qualified. */
 export function qualifyProgress(own: Pick<OwnStanding, "qualified" | "points" | "neededCells">): number | null {
   if (own.qualified || own.neededCells <= 0) return null;
   return Math.max(0, own.points) / (Math.max(0, own.points) + own.neededCells);

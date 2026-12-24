@@ -95,7 +95,6 @@ export function NavHeader({
   onBack,
   backLabel = "Back",
   accessory,
-  wordmark = false,
   playerName = false,
   titleAction,
 }: {
@@ -104,8 +103,6 @@ export function NavHeader({
   /** Trailing control, e.g. "More" or the coin balance on the Shop (COS-03). */
   accessory?: React.ReactNode;
   title?: string;
-  /** design/journeys S01: the title set as the Black Italic "FRONTIER" wordmark. */
-  wordmark?: boolean;
   /** design/places activity 23: a camp is titled with its player's name, in Pixelify. */
   playerName?: boolean;
   onBack?: () => void;
@@ -128,7 +125,7 @@ export function NavHeader({
         </Tap>
       )}
       {title && (
-        <AppText variant={wordmark ? "frontierWordmark" : playerName ? "campName" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={[styles.navTitle, wordmark && styles.wordmark]}>
+        <AppText variant={playerName ? "campName" : "navTitle"} accessibilityRole="header" numberOfLines={1} style={styles.navTitle}>
           {title}
         </AppText>
       )}
@@ -176,8 +173,6 @@ const styles = StyleSheet.create({
   navNoBack: { paddingLeft: layout.screenMargin },
   back: { width: layout.glassButtonSize, height: layout.glassButtonSize, alignItems: "center", justifyContent: "center", marginRight: 2.5 },
   navTitle: { flexShrink: 1 },
-  // S01: the italic wordmark starts 2 pt before a plain title.
-  wordmark: { marginLeft: -2 },
   accessory: { marginLeft: "auto", flexDirection: "row", alignItems: "center" },
   label: { paddingHorizontal: 16 },
 });

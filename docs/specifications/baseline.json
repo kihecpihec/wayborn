@@ -571,7 +571,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "2e83581c4b15ca8b1739bb9bf499ce87b74fba2beb37796ba9e6e82f39a85c00",
+      "digest": "2e0ca9f7048859359147cc23ec38f62a8edbbf59d1cab059d1e9455d74a3e126",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",

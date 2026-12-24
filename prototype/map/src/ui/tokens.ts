@@ -98,7 +98,6 @@ export const journeys = {
   portraitWellPlayer: "#3c3b64", // other players' round portraits (design/journeys 33, 34, 35)
   silver: "#c6deff", // second place: plinth edge, medal and points (design/journeys S01)
   bronze: "#ffa579", // third place (design/journeys S01)
-  lavender: "#bca8ff", // a provisional or waiting place and the standings state symbols (design/journeys S06, S10, S08)
   mapControl: "#101d34f0", // round map buttons, 94% (05)
   mapPill: "#101d34f2", // season countdown pill, 95% (05)
   scrim: "#0a1427c4", // behind a confirmation, deep at 77% (70, M09)
@@ -155,6 +154,16 @@ export const places = {
   streetNightTop: "#141a36",
   tableTop: "#221314",
   workshopTop: "#352328",
+  /** The mountain (design/places frontier), and above its scenes on a phone with a taller status bar. */
+  summit: "#202745",
+  summitTop: { sunset: "#1c2440", night: "#0e1630", dawn: "#24386b", dusk: "#141b36", storm: "#2a3350" },
+  /** What stands on the mountain: a snowy ledge, the ground of a row still loading, and the empty part of your progress. */
+  ledge: "#eef4ff",
+  unloaded: "#35406b",
+  climbTrack: "#5fbf94",
+  /** Your place while it is hidden for now or in review, and a place going down. */
+  ice: "#c6deff",
+  fall: "#ffb3a7",
   /** The colours of each guild emblem: its ground on a map, the edge and the weave. */
   guildCloth: {
     heron: { fill: "#2f5fa8", edge: "#24497f", weave: "#3a70bd" },

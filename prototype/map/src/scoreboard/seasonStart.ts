@@ -47,7 +47,7 @@ export function seasonStartCopy(intro: SeasonShow, now: number): SeasonStartCopy
   const best = leagueTier(intro.bestTier);
   const left = intro.roundEndsAt - now;
   const base = {
-    kicker: `SEASON ${intro.number}   /   ROUND ${intro.round} OF ${intro.rounds}`,
+    kicker: `Season ${intro.number}  ·  Round ${intro.round} of ${intro.rounds}`,
     left: seasonLeft(left),
   };
   // FS02: a player with a league from an earlier season.

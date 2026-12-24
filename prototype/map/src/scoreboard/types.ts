@@ -54,6 +54,7 @@ export type StandingsView = {
   boundaryVersion?: string;
   attribution?: string;
   provisional?: boolean;
+  /** Only true on a released round, which shows your own result alone. A board is never held back (SCOREBOARD rule 6). */
   suppressed?: boolean;
   total?: number | null;
   podium?: StandingRow[];

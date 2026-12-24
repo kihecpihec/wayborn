@@ -78,7 +78,6 @@ export function PushedScreen({
   testID,
   onBack,
   accessory,
-  wordmark,
   place = "navy",
   children,
 }: {
@@ -86,7 +85,6 @@ export function PushedScreen({
   place?: PlaceName;
   accessory?: ReactNode;
   title: string;
-  wordmark?: boolean;
   testID: string;
   onBack: () => void;
   children?: ReactNode;
@@ -98,7 +96,7 @@ export function PushedScreen({
       {focused && <StatusBar style="light" />}
       <SafeAreaView testID={testID} style={styles.safe} edges={["top", "left", "right", "bottom"]}>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.pushedContent}>
-          <NavHeader title={title} onBack={onBack} accessory={accessory} wordmark={wordmark} />
+          <NavHeader title={title} onBack={onBack} accessory={accessory} />
           <View style={styles.pushedBody}>{children}</View>
         </ScrollView>
         {!bannerInTabBarAccessory && <BannerSlot />}

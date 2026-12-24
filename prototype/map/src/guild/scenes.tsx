@@ -2,18 +2,14 @@
 // table and the banner workshop. Art: tools/buildGuildArt.py. One drawn pixel is 3 pt inside the hall and 4 pt outside.
 import { useEffect, useMemo, useState } from "react";
 import { Image, View, type ImageSourcePropType } from "react-native";
-import { useIsFocused } from "expo-router";
-import { normalizeAvatar } from "../avatar/appearance";
 import { pngDataUri, type Rgb } from "../avatar/png";
-import { BLINK, blinkUri, breathUri } from "../avatar/spriteUris";
-import { largeSprite } from "../avatar/sprites";
-import { Figure, at } from "../places/Camp";
+import { at } from "../places/Camp";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
+import { Piece, Standing, useBeat, useSceneMoves } from "../places/Standing";
 import { zoneBlocks } from "../territory/overlay";
 import { places, useReduceMotion } from "../ui";
-import { useRecording } from "../WalkSession";
-import { BEAT_MS, HALL_PLACES, WALK_BEATS, groundPixels, hallMembers, mapDrawn, restAt, walkIn } from "./hall";
+import { HALL_PLACES, WALK_BEATS, groundPixels, hallMembers, mapDrawn, restAt, walkIn } from "./hall";
 import type { EmblemId, RosterEntry } from "./types";
 
 const halls: Record<EmblemId, ImageSourcePropType> = {
@@ -59,11 +55,6 @@ export const guildGround = places.hall;
 /** Where the words under each scene start, in the frame. */
 export const UNDER = { hall: 492, street: 368, door: 344, table: 372, workshop: 280 } as const;
 
-function Piece({ source, box, shown = true }: { source: ImageSourcePropType; box: readonly [number, number, number, number]; shown?: boolean }) {
-  const scale = useSceneScale();
-  return <Image source={source} resizeMode="stretch" accessibilityIgnoresInvertColors style={[at(scale, ...box), pixelated, !shown && { opacity: 0 }]} />;
-}
-
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 
 /** The guild's revealed ground, drawn on a map in the guild's colour. `shown` is how much of it is there, from the top. */
@@ -101,19 +92,14 @@ export function hallArt(life: HallLife | null): PlaceArt {
 
 function Hall({ guildId, emblem, cells, members, ground }: HallLife & { members: readonly RosterEntry[]; ground: string }) {
   const scale = useSceneScale();
-  const moving = [useIsFocused(), !useReduceMotion(), !useRecording()].every(Boolean);
+  const moving = useSceneMoves();
   const [before] = useState(() => known.get(guildId));
   const fresh = members.map(({ name }) => !!before && !before.names.has(name));
   const redraw = !!before && !!ground && before.ground !== ground;
   useEffect(() => {
     if (members.length) known.set(guildId, { names: new Set(members.map(({ name }) => name)), ground });
   }, [guildId, members, ground]);
-  const [beat, setBeat] = useState(0);
-  useEffect(() => {
-    if (!moving) return;
-    const timer = setInterval(() => setBeat((now) => now + 1), BEAT_MS);
-    return () => clearInterval(timer);
-  }, [moving]);
+  const beat = useBeat(moving);
   return (
     <>
       {cells.length ? <Ground cells={cells} emblem={emblem} box={[123, 150, 144, 90]} grid={[24, 15]} block={2} shown={moving && redraw ? mapDrawn(beat) : 1} /> : null}
@@ -123,22 +109,10 @@ function Hall({ guildId, emblem, cells, members, ground }: HallLife & { members:
         const walking = moving && fresh[place] && beat < WALK_BEATS;
         const aside = walking ? walkIn(place, beat) * 3 : 0;
         const rest = !moving ? "still" : walking ? (beat % 2 ? "breath" : "still") : restAt(place, beat);
-        const look = normalizeAvatar(member.look ?? {});
         return (
           <View key={member.name} style={{ position: "absolute", left: aside * scale, top: 0, right: -aside * scale, bottom: 0 }}>
             <Piece source={pieces.shadow} box={[x - 31.5, feet - 9, 63, 15]} />
-            <Figure look={look} x={x} feet={feet} px={3} drawWearer={({ left, top, cell }) => {
-              const whole = { position: "absolute" as const, left, top, width: 21 * cell, height: 26 * cell };
-              const eyes = { position: "absolute" as const, left: left + BLINK.x * cell, top: top + BLINK.y * cell, width: BLINK.width * cell, height: BLINK.height * cell };
-              // Every pose stays mounted, so none loads late.
-              return (
-                <>
-                  <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, rest === "breath" && { opacity: 0 }]} />
-                  {moving ? <Image source={{ uri: breathUri(look) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, rest !== "breath" && { opacity: 0 }]} /> : null}
-                  {moving ? <Image source={{ uri: blinkUri(look) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[eyes, pixelated, rest !== "blink" && { opacity: 0 }]} /> : null}
-                </>
-              );
-            }} />
+            <Standing look={member.look} x={x} feet={feet} px={3} rest={rest} moving={moving} />
           </View>
         );
       })}

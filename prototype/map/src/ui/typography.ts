@@ -158,57 +158,45 @@ export const typography = {
   dialogTitle: body(800, 22, 1.25), // design/journeys 70 "Finish adventure?"
   recordingRate: body(800, 22, 35 / 22), // design/journeys M15, M16: "Pace | 6:00 / km"
   sheetStatus: body(700, 14, 1.3),
-  // design/journeys S01 to S36: the Frontier standings.
-  frontierWordmark: { fontFamily: fontFamily.heading, fontSize: 25, lineHeight: 46, letterSpacing: -0.6, textTransform: "uppercase" },
-  sectionTab: body(800, 15, 38 / 15),
-  areaTitle: body(800, 23, 32 / 23),
-  roundMeta: body(600, 13, 21 / 13),
-  roundLeft: body(700, 13, 21 / 13),
-  filterLabel: body(700, 12),
-  podiumName: body(800, 16, 22 / 16),
-  podiumPoints: body(700, 14, 20 / 14),
-  medal: { fontFamily: fontFamily.heading, fontSize: 17, lineHeight: 26, letterSpacing: -0.41 },
-  pinnedFigure: { fontFamily: fontFamily.heading, fontSize: 24, lineHeight: 32, letterSpacing: -0.58 },
-  pinnedName: body(800, 16, 23 / 16),
-  pinnedLine: body(700, 13, 21 / 13),
-  youBadge: { fontFamily: fontFamily.black, fontSize: 12, lineHeight: 20 },
-  pinnedUnit: { ...body(800, 12, 18 / 12), letterSpacing: 1 },
-  standingRank: body(800, 16),
-  standingName: body(700, 16),
-  standingPoints: body(800, 15),
-  peekTitle: { fontFamily: fontFamily.heading, fontSize: 30, lineHeight: 46, letterSpacing: -0.72, textTransform: "uppercase" }, // S30
+  // design/places frontier 01 to 40: the mountain.
+  peakTitle: { ...display(40), lineHeight: 52 }, // 15 "3rd in Maribor", 37 "Dawnwatch"
+  resultHeading: { ...display(38), lineHeight: 49 }, // 19 "Croatia", 31 "You finished 1st"
+  campHeading: { ...display(36), lineHeight: 47 }, // 28 "Race as a guild", 32, 38
+  stateHeading: body(800, 22, 29 / 22), // 11 "The round starts Monday"
+  ruleLine: body(600, 15, 22 / 15), // 40 "Claim 10 different territories…"
+  peakKicker: body(700, 15, 20 / 15), // 15 "Round 3  ·  Final result"
+  sectionTab: body(700, 16, 21 / 16), // 01 "Standings"
+  areaTitle: body(800, 21, 27 / 21), // 01 "Maribor"
+  roundMeta: body(600, 13, 17 / 13), // 01 "Round 3 of 8", 21 "Holding"
+  roundLeft: body(700, 13, 17 / 13), // 01 "6d 4h left"
+  filterLabel: body(700, 14, 18 / 14), // 01 "All activities"
+  podiumName: body(800, 16, 21 / 16), // 01 "Maja" on her step
+  podiumPoints: body(700, 14, 18 / 14), // 01 "84 pts"
+  medal: { fontFamily: fontFamily.black, fontSize: 18, lineHeight: 23 }, // 01 the number on a step
+  pinnedFigure: { fontFamily: fontFamily.black, fontSize: 26, lineHeight: 34 }, // 01 "4", "62" on your card
+  pinnedName: body(800, 16, 21 / 16), // 01 "Trailkeeper"
+  pinnedLine: body(600, 14, 18 / 14), // 01 "5 pts to take 3rd"
+  pinnedUnit: body(800, 14, 18 / 14), // 01 "pts"
+  standingRank: body(800, 17, 22 / 17), // 01 "5"
+  standingName: body(700, 16, 21 / 16), // 01 "Nika"
+  standingPoints: body(700, 16, 21 / 16), // 01 "58 pts"
+  peekTitle: body(800, 27, 35 / 27), // 35 "5 pts to the podium"
   standingCardTitle: body(800, 18, 28 / 18), // S22 "3rd in Maribor"
   standingCardLine: body(600, 14, 22 / 14), // S22 "67 pts | View Frontier"
-  pinnedGuild: body(800, 15, 23 / 15), // S03 "Heron | Your guild"
-  linkValue: body(700, 14), // S03 "18 pts"
-  leagueTitle: body(800, 22, 34 / 22), // S23 "Silver league"
-  leagueMeta: body(600, 14, 23 / 14), // S23 "Round 3 of 8"
-  leagueLeft: body(700, 14, 23 / 14), // S23 "6d 4h left"
-  outlook: body(800, 14), // S23 "1st | On track for Gold"
-  stateWordmark: { fontFamily: fontFamily.heading, fontSize: 31, lineHeight: 50, letterSpacing: -0.74, textTransform: "uppercase" }, // S26 "RACE AS A GUILD"
-  resultWordmark: { fontFamily: fontFamily.heading, fontSize: 30, lineHeight: 52, letterSpacing: -0.72, textTransform: "uppercase" }, // S25
-  resultLine: body(800, 17, 29 / 17), // S25 "126 pts | Promoted to Platinum"
-  contributionFigure: { fontFamily: fontFamily.heading, fontSize: 54, lineHeight: 68, letterSpacing: -1.3, textTransform: "uppercase" }, // S29 "18 PTS"
-  contributionMeta: body(800, 15, 30 / 15), // S29 "Heron | Gold | Round 3 of 8"
-  contributionValue: body(800, 17), // S29 "12"
-  ladderTierName: { fontFamily: fontFamily.heading, fontSize: 31, lineHeight: 41, letterSpacing: -0.74, textTransform: "uppercase" }, // F15 "SILVER"
-  ladderRound: body(700, 14, 23 / 14), // F15 "Round 3 of 8"
-  ladderTier: body(800, 18, 62 / 18), // F15 "Legend"
-  ladderMark: body(700, 14), // F15 "Move up"
-  standingsStateTitle: body(800, 23, 52 / 23), // S06 "Waiting for more players"
-  finalTitle: { fontFamily: fontFamily.heading, fontSize: 36, lineHeight: 56, letterSpacing: -0.86, textTransform: "uppercase" }, // S11 "3RD IN MARIBOR"
-  finalPoints: body(800, 21, 38 / 21), // S11 "67 points"
-  peekWordmark: { fontFamily: fontFamily.heading, fontSize: 28, lineHeight: 44, letterSpacing: -0.67, textTransform: "uppercase" }, // S32 "YOUR STANDING"
-  hiddenLine: body(600, 14, 40 / 14), // S07 "Hidden from Local"
+  leagueTitle: body(800, 20, 26 / 20), // 21 "Silver league"
+  outlook: body(700, 14, 18 / 14), // 21 "1st  ·  On track for Gold"
+  resultLine: body(800, 18, 23 / 18), // 31 "62 pts  ·  Promoted to Gold"
+  contributionFigure: { ...display(46), lineHeight: 60 }, // 27 "18 pts"
+  contributionValue: body(800, 16, 21 / 16), // 27 "12"
+  ladderTier: body(800, 18, 23 / 18), // 24 "Legend"
+  finalPoints: body(800, 20, 26 / 20), // 15 "67 points"
+  hiddenLine: body(600, 14, 18 / 14), // 08 "Hidden from Local"
   agreementTitle: { fontFamily: fontFamily.heading, fontSize: 25, lineHeight: 42, letterSpacing: -0.6, textTransform: "uppercase" }, // S13
   profileLeagueTitle: body(800, 17, 28 / 17), // S16 "Current player league"
-  seasonTitle: { fontFamily: fontFamily.heading, fontSize: 30, lineHeight: 46, letterSpacing: -0.72, textTransform: "uppercase" }, // FS01 "THE FRONTIER IS OPEN"
-  seasonHook: body(400, 15, 22 / 15), // FS01 the hook under the title
-  seasonStep: body(700, 15, 22 / 15), // FS01 "Capture ground"
-  seasonStepDetail: body(400, 13, 18 / 13), // FS01 "Every new cell is a point."
-  seasonMark: { ...body(800, 10, 12 / 10), letterSpacing: 0.8 }, // FS02 "START", "BEST"
-  nearArea: body(800, 17, 48 / 17), // S14 "Maribor" from your location
-  frontierCard: { fontFamily: fontFamily.heading, fontSize: 27, lineHeight: 42, letterSpacing: -0.65, textTransform: "uppercase" }, // S20
+  seasonTitle: { ...display(34), lineHeight: 44 }, // 33 "The Frontier is open"
+  seasonStep: body(800, 16, 21 / 16), // 33 "Capture ground"
+  seasonStepDetail: body(600, 14, 18 / 14), // 33 "Every new cell is a point."
+  seasonMark: body(800, 12, 16 / 12), // 34 "Start", "Best"
   frontierLink: body(800, 15, 30 / 15), // S20 "View standings"
   guildHomeName: body(800, 26, 40 / 26), // S20 "Heron"
   guildMotto: body(600, 15, 29 / 15), // S20 "Waders of the river bend"
@@ -217,10 +205,6 @@ export const typography = {
   sortLabel: body(700, 14), // S21 "Near you"
   discoverName: body(800, 17, 28 / 17), // S21 "Heron"
   suggested: body(700, 14, 28 / 14), // S17 "Suggested from your location"
-  travelTitle: body(800, 17, 28 / 17), // S19 "You’re in Croatia now"
-  travelLine: body(400, 14, 26 / 14), // S19 "Maribor stays saved for Slovenia."
-  travelWordmark: { fontFamily: fontFamily.heading, fontSize: 33, lineHeight: 54, letterSpacing: -0.79, textTransform: "uppercase" }, // S19
-  standingsNote: body(400, 14, 20 / 14), // S35 "Tine reached 66 points first."
   firstMapTitle: body(800, 18, 26 / 18), // design/journeys M17: "Move to lift the fog"
   firstMapLine: body(400, 14, 20 / 14), // design/journeys M17: "Places you discover stay visible." // design/journeys 10 "Recording with good GPS"
   sheetMessage: body(700, 16, 1.25), // design/journeys 11 "Move to open sky. …"
@@ -297,7 +281,7 @@ export const typography = {
   honorName: { ...display(24), lineHeight: 40 }, // design/journeys P04 to P06: the chosen title, frame or crest
   coinTotal: { ...display(40), lineHeight: 56 }, // design/journeys 28: the balance under the coin
   aboutLine: { ...display(23), lineHeight: 39 }, // design/journeys U01: a guild's line, "Waders of the river bend"
-  seasonCountdown: { ...display(41), lineHeight: 57 }, // design/journeys F01: "2d 6h" until ownership resets
+  seasonCountdown: body(800, 28, 36 / 28), // 37 "2d 6h" until ownership resets
   guildTotal: body(600, 26, 1.6), // design/journeys F08: "Heron | 80 pts"
   roundRewards: { ...display(30), lineHeight: 46 }, // design/journeys F09: "Round rewards"
   leaveTitle: { ...display(25), lineHeight: 41 }, // design/journeys K07: "Finish your walk first"

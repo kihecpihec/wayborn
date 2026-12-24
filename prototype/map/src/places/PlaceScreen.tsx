@@ -1,13 +1,13 @@
 // The shell of a tab that is a place (design/places): its scene behind, the title and section switch fixed on top, the
 // content scrolling between them. The active-adventure banner stays above the tab bar, as on every tab.
-import { useState, type ReactNode } from "react";
-import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { Animated, Easing, Image, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { bannerInTabBarAccessory } from "../navigation/AdventureBanner";
 import { BannerSlot } from "../navigation/TabScreen";
-import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, Pop, color, layout, type IconName, type PlaceName } from "../ui";
+import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, Pop, color, layout, useReduceMotion, type IconName, type PlaceName } from "../ui";
 import { pixelated } from "./Paper";
 
 /** The frames are 390 pt wide; scenes keep their proportions on every phone. */
@@ -31,6 +31,10 @@ export type PlaceArt = {
   height: number;
   /** The frame's y that meets the lower edge of the header, whatever the phone's status bar height is. None: the top of the screen. */
   anchor?: number;
+  /** The frame's y of the scene's upper edge, when it starts above the frame. */
+  top?: number;
+  /** Another scene of the same size takes its place in 300 ms instead of at once. */
+  fades?: boolean;
   /** Above the scene on a phone with a taller status bar. */
   above: string;
   /** The scene moves with the content; its upper part stays behind the header. */
@@ -69,7 +73,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
   const top = art.anchor === undefined ? 0 : headerHeight - art.anchor * scale;
   const scene = (from: number, life = true) => (
     <View style={[styles.scene, { top: from }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Image source={art.source} resizeMode="stretch" style={[{ width: art.width * scale, height: art.height * scale, marginLeft: ((FRAME - art.width) / 2) * scale }, pixelated]} accessibilityIgnoresInvertColors />
+      <Backdrop art={art} scale={scale} />
       {life ? art.children?.(scale) : null}
     </View>
   );
@@ -93,6 +97,31 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
         </View>
       </View>
     </PlaceThemeProvider>
+  );
+}
+
+function Backdrop({ art, scale }: { art: PlaceArt; scale: number }) {
+  const reduce = useReduceMotion();
+  const [shown, setShown] = useState<{ art: PlaceArt; before: PlaceArt | null }>({ art, before: null });
+  if (shown.art.source !== art.source) setShown({ art, before: art.fades && !reduce && shown.art.height === art.height ? shown.art : null });
+  const { before } = shown;
+  const [level] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!before) return;
+    level.setValue(0);
+    const motion = Animated.timing(level, { toValue: 1, duration: 300, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== "web" });
+    motion.start(({ finished }) => finished && setShown((now) => ({ ...now, before: null })));
+    return () => {
+      motion.stop();
+      level.setValue(1);
+    };
+  }, [before, level]);
+  const box = ({ width, height, top = 0 }: PlaceArt) => ({ width: width * scale, height: height * scale, marginLeft: ((FRAME - width) / 2) * scale, marginTop: top * scale });
+  return (
+    <>
+      {before ? <Image source={before.source} resizeMode="stretch" style={[styles.before, box(before), pixelated]} accessibilityIgnoresInvertColors /> : null}
+      <Animated.Image source={art.source} resizeMode="stretch" style={[box(art), pixelated, { opacity: level }]} accessibilityIgnoresInvertColors />
+    </>
   );
 }
 
@@ -156,6 +185,7 @@ const styles = StyleSheet.create({
   above: { position: "absolute", left: 0, right: 0, top: 0 },
   // Ends with its content, so a scene longer than the screen adds nothing to scroll.
   scene: { position: "absolute", left: 0, right: 0, bottom: 0, overflow: "hidden" },
+  before: { position: "absolute", left: 0, top: 0 },
   header: { overflow: "hidden" },
   scroll: { flex: 1 },
   content: { flexGrow: 1 },
