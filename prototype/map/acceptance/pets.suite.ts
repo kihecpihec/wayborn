@@ -280,6 +280,39 @@ describe("ownership", () => {
     assert.equal((await rpc(other.client, "player_profile", { p_name: p.name })).pet, null);
   });
 
+  test("PETS-09 the beta gift reaches everyone once at any level, and ends without taking anything back", async () => {
+    const here = await player(0), earned = await player(1_000);
+    assert.deepEqual([(await pets(here)).pets[0].owned, (await pets(here)).pets[0].gift, (await pets(earned)).pets[0].gift], [false, false, false]);
+    for (const p of [here, earned]) assert.ok((await p.client.rpc("pets_beta_gift", { p_on: true })).error, "only an operator starts it");
+    try {
+      const first = await rpc(admin, "pets_beta_gift", { p_on: true });
+      assert.equal(first.status, "ok");
+      assert.ok(first.granted >= 1);
+      assert.deepEqual(await rpc(admin, "pets_beta_gift", { p_on: true }), { status: "ok", on: true, granted: 0 });
+      // Someone new owns it the first time their app asks, without XP, and only once however many phones ask.
+      const late = await player();
+      await Promise.all([pets(late), pets(late), pets(late)]);
+      for (const p of [here, late]) {
+        const v = await pets(p);
+        assert.deepEqual([v.level, v.pets[0].owned, v.pets[0].gift, v.equipped], [1, true, true, null]);
+        assert.deepEqual(v.receipts.map((g: Result) => [g.kind, g.ref, g.origin]), [["pet", "unicorn", "beta"]]);
+        assert.ok(!(await rpc(p.client, "progression_view")).receipts.some((g: Result) => g.kind === "pet"), "older apps never meet an unknown reward");
+      }
+      assert.equal((await save(late, "unicorn", 0)).status, "ok");
+      // Whoever earned theirs keeps it as earned, and level 5 brings the gifted player only the satchel.
+      assert.deepEqual([(await pets(earned)).pets[0].owned, (await pets(earned)).pets[0].gift], [true, false]);
+      await setXp(here.id, 1_000);
+      assert.equal(sql(`select string_agg(kind || ':' || origin, ',' order by kind) from reward_grants where user_id = '${here.id}' and kind in ('item', 'pet')`).split(",").length, 2);
+      assert.equal(sql(`select count(*) from pet_right where user_id = '${here.id}'`), "1");
+      // The end of the beta: owners keep it, the next player starts at level 5 again.
+      assert.deepEqual(await rpc(admin, "pets_beta_gift", { p_on: false }), { status: "ok", on: false, granted: 0 });
+      assert.deepEqual([(await pets(late)).equipped, (await pets(late)).pets[0].gift], ["unicorn", true]);
+      assert.equal((await pets(await player(999))).pets[0].owned, false);
+    } finally {
+      sql("update pet_config set beta_gift = false");
+    }
+  });
+
   test("PETS-06 the latest name reaches its player and visitors, and naming leaves the equipped pet alone", async () => {
     const [p, other, none] = [await rider(), await player(), await player(600)];
     const rename = (who: Player, name: string) => rpc(who.client, "pet_rename", { p_pet: "unicorn", p_name: name });

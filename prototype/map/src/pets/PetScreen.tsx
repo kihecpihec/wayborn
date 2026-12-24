@@ -112,7 +112,7 @@ export function PetScreen() {
                 <PetFact icon="timer" label="Each trip" value={`${Math.round(trip.lastsMs / 60_000)} min`} />
               </>
             ) : null}
-            <PetFact icon="award" label="Unlocked" value={`Level ${unicorn.unlockLevel}`} last />
+            <PetFact icon={unicorn.gift ? "gift" : "award"} label={unicorn.gift ? "Beta gift" : "Unlocked"} value={unicorn.gift ? "Yours to keep" : `Level ${unicorn.unlockLevel}`} last />
           </View>
           <View style={styles.meadowActions}>
             {withYou ? (

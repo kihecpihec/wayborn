@@ -1,5 +1,6 @@
 // Invite a friend (design/places guild 14, the "Invite a friend" action of GLD-07). Only friends can be invited (D26 point 1);
-// the list comes from the M6 friends API and each row shows whether an invitation is waiting.
+// the list comes from the M6 friends API without those who are in a guild already, and each row shows whether an
+// invitation is waiting.
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -20,7 +21,11 @@ export function InviteScreen() {
   const friends = useLoad(() => social.friends(), "friends");
   const [staff, setStaff] = useState<StaffView | null>(null);
   const [note, setNote] = useState("");
-  const load = () => void api.staff().then(setStaff);
+  const [failed, setFailed] = useState(false);
+  const load = () => void api.staff().then((next) => {
+    setFailed(!next);
+    if (next) setStaff(next);
+  });
   useEffect(load, [api]);
   const invited = new Set(staff?.status === "ok" ? staff.invites.map((i) => i.name) : []);
   const invite = async (name: string) => {
@@ -39,6 +44,10 @@ export function InviteScreen() {
     load();
   };
   const data = friends.data;
+  // Until the server says who is in a guild, nobody is listed: a member must never look like someone to invite.
+  const taken = new Set(staff?.status === "ok" ? staff.inGuild : []);
+  const open = data && staff ? data.friends.filter((friend) => !taken.has(friend.name)) : null;
+  const offline = (friends.status === "offline" && !data) || (failed && !staff);
   const guild = state?.guild;
   const withdraw = async (name: string) => {
     const yes = await confirmAction({ title: `Withdraw invitation?`, message: `${name} won’t be able to join ${guild?.name ?? "your guild"} with it.`, confirmLabel: "Withdraw", cancelLabel: "Keep", destructive: true });
@@ -52,20 +61,26 @@ export function InviteScreen() {
           <AppText variant="choiceHeading" align="center" accessibilityRole="header">{`Invite to ${guild.name}`}</AppText>
         </View>
       ) : null}
-      {friends.status === "offline" && !data ? (
-        <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load your friends." style={styles.message} action={<Button icon="retry" label="Try again" onPress={() => void friends.reload()} />} />
+      {offline ? (
+        <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load your friends." style={styles.message} action={<Button icon="retry" label="Try again" onPress={() => {
+          void friends.reload();
+          load();
+        }} />} />
       ) : null}
-      {friends.status === "loading" ? <LoadingText /> : null}
+      {!open && !offline ? <LoadingText /> : null}
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" align="center">{note}</AppText> : null}
       {state && !guild ? <FireMessage title="No guild" line="Join or start a guild first." style={styles.message} /> : null}
       {guild && data && !data.friends.length ? (
         <FireMessage title="No friends yet" line="Invitations go to friends. Find players by their display name first." style={styles.message} action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />} />
       ) : null}
-      {data && data.friends.length > 0 ? (
+      {guild && data?.friends.length && open && !open.length ? (
+        <FireMessage title="No one to invite" line="All your friends are in a guild already." style={styles.message} action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />} />
+      ) : null}
+      {open && open.length > 0 ? (
         <View style={styles.friends}>
           <BlockHead large title="Friends" />
           <View style={styles.rows}>
-            {data.friends.map((friend, i) => {
+            {open.map((friend, i) => {
               const sent = invited.has(friend.name);
               return (
                 <FlatRow
@@ -74,7 +89,7 @@ export function InviteScreen() {
                   ruled
                   small
                   height={64}
-                  rule={i < data.friends.length - 1}
+                  rule={i < open.length - 1}
                   chevron={false}
                   leading={<PlayerPortrait look={friend.look} />}
                   title={friend.name}

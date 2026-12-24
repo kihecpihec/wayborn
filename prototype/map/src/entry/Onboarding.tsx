@@ -176,11 +176,11 @@ export function AreaRoute() {
   const line = settings === null
     ? "Municipalities are unavailable. Check your connection."
     : !waiting && !supported.length
-      ? "Standings aren’t available in your country yet. You can still explore and capture, and choose an area later in Settings."
+      ? "The scoreboard isn’t available in your country yet. You can still explore and capture, and choose an area later in Settings."
       : abroad
-        ? `${abroad} has no standings yet. You can still explore, capture and browse ${countryName(supported[0])}.`
+        ? `${abroad} has no scoreboard yet. You can still explore, capture and browse ${countryName(supported[0])}.`
         : municipality || waiting
-          ? "Choose which standings open first. You score where you capture territory."
+          ? "Choose which scoreboard opens first. You score where you capture territory."
           : "Choose a country, then a municipality. You can do this without sharing your location.";
   // Only what a tap does is on the button: without a municipality there is nothing to continue with yet.
   const open = !municipality && !abroad && supported.length > 0;

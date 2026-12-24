@@ -199,9 +199,9 @@ test("Frontier production navigation and real local round", async ({
   for (const [i, n] of [86, 126, 60, 44].entries())
     await capture(ids[i], cells.slice(i * 130, i * 130 + n), 5000);
   await open();
-  await expect(page.getByText("Standings", { exact: true })).toBeVisible();
+  await expect(page.getByText("Scoreboard", { exact: true })).toBeVisible();
   await shot(page, "overview");
-  await press("Standings");
+  await press("Scoreboard");
   await expect(page.getByText("126 pts").last()).toBeVisible();
   await shot(page, "podium");
   await press("Your contribution");

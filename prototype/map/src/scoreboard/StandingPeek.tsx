@@ -40,7 +40,7 @@ export function StandingPeek() {
         const settings = await api.settings();
         if (!settings) return live && set({ kind: "offline" });
         if (!settings.country || !settings.supported.includes(settings.country))
-          return live && set({ kind: "empty", title: "Standings aren’t open here yet", body: "Your captures still count on your map. Choose your area in Settings › Standings." });
+          return live && set({ kind: "empty", title: "The scoreboard isn’t open here yet", body: "Your captures still count on your map. Choose your area in Settings › Scoreboard." });
         const local = !!settings.municipality;
         const target = local ? settings.municipality! : settings.country;
         let view: StandingsView | null = await api.view(target);
@@ -49,7 +49,7 @@ export function StandingPeek() {
         if (state !== "board" && state !== "released")
           return live && set({
             kind: "empty",
-            title: state === "no_round" || state === "scheduled" ? "The next round starts soon" : state === "cancelled" ? "This round was cancelled" : "Standings are updating",
+            title: state === "no_round" || state === "scheduled" ? "The next round starts soon" : state === "cancelled" ? "This round was cancelled" : "The scoreboard is updating",
             body: roundLine(view) || "Open Frontier for the full board.",
           });
         // Page on until the rival below you appears (or the board ends).

@@ -55,7 +55,7 @@ export function ownLine(own: OwnStanding, scope: Scope): { place: string; detail
   }
   if (own.place != null)
     return { place: String(own.place), detail: "Private place", tone: "secondary" };
-  return { place: "–", detail: scope === "local" ? "Not shown in Local standings" : "Not shown in National standings", tone: "secondary" };
+  return { place: "–", detail: scope === "local" ? "Not shown on the Local scoreboard" : "Not shown on the National scoreboard", tone: "secondary" };
 }
 
 /** S05: the share of the qualifying cells already claimed, from the server's count; none once qualified. */

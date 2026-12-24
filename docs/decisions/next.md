@@ -332,6 +332,15 @@ He then approved the release of all three. **The Map restyle is not approved**, 
 
 **The shelf.** Ismar wants players to pick what they show off on their shelf: "crests, emblems, and league badges from previous season, and achivements". He approved [frames 29 to 34](../../design/places/profile/README.md#pick-what-is-on-your-shelf) the same day and decided that a season's badge is "the highest league reached". The rules are in [change 0056](../specifications/changes/0056-pick-your-shelf.json). A past league badge or an achievement is public only while its owner has it on the shelf.
 
+### 24 December 2026 · The unicorn for every beta player, Scoreboard, invitations
+
+Contract: [change 0057](../specifications/changes/0057-beta-unicorn-invites-scoreboard.json).
+
+- **Unicorn.** Ismar: "every current beta user gets the unicorn instantly when joining the game, and the others who don't have it, get it". It is a gift at any level, for as long as an operator leaves the gift on. The end of the beta takes nothing back, and new players then earn it at level 5 again.
+- **Scoreboard** replaces the word Standings on every screen. Leagues keep their name.
+- **Invitations.** Friends who are in a guild are no longer on the page for inviting friends.
+- **Continue with Apple and with Google** are the same size. Apple draws its own label at 43% of the button's height, so the height is 44 pt, which Apple recommends, and Google's label follows at 19 pt.
+
 ### 24 December 2026 · Frontier in the tab bar
 
 Ismar wants Frontier in the tab bar, because it is "the sole center of the game for people to compete on the leaderboard and be on top". He chose [option 1](../../design/places/navigation/README.md): "I agree with the first option, that goals go on the Map screen and everything else you changed with the guilds."

@@ -246,7 +246,7 @@ test("Where you play: your town on the sign, or a list, a country without standi
   // 19: a country without standings has one way on.
   await context.setGeolocation({ latitude: 45.815, longitude: 15.982, accuracy: 10 });
   await page.reload();
-  await expect(page.getByText(/Croatia has no standings yet/)).toBeVisible();
+  await expect(page.getByText(/Croatia has no scoreboard yet/)).toBeVisible();
   await expect(road).toContainText("Croatia");
   await expect(page.getByTestId("onboarding-area-pick")).toHaveCount(0);
   await expect(button(page, "Choose later")).toHaveCount(0);

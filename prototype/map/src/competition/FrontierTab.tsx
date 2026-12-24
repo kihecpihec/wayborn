@@ -1,4 +1,4 @@
-// The Frontier tab (design/places frontier and navigation): the mountain. Standings and Leagues share one screen, so the
+// The Frontier tab (design/places frontier and navigation): the mountain. Scoreboard and Leagues share one screen, so the
 // title, the tabs and the switch stay where they are while the scene and the words under it change.
 import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -20,7 +20,7 @@ import { useRead } from "./useRead";
 type Section = "local" | "national" | "league" | "guilds";
 type Group = "standings" | "leagues";
 const GROUPS: readonly { value: Group; label: string }[] = [
-  { value: "standings", label: "Standings" },
+  { value: "standings", label: "Scoreboard" },
   { value: "leagues", label: "Leagues" },
 ];
 const SCOPES: Record<Group, readonly { value: Section; label: string }[]> = {
@@ -130,7 +130,7 @@ export function FrontierScreen() {
               </View>
               {scopes.length > 1 ? (
                 <View style={styles.scopes}>
-                  <Segmented label={group === "standings" ? "Standings area" : "League race"} options={scopes} value={section} onChange={pick} />
+                  <Segmented label={group === "standings" ? "Scoreboard area" : "League race"} options={scopes} value={section} onChange={pick} />
                 </View>
               ) : null}
             </>

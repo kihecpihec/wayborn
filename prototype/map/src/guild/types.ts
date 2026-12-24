@@ -43,6 +43,8 @@ export type StaffView =
       status: "ok";
       requests: { requestId: string; name: string; look: Look; at: number }[];
       invites: { inviteId: string; name: string; look: Look }[];
+      /** Names of the player's friends who are in a guild, this one or another. Missing from an older server. */
+      inGuild?: string[];
     };
 
 /** [cell, owner's display name, mine]. Only ground inside the player's own revealed map. */

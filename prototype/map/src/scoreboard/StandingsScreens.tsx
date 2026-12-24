@@ -1,4 +1,4 @@
-// Standings agreement, area picker and Settings › Standings (design/journeys S13, S14, S16, S17/S18/S27).
+// Standings agreement, area picker and Settings › Scoreboard (design/journeys S13, S14, S16, S17/S18/S27).
 import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
@@ -57,19 +57,19 @@ export function StandingsAgreement() {
   return (
     <SheetFrame testID="standings-agreement" surface={journeys.actionSheet}>
       <View style={styles.sheet}>
-        <T variant="agreementTitle" accessibilityRole="header" style={styles.sheetTitle}>Share your standings?</T>
+        <T variant="agreementTitle" accessibilityRole="header" style={styles.sheetTitle}>Share your place?</T>
         <View style={styles.disclosure}>
-          <T variant="explanation">Others see your name, look, points and place. Local standings can reveal which municipalities you play in.</T>
+          <T variant="explanation">Others see your name, look, points and place. The Local scoreboard can reveal which municipalities you play in.</T>
         </View>
         <View style={styles.private}>
           <T variant="explanation" tone="textSuccess">Your routes, exact locations and activity times stay private.</T>
         </View>
         <Rule style={styles.sheetRule} />
         <View style={styles.switchFirst}>
-          <SwitchRow title="Local standings" detail="Shows where you play when you qualify" value={local} onChange={setLocal} />
+          <SwitchRow title="Local scoreboard" detail="Shows where you play when you qualify" value={local} onChange={setLocal} />
         </View>
         <View style={styles.switchNext}>
-          <SwitchRow title="National standings" detail={settings?.country ? countryName(settings.country) : "Your country"} value={national} onChange={setNational} />
+          <SwitchRow title="National scoreboard" detail={settings?.country ? countryName(settings.country) : "Your country"} value={national} onChange={setNational} />
         </View>
         <View style={styles.sheetNote}>
           {failed ? (
@@ -87,7 +87,7 @@ export function StandingsAgreement() {
   );
 }
 
-/** Settings › Standings (S16). Switching off hides your row at once; points and results are kept (SCOREBOARD-19). */
+/** Settings › Scoreboard (S16). Switching off hides your row at once; points and results are kept (SCOREBOARD-19). */
 export function StandingsSettingsScreen() {
   const { api, settings, set, reload } = useSettings();
   const router = useRouter();
@@ -127,12 +127,12 @@ export function StandingsSettingsScreen() {
     setNote(result?.status === "ok" ? null : result?.status === "stale" ? "Your choices changed on another device. Showing the latest." : "Couldn’t confirm the change. Try again.");
   };
   return (
-    <PushedScreen place="camp" title="Standings" testID="standings-settings" onBack={() => router.back()}>
+    <PushedScreen place="camp" title="Scoreboard" testID="standings-settings" onBack={() => router.back()}>
       {settings === undefined ? (
         <ActivityIndicator color={color.accent} />
       ) : settings === null ? (
         <View style={styles.gap}>
-          <T>Standings settings are unavailable. Check your connection.</T>
+          <T>Scoreboard settings are unavailable. Check your connection.</T>
           <Button variant="secondary" label="Try again" onPress={reload} />
         </View>
       ) : (
@@ -141,11 +141,11 @@ export function StandingsSettingsScreen() {
         <View>
           <T variant="sectionLabel" tone="textSuccess" style={styles.kicker}>Show my score in</T>
           <View style={styles.switchFirstPage}>
-            <SwitchRow title="Local standings" detail="Shows where you play when you qualify" value={settings.agreed && settings.local} disabled={busy}
+            <SwitchRow title="Local scoreboard" detail="Shows where you play when you qualify" value={settings.agreed && settings.local} disabled={busy}
               onChange={(v) => change(v, settings.national)} />
           </View>
           <View style={styles.switchNextPage}>
-            <SwitchRow title="National standings" detail={countryName(settings.country)} value={settings.agreed && settings.national} disabled={busy}
+            <SwitchRow title="National scoreboard" detail={countryName(settings.country)} value={settings.agreed && settings.national} disabled={busy}
               onChange={(v) => change(settings.local, v)} />
           </View>
           <View style={styles.pageNote}>
@@ -196,7 +196,7 @@ export function StandingsSettingsScreen() {
 }
 
 const AUDIENCE_NOTE: Record<LeagueAudience, string> = {
-  private: "Only you can see your league on your profile. This setting doesn’t change your standings.",
+  private: "Only you can see your league on your profile. This setting doesn’t change your place on the scoreboard.",
   friends: "Only friends can see your league on your profile. Your group and score stay off your profile.",
   everyone: "Anyone who can open your profile can see your league. Your group and score stay off your profile.",
 };
@@ -274,7 +274,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
     ) : settings === null ? (
       <T>Areas are unavailable. Check your connection.</T>
     ) : !settings.supported.length ? (
-      <T tone="textSecondary">Standings aren’t available in any country yet. You can still explore and capture as usual.</T>
+      <T tone="textSecondary">The scoreboard isn’t available in any country yet. You can still explore and capture as usual.</T>
     ) : !chosenCountry ? (
       <View>
         <T variant="subheading">Country</T>

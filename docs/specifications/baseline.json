@@ -297,7 +297,7 @@
       ]
     },
     "TEAM": {
-      "digest": "587dfbbcc4ac53b81463d30aead1c51c8fbf2750580ed23f73a281ac23ff81e7",
+      "digest": "6e97a280218b8aa6750087c1bc2cf4574e1788865fe1f3906a81c67bc9c9ecfc",
       "status": "planned",
       "scenarios": [
         "TEAM-01",
@@ -316,7 +316,8 @@
         "TEAM-14",
         "TEAM-15",
         "TEAM-16",
-        "TEAM-17"
+        "TEAM-17",
+        "TEAM-18"
       ]
     },
     "MODE": {
@@ -574,7 +575,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "2e0ca9f7048859359147cc23ec38f62a8edbbf59d1cab059d1e9455d74a3e126",
+      "digest": "c7f351cbe0015b87e87db86542dcd566ff3262ec927a090bf616aee05d12348b",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",
@@ -691,7 +692,7 @@
       ]
     },
     "PETS": {
-      "digest": "1ef0b3b3510668d0b6d47fbfab15874302e417fd61a5e686effc4d58561ea851",
+      "digest": "c79d1f969d6b1b066921565b8f00fbc6276d2c08f2686f1b7654ad7b550fad03",
       "status": "planned",
       "scenarios": [
         "PETS-01",
@@ -701,7 +702,8 @@
         "PETS-05",
         "PETS-06",
         "PETS-07",
-        "PETS-08"
+        "PETS-08",
+        "PETS-09"
       ]
     },
     "PET_CAPTURE": {

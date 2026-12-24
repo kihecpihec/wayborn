@@ -53,9 +53,9 @@ test("the league card says the guild's place and what the next one takes", () =>
 });
 
 test("without a seat or an answer the card never guesses a place", () => {
-  assert.deepEqual(guildRace(null), { tier: null, title: "Guild league", line: "View standings" });
+  assert.deepEqual(guildRace(null), { tier: null, title: "Guild league", line: "View league" });
   assert.equal(guildRace(league({ status: "unseated" })).line, "No seat this round");
   assert.equal(guildRace(league({ status: "pending" })).line, "Results in review");
-  assert.equal(guildRace(league({ status: "disabled" })).line, "View standings");
+  assert.equal(guildRace(league({ status: "disabled" })).line, "View league");
   assert.deepEqual(guildRace(league({ status: "released", settledTier: 3, place: 2 })), { tier: 3, title: "Gold league", line: "Finished 2nd" });
 });

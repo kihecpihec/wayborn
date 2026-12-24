@@ -246,6 +246,24 @@ describe("joining", () => {
     assert.equal(events.data!.length, 1);
   });
 
+  test("TEAM-18 friends who are in a guild are named to the staff, and only to them", async () => {
+    const lead = await player(), mate = await player(), rival = await player(), free = await player(), stranger = await player(), blocked = await player();
+    const { id } = await makeGuild(lead);
+    await join(id, lead, mate);
+    for (const other of [rival, stranger, blocked]) await makeGuild(other);
+    for (const friend of [mate, rival, free, blocked]) await befriend(lead, friend);
+    await befriend(mate, rival);
+    await rpc(blocked.client, "player_block", { p_name: lead.name });
+    const names = async () => (await rpc(lead.client, "guild_requests_view")).inGuild;
+    assert.deepEqual([...(await names())].sort(), [mate.name, rival.name].sort(), "no strangers, nobody without a guild and nobody blocked");
+    assert.deepEqual(await rpc(mate.client, "guild_requests_view"), { status: "forbidden" });
+    // The list follows: someone who left can be invited again, and the server refuses anyone who is in a guild.
+    assert.equal((await rpc(lead.client, "guild_invite", { p_name: mate.name })).status, "in_guild");
+    await rpc(rival.client, "guild_disband");
+    assert.deepEqual(await names(), [mate.name]);
+    assert.equal((await rpc(lead.client, "guild_invite", { p_name: rival.name })).status, "invited");
+  });
+
   test("joining one guild withdraws the player's other requests and invitations", async () => {
     const l1 = await player();
     const l2 = await player();

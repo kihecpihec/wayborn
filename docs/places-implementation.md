@@ -301,6 +301,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, Voic
 | All | Buttons and fields are 54 pt high instead of 50. Icons are the platform's. | As in Goals |
 | 01, 07, 08, 14 | On Android and in the browser there is no Apple button, so the gate stands up to 60 pt lower | Apple sign-in exists only on iPhone |
 | 01, 07, 08, 14 | The Google button keeps Google's own lettering | Google's rules for its button |
+| 01, 07, 08, 14 | Apple, Google and email are 44 pt high instead of 50, and the first two labels are 19 pt instead of 16 | Apple draws its own label at 43% of the height. This is the only way both look the same size. |
 | 08, 12 | The line under a good password turns green | Existing pattern |
 | 21 | In the browser the text keeps its size, so only the layout is compared | A browser has no text size setting |
 | Typing on a sign-in screen | Only the road shows behind the title, so the title never crosses the player | Not drawn |

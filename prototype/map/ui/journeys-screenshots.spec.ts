@@ -2018,7 +2018,7 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
 
   // R01: Standings, Local.
   await page.goto("/frontier");
-  await expect(page.getByRole("tab", { name: "Standings", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tab", { name: "Scoreboard", exact: true })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("standings-own")).toContainText("5 pts to take 3rd");
   await shot(page, "R01");
   // R02: National in place, under the same Standings.
@@ -2037,7 +2037,7 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
   await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
   await shot(page, "R04");
   // Each group keeps its scope: back on Standings, National is still chosen.
-  await page.getByRole("tab", { name: "Standings", exact: true }).click();
+  await page.getByRole("tab", { name: "Scoreboard", exact: true }).click();
   await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Leagues", exact: true }).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
