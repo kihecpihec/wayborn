@@ -373,7 +373,7 @@ Ismar approved [Hanan's set](../../design/places/avatar-options/README.md) and [
 - **Firefly keeper** is the new achievement for the 30 daily goals. Every collected goal catches one firefly. Of three lanterns Ismar chose "the first one just make the character cuter that hangs on the lamp post".
 - **Battery.** The player's clothes move on the map only while nothing is recorded, like the unicorn.
 
-It is [built](../places-implementation.md#clothes). It is not released: that needs Ismar's yes.
+It is [built](../places-implementation.md#clothes) and, with Ismar's yes, in the iOS beta since the same day (PR #109, update group `c2dd9a47-ec9a-47f6-9daf-c13ea7d3f42b`). The server update `202701060001` went out first. Phone checks are open.
 
 ### 24 December 2026 · A red high-top for walking goals
 

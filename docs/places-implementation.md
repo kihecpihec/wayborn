@@ -367,7 +367,7 @@ Open: no phone has shown these screens yet. Check the symbols in sunlight and wi
 | The stall | `economy/ShopScreen.tsx`, `economy/StallScene.tsx` |
 | Fireflies | `economy/Fireflies.tsx`, on Goal collected, in Statistics and on the reward page |
 
-- **Server.** `202701060001_clothes.sql` has to be on the hosted server before the app. The app asks `wardrobe_view`, which does not exist without it.
+- **Server.** `202701060001_clothes.sql` is on the hosted server since 24 December 2026, before the app (PR #109, update group `c2dd9a47-ec9a-47f6-9daf-c13ea7d3f42b`). The app asks `wardrobe_view`, which does not exist without it.
 - **Older apps** keep `economy_state` and `progression_view`. There the clothes are left out, and a worn one reads as something they can draw. Saving that back keeps the real choice.
 - **Motion.** Clothes stand still with Reduce Motion, on a screen that is not open, and on the map during an adventure. Other players' characters on the map do not move.
 
