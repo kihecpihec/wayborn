@@ -4749,9 +4749,9 @@
       "status": "planned",
       "goal": "Give every place its own music and mark confirmed moments with small sounds, without disturbing a walk, a recording or the player's own audio.",
       "rules": [
-        "Planning only. Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and awaiting Ismar's approval. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.",
+        "Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and approved there by Ismar on 25 December 2026, except the Settings frames. Not implemented. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.",
         "Six places have one approved track each: Map, campfire, market stall, peak, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.",
-        "Trial values: a track plays twice and rests for 60 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.",
+        "A track plays twice, rests for 15 seconds and slowly comes back. Trial values: it comes back over 4 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.",
         "Reward sounds wait for the server's confirmation and play the first time that result is shown on this phone. Estimates, retries, repeated answers, reopened results and restarts are silent. Closing a loop is the one local moment on a walk with its own sound, together with today's vibration, and it promises no reward.",
         "One sound at a time, by the order in audio.md. The trader speaks only when he greets the player and after a purchase, at -30 dB. The player's character has no voice. Discovered places, tabs, switches and lists have no sound.",
         "Two switches in Settings, Music and Sounds, both on at first, kept on the phone for each account. They need approved OpenPencil frames before implementation. Vibrations do not depend on them.",
@@ -4780,7 +4780,7 @@
           "id": "AUDIO-02",
           "given": "one place open for ten minutes with a track of 64 seconds",
           "when": "it plays through",
-          "then": "two plays and 60 seconds of rest alternate, and a return to the place after four minutes continues the track while a return after six starts it again",
+          "then": "two plays and 15 seconds of rest alternate, each rest ends in a 4-second fade-in, and a return to the place after four minutes continues the track while a return after six starts it again",
           "level": "domain"
         },
         {

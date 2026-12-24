@@ -374,7 +374,7 @@ Ismar: "In the guild screen where the members are add a plus button so you can a
 
 ### 25 December 2026 · Music and sounds picked
 
-Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0062](../specifications/changes/0062-audio.json). **The spec awaits his approval. Nothing is built.**
+Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0062](../specifications/changes/0062-audio.json). **The rules are approved. Nothing is built.**
 
 Decided by Ismar:
 
@@ -384,14 +384,14 @@ Decided by Ismar:
 - **Dropping a league** has its own sound, "just a soft step down".
 - **Kept from the suggestions:** no music while an adventure is paused, the player's own music or podcast keeps playing and ours waits, and the silent switch silences Wayborn. This closes the open questions of 21 December.
 
-Proposed in the spec, for Ismar to confirm:
+Then he answered the six open points and approved the rules:
 
-1. A track plays twice, then rests for a minute.
-2. Music stays off in every place during an adventure, the Shop too. Short sounds there still play.
-3. Short sounds still play over the player's own music.
-4. One sound at a time. If a goal, coins and a level-up arrive together, only the level-up is heard.
-5. Guild league results use the same two sounds as a player's own.
-6. Settings gets a Music and a Sounds switch. The frames have to be drawn and approved first.
+1. **Repeating.** "it doesnt rest for a minute but maybe 15 or 10 seconds then it slowly starts again". A track plays twice, rests for 15 seconds and slowly comes back.
+2. **Adventures.** Music stays off in every place, the Shop too. Short sounds there still play.
+3. **The player's own music.** Short sounds still play over it.
+4. **One sound at a time.** If a goal, coins and a level-up arrive together, only the level-up is heard. "i think that is okay"
+5. **Guild leagues** use the same two sounds as a player's own.
+6. **Settings** gets a Music and a Sounds switch, both on at first. The [frames](../../design/sound-and-motion/README.md#sound-in-settings--for-approval) need his approval before anything is built.
 
 ### 24 December 2026 · Streaks become a climb to the moon
 

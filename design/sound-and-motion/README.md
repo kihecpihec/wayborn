@@ -1,8 +1,24 @@
 # Sound, motion and shopkeeper · Exploration
 
-**Exploration only. Nothing here is approved for implementation.** The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). Music and sounds are picked ([PICKS.md](PICKS.md)) and written up as [AUDIO](../../docs/specifications/audio.md), awaiting approval. That spec replaces section 3 and its open questions. The shopkeeper has since been [built](../places/shop/README.md). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
+**Exploration only. Nothing here is approved for implementation.** The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). Music and sounds are picked ([PICKS.md](PICKS.md)) and written up as [AUDIO](../../docs/specifications/audio.md). Its rules are approved, its [Settings frames](#sound-in-settings--for-approval) wait for approval. That spec replaces section 3 and its open questions. The shopkeeper has since been [built](../places/shop/README.md). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
 
 Keep **Native experience. Pixelated world. Effortless interaction.** Native chrome stays native. The pixel world gets the motion and the character. Tokens come from [tokens.json](../tokens.json). Names, prices and lines in these frames are illustrative.
+
+## Sound in Settings · for approval
+
+Editable in [Sound.fig](Sound.fig). Drawn in the app's current look, with the switch and row the other Settings pages use.
+
+![Settings with a Sound row, and the Sound page in four states](review/overview.png)
+
+| Frame | State |
+| --- | --- |
+| [A1](review/A1.png) | Settings has a tenth row, Sound, after Map & display. The last row now needs a short scroll. |
+| [A2](review/A2.png) | The Sound page with both switches on, as it starts |
+| [A3](review/A3.png) | Music off |
+| [A4](review/A4.png) | Both off |
+| [A5](review/A5.png) | Large text |
+
+The Sound row says "On", "Sounds only", "Music only" or "Off". The page needs no loading, error or offline state, because the switches live on the phone.
 
 ## 1 · Shopkeeper (SK)
 

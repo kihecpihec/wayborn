@@ -1,6 +1,6 @@
 # Music and sounds
 
-Contract `audio-v1` for [AUDIO](FEATURES.md). **Written for approval. Nothing is built.** The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) lists what is decided and what this page proposes.
+Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules approved by Ismar on 25 December 2026. Nothing is built.** The [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--for-approval) are drawn and still need approval. The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
 
 Every place has its own music. The walk is quiet. Small sounds mark the moments that matter.
 
@@ -18,7 +18,7 @@ Every place has its own music. The walk is quiet. Small sounds mark the moments 
 Sign-in is silent. Sheets, Settings, the inbox and any screen not listed keep the music of the place they were opened from.
 
 - **During an adventure there is no music anywhere in the app.** It fades out over 1.6 seconds when the player taps Play and stays off while Wayborn looks for GPS, records, is paused or was interrupted. It comes back when the adventure is finished or discarded.
-- **Repeating.** A track plays twice, then rests for 60 seconds, then plays twice again. The campfire keeps crackling during the rest. *Trial values.*
+- **Repeating.** A track plays twice, rests for 15 seconds, then slowly comes back over 4 seconds and plays twice again. The campfire keeps crackling during the rest. *The 4 seconds are a trial value.*
 - **Changing places.** The old track fades out and the new one fades in over 0.7 seconds, once the player has stayed for one second. Back within five minutes, a track continues where it stopped. *Trial values.*
 - **Big moments.** The music drops to a quarter of its volume while a level-up or a league result sounds.
 
@@ -97,6 +97,5 @@ Targets under `prototype/map/src`: a new `audio/` folder with one provider above
 
 ## Before anyone builds
 
-1. Ismar approves this page, including the trial values.
-2. The switches in Settings are drawn in OpenPencil, in every state, and approved. No other screen changes.
-3. Hanan reviews the recording and battery test (AUDIO-12).
+1. Ismar approves the drawn Settings frames. No other screen changes.
+2. Hanan reviews the recording and battery test (AUDIO-12).

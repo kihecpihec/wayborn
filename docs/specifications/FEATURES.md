@@ -1633,9 +1633,9 @@ Goal: Give every place its own music and mark confirmed moments with small sound
 
 Rules:
 
-- Planning only. Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and awaiting Ismar's approval. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.
+- Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and approved there by Ismar on 25 December 2026, except the Settings frames. Not implemented. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.
 - Six places have one approved track each: Map, campfire, market stall, peak, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.
-- Trial values: a track plays twice and rests for 60 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.
+- A track plays twice, rests for 15 seconds and slowly comes back. Trial values: it comes back over 4 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.
 - Reward sounds wait for the server's confirmation and play the first time that result is shown on this phone. Estimates, retries, repeated answers, reopened results and restarts are silent. Closing a loop is the one local moment on a walk with its own sound, together with today's vibration, and it promises no reward.
 - One sound at a time, by the order in audio.md. The trader speaks only when he greets the player and after a purchase, at -30 dB. The player's character has no voice. Discovered places, tabs, switches and lists have no sound.
 - Two switches in Settings, Music and Sounds, both on at first, kept on the phone for each account. They need approved OpenPencil frames before implementation. Vibrations do not depend on them.
@@ -1650,7 +1650,7 @@ Dependencies: BACKGROUND, WALLET, GOALS, PROGRESSION, LEAGUES, PET_CAPTURE.
 Acceptance scenarios:
 
 - **AUDIO-01** (ui): Given the Map track playing on the idle Map; when an adventure starts, records, pauses, continues and finishes while the player visits all five tabs; then the music fades out at the start, no place plays music until the finish and the place on screen then plays its own track.
-- **AUDIO-02** (domain): Given one place open for ten minutes with a track of 64 seconds; when it plays through; then two plays and 60 seconds of rest alternate, and a return to the place after four minutes continues the track while a return after six starts it again.
+- **AUDIO-02** (domain): Given one place open for ten minutes with a track of 64 seconds; when it plays through; then two plays and 15 seconds of rest alternate, each rest ends in a 4-second fade-in, and a return to the place after four minutes continues the track while a return after six starts it again.
 - **AUDIO-03** (ui): Given both switches on and a second account on the phone; when the first account turns Music off and the app restarts; then its music stays off, its sounds and vibrations stay on and the second account keeps both.
 - **AUDIO-04** (device): Given a podcast playing in another app; when the player opens Wayborn, visits every place and buys an item; then the podcast never stops or gets quieter, no Wayborn music plays and the purchase sounds.
 - **AUDIO-05** (device): Given an iPhone on silent and an Android phone on vibrate; when music and sounds would play; then both phones stay silent and the vibrations still work.

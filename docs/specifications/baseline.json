@@ -755,7 +755,7 @@
       ]
     },
     "AUDIO": {
-      "digest": "69674b53da4b7b64b594c7adfdba08558b0aebe043ee02b2e87930e846e2c294",
+      "digest": "1e298ff908e59c3855fa7dc14657842a414c185ba5b06a106b3da8b18e7666d2",
       "status": "planned",
       "scenarios": [
         "AUDIO-01",
