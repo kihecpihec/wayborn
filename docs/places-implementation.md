@@ -11,7 +11,7 @@
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
 | Market stall | Shop, from Profile | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
 | Road into the world | Signing in and onboarding | In the iOS beta since 24 December 2026 with the season start and the Shop button on the Profile (PR #101, update group `e628e7f0-9fae-4b4c-9d4c-76dc21a815d3`), phone checks open |
-| Just the symbols | Map, sending an adventure and the unicorn's trip | Built 24 December 2026, not released. Waits for approval. |
+| Just the symbols | Map, sending an adventure and the unicorn's trip | In the iOS beta since 24 December 2026 (PR #106, update group `c45cb81e-1c11-489a-9c8e-4ede78988f7e`), phone checks open |
 
 ## Shared by every place
 
@@ -353,3 +353,30 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | Large text | The Journal lists start, end and times as rows | A line with three times does not fit |
 
 Open: no phone has shown these screens yet. Check the symbols in sunlight and with gloves, the paused evening, VoiceOver and TalkBack over the bubbles, larger text, Reduce Motion, and an adventure with a real pause.
+
+## Clothes
+
+[Hanan's set](../design/places/avatar-options/README.md) and [the animated pieces](../design/places/clothes/README.md), with [change 0060](specifications/changes/0060-clothes-and-fireflies.json). [Evidence](evidence/clothes/README.md).
+
+| What | Where |
+| --- | --- |
+| The art | `tools/buildClothesArt.py` turns the approved design scripts into `avatar/clothes.generated.ts` and the moving sheets in `assets/clothes`. Tests compare the app with the scripts pixel for pixel. |
+| A character that moves | `avatar/Character.tsx`, `avatar/Sheet.tsx`. Every screen that shows the character large uses it. |
+| On the map | `mapSheet` in `avatar/spriteUris.ts`, `map/mapDocument.ts` |
+| Wardrobe and hair | `economy/CustomizeScreen.tsx`, `economy/HairRow.tsx`, `places/Tent.tsx` |
+| The stall | `economy/ShopScreen.tsx`, `economy/StallScene.tsx` |
+| Fireflies | `economy/Fireflies.tsx`, on Goal collected, in Statistics and on the reward page |
+
+- **Server.** `202701060001_clothes.sql` has to be on the hosted server before the app. The app asks `wardrobe_view`, which does not exist without it.
+- **Older apps** keep `economy_state` and `progression_view`. There the clothes are left out, and a worn one reads as something they can draw. Saving that back keeps the real choice.
+- **Motion.** Clothes stand still with Reduce Motion, on a screen that is not open, and on the map during an adventure. Other players' characters on the map do not move.
+
+| Drawn | Difference | Reason |
+| --- | --- | --- |
+| Customize, the straw hat | Third is a different hat: the headscarf | It is free, so everyone has it |
+| The Shop row in Customize | Gone | Shop stands beside Customize on the Profile since the same day |
+| Shop, the rail | Clothes hang at 4 points a pixel where they fit, and smaller where they do not | So the wide ones clear their hooks and price |
+| Statistics | Achievements without clothes show their goal icon | So every line starts at the same place |
+| Map | The canvas is two pixels wider | The left wing was cut |
+
+Open: no phone has shown any of this. Check the smoothness of the cape, wings and rain, the battery with the map open, Reduce Motion, VoiceOver and TalkBack on the lantern and the wardrobe, and an update from an app that wears an older look.

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { itemIcon, largeSprite, type Wearing } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
+import { itemIcon, type Wearing } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import { LoosePin, PaperTrack, SignArm, pixelated } from "../places/Paper";
@@ -100,10 +101,7 @@ export const crossroads = (look: Wearing, away: boolean): { art: PlaceArt; groun
   ground: places.grass,
   art: {
     source: require("../../assets/places/goals/crossroads.png"), width: 390, height: 846, anchor: 153, above: places.skyTop, scrolls: true,
-    children: (scale) => away ? null : (
-      <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors
-        style={[{ position: "absolute", left: 226 * scale, top: 593 * scale, width: 63 * scale, height: 78 * scale }, pixelated]} />
-    ),
+    children: (scale) => (away ? null : <Character look={look} cell={3 * scale} left={226 * scale} top={593 * scale} />),
   },
 });
 

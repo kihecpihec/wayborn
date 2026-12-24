@@ -3,8 +3,9 @@
 // simply there.
 import { useEffect, useRef, useState } from "react";
 import { Animated, Easing, Image, Platform, StyleSheet, Text, View, type ImageSourcePropType } from "react-native";
-import { itemCells } from "../avatar/itemCells";
-import { itemIcon, largeSprite, type Wearing } from "../avatar/sprites";
+import { hangingCell, itemCells } from "../avatar/itemCells";
+import { Character } from "../avatar/Character";
+import { itemIcon, type Wearing } from "../avatar/sprites";
 import { at } from "../places/Camp";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
@@ -78,7 +79,11 @@ function InTheMirror({ look, hops }: { look: Wearing; hops: number }) {
       up.setValue(0);
     };
   }, [hops, reduce, scale, up]);
-  return <Animated.Image testID="in-the-mirror" source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[at(scale, 55, 404, 84, 104), pixelated, { transform: [{ translateY: up }] }]} />;
+  return (
+    <Animated.View testID="in-the-mirror" style={[at(scale, 55, 404, 84, 104), { transform: [{ translateY: up }] }]}>
+      <Character look={look} cell={4 * scale} />
+    </Animated.View>
+  );
 }
 
 /** His words come in ten steps, half a second in all. */
@@ -149,7 +154,7 @@ export function Flight({ id, slot, hook, back, onEnd }: { id: string; slot: Cosm
     motion.start(({ finished }) => finished && done.current());
     return () => motion.stop();
   }, [way, back]);
-  const size = itemCells(id) * 4 * scale;
+  const size = itemCells(id) * hangingCell(id) * scale;
   const [x, y] = [BODY[slot][0] * scale, (BODY[slot][1] - HEADER_END) * scale];
   return (
     <Animated.Image source={itemIcon(id)} resizeMode="contain" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" accessibilityIgnoresInvertColors

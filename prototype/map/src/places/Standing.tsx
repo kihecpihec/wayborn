@@ -3,8 +3,7 @@ import { useEffect, useState } from "react";
 import { Image, type ImageSourcePropType } from "react-native";
 import { useIsFocused } from "expo-router";
 import { normalizeAvatar } from "../avatar/appearance";
-import { largeSprite } from "../avatar/sprites";
-import { BLINK, blinkUri, breathUri } from "../avatar/spriteUris";
+import { Character } from "../avatar/Character";
 import { BEAT_MS, type Rest } from "../guild/hall";
 import { useReduceMotion } from "../ui";
 import { useRecording } from "../WalkSession";
@@ -35,17 +34,5 @@ export function Piece({ source, box, shown = true }: { source: ImageSourcePropTy
 /** One person. `x` is their middle; every pose stays mounted while the scene moves, so none loads late. */
 export function Standing({ look: worn, x, feet, px, rest, moving }: { look: unknown; x: number; feet: number; px: number; rest: Rest; moving: boolean }) {
   const look = normalizeAvatar(worn ?? {});
-  return (
-    <Figure look={look} x={x} feet={feet} px={px} drawWearer={({ left, top, cell }) => {
-      const whole = { position: "absolute" as const, left, top, width: 21 * cell, height: 26 * cell };
-      const eyes = { position: "absolute" as const, left: left + BLINK.x * cell, top: top + BLINK.y * cell, width: BLINK.width * cell, height: BLINK.height * cell };
-      return (
-        <>
-          <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, rest === "breath" && { opacity: 0 }]} />
-          {moving ? <Image source={{ uri: breathUri(look) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, rest !== "breath" && { opacity: 0 }]} /> : null}
-          {moving ? <Image source={{ uri: blinkUri(look) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[eyes, pixelated, rest !== "blink" && { opacity: 0 }]} /> : null}
-        </>
-      );
-    }} />
-  );
+  return <Figure look={look} x={x} feet={feet} px={px} drawWearer={(box) => <Character look={look} {...box} pose={rest} alive={moving} />} />;
 }

@@ -3,18 +3,25 @@
 import {seasonIcon} from "../competition/art";
 import type { ImageSourcePropType } from "react-native";
 import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from "./appearance";
-import type { Character } from "./character";
-import { composedLargeUri, faceUri, portraitUri, isShipped, miniUri } from "./spriteUris";
+import { movingPieces, type Character } from "./character";
+import { composedLargeUri, faceUri, portraitUri, isShipped, miniUri, stillUri } from "./spriteUris";
+import { CLOTHES_ICONS } from "./clothesSources.generated";
 import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
 import { EARNED_ICONS } from "../showcase/sources.generated";
 
 /** A look, with the personal character when it is not the shipped one. */
 export type Wearing = Look & Partial<Character>;
 
-/** Full character, 336 x 416 px. */
+/** Full character, 336 x 416 px, without what moves beside it. Screens draw it with avatar/Character.tsx. */
 export const largeSprite = (look: Wearing): ImageSourcePropType => {
   const avatar = normalizeAvatar(look);
   return isShipped(avatar) ? largeSources[lookKey(normalizeLook(avatar))] : { uri: composedLargeUri(avatar) };
+};
+
+/** The character held still and cut to their 21 x 26 cells, for the round portraits. */
+export const stillSprite = (look: Wearing): ImageSourcePropType => {
+  const avatar = normalizeAvatar(look);
+  return movingPieces(avatar).length ? { uri: stillUri(avatar) } : largeSprite(avatar);
 };
 
 /** Map-scale character, 130 x 150 px. */
@@ -31,4 +38,4 @@ export const faceSprite = (look: Wearing): ImageSourcePropType => ({ uri: faceUr
 
 /** Square wardrobe/shop icon; an unknown id shows the default hat. */
 export const itemIcon = (itemId: string): ImageSourcePropType =>
-  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : Object.hasOwn(EARNED_ICONS, itemId) ? EARNED_ICONS[itemId] : seasonIcon(itemId) ? {uri:seasonIcon(itemId)!} : itemSources[DEFAULT_LOOK.head];
+  Object.hasOwn(itemSources, itemId) ? itemSources[itemId] : Object.hasOwn(CLOTHES_ICONS, itemId) ? CLOTHES_ICONS[itemId] : Object.hasOwn(EARNED_ICONS, itemId) ? EARNED_ICONS[itemId] : seasonIcon(itemId) ? {uri:seasonIcon(itemId)!} : itemSources[DEFAULT_LOOK.head];

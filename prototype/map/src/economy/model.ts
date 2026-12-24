@@ -59,6 +59,10 @@ export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">
 const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
 export { formatDistance };
 
+/** "Firefly keeper": the lantern is the player's with this many daily goals collected. The server decides. */
+export const FIREFLIES = 30;
+export const FIREFLY_KEEPER = "firefly_keeper";
+
 type AchievementProgress = { metric: string; target: number; progress: number; description: string; unlockedAt: number | null };
 
 /** An unfinished achievement's figure ("84.6 / 100 km"), or a finished one's target ("First adventure"). */
@@ -72,6 +76,7 @@ export function achievementLine(a: AchievementProgress): string {
     if (a.metric === "captures") return first ? "First loop" : `${grouped(a.target)} loops`;
     if (a.metric === "places") return `${grouped(a.target)} places`;
     if (a.metric === "level") return `Level ${a.target}`;
+    if (a.metric === "daily_goals") return `${grouped(a.target)} fireflies`;
     if (a.metric === "distance_m") return summaryDistance(a.target);
     return a.description.replace(/\.$/, "");
   }
@@ -79,6 +84,7 @@ export function achievementLine(a: AchievementProgress): string {
   const value = `${grouped(done)} / ${grouped(a.target)}`;
   if (a.metric === "adventures") return `${value} adventures`;
   if (a.metric === "places") return `${value} places`;
+  if (a.metric === "daily_goals") return `${value} fireflies`;
   if (a.metric === "captures") return `${value} loops`;
   if (a.metric === "level") return `Level ${value}`;
   // A target the app has no unit for keeps its full description, so nothing is guessed.

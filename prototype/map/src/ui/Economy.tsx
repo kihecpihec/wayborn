@@ -385,11 +385,12 @@ const styles = StyleSheet.create({
   optionSmall: { width: 79, gap: 4 },
   optionLarge: { flex: 1, gap: 6 },
   // design/journeys P02, P03: 79 × 68 tiles (r13) with a 62 pt portrait 3 from the top; the chosen one is raised.
-  optionTile: { borderRadius: 13, backgroundColor: color.surfaceRaised, alignItems: "center" },
-  optionTileSmall: { width: 79, height: 68, paddingTop: 3 },
+  optionTile: { borderRadius: 13, backgroundColor: color.surfaceRaised, alignItems: "center", overflow: "hidden" },
+  optionTileSmall: { width: 79, height: 68, justifyContent: "flex-end" },
   optionTileLarge: { height: 100, justifyContent: "center" },
   optionChosen: { backgroundColor: color.surfaceSelected },
-  portraitSmall: { width: 62, height: 62 },
+  // 21 x 17 drawn pixels at 3 pt, standing on the tile's edge.
+  portraitSmall: { width: 63, height: 51 },
   portraitLarge: { width: 85, height: 85 },
   // design/journeys 21, P02: 34 pt discs every 57 pt; the chosen one sits in a 42 pt white disc.
   swatchTarget: { width: 57, height: 42, alignItems: "center", justifyContent: "center" },

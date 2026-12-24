@@ -2,7 +2,7 @@
 // player's tent, Backdrops at their camp. A choice only previews; Profile and the Map change after the server saves. One
 // Save and one Reset cover all three.
 import { useEffect, useState, type ReactNode } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { BARE_HEAD, type Look } from "../avatar/appearance";
 import {
@@ -13,9 +13,11 @@ import {
   type Avatar,
   type Character,
 } from "../avatar/character";
-import { portraitUri } from "../avatar/spriteUris";
+import { cellFor, onRail } from "../avatar/itemCells";
+import { hairUri } from "../avatar/spriteUris";
 import { PlaceRow, ShelfLabel, campArt, campGround } from "../places/Camp";
 import { GearArt } from "../places/Gear";
+import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
 import { tentArt } from "../places/Tent";
 import { AppText, Button, Capsule, Icon, InfoNotice, OptionTile, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
@@ -25,6 +27,7 @@ import { BACKDROPS, type BackdropId } from "../progression/rules";
 import { knownPet, type PetId } from "../pets/art";
 import { PetImage } from "../pets/PetArt";
 import { useEconomy } from "./EconomyProvider";
+import { HairRow } from "./HairRow";
 import { SLOTS, SLOT_LABELS, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { CosmeticSlot } from "./types";
@@ -46,6 +49,8 @@ export function CustomizeScreen() {
   const [scene, setScene] = useState<BackdropId | null>(() => BACKDROPS.find((id) => id === params.backdrop) ?? null);
   const [part, setPart] = useState<Part>("body");
   const [slot, setSlot] = useState<CosmeticSlot | "pet">(params.section === "pet" ? "pet" : "head");
+  /** The last thing taken off in each slot: it hangs on the rail before anything else. */
+  const [takenOff, setTakenOff] = useState<Partial<Look>>({});
   /** The previewed pet; undefined shows the saved one, null is "No pet". */
   const [petChoice, setPetChoice] = useState<PetId | null | undefined>(undefined);
   const [saving, setSaving] = useState(false);
@@ -78,10 +83,12 @@ export function CustomizeScreen() {
     setError(null);
     setJustSaved(false);
     setChanges((current) => ({ ...current, [key]: value }));
+    if ((key === "head" || key === "outfit" || key === "pack") && preview[key] !== value) setTakenOff((current) => ({ ...current, [key]: preview[key] }));
   };
 
   const reset = () => {
     setChanges({});
+    setTakenOff({});
     setScene(null);
     setPetChoice(undefined);
     setError(null);
@@ -125,9 +132,6 @@ export function CustomizeScreen() {
     );
   };
 
-  /** A portrait with one option applied, drawn with the rest of the preview and a bare head. */
-  const tile = (key: keyof Character, id: string, size: 3 | 5 = 3) => portraitUri({ ...preview, [key]: id, head: BARE_HEAD }, size);
-
   // design/journeys P02, P03: one row of 79 pt tiles, 10 apart; more options scroll sideways.
   const tiles = (key: keyof Character, ids: readonly string[], testPrefix: string) => (
     <Appear key={key}>
@@ -136,7 +140,7 @@ export function CustomizeScreen() {
           <OptionTile
             key={id}
             testID={`${testPrefix}-${id}`}
-            source={{ uri: tile(key, id) }}
+            source={{ uri: hairUri({ ...preview, [key]: id }) }}
             label={(OPTION_NAMES[key] as Record<string, string>)[id]}
             selected={preview[key] === id}
             onPress={() => choose(key, id as never)}
@@ -171,11 +175,14 @@ export function CustomizeScreen() {
     if (!sceneOwned) setScene(null);
   };
 
-  /** Owned pieces of the chosen kind that aren't worn hang on the rail. */
-  const rail = owned.filter((item) => item.id !== preview[gear]).slice(-2).map((item) => item.id);
+  /** Owned pieces of the chosen kind that aren't worn hang on the rail: what just came off, the saved one, then the newest. */
+  const mine = owned.map((item) => item.id).reverse();
+  const rail = onRail([...new Set([takenOff[gear], saved[gear], ...mine])].filter((id): id is string => !!id && id !== BARE_HEAD && id !== preview[gear] && mine.includes(id)));
+  // Hair is chosen with the head bare. The hat that is worn waits on the chest.
+  const choosingHair = section === "appearance" && part === "hair";
   const atCamp = section === "backdrops" || (section === "equipment" && slot === "pet");
   const art = (anchor: number) => atCamp ? campArt({ look: preview, backdrop: shownScene, shelf: economy.shelf, pet: shownPet }, anchor)
-    : tentArt({ look: preview, rail: section === "equipment" ? rail : undefined, anchor });
+    : tentArt({ look: choosingHair ? { ...preview, head: BARE_HEAD } : preview, rail: section === "equipment" ? rail : undefined, chest: choosingHair && preview.head !== BARE_HEAD ? preview.head : null, anchor });
 
   // 20: a failed save keeps the preview in the scene and offers to retry or discard it.
   if (error && !lockedScene)
@@ -261,7 +268,7 @@ export function CustomizeScreen() {
                 </>
               ) : part === "hair" ? (
                 <>
-                  {tiles("hair", CHARACTER_OPTIONS.hair, "hair")}
+                  <HairRow look={preview} onChoose={(id) => choose("hair", id)} />
                   {heading("Hair color", true)}
                   {swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}
                 </>
@@ -320,7 +327,10 @@ export function CustomizeScreen() {
                             haptics.selection();
                             choose(gear as keyof Look, item.id);
                           }}>
-                          <GearArt id={item.id} cell={4} />
+                          {item.id === BARE_HEAD
+                            // Their own hair says what they get back.
+                            ? <Image source={{ uri: hairUri(preview, 4) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.ownHair, pixelated]} />
+                            : <GearArt id={item.id} cell={cellFor(item.id, 4, 100)} />}
                         </ItemTile>
                       );
                     })}
@@ -336,7 +346,7 @@ export function CustomizeScreen() {
             </>
           )}
           {lockedScene || !economy.state ? null : (
-            <View style={styles.actions}>
+            <View style={[styles.actions, choosingHair && styles.actionsClose]}>
               <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={[styles.action, styles.grow]} />
               <Button variant="secondary" label="Reset" disabled={(!changed && !scene) || saving} onPress={reset} style={[styles.action, styles.quiet, styles.reset]} />
             </View>
@@ -386,11 +396,15 @@ const styles = StyleSheet.create({
   item: { width: 110 },
   card: { height: 86, borderRadius: 12, backgroundColor: placeThemes.camp.surface, alignItems: "center", justifyContent: "center", overflow: "hidden" },
   cardChosen: { backgroundColor: placeThemes.camp.button },
+  /** 21 x 17 drawn pixels at 4 pt, standing on the tile's edge. */
+  ownHair: { position: "absolute", bottom: 0, width: 84, height: 68 },
   itemName: { marginTop: 6 },
   equipped: { position: "absolute", right: 6, top: 6 },
   tilesRule: { marginTop: 19, marginBottom: 5 },
   // Save 244 and Reset 96 at 684; 20: Try again at 564 and Discard preview at 626.
   actions: { flexDirection: "row", gap: 10, marginTop: "auto", paddingTop: 16 },
+  // The hair groups take the room above it.
+  actionsClose: { paddingTop: 8 },
   action: { minHeight: 50 },
   quiet: { backgroundColor: placeThemes.camp.surface },
   reset: { width: 96, paddingHorizontal: 8 },

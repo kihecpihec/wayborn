@@ -823,6 +823,8 @@ test("Page 07: Collected, completed goals, replace pin (69, 50, 71)", async ({ p
     await goals(page);
     await page.getByTestId("collect-daily_distance").filter({ visible: true }).click();
     await page.getByTestId("collected-screen").getByRole("button", { name: "Done" }).click();
+    // Done goes back in the browser's history; opening the next page before that has happened would be undone.
+    await expect(page.getByTestId("collected-screen")).toHaveCount(0);
     await goals(page, "/goals/history", "history-screen");
     await expect(page.getByTestId("history-xp")).toContainText("+100");
     await shot(page, "50");
@@ -962,7 +964,7 @@ test("Page 09: Level, offline, roadmap, level gear (17, 64, 18, P01)", async ({ 
   expect((await admin.from("progress").upsert({ user_id: me, xp: 18_360 }, { onConflict: "user_id" })).error).toBeNull();
   expect((await admin.rpc("progression_activate")).error).toBeNull();
   try {
-    const view = "**/rest/v1/rpc/progression_view";
+    const view = "**/rest/v1/rpc/wardrobe_view";
     await page.route(view, (route) => route.abort());
     await page.goto("/profile/level");
     await expect(page.getByTestId("progress-offline").filter({ visible: true })).toBeVisible({ timeout: 30_000 });

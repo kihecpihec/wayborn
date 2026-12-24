@@ -3,7 +3,8 @@ import { Animated, Image, StyleSheet, View } from "react-native";
 import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, Tap, usePlaceTheme, type IconName } from "../ui";
 import { PlayerPortrait } from "../social/parts";
 import { Emblem } from "../guild/parts";
-import { composedLargeUri, faceUri } from "../avatar/spriteUris";
+import { Character } from "../avatar/Character";
+import { faceUri } from "../avatar/spriteUris";
 import { dawn, dusk, crown } from "./art";
 import type { EmblemId } from "../guild/types";
 export type Entry = {
@@ -155,7 +156,7 @@ export function ContributionRow({ name, look, score, mine }: { name: string; loo
 export function Sprite({ entry, size = 32, full = false }: { entry: Entry; size?: number; full?: boolean }) {
   if (entry.emblem) return <Emblem id={entry.emblem} width={size} />;
   return full ? (
-    <Image source={{ uri: composedLargeUri(entry.look) }} style={{ width: size, height: (size * 26) / 21 }} />
+    <Character look={entry.look} cell={size / 21} still />
   ) : (
     <AvatarPortrait size={size} source={{ uri: faceUri(entry.look) }} />
   );

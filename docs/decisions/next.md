@@ -363,9 +363,21 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 24 December 2026 · Clothes, hair and no hat
+
+Ismar approved [Hanan's set](../../design/places/avatar-options/README.md) and [eight animated pieces](../../design/places/clothes/README.md) with their prices: "I agree with everything you said." and "I really like them and the prices are good". The rules are in [change 0060](../specifications/changes/0060-clothes-and-fireflies.json).
+
+- **Free for everyone.** All 21 hairstyles, "No hat", the headscarf and the Trail skirt.
+- **In the Shop.** Twelve pieces from 100 to 600 coins. Four of them move.
+- **From goals.** The first loop gives the Spark runner, 50 adventures the Wind cape, 5,000 places the Map poncho, and 30 collected daily goals the Firefly lantern. Whoever has the achievement already receives the piece with the update.
+- **Firefly keeper** is the new achievement for the 30 daily goals. Every collected goal catches one firefly. Of three lanterns Ismar chose "the first one just make the character cuter that hangs on the lamp post".
+- **Battery.** The player's clothes move on the map only while nothing is recorded, like the unicorn.
+
+It is [built](../places-implementation.md#clothes). It is not released: that needs Ismar's yes.
+
 ### 24 December 2026 · A red high-top for walking goals
 
-Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf stays as it was approved.
+Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf stays as it was approved. It is in the iOS beta since the same day (PR #107, update group `f0d0b106-103c-4222-aabc-49946f66d81d`).
 
 ### 24 December 2026 · The Map in symbols, and cells everywhere
 
@@ -376,7 +388,7 @@ Ismar chose the first of three open styles: "I like A the most, the goals should
 - **Campfire.** It stays the place where an adventure is sent. It now shows the start, the end, the active and paused time, and the average pace or speed.
 - **Cells.** Ground is a number of cells on every screen, never m² or ha ([change 0058](../specifications/changes/0058-cells-and-times.json)).
 
-This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and waits for Ismar's yes before a release.
+This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and, with Ismar's yes, in the iOS beta since the same day (PR #106, update group `c45cb81e-1c11-489a-9c8e-4ede78988f7e`).
 
 ### 24 December 2026 · Frontier in the tab bar
 

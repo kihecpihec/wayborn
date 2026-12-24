@@ -4,8 +4,9 @@
 import { useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View, type LayoutRectangle } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { itemCells } from "../avatar/itemCells";
-import { itemIcon, miniSprite } from "../avatar/sprites";
+import { hangingCell, isClothes, itemCells, itemHeight } from "../avatar/itemCells";
+import { MapTile } from "../avatar/Character";
+import { itemIcon, type Wearing } from "../avatar/sprites";
 import { useStackLink } from "../navigation/useStackLink";
 import { PushedScreen } from "../navigation/TabScreen";
 import { PlaceRow, at } from "../places/Camp";
@@ -197,7 +198,10 @@ function Goods({ goods, boxes, onScrolled, all, isOwned, balance, chosen, busy, 
           const price = entry.price ?? 0;
           const short = owned ? 0 : shortfall(price, balance);
           const cells = itemCells(entry.id);
-          const size = cells * 4 * scale;
+          const cell = hangingCell(entry.id);
+          const size = cells * cell * scale;
+          // Clothes start at the hook. Hats hang a little higher, so a wide brim clears its tag.
+          const middle = isClothes(entry.id) ? Math.min(40, 56 - (itemHeight(entry.id) * cell) / 2) : cells > 21 ? 38 : cells > 17 ? 36 : 30;
           const on = chosen === entry.id;
           return (
             <Tap key={entry.id} testID={`shop-${entry.id}`} press="control" disabled={busy} accessibilityRole="button" accessibilityHint="Tries it on in the mirror"
@@ -208,9 +212,8 @@ function Goods({ goods, boxes, onScrolled, all, isOwned, balance, chosen, busy, 
               style={[styles.thing, { height: RAIL[3] * scale, minWidth: wide || long(entry) ? 110 : 95 }]}>
               <View style={styles.hook} />
               <View style={styles.hanging}>
-                {/* Hats hang a little higher, so a wide brim clears its tag. */}
                 <Image source={itemIcon(entry.id)} resizeMode="contain" accessibilityIgnoresInvertColors
-                  style={[{ width: size, height: size, marginBottom: (cells > 21 ? 38 : cells > 17 ? 36 : 30) * scale - size / 2 }, pixelated, offHook(entry.id) && styles.gone]} />
+                  style={[{ width: size, height: size, marginBottom: middle * scale - size / 2 }, pixelated, offHook(entry.id) && styles.gone]} />
               </View>
               <View style={[styles.tag, on && styles.tagOn]}>
                 <AppText variant="nameTag" tone="textInk" chrome numberOfLines={1}>{entry.name}</AppText>
@@ -229,7 +232,7 @@ function Goods({ goods, boxes, onScrolled, all, isOwned, balance, chosen, busy, 
 
 /** The words and the one action under the stall. */
 function Counter({ view, item, look, bottom, onTakeOff, onBuy, onWear, onShort, onCollection, onCoins, onGoals }: {
-  view: StallView; item: CatalogItem | null; look: Parameters<typeof miniSprite>[0]; bottom: PlaceBottom;
+  view: StallView; item: CatalogItem | null; look: Wearing; bottom: PlaceBottom;
   onTakeOff: () => void; onBuy: () => void; onWear: () => void; onShort: () => void; onCollection: () => void; onCoins: () => void; onGoals: () => void;
 }) {
   const large = useLargeText();
@@ -245,9 +248,7 @@ function Counter({ view, item, look, bottom, onTakeOff, onBuy, onWear, onShort, 
         <View style={styles.now} testID="trying-on" accessible accessibilityLiveRegion="polite"
           // His line comes once, after the words.
           accessibilityLabel={`${view.title}. ${view.note}. The trader says: ${view.says.replaceAll("\n", " ")}`}>
-          <View style={styles.map}>
-            <Image source={miniSprite(look)} resizeMode="contain" accessibilityIgnoresInvertColors style={[styles.mini, pixelated]} />
-          </View>
+          <MapTile look={look} />
           <View style={styles.words}>
             <AppText variant="gearTitle">{view.title}</AppText>
             <AppText variant="stripLine" tone={view.good ? "textSuccess" : "textSecondary"} testID="trying-note">{view.note}</AppText>
@@ -309,8 +310,6 @@ const styles = StyleSheet.create({
   under: { pointerEvents: "box-none" },
   what: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
   now: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
-  map: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: places.mapGrass },
-  mini: { width: 36, height: 42 },
   words: { flex: 1, gap: 1 },
   takeOff: { minHeight: 44, borderRadius: 14, paddingHorizontal: 14, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.market.surface },
   action: { minHeight: 50 },

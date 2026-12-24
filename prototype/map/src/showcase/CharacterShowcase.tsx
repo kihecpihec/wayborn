@@ -4,8 +4,9 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from "react";
 import { AppState, Image, StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused } from "expo-router";
-import { BARE_HEAD, normalizeAvatar } from "../avatar/appearance";
-import { largeSprite, type Wearing } from "../avatar/sprites";
+import { normalizeAvatar } from "../avatar/appearance";
+import { Character } from "../avatar/Character";
+import type { Wearing } from "../avatar/sprites";
 import type { Palettes } from "../avatar/character";
 import { idleEffects } from "../progression/model";
 import { BACKDROPS, BACKDROP_NAMES, type BackdropId } from "../progression/rules";
@@ -150,14 +151,8 @@ export function CharacterShowcase({
       ) : null}
       {behind}
       {width && wearer ? drawWearer ? drawWearer({ left: charLeft, top: charTop, cell }) : (
-        <Image
-          source={largeSprite(bareHead ? { ...avatar, head: BARE_HEAD } : avatar)}
-          resizeMode="stretch"
-          accessibilityRole="image"
-          accessibilityLabel={scenery ? `${label}. ${BACKDROP_NAMES[slug]} backdrop` : label}
-          style={{ position: "absolute", left: charLeft, top: charTop, width: 21 * cell, height: 26 * cell }}
-          accessibilityIgnoresInvertColors
-        />
+        <Character look={avatar} bareHead={bareHead} still={still || !active} cell={cell} left={charLeft} top={charTop}
+          label={scenery ? `${label}. ${BACKDROP_NAMES[slug]} backdrop` : label} />
       ) : null}
       {children}
     </View>

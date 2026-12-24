@@ -2,18 +2,17 @@
 // season, what you set out with, and the Founder's Crown. The server confirms what
 // is owned and what is worn; a failed save leaves the saved look as it is.
 import { useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { miniSprite } from "../avatar/sprites";
+import { MapTile } from "../avatar/Character";
 import { PushedScreen } from "../navigation/TabScreen";
 import { PlaceRow, campGround } from "../places/Camp";
-import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
 import { tentArt } from "../places/Tent";
 import { entranceLead, levelStory, levelUnlock } from "../progression/model";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { CollectionStale } from "../progression/states";
-import { AppText, Button, Rule, haptics, placeThemes, places } from "../ui";
+import { AppText, Button, Rule, haptics, placeThemes } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS } from "./model";
 import { outOfDate } from "./stall";
@@ -62,9 +61,7 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
       {(bottom) => (
         <UnderScene from={440} headerEnd={100} bottom={bottom}>
           <View style={styles.what} testID={owned ? "item-owned" : "item-on-map"} accessible accessibilityLabel={[`On the map, ${[...kind, state].join(", ")}`, story].filter(Boolean).join(". ")}>
-            <View style={styles.map}>
-              <Image source={miniSprite(look)} resizeMode="contain" accessibilityIgnoresInvertColors style={[styles.mini, pixelated]} />
-            </View>
+            <MapTile look={look} />
             <View style={styles.grow}>
               <AppText variant="gearTitle">On the map</AppText>
               <AppText variant="stripLine" tone="textSecondary">{kind.join("  ·  ")}</AppText>
@@ -105,8 +102,6 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
 // design/places shop 25: "On the map" at 440, the rule 502, the description 518, Colors and entrance 584, the button 684.
 const styles = StyleSheet.create({
   what: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 48 },
-  map: { width: 48, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: places.mapGrass },
-  mini: { width: 36, height: 42 },
   grow: { flex: 1, gap: 1 },
   rule: { marginTop: 14 },
   story: { marginTop: 15, minHeight: 46 },

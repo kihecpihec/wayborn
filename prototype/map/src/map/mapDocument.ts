@@ -27,6 +27,11 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
 .wb-avatar .ground{position:absolute;left:6px;top:45px;width:36px;height:11px;box-sizing:border-box;border-radius:50%;background:#0a1224e6;border:2px solid #f3f4ee}
 .wb-avatar img{position:absolute;left:8px;top:14px;width:33px;height:38px;image-rendering:pixelated;image-rendering:crisp-edges}
+/* Clothes that move (change 0060): 27 x 23 drawn pixels, so 6 more on the left and 7 above, with every
+   frame beside the next and a clear column between them. */
+.wb-avatar .moves{position:absolute;left:-7.23px;top:-3.73px;width:68.54px;height:58.27px;overflow:hidden}
+.wb-avatar .moves img{left:0;top:0;height:100%}
+@keyframes wb-moves{to{transform:translateX(-100%)}}
 /* design/pets 06: the unicorn 38.7 pt wide on the avatar's right, a step behind, with its own contact shadow. */
 .wb-avatar .pet-ground{position:absolute;left:46px;top:46px;width:32px;height:9px;border-radius:50%;background:#0a122459}
 .wb-avatar img.pet{left:41px;top:14px;width:39px;height:39px}
@@ -488,8 +493,9 @@ function setEvening(on,at){
 }
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
 let avatarSprite="${worldPresenceSprite}";
-let petSprite='',petTrot=[];
-function avatarIcon(){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
+let petSprite='',petTrot=[],moves=null;
+const drawn=()=>moves?'<div class="moves"><img alt="" src="'+moves.uri+'" style="width:'+moves.frames*moves.pitch*100+'%'+(moves.frames>1?';animation:wb-moves '+moves.frames*moves.ms+'ms steps('+moves.frames+') infinite':'')+'"></div>':'<img alt="" src="'+avatarSprite+'">';
+function avatarIcon(){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+drawn()+'</div>'})}
 const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon()});
 /* The unicorn at rest beside you: whole poses, one after another. The tail's pose is one pixel wider. */
 let petRest=null,restTimer=0,restAt=0;
@@ -690,7 +696,7 @@ if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;follow
 if(recentered){if(!framed){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false})}nonce=data.recenter}
 petTrot=data.trot||petTrot;
 // A new look swaps only the marker's icon; the document and the marker position stay.
-if((data.sprite&&data.sprite!==avatarSprite)||(data.pet||'')!==petSprite){avatarSprite=data.sprite||avatarSprite;petSprite=data.pet||'';avatar.setIcon(avatarIcon())}
+if((data.sprite&&data.sprite!==avatarSprite)||(data.pet||'')!==petSprite||(data.moves?data.moves.uri:'')!==(moves?moves.uri:'')){avatarSprite=data.sprite||avatarSprite;moves=data.moves||null;petSprite=data.pet||'';avatar.setIcon(avatarIcon())}
 if(data.point){
   last=[data.point.latitude,data.point.longitude];
   show(avatar,true);avatar.setLatLng(last);

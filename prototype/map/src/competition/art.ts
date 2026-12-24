@@ -185,10 +185,10 @@ export function seasonIcon(id: string) {
   const slot = /^s[1-9]\d*_(cap|pennant|laurel)$/.exec(id)?.[1];
   return slot ? relics[["cap", "pennant", "laurel"].indexOf(slot)] : null;
 }
-export function equippedGrid(a: ReturnType<typeof normalizeAvatar>, mini = false) {
+export function equippedGrid(a: ReturnType<typeof normalizeAvatar>, mini = false, frame?: number) {
   const item = a.head.endsWith("_cap") && a.head.startsWith("s") ? 0 : a.head.endsWith("_laurel") ? 2 : -1;
   const base = { ...a, head: item === 2 ? "none" : item === 0 ? "gold_cap" : a.head };
-  const grid = mini ? mapGrid(base) : composeGrid(base);
+  const grid = mini ? mapGrid(base, frame) : composeGrid(base, frame);
   if (a.pack.endsWith("_pennant")) {
     const rows = mini ? ["OqOOO", "OaaAO", "OaqO.", "OAAAO", "OOOO.", "Ob...", "Ob...", "Ob...", "Ob..."] : flag;
     const x = mini ? 11 : 15;

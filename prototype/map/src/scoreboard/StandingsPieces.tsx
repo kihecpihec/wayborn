@@ -1,10 +1,8 @@
 // The pieces on the mountain (design/places frontier): the switch between the boards, the area and its round, the steps' names, your
 // place on its card and the players around it. Shared by the boards, the leagues and the Map's standing peek.
 import { useState, type ReactNode } from "react";
-import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { normalizeAvatar } from "../avatar/appearance";
-import { miniSprite } from "../avatar/sprites";
-import { pixelated } from "../places/Paper";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { MiniCharacter } from "../avatar/Character";
 import { useLargeText, useSceneScale } from "../places/PlaceScreen";
 import { AppText as T, Breathe, Fill, FlatRow, Icon, SlidingPill, Tap, color, haptics, journeys, places, usePlaceTheme, type IconName } from "../ui";
 import type { PodiumPlace } from "./summit";
@@ -107,7 +105,7 @@ export function PodiumPlates({ players, headerEnd }: { players: readonly PodiumP
 function Mini({ look }: { look: unknown }) {
   const place = usePlaceTheme();
   if (!look) return <View style={styles.unseen}><Icon name="person" size={24} color={place?.textSecondary ?? color.textSecondary} /></View>;
-  return <Image source={miniSprite(normalizeAvatar(look))} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.mini, pixelated]} />;
+  return <MiniCharacter look={look} width={40} />;
 }
 
 /** Your place: mint while the round runs, ice blue while it is hidden for now or in review. The words always say why. */
@@ -269,7 +267,6 @@ const styles = StyleSheet.create({
   areaName: { flexDirection: "row", alignItems: "center", gap: 5, alignSelf: "flex-start", maxWidth: "100%" },
   medal: { width: 34, height: 30, borderRadius: 8, justifyContent: "center" },
   plateName: { marginTop: 4, alignSelf: "stretch" },
-  mini: { width: 40, height: 46 },
   unseen: { width: 40, height: 46, alignItems: "center", justifyContent: "center" },
   // 358 pt wide from x 16: the number in its first 50, you at 54, the words at 106.
   pinned: { marginHorizontal: -4, borderRadius: 14, backgroundColor: color.success },

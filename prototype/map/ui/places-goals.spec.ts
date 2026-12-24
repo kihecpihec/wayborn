@@ -81,7 +81,7 @@ async function start(page: Page, options: { gps?: "forbid" | "walk"; largeText?:
   } as unknown as ProgressionView["appearance"];
   await rpc("goals_view", () => world.goals);
   await rpc("goals_history", () => ({ entries: world.history }));
-  await rpc("progression_view", () => ({
+  await rpc("wardrobe_view", () => ({
     status: "ok", version: "test", serverNow: now, xp: 17_705, level: 19, items: [], inventory: [], appearance: wearing,
     days: { loopkeeper: 19, pathfinder: 36, wayfarer: 7 }, today: { day: today / DAY, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: [], pin: { objective: "loopkeeper:20", pinnedAt: now }, receipts: [], history: [], unlocks: [], crest: null, unknownLoops: false, ...world.progression,

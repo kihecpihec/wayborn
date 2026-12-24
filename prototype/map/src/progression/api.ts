@@ -4,11 +4,12 @@ import type { AdventureRewards, AppearancePatch, ProgressionView, SaveResult, Sh
 type Inactive = { status: "inactive" };
 export function progressionApi(accountId: string) {
   return {
-    view: () => call<ProgressionView | Inactive>(accountId, "progression_view", undefined,
+    // What this app can draw: with the older `progression_view` the server would hide the clothes (change 0060).
+    view: () => call<ProgressionView | Inactive>(accountId, "wardrobe_view", undefined,
       (v) => v.status === "inactive" || (v.status === "ok" && !!v.appearance && Array.isArray(v.receipts) && Array.isArray(v.items))),
     adventure: (expedition: string) => call<AdventureRewards | Inactive | { status: "not_found" }>(accountId, "progression_adventure",
       { p_expedition: expedition }, (v) => typeof v.status === "string"),
-    save: (appearance: AppearancePatch) => call<SaveResult>(accountId, "appearance_save", { p_appearance: appearance }),
+    save: (appearance: AppearancePatch) => call<SaveResult>(accountId, "appearance_save", { p_appearance: { ...appearance, drawn: "clothes" } }),
     shelf: (spots: readonly (string | null)[]) => call<ShelfResult>(accountId, "shelf_set", { p_spots: spots }, (v) => typeof v.status === "string"),
     ack: (through: number) => call<{ status: "ok"; through: number }>(accountId, "reward_ack", { p_through: through }),
     pin: (objective: string | null) => call<{ status: "ok" | "unknown_objective"; pin: ProgressionView["pin"] }>(accountId, "objective_pin",

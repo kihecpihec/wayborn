@@ -1,6 +1,6 @@
 # Character options · No hat, more hair, more clothes
 
-**Proposal for review, 23 December 2026. Nothing is approved or built.** [Overview](overview.png) · [Today and proposed](review/M01.png) · [Hair with and without hats](review/M02.png) · [Mix and match](review/M03.png) · [Frame index](screens.json) · [OpenPencil](Avatar.fig)
+**Approved by Ismar on 24 December 2026** ([prices and answers](../clothes/README.md)) and [built](../../../docs/places-implementation.md#clothes), not released. Drawn as a proposal on 23 December 2026. [Overview](overview.png) · [Today and proposed](review/M01.png) · [Hair with and without hats](review/M02.png) · [Mix and match](review/M03.png) · [Frame index](screens.json) · [OpenPencil](Avatar.fig)
 
 A hat comes off, and the chosen hair stays. There are 13 new hairstyles, 8 new outfits and 2 new things to wear on the head, drawn on the approved 21 × 26 character. Everybody can wear everything. The eight phone frames are 390 × 844 pt in the approved Places wardrobe, with 2× exports. Names, ownership and numbers are illustrative.
 

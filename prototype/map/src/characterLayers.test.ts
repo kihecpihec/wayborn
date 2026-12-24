@@ -7,6 +7,7 @@ import {
   miniGrid, normalizeCharacter, portraitGrid, type Avatar,
 } from "./avatar/character.ts";
 import { CHARACTER_DATA } from "./avatar/characterData.generated.ts";
+import { CLOTHES } from "./avatar/clothes.generated.ts";
 import { crc32, encodePng } from "./avatar/png.ts";
 import { HEADS, LOOKS, OUTFITS, PACKS } from "./avatar/appearance.ts";
 
@@ -15,13 +16,21 @@ type Golden = { look: Avatar & { facialHair: string }; grid: string[]; mini: str
 // default layers reproduce the approved sprite PNGs pixel for pixel.
 const golden: Golden = JSON.parse(readFileSync(new URL("./avatar/characterGolden.generated.json", import.meta.url), "utf8"));
 
+// Change 0059, approved on 24 December 2026: the top bun and the curls keep their shape under a hat, and a head without a
+// hat is bare on the map too. clothes.test.ts compares both with the script that draws them now.
+const reshaped = (look: Avatar) => ["bun", "curls"].includes(look.hair) && !["none", "founders_crown"].includes(look.head);
+
 test("the runtime composer reproduces the design script for every golden appearance", () => {
   assert.ok(golden.length >= 460);
+  let compared = 0;
   for (const { look, grid, mini } of golden) {
     const avatar = look as unknown as Avatar;
+    if (reshaped(avatar)) continue;
+    compared++;
     assert.deepEqual(composeGrid(avatar).map((row) => row.join("")), grid, JSON.stringify(look));
-    assert.deepEqual(miniGrid(avatar).map((row) => row.join("")), mini, JSON.stringify(look));
+    if (avatar.head !== "none" && !["bun", "curls"].includes(avatar.hair)) assert.deepEqual(miniGrid(avatar).map((row) => row.join("")), mini, JSON.stringify(look));
   }
+  assert.ok(compared >= 340, String(compared));
 });
 
 test("all 100 shipped looks are in the golden set with the default character, so existing players look the same", () => {
@@ -34,7 +43,7 @@ test("all 100 shipped looks are in the golden set with the default character, so
 test("every option list matches the artwork data, with a name for each option", () => {
   const data = CHARACTER_DATA;
   assert.deepEqual([...CHARACTER_OPTIONS.skin].sort(), Object.keys(data.skins).sort());
-  assert.deepEqual([...CHARACTER_OPTIONS.hair].sort(), Object.keys(data.hairs).sort());
+  assert.deepEqual([...CHARACTER_OPTIONS.hair].sort(), [...Object.keys(data.hairs), ...Object.keys(CLOTHES.hairs)].sort());
   assert.deepEqual([...CHARACTER_OPTIONS.hairColour].sort(), Object.keys(data.hairColours).sort());
   assert.deepEqual([...CHARACTER_OPTIONS.eyes].sort(), Object.keys(data.eyeColours).sort());
   assert.deepEqual([...CHARACTER_OPTIONS.facialHair].sort(), Object.keys(data.facial).sort());
@@ -46,11 +55,11 @@ test("every option list matches the artwork data, with a name for each option", 
   for (const key of Object.keys(CHARACTER_OPTIONS) as (keyof typeof CHARACTER_OPTIONS)[]) {
     for (const id of CHARACTER_OPTIONS[key]) assert.ok(OPTION_NAMES[key][id as never], `${key}/${id}`);
   }
-  // The approved counts of the design: 6 skin tones, 8 hairstyles, 8 hair colours, 5 eye colours, 4 and 4.
+  // The approved counts of the design: 6 skin tones, 8 hairstyles and the 13 of change 0060, 8 hair colours, 5 eye colours, 4 and 4.
   assert.deepEqual(
     [CHARACTER_OPTIONS.skin.length, CHARACTER_OPTIONS.hair.length, CHARACTER_OPTIONS.hairColour.length,
       CHARACTER_OPTIONS.eyes.length, CHARACTER_OPTIONS.facialHair.length, CHARACTER_OPTIONS.detail.length],
-    [6, 8, 8, 5, 4, 4],
+    [6, 21, 8, 5, 4, 4],
   );
 });
 

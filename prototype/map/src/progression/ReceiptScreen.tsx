@@ -6,6 +6,7 @@ import { useOpenTab } from "../navigation/useOpenTab";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
+import { AllFireflies, Nightfall } from "../economy/Fireflies";
 import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
@@ -17,7 +18,7 @@ import { PetFact } from "../pets/PetFact";
 import { grantIcon } from "./LevelScreens";
 
 import {
-  buildReceipt, countLabel, dailyGoalsClosed, dayName, honorName, levelProgress, numberRanges, petReceipt, receiptCounts, receiptTitle, utcDay,
+  EARNED_BY, buildReceipt, countLabel, dailyGoalsClosed, dayName, honorName, levelProgress, numberRanges, petReceipt, receiptCounts, receiptTitle, utcDay,
   type Receipt,
 } from "./model";
 import { Group, ItemStage, Reveal, RewardRow } from "./parts";
@@ -188,12 +189,15 @@ export function ReceiptScreen() {
             {receiptTitle(receipt)}
           </AppText>
           <View style={styles.levelScene}>
-            <SceneShowcase bleed look={preview} backdrop={economy.backdrop} cell={6} />
+            {single === "firefly_lantern" ? (
+              // The thirtieth firefly: night falls and they all come out.
+              <SceneShowcase bleed look={preview} backdrop={economy.backdrop} cell={6} behind={<Nightfall />}><AllFireflies /></SceneShowcase>
+            ) : <SceneShowcase bleed look={preview} backdrop={economy.backdrop} cell={6} />}
             <Reveal />
           </View>
           <AppText variant="resultTitle" align="center" style={styles.itemName}>{name(single)}</AppText>
           <View style={styles.unlocked}>
-            <AppText variant="explanation" tone="textSuccess" style={styles.unlockedLine}>{`${SLOT_LABELS[slot(single)]} unlocked`}</AppText>
+            <AppText variant="explanation" tone="textSuccess" style={styles.unlockedLine}>{EARNED_BY[single] ?? `${SLOT_LABELS[slot(single)]} unlocked`}</AppText>
             {coins ? (
               <>
                 <View style={styles.unlockedRule} />

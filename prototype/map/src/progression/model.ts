@@ -20,7 +20,8 @@ export function mergeProgression(state: EconomyState, progression: ProgressionVi
   return {
     ...state,
     appearance: progression.appearance,
-    catalog: [...state.catalog, ...progression.items.filter((item) => !known.has(item.id))],
+    // In the server's order, so the clothes hang among the things of their price.
+    catalog: [...state.catalog, ...progression.items.filter((item) => !known.has(item.id))].sort((a, b) => a.sortOrder - b.sortOrder),
     inventory: [...state.inventory, ...progression.inventory.filter((entry) => !owned.has(entry.itemId))],
   };
 }
@@ -247,6 +248,14 @@ export const petReceipt = (receipt: Receipt): string | null =>
   receipt.pets.length === 1 && receipt.levels.length <= 1 && receipt.items.length <= 1
     && !receipt.backdrops.length && !receipt.honors.length && !receipt.patches.length ? receipt.pets[0] : null;
 
+/** Why a piece of clothing is the player's, for its own reward page (change 0060). */
+export const EARNED_BY: Readonly<Record<string, string>> = {
+  spark_runner: "You closed your first loop",
+  wind_cape: "You finished 50 adventures",
+  map_poncho: "You discovered 5,000 places",
+  firefly_lantern: "30 fireflies. The lantern is yours.",
+};
+
 export function receiptTitle(receipt: Receipt): string {
   const { levels } = receipt;
   if (receipt.past && levels.length) return `Your first ${levels[levels.length - 1]} levels`;
@@ -255,7 +264,7 @@ export function receiptTitle(receipt: Receipt): string {
   if (levels.length === 1) return `Level ${levels[0]}!`;
   if (receipt.days) return `Day ${receipt.days}`;
   if (receipt.honors.some((g) => g.kind === "crest")) return "Triple compass";
-  return "New rewards";
+  return receiptCounts(receipt).length === 1 && receipt.items.length === 1 ? "New reward" : "New rewards";
 }
 
 /** The plain name of one granted honor. */

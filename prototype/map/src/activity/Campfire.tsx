@@ -3,7 +3,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useIsFocused } from "expo-router";
-import { largeSprite, type Wearing } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
+import type { Wearing } from "../avatar/sprites";
 import { LivingPet } from "../pets/PetArt";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
@@ -78,8 +79,7 @@ export function Sitting({ seat, look, name, marked = false, cold }: { seat: Seat
   return (
     <>
       <Shadow at={shadow} cold={cold} />
-      <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors
-        style={[{ position: "absolute", left: x * scale, top: 411 * scale, width: 63 * scale, height: 78 * scale }, pixelated]} />
+      <Character look={look} cell={3 * scale} left={x * scale} top={411 * scale} />
       {name ? (
         <View style={[styles.tagRow, { left: (x - 2) * scale, top: 384 * scale, width: 67 * scale }]} pointerEvents="none">
           <View style={[styles.tag, marked && styles.tagMarked]}>
