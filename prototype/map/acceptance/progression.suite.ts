@@ -551,7 +551,7 @@ describe("a shelf the player picks", () => {
   });
 
   test("a finished season gives one badge of the highest league reached, once every result is out", async () => {
-    const player_ = await player(), seated = await player();
+    const player_ = await player(), seated = await player(), fell = await player();
     // Three seasons in one transaction that is rolled back: finished, finished but with a result still out, and running.
     const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL], { encoding: "utf8", input: `
       begin;
@@ -573,7 +573,11 @@ describe("a shelf the player picks", () => {
         select id, '${player_.id}', 1, 1, 40, case round when 3 then null else 1 end, case round when 1 then 2 when 2 then 3 else 2 end, 1 from round_of;
       insert into public.league_seats(competition_id, player, tier, pool, points, place, settled_tier, next_tier)
         select id, '${seated.id}', 1, 1, 0, null, 1, 1 from round_of;
+      -- Started in Gold and dropped after every round, so no result ever says Gold.
+      insert into public.league_seats(competition_id, player, tier, pool, points, place, settled_tier, next_tier)
+        select id, '${fell.id}', greatest(1, 4 - round), 1, 10, 9, greatest(1, 3 - round), 1 from round_of;
       select 'badges=' || string_agg(season || ':' || tier, ',') from public.league_badges('${player_.id}');
+      select 'fell=' || string_agg(season || ':' || tier, ',') from public.league_badges('${fell.id}');
       select 'seated=' || count(*) from public.league_badges('${seated.id}');
       select set_config('request.jwt.claims', json_build_object('sub', '${player_.id}', 'role', 'authenticated')::text, true) is null;
       select 'lower=' || (public.shelf_set(array['league:91:2', null, null, null]) ->> 'status');
@@ -586,7 +590,7 @@ describe("a shelf the player picks", () => {
       rollback;` });
     const read = Object.fromEntries(out.split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
     assert.deepEqual(read, {
-      badges: "91:3", seated: "0", lower: "not_owned", set: "ok", spots: '[null, "league:91:3", null, null]',
+      badges: "91:3", fell: "91:3", seated: "0", lower: "not_owned", set: "ok", spots: '[null, "league:91:3", null, null]',
       later: "91:3,92:3", offered: "league:92:3,league:91:3",
     });
   });

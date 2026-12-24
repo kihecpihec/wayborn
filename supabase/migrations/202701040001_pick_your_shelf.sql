@@ -19,19 +19,20 @@ revoke all on public.shelf_choices from public, anon, authenticated;
 
 -- The highest league a player reached in each finished official season, from reviewed results only. A season counts once
 -- all of its results are out, and only for someone who took a place in at least one of its rounds: a seat alone is nothing
--- anyone earned.
+-- anyone earned. The league they played in counts as well as the one a result sent them to, so whoever starts a season in
+-- Gold and drops at once still reached Gold.
 create function public.league_badges(p_user uuid) returns table(season integer, tier integer)
 language sql stable set search_path = '' as $$
-  select z.number, max(s.settled_tier)
+  select z.number, max(greatest(s.tier, s.settled_tier))
   from public.league_seats s
   join public.competitions c on c.id = s.competition_id
   join public.seasons z on z.id = c.season_id
-  where s.player = p_user and z.kind = 'official' and z.status = 'ended'
+  where s.player = p_user and s.settled_tier is not null and z.kind = 'official' and z.status = 'ended'
     and not exists (select 1 from public.competitions k left join public.league_rounds l on l.competition_id = k.id
       where k.season_id = z.id and k.status <> 'cancelled'
         and (k.status <> 'released' or (l.competition_id is not null and l.settled_at is null)))
   group by z.number
-  having bool_or(s.place is not null) and max(s.settled_tier) is not null;
+  having bool_or(s.place is not null);
 $$;
 
 -- Everything a player may put on the shelf, in the order the app offers it: emblems and the crest as they were earned,
