@@ -10,6 +10,7 @@ ROWS = {
     "guild": [("Your hall", 1, 6), ("Members, territory and options", 7, 14), ("Finding a guild", 15, 20), ("At the door, and your own guild", 21, 28)],
     "frontier": [("Standings", 1, 10), ("The round", 11, 20), ("The leagues", 21, 32), ("Seasons, areas and rules", 33, 40)],
     "shop": [("At the stall", 1, 10), ("When something is in the way", 11, 20), ("Coins", 21, 24), ("Gear you earn", 25, 27)],
+    "onboarding": [("The road into the world", 1, 6), ("Signing in with email", 7, 7)],
 }
 W, H, G, COLS = 234, 506, 22, 8
 place = sys.argv[1]

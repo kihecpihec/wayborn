@@ -1,0 +1,92 @@
+{
+ "status": "For approval, 24 December 2026",
+ "page": "Onboarding · for approval",
+ "pageId": "1414332081:21042",
+ "frames": [
+  {
+   "key": "01",
+   "title": "Welcome",
+   "frameId": "1414332081:21044",
+   "routes": [
+    "/welcome"
+   ],
+   "source": [
+    "A01"
+   ],
+   "export": "review/01.png"
+  },
+  {
+   "key": "02",
+   "title": "Your name",
+   "frameId": "1414332081:21077",
+   "routes": [
+    "/onboarding/username"
+   ],
+   "source": [
+    "41"
+   ],
+   "export": "review/02.png"
+  },
+  {
+   "key": "03",
+   "title": "How you travel",
+   "frameId": "1414332081:21115",
+   "routes": [
+    "/onboarding/specialization"
+   ],
+   "source": [
+    "42"
+   ],
+   "export": "review/03.png"
+  },
+  {
+   "key": "04",
+   "title": "Find yourself",
+   "frameId": "1414332081:21150",
+   "routes": [
+    "/onboarding/location"
+   ],
+   "source": [
+    "43"
+   ],
+   "export": "review/04.png"
+  },
+  {
+   "key": "05",
+   "title": "Where you play",
+   "frameId": "1414332081:21187",
+   "routes": [
+    "/onboarding/area"
+   ],
+   "source": [
+    "S17"
+   ],
+   "export": "review/05.png"
+  },
+  {
+   "key": "06",
+   "title": "Morning",
+   "frameId": "1414332081:21237",
+   "routes": [
+    "/onboarding/intro"
+   ],
+   "source": [
+    "61",
+    "44"
+   ],
+   "export": "review/06.png"
+  },
+  {
+   "key": "07",
+   "title": "Sign in",
+   "frameId": "1414332081:21263",
+   "routes": [
+    "/sign-in"
+   ],
+   "source": [
+    "A02"
+   ],
+   "export": "review/07.png"
+  }
+ ]
+}
