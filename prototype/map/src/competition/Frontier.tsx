@@ -1076,7 +1076,7 @@ function StandingsRules() {
           },
           {
             title: "When you place",
-            body: "Reach 10 points in a region. Places appear when at least five qualified players share their standings.",
+            body: "Capture 10 cells in an area to get a place there. You can see everyone on the board before that.",
           },
           {
             title: "Passing a rival",

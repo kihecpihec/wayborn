@@ -188,18 +188,14 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
     );
   }
 
-  const suppressed = state === "suppressed";
   const review = view!.phase === "review";
-  const line = ownLine(own, scope, suppressed);
-  // S01: the bar fills toward the next place; S05, S06: toward qualifying. None for the leader or a private place,
-  // and while too few players publish (S06) only your own way to qualifying, never a gap to a hidden rival.
+  const line = ownLine(own, scope);
+  // S01: the bar fills toward the next place; S05: toward qualifying. None for the leader or a private place.
   const toQualify = qualifyProgress(own);
   const progress =
     toQualify != null
       ? toQualify
-      : suppressed
-        ? null
-        : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
+      : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
         ? own.points / (own.points + own.gap)
         : null;
   const ownRow = (
@@ -208,12 +204,12 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
       rank={line.place}
       name={own.name ?? "You"}
       look={own.look}
-      line={review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : suppressed && own.qualified ? "Qualified" : line.detail}
+      line={review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : line.detail}
       points={own.points}
       progress={progress}
-      tone={review || suppressed ? "lavender" : "mint"}
+      tone={review ? "lavender" : "mint"}
       accessibilityLabel={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${line.detail}`}
-      style={suppressed ? styles.pinnedAfterState : styles.pinned}
+      style={styles.pinned}
     />
   );
   const scopeName = scope === "local" ? "Local" : "National";
@@ -221,15 +217,16 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
     <StandingsLink testID="standings-visibility" icon="hide" title="Visibility settings" onPress={() => router.push("/profile/standings")} />
   );
   const hidden = settings.agreed && own.private ? <HiddenLine scope={scopeName} onPress={() => router.push("/profile/standings")} /> : null;
-  // S06: below five publishers there is no board, only your own row.
-  if (suppressed)
+  const podium = view!.podium ?? [];
+  // Nobody has ten cells here yet (or everyone who does is hidden): the empty podium and your own way to a place.
+  if (!podium.length)
     return (
       <View>
         {header}
-        <StandingsState testID="standings-waiting" source={BACKDROP_STILLS.bloom} icon="friends" title="Waiting for more players"
-          line="Places appear once five qualifying players are visible on this board." />
+        <StandingsState testID="standings-empty" source={BACKDROP_STILLS.bloom} icon="trophy" title="Nobody on the board yet"
+          line="Capture 10 cells here to get a place." />
         {ownRow}
-        {join || visibility ? <View style={styles.links}>{join}{visibility}</View> : null}
+        {join || visibility ? <View style={styles.links}>{join}{visibility}</View> : hidden}
         {scope === "local" && onScope ? (
           <View style={styles.national}>
             <StandingsLink icon="globe" title="View national standings" onPress={() => onScope("national")} testID="standings-view-national" />
@@ -237,17 +234,15 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
         ) : null}
       </View>
     );
-
-  const podium = view!.podium ?? [];
   // The pinned row stands in for your own entry, so the list never repeats it.
-  const list = rows.filter((r) => !r.mine && (podium.length < 3 || r.rank > 3));
+  const list = rows.filter((r) => !r.mine && r.rank > 3);
   // S35: equal points go to whoever reached them first (D31 S4), so say why the place above is theirs.
   const above = own.rank != null ? [...podium, ...rows].find((r) => r.rank === own.rank! - 1 && !r.mine) : undefined;
   const tie = above && above.points === own.points ? above : undefined;
   return (
     <Appear style={styles.board}>
       {header}
-      {podium.length === 3 ? (
+      {podium.length ? (
         <StandingsPodium
           source={BACKDROP_STILLS[scope === "national" ? "frost" : "sunward"]}
           still={still}

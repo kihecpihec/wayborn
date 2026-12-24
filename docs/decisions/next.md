@@ -16,14 +16,14 @@ Updated 18 December 2026 · Single review queue. **SCOREBOARD owner answers reco
 
 - **S1 · Geography.** Start in English with Slovenia. Pin a licensed boundary release per round. Assign a resolution-11 H3 cell by centre, using the lower official code on shared edges. Foreign cells do not score in Slovenia. During initial setup choose country, then municipality. GPS checks the country and automatically switches it on a confirmed mismatch. Allow changes in Settings. The selection opens the preferred boards. Captures score where they occur.
 - **S2 · Scoring.** Count the first eligible transfer or renewal per player and cell across modes each round, where captured. Ten cells to place per scope. Count the national union once, including cells from municipalities below ten. See the 18 December scoring amendment below. Trial combined modes subject to fairness evidence. Preserve separate mode boards.
-- **S3 · Visibility.** Local and national scoreboard visibility starts on with one informed agreement. Keep choices across rounds and seasons until changed in Settings. No weekly prompt. Explain that local publication can reveal places visited. Keep the five-publisher minimum per scope. A block leaves published standings visible in both directions and does not change place. Disable profile access and social actions across a block. Keep other block protections. No routes, precise locations, activity times or list of rival municipalities on profiles.
+- **S3 · Visibility.** Local and national scoreboard visibility starts on with one informed agreement. Keep choices across rounds and seasons until changed in Settings. No weekly prompt. Explain that local publication can reveal places visited. Keep the five-publisher minimum per scope (removed on [24 December](#24-december-2026--no-minimum-number-of-players)). A block leaves published standings visible in both directions and does not change place. Disable profile access and social actions across a block. Keep other block protections. No routes, precise locations, activity times or list of rival municipalities on profiles.
 - **S4 · Competition.** Two-week rounds, Monday 00:00 UTC boundaries, server receipt, 24-hour review and existing cancellation rules. For equal points on individual and guild boards, whoever first reached that score wins. A repeat capture adding zero points cannot worsen the player's time. No additional geographic round payout. Season rewards are separate. For the same server instant, the first recorded transaction wins.
 - **S5 · Integrity.** Isolate simulated play and reviewers from real competition, enforce classification on the server, inventory existing accounts and explicitly review contaminated open rounds. Preserve genuine beta play and released results.
 
 ### Confirmed details from the follow-up review
 
 - **Location (S1).** Remember the preferred municipality per country. Allow browsing other municipalities. Ignore unreliable border fixes and preserve choices while offline or without permission. Browsing requires no GPS fix. Never grant progress from selection or GPS verification. Keep returning-player Map launch and interrupted activity recovery.
-- **Publication (S3).** Separate local and national switches. New and existing players agree once before publication. Local includes every qualifying municipality, including travel. Switching off removes the public row immediately while preserving private progress, competitive results and rewards. Below five published qualifiers hide rival rows and comparison ranks. Blocks leave published rows visible on all competitive scoreboards, including mode and league boards. Existing audience checks still apply outside standings.
+- **Publication (S3).** Separate local and national switches. New and existing players agree once before publication. Local includes every qualifying municipality, including travel. Switching off removes the public row immediately while preserving private progress, competitive results and rewards. Below five published qualifiers hide rival rows and comparison ranks (removed on 24 December). Blocks leave published rows visible on all competitive scoreboards, including mode and league boards. Existing audience checks still apply outside standings.
 - **Order (S4).** A reaches 200 at 10:00, B at 10:01, A retakes an already scored cell at 10:02. Both still have 200 and A wins. Current SQL uses latest claim time and also compares retained ground for guilds. Replace both rules prospectively. Verify a stable server ordering for simultaneous transactions, including replay. For guilds reconstruct the first attainment of the final best-15 total.
 - **Schedule (S4).** One 14-day clock for geographic, mode, guild and league competitions. Preserve current Coin amounts per round initially. Review the reduced payout frequency. Preserve active and released rounds.
 - **Cosmetic cap (S4).** Solo players qualify with ten eligible cells in each of two released official rounds, summed across modes. Keep D27 §10 and the season reward SQL. Correct the conflicting COMPETITION wording during contract review. Pennant and laurel still require guild service and placement.
@@ -323,6 +323,17 @@ Ismar wants Frontier in the tab bar, because it is "the sole center of the game 
 - **Frontier** has a tab bar and no back button. This replaces "there is no tab bar" from the day before.
 
 This replaces the older rules to keep Frontier under Guild and Goals as a tab ([change 0053](../specifications/changes/0053-frontier-tab.json)). It is [built](../places-implementation.md#tabs). The mountain scenes of Frontier come next.
+
+### 24 December 2026 · No minimum number of players
+
+Ismar: "change it so you don't need to wait for 5 qualifying players to be seen on the scoreboard or to see others on the scoreboard, you just need to capture 10 cells to be seen on the scoreboard, but you can already see everyone else who is qualified and on the scoreboard".
+
+- **On the board.** Ten cells in a municipality, in the country or in one activity put you on that board, even alone.
+- **Seeing it.** Everyone sees everyone who is on it, before they have ten cells themselves.
+- **Unchanged.** The visibility switches in Settings, blocks, reviewer accounts, order, points and leagues. Released results are not rewritten.
+- **Privacy effect.** A single player on a small municipality's board shows that they walked there. The switch in Settings still hides them.
+
+This replaces the five-publisher minimum of S3 ([change 0054](../specifications/changes/0054-no-minimum-players.json)).
 
 ### 23 December 2026 · Open profiles
 

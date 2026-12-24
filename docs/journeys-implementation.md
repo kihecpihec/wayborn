@@ -1305,7 +1305,7 @@ requires for a place (LEAGUES).
 
 | Where | Before | Now |
 | --- | --- | --- |
-| Standings, fewer than five publishers (S06) | "4 cells to qualify", no bar | Same line with the bar. Still no place or gap (SCOREBOARD-08). Once qualified: "Qualified", no bar |
+| Standings, fewer than five publishers (S06, removed 24 December 2026) | "4 cells to qualify", no bar | Same line with the bar. Still no place or gap (SCOREBOARD-08). Once qualified: "Qualified", no bar |
 | Standings board (S05) | "4 cells to qualify" with the bar | Unchanged |
 | Leagues › Individual, unplaced while the round runs | "Not placed", no bar | "4 cells to qualify" with the bar. Placed rows, review and the guild race are unchanged |
 

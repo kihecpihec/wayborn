@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "SCOREBOARD",
+      "before": "2e83581c4b15ca8b1739bb9bf499ce87b74fba2beb37796ba9e6e82f39a85c00",
+      "after": "2e0ca9f7048859359147cc23ec38f62a8edbbf59d1cab059d1e9455d74a3e126",
+      "rationale": "Ismar, 24 December 2026: \"change it so you don't need to wait for 5 qualifying players to be seen on the scoreboard or to see others on the scoreboard, you just need to capture 10 cells to be seen on the scoreboard, but you can already see everyone else who is qualified and on the scoreboard\".",
+      "impact": "Removes the minimum of five published qualifiers (S3) from local, national and activity boards. SCOREBOARD-08 now covers one and two placed players seen by an unqualified viewer. SCOREBOARD-28 expects a place in every activity with ten cells. Migration 202701030001 redefines scoreboard_view and scoreboard_publish_results; released results are not rewritten. Visibility switches, blocks, eligibility, ordering, paging and leagues stay.",
+      "review": "A single player on a small municipality's board shows that they walked there. Check that hiding still removes them, that a hidden player keeps a private place, and that installed apps show the board, because suppressed is false while a round runs."
+    }
+  ]
+}

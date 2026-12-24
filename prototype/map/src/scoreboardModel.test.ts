@@ -30,31 +30,28 @@ describe("Frontier standings wording (SCOREBOARD, design/scoreboard)", () => {
     assert.equal(panelState({ status: "stale" }), "loading");
     for (const s of ["no_round", "scheduled", "cancelled", "unavailable"] as const) assert.equal(panelState({ status: s }), s);
     assert.equal(panelState({ status: "ok", phase: "released", suppressed: true }), "released");
-    assert.equal(panelState({ status: "ok", phase: "active", suppressed: true }), "suppressed");
+    assert.equal(panelState({ status: "ok", phase: "active", total: 1 }), "board"); // SCOREBOARD-08: one placed player is a board
     assert.equal(panelState({ status: "ok", phase: "review", suppressed: false }), "board");
   });
 
-  test("the own row fills toward ten cells until it qualifies, even while too few players publish", () => {
+  test("the own row fills toward ten cells until it qualifies", () => {
     assert.equal(qualifyProgress(own({ points: 0, neededCells: 10 })), 0);
     assert.equal(qualifyProgress(own({ points: 6, neededCells: 4 })), 0.6);
     assert.equal(qualifyProgress(own({ points: 9, neededCells: 1 })), 0.9);
-    // Qualified rows show their place or "Qualified" instead; no qualifying bar.
+    // Qualified rows show their place instead; no qualifying bar.
     assert.equal(qualifyProgress(own({ points: 10, qualified: true, neededCells: 0 })), null);
     assert.equal(qualifyProgress(own({ points: 14, qualified: true, neededCells: 0 })), null);
   });
 
   test("the own row: qualify, gap to the next place, private place", () => {
-    assert.deepEqual(ownLine(own({ points: 6, neededCells: 4 }), "local", false), { place: "–", detail: "4 cells to qualify", tone: "accent" });
-    assert.equal(ownLine(own({ points: 9, neededCells: 1 }), "local", false).detail, "1 cell to qualify");
+    assert.deepEqual(ownLine(own({ points: 6, neededCells: 4 }), "local"), { place: "–", detail: "4 cells to qualify", tone: "accent" });
+    assert.equal(ownLine(own({ points: 9, neededCells: 1 }), "local").detail, "1 cell to qualify");
     // SCOREBOARD-07: 19 points behind 20 needs two.
-    assert.deepEqual(ownLine(own({ points: 19, qualified: true, neededCells: 0, published: true, rank: 4, gap: 2 }), "local", false),
+    assert.deepEqual(ownLine(own({ points: 19, qualified: true, neededCells: 0, published: true, rank: 4, gap: 2 }), "local"),
       { place: "4", detail: "2 pts to take 3rd", tone: "success" });
-    assert.equal(ownLine(own({ points: 30, qualified: true, neededCells: 0, published: true, rank: 1 }), "national", false).detail, "You lead");
-    assert.equal(ownLine(own({ points: 62, qualified: true, neededCells: 0, place: 7, private: true, gap: 3 }), "local", false).detail,
+    assert.equal(ownLine(own({ points: 30, qualified: true, neededCells: 0, published: true, rank: 1 }), "national").detail, "You lead");
+    assert.equal(ownLine(own({ points: 62, qualified: true, neededCells: 0, place: 7, private: true, gap: 3 }), "local").detail,
       "Private place");
-    // SCOREBOARD-08: below five published qualifiers, no place or gap.
-    assert.deepEqual(ownLine(own({ points: 14, qualified: true, neededCells: 0 }), "local", true),
-      { place: "–", detail: "Qualified  ·  places show at 5 players", tone: "secondary" });
   });
 
   test("round line follows the server clock", () => {

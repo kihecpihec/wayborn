@@ -17,7 +17,7 @@ The frames follow the approved [Simplicity](../simplicity/README.md) pass: the s
 | [S03 Frontier · Guilds](review/S03.png) | Independent guild rank, live movement, gap, contribution, rules and history. Tap the league heading for S24. | COMPETITION |
 | [S04 Activity boards](review/S04.png) | Native menu on the filter: All activities (combined, default), Walk, Run, Cycle. The mode boards are kept. | rule 2 |
 | [S05 Not placed yet](review/S05.png) | Fewer than ten cells: no rank, "4 cells to qualify". | 14 |
-| [S06 Too few players](review/S06.png) | Fewer than five published qualifiers: no rivals, count, podium, ranks or gap. Own points remain. | 08 |
+| [S06 Too few players](review/S06.png) | Replaced on 24 December 2026: there is no minimum number of players. Fewer than five published qualifiers: no rivals, count, podium, ranks or gap. Own points remain. | 08 |
 | [S07 Hidden from standings](review/S07.png) | Local switched off: private place that only you see, with a link to Settings. | 19 |
 | [S08 Offline during an adventure](review/S08.png) | Refresh failed while recording: no rival rows, no predicted rank, last confirmed points, recording banner kept. | 09, 25 |
 | [S09 Updating](review/S09.png) | Board unavailable while mapping is incomplete. Never partial. | 11 |

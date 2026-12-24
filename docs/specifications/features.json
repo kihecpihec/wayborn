@@ -3623,7 +3623,7 @@
         "One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.",
         "Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.",
         "Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.",
-        "Local and national standings are visible by default without a prompt. Preserve separate Settings choices across rounds and seasons. Switching off hides the row immediately and keeps points and results. Below five published qualifiers per scope hide rival rows, podium, ranks and gap. Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.",
+        "Local and national standings are visible by default without a prompt. Preserve separate Settings choices across rounds and seasons. Switching off hides the row immediately and keeps points and results. Ten eligible cells in a scope are the only condition for a place. Every player sees every published qualifier from the first one on, qualified or not (24 December 2026, replacing the five-qualifier minimum). Blocked players stay in published standings in both directions at unchanged place, without profile access or social actions. No routes, precise locations, activity times or rival municipality lists.",
         "Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.",
         "Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.",
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
@@ -3690,9 +3690,9 @@
         },
         {
           "id": "SCOREBOARD-08",
-          "given": "four eligible consenting entrants and one more with nine cells",
-          "when": "the fifth reaches ten then is excluded during review",
-          "then": "public rows are suppressed, enabled, then suppressed again with no post-release rewrite",
+          "given": "one visible entrant with ten cells, another with nine and a viewer with none",
+          "when": "each opens standings, the second reaches ten and is then excluded during review",
+          "then": "every viewer sees one place, then two, then one again, unqualified viewers have no place of their own and release does not rewrite results",
           "level": "integration"
         },
         {
@@ -3832,7 +3832,7 @@
           "id": "SCOREBOARD-28",
           "given": "ten walking cells renewed by running and ten new cycling cells",
           "when": "filter local and national standings",
-          "then": "All 20, Walk 10, Run 0, Cycle 10 with separate privacy thresholds through release",
+          "then": "All 20, Walk 10, Run 0, Cycle 10 with ten cells per activity to place through release",
           "level": "integration"
         },
         {

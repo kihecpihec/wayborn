@@ -43,7 +43,7 @@ export function StandingPeek() {
         let view: StandingsView | null = await api.view(target);
         const state = panelState(view);
         if (!view || state === "offline") return live && set({ kind: "offline" });
-        if (state !== "board" && state !== "suppressed" && state !== "released")
+        if (state !== "board" && state !== "released")
           return live && set({
             kind: "empty",
             title: state === "no_round" || state === "scheduled" ? "The next round starts soon" : state === "cancelled" ? "This round was cancelled" : "Standings are updating",
@@ -61,7 +61,7 @@ export function StandingPeek() {
         }
         const label = local ? (view.scope?.label ?? settings.municipalityLabel ?? "Your municipality") : countryName(settings.country);
         if (live)
-          set({ kind: "board", label, ...roundParts(view), own: view.own!, detail: ownLine(view.own!, local ? "local" : "national", state === "suppressed").detail, near });
+          set({ kind: "board", label, ...roundParts(view), own: view.own!, detail: ownLine(view.own!, local ? "local" : "national").detail, near });
       })();
       return () => {
         live = false;
