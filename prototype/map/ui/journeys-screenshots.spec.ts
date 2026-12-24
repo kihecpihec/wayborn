@@ -367,7 +367,7 @@ test("Page 02: Location is off (M04)", async ({ page }) => {
 test("Page 02: Map unavailable (M05)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(120_000);
-  await page.context().route(/tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass|maps\.mail\.ru/, (route) => route.abort("internetdisconnected"));
+  await page.context().route(/tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass/, (route) => route.abort("internetdisconnected"));
   await page.context().grantPermissions(["geolocation"]);
   await stubGps(page, "controlled");
   await newPlayer(page, "Trailkeeper");

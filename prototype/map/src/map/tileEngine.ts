@@ -21,7 +21,7 @@ export const tileEngineSource = String.raw`
 var WaybornEngine = (function () {
 'use strict';
 var TILEJSON = 'https://tiles.openfreemap.org/planet';
-var OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+var OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 var HEDGE_MS = 3000, OVERPASS_TIMEOUT = 45000;
 var DB = 'wayborn-tiles', CAP = 64 * 1024 * 1024, TEMPLATE_TTL = 6 * 3600 * 1000, ATTEMPTS = 4;
 
