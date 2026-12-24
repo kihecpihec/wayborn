@@ -131,10 +131,12 @@ def board(k):
 def save(name, draw):
     frames = [draw(k).convert("RGB") for k in range(art.FRAMES)]
     frames[1].save(OUT / f"{name}.png", optimize=True)
-    palette = frames[0].quantize(256, dither=Image.Dither.NONE)
     stack = Image.new("RGB", (frames[0].width, frames[0].height * 2))
     stack.paste(frames[0], (0, 0)); stack.paste(frames[4], (0, frames[0].height))
-    palette = stack.quantize(256, method=Image.Quantize.MEDIANCUT)
+    dyes = sorted({colour for colour in art.PAL.values() if colour})  # the sprites keep their exact colors in the GIF
+    room = 256 - len(dyes)
+    palette = Image.new("P", (1, 1))
+    palette.putpalette(stack.quantize(room, method=Image.Quantize.MEDIANCUT).getpalette()[:room * 3] + [v for colour in dyes for v in colour])
     flat = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     flat[0].save(OUT / f"{name}.gif", save_all=True, append_images=flat[1:], duration=200, loop=0, optimize=False)
 
