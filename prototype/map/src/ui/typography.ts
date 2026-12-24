@@ -127,6 +127,7 @@ export const typography = {
   trialTitle: { ...display(30), lineHeight: 39 }, // goals 23 "Triple compass"
   signTitle: body(800, 20, 26 / 20), // goals 20 "Loopkeeper"
   hallName: { ...display(30), lineHeight: 34 }, // guild 01 "Heron"
+  shelfName: { ...display(26), lineHeight: 32 }, // profile 29 "Loopkeeper"
   campName: { ...display(28), lineHeight: 44 }, // activity 23 "Maja"
   campTotal: body(800, 20, 1.3), // activity 23 "24"
   petTag: body(700, 13, 17 / 13), // profile 01 "Comet" over the unicorn

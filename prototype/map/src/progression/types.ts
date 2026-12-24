@@ -43,8 +43,11 @@ export type ProgressionView = {
   days: Record<Path, number>;
   today: { day: number; places: number; effortM: number; loop: boolean; paths: Path[]; adventures: TodayAdventure[] };
   honors: string[];
-  /** The path emblems and the trial crest in the order they were earned, as every visitor sees them. Missing from an older server. */
+  /** The emblems and the crest on the shelf, for apps that know no other things. Missing from an older server. */
   shelf?: string[];
+  /** What stands on the shelf now, one entry per spot, and everything that may stand there. Missing from an older server. */
+  shelfSpots?: (string | null)[];
+  shelfEarned?: string[];
   pin: { objective: string; pinnedAt: number } | null;
   receipts: Grant[];
   history: Grant[];
@@ -62,6 +65,7 @@ export type AppearancePatch = Partial<{
   title: string | null;
   frame: string | null;
 }>;
+export type ShelfResult = { status: "ok"; spots: (string | null)[] } | { status: "not_owned" | "invalid" | "inactive" };
 export type SaveResult =
   | { status: "ok"; appearance: ProgressionAppearance }
   | { status: "not_owned" | "wrong_slot" | "unknown_item" | "invalid_request" | "invalid_character"; itemId?: string; field?: string };

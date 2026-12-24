@@ -474,6 +474,124 @@ describe("honor shelf", () => {
   });
 });
 
+describe("a shelf the player picks", () => {
+  before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
+  const spotsSeen = async (by: Player, of: Player) => (await rpc(by.client, "player_profile", { p_name: of.name })).shelfSpots;
+  const set = (p: Player, spots: (string | null)[]) => rpc(p.client, "shelf_set", { p_spots: spots });
+  /** Two emblems, one patch and the first achievement. */
+  async function decorated(): Promise<Player> {
+    const p = await player();
+    await seedDays(p, "wayfarer", 1);
+    await seedDays(p, "loopkeeper", 1);
+    await setXp(p, 19_120);
+    await rpc(admin, "progression_reconcile", { p_user: p.id });
+    sql(`select public.progression_grant('${p.id}', 'patch:125', 'patch', '125', 'history')`);
+    await adventure(p);
+    await rpc(p.client, "achievements_view");
+    return p;
+  }
+
+  test("until a player picks, the shelf is their honors in order; after a save everyone sees exactly the picked spots", async () => {
+    const owner = await decorated(), stranger = await player();
+    const own = await view(owner);
+    const first = [...own.shelf, null, null, null, null].slice(0, 4);
+    assert.equal(own.shelf.length, 2);
+    assert.deepEqual([own.shelfSpots, await spotsSeen(stranger, owner)], [first, first]);
+    assert.ok(own.shelfEarned.includes("achievement:first_steps") && own.shelfEarned.includes("patch:125"), "the owner can pick them");
+    const before = JSON.stringify(await rpc(stranger.client, "player_profile", { p_name: owner.name }));
+    for (const secret of ["achievement:", "patch:", "shelfEarned", "unlocked"]) assert.ok(!before.includes(secret), `${secret} is private until it is picked`);
+
+    const picked = [null, "achievement:first_steps", "loopkeeper:1", "patch:125"];
+    assert.deepEqual(await set(owner, picked), { status: "ok", spots: picked });
+    const seen = await rpc(stranger.client, "player_profile", { p_name: owner.name });
+    assert.deepEqual([seen.shelfSpots, (await view(owner)).shelfSpots], [picked, picked]);
+    assert.deepEqual([seen.shelf, (await view(owner)).shelf], [["loopkeeper:1"], ["loopkeeper:1"]], "older apps get only what they can draw");
+    assert.ok(!JSON.stringify(seen).includes("achievement:level_5"), "what was not picked stays private");
+
+    // What is earned later never pushes itself onto a shelf somebody picked.
+    sql(`select public.progression_grant('${owner.id}', 'trial:triple_compass', 'crest', 'triple_compass', 'history')`);
+    assert.deepEqual(await spotsSeen(stranger, owner), picked);
+    assert.equal((await set(owner, [null, null, null, null])).status, "ok");
+    assert.deepEqual(await spotsSeen(stranger, owner), [null, null, null, null], "a shelf may be left empty");
+
+    await rpc(stranger.client, "player_block", { p_name: owner.name });
+    assert.deepEqual(await rpc(stranger.client, "player_profile", { p_name: owner.name }), { status: "not_found" });
+  });
+
+  test("a save with one thing that is not earned, unknown, there twice or the wrong shape changes nothing", async () => {
+    const owner = await decorated(), other = await player();
+    const kept = ["wayfarer:1", null, null, "achievement:first_steps"];
+    assert.equal((await set(owner, kept)).status, "ok");
+    for (const [spots, answer] of [
+      [["loopkeeper:1", "pathfinder:1", null, null], "not_owned"], // someone else's emblem
+      [["loopkeeper:1", "achievement:hundred_km", null, null], "not_owned"],
+      [["loopkeeper:1", "league:1:7", null, null], "not_owned"],
+      [["loopkeeper:1", "loopkeeper:365", null, null], "not_owned"], // a frame is not for the shelf
+      [["loopkeeper:1", "coins:1", null, null], "not_owned"],
+      [["loopkeeper:1", "loopkeeper:1", null, null], "invalid"],
+      [["loopkeeper:1"], "invalid"],
+      [["loopkeeper:1", null, null, null, null], "invalid"],
+      [[], "invalid"],
+    ] as [(string | null)[], string][]) assert.equal((await set(owner, spots)).status, answer, JSON.stringify(spots));
+    assert.deepEqual((await view(owner)).shelfSpots, kept);
+    // Same thing by a player who has none of it, and by nobody.
+    assert.equal((await set(other, kept)).status, "not_owned");
+    assert.ok((await createClient(url, status.PUBLISHABLE_KEY, options).rpc("shelf_set", { p_spots: kept })).error, "signed in only");
+    for (const [name, args] of [["shelf_spots", { p_user: owner.id }], ["shelf_earned", { p_user: owner.id }], ["league_badges", { p_user: owner.id }]] as const)
+      assert.ok((await other.client.rpc(name, args)).error, `${name} is not for apps`);
+    assert.ok((await other.client.from("shelf_choices").select("*")).error, "the choice is read through a profile only");
+    // Something that is no longer earned leaves its spot empty.
+    sql(`delete from public.achievements where user_id = '${owner.id}' and achievement_id = 'first_steps'`);
+    assert.deepEqual((await view(owner)).shelfSpots, ["wayfarer:1", null, null, null]);
+    deactivate();
+    assert.equal((await set(owner, kept)).status, "inactive");
+    assert.ifError((await admin.rpc("progression_activate")).error);
+    await admin.auth.admin.deleteUser(owner.id);
+    assert.equal(sql(`select count(*) from public.shelf_choices where user_id = '${owner.id}'`), "0");
+  });
+
+  test("a finished season gives one badge of the highest league reached, once every result is out", async () => {
+    const player_ = await player(), seated = await player();
+    // Three seasons in one transaction that is rolled back: finished, finished but with a result still out, and running.
+    const out = execFileSync("psql", ["-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", status.DB_URL], { encoding: "utf8", input: `
+      begin;
+      set local session_replication_role = replica;
+      update public.seasons set status = 'ended' where status = 'active';
+      create temp table round_of(season integer, round integer, id uuid default gen_random_uuid());
+      insert into round_of(season, round) select s, r from generate_series(91, 93) s, generate_series(1, 3) r;
+      insert into public.seasons(kind, number, name, starts_at, claims_from, first_round_at, ends_at, rounds, round_seconds, status)
+        select 'official', n, 'Season ' || n, t, t, t, t + interval '21 days', 3, 604800, case n when 93 then 'active' else 'ended' end
+        from (select n, timestamptz '2020-01-06 00:00Z' + (n - 91) * interval '70 days' t from generate_series(91, 93) n) x;
+      insert into public.competitions(id, season_id, round, starts_at, ends_at, status)
+        select o.id, z.id, o.round, z.starts_at + (o.round - 1) * interval '7 days', z.starts_at + o.round * interval '7 days',
+          case when o.season = 92 and o.round = 3 then 'final' else 'released' end
+        from round_of o join public.seasons z on z.number = o.season;
+      insert into public.league_rounds(competition_id, locked_at, settled_at)
+        select id, now(), case when season = 92 and round = 3 then null else now() end from round_of;
+      -- Silver, then Gold, then down again; the other player held a seat and never took a place.
+      insert into public.league_seats(competition_id, player, tier, pool, points, place, settled_tier, next_tier)
+        select id, '${player_.id}', 1, 1, 40, case round when 3 then null else 1 end, case round when 1 then 2 when 2 then 3 else 2 end, 1 from round_of;
+      insert into public.league_seats(competition_id, player, tier, pool, points, place, settled_tier, next_tier)
+        select id, '${seated.id}', 1, 1, 0, null, 1, 1 from round_of;
+      select 'badges=' || string_agg(season || ':' || tier, ',') from public.league_badges('${player_.id}');
+      select 'seated=' || count(*) from public.league_badges('${seated.id}');
+      select set_config('request.jwt.claims', json_build_object('sub', '${player_.id}', 'role', 'authenticated')::text, true) is null;
+      select 'lower=' || (public.shelf_set(array['league:91:2', null, null, null]) ->> 'status');
+      select 'set=' || (public.shelf_set(array[null, 'league:91:3', null, null]) ->> 'status');
+      select 'spots=' || public.shelf_spots('${player_.id}')::text;
+      update public.league_rounds set settled_at = now() where settled_at is null;
+      update public.competitions set status = 'released' where status = 'final' and season_id = (select id from public.seasons where number = 92);
+      select 'later=' || string_agg(season || ':' || tier, ',' order by season) from public.league_badges('${player_.id}');
+      select 'offered=' || string_agg(key, ',' order by place) from public.shelf_earned('${player_.id}');
+      rollback;` });
+    const read = Object.fromEntries(out.split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
+    assert.deepEqual(read, {
+      badges: "91:3", seated: "0", lower: "not_owned", set: "ok", spots: '[null, "league:91:3", null, null]',
+      later: "91:3,92:3", offered: "league:92:3,league:91:3",
+    });
+  });
+});
+
 describe("receipts, pin and access", () => {
   before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
 

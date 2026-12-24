@@ -16,6 +16,7 @@ import { knownPet } from "../pets/art";
 import { CampFacts, PetTag, ShelfLabel, UNDER_CAMP, campArt, campGround, clearing, guildMark, type Fact } from "../places/Camp";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { scoreboardApi } from "../scoreboard/api";
+import { shelfOf, shelfThing } from "../progression/shelf";
 import { leagueTier } from "../scoreboard/leagueTier";
 import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LeagueBadge, LoadingText, ModeArt, color, layout } from "../ui";
 import { ago, cardStats } from "./model";
@@ -88,9 +89,11 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
       </PlaceScreen>
     );
 
+  // Someone with nothing on their shelf has no shelf for others.
+  const shelf = shelfOf(ok).some((key) => shelfThing(key)) ? shelfOf(ok) : null;
   return (
     <PlaceScreen testID="player-screen" place="camp" headerPlace="camp" ground={campGround} contentKey="camp"
-      art={campArt({ look: normalizeAvatar(ok.look), backdrop: ok.backdrop, pet: ok.pet, shelf: ok.shelf?.length ? ok.shelf : null })}
+      art={campArt({ look: normalizeAvatar(ok.look), backdrop: ok.backdrop, pet: ok.pet, shelf })}
       header={
         <PlaceNavHeader title={ok.name} playerName onBack={back} accessory={
           <ActionMenu
@@ -118,7 +121,7 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
         const message = notice || safety.message;
         return (
           <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
-            {ok.shelf?.length ? <ShelfLabel shelf={ok.shelf} /> : null}
+            {shelf ? <ShelfLabel shelf={shelf} /> : null}
             {knownPet(ok.pet) ? <PetTag name={ok.petName ?? "Unicorn"} /> : null}
             {facts.length ? <CampFacts facts={facts} large={large} /> : null}
             {message ? <AppText accessibilityLiveRegion="polite" tone={notice ? "textDanger" : "textSecondary"} align="center" style={styles.notice}>{message}</AppText> : null}

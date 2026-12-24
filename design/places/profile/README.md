@@ -38,9 +38,9 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 
 Ismar asked on 24 December 2026 to open the Shop directly from the Profile, and approved this frame the same day. In [frame 28](review/28.png), Shop stands beside Customize, so the page still fits without scrolling. At large text the two buttons stack. The Shop rows in Customize and Collection are gone, because the Profile is one step back from both. Items that link to their own spot in the Shop stay.
 
-## Pick what is on your shelf (for approval)
+## Pick what is on your shelf
 
-Ismar asked on 24 December 2026 that players pick what their shelf shows: crests, emblems, achievements and the league badges of past seasons. Once approved, this replaces "The player doesn't pick or arrange them" above.
+Ismar asked on 24 December 2026 that players pick what their shelf shows: crests, emblems, achievements and the league badges of past seasons. He approved these frames the same day. They replace "The player doesn't pick or arrange them" above, frame 22 and the page Crests and emblems.
 
 | Frame | What it shows |
 | --- | --- |
@@ -53,8 +53,8 @@ Ismar asked on 24 December 2026 that players pick what their shelf shows: crests
 
 - Only earned things can be chosen, each one once. Until a player chooses, the shelf shows their honors as it does today.
 - An achievement or a past league badge stays private until its owner puts it on the shelf. Dates are never shown.
-- League badges come from finished seasons, so the first ones arrive when Season 1 ends. The seasons and names in these frames are examples.
-- The frames are drawn from [the source](../source/profile-f.jsx) in a browser, because OpenPencil could not be reached. They still have to be added to the Places document.
+- A season's badge is the highest league the player reached in it. Badges come from finished seasons, so the first ones arrive when Season 1 ends. The seasons and names in these frames are examples.
+- Source: [profile-f.jsx](../source/profile-f.jsx).
 
 ## Unchanged
 
@@ -63,7 +63,7 @@ Levels, rewards, achievements, prices and unlocks stay as they are. These screen
 | Part | Screens |
 | --- | --- |
 | Tent | [Hair](../../journeys/review/P02.png), [Face](../../journeys/review/P03.png), [Headwear](../../journeys/review/P12.png), [Packs](../../journeys/review/P13.png), [Colors and entrance](../../journeys/review/51.png), [Choose a pet](../../pets/review/02.png) |
-| Chest and shelf | [Titles](../../journeys/review/P04.png), [Frames](../../journeys/review/P05.png), [Crests and emblems](../../journeys/review/P06.png), [Mastery gear](../../journeys/review/P10.png), [More equipment](../../journeys/review/P11.png) |
+| Chest and shelf | [Titles](../../journeys/review/P04.png), [Frames](../../journeys/review/P05.png), [Mastery gear](../../journeys/review/P10.png), [More equipment](../../journeys/review/P11.png) |
 | Trail | [Past rewards](../../journeys/review/32.png), [Level up](../../journeys/review/30.png) |
 | Meadow | [New pet](../../pets/review/01.png), [Before level 5](../../pets/review/05.png), [It grew](../../pets/review/T12.png) |
 | Plain, as in frame 24 | [Account](../../journeys/review/38.png), [Specialization](../../journeys/review/K02.png) and every other settings page |

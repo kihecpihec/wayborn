@@ -6,6 +6,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { itemIcon } from "../avatar/sprites";
 import { campGround } from "../places/Camp";
 import { pixelated } from "../places/Paper";
+import { TROPHY_ART } from "../places/ShelfArt";
+import type { AchievementId } from "../progression/shelf";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { formatArea, placesArea, summaryDistance } from "../progressDisplay";
 import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, placeThemes, places } from "../ui";
@@ -141,26 +143,26 @@ function Records({ bottom, boards, onBoards }: { bottom: PlaceBottom; boards: nu
 }
 
 /** What each achievement puts in the cabinet, in its places from the top left (14); a shadow until it is earned. */
-const TROPHIES: readonly (readonly [id: string, earned: ImageSourcePropType, shadow: ImageSourcePropType])[] = [
-  ["first_steps", require("../../assets/places/profile/trophy-steps.png"), require("../../assets/places/profile/spot-shadow-steps.png")],
-  ["regular", require("../../assets/places/profile/trophy-regular.png"), require("../../assets/places/profile/spot-shadow-regular.png")],
-  ["first_loop", require("../../assets/places/profile/trophy-loop.png"), require("../../assets/places/profile/spot-shadow-loop.png")],
-  ["ten_km", require("../../assets/places/profile/trophy-ten-km.png"), require("../../assets/places/profile/spot-shadow-ten-km.png")],
-  ["first_run", require("../../assets/places/profile/trophy-run.png"), require("../../assets/places/profile/spot-shadow-run.png")],
-  ["first_ride", require("../../assets/places/profile/trophy-ride.png"), require("../../assets/places/profile/spot-shadow-ride.png")],
-  ["level_5", require("../../assets/places/profile/trophy-level-5.png"), require("../../assets/places/profile/spot-shadow-level-5.png")],
-  ["level_10", require("../../assets/places/profile/trophy-level-10.png"), require("../../assets/places/profile/spot-shadow-level-10.png")],
-  ["veteran", require("../../assets/places/profile/trophy-veteran.png"), require("../../assets/places/profile/spot-shadow-veteran.png")],
-  ["trailblazer", require("../../assets/places/profile/trophy-trailblazer.png"), require("../../assets/places/profile/spot-shadow-trailblazer.png")],
-  ["cartographer", require("../../assets/places/profile/trophy-cartographer.png"), require("../../assets/places/profile/spot-shadow-cartographer.png")],
-  ["hundred_km", require("../../assets/places/profile/trophy-hundred-km.png"), require("../../assets/places/profile/spot-shadow-hundred-km.png")],
+const TROPHIES: readonly (readonly [id: AchievementId, shadow: ImageSourcePropType])[] = [
+  ["first_steps", require("../../assets/places/profile/spot-shadow-steps.png")],
+  ["regular", require("../../assets/places/profile/spot-shadow-regular.png")],
+  ["first_loop", require("../../assets/places/profile/spot-shadow-loop.png")],
+  ["ten_km", require("../../assets/places/profile/spot-shadow-ten-km.png")],
+  ["first_run", require("../../assets/places/profile/spot-shadow-run.png")],
+  ["first_ride", require("../../assets/places/profile/spot-shadow-ride.png")],
+  ["level_5", require("../../assets/places/profile/spot-shadow-level-5.png")],
+  ["level_10", require("../../assets/places/profile/spot-shadow-level-10.png")],
+  ["veteran", require("../../assets/places/profile/spot-shadow-veteran.png")],
+  ["trailblazer", require("../../assets/places/profile/spot-shadow-trailblazer.png")],
+  ["cartographer", require("../../assets/places/profile/spot-shadow-cartographer.png")],
+  ["hundred_km", require("../../assets/places/profile/spot-shadow-hundred-km.png")],
 ];
 
 function Trophies() {
   const scale = useSceneScale();
-  const earned = new Set(useEconomy().achievements?.achievements.filter((a) => a.unlockedAt !== null).map((a) => a.id));
-  return TROPHIES.map(([id, trophy, shadow], i) => (
-    <Image key={id} testID={earned.has(id) ? `trophy-${id}` : undefined} source={earned.has(id) ? trophy : shadow} resizeMode="stretch" accessibilityIgnoresInvertColors
+  const earned = new Set<string>(useEconomy().achievements?.achievements.filter((a) => a.unlockedAt !== null).map((a) => a.id));
+  return TROPHIES.map(([id, shadow], i) => (
+    <Image key={id} testID={earned.has(id) ? `trophy-${id}` : undefined} source={earned.has(id) ? TROPHY_ART[id].source : shadow} resizeMode="stretch" accessibilityIgnoresInvertColors
       style={[{ position: "absolute", left: ((6 + 22 * (i % 4)) * 4 - 1) * scale, top: (42 + 21 * Math.floor(i / 4)) * 4 * scale, width: 80 * scale, height: 68 * scale }, pixelated]} />
   ));
 }

@@ -1134,7 +1134,7 @@ test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, 
   }
 });
 
-test("Page 11: Honors, titles, frames, crests, owned items (24, P04, P05, P06, 26, P09)", async ({ page }) => {
+test("Page 11: Honors, titles, frames, owned items (24, P04, P05, 26, P09)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(300_000);
   page.setDefaultTimeout(20_000);
@@ -1158,8 +1158,6 @@ test("Page 11: Honors, titles, frames, crests, owned items (24, P04, P05, P06, 2
     await page.getByTestId("honor-loopkeeper:730").click();
     await expect(page.getByTestId("honor-loopkeeper:730")).toHaveAttribute("aria-checked", "true");
     await shot(page, "P05");
-    await goals(page, "/profile/honors/crests", "honors-screen");
-    await shot(page, "P06");
     await goals(page, "/profile/collection?section=honors", "collection-screen");
     await expect(page.getByTestId("honor-shown-title")).toBeVisible();
     await shot(page, "24");

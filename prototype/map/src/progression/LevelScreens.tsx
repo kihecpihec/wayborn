@@ -216,8 +216,8 @@ export function RoadmapScreen() {
               const reached = step.level <= level;
               const isNext = step.level === nextAt;
               const id = step.id;
-              // A reached patch is in the list of crests; one still ahead has nothing to open.
-              const open = id ? () => router.push(`/item/${id}`) : reached ? () => router.push("/profile/honors/crests") : undefined;
+              // A reached patch can stand on the shelf; one still ahead has nothing to open.
+              const open = id ? () => router.push(`/item/${id}`) : reached ? () => router.push("/profile/shelf") : undefined;
               const state = reached ? "Owned" : isNext ? "Next" : undefined;
               const detail = [`Level ${step.level}`, `${grouped(levelXp(step.level))} XP`];
               return (

@@ -15,15 +15,15 @@ import { purchaseKey } from "./model";
 import { progressionApi } from "../progression/api";
 import { mergeProgression, palettesOf } from "../progression/model";
 import type { BackdropId } from "../progression/rules";
-import type { AppearancePatch, ProgressionView, SaveResult } from "../progression/types";
+import { EMPTY_SHELF, shelfOf, type Shelf } from "../progression/shelf";
+import type { AppearancePatch, ProgressionView, SaveResult, ShelfResult } from "../progression/types";
 import { petApi } from "../pets/api";
 import { knownPet, type PetId } from "../pets/art";
 import type { PetRenameResult, PetSaveResult, PetView, TripState } from "../pets/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
 type CachedPet = { id: PetId; name?: string | null; trip?: TripState | null; offset: number };
-type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null; shelf?: string[] };
-const NO_HONORS: readonly string[] = [];
+type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null; shelf?: Shelf };
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
@@ -39,7 +39,7 @@ async function readCache(accountId: string): Promise<Cached | null> {
       ? {
           balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined,
           pet: knownPet(value.pet?.id) ? value.pet : null,
-          shelf: Array.isArray(value.shelf) ? value.shelf.filter((key: unknown) => typeof key === "string") : undefined,
+          shelf: Array.isArray(value.shelf) ? shelfOf(value) : undefined,
         }
       : null;
   } catch {
@@ -79,8 +79,12 @@ type Value = {
   progression: ProgressionView | null;
   /** The saved backdrop of this player's showcases. */
   backdrop: string;
-  /** The honors on the camp's shelf, in the order they were earned. */
-  shelf: readonly string[];
+  /** What stands in the four spots of the camp's shelf, as every visitor sees it. */
+  shelf: Shelf;
+  /** Everything this player may put there, or null while nobody can say. */
+  shelfEarned: readonly string[] | null;
+  /** Replaces the whole shelf, or nothing. null: the server couldn't be reached. */
+  saveShelf: (shelf: Shelf) => Promise<ShelfResult | null>;
   /** One atomic appearance save (progression only). */
   saveAppearance: (patch: AppearancePatch) => Promise<SaveResult | null>;
   /** Marks receipts as seen. Never changes what was granted. */
@@ -187,7 +191,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
         look: normalizeAvatar({ ...merged.appearance, palettes: palettesOf(confirmed.current?.appearance.styles) }),
         backdrop: confirmed.current?.appearance.backdrop,
         pet: keptPet.current,
-        shelf: confirmed.current?.shelf,
+        shelf: confirmed.current ? shelfOf(confirmed.current) : undefined,
       };
       setCached(value);
       void writeCache(accountId, value);
@@ -225,6 +229,14 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   const saveAppearance = useCallback(
     async (patch: AppearancePatch) => {
       const result = await progressionCalls.save(patch);
+      if (result) await refresh();
+      return result;
+    },
+    [progressionCalls, refresh],
+  );
+  const saveShelf = useCallback(
+    async (shelf: Shelf) => {
+      const result = await progressionCalls.shelf(shelf);
       if (result) await refresh();
       return result;
     },
@@ -325,7 +337,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   // Until the server answers in this run, the pet and its trips are the ones last confirmed on this phone.
   const pet = pets ? knownPet(pets.view?.equipped) : (cached?.pet?.id ?? null);
   const petName = (pets ? pets.view?.pets.find((entry) => entry.id === pet)?.givenName : cached?.pet?.name) ?? null;
-  const shelf = progression?.shelf ?? (progression ? NO_HONORS : (cached?.shelf ?? NO_HONORS));
+  const shelf = useMemo(() => (progression ? shelfOf(progression) : (cached?.shelf ?? EMPTY_SHELF)), [progression, cached]);
   const petTrip = useMemo(() => {
     const state = pets ? pets.view?.trip : cached?.pet?.trip;
     return pet && state ? { state, offset: pets ? pets.offset : (cached?.pet?.offset ?? 0) } : null;
@@ -352,6 +364,8 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       progression,
       backdrop: progression?.appearance.backdrop ?? cached?.backdrop ?? ("sunward" satisfies BackdropId),
       shelf,
+      shelfEarned: progression?.shelfEarned ?? null,
+      saveShelf,
       saveAppearance,
       acknowledge,
       pinObjective,
@@ -366,7 +380,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       claim,
     }),
     [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
-      pets, pet, petName, renamePet, shelf, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
+      pets, pet, petName, renamePet, shelf, saveShelf, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

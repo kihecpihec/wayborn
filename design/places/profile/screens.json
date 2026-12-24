@@ -342,6 +342,78 @@
    ],
    "source": [],
    "export": "review/M01.png"
+  },
+  {
+   "key": "29",
+   "title": "Your shelf",
+   "frameId": "1911897839:8",
+   "routes": [
+    "/profile/shelf"
+   ],
+   "source": [
+    "P06"
+   ],
+   "export": "review/29.png"
+  },
+  {
+   "key": "30",
+   "title": "Something else in a spot",
+   "frameId": "1911897839:118",
+   "routes": [
+    "/profile/shelf"
+   ],
+   "source": [
+    "P06"
+   ],
+   "export": "review/30.png"
+  },
+  {
+   "key": "31",
+   "title": "Your shelf in the camp",
+   "frameId": "1911897839:228",
+   "routes": [
+    "/profile"
+   ],
+   "source": [
+    "01"
+   ],
+   "export": "review/31.png"
+  },
+  {
+   "key": "32",
+   "title": "Just started",
+   "frameId": "1911897839:341",
+   "routes": [
+    "/profile/shelf"
+   ],
+   "source": [
+    "P06"
+   ],
+   "export": "review/32.png"
+  },
+  {
+   "key": "33",
+   "title": "Not saved",
+   "frameId": "1911897839:413",
+   "routes": [
+    "/profile/shelf"
+   ],
+   "source": [
+    "P06"
+   ],
+   "export": "review/33.png"
+  },
+  {
+   "key": "34",
+   "title": "Honors",
+   "frameId": "1911897839:522",
+   "routes": [
+    "/profile/collection"
+   ],
+   "source": [
+    "P06"
+   ],
+   "export": "review/34.png"
   }
  ]
 }
