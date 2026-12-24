@@ -29,12 +29,6 @@ HOUSE = [
     ".O655555555ww5555O.", ".O6655ww555555556O.", "..OOOOOOOOOOOOOOO..", "...O***********O...", "...O***********O...", "...O***********O...", "...O***********O...",
     "...O****OOO****O...", "...O***OBBBO***O...", "...O***OBBBO***O...", "...O***OBgBO***O...", "..OOOOOOOOOOOOOOO..", ".OLvvLvvvvLvvvLvvO.", "..OOOOOOOOOOOOOOO.."]
 ART = {"buddy": BUDDY, "owl": OWL, "house": HOUSE}
-SMALL = {
-    "buddy": ["...OOO...", "..OgqgO..", ".OOOOOOO.", ".O*****O.", ".O*O*O*O.", ".O*****O.", ".O**O**O.", ".OOOOOOO.", "..OGgGO..", "..OO.OO.."],
-    "owl": [".OO...OO.", ".OMOOOMO.", "OMgMMMgMO", "OgWgMgWgO", "OMgMgMgMO", "OUOOOOOUO", "OO*****OO", ".O*****O.", ".OUUUUUO.", "..OgOgO.."],
-    "house": ["...OOO...", "..O5w5O..", ".O555w5O.", "O5w55555O", ".OOOOOOO.", ".O*****O.", ".O*OOO*O.", ".O*OBO*O.", ".OOOOOOO.", "OLvvLvvLO"],
-}
-
 
 def spots(n, k, cx, cy, rx, ry):
     for i in range(n):
@@ -80,7 +74,7 @@ def draw(kind, n, k, joy=0.0):
                 dot(x, y, key)
     inside = set(glass)
     for i, x, y in spots(n, k, cx, cy, 5.2, 3.4):
-        if kind == "buddy" and 3 < x < 13 and 9 < y < 15:  # never across its face
+        if kind == "buddy" and 1.5 < x < 14.5 and 8.5 < y < 14:  # never across its face
             continue
         if (round(x), round(y)) in inside and (k + i * 5) % COUNT > 4:
             dot(x, y, "4" if (k // 3 + i) % 3 else "^")
@@ -92,27 +86,31 @@ def draw(kind, n, k, joy=0.0):
                 far = math.hypot((x - 8) / 7.6, (y - 11.5) / 4.6)
                 dot(x, y, "q" if far < 0.85 else "g" if far < 1.12 else "G")
             for i, x, y in spots(n, k, 8, 11.5, 7.6, 4.2):
-                if (round(x), round(y)) in inside and not (3 < x < 13 and 9.5 < y < 15) and (k + i * 5) % COUNT > 4:
+                if (round(x), round(y)) in inside and not (1.5 < x < 14.5 and 8.5 < y < 14) and (k + i * 5) % COUNT > 4:
                     dot(x, y, "w")
-        for ex in (5, 11):
+        for ex in (4, 11):  # wide apart and low, with a spark of light in each
             if n < 8:  # asleep
-                for d in (-1, 0, 1):
-                    dot(ex + d, 12 if d else 13 - 0, face)
+                dot(ex - 1, 11, face); dot(ex, 12, face); dot(ex + 1, 12, face); dot(ex + 2, 11, face)
             elif joy > 0.2 or n == GOAL:  # delighted
-                dot(ex - 1, 12, face); dot(ex, 11, face); dot(ex + 1, 12, face)
+                dot(ex - 1, 12, face); dot(ex, 11, face); dot(ex + 1, 11, face); dot(ex + 2, 12, face)
             elif blink:
-                dot(ex, 12, face); dot(ex + 1, 12, face)
+                for d in (-1, 0, 1, 2):
+                    dot(ex + d, 12, face)
             else:
-                for d in (0, 1):
-                    dot(ex + d - (ex > 8), 11, face); dot(ex + d - (ex > 8), 12, face)
-                dot(ex - (ex > 8), 11, "w")
+                for x in (ex, ex + 1):
+                    for y in (10, 11, 12):
+                        dot(x, y, face)
+                dot(ex, 10, "w" if full > 0.5 else "a")
         if n >= 8:
             if joy > 0.2 or n == GOAL:
                 for x in (7, 8, 9):
-                    dot(x, 13, "O"); dot(x, 14, "5" if x == 8 else "O")
+                    dot(x, 12, "O"); dot(x, 13, "5")
+                dot(8, 14, "O")
+                dot(7, 13, "O"); dot(9, 13, "O")
             else:
-                dot(7, 13, face); dot(8, 14, face); dot(9, 13, face)
-            dot(4, 13, "1"); dot(12, 13, "1")
+                dot(7, 12, face); dot(8, 13, face); dot(9, 12, face)
+            for x in (2, 3, 13, 14):
+                dot(x, 13, "1")
         for side, x in ((-1, 0), (1, 16)):  # arms
             up = joy > 0.2 or n == GOAL
             for step, y in enumerate((12, 11, 10) if up else (12, 13, 14)):
@@ -151,40 +149,36 @@ def draw(kind, n, k, joy=0.0):
 
 
 def board(k):
-    names = (("Lantern buddy", "Sleeps, wakes up and cheers", "buddy"), ("Night owl", "Watches you and flaps its wings", "owl"), ("Mushroom house", "Lights up as the fireflies move in", "house"))
-    w, h = 1720, 372
-    page = Image.new("RGB", (w, 3 * h + 70), "#1b2f4f")
+    """The chosen lantern: its moods, and the small one that is carried."""
+    w, h = 1720, 700
+    page = Image.new("RGB", (w, h), "#6e452e")
     d = ImageDraw.Draw(page)
-    for n, text in enumerate(("Start", "10 caught", "20 caught", "A new one arrives", "All 30", "Carried")):
-        d.text((150 + n * 280, 38), text, font=font("Signika-Bold", 24), fill="#ffe08a", anchor="mm")
-    for r, (name, line, kind) in enumerate(names):
-        y = 66 + r * h
-        d.rounded_rectangle((16, y, w - 16, y + h - 16), 18, fill="#6e452e")
-        for n, caught in enumerate((0, 10, 20, None, 30)):
-            joy = 0.0
-            if caught is None:
-                caught, joy = (21, max(0.0, 1 - (k - 10) / 12)) if k >= 10 else (20, 0.0)
-            image = grown(draw(kind, caught, k, joy), 7.4)
-            x = 20 + n * 280
-            page.paste(image, (x, y + 2), image)
-            if n == 3 and k < 10:
-                fx, fy = x + 10 + k * 11, y + 260 - k * 13
-                d.rectangle((fx - 6, fy, fx + 11, fy + 5), fill="#9db84f"); d.rectangle((fx, fy - 6, fx + 5, fy + 11), fill="#9db84f"); d.rectangle((fx, fy, fx + 5, fy + 5), fill="#fff7c8")
-        art.LAMP = SMALL[kind]
-        image = grown(art.frame("firefly-lantern", k // 3, **{**PLAYER, "outfit": "trail-jacket"}), 7)
-        page.paste(image, (1410, y + 26), image)
-        art.LAMP = None
-        d.text((40, y + 278), name, font=font("Jersey20", 38), fill="#ffcb4a")
-        d.text((40, y + 319), line, font=font("Signika-Medium", 21), fill="#ffffff")
+    for n, (text, caught) in enumerate((("Start", 0), ("10 caught", 10), ("20 caught", 20), ("A new one arrives", None), ("All 30", 30))):
+        joy = 0.0
+        if caught is None:
+            caught, joy = (21, max(0.0, 1 - (k - 10) / 12)) if k >= 10 else (20, 0.0)
+        x, y = 8 + (n % 3) * 270, 40 + (n // 3) * 330
+        image = grown(draw("buddy", caught, k, joy), 7.4)
+        page.paste(image, (x, y), image)
+        d.text((x + 130, y + 5), text, font=font("Signika-Bold", 25), fill="#ffe08a", anchor="mm")
+        if n == 3 and k < 10:
+            fx, fy = x + 10 + k * 11, y + 260 - k * 13
+            d.rectangle((fx - 6, fy, fx + 11, fy + 5), fill="#9db84f"); d.rectangle((fx, fy - 6, fx + 5, fy + 11), fill="#9db84f"); d.rectangle((fx, fy, fx + 5, fy + 5), fill="#fff7c8")
+    d.rectangle((840, 0, w, h), fill="#2f5d7c")
+    image = grown(art.frame("firefly-lantern", k // 3, **PLAYER), 16)
+    page.paste(image, (900, 60), image)
+    d.rounded_rectangle((1520, 510, 1690, 670), 14, fill="#97c878")
+    small = grown(art.map_frame("firefly-lantern", k // 3, **PLAYER), 6.5)
+    page.paste(small, (1524, 515), small)
     return page
 
 
 if __name__ == "__main__":
     PAL_KEYS = sorted({v for v in PAL.values() if v})
     frames = [board(k) for k in range(COUNT)]
-    frames[12].save(OUT / "lanterns.png", optimize=True)
+    frames[7].save(OUT / "buddy.png", optimize=True)
     room = 256 - len(PAL_KEYS)
     palette = Image.new("P", (1, 1))
     palette.putpalette(frames[12].quantize(room, method=Image.Quantize.MEDIANCUT).getpalette()[:room * 3] + [v for c in PAL_KEYS for v in c])
     flat = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
-    flat[0].save(OUT / "lanterns.gif", save_all=True, append_images=flat[1:], duration=100, loop=0)
+    flat[0].save(OUT / "buddy.gif", save_all=True, append_images=flat[1:], duration=100, loop=0)

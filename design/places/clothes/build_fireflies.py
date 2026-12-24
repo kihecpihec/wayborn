@@ -9,46 +9,9 @@ from PIL import Image, ImageChops, ImageDraw
 import build_clothes as art
 from build_boards import N, OUT, PLAYER, base, font, grown, hang, stand
 from build_capes import hero
+from build_lanterns import draw as lantern
 
 COUNT, TAU, GOAL = 24, 2 * math.pi, 30
-GLASS = ["......O......", ".....OgO.....", "......O......", "....OOOOO....", "...OgqqggO...", "..OGggggGGO..", "..OOOOOOOOO..",
-         ".O.........O.", "O...........O", "O...........O", "O...........O", "O...........O", "O...........O", "O...........O", "O...........O",
-         ".O.........O.", "..OOOOOOOOO..", "..OgqgggGGO..", "...OOOOOOO..."]
-
-
-def spots(n, k):
-    """Where the caught fireflies are inside the glass: spread evenly, each drifting on its own little round."""
-    for i in range(n):
-        far, turn = math.sqrt((i + 0.6) / GOAL), i * 2.39996
-        t = TAU * k / COUNT * (1 if i % 2 else -1) + i
-        yield i, 6 + 4.6 * far * math.cos(turn) + 0.8 * math.cos(t), 11 + 3.7 * far * math.sin(turn) + 0.7 * math.sin(t)
-
-
-def lantern(n, k):
-    """13 x 19 pixels with room for its light around it: 29 x 35, the glass at 8,8."""
-    image = Image.new("RGBA", (29, 35))
-    px, full = image.load(), n / GOAL
-    pulse = 0.5 + 0.5 * math.sin(TAU * k / COUNT)
-    for y in range(35):
-        for x in range(29):
-            r = math.hypot(x - 14, y - 19)
-            reach = 6 + 8 * full + pulse * full
-            if r < reach and (r < reach - 3 or (x + y) % 2):
-                px[x, y] = (255, 214, 96, round((30 + 70 * full) * (1 - r / (reach + 4))))
-    dim, warm = (28, 30, 58), (214, 120, 40)
-    for y, line in enumerate(GLASS):
-        for x, key in enumerate(line):
-            inside = 7 <= y <= 15 and "O" in line[:x] and "O" in line[x + 1:] and key == "."
-            if inside:
-                mix = max(0, 1 - math.hypot(x - 6, (y - 11) * 1.2) / 6.5) * (0.35 + 0.65 * full)
-                px[x + 8, y + 8] = (*(round(a + (b - a) * mix) for a, b in zip(dim, warm)), 255)
-            elif key != ".":
-                px[x + 8, y + 8] = (*art.PAL[key], 255)
-    for i, x, y in spots(n, k):
-        if (k + i * 5) % COUNT > 4:
-            px[round(x) + 8, round(y) + 8] = (*art.PAL["4" if (k // 3 + i) % 3 else "^"], 255)
-    return image
-
 
 def lay(screen, image, x, y, cell):
     layer = Image.new("RGBA", screen.size)
@@ -82,8 +45,9 @@ def collected(k):
     screen = base("collected")
     arrive = 15
     n = 19 if k >= arrive else 18
-    chain(screen, 330, 0, 50, 3)
-    lay(screen, lantern(n, k), 330 - 14.5 * 4 + 2, 14, 4)
+    chain(screen, 330, 0, 26, 3)
+    joy = max(0.0, 1 - (k - arrive) / 9) if k >= arrive else 0.0
+    lay(screen, lantern("buddy", n, k, joy), 330 - 17.5 * 4 + 1, 0, 4)
     label(screen, f"{n} / 30", 332, 139, 17, fill="#ffe08a" if k in (15, 16, 17, 18) else "#fffaf0")
     if 2 <= k < arrive:
         t = (k - 2) / (arrive - 3)
@@ -100,13 +64,13 @@ def collected(k):
 def statistics(k):
     """The lantern hangs beside the title and gets brighter with every goal."""
     screen = base("achievements")
-    chain(screen, 338, 0, 52, 2)
-    lay(screen, lantern(18, k), 338 - 14.5 * 2 + 1, 34, 2)
+    chain(screen, 338, 0, 48, 2)
+    lay(screen, lantern("buddy", 18, k), 338 - 17.5 * 2 + 1, 35, 2)
     ground = screen.getpixel((400, 1190))
     d = ImageDraw.Draw(screen)
     d.rectangle((36, 1150, 600, 1232), fill=ground)
     d.rectangle((590, 1194, 700, 1232), fill=ground)
-    lay(screen, lantern(18, k).crop((7, 7, 22, 28)), 24, 577, 2.1)
+    lay(screen, lantern("buddy", 18, k).crop((8, 7, 27, 29)), 23, 576, 2)
     cape = hero(4)[0].image()
     hang(screen, cape.crop(cape.getbbox()), 42, 501, 1.9)
     hang(screen, art.on_its_own("map-poncho"), 42, 664, 2.3)
@@ -156,8 +120,8 @@ if __name__ == "__main__":
     frames = [page(k) for k in range(COUNT)]
     frames[9].save(OUT / "fireflies.png", optimize=True)
     small = frames[9].resize((927, 658))
-    dyes = [art.PAL[key] for key in "4^gGqO"]
+    dyes = [art.PAL[key] for key in "4^gGqO51w"]
     palette = Image.new("P", (1, 1))
-    palette.putpalette(small.quantize(250, method=Image.Quantize.MEDIANCUT).getpalette()[:750] + [v for c in dyes for v in c])
+    palette.putpalette(small.quantize(256 - len(dyes), method=Image.Quantize.MEDIANCUT).getpalette()[:(256 - len(dyes)) * 3] + [v for c in dyes for v in c])
     flat = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     flat[0].save(OUT / "fireflies.gif", save_all=True, append_images=flat[1:], duration=100, loop=0)

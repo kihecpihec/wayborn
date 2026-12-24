@@ -130,31 +130,38 @@ def map_coat(k):
     return None, front
 
 
-LAMP = None  # another small lantern for the staff, or the first drawing
+def buddy(k):
+    """The lantern buddy as it hangs on the staff: 11 x 13. It blinks, kicks its feet and laughs once in every loop."""
+    if k in (4, 5):  # laughing
+        face = ["OqwOqqqwOqO", "OqOOqqqOOqO", "O11qOOOq11O", "OgqqO5OqqgO"]
+    elif k == 2:  # blinking
+        face = ["OqqqqqqqqqO", "OqOOqqqOOqO", "O11qOqOq11O", "OgqqqOqqqgO"]
+    else:
+        face = ["OqwOqqqwOqO", "OqOOqqqOOqO", "O11qOqOq11O", "OgqqqOqqqgO"]
+    feet = ["..OGO.OGO..", "..OO...OO.."] if k % 4 < 2 else ["..OGO.OGO..", "...OO.OO..."]
+    return ["....OOO....", "...OgqgO...", "..OgqgggO..", ".OOOOOOOOO.", "OgqqqqqqqgO", *face, ".OOOOOOOOO.", "..OgggGGO..", *feet]
 
 
 def firefly_lantern(k):
-    """A lantern on a staff. Fireflies follow it."""
+    """The lantern buddy on a staff. Fireflies follow it."""
     back, front, p = Layer(), Layer(), phase(k)
     for y in range(2, 26):
-        back.dot(18 if y > 9 else 19, y, "B" if y % 5 else "b")
-    for x in (20, 21, 22, 23):
-        back.dot(x, 1 if x < 23 else 2, "B")
-    swing = round(math.sin(p) * 1.2)
-    glow = (4.6, 5.4, 5.0, 5.8, 4.6, 5.6, 5.0, 5.2)[k]
+        back.dot(18, y, "B" if y % 5 else "b")
+    for x in range(20, 26):
+        back.dot(x, 0 if 20 < x < 25 else 1, "B")
+    swing = -1 if math.sin(p) > 0.3 else 0
+    glow = (6.6, 7.4, 7.0, 7.8, 6.6, 7.6, 7.0, 7.2)[k]
     back.outline()
     lamp = Layer()
     for x in range(14, 33):
-        for y in range(-4, 17):
-            r = math.hypot(x - 23 - swing * 0.6, y - 8)
+        for y in range(-5, 22):
+            r = math.hypot(x - 25 - swing * 0.6, y - 9)
             if r < glow + 2 and (r < glow or (x + y) % 2 == 0):
                 lamp.dot(x, y, "q", 70 if r < glow - 1.5 else 38)
     body = Layer()
-    flame = "4qgq"[k % 4]
-    lines = LAMP or ["..g..", ".GgG.", "GqqqG", f"gq{flame}qg", f"g{flame}4{flame}g", f"gq{flame}qg", "GgggG"]
-    body.stamp([line.replace("*", flame) for line in lines], 23 - len(lines[0]) // 2 + swing, 3)
+    body.stamp(buddy(k), 25 - 5 + swing, 2 + (k in (4, 5)))
     lamp = Image.alpha_composite(lamp.image(), back.image())
-    lamp.alpha_composite(body.outline().image())
+    lamp.alpha_composite(body.image())
     for n, (rx, ry, cx, cy) in enumerate(((13, 4, 10, 4), (11, 6, 9, 15), (6, 5, 24, 13), (12, 3, 8, 22), (5, 7, -3, 8))):
         t = p + n * 1.7
         x, y = cx + rx * math.cos(t), cy + ry * math.sin(t * (1 if n % 2 else -1))
@@ -361,9 +368,10 @@ def map_frame(piece, k, **override):
     if piece == "firefly-lantern":
         for y in range(0, 14):
             dot(back, 13, y, "O")
-        for j, line in enumerate(("OOOOO", "OqgqO", "O4q4O" if k % 2 else "Oq4qO", "OqgqO", "OOOOO")):
+        eyes = "OOqqqOO" if k == 2 else "OqOqOqO"
+        for j, line in enumerate(("..OOO..", ".OgqgO.", "OqqqqqO", eyes, "O1qOq1O", ".OOOOO.")):
             for i, key in enumerate(line):
-                dot(front, 13 + i, 1 + j, key)
+                dot(front, 13 + i, j - 1, key)
         for n in range(3):
             if (k + n * 3) % 8 < 5:
                 dot(front, 6 + 9 * math.cos(p + n * 2.1), 6 + 7 * math.sin(p + n * 2.1), "^") if not 0 < 6 + 9 * math.cos(p + n * 2.1) < 12 else None
@@ -417,7 +425,9 @@ def on_its_own(piece):
     if piece == "rain-cloud":
         image = image.crop((0, 0, CW, 9))
     if piece == "firefly-lantern":
-        image = image.crop((OX + 17, 0, CW, 20))
+        image = Layer()
+        image.stamp(buddy(0), 0, 0)
+        image = image.image()
     if piece == "ember-crown":
         image = image.crop((OX + 2, 2, OX + 19, OY + 6))
     return image.crop(image.getbbox())

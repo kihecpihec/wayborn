@@ -1,6 +1,6 @@
 # Clothes · Hanan's set, and eight pieces that move
 
-**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". Only the look of its lantern is open. Nothing is built.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
+**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". Nothing is built yet.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
 
 ## Approved answers
 
@@ -29,10 +29,7 @@
 
 - **Wind cape:** B, Gust, of [three new ways](review/cape.gif). It hangs from both shoulders until a gust fills it, lifts both sides and lets go. The first drawing, still in the boards above, is rejected.
 - **"Firefly keeper"**, the achievement for 30 daily goals, with 50 coins. Every daily goal you collect catches one firefly. It flies into a lantern on the screen that already says "Goal collected", the lantern gets brighter in Statistics, and the thirtieth lets them all out on the reward screen. Daily goals collected before the update count.
-
-## Still to approve
-
-- **The lantern itself.** Ismar likes the [firefly achievement](review/fireflies.gif) and the name "Firefly keeper", and asked for a lantern with more personality. [Three to choose from](review/lanterns.gif): a lantern buddy, a night owl and a mushroom house. The chosen one replaces the plain lantern on every screen and on the staff.
+- **The lantern buddy** is that lantern, the first of [three](review/lanterns.gif). Ismar asked for a cuter one on the staff, so it got [shiny eyes, cheeks and dangling feet](review/buddy.gif). It sleeps below 8 fireflies, is awake from 8, and cheers for each new one and at 30.
 
 ## How they move
 
