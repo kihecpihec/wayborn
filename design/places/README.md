@@ -11,6 +11,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 | [The summit](frontier/README.md) | Frontier | Approved 23 December 2026, [built](../../docs/places-implementation.md#frontier) |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026, [built](../../docs/places-implementation.md#shop) |
 | [The road into the world](onboarding/README.md) | Onboarding | Approved 24 December 2026, [built](../../docs/places-implementation.md#onboarding) |
+| [The unrolled map](map/README.md) | Map, and sending an adventure | For approval, 24 December 2026 |
 
 ## Shared by every place
 
