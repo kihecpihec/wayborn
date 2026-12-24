@@ -1,6 +1,6 @@
 # Streaks · The cairn
 
-**Updated mockups for review, 24 December 2026. Not approved yet, and nothing is built.** Ismar agreed to the four rules below the same day.
+**Replaced on 24 December 2026 by [the climb to the moon](climb/README.md), before anything was built.** The rules below still hold for the climb, where the wedge is called a freeze. Its pictures and the four hills are used there.
 
 | Current mockups | |
 | --- | --- |

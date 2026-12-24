@@ -28,7 +28,24 @@ def bank(im,cx,y,w,seed,cols,al=1.,amp=6,rows=2):
         a[foot+1:]=np.where(np.arange(a.shape[0])[foot+1:,None,None]>foot,np.asarray(im).astype(float)[foot+1:],a[foot+1:])
     return Image.fromarray(a.round().clip(0,255).astype("uint8"))
 def wisp(im,x,y,w,cols): cloud(im,x,y,w,*cols)
-def world():
+def balloon(im,cx,cy):
+    d=ImageDraw.Draw(im); ellp(d,cx,cy,15,15,INK); ellp(d,cx,cy,14,14,"#d9604c")
+    for x in range(cx-14,cx+15):
+        for y in range(cy-14,cy+15):
+            if (x-cx)**2+(y-cy)**2<=190:
+                s=((x-cx)/max(3,np.sqrt(max(1,200-(y-cy)**2)))*2.6+10)//1%2; c="#ffe6a8" if s else "#e0604c"; c=c if x<cx+7 else ("#e6b86a" if s else "#b5443c"); im.putpixel((x,y),hx(c))
+    for i in range(8): L3(im,(cx-9+i,cy+12+i,cx+9-i,cy+12+i),INK if i==7 else "#b5443c")
+    L3(im,(cx-4,cy+19,cx-4,cy+25),INK); L3(im,(cx+4,cy+19,cx+4,cy+25),INK); R(im,cx-5,cy+25,cx+5,cy+31,INK); R(im,cx-4,cy+26,cx+4,cy+30,"#c98a4a"); L3(im,(cx-4,cy+28,cx+4,cy+28),"#9a6234"); L3(im,(cx-4,cy+26,cx+4,cy+26),"#e8b878"); R(im,cx-1,cy+20,cx+1,cy+22,"#ffe08a")
+def whale(im,wx,wy):
+    """back, belly with grooves, fin and tail"""
+    top_=[8,6,5,4,3,2,2,1,1,0,0,0,0,0,0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,8,8,7,6,4,2]; bot=[11,13,15,16,17,18,18,19,19,19,19,19,19,18,18,18,17,17,16,16,15,15,14,14,13,13,12,12,11,11,11,10,10,10,10,9,8,5]
+    for i,(t_,b_) in enumerate(zip(top_,bot)):
+        X_=wx+i; L3(im,(X_,wy+t_-1,X_,wy+b_+1),INK)
+        for y in range(t_,b_+1): im.putpixel((X_,wy+y),hx("#5c7fd0" if y<t_+2 else "#3d5bab" if y<b_-(4 if i<20 else 1) else ("#e4ecff" if (y+i//5)%2 else "#b9c8f0")))
+    for i,(x,y) in enumerate(((38,3),(39,1),(40,0),(41,-1),(42,-1),(38,-1),(37,-2),(36,-3))): R(im,wx+x,wy+y,wx+x+1,wy+y+1,"#5c7fd0")
+    dots(im,"#ffffff",(wx+5,wy+10)); dots(im,INK,(wx+6,wy+10),(wx+5,wy+11)); [L3(im,(wx+14+i,wy+17+i,wx+18+i,wy+17+i),"#2f4890") for i in range(4)]
+    for x,y,c in((12,4,"#a9c8ff"),(17,6,"#a9c8ff"),(22,5,"#ffe08a"),(9,7,"#ffe08a"),(27,8,"#a9c8ff")): dots(im,c,(wx+x,wy+y))
+def world(movers=True):
     im=Image.new("RGB",(W,HW),"#0a0822"); d=ImageDraw.Draw(im); top=HW-VIEW; q=np.random.default_rng(3)
     for y in range(0,top+3,3):
         t=(top-y)/top
@@ -53,13 +70,7 @@ def world():
     for k,(alt,seed,al) in enumerate(((446,11,.8),(436,19,1.),(424,27,1.),(410,35,1.))):
         P=[(cx,cy,rx,ry) for cx,cy,rx,ry in puffs(seed,Y(alt),8) if not(46+k*4<cx<78-k*2 and k<2)]; a=heap(a,P,*(np.array(hx(c),float) for c in WC),al,foot=Y(388))
     im=Image.fromarray(a.round().clip(0,255).astype("uint8")); im=bank(im,20,Y(400),70,12,WC,rows=2); im=bank(im,110,Y(392),60,13,WC,rows=2)
-    d=ImageDraw.Draw(im); cx,cy=24,Y(530); ellp(d,cx,cy,15,15,INK); ellp(d,cx,cy,14,14,"#d9604c")
-    for x in range(cx-14,cx+15):
-        for y in range(cy-14,cy+15):
-            if (x-cx)**2+(y-cy)**2<=190:
-                s=((x-cx)/max(3,np.sqrt(max(1,200-(y-cy)**2)))*2.6+10)//1%2; c="#ffe6a8" if s else "#e0604c"; c=c if x<cx+7 else ("#e6b86a" if s else "#b5443c"); im.putpixel((x,y),hx(c))
-    for i in range(8): L3(im,(cx-9+i,cy+12+i,cx+9-i,cy+12+i),INK if i==7 else "#b5443c")
-    L3(im,(cx-4,cy+19,cx-4,cy+25),INK); L3(im,(cx+4,cy+19,cx+4,cy+25),INK); R(im,cx-5,cy+25,cx+5,cy+31,INK); R(im,cx-4,cy+26,cx+4,cy+30,"#c98a4a"); L3(im,(cx-4,cy+28,cx+4,cy+28),"#9a6234"); L3(im,(cx-4,cy+26,cx+4,cy+26),"#e8b878"); R(im,cx-1,cy+20,cx+1,cy+22,"#ffe08a")
+    if movers: balloon(im,24,Y(530))
     # 3 · floating islands (days 13 to 18)
     def island(cx,alt,w,h,seed):
         y0=Y(alt); r=np.random.default_rng(seed)
@@ -87,14 +98,7 @@ def world():
             for y in range(int(line[x])-tall,int(line[x])+3):
                 u=(line[x]-y)/tall; f=(1-u)*(.62+.38*np.sin(x*.9+ph)*np.sin(x*.31)) if u>=0 else .5; f=max(0,min(1,f))//.2*.2; a[y,x]=a[y,x]*(1-k*f*.8)+np.array(hx(col))*k*f*.8
     im=Image.fromarray(a.round().clip(0,255).astype("uint8"))
-    wx,wy=6,Y(736)                                                   # the whale: back, belly with grooves, fin and tail
-    top_=[8,6,5,4,3,2,2,1,1,0,0,0,0,0,0,1,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,8,8,7,6,4,2]; bot=[11,13,15,16,17,18,18,19,19,19,19,19,19,18,18,18,17,17,16,16,15,15,14,14,13,13,12,12,11,11,11,10,10,10,10,9,8,5]
-    for i,(t_,b_) in enumerate(zip(top_,bot)):
-        X_=wx+i; L3(im,(X_,wy+t_-1,X_,wy+b_+1),INK)
-        for y in range(t_,b_+1): im.putpixel((X_,wy+y),hx("#5c7fd0" if y<t_+2 else "#3d5bab" if y<b_-(4 if i<20 else 1) else ("#e4ecff" if (y+i//5)%2 else "#b9c8f0")))
-    for i,(x,y) in enumerate(((38,3),(39,1),(40,0),(41,-1),(42,-1),(38,-1),(37,-2),(36,-3))): R(im,wx+x,wy+y,wx+x+1,wy+y+1,"#5c7fd0")
-    dots(im,"#ffffff",(wx+5,wy+10)); dots(im,INK,(wx+6,wy+10),(wx+5,wy+11)); [L3(im,(wx+14+i,wy+17+i,wx+18+i,wy+17+i),"#2f4890") for i in range(4)]
-    for x,y,c in((12,4,"#a9c8ff"),(17,6,"#a9c8ff"),(22,5,"#ffe08a"),(9,7,"#ffe08a"),(27,8,"#a9c8ff")): dots(im,c,(wx+x,wy+y))
+    if movers: whale(im,6,Y(736))
     im=bank(im,30,Y(704),64,31,LAV,.9,rows=1)
     # 5 · space (days 24 to 29): a satellite, a ringed planet, a rocket and a comet
     im=glow(im,30,Y(905),70,46,"#a24fb0",(.05,.07,.09)); im=glow(im,104,Y(980),60,60,"#3a62c8",(.06,.07,.08)); d=ImageDraw.Draw(im)
@@ -244,7 +248,7 @@ def view(im,n,at=193,lower=0,haze=True):
     return Image.fromarray(a.round().clip(0,255).astype("uint8"))
 if __name__=="__main__":
     im=world(); save(im,"world",1); im.save(OUT/"world.png")
-    for n in (1,3,10,15,16,21,22,27): save(view(im,n),f'view-{n}')
+    for n in (1,3,4,10,14,15,16,21,22,27): save(view(im,n),f'view-{n}')
     save(view(im,30,at=206,lower=30),'view-30')
     import build_hills; from build_hills import bay_day; build_hills.pile=lambda *a:Image.new('RGBA',(13,2),(0,0,0,0))
     save(bay_day(7),"start-bay"); m=im.crop((0,Y(1212),W,Y(1052))); save(m,"moon-backdrop")
