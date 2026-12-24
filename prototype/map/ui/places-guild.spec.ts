@@ -95,6 +95,11 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
   await rpc("guild_requests_view", () => world.staff);
   await rpc("guild_specialization_set", () => ({ status: "ok" }));
   await rpc("guild_name_check", () => ({ status: world.taken ? "taken" : "ok" }));
+  // Frontier has its boards, so the league card has somewhere to lead.
+  await rpc("scoreboard_settings", () => ({
+  status: "ok", agreement: "scoreboard-disclosure-v1", agreed: true, local: true, national: true, revision: 1,
+  country: "SI", municipality: "070", municipalityLabel: "Maribor", homes: {}, supported: ["SI"],
+}));
   await rpc("league_view", (body) => (body?.p_guild ? world.league : { ...LEAGUE, status: "pending" }));
   await rpc("friends_view", () => ({ friends: world.friends.map((friend, i) => ({ friendshipId: id(90 + i), since: Date.now(), ...friend })), incoming: [], outgoing: [] }));
   await register(page);
