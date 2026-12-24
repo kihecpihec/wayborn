@@ -1625,6 +1625,47 @@ Acceptance scenarios:
 - **PET_GROWTH-03** (integration): Given a unicorn grown to 23 m and a request that names another reach or cells; when send it from a position that touches more places at 23 m than at 20 m; then the server uses 23 m and its own cells, and the request is refused when it names others.
 - **PET_GROWTH-04** (integration): Given a unicorn whose reach grew by two metres on another device; when open the app on both devices; then one screen shows the new reach once, and closing it never marks a reach that was not shown.
 
+## AUDIO: Music for each place and sounds for the moments that matter
+
+Owner: Ismar. Milestone: M15. Status: **planned**.
+
+Goal: Give every place its own music and mark confirmed moments with small sounds, without disturbing a walk, a recording or the player's own audio.
+
+Rules:
+
+- Planning only. Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and awaiting Ismar's approval. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.
+- Six places have one approved track each: Map, campfire, market stall, peak, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.
+- Trial values: a track plays twice and rests for 60 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.
+- Reward sounds wait for the server's confirmation and play the first time that result is shown on this phone. Estimates, retries, repeated answers, reopened results and restarts are silent. Closing a loop is the one local moment on a walk with its own sound, together with today's vibration, and it promises no reward.
+- One sound at a time, by the order in audio.md. The trader speaks only when he greets the player and after a purchase, at -30 dB. The player's character has no voice. Discovered places, tabs, switches and lists have no sound.
+- Two switches in Settings, Music and Sounds, both on at first, kept on the phone for each account. They need approved OpenPencil frames before implementation. Vibrations do not depend on them.
+- The player's own audio is never stopped or made quieter, and Wayborn's music waits for it. The silent switch, and silent and vibrate on Android, silence everything. Nothing plays while the phone is locked or the app is off screen, and nothing missed is played later.
+- No microphone or background audio permission. Audio never delays a sample, a save or an action, and its failure is silent. No sound carries information that is not also written on the screen, and voices stay off with a screen reader.
+- Audio ships inside the app, 10 MB at most. A manifest names source, author, licence, changes and checksum for each file. Only the team's own audio, CC0 or CC BY. The first release needs a new native build.
+
+End result: Each place is recognizable by its music, walks stay quiet, and every confirmed moment sounds exactly once.
+
+Dependencies: BACKGROUND, WALLET, GOALS, PROGRESSION, LEAGUES, PET_CAPTURE.
+
+Acceptance scenarios:
+
+- **AUDIO-01** (ui): Given the Map track playing on the idle Map; when an adventure starts, records, pauses, continues and finishes while the player visits all five tabs; then the music fades out at the start, no place plays music until the finish and the place on screen then plays its own track.
+- **AUDIO-02** (domain): Given one place open for ten minutes with a track of 64 seconds; when it plays through; then two plays and 60 seconds of rest alternate, and a return to the place after four minutes continues the track while a return after six starts it again.
+- **AUDIO-03** (ui): Given both switches on and a second account on the phone; when the first account turns Music off and the app restarts; then its music stays off, its sounds and vibrations stay on and the second account keeps both.
+- **AUDIO-04** (device): Given a podcast playing in another app; when the player opens Wayborn, visits every place and buys an item; then the podcast never stops or gets quieter, no Wayborn music plays and the purchase sounds.
+- **AUDIO-05** (device): Given an iPhone on silent and an Android phone on vibrate; when music and sounds would play; then both phones stay silent and the vibrations still work.
+- **AUDIO-06** (device): Given an adventure recording in a pocket with the phone locked; when the player closes a loop and unlocks the phone a minute later; then no sound plays at the loop or after unlocking and the loop is on the Map.
+- **AUDIO-07** (integration): Given a collected goal whose answer is lost; when the retry is confirmed, then the result is reopened and the app restarts; then one stamp and one coin sound play at the confirmation and none before or after it.
+- **AUDIO-08** (domain): Given four released league results, moved from Gold to Silver, from Silver to Gold, stayed and not placed; when each is opened twice; then the first opening plays the soft step down, then the promotion, and the other two and every second opening are silent.
+- **AUDIO-09** (domain): Given a recording with one closed loop; when a second loop closes, then the adventure is paused, interrupted and restored; then exactly one loop sound plays, for the second loop.
+- **AUDIO-10** (ui): Given the stall with three items and enough coins for one; when the player enters, tries on three items, buys one, wears it and fails to buy another; then the shutter, three try-on sounds, the purchase, the wearing and the failure sound once each and the trader speaks exactly twice.
+- **AUDIO-11** (domain): Given a confirmed adventure that lifts fog, completes a goal with coins and reaches a new level; when all three are shown at the same time; then only the level-up plays and the music dips under it.
+- **AUDIO-12** (device): Given two identical phones on the same walk, one with music and sounds on and one without audio in the build; when both record for an hour with screen use, pauses and a lost signal; then no accepted sample is lost or late because of audio, the battery budget of D10 holds and neither phone asks for the microphone or background audio.
+- **AUDIO-13** (domain): Given an audio file without an author, licence or matching checksum, or files above 10 MB together; when the checks run; then they fail and name the file or the total.
+- **AUDIO-14** (ui): Given a missing audio file and an audio system that refuses to start; when the player starts, finishes and submits an adventure and buys an item; then every action completes in silence without a delay or a message.
+- **AUDIO-15** (device): Given music playing on headphones; when a call arrives and ends, then the headphones are unplugged; then the music pauses for the call and does not play from the speaker after unplugging.
+- **AUDIO-16** (device): Given VoiceOver on in the stall and on the unicorn's sheet; when the trader greets the player and the unicorn returns; then no voice sounds play and the same words are read from the screen.
+
 ## GEMS: Gem balances and ledger
 
 Owner: Ismar. Milestone: M16. Status: **planned**.

@@ -1,6 +1,6 @@
 # Sound, motion and shopkeeper · Exploration
 
-**Exploration only. Nothing here is approved for implementation.** The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). There is no feature ID yet. Proposed IDs are `AUDIO` (music and sound effects) and `SHOP_STAGE` (the shopkeeper). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
+**Exploration only. Nothing here is approved for implementation.** The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). Music and sounds are picked ([PICKS.md](PICKS.md)) and written up as [AUDIO](../../docs/specifications/audio.md), awaiting approval. That spec replaces section 3 and its open questions. The shopkeeper has since been [built](../places/shop/README.md). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
 
 Keep **Native experience. Pixelated world. Effortless interaction.** Native chrome stays native. The pixel world gets the motion and the character. Tokens come from [tokens.json](../tokens.json). Names, prices and lines in these frames are illustrative.
 

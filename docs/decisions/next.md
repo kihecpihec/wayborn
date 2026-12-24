@@ -372,6 +372,27 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 25 December 2026 · Music and sounds picked
+
+Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0062](../specifications/changes/0062-audio.json). **The spec awaits his approval. Nothing is built.**
+
+Decided by Ismar:
+
+- **Six tracks.** Map, campfire, market stall, peak, guild hall and tent each have their own.
+- **Closing a loop** gets a sound during a walk: "Yes we could add a sound to closing a loop."
+- **The trader** may mumble, but "I don't want it to be too loud". He is good at "Very quiet".
+- **Dropping a league** has its own sound, "just a soft step down".
+- **Kept from the suggestions:** no music while an adventure is paused, the player's own music or podcast keeps playing and ours waits, and the silent switch silences Wayborn. This closes the open questions of 21 December.
+
+Proposed in the spec, for Ismar to confirm:
+
+1. A track plays twice, then rests for a minute.
+2. Music stays off in every place during an adventure, the Shop too. Short sounds there still play.
+3. Short sounds still play over the player's own music.
+4. One sound at a time. If a goal, coins and a level-up arrive together, only the level-up is heard.
+5. Guild league results use the same two sounds as a player's own.
+6. Settings gets a Music and a Sounds switch. The frames have to be drawn and approved first.
+
 ### 24 December 2026 · Streaks become a climb to the moon
 
 Ismar's idea: "by day 30 you are up on space or on the moon and you get a cool reward". He approved [the climb](../../design/places/streaks/climb/README.md) and that it replaces the cairn, before anything was built.
