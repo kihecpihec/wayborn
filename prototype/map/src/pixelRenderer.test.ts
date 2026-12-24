@@ -378,3 +378,10 @@ test("both map styles name their providers, each with a link to its page", () =>
   assert.deepEqual(listed(true), [["© OpenStreetMap", "www.openstreetmap.org"], ["© OpenMapTiles", "openmaptiles.org"], ["OpenFreeMap", "openfreemap.org"]]);
   assert.deepEqual(listed(false), [["© OpenStreetMap", "www.openstreetmap.org"]]);
 });
+
+test("map privacy: the tile engine contacts only the approved map servers", () => {
+  // Each of these sees the player's IP address and the area on screen. Adding one is a privacy decision.
+  const hosts = [...tileEngineSource.matchAll(/https?:\/\/([^/'"\s]+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(hosts)].sort(), ["overpass-api.de", "overpass.private.coffee", "tiles.openfreemap.org"]);
+  assert.ok(!mapDocument.includes("mail.ru"));
+});

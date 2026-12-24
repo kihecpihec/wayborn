@@ -6,7 +6,7 @@ import { setGpsAccuracy, stubGps } from './gps';
 import { finishFromMap, home, hudDistance, map, pressStart, startAdventure } from './adventure';
 
 const tilePng = readFileSync(join(__dirname, '../assets/wayborn-icon.png'));
-const tileHosts = /tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass|maps\.mail\.ru/;
+const tileHosts = /tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass/;
 const styleButton = (page: Page) => home(page).getByTestId('map-style');
 
 test('MAP-01: panning, switching style and recentering leave the walk unchanged', async ({ page }) => {
