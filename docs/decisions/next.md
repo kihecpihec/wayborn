@@ -348,6 +348,7 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 
 - **Switch.** [Scoreboard and Leagues](../../design/places/frontier/switch/README.md) stand right above the tab bar and also change by swiping sideways. Local or National and Individual or Guild stay on top.
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
+- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day.
 
 ### 24 December 2026 · Frontier in the tab bar
 
