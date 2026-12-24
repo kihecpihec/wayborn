@@ -1,12 +1,12 @@
 # Sound, motion and shopkeeper · Exploration
 
-**Exploration only. Nothing here is approved for implementation.** The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). Music and sounds are picked ([PICKS.md](PICKS.md)) and written up as [AUDIO](../../docs/specifications/audio.md). Its rules are approved, its [Settings frames](#sound-in-settings--for-approval) wait for approval. That spec replaces section 3 and its open questions. The shopkeeper has since been [built](../places/shop/README.md). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
+**Exploration only, except music and sounds.** The storyboards are not approved for implementation. The direction comes from Ismar's [21 December 2026 decision](../../docs/decisions/next.md#21-december-2026--sound-motion-and-shopkeeper-exploration). Music and sounds are picked ([PICKS.md](PICKS.md)) and written up as [AUDIO](../../docs/specifications/audio.md). Its rules are approved, so are its [Settings frames](#sound-in-settings--approved). Nothing is built. That spec replaces section 3 and its open questions. The shopkeeper has since been [built](../places/shop/README.md). Frames go in an editable OpenPencil file in this folder. Exports go in `review/`.
 
 Keep **Native experience. Pixelated world. Effortless interaction.** Native chrome stays native. The pixel world gets the motion and the character. Tokens come from [tokens.json](../tokens.json). Names, prices and lines in these frames are illustrative.
 
-## Sound in Settings · for approval
+## Sound in Settings · approved
 
-Editable in [Sound.fig](Sound.fig). Drawn in the app's current look, with the switch and row the other Settings pages use.
+Approved by Ismar on 25 December 2026. Editable in [Sound.fig](Sound.fig). Drawn in the app's current look, with the switch and row the other Settings pages use.
 
 ![Settings with a Sound row, and the Sound page in four states](review/overview.png)
 

@@ -1,6 +1,6 @@
 # Sound picks
 
-**Picked, not approved for implementation.** The rules are in the [AUDIO spec](../../docs/specifications/audio.md). Ismar listened and sent these picks on 24 and 25 December 2026, from the [sound board](https://claude.ai/artifact/3RX5ruxTB8xWyrBqXNNqL7) (private). Part of [Sound, motion and shopkeeper](README.md). Audio files are not in the repository yet.
+**Picked and approved. Nothing is built.** The rules are in the [AUDIO spec](../../docs/specifications/audio.md). Ismar listened and sent these picks on 24 and 25 December 2026, from the [sound board](https://claude.ai/artifact/3RX5ruxTB8xWyrBqXNNqL7) (private). Part of [Sound, motion and shopkeeper](README.md). Audio files are not in the repository yet.
 
 ## Music
 

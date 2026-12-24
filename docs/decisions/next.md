@@ -391,7 +391,7 @@ Then he answered the six open points and approved the rules:
 3. **The player's own music.** Short sounds still play over it.
 4. **One sound at a time.** If a goal, coins and a level-up arrive together, only the level-up is heard. "i think that is okay"
 5. **Guild leagues** use the same two sounds as a player's own.
-6. **Settings** gets a Music and a Sounds switch, both on at first. The [frames](../../design/sound-and-motion/README.md#sound-in-settings--for-approval) need his approval before anything is built.
+6. **Settings** gets a Music and a Sounds switch, both on at first, on their own Sound page. He approved the [frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) the same day.
 
 ### 24 December 2026 · Streaks become a climb to the moon
 

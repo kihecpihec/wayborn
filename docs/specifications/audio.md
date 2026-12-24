@@ -1,6 +1,6 @@
 # Music and sounds
 
-Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules approved by Ismar on 25 December 2026. Nothing is built.** The [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--for-approval) are drawn and still need approval. The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
+Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules and [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) approved by Ismar on 25 December 2026. Nothing is built.** The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
 
 Every place has its own music. The walk is quiet. Small sounds mark the moments that matter.
 
@@ -97,5 +97,4 @@ Targets under `prototype/map/src`: a new `audio/` folder with one provider above
 
 ## Before anyone builds
 
-1. Ismar approves the drawn Settings frames. No other screen changes.
-2. Hanan reviews the recording and battery test (AUDIO-12).
+Hanan reviews the recording and battery test (AUDIO-12). Only the approved Settings frames change, no other screen.
