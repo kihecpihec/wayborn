@@ -823,6 +823,8 @@ test("Page 07: Collected, completed goals, replace pin (69, 50, 71)", async ({ p
     await goals(page);
     await page.getByTestId("collect-daily_distance").filter({ visible: true }).click();
     await page.getByTestId("collected-screen").getByRole("button", { name: "Done" }).click();
+    // Done goes back in the browser's history; opening the next page before that has happened would be undone.
+    await expect(page.getByTestId("collected-screen")).toHaveCount(0);
     await goals(page, "/goals/history", "history-screen");
     await expect(page.getByTestId("history-xp")).toContainText("+100");
     await shot(page, "50");
