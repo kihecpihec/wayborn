@@ -1,5 +1,5 @@
 {
- "status": "For approval, 24 December 2026",
+ "status": "Frames 01 to 06 approved 24 December 2026, 07 to 22 for approval",
  "page": "Onboarding · for approval",
  "pageId": "1414332081:21042",
  "frames": [
@@ -79,7 +79,7 @@
   {
    "key": "07",
    "title": "Sign in",
-   "frameId": "1414332081:21263",
+   "frameId": "1414332081:22360",
    "routes": [
     "/sign-in"
    ],
@@ -87,6 +87,184 @@
     "A02"
    ],
    "export": "review/07.png"
+  },
+  {
+   "key": "08",
+   "title": "Create account",
+   "frameId": "1414332081:21700",
+   "routes": [
+    "/register"
+   ],
+   "source": [
+    "A03"
+   ],
+   "export": "review/08.png"
+  },
+  {
+   "key": "09",
+   "title": "Verify email",
+   "frameId": "1414332081:21742",
+   "routes": [
+    "/verify"
+   ],
+   "source": [
+    "A04"
+   ],
+   "export": "review/09.png"
+  },
+  {
+   "key": "10",
+   "title": "Code didn’t work",
+   "frameId": "1414332081:21780",
+   "routes": [
+    "/verify"
+   ],
+   "source": [
+    "E08"
+   ],
+   "export": "review/10.png"
+  },
+  {
+   "key": "11",
+   "title": "Forgot password",
+   "frameId": "1414332081:21825",
+   "routes": [
+    "/forgot-password"
+   ],
+   "source": [
+    "A05"
+   ],
+   "export": "review/11.png"
+  },
+  {
+   "key": "12",
+   "title": "New password",
+   "frameId": "1414332081:21854",
+   "routes": [
+    "/new-password"
+   ],
+   "source": [
+    "A06"
+   ],
+   "export": "review/12.png"
+  },
+  {
+   "key": "13",
+   "title": "Opening Wayborn",
+   "frameId": "1414332081:21902",
+   "routes": [
+    "/sign-in"
+   ],
+   "source": [
+    "A07"
+   ],
+   "export": "review/13.png"
+  },
+  {
+   "key": "14",
+   "title": "Wrong password",
+   "frameId": "1414332081:21926",
+   "routes": [
+    "/sign-in"
+   ],
+   "source": [
+    "A02"
+   ],
+   "export": "review/14.png"
+  },
+  {
+   "key": "15",
+   "title": "Typing your name",
+   "frameId": "1414332081:21980",
+   "routes": [
+    "/onboarding/username"
+   ],
+   "source": [
+    "41"
+   ],
+   "export": "review/15.png"
+  },
+  {
+   "key": "16",
+   "title": "Name taken",
+   "frameId": "1414332081:22062",
+   "routes": [
+    "/onboarding/username"
+   ],
+   "source": [
+    "41"
+   ],
+   "export": "review/16.png"
+  },
+  {
+   "key": "17",
+   "title": "Without location",
+   "frameId": "1414332081:22092",
+   "routes": [
+    "/onboarding/area"
+   ],
+   "source": [
+    "S27"
+   ],
+   "export": "review/17.png"
+  },
+  {
+   "key": "18",
+   "title": "Choosing a municipality",
+   "frameId": "1414332081:22139",
+   "routes": [
+    "/onboarding/area"
+   ],
+   "source": [
+    "S17"
+   ],
+   "export": "review/18.png"
+  },
+  {
+   "key": "19",
+   "title": "No standings in your country",
+   "frameId": "1414332081:22195",
+   "routes": [
+    "/onboarding/area"
+   ],
+   "source": [
+    "S18"
+   ],
+   "export": "review/19.png"
+  },
+  {
+   "key": "20",
+   "title": "No connection",
+   "frameId": "1414332081:22233",
+   "routes": [
+    "/onboarding/area"
+   ],
+   "source": [],
+   "export": "review/20.png"
+  },
+  {
+   "key": "21",
+   "title": "Large text",
+   "frameId": "1414332081:22261",
+   "routes": [
+    "/onboarding/specialization"
+   ],
+   "source": [
+    "42"
+   ],
+   "export": "review/21.png"
+  },
+  {
+   "key": "22",
+   "title": "A small phone",
+   "frameId": "1414332081:22296",
+   "routes": [
+    "/welcome"
+   ],
+   "source": [
+    "A01"
+   ],
+   "export": "review/22.png"
   }
  ]
 }

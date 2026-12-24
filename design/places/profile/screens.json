@@ -324,6 +324,16 @@
    "export": "review/27.png"
   },
   {
+   "key": "28",
+   "title": "Shop on the Profile",
+   "frameId": "1414332081:21478",
+   "routes": [
+    "/profile"
+   ],
+   "source": [],
+   "export": "review/28.png"
+  },
+  {
    "key": "M01",
    "title": "Your camp everywhere",
    "frameId": "1414332081:8098",

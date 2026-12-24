@@ -246,5 +246,10 @@
  "5b8817f16a5077e041c34b505ce7ba867676a12c": "prototype/map/assets/ui/items/rust_poncho.png",
  "98e4c7b4cd4478efeaf205ddcafbe799dba06b59": "prototype/map/assets/ui/items/star_beanie.png",
  "dac28a0a0de97224080c3e2567ea8b66af9995f5": "prototype/map/assets/ui/items/star_coat.png",
- "75ccaf4238122b86fa840005f1b72497d5402a68": "prototype/map/assets/ui/items/trail_jacket.png"
+ "75ccaf4238122b86fa840005f1b72497d5402a68": "prototype/map/assets/ui/items/trail_jacket.png",
+ "3230e9250e72f7e9243efcfc5949abb751c4304d": "design/places/frontier/art/season-morning.png",
+ "c57e37c8784fdc8c6503840a00129881a485361c": "design/places/frontier/art/way-capture.png",
+ "7bfc20d8093de6550aae6fb69659d72ba468d328": "design/places/frontier/art/way-podium.png",
+ "cd32bb2de98b24ade919608626371a386b01acfa": "design/places/frontier/art/way-climb.png",
+ "e82a02700c8be29d3c05e1f8c90b80715ef45ed5": "design/places/onboarding/art/gate-letterbox.png"
 }

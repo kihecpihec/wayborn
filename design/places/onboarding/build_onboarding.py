@@ -174,7 +174,13 @@ def stop(i,at):
     s=Image.new("RGBA",(VIEW,H),(0,0,0,0)); ImageDraw.Draw(s).ellipse((at+2,105,at+18,109),fill=(20,16,30,110)); v.alpha_composite(s); v.alpha_composite(player,(at,82)); return v.convert("RGB")
 AT=[22,9,9,9,8,12]
 for i in range(STOPS): f=stop(i,AT[i]); frames.append(f); save(f,f"stop-{i}",8)
-road=ground.convert("RGBA"); road.alpha_composite(props); road=road.convert("RGB"); save(road,"road",4); ground.paste(dark,(8,46)); save(stop(0,AT[0]),"gate",8)   # behind a title: no moon
+road=ground.convert("RGBA"); road.alpha_composite(props); road=road.convert("RGB"); save(road,"road",4); ground.paste(dark,(8,46)); gate=stop(0,AT[0]); save(gate,"gate",8)   # behind a title: no moon
+# ---- the letterbox beside the gate, for everything that comes by email: its flag is up, a letter looks out
+g=gate.copy(); d=ImageDraw.Draw(g); d.rectangle((9,91,12,104),fill=I); d.rectangle((10,91,11,103),fill=hx("#a86a40")); d.line((10,91,10,103),fill=hx("#d99a58"))
+d.rectangle((3,82,18,91),fill=I); d.line((4,81,16,81),fill=I); d.rectangle((4,82,17,90),fill=hx("#3f8f8a")); d.line((5,82,16,82),fill=hx("#8fe0cc")); d.rectangle((4,89,17,90),fill=hx("#2c6a6a"))
+d.rectangle((13,84,17,88),fill=I); d.rectangle((14,84,19,87),fill=hx("#fff6e4")); d.line((14,84,16,86),fill=hx("#c9b8a0")); d.line((19,84,17,86),fill=hx("#c9b8a0")); d.line((20,84,20,87),fill=I); d.line((14,83,19,83),fill=I); d.line((14,88,19,88),fill=I)
+d.rectangle((6,75,7,85),fill=I); d.rectangle((6,75,10,79),fill=I); d.rectangle((7,76,9,78),fill=hx("#ff5f52")); d.line((7,76,9,76),fill=hx("#ff9a8a"))
+save(g,"gate-letterbox",8)
 def both(f):
     w=Image.new('RGBA',(2*VIEW,H),(0,0,0,0)); w.paste(f,(0,0)); w.paste(f.transpose(Image.FLIP_LEFT_RIGHT),(VIEW,0)); return w
 def walk(folder,fps=30,rest=.9,go=1.3):

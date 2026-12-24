@@ -33,6 +33,17 @@ Part of [Places](../README.md). Frontier is a mountain. The top three stand on a
 3. **Tab bar.** Replaced on 24 December 2026: Frontier is a tab, with the tab bar and without a back button ([navigation](../navigation/README.md)). The frames still show the old header.
 4. **Gold buttons** replace the mint ones, and ice blue replaces lavender, to match the other places.
 
+## For approval: a season starts in the morning
+
+Ismar asked on 24 December 2026 that the season start matches the other screens. [41 The first season starts](review/41.png) and [42 A later season starts](review/42.png) would replace 33 and 34.
+
+- **The road goes on.** Onboarding ends in the morning on the road. The season starts at the next stop, with the whole mountain ahead and flags out for opening day.
+- **Three small pictures** replace the grey icon tiles: your loop with a flag, the podium and the mountain trail. They are not buttons.
+- **The page is green**, like the last stop of the road, instead of dark blue.
+- **Unchanged.** Every word, when the screen appears, Start and Best, and both buttons. The season, round and time left moved from the sky to one line above the title, where they are easier to read.
+
+[build_season.py](build_season.py) draws the scene and the pictures. Large text and small phones keep today's rules: the scene gets shorter, the three points stack and the page scrolls.
+
 ## Unchanged
 
 Scoring, places, leagues, seasons, visibility and all private data rules stay as they are. These only take the mountain's colors: Standings rules, Guild league rules and competition rules (like frame 40), round results, contributions, rewards and seasonal gear, and the [visibility settings](../../journeys/review/S15.png). The old [sharing prompt](../../journeys/review/S13.png) and [Join the standings](../../journeys/review/S36.png) are not redrawn, because standings are now visible by default. Their code is still in the app.
