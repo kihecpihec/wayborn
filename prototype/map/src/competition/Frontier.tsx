@@ -290,7 +290,7 @@ function SeasonPage({ view }: { view: Page }) {
         )}
       </PlaceScreen>
     );
-  const rulesTitle = section === "guilds" ? "Guild league rules" : section === "league" ? "League rules" : section === "local" || section === "national" ? "Standings rules" : names.rules;
+  const rulesTitle = section === "guilds" ? "Guild league rules" : section === "league" ? "League rules" : section === "local" || section === "national" ? "Scoreboard rules" : names.rules;
   // These rules are the app's own words, so they never wait for the server.
   const fixed = view === "rules" && rulesTitle !== names.rules;
   const body = fixed ? (
@@ -309,7 +309,7 @@ function SeasonPage({ view }: { view: Page }) {
     <T>Round unavailable</T>
   );
   return (
-    <PushedScreen place="summit" title={view === "rules" ? rulesTitle : view === "board" ? (boardMode === "guild" ? "Guild standings" : "Individual standings") : names[view]}
+    <PushedScreen place="summit" title={view === "rules" ? rulesTitle : view === "board" ? (boardMode === "guild" ? "Guild scoreboard" : "Individual scoreboard") : names[view]}
       testID={"frontier-" + view} onBack={back}>
       {body}
     </PushedScreen>
@@ -371,7 +371,7 @@ function RoundPanel({
     return (
       <>
         <View>
-          <BlockHead title="Guild race" action="Standings" onAction={() => go("board", id)} />
+          <BlockHead title="Guild race" action="Scoreboard" onAction={() => go("board", id)} />
           {meta}
         </View>
         {leaders.length === 0 ? (
@@ -386,7 +386,7 @@ function RoundPanel({
         )}
         <View style={styles.raceLinks}>
           <SummitRow rule icon="shield" title="Your contribution" value={member && !member.counted && member.points ? "Outside top 15" : undefined} onPress={() => go("members", id)} />
-          <SummitRow rule icon="walk" title="Individual standings" onPress={() => go("board", id, undefined, "walk")} />
+          <SummitRow rule icon="walk" title="Individual scoreboard" onPress={() => go("board", id, undefined, "walk")} />
           {links}
         </View>
       </>
@@ -543,7 +543,7 @@ function History({ api, go, gear }: { api: Api; go: Go; gear?: number }) {
                 // The season's name opens its standings.
                 <Tap
                   accessibilityRole="button"
-                  accessibilityLabel={`${r.season}, season standings`}
+                  accessibilityLabel={`${r.season}, season scoreboard`}
                   onPress={() => go("season", undefined, r.seasonId)}
                   style={[styles.seasonHead, index > 0 && styles.seasonHeadNext]}
                 >
@@ -615,7 +615,7 @@ function Season({ api, season, state, reload: again, go, onBack }: { api: Api; s
                   <T variant="seasonCountdown" tone="textAccent" align="center">{resetText(remaining)}</T>
                 </View>
               ) : (
-                <T variant="placeLine" tone="textSecondary" align="center" style={styles.seasonState}>{value?.final ? "Final standings" : "Season ended · Results in review"}</T>
+                <T variant="placeLine" tone="textSecondary" align="center" style={styles.seasonState}>{value?.final ? "Final scoreboard" : "Season ended · Results in review"}</T>
               )}
               <T variant="stripTitle" align="center" accessibilityRole="header" style={styles.discovery}>Discovery stays</T>
               <T variant="stripLine" tone="textSecondary" align="center" style={styles.discoveryLine}>

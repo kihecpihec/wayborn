@@ -69,7 +69,7 @@ export function SettingsScreen() {
         <PlaceRow testID="settings-specialization" icon="compass" title="Specialization" value={specializationLabel(specialization)} height={68} onPress={open("/profile/specialization")} />
         <PlaceRow icon="map" title="Map & display" height={68} onPress={open("/profile/map-display")} />
         <PlaceRow testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={68} onPress={open("/profile/sharing")} />
-        <PlaceRow testID="settings-standings" icon="trophy" title="Standings" value={standings} height={68} onPress={open("/profile/standings")} />
+        <PlaceRow testID="settings-standings" icon="trophy" title="Scoreboard" value={standings} height={68} onPress={open("/profile/standings")} />
         <PlaceRow testID="settings-notifications" icon="bell" title="Notifications" height={68} onPress={open("/profile/notifications")} />
         <PlaceRow testID="settings-blocked" icon="block" title="Blocked players" height={68} onPress={open("/profile/blocked")} />
         <PlaceRow icon="location" title="Location" value={location.value} height={68} onPress={open("/profile/location")} />

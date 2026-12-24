@@ -312,14 +312,15 @@ function ReceiptPage({ place, children }: { place: PlaceName; children: ReactNod
   );
 }
 
-/** design/pets 01: the level 5 reward leads with the unicorn. Nothing is equipped until the player asks for it. */
+/** design/pets 01: the level 5 reward, or the beta gift, leads with the unicorn. Nothing is equipped until the player asks for it. */
 function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt; item: string | null; onClose: () => void }) {
   const openTab = useOpenTab();
   const economy = useEconomy();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const trip = economy.pets?.trip;
-  const level = economy.pets?.pets.find((entry) => entry.id === pet)?.unlockLevel ?? 5;
+  const entry = economy.pets?.pets.find(({ id }) => id === pet);
+  const from = entry?.gift ? "A gift for beta players" : `Level ${entry?.unlockLevel ?? 5} reward`;
   const bring = async () => {
     setSaving(true);
     setError(false);
@@ -344,7 +345,7 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
         </View>
         <AppText variant="playerName" tone="textAccent" align="center" accessibilityRole="header" style={styles.petTitle}>New pet!</AppText>
         <AppText variant="explanation" tone="textSecondary" align="center" style={styles.petReward} testID="receipt-coins">
-          {`Level ${level} reward${receipt.coins ? `  |  +${grouped(receipt.coins)} coins` : ""}`}
+          {`${from}${receipt.coins ? `  |  +${grouped(receipt.coins)} coins` : ""}`}
         </AppText>
         <View style={styles.petScene}>
           <PetHero backdrop={economy.backdrop} />

@@ -131,7 +131,7 @@ export function StandingsBody({ board, header, onScope }: { board: Standings; he
   if (kind === "loading" || !data) return <><Stage to={560} header={header} /><StandingsLoading /></>;
   const { settings, view, rows, readAt, news } = data;
   const offline = (
-    <SummitMessage testID="standings-offline" title="Can’t refresh standings"
+    <SummitMessage testID="standings-offline" title="Can’t refresh the scoreboard"
       line={recording ? `Your ${recording} is still recording. Check your connection and try again.` : "Check your connection and try again."}>
       <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
     </SummitMessage>
@@ -152,7 +152,7 @@ export function StandingsBody({ board, header, onScope }: { board: Standings; he
           </View>
         </Stage>
         <T variant="resultHeading" align="center" accessibilityRole="header">{countryName(hint.country)}</T>
-        <T variant="placeLine" tone="textSecondary" align="center" style={styles.travelLine}>{"Standings aren’t available here yet.\nYour captures still count on your map."}</T>
+        <T variant="placeLine" tone="textSecondary" align="center" style={styles.travelLine}>{"The scoreboard isn’t available here yet.\nYour captures still count on your map."}</T>
         <Button variant="secondary" label={"Browse " + countryName(settings.country)} onPress={board.browse} style={styles.action} />
       </View>
     );
@@ -186,7 +186,7 @@ export function StandingsBody({ board, header, onScope }: { board: Standings; he
     </View>
   );
   const joins = !settings.agreed && kind !== "offline";
-  const join = joins ? <SummitRow testID="standings-join" icon="friends" title="Join the standings" onPress={() => router.push("/standings-agreement")} /> : null;
+  const join = joins ? <SummitRow testID="standings-join" icon="friends" title="Join the scoreboard" onPress={() => router.push("/standings-agreement")} /> : null;
   const rulesLink = (rule = false) => (
     <SummitRow icon="gift" title="Rules and rewards" rule={rule} onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: scope } })} />
   );
@@ -218,7 +218,7 @@ export function StandingsBody({ board, header, onScope }: { board: Standings; he
     return (
       <>
         <Stage to={566} header={header}>{areaHeader}</Stage>
-        <SummitMessage testID="standings-updating" title="Updating standings" line={"We’re counting this round’s points.\nYour captures are saved."}>
+        <SummitMessage testID="standings-updating" title="Updating the scoreboard" line={"We’re counting this round’s points.\nYour captures are saved."}>
           <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
         </SummitMessage>
       </>
@@ -283,7 +283,7 @@ export function StandingsBody({ board, header, onScope }: { board: Standings; he
         {under}
         <SummitMessage testID="standings-empty" title="Nobody on the board yet" line="Capture 10 cells here to get a place." style={styles.empty} />
         {scope === "local" ? (
-          <View style={styles.links}><SummitRow icon="globe" title="View national standings" onPress={() => onScope("national")} testID="standings-view-national" /></View>
+          <View style={styles.links}><SummitRow icon="globe" title="View the national scoreboard" onPress={() => onScope("national")} testID="standings-view-national" /></View>
         ) : null}
       </>
     );

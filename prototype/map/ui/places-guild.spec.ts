@@ -140,8 +140,8 @@ test("Your hall: who you are together, your ground, your league and one tap to t
   await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
   await shot(page, "frontier");
   // The player can move on, and the card leads back to the guild league.
-  await overview.getByRole("tab", { name: "Standings", exact: true }).click();
-  await expect(overview.getByRole("tab", { name: "Standings", exact: true })).toHaveAttribute("aria-selected", "true");
+  await overview.getByRole("tab", { name: "Scoreboard", exact: true }).click();
+  await expect(overview.getByRole("tab", { name: "Scoreboard", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Guild", exact: true }).click();
   await visible(page, "guild-league").click();
   await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -284,7 +284,7 @@ test("Guild territory shows only revealed ground, and friends can be invited", a
   await expect(visible(page, "guild-ground")).toHaveCount(0);
   await shot(page, "13");
 
-  world.staff = { status: "ok", requests: [], invites: [{ inviteId: id(80), name: "Jure", look: look("straw_hat", "trail_jacket") }] };
+  world.staff = { status: "ok", requests: [], invites: [{ inviteId: id(80), name: "Jure", look: look("straw_hat", "trail_jacket") }], inGuild: [] };
   await rpc("guild_invite", () => ({ status: "invited" }));
   await open(page, "/guild/invite", "invite-Jure");
   await expect(visible(page, "invite-Jure")).toContainText("Invitation sent");
@@ -293,6 +293,15 @@ test("Guild territory shows only revealed ground, and friends can be invited", a
   await visible(page, "invite-Nika").click();
   await expect(visible(page, "guild-invite-screen")).toContainText("Invitation sent to Nika.");
   expect(world.calls.find(({ name }) => name === "guild_invite")?.body).toMatchObject({ p_name: "Nika" });
+
+  // Nika has joined a guild: there is nothing left to invite them to. With everyone in a guild the page says so.
+  world.staff = { ...world.staff, inGuild: ["Nika"] } as typeof world.staff;
+  await open(page, "/guild/invite", "invite-Jure");
+  await expect(visible(page, "invite-Nika")).toHaveCount(0);
+  world.staff = { status: "ok", requests: [], invites: [], inGuild: ["Jure", "Nika", "Maja", "Tine", "Ana", "Luka"] };
+  await page.goto("/guild/invite");
+  await expect(visible(page, "guild-invite-screen")).toContainText("All your friends are in a guild already.");
+  await shot(page, "14-nobody");
 });
 
 test("The guild street: finding a guild, being invited, asking and waiting", async ({ page }) => {

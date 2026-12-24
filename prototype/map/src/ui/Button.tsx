@@ -227,7 +227,7 @@ export function GoogleButton({
       style={[styles.button, styles.google, disabled && styles.disabled]}
     >
       {loading ? (
-        <ActivityIndicator color={color.googleLabel} style={styles.googleBusy} />
+        <ActivityIndicator color={color.googleLabel} style={styles.googleG} />
       ) : (
         <Image
           source={googleG}
@@ -305,15 +305,16 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingHorizontal: 8,
   },
-  // design/journeys A01, A02: the G at 46 pt from the left edge and the label centred across
-  // the button. Colours, stroke and the Roboto label stay as Google's branding guidelines ask.
+  // design/places onboarding 01: the G beside the label, both centred, as Apple draws its own button. Colours, stroke and
+  // the Roboto label stay as Google's branding guidelines ask.
   google: {
+    minHeight: layout.signInHeight,
+    borderRadius: radius.signIn,
     backgroundColor: color.googleSurface,
     borderWidth: 1,
     borderColor: color.googleStroke,
   },
-  googleG: { position: "absolute", left: 45, width: 22, height: 22 },
-  googleBusy: { position: "absolute", left: 45 },
+  googleG: { width: 20, height: 20 },
   // design/journeys A02: two 147 pt rules at the field margins, "or" in Inter SemiBold 14 between.
   divider: { flexDirection: "row", alignItems: "center", height: 28 },
   dividerLine: { flex: 1, height: 1, backgroundColor: color.separator },

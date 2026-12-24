@@ -9,7 +9,7 @@ import { useLargeText, useSceneScale } from "../places/PlaceScreen";
 import { AppText as T, Breathe, Fill, FlatRow, Icon, Pop, Tap, color, haptics, journeys, places, usePlaceTheme, type IconName } from "../ui";
 import type { PodiumPlace } from "./summit";
 
-/** Standings and Leagues, the chosen one in mint. */
+/** Scoreboard and Leagues, the chosen one in mint. */
 export function SectionTabs<V extends string>({ options, value, onChange }: {
   options: readonly { value: V; label: string }[];
   value: V;
@@ -221,8 +221,8 @@ export function SummitMessage({ title, line, testID, children, style }: { title:
 /** A fresh read: never the previous board. */
 export function StandingsLoading() {
   return (
-    <View testID="standings-loading" accessibilityLabel="Loading standings">
-      <T variant="placeLine" tone="textSecondary" align="center">Loading standings…</T>
+    <View testID="standings-loading" accessibilityLabel="Loading the scoreboard">
+      <T variant="placeLine" tone="textSecondary" align="center">Loading the scoreboard…</T>
       {[0, 1, 2].map((i) => (
         <Breathe key={i} low={0.55} style={[styles.skeleton, !i && styles.skeletonFirst]}>
           <View style={styles.skeletonFace} />

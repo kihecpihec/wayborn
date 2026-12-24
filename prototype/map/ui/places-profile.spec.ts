@@ -78,7 +78,7 @@ type World = {
   shelf: (string | null)[] | undefined;
   /** What may stand on the shelf, or undefined for a server that has no choice yet. */
   shelfEarned: string[] | undefined;
-  pet: { owned: boolean; equipped: boolean; name: string | null | undefined; away: TripState["away"]; seenReachM?: number };
+  pet: { owned: boolean; equipped: boolean; name: string | null | undefined; away: TripState["away"]; seenReachM?: number ; gift?: boolean };
   petReceipts: Grant[];
   rename: PetRenameResult;
   records: Records;
@@ -127,7 +127,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
   }));
   await rpc("pet_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: world.xp, level: levelFor(world.xp), equipped: world.pet.equipped ? "unicorn" : null, revision: 1, receipts: world.petReceipts,
-    pets: [{ id: "unicorn", revision: 1, name: "Unicorn", art: "unicorn", unlockLevel: 5, owned: world.pet.owned, givenName: world.pet.name,
+    pets: [{ id: "unicorn", revision: 1, name: "Unicorn", art: "unicorn", unlockLevel: 5, owned: world.pet.owned, gift: world.pet.gift, givenName: world.pet.name,
       growth: world.pet.owned ? { metres: 156_000, reachM: 23, fromMetres: 134_000, nextMetres: 169_500, maxReachM: 30, seenReachM: world.pet.seenReachM ?? 23 } : null } satisfies PetEntry],
     trip: { rules: "test", lastsMs: 1_800_000, reachM: 23, maxAccuracyM: 35, maxAgeMs: 10_000, limit: 3, left: 2, resetsAt: Date.now() + DAY, away: world.pet.away, back: null } satisfies TripState,
   }));
@@ -624,8 +624,20 @@ test("New rewards open in the colors of the place they belong to", async ({ page
   world.petReceipts = [fresh("pet:unicorn", "pet", "unicorn")];
   await open(page, "/profile", "receipt-screen");
   await expect(visible(page, "receipt-screen")).toContainText("New pet!");
+  await expect(visible(page, "receipt-screen")).toContainText("Level 5 reward");
   await shot(page, "receipt-pet", 2500);
+  // PETS-09: given to beta players, whatever their level.
+  world.pet.gift = true;
+  world.petReceipts = [fresh("pet:unicorn", "pet", "unicorn", 0, "beta")];
+  await open(page, "/profile", "receipt-screen");
+  await expect(visible(page, "receipt-screen")).toContainText("A gift for beta players");
+  await shot(page, "receipt-gift", 2500);
   world.petReceipts = [];
+  await open(page, "/profile/pet", "pet-screen");
+  await expect(visible(page, "pet-screen")).toContainText("Beta gift");
+  await expect(visible(page, "pet-screen")).not.toContainText("Level 5");
+  await shot(page, "pet-gift");
+  world.pet.gift = false;
   world.pet = { owned: true, equipped: true, name: "Comet", away: null, seenReachM: 22 };
   await open(page, "/profile", "pet-grew");
   await expect(visible(page, "pet-grew-reach")).toHaveText("Reach 23 m");

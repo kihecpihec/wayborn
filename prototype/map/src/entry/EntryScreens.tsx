@@ -445,14 +445,14 @@ function AppleButton({ disabled, loading, onPress }: { disabled: boolean; loadin
     if (Platform.OS === "ios") void Apple.isAvailableAsync().then(setSupported, () => setSupported(false));
   }, []);
   if (!supported) return null;
-  if (loading) return <ActivityIndicator accessibilityLabel="Signing in with Apple" style={{ height: layout.buttonHeight }} />;
+  if (loading) return <ActivityIndicator accessibilityLabel="Signing in with Apple" style={{ height: layout.signInHeight }} />;
   return (
     <View pointerEvents={disabled ? "none" : "auto"} accessibilityElementsHidden={disabled} style={{ opacity: disabled ? 0.5 : 1 }}>
       <Apple.AppleAuthenticationButton
         buttonType={Apple.AppleAuthenticationButtonType.CONTINUE}
         buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
-        cornerRadius={radius.button}
-        style={{ height: layout.buttonHeight, width: "100%" }}
+        cornerRadius={radius.signIn}
+        style={{ height: layout.signInHeight, width: "100%" }}
         onPress={onPress}
       />
     </View>
@@ -472,7 +472,7 @@ function Welcome({ busy, available, notice, onApple, onGoogle, onEmail, onCreate
       <View style={styles.choices}>
         <AppleButton disabled={!available || !!busy} loading={busy === "apple"} onPress={onApple} />
         <GoogleButton label="Continue with Google" onPress={onGoogle} disabled={!available || (!!busy && busy !== "google")} loading={busy === "google"} />
-        <Button variant="secondary" icon="mail" label="Sign in with email" onPress={onEmail} disabled={!!busy || !accounts} />
+        <Button variant="secondary" icon="mail" label="Sign in with email" onPress={onEmail} disabled={!!busy || !accounts} style={styles.withEmail} />
       </View>
       <FooterAction label="Create account" tone="textAccent" onPress={onCreate} disabled={!!busy || !accounts} style={styles.after} />
     </GateScreen>
@@ -770,7 +770,8 @@ const styles = StyleSheet.create({
   line: { marginTop: 2 },
   notice: { marginTop: 12 },
   // 01: Apple at 568, Google at 628, email at 688, Create account at 752.
-  choices: { marginTop: 20, gap: 6 },
+  choices: { marginTop: 20, gap: 10 },
+  withEmail: { minHeight: layout.signInHeight, borderRadius: radius.signIn },
   after: { marginTop: 8 },
   // 07, 08: Apple at 340, Google at 400, the fields from 464, Forgot at 638, the button at 692.
   first: { marginTop: 6 },

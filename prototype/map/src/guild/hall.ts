@@ -66,7 +66,7 @@ export type GuildRace = { tier: number | null; title: string; line: string };
 /** The hall's league card (design/places navigation 2): the guild's place and what the next one takes. */
 export function guildRace(read: League | null | undefined): GuildRace {
   const quiet = (line: string, tier: number | null = null): GuildRace => ({ tier, title: "Guild league", line });
-  if (!read) return quiet("View standings");
+  if (!read) return quiet("View league");
   if (read.status === "pending") return quiet("Results in review");
   if (read.status === "unseated") return quiet("No seat this round");
   if (read.status === "released") {
@@ -76,7 +76,7 @@ export function guildRace(read: League | null | undefined): GuildRace {
   }
   const tier = leagueTier(read.tier);
   const mine = read.status === "ok" ? read.rows?.find((row) => row.mine) : undefined;
-  if (!tier || !mine) return quiet("View standings");
+  if (!tier || !mine) return quiet("View league");
   if (!mine.rank) return { tier: tier.rank, title: `${tier.name} league`, line: "Not placed yet" };
   const title = `${ordinal(mine.rank)} in the ${tier.name} league`;
   if (read.phase !== "active") return { tier: tier.rank, title, line: "Results in review" };

@@ -46,6 +46,8 @@ export type Growth = {
 };
 export type PetEntry = {
   id: string; revision: number; name: string; art: string; unlockLevel: number; owned: boolean;
+  /** Given to beta players instead of earned at `unlockLevel`. Missing from an older server. */
+  gift?: boolean;
   /** What the player called it. Null until they do; missing from a server that has no names yet. */
   givenName?: string | null;
   /** Null for a locked pet and until trips are switched on. */

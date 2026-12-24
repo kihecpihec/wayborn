@@ -94,7 +94,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await page.context().grantPermissions(["geolocation"]);
   await page.reload();
   // S18: the suggested country has no standings yet.
-  await expect(page.getByText(/Croatia has no standings yet/)).toBeVisible();
+  await expect(page.getByText(/Croatia has no scoreboard yet/)).toBeVisible();
   await shot(page, "S18-onboarding-abroad");
   await page.context().setGeolocation({ latitude: 46.499, longitude: 15.65, accuracy: 10 });
   await page.reload();
@@ -227,8 +227,8 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await page.goto("/profile/standings");
   await expect(page.getByTestId("standings-settings")).toBeVisible();
   await shot(page, "S16-settings-standings");
-  await page.getByRole("switch", { name: "Local standings" }).click();
-  await expect(page.getByRole("switch", { name: "Local standings" })).not.toBeChecked();
+  await page.getByRole("switch", { name: "Local scoreboard" }).click();
+  await expect(page.getByRole("switch", { name: "Local scoreboard" })).not.toBeChecked();
   await page.goto("/profile/settings");
   await expect(page.getByTestId("settings-standings")).toContainText("National only");
   await shot(page, "S15-settings");

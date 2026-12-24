@@ -332,6 +332,8 @@ export type ColorRole = keyof typeof color;
 export const radius = {
   sheet: 34,
   button: 17,
+  /** Continue with Apple, with Google and Sign in with email. */
+  signIn: 14,
   panel: 28,
   rewardCard: 24,
   card: 22,
@@ -357,6 +359,11 @@ export const layout = {
   minTouchTarget: tokenNumbers.targetMin,
   /** Journeys buttons: 54 pt, radius 17 (design/journeys, 100+ instances). */
   buttonHeight: 54,
+  /**
+   * Continue with Apple, with Google and Sign in with email. Apple draws its own label at 43% of the button's height, and
+   * 44 pt is the height it recommends: that gives 19 pt, which `googleLabel` repeats.
+   */
+  signInHeight: 44,
   chipHeight: 32,
   fieldHeight: 54,
   glassButtonSize: 44,

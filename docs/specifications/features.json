@@ -2068,6 +2068,7 @@
         "Specialization changes update the guild badge and future defaults only; they never grant permissions or rewrite historical contributions.",
         "A player belongs to at most one guild (D26). Joining is by approved request or an open guild, or by a friend's invitation; a guild holds at most 30 members; a player who leaves or is removed waits 24 hours before joining or creating another guild; a disbanded guild's members do not wait.",
         "Leader, Officer and Member permissions are enforced by the server: the Leader edits the guild, changes roles, transfers leadership and disbands; Officers approve requests, invite friends and remove Members; a Member can only leave. A Leader cannot leave until leadership is transferred.",
+        "The page for inviting friends lists only friends who can be invited. A friend who is in a guild, this one or another, is not on it (change 0057). Only the Leader and Officers learn this from the page, for their own friends, without which guild it is.",
         "A guild's area is the union of its current members' currently owned cells and a member's contribution is the area of the cells that member currently owns. Individual ownership stays the source of truth: no cell is counted twice, and leaving a guild moves no ground to anyone.",
         "Roster, contributions, requests and guild ground are visible to current members only (guild ground only inside the viewer's own revealed map). Others see the name, emblem, description, leader, member count and area. Raw tracks, cells and live positions are never returned.",
         "Membership changes are logged and roster snapshots are immutable, so archived results are never rewritten by later joins, leaves or removals.",
@@ -2200,6 +2201,13 @@
           "when": "the guild layer is on and off",
           "then": "guild ground is marked for the viewer and the mate only, owners, names, shapes and portraits are identical in both modes, and a player outside a guild has nothing marked",
           "level": "ui"
+        },
+        {
+          "id": "TEAM-18",
+          "given": "a Leader with friends in their guild, in another guild, without a guild and blocked, and strangers in guilds",
+          "when": "the Leader and a Member ask who can be invited, and one friend's guild disbands",
+          "then": "name to the Leader exactly the friends who are in a guild, refuse the Member, refuse an invitation to someone in a guild, and allow it again once they are in none",
+          "level": "integration"
         }
       ]
     },
@@ -3649,7 +3657,8 @@
         "Onboarding chooses country then municipality. A reliable fix suggests both and a confirmed country mismatch switches the country, decided on the device without uploading coordinates. Remember the municipality per country and browse any municipality or supported country without GPS. Selection and browsing never assign captures or grant progress.",
         "Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.",
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
-        "Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward."
+        "Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward.",
+        "Players read Scoreboard for the Local and National boards, never Standings (change 0057). Leagues keep their name. Paths, identifiers and server names keep standings."
       ],
       "endResult": "One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.",
       "dependencies": [
@@ -4332,6 +4341,7 @@
       "rules": [
         "Approved by Ismar in [D31, 22 December 2026](../decisions/next.md). Not implemented. Apply the [delivery contract](delivery.md) and its design, test and rollout paths for PETS. Targets under prototype/map/src unless qualified — avatar/, profile/, showcase/, economy/CustomizeScreen.tsx, map/MapHome.tsx and progression_view.",
         "Private pet_definition(id,revision,art,unlock,active), pet_right(user,pet,source,grant) unique user/pet and pet_loadout(user PK,pet nullable,revision) with owned pair FK. The first pet is the unicorn, unlocked at confirmed level 5 via reward_grants beside the existing Field satchel, with one reconciliation for existing eligible users. Later achievement, event and shop sources require separate catalog approval. No expiry, duplicate or automatic equip. Owning or equipping a pet changes no stat, movement, reward or rank. Its only ability is PET_CAPTURE.",
+        "Beta gift (change 0057): while the beta gift is on, every player owns the unicorn once at any level. Everyone with a profile receives it when an operator switches the gift on, and a new player the first time their app asks for their pets. It is announced as a gift, not as the level 5 reward, and is never equipped for the player. Level 5 then brings only the Field satchel. Switching the gift off with the end of the beta takes nothing back: new players earn the unicorn at level 5 again. Only an operator can switch it.",
         "Reward or Customize → Equipment → Pet → preview → pet_save(id|null,revision,key) → confirmed map and permitted profile. pet_view returns own rights, public projections only the equipped sprite ID. Unequip freely. Preserve prior rights on retirement, fall back to still or hide unsupported assets on old clients. See [motion and use](economy.md).",
         "The unicorn stands beside the player's own character, except while it is on a trip (PET_CAPTURE), when it stands on the trail around the ground it was sent to. Only its own player sees that. At rest it blinks, flicks an ear, looks down and swishes its tail, and in its meadow it hops: whole poses drawn from the approved stills, about 14 seconds a round. It is a still during an active recording, on a hidden screen and always with Reduce Motion.",
         "Omitted pet fields are unchanged. Only a confirmed explicit unequip clears the loadout.",
@@ -4400,6 +4410,13 @@
           "when": "a round of its motion passes, then an adventure records or Reduce Motion is on",
           "then": "it shows whole poses in the approved colours, is mostly at rest, hops only in the meadow, and is the approved still in the other two cases",
           "level": "domain"
+        },
+        {
+          "id": "PETS-09",
+          "given": "a player without XP, a player who earned the unicorn at level 5 and the beta gift switched off",
+          "when": "an operator switches it on twice, a new player's phones ask at the same time, the first player reaches level 5, and the operator switches it off",
+          "then": "give each player one unicorn, unequipped and marked as a gift unless it was earned, add only the satchel at level 5, keep every unicorn after the end, start the next player at level 5 again and refuse players the switch",
+          "level": "integration"
         }
       ]
     },

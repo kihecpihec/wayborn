@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "PETS",
+      "before": "1ef0b3b3510668d0b6d47fbfab15874302e417fd61a5e686effc4d58561ea851",
+      "after": "c79d1f969d6b1b066921565b8f00fbc6276d2c08f2686f1b7654ad7b550fad03",
+      "rationale": "Ismar, 24 December 2026: \"We should swtich so every current beta user gets the unicorn instantly when joining the game, and the others who don't have it, get it\".",
+      "impact": "Beta players no longer need level 5 for the unicorn, so they can send it on trips from their first day. The level 5 rule and case 05 stay for the time after the beta. Case 09 is new. Trips already give no ranking points, so standings are unaffected.",
+      "review": "Check that nobody receives it twice, that only an operator can switch the gift, that nothing is equipped for the player and that older apps meet no unknown reward."
+    },
+    {
+      "feature": "TEAM",
+      "before": "587dfbbcc4ac53b81463d30aead1c51c8fbf2750580ed23f73a281ac23ff81e7",
+      "after": "6e97a280218b8aa6750087c1bc2cf4574e1788865fe1f3906a81c67bc9c9ecfc",
+      "rationale": "Ismar, 24 December 2026: \"Remove that you can invite a friend into the guild who is already in the guild\".",
+      "impact": "The invitation page leaves out friends who are in a guild. The server already refused them. Case 18 is new and all others stay.",
+      "review": "Check that the staff learn this only about their own friends and that a Member learns nothing."
+    },
+    {
+      "feature": "SCOREBOARD",
+      "before": "2e0ca9f7048859359147cc23ec38f62a8edbbf59d1cab059d1e9455d74a3e126",
+      "after": "c7f351cbe0015b87e87db86542dcd566ff3262ec927a090bf616aee05d12348b",
+      "rationale": "Ismar, 24 December 2026: \"we should also rename it from Standings to Scoreboard\".",
+      "impact": "Words only. Boards, points, visibility and every case stay the same.",
+      "review": "Check that no screen still says Standings."
+    }
+  ]
+}

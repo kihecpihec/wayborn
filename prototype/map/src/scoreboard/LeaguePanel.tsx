@@ -100,7 +100,7 @@ export function LeagueBody({ data, guild, header, reload }: { data: League | nul
     return (
       <>
         <Stage to={470} header={header} />
-        <SummitMessage testID="league-pending" title="Results in review" line={"Standings will appear after review\nand grouping."}>
+        <SummitMessage testID="league-pending" title="Results in review" line={"Places will appear after review\nand grouping."}>
           <Button variant="secondary" icon="retry" label="Refresh" onPress={reload} style={styles.action} />
         </SummitMessage>
       </>

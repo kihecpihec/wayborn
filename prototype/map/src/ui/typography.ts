@@ -225,7 +225,7 @@ export const typography = {
   rowLabel: body(700, 16),
   fieldValue: body(600, 16),
   // Google's approved label font; never use it for Wayborn's own text.
-  googleLabel: { fontFamily: fontFamily.googleBrand, fontSize: 16, lineHeight: 22 },
+  googleLabel: { fontFamily: fontFamily.googleBrand, fontSize: 19, lineHeight: 24 }, // as large as Apple's label: layout.signInHeight
   rowValue: body(600, 15),
   rowDetail: body(600, 14, 1.3),
   rewardTitle: body(700, 16, 1.5), // design/journeys 29: reward and share rows, in a 24 pt line
