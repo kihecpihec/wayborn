@@ -340,6 +340,7 @@ Contract: [change 0057](../specifications/changes/0057-beta-unicorn-invites-scor
 - **Scoreboard** replaces the word Standings on every screen. Leagues keep their name.
 - **Invitations.** Friends who are in a guild are no longer on the page for inviting friends.
 - **Continue with Apple and with Google** are the same size. Apple draws its own label at 43% of the button's height, so the height is 44 pt, which Apple recommends, and Google's label follows at 19 pt.
+- **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day.
 
 ### 24 December 2026 · Frontier in the tab bar
 
