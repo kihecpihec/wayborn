@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { useAccountId } from "../AccountContext";
+import { useEconomy } from "../economy/EconomyProvider";
 import { useSpecialization } from "../specialization/SpecializationProvider";
 import { useLoad } from "../social/SocialProvider";
 import { useWalkSession } from "../WalkSession";
@@ -88,7 +89,10 @@ export function useGuild(): Value {
   return value;
 }
 
-/** The own guild with its roster, for the hall and its pages; null until it is there. */
+/**
+ * The own guild with its roster, for the hall and its pages; null until it is there. The player stands in it in the look
+ * they saved last (TEAM-21): the guild is loaded once, so its own answer may be from before they changed.
+ */
 export function useOwnGuild() {
   const { own, wantOwn, refresh } = useGuild();
   useEffect(wantOwn, [wantOwn]);
@@ -96,5 +100,11 @@ export function useOwnGuild() {
   const changed = useCallback(async () => {
     await Promise.all([reload(), refresh()]);
   }, [reload, refresh]);
-  return { view: own.data?.status === "ok" ? own.data : null, offline: own.status === "offline", reload, changed };
+  const { look, balance } = useEconomy();
+  const known = balance !== null;
+  const view = useMemo(() => {
+    if (own.data?.status !== "ok") return null;
+    return known ? { ...own.data, roster: own.data.roster?.map((entry) => (entry.you ? { ...entry, look } : entry)) } : own.data;
+  }, [own.data, known, look]);
+  return { view, offline: own.status === "offline", reload, changed };
 }

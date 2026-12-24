@@ -68,9 +68,18 @@ export function MapSymbol({ symbol, label, onPress, hint, disabled = false, load
   );
 }
 
-/** The symbols of one decision, side by side in the middle. */
-export function SymbolRow({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.row, style]}>{children}</View>;
+/**
+ * The symbols of one decision, side by side in the middle. `before` and `after` stand left and right of a single main symbol
+ * and take no room of their own: when they come later, the main symbol stays where the finger is.
+ */
+export function SymbolRow({ children, before, after, style }: { children: ReactNode; before?: ReactNode; after?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[styles.row, style]}>
+      {before ? <View style={[styles.beside, styles.before]} pointerEvents="box-none">{before}</View> : null}
+      {children}
+      {after ? <View style={[styles.beside, styles.after]} pointerEvents="box-none">{after}</View> : null}
+    </View>
+  );
 }
 
 const boxes = {
@@ -113,6 +122,10 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   loading: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 24 },
+  // Half of Play and a gap of 12 from the middle.
+  beside: { position: "absolute", top: 0, bottom: 0, justifyContent: "center" },
+  before: { right: "50%", marginRight: symbols.play.width / 2 + 12 },
+  after: { left: "50%", marginLeft: symbols.play.width / 2 + 12 },
   boxTop: { position: "absolute", top: 2, left: 8, right: 8, height: 2 },
   boxEdge: { position: "absolute", bottom: 2, left: 6, right: 6, height: 4 },
   tail: { position: "absolute", left: -12, top: "50%", marginTop: -15, width: 16, height: 30 },

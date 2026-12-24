@@ -2,7 +2,7 @@
   "version": 1,
   "features": {
     "MAP": {
-      "digest": "d8d873a02c6848ddd1675d034ab4e8cda1680267dd3863049c1eb583d48617bd",
+      "digest": "ee3656ab8392459c0eb09c54a7ac805f52c91fd4202c24106410324c66c13f38",
       "status": "implemented",
       "scenarios": [
         "MAP-01",
@@ -14,7 +14,8 @@
         "MAP-07",
         "MAP-08",
         "MAP-09",
-        "MAP-10"
+        "MAP-10",
+        "MAP-11"
       ]
     },
     "AUTH": {
@@ -304,7 +305,7 @@
       ]
     },
     "TEAM": {
-      "digest": "f4928a5656f6bf86b56bfb8de8f00a82908e4578b9eaaf79b1f35aeb5eff824f",
+      "digest": "b8e216189023280d57b3ae54f5da0ff1a535b67e362932912036412e1c941820",
       "status": "planned",
       "scenarios": [
         "TEAM-01",
@@ -325,7 +326,9 @@
         "TEAM-16",
         "TEAM-17",
         "TEAM-18",
-        "TEAM-19"
+        "TEAM-19",
+        "TEAM-20",
+        "TEAM-21"
       ]
     },
     "MODE": {
@@ -585,7 +588,7 @@
       ]
     },
     "SCOREBOARD": {
-      "digest": "c7f351cbe0015b87e87db86542dcd566ff3262ec927a090bf616aee05d12348b",
+      "digest": "66a9c69d9e54ea2c9edf8bfcb3190e40cc7350f128bd07089fa335c38d770d24",
       "status": "planned",
       "scenarios": [
         "SCOREBOARD-01",
@@ -619,7 +622,8 @@
         "SCOREBOARD-29",
         "SCOREBOARD-30",
         "SCOREBOARD-31",
-        "SCOREBOARD-32"
+        "SCOREBOARD-32",
+        "SCOREBOARD-33"
       ]
     },
     "LEAGUES": {

@@ -195,6 +195,34 @@ export function StandingsSettingsScreen() {
   );
 }
 
+/**
+ * The country and municipality the player competes in by default, on Settings › Location. The same choice as "Default area"
+ * on Settings › Scoreboard. Only the municipality can be changed here. The rows keep their place while the choice loads.
+ */
+export function DefaultAreaRows() {
+  const { settings, reload } = useSettings();
+  const router = useRouter();
+  const country = settings ? settings.country ?? (settings.supported.length === 1 ? settings.supported[0] : null) : null;
+  const open = !!country && !!settings?.supported.includes(country);
+  const value = (known: string) => (settings === undefined ? "…" : settings === null ? "Unavailable" : known);
+  return (
+    <View>
+      <FlatRow ruled height={47} testID="default-country" icon="globe" title="Country" value={value(country ? countryName(country) : "Not chosen")} />
+      <FlatRow ruled height={47} testID="default-municipality" icon="location" title="Municipality" value={value(settings?.municipalityLabel ?? "Not chosen")}
+        accessibilityHint={open ? "Changes where you compete by default" : undefined}
+        onPress={open ? () => router.push({ pathname: "/standings-area", params: { mode: "home", country } }) : undefined} />
+      <View style={styles.pageNote}>
+        <T variant="introNote" tone="textSecondary">
+          {settings === null ? "Couldn’t load where you compete. Check your connection."
+            : settings && !open ? "The scoreboard isn’t available in your country yet."
+              : "Your Local scoreboard opens here. Points count where you capture."}
+        </T>
+      </View>
+      {settings === null ? <Button variant="secondary" label="Try again" onPress={reload} /> : null}
+    </View>
+  );
+}
+
 const AUDIENCE_NOTE: Record<LeagueAudience, string> = {
   private: "Only you can see your league on your profile. This setting doesn’t change your place on the scoreboard.",
   friends: "Only friends can see your league on your profile. Your group and score stay off your profile.",
@@ -304,7 +332,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
             <T variant="prizeTitle" accessibilityRole="header" style={styles.group}>From your location</T>
             <Tap
               accessibilityRole="radio"
-              accessibilityState={{ checked: hint.code === home }}
+              accessibilityState={{ checked: hint.code === home }} aria-checked={hint.code === home }
               accessibilityLabel={`${hint.label}, from your location`}
               onPress={() => pick(hint.code!)}
               style={styles.near}
@@ -326,7 +354,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
               <RegionRow
                 key={r.code}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: r.code === home }}
+                accessibilityState={{ checked: r.code === home }} aria-checked={r.code === home }
                 onPress={() => pick(r.code)}
               >
                 <T variant="fieldValue" style={styles.grow}>
@@ -338,7 +366,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
           </View>
         )}
         <View style={styles.footer}>
-          <T variant="stripLine" tone="textSecondary" align="center">Browsing doesn’t change where you score.</T>
+          <T variant="stripLine" tone="textSecondary" align="center">{mode === "home" ? "Your Local scoreboard opens here. Points count where you capture." : "Browsing doesn’t change where you score."}</T>
         </View>
       </View>
     );

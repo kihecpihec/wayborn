@@ -1,6 +1,6 @@
 // Profile settings (design/places profile 24) and its pages (design/journeys 38, 40, K02, K03, K05).
 import React, { useCallback } from "react";
-import { useStandingsSummary } from "../scoreboard/StandingsScreens";
+import { DefaultAreaRows, useStandingsSummary } from "../scoreboard/StandingsScreens";
 import { Linking, Platform, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -123,6 +123,15 @@ export function LocationScreen() {
   const canOpenSettings = Platform.OS !== "web";
   return (
     <PushedScreen place="camp" title="Location" testID="location-screen" onBack={back}>
+      <View style={styles.competeHead}>
+        <BlockHead title="Where you compete" />
+      </View>
+      <View style={styles.compete}>
+        <DefaultAreaRows />
+      </View>
+      <View style={styles.accessHead}>
+        <BlockHead title="Your location" />
+      </View>
       <View style={styles.access}>
         <FactRow label="Access" value={shown.value} valueTestID="location-status"
           valueTone={shown.tone === "textSuccess" ? "textSuccess" : "textSecondary"} />
@@ -270,10 +279,13 @@ const styles = StyleSheet.create({
   googleNote: { marginTop: -1, lineHeight: 45, marginLeft: 2 },
   exits: { marginTop: 7 },
   delete: { marginTop: 4 },
-  access: { marginTop: 26 },
+  competeHead: { marginTop: 6, marginLeft: 2 },
+  compete: { marginTop: 4 },
+  accessHead: { marginTop: 10, marginLeft: 2 },
+  access: { marginTop: -2 },
   twoLines: { lineHeight: 18, marginLeft: 2 },
   idle: { marginTop: 10, minHeight: 81, justifyContent: "center", gap: 8 },
-  duringHead: { marginTop: 38, marginLeft: 2 },
+  duringHead: { marginTop: 18, marginLeft: 2 },
   during: { marginTop: 10, minHeight: 77, justifyContent: "center" },
   locationNotice: { marginTop: 19 },
   foot: { marginTop: "auto", paddingTop: 24 },

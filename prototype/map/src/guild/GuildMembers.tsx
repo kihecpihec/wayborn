@@ -11,7 +11,7 @@ import { ActionMenu, PlayerPortrait, type MenuItem } from "../social/parts";
 import { relationTo, requestMessage } from "../social/model";
 import { useLoad, useSocial } from "../social/SocialProvider";
 import { useSafety } from "../social/useSafety";
-import { AppText, BlockHead, Button, FlatRow, HeaderIconButton, LoadingText, TextAction, confirmAction, haptics, layout } from "../ui";
+import { AppText, BlockHead, Button, FlatRow, HeaderIconButton, LoadingText, TextAction, confirmAction, haptics, layout, placeThemes } from "../ui";
 import { useGuild, useOwnGuild } from "./GuildProvider";
 import { joinMessage, OFFLINE_NOTE, roleLabel } from "./model";
 import { StaleNote } from "./parts";
@@ -101,9 +101,10 @@ export function GuildMembersScreen() {
   const controls = (entry: RosterEntry) => {
     const friend = connection(entry);
     const more = actions(entry);
-    return friend || more ? <View style={styles.controls}>{friend}{more ?? <View style={styles.noMore} />}</View> : undefined;
+    return friend || more ? <View style={styles.controls}>{friend}{more ?? <View style={styles.noMore} />}</View> : null;
   };
 
+  const line = placeThemes.hall.separator;
   const message = note || safety.message;
   const gone = !!state && !state.guild;
   return (
@@ -135,9 +136,16 @@ export function GuildMembersScreen() {
           <BlockHead large title={`${view.guild.members} ${view.guild.members === 1 ? "member" : "members"}`} />
           <View style={styles.rows}>
             {roster.map((entry, i) => (
-              <View key={entry.name} testID={`member-${entry.name}`}>
-                <FlatRow ruled small height={64} rule={i < roster.length - 1} leading={<PlayerPortrait look={entry.look ?? {}} />} title={entry.name}
-                  detail={[roleLabel[entry.role], ...(entry.you ? ["You"] : []), ...(entry.blocked ? ["Blocked"] : [])].join("  ·  ")} trailing={controls(entry)} />
+              // The row and its actions are siblings: a button never sits inside another button.
+              <View key={entry.name} testID={`member-${entry.name}`} style={styles.member}>
+                <View style={styles.who}>
+                  <FlatRow ruled small height={64} rule={false} chevron={false} leading={<PlayerPortrait look={entry.look ?? {}} />} title={entry.name}
+                    detail={[roleLabel[entry.role], ...(entry.you ? ["You"] : []), ...(entry.blocked ? ["Blocked"] : [])].join("  ·  ")}
+                    accessibilityHint={entry.you || entry.blocked ? undefined : "Opens their profile"}
+                    onPress={entry.you || entry.blocked ? undefined : () => router.push({ pathname: "/players/[name]", params: { name: entry.name } })} />
+                </View>
+                {controls(entry)}
+                {i < roster.length - 1 ? <View style={[styles.rule, { backgroundColor: line }]} /> : null}
               </View>
             ))}
           </View>
@@ -157,6 +165,10 @@ const styles = StyleSheet.create({
   decide: { flexDirection: "row", gap: 10 },
   half: { flex: 1, minHeight: 50 },
   rows: { marginTop: 0 },
+  member: { flexDirection: "row", alignItems: "center" },
+  who: { flex: 1, minWidth: 0 },
+  // As a row draws its own: from the name to the edge, also under the actions.
+  rule: { position: "absolute", left: 58, right: 0, bottom: 0, height: 1 },
   controls: { flexDirection: "row", alignItems: "center", marginRight: -11 },
   // The plus stands in one column, also beside a member without options.
   noMore: { width: layout.glassButtonSize },

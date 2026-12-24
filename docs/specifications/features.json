@@ -19,7 +19,8 @@
         "The map style chosen in Map & display or on the Map is kept per account on the device and applies to the Map (approved by Ismar in the iPhone review on 8 December 2026); style never changes position or rewards.",
         "With location permission granted, opening the Map (including returning to it or to the app) centres on the player and shows the pixel avatar, with or without an adventure (D21).",
         "Idle positioning is separate from adventure recording: it reads the position only while the Map tab is open with the app in the foreground and no adventure is under way, keeps it in memory for display, and never records a route, reveals fog or awards XP (D21).",
-        "Recenter works without an adventure. While the permission is undecided or refused, pressing it explains location use before asking; a blocked permission points to the system settings."
+        "Recenter works without an adventure. While the permission is undecided or refused, pressing it explains location use before asking; a blocked permission points to the system settings.",
+        "Play stands in the middle of the idle Map and never moves. Something else to do can arrive later beside it: choosing a name on its left, trying the map again on its right (change 0061)."
       ],
       "endResult": "A usable map with explicit loading/error states and independently controlled camera.",
       "dependencies": [],
@@ -92,6 +93,13 @@
           "given": "A player whose location permission is undecided",
           "when": "open the Map, then press recenter",
           "then": "opening asks nothing; recenter first explains that location shows the player on the map and is recorded only during adventures, asks only after Continue, then shows and centres the avatar without starting an adventure",
+          "level": "ui"
+        },
+        {
+          "id": "MAP-11",
+          "given": "a player without a name whose name is still being read, on a wide and a narrow phone",
+          "when": "the Map offers Choose a name beside Play and the player taps Play",
+          "then": "Play stays exactly where it was, in the middle, the two never overlap, and the tap opens the choice of Walk, Run or Cycle",
           "level": "ui"
         }
       ]
@@ -2126,7 +2134,9 @@
         "Membership changes are logged and roster snapshots are immutable, so archived results are never rewritten by later joins, leaves or removals.",
         "A block never changes who is in a guild: members who block each other stay, see each other's names and contributions, but not each other's appearance or profile, and have no direct interaction; Leader and Officer management (roles, removal, transfer) is unaffected. A block still hides a guild from, and refuses requests by, someone outside it.",
         "A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground in one guild colour as an optional layer; owners keep their own names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth.",
-        "On the guild's own member list a plus sends a friend request to a member who is not a friend yet, in every role (change 0059). A member who already asked the player can be accepted there, and a sent request reads Requested. There is no plus for the player, a friend or across a block. Limits, silent declines and consent are those of FRIENDS: the other player still has to accept."
+        "On the guild's own member list a plus sends a friend request to a member who is not a friend yet, in every role (change 0059). A member who already asked the player can be accepted there, and a sent request reads Requested. There is no plus for the player, a friend or across a block. Limits, silent declines and consent are those of FRIENDS: the other player still has to accept.",
+        "On the guild's own member list a tap on another member opens their profile, with what profiles show today. There is none for the player's own row or across a block (change 0061).",
+        "In their own guild the player always stands in the look they saved last, in the hall and in the member list, as soon as the save is confirmed (change 0061)."
       ],
       "endResult": "Consistent team views limited to authorized members and chosen visibility.",
       "dependencies": [
@@ -2267,6 +2277,20 @@
           "given": "a guild member whose fellow members are a friend, a stranger, someone who already asked them and someone behind a block",
           "when": "they open the member list, add the stranger while requests are refused, while offline and then normally, and accept the one who asked",
           "then": "only strangers have a plus, a refusal or lost connection is explained and keeps the plus, a sent request reads Requested, and accepting makes them friends",
+          "level": "ui"
+        },
+        {
+          "id": "TEAM-20",
+          "given": "a guild member whose fellow members are a stranger and someone behind a block",
+          "when": "they tap the stranger, go back, and look for a way to open their own row and the blocked one",
+          "then": "the stranger's profile opens and Back returns to the member list, and neither the own row nor the blocked one opens a profile",
+          "level": "ui"
+        },
+        {
+          "id": "TEAM-21",
+          "given": "a guild member who has seen their guild since the app opened",
+          "when": "they save other clothes and return to the guild without opening the app again",
+          "then": "they stand in the hall and in the member list in the new clothes",
           "level": "ui"
         }
       ]
@@ -3733,7 +3757,8 @@
         "Only server-classified genuine player accounts contribute. Reviewer, simulated, staff and test accounts are filtered before first claims, qualification and ranks, and unclassified accounts never score.",
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
         "Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward.",
-        "Players read Scoreboard for the Local and National boards, never Standings (change 0057). Leagues keep their name. Paths, identifiers and server names keep standings."
+        "Players read Scoreboard for the Local and National boards, never Standings (change 0057). Leagues keep their name. Paths, identifiers and server names keep standings.",
+        "Settings › Location shows the default country and municipality. The municipality can be changed there; the country can't yet. It is the same choice as in Settings › Scoreboard and decides which Local board opens first. Browsing another board never changes it, and it never moves points (change 0061)."
       ],
       "endResult": "One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.",
       "dependencies": [
@@ -3968,6 +3993,13 @@
           "when": "each asks for the season start",
           "then": "the first sees start tier 2 and best tier 4; the second sees no start or best tier and the first-season screen",
           "level": "integration"
+        },
+        {
+          "id": "SCOREBOARD-33",
+          "given": "a player whose default municipality from onboarding is Maribor",
+          "when": "they choose Ljubljana in Settings › Location, first refused and then saved, open Frontier, browse a third board and lose the connection",
+          "then": "a refusal is explained and changes nothing, the saved choice shows on Location and Scoreboard, Frontier opens Ljubljana, browsing leaves the default alone, and a lost connection offers another try",
+          "level": "ui"
         }
       ]
     },

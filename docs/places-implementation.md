@@ -143,6 +143,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 01 to 07 | The bar is fuller than drawn for the same XP | The frames drew the share by hand |
 | 08 | In the browser the text keeps its size | A browser has no text size setting |
 | 09 | No "Past rewards" when nothing came from earlier play | It would open an empty page |
+| 04, 14, 29 | The First steps trophy is the red high-top, not the brown boot | Asked for by Ismar on 24 December 2026, after the frames |
 | 14, 15 | Achievements in progress keep the server's order. A list of the unlocked ones follows. | The cabinet has no room for names and dates |
 | 16 | The skin tones are the app's own. Save and Reset wait until something changes. | Existing palette and rule |
 | 17 | The rail shows up to two owned outfits, without the one being worn | It is a picture of the choice below |
@@ -189,6 +190,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | All | Title sizes, icons and the browser's tab bar | As in Goals |
 | 02 | Ground is a number of cells | [Cells everywhere](#map) |
 | 07 | A plus, Requested or Accept beside members who are not friends | Asked for by Ismar on 24 December 2026, after the frame. Built like the actions in Find players. |
+| 07 | A tap on a member opens their profile | Asked for by Ismar on 24 December 2026 ([change 0061](specifications/changes/0061-default-municipality-and-play.json)). Not on your own row or across a block. |
 | 08 to 10 | The guild's and member's name in the sheet is smaller | The shared sheet title |
 | 11 | On phones the confirmation is the system's own | Native controls |
 | 12 | The ground has no light in its middle | It is drawn from the real shape |
@@ -346,6 +348,7 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | 09, 12 | No GPS bars while paused or interrupted | Nothing is measured then |
 | 09 | The bubble no longer says that movement doesn't count | One line fits. The evening and the tent say it. |
 | 17 | The map style and the compass stay | They are still useful there |
+| 15, 17 | Play stands in the middle on its own, Try again to its right and the pencil to its left | They arrive later. Play used to move under the finger ([change 0061](specifications/changes/0061-default-municipality-and-play.json)). |
 | 19 to 26 | No X in the corner | The tick already closes the screen |
 | 21 | Who can see the adventure is hidden while the split is open | As drawn. It returns when the split is folded. |
 | 28 | "Total time" for an adventure from another phone | Its pauses are not known here |

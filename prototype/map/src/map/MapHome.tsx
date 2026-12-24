@@ -89,6 +89,9 @@ const GPS_BARS: Record<string, 0 | 1 | 2 | 3> = { good: 3, acquiring: 1, weak: 1
 type Moment = {
   testID: string;
   actions: ReactNode;
+  /** A second way on, left or right of Play (the unicorn stands on the left). It can come late, so it never moves Play. */
+  before?: ReactNode;
+  after?: ReactNode;
   /** No bubble: only symbols. */
   title?: string;
   body?: string;
@@ -506,7 +509,8 @@ export default function MapHome() {
             testID: "map-unavailable",
             title: "Map unavailable",
             body: "Map tiles need a connection. You can still start an adventure.",
-            actions: <><MapSymbol symbol="retry" label="Try again" onPress={() => setRetryTiles((count) => count + 1)} />{playButton}</>,
+            after: <MapSymbol symbol="retry" label="Try again" onPress={() => setRetryTiles((count) => count + 1)} />,
+            actions: playButton,
           };
         // M07: exploring works without a name; capture needs one.
         if (model.mode === "idle" && displayName === null)
@@ -514,7 +518,8 @@ export default function MapHome() {
             testID: "choose-name",
             title: "Choose a name to capture",
             body: "You can explore now. Claiming ground needs a public name.",
-            actions: <><MapSymbol symbol="pencil" label="Choose a name" onPress={() => router.push("/username")} />{playButton}</>,
+            before: <MapSymbol symbol="pencil" label="Choose a name" onPress={() => router.push("/username")} />,
+            actions: playButton,
           };
         if (firstMap) return { testID: "first-map", title: "Move to lift the fog", body: "Places you discover stay visible.", actions: playButton };
         return { testID: "map-idle", actions: playButton };
@@ -665,7 +670,7 @@ export default function MapHome() {
                     face={moment.looking ? <Breathe><MapImage source={portraitSprite(look)} width={42} height={42} /></Breathe> : portraitSprite(look)} />
                 </Appear>
               ) : null}
-              {model.mode === "recovery" ? moment.actions : <SymbolRow style={styles.controls}>{moment.actions}</SymbolRow>}
+              {model.mode === "recovery" ? moment.actions : <SymbolRow style={styles.controls} before={moment.before} after={moment.after}>{moment.actions}</SymbolRow>}
             </View>
           )}
           {/* The unicorn's button stays mounted: focus returns to it when its question closes. */}
