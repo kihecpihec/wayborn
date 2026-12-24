@@ -8,7 +8,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 | [Your camp](profile/README.md) | Profile | Approved 23 December 2026, [built](../../docs/places-implementation.md#profile) |
 | [The campfire](activity/README.md) | Activity | Approved 23 December 2026, [built](../../docs/places-implementation.md#activity) |
 | [The guild hall](guild/README.md) | Guild | Approved 23 December 2026, [built](../../docs/places-implementation.md#guild) |
-| [The summit](frontier/README.md) | Frontier | Approved 23 December 2026 |
+| [The summit](frontier/README.md) | Frontier | Approved 23 December 2026, [built](../../docs/places-implementation.md#frontier) |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026 |
 
 ## Shared by every place

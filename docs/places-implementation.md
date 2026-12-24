@@ -1,21 +1,22 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
 | Village notice board | Goals, from the Map | In the iOS beta since 23 December 2026 (PR #92, update group `a70891c6-16f7-4a23-b090-c12f8c28e6ad`), phone checks open |
 | Campfire | Activity | In the iOS beta since 23 December 2026 (PR #93), phone checks open |
 | Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
-| Guild hall | Guild | Built 24 December 2026, not released, web evidence only |
-| Summit, market stall | Frontier, Shop | Not built. Frontier is a tab with its earlier content. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
+| Summit | Frontier | Built 24 December 2026, not released, web evidence only |
+| Market stall | Shop | Not built. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`** and **`tools/buildGuildArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`** and **`tools/buildFrontierArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -183,6 +184,45 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | Loading, a hall that can't refresh, a full guild, the wait at a door | The dark hall or a line above the button | Not drawn |
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the keyboard over the workshop's fields, safe areas and scrolling on an iPhone and an Android phone.
+
+## Frontier
+
+| Frames | Where |
+| --- | --- |
+| The tab, its title, tabs and switch | `competition/FrontierTab.tsx` |
+| 01 to 05, 07 to 20 Standings and the round's weather | `scoreboard/StandingsPanel.tsx`, `scoreboard/StandingsPieces.tsx` |
+| 06 Choosing an activity | `scoreboard/ActivityFilter.tsx` |
+| 21 to 23, 25, 27 to 32 Leagues | `scoreboard/LeaguePanel.tsx` |
+| 24, 26 All leagues | `scoreboard/LeagueLadder.tsx`, route `/frontier/leagues` |
+| 33, 34 Season start | `scoreboard/SeasonStartScreen.tsx` |
+| 35 Your standing, from the Map | `scoreboard/StandingPeek.tsx` |
+| 36 Choosing a municipality | `scoreboard/StandingsScreens.tsx` |
+| 37 to 40 Season, reset, history and rules | `competition/Frontier.tsx`, routes `/frontier/[page]` |
+| M01 Weather, camps and motion | `scoreboard/summit.tsx`. Who stands where comes from `scoreboard/ledge.ts`. |
+
+- **Ten cells and you are on the board** ([decision](decisions/next.md), [change 0054](specifications/changes/0054-no-minimum-players.json)). The five-player minimum is gone, on the server too (`202701030001_scoreboard_everyone_qualified.sql`). Everyone sees the players who qualified, also before qualifying themselves.
+- **One mountain.** Standings and Leagues share one screen. The header stays where it is, and the scene behind it fades over in 300 ms.
+- **A league ledge** draws you and the players nearest to you by place, up to four. A private player stays in the list and is not drawn.
+- **Motion.** Players breathe and blink, never two at once. Mist, clouds and snow drift. If you gained a place since this phone last showed the board, you climb to it once. A new final result does the same and opens the flag. During an adventure and with Reduce Motion everything stands still.
+- **Without an answer from the server** the tabs stay and the board says it can't refresh. Before, Frontier fell back to the older guild race. That race now appears only where no country has standings.
+- Scoring, places, leagues, seasons and visibility did not change, apart from the minimum above.
+
+### Differences from the frames
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | A tab bar, no back button and the larger title of a tab | [Navigation](../design/places/navigation/README.md), decided later |
+| All | Title sizes on pushed screens, icons, 54 pt buttons and the browser's tab bar | As in Goals |
+| 09 | The banner sits above the tab bar and covers part of the list, which scrolls | The tab bar |
+| 12 | "Nobody on the board yet. Capture 10 cells here to get a place." replaces "Waiting for more players" | The minimum is gone |
+| 17 | No round under the area's name | The app doesn't know it without an answer |
+| 21 to 23, 25 | Your contribution, Rules and rewards and Season history start under the tab bar and scroll up | The tab bar |
+| 28 | The bar ends just under Rules and rewards | The tab bar |
+| 39 | Coins stand beside the round's name, not in the middle of the row | The app's usual row |
+| Standings rules, guild league rules, competition rules, results, contributions, rewards, gear, visibility, the older guild race | The mountain's colors only | As decided in the design |
+| No supported country, a league that can't refresh, loading a league | The trail, the clouds and the empty podium | Not drawn |
+
+Open: no phone has shown these screens yet. Check text size, Reduce Motion, VoiceOver and TalkBack, the activity menu, scrolling behind the header and the time a scene takes to appear on an iPhone and an Android phone.
 
 ## Tabs
 

@@ -932,6 +932,8 @@ There is no device evidence yet.
 
 ## Frontier F1 · Standings
 
+Since 24 December 2026, Frontier looks like [the summit](places-implementation.md#frontier). This section records the earlier look.
+
 | Frame | State | Status |
 | --- | --- | --- |
 | S01 | Maribor, one place off the podium: the FRONTIER wordmark with refresh and info, underline section tabs, the area and round line, the podium in the sunward landscape, your mint card with its bar, the rows around you | Built (`StandingsPieces`, `StandingsPanel`, `FrontierScreen`) |
@@ -1256,6 +1258,8 @@ missing call and shows no screen, no push is sent, and the inbox's All list fall
 filter (no guild events) until the migration lands. There is no device evidence yet.
 
 ## Frontier review · Standings, Leagues, Guild and Map
+
+Since 24 December 2026, Frontier looks like [the summit](places-implementation.md#frontier). This section records the earlier look.
 
 Ismar approved the eight [review frames](../design/frontier-review/README.md) on 21 December 2026 (decision register). No contract,
 migration or permission changes. Frame 07 is the earlier Map, kept for comparison.
