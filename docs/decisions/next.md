@@ -326,6 +326,11 @@ Later the same day he approved the rest: "yes i approve everything".
 - **Every onboarding frame** (07 to 22). "Choose municipality" replaces "Continue" while none is chosen, a country without standings has only "Continue", and a missing connection gets its own screen with "Try again".
 - **The season start** (frontier frames 41 and 42).
 - **Shop beside Customize** on the Profile (frame 28). The Shop rows in Customize and Collection go.
+- **Old onboarding pictures** stay in the repository for the designs, [marked as no longer used](../../design/assets/onboarding/README.md).
+
+He then approved the release of all three. **The Map restyle is not approved**, so the Map stays as it is.
+
+**The shelf changes next.** Ismar wants players to pick what they show off on their shelf, "like achievements and stuff". This replaces the rule that it shows the honors in the order they were earned. It needs a design and a new contract for SHOWCASE and HIGHLIGHTS before anything is built.
 
 ### 24 December 2026 · Frontier in the tab bar
 
