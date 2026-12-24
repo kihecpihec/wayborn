@@ -130,6 +130,9 @@ def map_coat(k):
     return None, front
 
 
+LAMP = None  # another small lantern for the staff, or the first drawing
+
+
 def firefly_lantern(k):
     """A lantern on a staff. Fireflies follow it."""
     back, front, p = Layer(), Layer(), phase(k)
@@ -148,7 +151,8 @@ def firefly_lantern(k):
                 lamp.dot(x, y, "q", 70 if r < glow - 1.5 else 38)
     body = Layer()
     flame = "4qgq"[k % 4]
-    body.stamp(["..g..", ".GgG.", "GqqqG", f"gq{flame}qg", f"g{flame}4{flame}g", f"gq{flame}qg", "GgggG"], 21 + swing, 3)
+    lines = LAMP or ["..g..", ".GgG.", "GqqqG", f"gq{flame}qg", f"g{flame}4{flame}g", f"gq{flame}qg", "GgggG"]
+    body.stamp([line.replace("*", flame) for line in lines], 23 - len(lines[0]) // 2 + swing, 3)
     lamp = Image.alpha_composite(lamp.image(), back.image())
     lamp.alpha_composite(body.outline().image())
     for n, (rx, ry, cx, cy) in enumerate(((13, 4, 10, 4), (11, 6, 9, 15), (6, 5, 24, 13), (12, 3, 8, 22), (5, 7, -3, 8))):

@@ -1,6 +1,6 @@
 # Clothes · Hanan's set, and eight pieces that move
 
-**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, seven of the eight animated pieces and all prices. The Wind cape and the firefly achievement wait for a decision. Nothing is built.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
+**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". Only the look of its lantern is open. Nothing is built.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
 
 ## Approved answers
 
@@ -25,10 +25,14 @@
 | Rain cloud | Head | Shop, 450 coins | It rains a little and flashes once |
 | Ember crown | Head | Shop, 550 coins | The flames burn |
 
+## Decided after the first review
+
+- **Wind cape:** B, Gust, of [three new ways](review/cape.gif). It hangs from both shoulders until a gust fills it, lifts both sides and lets go. The first drawing, still in the boards above, is rejected.
+- **"Firefly keeper"**, the achievement for 30 daily goals, with 50 coins. Every daily goal you collect catches one firefly. It flies into a lantern on the screen that already says "Goal collected", the lantern gets brighter in Statistics, and the thirtieth lets them all out on the reward screen. Daily goals collected before the update count.
+
 ## Still to approve
 
-- **The Wind cape.** Ismar wants it shown and animated differently. [Three new ways](review/cape.gif): A hangs long and ripples, B rests until a gust fills it, C streams to one side. The first drawing, still in the boards above, is rejected.
-- **The achievement for 30 daily goals.** Ismar agreed to it and asked for something cooler. [The firefly lantern](review/fireflies.gif): every daily goal you collect catches one firefly. It flies into a lantern on the screen that already says "Goal collected", the lantern gets brighter in Statistics, and the thirtieth lets them all out on the reward screen. It is called "Firefly keeper" instead of "Goal getter" and pays 50 coins. Daily goals collected before the update count.
+- **The lantern itself.** Ismar likes the [firefly achievement](review/fireflies.gif) and the name "Firefly keeper", and asked for a lantern with more personality. [Three to choose from](review/lanterns.gif): a lantern buddy, a night owl and a mushroom house. The chosen one replaces the plain lantern on every screen and on the staff.
 
 ## How they move
 
@@ -46,4 +50,4 @@
 
 ## Sources
 
-[build_clothes.py](build_clothes.py) draws the pieces into [art](art/), on Hanan's character. [build_boards.py](build_boards.py) puts them into the screens in [source](source/) and draws the boards. [build_capes.py](build_capes.py) and [build_fireflies.py](build_fireflies.py) draw the two open points. Both need Pillow and NumPy.
+[build_clothes.py](build_clothes.py) draws the pieces into [art](art/), on Hanan's character. [build_boards.py](build_boards.py) puts them into the screens in [source](source/) and draws the boards. [build_capes.py](build_capes.py) and [build_fireflies.py](build_fireflies.py) draw the cape and the achievement, [build_lanterns.py](build_lanterns.py) the lanterns. Both need Pillow and NumPy.
