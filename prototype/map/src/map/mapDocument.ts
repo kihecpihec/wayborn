@@ -19,7 +19,7 @@ ${face(600, mapFontSemiBold)}${face(700, mapFontBold)}
 html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .leaflet-container{font-family:Signika,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
 /* design/journeys 05: a 24 pt bar 6 pt from the edges, Signika SemiBold 12, providers split by 1 × 12 rules. */
-.leaflet-control-attribution{display:flex!important;align-items:center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Signika,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
+.leaflet-control-attribution{display:flex!important;align-items:center;justify-content:safe center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Signika,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
 .leaflet-control-attribution a{color:#f9faff!important;text-decoration:none}
 /* Frontier review 08: on the idle Map one centred line of Signika SemiBold 12 under Play, on the navy fade. */
 .wb-compact .leaflet-control-attribution{justify-content:center;gap:0;height:22px;font-size:12px!important;line-height:22px!important;background:transparent!important}

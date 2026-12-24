@@ -63,7 +63,8 @@ pixel by pixel with the originals before the pages were removed from `wayborn.pe
 Pencil variables are the single editable source of truth. `tokens.json` is their
 read-only exported snapshot: change variables in Pencil and re-export the JSON.
 Do not independently maintain another palette. `font-display` = Pixelify Sans;
-`font-body` = Nunito. Semantic surface, text, action, status, focus, fog and minimum
+`font-body` = Nunito. The app uses [Jersey 20 and Signika](places/fonts/README.md)
+instead of both since 24 December 2026. Semantic surface, text, action, status, focus, fog and minimum
 target tokens supplement the retained brand palette. Use semantic roles in code;
 brand variables support illustration and territory overlays.
 

@@ -90,9 +90,10 @@ When implementing:
   world components, M2 discovery components) and build each as one reusable app
   component with variants. Do not redraw chrome per screen.
 - Colors, type and spacing come from `design/tokens.json` (exported from the Pencil
-  variables). Use semantic roles in code; do not create a second palette. Pixelify
-  Sans for display numbers and names, Nunito for functional text. Write "≈" only in
-  Nunito.
+  variables). Use semantic roles in code; do not create a second palette. The fonts
+  are newer than the export ([decided 24 December 2026](design/places/fonts/README.md)):
+  Jersey 20 for display numbers and names, Signika for functional text. Write "≈" only in
+  Signika.
 - Reuse existing artwork in `design/assets/` and the app's `assets/` (basemap, fog,
   `Avatar / World presence`, icons). Keep nearest-neighbour edges. Do not generate or
   substitute new art without approval. Synthetic names, numbers and coin amounts in

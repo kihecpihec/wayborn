@@ -374,3 +374,12 @@ test("status variant sets cover every state drawn on page 03", () => {
   for (const [state, look] of Object.entries(syncStatusAppearance))
     assert.equal(look.surface === "green", state === "confirmed", state);
 });
+
+test("the map page and the tab bar are set in the app's own font (design/places/fonts)", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const page = read("./map/mapDocument.ts");
+  assert.doesNotMatch(page.replaceAll(/Signika,\s*system-ui/g, ""), /system-ui/, "nothing is set in the phone's own font alone");
+  assert.doesNotMatch(page, /Inter,/);
+  for (const face of ["mapFontSemiBold", "mapFontBold", "mapFontTile"]) assert.match(read("./map/mapFont.ts"), new RegExp(`${face} =\\s+"[A-Za-z0-9+/=]{1000,}"`));
+  assert.match(read("./navigation/AppTabs.tsx"), /fontFamily: fontFamily\.body700/);
+});
