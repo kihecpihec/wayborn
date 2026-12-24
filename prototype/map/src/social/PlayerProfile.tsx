@@ -167,7 +167,7 @@ function Shared({ profile, befriend }: { profile: Known; befriend: ReactNode }) 
   );
 }
 
-/** One adventure they share: its mode, "3 ha · 38 min" and the shape of its zone when it has one. */
+/** One adventure they share: its mode, "14 cells · 38 min" and the shape of its zone when it has one. */
 function SharedRow({ card, friend, last }: { card: Card; friend: boolean; last: boolean }) {
   const stats = cardStats(card);
   const facts = [stats.area ?? stats.distance, stats.duration];

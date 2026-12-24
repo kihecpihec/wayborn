@@ -2,7 +2,7 @@ import { cellToBoundary, cellToLatLng, gridDisk, latLngToCell } from 'h3-js';
 import { expect, test, type Frame, type Page } from '@playwright/test';
 import { register } from './accountFixture';
 import { stubGps } from './gps';
-import { home, map } from './adventure';
+import { home } from './adventure';
 
 type Probe = {
   at(lat: number, lng: number): string | null;
@@ -56,8 +56,8 @@ async function expectFogRendering(page: Page) {
   expect(near(dash, ink)).toBe(true);
   // The basemap is not tinted or desaturated, and attribution stays visible.
   expect(await probe(page, (p) => p.basemapFilter())).toBe('none|none');
-  await expect(map(page).locator('.leaflet-control-attribution')).toContainText('OpenStreetMap contributors');
-  await expect(map(page).locator('.leaflet-control-attribution')).toBeVisible();
+  await expect(home(page).getByTestId('map-credits')).toContainText('© OpenStreetMap');
+  await expect(home(page).getByTestId('map-credits')).toBeVisible();
 }
 
 test('FOG-04: revealed ground shows unchanged terrain, only pending ground is outlined, fog elsewhere, in both styles', async ({ page }) => {

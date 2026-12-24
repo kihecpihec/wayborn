@@ -1,6 +1,6 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md) · [Onboarding evidence](evidence/places-onboarding/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Map evidence](evidence/places-map/README.md) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md) · [Onboarding evidence](evidence/places-onboarding/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
@@ -11,6 +11,7 @@
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
 | Market stall | Shop, from Profile | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
 | Road into the world | Signing in and onboarding | In the iOS beta since 24 December 2026 with the season start and the Shop button on the Profile (PR #101, update group `e628e7f0-9fae-4b4c-9d4c-76dc21a815d3`), phone checks open |
+| Just the symbols | Map, sending an adventure and the unicorn's trip | Built 24 December 2026, not released. Waits for approval. |
 
 ## Shared by every place
 
@@ -18,7 +19,7 @@
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **Fonts.** `src/ui/typography.ts` holds every size, `tools/buildFonts.py` makes the font files. The map page can't use the app's fonts, so it carries its own copy in `src/map/mapFont.ts`.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`**, **`tools/buildShopArt.py`** and **`tools/buildOnboardingArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`**, **`tools/buildShopArt.py`**, **`tools/buildOnboardingArt.py`** and **`tools/buildMapArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -87,7 +88,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 08, 17 | See above | The same thing was shown twice |
 | 01 to 05 | The sky is lower while the banner is shown and on short phones | Open adventure stays in view |
 | 05 | Active time is "–" | The server's result has no active time |
-| 05, 19, 21, 23 | Areas and distances read "3.0 ha", "8,700 m²" and "14.0 km" | The app's usual number format |
+| 05, 19, 21, 23 | Distances read "14.0 km", and ground is a number of cells | The app's usual number format, and [cells everywhere](#map) |
 | 19 | "Your unicorn is back" | Alerts and news never show the unicorn's name |
 | 21 | No shape when none of the lost ground is on the player's map, and a line says so | Fog is never uncovered |
 | 26 | Opened from anywhere but the map: "This player can't be shown." without a button | The frame's text is about ground |
@@ -185,7 +186,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | Frame | Difference | Reason |
 | --- | --- | --- |
 | All | Title sizes, icons and the browser's tab bar | As in Goals |
-| 02 | Ground under 1 ha reads "4,000 m²" | The app's usual number format |
+| 02 | Ground is a number of cells | [Cells everywhere](#map) |
 | 08 to 10 | The guild's and member's name in the sheet is smaller | The shared sheet title |
 | 11 | On phones the confirmation is the system's own | Native controls |
 | 12 | The ground has no light in its middle | It is drawn from the real shape |
@@ -316,8 +317,37 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 [Navigation](../design/places/navigation/README.md), frames 1 to 3, with [change 0053](specifications/changes/0053-frontier-tab.json).
 
 - **Frontier** is the middle tab (`(tabs)/frontier.tsx`). Rules, history, results and the other pages stand above the tabs at `/frontier/[page]`. A card or a notice can open it on one board. A browsed municipality lasts until another tab is opened.
-- **Goals** and its pages moved above the tabs (`(app)/goals`) with a back button. The Map's button counts the same rewards as the board and hides with the level while an adventure runs, a mode is chosen or the unicorn's sheet is open.
+- **Goals** and its pages moved above the tabs (`(app)/goals`) with a back button. The Map's button counts the same rewards as the board. It stays during an adventure and hides while a mode is chosen or the unicorn speaks.
 - **One set of tabs.** A screen above the tabs returns to them with `useOpenTab`. Before, "Show on map", "Go to Map" and similar buttons opened a second copy of every tab, the Map included.
 - **Fixed:** on iOS 26 and later, the places drew the active-adventure banner in the page and again in the tab bar. Only the tab bar shows it now.
 
-Open: during an adventure, Goals can be reached only from Collection. The Map's controls for an adventure have no drawn place for the button.
+## Map
+
+[Approved frames](../design/places/map/README.md) 01 to 31, with [change 0058](specifications/changes/0058-cells-and-times.json).
+
+| Frames | Where |
+| --- | --- |
+| 01 to 18 | `map/MapHome.tsx` picks one `moment`: who speaks, what they say and which symbols follow. `ui/WorldMap.tsx` draws the boxes and bubbles, `ui/MapArt.tsx` the symbols. |
+| 09 Evening and tent | `map/mapDocument.ts` |
+| 19 to 26 | `adventure/AdventureResult.tsx`, `adventure/ResultFire.tsx` |
+| The line from start to flag | `adventure/Timeline.tsx`, `adventure/timing.ts` |
+| 27, 28 | `activity/Journal.tsx` |
+| 29 to 31 | `pets/PetTripSheet.tsx` |
+
+**Cells.** `progressDisplay.ts` turns the server's areas into cells: always 2,150 m² each, so the count is exact. The server and its answers did not change.
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | The map providers' names have a faint plate behind them | They could not be read over streets and trees |
+| 05 | The boxes grow with the text only a little | Larger text would push the figures off the screen |
+| 07 | "Your average pace" and "Your average speed", as soon as 10 seconds are recorded | The app knows the average, not the pace of the moment |
+| 09, 12 | No GPS bars while paused or interrupted | Nothing is measured then |
+| 09 | The bubble no longer says that movement doesn't count | One line fits. The evening and the tent say it. |
+| 17 | The map style and the compass stay | They are still useful there |
+| 19 to 26 | No X in the corner | The tick already closes the screen |
+| 21 | Who can see the adventure is hidden while the split is open | As drawn. It returns when the split is folded. |
+| 28 | "Total time" for an adventure from another phone | Its pauses are not known here |
+| 29 to 31 | The tab bar stays | The unicorn's question is no longer a sheet over the app |
+| Large text | The Journal lists start, end and times as rows | A line with three times does not fit |
+
+Open: no phone has shown these screens yet. Check the symbols in sunlight and with gloves, the paused evening, VoiceOver and TalkBack over the bubbles, larger text, Reduce Motion, and an adventure with a real pause.

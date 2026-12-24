@@ -19,12 +19,12 @@ older exploration-only MVP scope. It describes the target, not delivered functio
 4. **Record:** distance, active time, trail, discoveries and provisional captures update.
    Pause/resume, permission loss, poor signal, app interruptions and offline recording
    have explicit states. Full-release runs support screen locking after native validation.
-5. **Finish:** review elapsed/active time, distance, newly discovered and captured area,
+5. **Finish:** review the start, end, active and paused time, distance, average pace, new places and captured cells,
    a map image of the captured zone, and estimated rewards. Persist before leaving.
    Server confirmation supplies final XP, coins and ownership; retries never multiply them.
 6. **Activity home/feed:** the Map is the default opening screen. A Home/Activity tab
    shows the player's expedition cards and friends' voluntarily shared captures. Each
-   card includes zone thumbnail, confirmed area in m²/ha, duration, date, mode and result.
+   card includes zone thumbnail, the number of captured cells, duration, date, mode and result.
    Cards are historical snapshots; losing territory later does not rewrite the old card.
 7. **Profile:** confirmed XP/level, coin balance, character appearance, achievements,
    personal statistics, owned cosmetics, shop, settings, privacy and account deletion.

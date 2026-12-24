@@ -57,6 +57,7 @@ export const typography = {
   pushedTitle: display(24), // design/simplicity: pushed-screen titles, mode chooser
   stat: display(26), // Native / Stat value
   figure: display(23), // design/simplicity: three-figure rows, path names
+  outingTitle: display(25), // design/places map 27: "Morning walk"
   record: display(36), // design/simplicity: confirmed distance
   sceneName: display(21), // design/simplicity: the shown backdrop, live adventure figures
   balance: display(42), // design/simplicity: coin balance
@@ -136,7 +137,6 @@ export const typography = {
   gearLine: body(600, 16, 21 / 16), // shop 25 "Pine green shell with…"
   adventureTitle: body(800, 21, 27 / 21), // activity 01 "Morning walk"
   adventureWhen: body(600, 14, 18 / 14), // activity 01 "Today, 8:12"
-  adventureTotal: body(800, 19, 25 / 19), // activity 01 "3.2 km"
   adventureUnit: body(600, 13, 17 / 13), // activity 01 "Distance"
   placeTitle: { ...display(29), lineHeight: 38 }, // activity 07 "No adventures yet"
   placeLine: body(600, 15, 21 / 15), // activity 07 "Start on the map…"
@@ -149,6 +149,9 @@ export const typography = {
   roadHeading: { ...display(24), lineHeight: 30 }, // onboarding 06 "Lift the fog"
   explanation: body(400, 15, 1.35), // Signika Medium 15 explanations
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
+  credit: body(600, 11, 16 / 11), // map 01 "© OpenStreetMap"
+  talkLine: body(600, 14.5, 20 / 14.5), // map 09: what your character says under a title
+  talkNote: body(600, 13.5, 18 / 13.5), // map 05: the same on the way, in one line
   setupStep: { ...body(800, 12, 1.5), letterSpacing: 1 }, // design/journeys 41: "SET UP / 1 OF 4"
   choiceTitle: body(700, 17, 1.3), // design/journeys 42: "Walker"
   rowStatus: body(700, 14, 1.7), // design/journeys 06: "Pending", "+240 XP", "Sync now" in a 24 pt line
@@ -199,7 +202,7 @@ export const typography = {
   guildHomeName: body(800, 26, 40 / 26), // S20 "Heron"
   guildMotto: body(600, 15, 29 / 15), // S20 "Waders of the river bend"
   roleChip: body(700, 14), // S20 "Officer"
-  guildFigure: body(800, 20, 33 / 20), // S20 "7.1 ha"
+  guildFigure: body(800, 20, 33 / 20), // S20 "33 cells"
   sortLabel: body(700, 14), // S21 "Near you"
   discoverName: body(800, 17, 28 / 17), // S21 "Heron"
   suggested: body(700, 14, 28 / 14), // S17 "Suggested from your location"

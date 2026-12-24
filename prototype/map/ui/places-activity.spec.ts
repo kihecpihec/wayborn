@@ -128,22 +128,22 @@ test("Journal: one adventure at a time, its route only from this phone, and the 
   const journal = visible(page, "journal");
   await expect(journal.getByRole("heading", { name: /^Morning walk, / })).toBeVisible();
   await expect(journal.getByLabel("Distance: 3.20 km").or(journal.getByLabel("Distance: 3.2 km"))).toBeVisible();
-  await expect(journal.getByLabel("Active time: 42 min")).toBeVisible();
-  await expect(journal.getByLabel("Earned: +760 XP")).toBeVisible();
+  await expect(journal.getByLabel(/^Start .+, end .+ Active time: 42 min$|^Start .+, end .+ 42 min active, /)).toBeVisible();
+  await expect(journal.getByLabel(/^Captured: [\d,]+ cells$/)).toBeVisible();
   await expect(visible(page, "sky-route")).toBeVisible();
   await expect(visible(page, "journal-newer")).toBeDisabled();
   await shot(page, "01");
 
   await visible(page, "journal-older").click();
   await expect(journal.getByRole("heading", { name: /^\w+ run, / })).toBeVisible();
-  await expect(journal.getByLabel("Earned: +240 XP")).toBeVisible();
+  await expect(journal.getByLabel("New places: 12")).toBeVisible();
   await shot(page, "02");
   await visible(page, "journal-older").click();
-  await expect(journal.getByLabel("Not accepted: –")).toBeVisible();
+  await expect(journal.getByRole("heading", { name: /, Not accepted/ })).toBeVisible();
   await shot(page, "04");
   // A ride another phone recorded: only the ground it took, never a route.
   await visible(page, "journal-older").click();
-  await expect(journal.getByLabel("Earned: +315 XP")).toBeVisible();
+  await expect(journal.getByLabel(/^Captured: [\d,]+ cells$/)).toBeVisible();
   await expect(visible(page, "sky-route")).toHaveCount(0);
   await expect(visible(page, "sky-zone")).toBeVisible();
   await expect(visible(page, "journal-older")).toBeDisabled();
@@ -153,11 +153,11 @@ test("Journal: one adventure at a time, its route only from this phone, and the 
   await shot(page, "result");
   await page.goBack();
   // The fire keeps the adventure that was open.
-  await expect(journal.getByLabel("Earned: +315 XP")).toBeVisible();
+  await expect(journal.getByLabel(/^Captured: [\d,]+ cells$/)).toBeVisible();
 
   record(phone, 5, { ...waiting, at: waiting.at + HOUR });
   await open(page, "/activity", "journal-adventure");
-  await expect(journal.getByLabel("After sync: Pending")).toBeVisible();
+  await expect(journal.getByRole("heading", { name: /, Saved on this device, / })).toBeVisible();
   await expect(visible(page, "sync-now")).toBeVisible();
   await shot(page, "03");
   await visible(page, "all-adventures").click();
@@ -172,7 +172,7 @@ test("Journal while recording and with large text", async ({ page }) => {
   const { phone } = await start(page, { gps: "stream" });
   record(phone, 1, run);
   record(phone, 2, morning);
-  await page.goto("/");
+  await open(page, "/", "choose-name");
   await startAdventure(page);
   await page.getByRole("tab", { name: "Activity", exact: true }).click();
   await expect(visible(page, "journal-adventure")).toBeVisible();
@@ -206,7 +206,7 @@ test("SOC-01 friends at the fire: the newest zone, never a route", async ({ page
   await expect(visible(page, "friend-card")).toHaveCount(3);
   await expect(visible(page, "friend-zone")).toHaveCount(1);
   await expect(visible(page, "sky-route")).toHaveCount(0);
-  await expect(visible(page, "friend-card").first()).toHaveAccessibleName(/^Maja, Walk, 38 min, 3.0 ha, with its captured zone, /);
+  await expect(visible(page, "friend-card").first()).toHaveAccessibleName(/^Maja, Walk, 38 min, 14 cells, with its captured zone, /);
   await shot(page, "11");
   world.feed = [];
   await friends();

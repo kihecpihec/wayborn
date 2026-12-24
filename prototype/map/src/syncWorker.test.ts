@@ -1,3 +1,4 @@
+import { timingOf } from "./adventure/timing.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -501,8 +502,11 @@ test("journal durations omit pauses, remote-only results and other accounts", as
     );
     await finish(f.db, "account-b", "other");
     const store = walkStorage(f.db, "account-a");
-    assert.deepEqual(await store.durations(["one", "other", "remote"]), { one: 3.5 });
-    assert.deepEqual(await store.durations([]), {});
+    const at = fixtureSamples[0].timestamp;
+    const spans = await store.spans(["one", "other", "remote"]);
+    assert.deepEqual(spans, { one: [{ from: at, to: at + 1000 }, { from: at + 70000, to: at + 72500 }] });
+    assert.equal(timingOf(spans.one)?.activeSeconds, 3.5);
+    assert.deepEqual(await store.spans([]), {});
   } finally {
     f.close();
   }

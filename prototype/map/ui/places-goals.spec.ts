@@ -355,14 +355,17 @@ test("GOALS board during an adventure, then with its places waiting to sync", as
   const world = await start(page, { gps: "walk" });
   await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
   await startAdventure(page);
-  // The Map shows the adventure's own controls instead of the Goals button; the collection leads there meanwhile.
-  await expect(visible(page, "map-goals")).toHaveCount(0);
+  // The notice board stays on the Map while recording and says when this walk counts (design/places map 11).
+  await visible(page, "map-goals").click();
+  await expect(visible(page, "goals-screen")).toContainText("This walk counts after you finish.");
+  await expect(visible(page, "goal-daily_places")).toContainText("15 / 20");
+  await expect(visible(page, "active-adventure-banner")).toBeVisible();
+  await shot(page, "09");
+  await page.goBack();
+  await expect(visible(page, "map-goals")).toBeVisible();
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await visible(page, "open-collection").click();
   await visible(page, "open-mastery-gear").click();
-  await page.getByRole("tab", { name: "Now", exact: true }).click();
-  await expect(visible(page, "goal-daily_places")).toContainText("15 / 20");
-  await shot(page, "09");
   await page.getByRole("tab", { name: "Mastery", exact: true }).click();
   await expect(visible(page, "mastery-recording")).toHaveText("Progress updates after confirmation.");
   await expect(visible(page, "open-mastery-how")).toHaveCount(0);

@@ -1,6 +1,6 @@
 # Places
 
-Every tab is a place in the Wayborn world, with its own colors and its own personality. Ismar chose this direction on 23 December 2026. The Map stays as it is, with one new button for Goals. Since 24 December, [Frontier is in the tab bar](navigation/README.md) and Goals opens from the Map.
+Every tab is a place in the Wayborn world, with its own colors and its own personality. Ismar chose this direction on 23 December 2026. Since 24 December, [Frontier is in the tab bar](navigation/README.md), Goals opens from the Map, and the Map has its own [symbols and speech bubbles](map/README.md).
 
 | Place | Tab | Status |
 | --- | --- | --- |
@@ -11,7 +11,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 | [The summit](frontier/README.md) | Frontier | Approved 23 December 2026, [built](../../docs/places-implementation.md#frontier) |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026, [built](../../docs/places-implementation.md#shop) |
 | [The road into the world](onboarding/README.md) | Onboarding | Approved 24 December 2026, [built](../../docs/places-implementation.md#onboarding) |
-| [The unrolled map](map/README.md) | Map, and sending an adventure | For approval, 24 December 2026 |
+| [Just the symbols](map/README.md) | Map, sending an adventure and the unicorn's trip | Approved 24 December 2026, [built](../../docs/places-implementation.md#map) |
 
 ## Shared by every place
 

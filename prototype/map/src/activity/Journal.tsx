@@ -6,9 +6,11 @@ import { PanResponder, StyleSheet, View, useWindowDimensions } from "react-nativ
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLargeText, useSceneScale, type PlaceBottom } from "../places/PlaceScreen";
+import { Timeline, dayTime } from "../adventure/Timeline";
+import { timingWords } from "../adventure/timing";
 import { useSync } from "../SyncProvider";
 import { useWalkSession } from "../WalkSession";
-import { AppText, Button, Icon, LoadingText, Tap, color, haptics, layout, usePlaceTheme } from "../ui";
+import { AppText, Button, Figures, Icon, LoadingText, Tap, color, haptics, layout, usePlaceTheme } from "../ui";
 import { AdventureSky } from "./AdventureSky";
 import { Campfire, HEADER_END, You } from "./Campfire";
 import { FireMessage, FireNotice } from "./FireMessage";
@@ -21,7 +23,7 @@ const LARGE_LIFT = 144;
 /** A lower sky still holds the route. */
 const MOST_LIFT = 96;
 /** Header, the words under the fire and the tab bar, in points. */
-const AROUND_SCENE = 100 + 232 + 83;
+const AROUND_SCENE = 100 + 330 + 83;
 /** The All adventures row, which may wait under the banner. */
 const LIST_ROW = 52;
 
@@ -99,10 +101,12 @@ function Adventure({ entry, large, position: { at, of }, older, newer }: {
   const sync = useSync();
   const { status, title } = entry;
   const when = entry.pending ? "Saved on this device" : journalWhen(entry.at);
+  const state = <AppText variant="adventureWhen" tone={status.tone === "textSuccess" ? "textAccent" : status.tone}>{status.state === "browser" ? "Not synced" : status.label}</AppText>;
+  const clock = entry.timing && timingWords(entry.timing);
   const totals = [
     { value: entry.distance ?? "–", label: "Distance" },
-    { value: entry.duration ?? "–", label: "Active time" },
-    { value: status.value, label: status.note, accent: status.state !== "rejected" && status.state !== "browser" },
+    entry.rate,
+    entry.ground,
   ];
   const open = () => router.push({ pathname: "/adventure/[id]", params: { id: entry.id } });
   const canSync = sync.snapshot.availability !== "unavailable" && ["waiting", "offline", "retrying", "uploading"].includes(status.state);
@@ -121,14 +125,17 @@ function Adventure({ entry, large, position: { at, of }, older, newer }: {
       {large ? (
         <>
           <View accessible accessibilityRole="header" accessibilityLabel={heading}>
-            <AppText variant="adventureTitle">{title}</AppText>
-            <AppText variant="adventureWhen" tone="textSecondary" style={styles.when}>{when}</AppText>
+            <AppText variant="outingTitle">{title}</AppText>
+            <AppText variant="adventureWhen" tone="textSecondary" style={styles.when}>{when}{"  "}{state}</AppText>
           </View>
           <View style={styles.largeTotals}>
-            {totals.map(({ value, label, accent }) => (
+            {[...(entry.timing && clock ? [
+              { value: dayTime(entry.timing.startedAt), label: "Start" }, { value: dayTime(entry.timing.endedAt), label: "End" },
+              { value: clock.value, label: entry.timing.activeSeconds === null ? "Total time" : "Active time" },
+            ] : []), ...totals].map(({ value, label }) => (
               <View key={label} style={styles.largeTotal} accessible accessibilityLabel={`${label}: ${value}`}>
                 <AppText variant="adventureWhen" tone="textSecondary" style={styles.grow}>{label}</AppText>
-                <AppText variant="rowLabel" tone={accent ? "textAccent" : "textPrimary"}>{value}</AppText>
+                <AppText variant="rowLabel">{value}</AppText>
               </View>
             ))}
           </View>
@@ -138,19 +145,13 @@ function Adventure({ entry, large, position: { at, of }, older, newer }: {
           <View style={styles.pager}>
             <Step to="older" disabled={at + 1 >= of} onPress={older} />
             <View style={styles.name} accessible accessibilityRole="header" accessibilityLabel={heading} accessibilityLiveRegion="polite">
-              <AppText variant="adventureTitle" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</AppText>
-              <AppText variant="adventureWhen" tone="textSecondary" align="center" numberOfLines={1} style={styles.when}>{when}</AppText>
+              <AppText variant="outingTitle" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{title}</AppText>
+              <AppText variant="adventureWhen" tone="textSecondary" align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={styles.when}>{when}{"  "}{state}</AppText>
             </View>
             <Step to="newer" disabled={at === 0} onPress={newer} />
           </View>
-          <View style={styles.totals}>
-            {totals.map(({ value, label, accent }) => (
-              <View key={label} style={styles.total} accessible accessibilityLabel={`${label}: ${value}`}>
-                <AppText variant="adventureTotal" tone={accent ? "textAccent" : "textPrimary"} align="center" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{value}</AppText>
-                <AppText variant="adventureUnit" tone="textSecondary" align="center" numberOfLines={1}>{label}</AppText>
-              </View>
-            ))}
-          </View>
+          {entry.timing ? <View style={styles.timeline}><Timeline timing={entry.timing} /></View> : null}
+          <View style={styles.totals}><Figures items={totals} /></View>
         </>
       )}
       <Troubles />
@@ -207,8 +208,7 @@ function Troubles() {
   );
 }
 
-// design/places activity 01: the name at 520 under a scene that ends at 516, the figures at 578, the button at 634 and
-// All adventures at 692.
+// design/places map 27: the name, the line from start to flag, the figures, the button and All adventures.
 const styles = StyleSheet.create({
   grow: { flex: 1 },
   loading: { paddingTop: 20, alignItems: "center" },
@@ -222,8 +222,8 @@ const styles = StyleSheet.create({
   steps: { flexDirection: "row", gap: 10, marginTop: 10 },
   wideStep: { flex: 1, minHeight: 54, borderRadius: 14, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   off: { opacity: 0.4 },
-  totals: { flexDirection: "row", marginTop: 10 },
-  total: { flex: 1, gap: 1 },
+  timeline: { marginTop: 10 },
+  totals: { marginTop: 8, marginHorizontal: -4 },
   largeTotals: { marginTop: 12, gap: 2 },
   largeTotal: { flexDirection: "row", alignItems: "center", minHeight: 44 },
   notices: { gap: 10, marginTop: 10 },

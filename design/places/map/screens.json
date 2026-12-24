@@ -1,181 +1,193 @@
 {
- "status": "For approval",
- "page": "Map 2 · for approval",
- "pageId": "1911897839:1164",
+ "status": "Approved 24 December 2026",
+ "page": "Map 4 · for approval",
+ "pageId": "1911897839:5106",
  "frames": [
   {
    "key": "01",
-   "title": "Ready to play",
-   "frameId": "1911897839:1191",
-   "export": "review/01.png"
+   "title": "Ready",
+   "frameId": "1911897839:5135",
+   "export": "review/4a-before.png"
   },
   {
    "key": "02",
    "title": "The first time",
-   "frameId": "1911897839:1267",
-   "export": "review/02.png"
+   "frameId": "1911897839:5189",
+   "export": "review/4a-before.png"
   },
   {
    "key": "03",
    "title": "How are you moving?",
-   "frameId": "1911897839:1333",
-   "export": "review/03.png"
+   "frameId": "1911897839:5242",
+   "export": "review/4a-before.png"
   },
   {
    "key": "04",
    "title": "Finding you",
-   "frameId": "1911897839:1390",
-   "export": "review/04.png"
+   "frameId": "1911897839:5297",
+   "export": "review/4a-before.png"
   },
   {
    "key": "05",
    "title": "Walking",
-   "frameId": "1911897839:1451",
-   "export": "review/05.png"
+   "frameId": "1911897839:5348",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "06",
    "title": "Close your loop",
-   "frameId": "1911897839:1535",
-   "export": "review/06.png"
+   "frameId": "1911897839:5409",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "07",
    "title": "Running",
-   "frameId": "1911897839:1619",
-   "export": "review/07.png"
+   "frameId": "1911897839:5470",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "08",
    "title": "Weak GPS",
-   "frameId": "1911897839:1703",
-   "export": "review/08.png"
+   "frameId": "1911897839:5531",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "09",
    "title": "Paused",
-   "frameId": "1911897839:1786",
-   "export": "review/09.png"
+   "frameId": "1911897839:5592",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "10",
    "title": "Finish?",
-   "frameId": "1911897839:1852",
-   "export": "review/10.png"
+   "frameId": "1911897839:5649",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "11",
    "title": "Goals during an adventure",
-   "frameId": "1911897839:1913",
-   "export": "review/11.png"
+   "frameId": "1911897839:6695",
+   "export": "review/4b-adventure.png"
   },
   {
    "key": "12",
    "title": "Recording interrupted",
-   "frameId": "1911897839:1993",
-   "export": "review/12.png"
+   "frameId": "1911897839:5705",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "13",
-   "title": "Wayborn closed during a walk",
-   "frameId": "1911897839:2058",
-   "export": "review/13.png"
+   "title": "Closed during a walk",
+   "frameId": "1911897839:5760",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "14",
    "title": "Location is off",
-   "frameId": "1911897839:2110",
-   "export": "review/14.png"
+   "frameId": "1911897839:5804",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "15",
    "title": "Map unavailable",
-   "frameId": "1911897839:2156",
-   "export": "review/15.png"
+   "frameId": "1911897839:5857",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "16",
    "title": "Loop too large",
-   "frameId": "1911897839:2222",
-   "export": "review/16.png"
+   "frameId": "1911897839:5918",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "17",
    "title": "Choose a name",
-   "frameId": "1911897839:2288",
-   "export": "review/17.png"
+   "frameId": "1911897839:5979",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "18",
-   "title": "Couldn’t save",
-   "frameId": "1911897839:2364",
-   "export": "review/18.png"
+   "title": "Couldn't save",
+   "frameId": "1911897839:6033",
+   "export": "review/4c-problems.png"
   },
   {
    "key": "19",
    "title": "Sending",
-   "frameId": "1911897839:2433",
-   "export": "review/19.png"
+   "frameId": "1911897839:6094",
+   "export": "review/4d-sending.png"
   },
   {
    "key": "20",
    "title": "Confirmed",
-   "frameId": "1911897839:2467",
-   "export": "review/20.png"
+   "frameId": "1911897839:6138",
+   "export": "review/4d-sending.png"
   },
   {
    "key": "21",
    "title": "Where the XP came from",
-   "frameId": "1911897839:2535",
-   "export": "review/21.png"
+   "frameId": "1911897839:6214",
+   "export": "review/4d-sending.png"
   },
   {
    "key": "22",
    "title": "Your first places",
-   "frameId": "1911897839:2588",
-   "export": "review/22.png"
+   "frameId": "1911897839:6274",
+   "export": "review/4d-sending.png"
   },
   {
    "key": "23",
    "title": "Saved offline",
-   "frameId": "1911897839:2631",
-   "export": "review/23.png"
+   "frameId": "1911897839:6325",
+   "export": "review/4e-waiting.png"
   },
   {
    "key": "24",
-   "title": "Sending stopped",
-   "frameId": "1911897839:2664",
-   "export": "review/24.png"
+   "title": "Sync interrupted",
+   "frameId": "1911897839:6368",
+   "export": "review/4e-waiting.png"
   },
   {
    "key": "25",
-   "title": "The phone’s clock",
-   "frameId": "1911897839:2702",
-   "export": "review/25.png"
+   "title": "The phone's clock",
+   "frameId": "1911897839:6412",
+   "export": "review/4e-waiting.png"
   },
   {
    "key": "26",
    "title": "Not accepted",
-   "frameId": "1911897839:2740",
-   "export": "review/26.png"
+   "frameId": "1911897839:6456",
+   "export": "review/4e-waiting.png"
   },
   {
    "key": "27",
-   "title": "Send your unicorn?",
-   "frameId": "1911897839:2786",
-   "export": "review/27.png"
+   "title": "Journal",
+   "frameId": "1911897839:6505",
+   "export": "review/4f-activity.png"
   },
   {
    "key": "28",
-   "title": "On its trip",
-   "frameId": "1911897839:2814",
-   "export": "review/28.png"
+   "title": "A ride from another phone",
+   "frameId": "1911897839:6599",
+   "export": "review/4f-activity.png"
   },
   {
    "key": "29",
-   "title": "It’s back",
-   "frameId": "1911897839:2845",
-   "export": "review/29.png"
+   "title": "Send your unicorn?",
+   "frameId": "1911897839:6771",
+   "export": "review/4g-unicorn.png"
+  },
+  {
+   "key": "30",
+   "title": "On its trip",
+   "frameId": "1911897839:6796",
+   "export": "review/4g-unicorn.png"
+  },
+  {
+   "key": "31",
+   "title": "It's back",
+   "frameId": "1911897839:6822",
+   "export": "review/4g-unicorn.png"
   }
  ]
 }

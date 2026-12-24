@@ -12,11 +12,11 @@ import { ZoneInSky } from "../activity/PixelSky";
 import { PlaceNavHeader, PlaceScreen, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { AppText, Appear, BlockHead, Button, FlatRow, Icon, LoadingText, Pop, Segmented, TextAction, color, layout, places, usePlaceTheme, type IconName } from "../ui";
 import { zoneBlocks } from "../territory/overlay";
-import { formatArea } from "../progressDisplay";
+import { cellsOf, formatCells } from "../progressDisplay";
 import { focusBounds, requestMapFocus } from "../map/mapFocus";
 import { requestPetSheet } from "../pets/petRequest";
 import { PetImage } from "../pets/PetArt";
-import { ago, areaOfCells, inboxSections, inboxText } from "./model";
+import { ago, inboxSections, inboxText } from "./model";
 import { PlayerPortrait } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
 import type { InboxEvent, InboxFilter, InboxPage } from "./types";
@@ -196,8 +196,8 @@ export function LossDetailScreen({ id }: { id: string }) {
     openTab("/");
   };
   const owner = detail?.cells.find(([, name]) => name)?.[1] ?? null;
-  // The event's own area counts ground the player never revealed too; the cells are only the revealed part.
-  const takenArea = detail?.event.areaM2 ?? (shape ? areaOfCells(shape.taken.length) : 0);
+  // The event itself counts ground the player never revealed too; the cells are only the revealed part.
+  const takenCells = detail?.event.areaM2 ? cellsOf(detail.event.areaM2) : (shape?.taken.length ?? 0);
   const who = detail?.event.actor ?? owner;
   const back = () => (router.canGoBack() ? router.back() : router.navigate("/activity"));
   // Only the changed zone hangs in the sky, never a route or a position.
@@ -214,7 +214,7 @@ export function LossDetailScreen({ id }: { id: string }) {
           <Scene from={100} to={gone ? 340 : 372}>
             {zone && detail ? (
               <View style={[styles.zone, { top: 12 * scale, height: 72 * scale }]}>
-                <ZoneInSky zone={zone} px={3 * scale} owner={shape?.taken.length ? "lost" : "own"} testID="loss-shape" label={`Shape of the changed zone, ${formatArea(takenArea)}`} />
+                <ZoneInSky zone={zone} px={3 * scale} owner={shape?.taken.length ? "lost" : "own"} testID="loss-shape" label={`Shape of the changed zone, ${formatCells(takenCells)}`} />
               </View>
             ) : null}
           </Scene>
@@ -232,7 +232,7 @@ export function LossDetailScreen({ id }: { id: string }) {
               <AppText variant="lossWho" align="center" accessibilityRole="header" style={styles.who}>
                 {shape.regained.length && !shape.taken.length ? "You hold this ground again" : `${who ?? "Another player"} claimed this area`}
               </AppText>
-              <AppText variant="rowLabel" tone="textAccent" align="center" style={styles.when}>{`${formatArea(takenArea)}  ·  ${ago(detail.event.at)}`}</AppText>
+              <AppText variant="rowLabel" tone="textAccent" align="center" style={styles.when}>{`${formatCells(takenCells)}  ·  ${ago(detail.event.at)}`}</AppText>
               <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.stays}>You can still see the places you discovered. Only ownership changed.</AppText>
               <View style={styles.lossActions}>
                 {framing ? null : <AppText variant="rowDetail" tone="textSecondary" align="center">None of this ground is on your revealed map.</AppText>}

@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "PROGRESS",
+      "before": "2ccb0558631d1e4ac8663b2d8f29eff1d86454d5f1f2753c2bdc37c960dcb738",
+      "after": "9fa1b21a62f82414be328905980052ae7966f7991d02c7c3968488478d0ddecc",
+      "rationale": "Ismar, 24 December 2026: \"instead of writing that you captured idk 2800 m² rather write how many cells was that\" and \"change it to cells everywhere\".",
+      "impact": "Square metres and hectares are gone from the player's screens. Captured, held and explored ground is a number of cells. PROGRESS-03 and PROGRESS-05 keep their purpose with new expected words, and PROGRESS-03 now also proves that the server's areas come back as exact counts. Server data, XP and capture limits do not change.",
+      "review": "Check that no screen still shows m² or ha for ground, and that a count never comes from a rounded area."
+    },
+    {
+      "feature": "ACTIVITY",
+      "before": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
+      "after": "8f190194c1bdff17f95d531c5d34cc0d43707c1c32f5165e620973669419369d",
+      "rationale": "Ismar, 24 December 2026: \"i want to add that it shows how long the adventure took, when did it start and end and what was the average pace\". He approved the drawings with the line from start to flag.",
+      "impact": "ACTIVITY-01 asked for active and elapsed time. The screens now show the start, the end, the active time and the paused time, which say the same and more. The area becomes a number of cells.",
+      "review": "Check that a pause and a gap never count as active time, and that an adventure recorded on another phone says its total time instead of inventing a pause."
+    }
+  ]
+}

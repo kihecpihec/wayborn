@@ -7,10 +7,11 @@ import { largeSprite } from "../avatar/sprites";
 import { LivingPet } from "../pets/PetArt";
 import { EDGE_WIDTH, pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
-import { AppText, Icon, Segmented, Appear, color, places } from "../ui";
+import { outingLabel } from "../activityMode";
+import { AppText, Icon, ModeArt, Segmented, Appear, color, places } from "../ui";
 import { MasterySection, TrialsSection, crossroads, objectiveRoute, trialsCave } from "../progression/MasteryScreens";
 import { objective } from "../progression/model";
-import { useRecording } from "../WalkSession";
+import { useRecording, useWalkSession } from "../WalkSession";
 import { useEconomy } from "./EconomyProvider";
 import { BlankNotes, BoardMessage, CollectedStub, GoalNote, NoteRow, PinnedNote, ReadyNote } from "./GoalNotes";
 import { goalBoard, goalKey, goalSections, timeLeft, type GoalCard } from "./model";
@@ -60,6 +61,8 @@ export function GoalsScreen() {
 function Board({ bottom }: { bottom: PlaceBottom }) {
   const scale = useSceneScale();
   const recording = useRecording();
+  const { session: { phase, mode } } = useWalkSession();
+  const underway = recording || phase === "paused" || phase === "interrupted";
   const plank = Math.floor(312 * scale);
   // The frame's meadow is 79 pt high above the tab bar. The banner covers it while an adventure records.
   const meadow = Math.max(79, bottom.banner + 7) + bottom.inset;
@@ -74,6 +77,13 @@ function Board({ bottom }: { bottom: PlaceBottom }) {
           ))}
         </View>
         <Appear style={[styles.notes, { marginTop: -25 * scale }]}>
+          {underway ? (
+            // Progress is the server's, so an adventure moves it only once it is confirmed (design/places map 11).
+            <View style={styles.counts} testID="goals-after-finish">
+              <ModeArt mode={mode} size={24} />
+              <AppText variant="boardLine" tone="textOnWood" style={styles.countsText}>{`This ${outingLabel(mode)} counts after you finish.`}</AppText>
+            </View>
+          ) : null}
           <Notes />
         </Appear>
       </View>
@@ -168,6 +178,8 @@ const styles = StyleSheet.create({
   notes: { flexGrow: 1, alignSelf: "center", width: "100%", maxWidth: EDGE_WIDTH, paddingLeft: 24, paddingRight: 24, paddingBottom: 6 },
   firstReady: { paddingTop: 18 },
   firstNotes: { paddingTop: 8 },
+  counts: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, marginRight: 6, paddingVertical: 8, paddingHorizontal: 12, backgroundColor: places.wood },
+  countsText: { flex: 1 },
   stubs: { marginTop: 6 },
   next: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 26, marginBottom: 8 },
   // The player's cap reaches over the frame of the board.

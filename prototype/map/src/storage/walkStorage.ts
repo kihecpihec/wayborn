@@ -1,3 +1,4 @@
+import type { Span } from "../adventure/timing.ts";
 import { CAPTURE_RULES_ID, RULES_VERSION_BY_MODE, isActivityMode, isCaptureRulesId, type ActivityMode, type CaptureRulesId } from "../contracts/expedition.ts";
 
 type Value = string | number;
@@ -254,17 +255,17 @@ export function walkStorage(db: WalkDatabase, accountId: string) {
         ORDER BY started_at, id
       `, accountId);
     },
-    // Confirmed cards need only the duration, never the coordinates or H3 replay.
-    async durations(ids: readonly string[]): Promise<Record<string, number>> {
+    // A confirmed adventure's times need only its stretches, never the coordinates or H3 replay.
+    async spans(ids: readonly string[]): Promise<Record<string, Span[]>> {
       if (!ids.length) return {};
-      const rows = await db.all<{id: string; seconds: number}>(`
-        SELECT walk_id AS id, SUM(span) / 1000.0 AS seconds FROM (
-          SELECT walk_id, MAX(recorded_at) - MIN(recorded_at) AS span
-          FROM walk_sample WHERE account_id = ? AND walk_id IN (${ids.map(() => "?").join(",")})
-          GROUP BY walk_id, segment
-        ) GROUP BY walk_id
+      const rows = await db.all<Span & { id: string }>(`
+        SELECT walk_id AS id, MIN(recorded_at) AS "from", MAX(recorded_at) AS "to"
+        FROM walk_sample WHERE account_id = ? AND walk_id IN (${ids.map(() => "?").join(",")})
+        GROUP BY walk_id, segment ORDER BY walk_id, segment
       `, accountId, ...ids);
-      return Object.fromEntries(rows.map(row => [row.id, row.seconds]));
+      const byId: Record<string, Span[]> = {};
+      for (const { id, from, to } of rows) (byId[id] ??= []).push({ from, to });
+      return byId;
     },
     samples(id: string) {
       return db.all<WalkSample>(`

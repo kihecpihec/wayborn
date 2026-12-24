@@ -171,6 +171,8 @@ export const places = {
   tillTop: "#39211a",
   /** A price tag: its paper, the one you are trying on, its edge, and the hook above it. */
   priceTag: { paper: "#fff0c2", chosen: "#ffce51", edge: "#17131f", hook: "#e8eefb" },
+  /** The Map (design/places map): its navy boxes, the speech bubble, a counter, and the evening behind a question. */
+  map: { boxTop: "#3b5272", boxEdge: "#14233b", goldEdge: "#d98a2b", bubble: "#fffaf0", bubbleEdge: "#dcd3e6", words: "#5c3f55", counter: "#c23b3b", pausedTime: "#b2512a", barOff: "#4a6082", veil: "#1d2350a6", creditOnDark: "#b8c9dd", credit: "#2a3b57", creditPlate: "#e4edfbb8", creditPlateOnDark: "#1d2350a6" },
   /** The road of the onboarding (design/places onboarding): the page under each stop, from night to morning. */
   road: {
     pages: ["#14201f", "#162523", "#182c28", "#1a332c", "#1b3a30", "#1c4034"],

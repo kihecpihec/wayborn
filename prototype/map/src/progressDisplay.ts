@@ -1,10 +1,7 @@
 // How discovery and progress read on screen (PROGRESS rules, D17 decisions 4 and 15, D07).
 // Display only: the server owns confirmed XP, levels and cell counts. Pure; no react-native.
-import { getHexagonAreaAvg, UNITS } from "h3-js";
-
-/** 1 place = 1 H3 resolution-11 cell (D02). Area shown for places uses the average cell area. */
+/** 1 place = 1 H3 resolution-11 cell (D02). */
 export const PLACE_RESOLUTION = 11;
-const PLACE_AREA_M2 = getHexagonAreaAvg(PLACE_RESOLUTION, UNITS.m2);
 
 /** Estimated discovery XP per new place before the server confirms (xp-rules-v1 trial, D07). */
 export const ESTIMATED_XP_PER_PLACE = 10;
@@ -13,19 +10,21 @@ function grouped(n: number): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** "8,600 m²" below 10,000 m², otherwise "1.3 ha"; rounded to the nearest 100 m² first (decision 15). */
-export function formatArea(squareMetres: number): string {
-  const rounded = Math.round(Math.max(0, squareMetres) / 100) * 100;
-  return rounded < 10_000 ? `${grouped(rounded)} m²` : `${(rounded / 10_000).toFixed(1)} ha`;
+/** Ground in the unit the player captures: "1 cell", "14 cells", "1,204 cells". A cell is one H3 resolution-11 cell. */
+export function formatCells(cells: number): string {
+  const n = Math.max(0, Math.round(cells));
+  return `${grouped(n)} ${n === 1 ? "cell" : "cells"}`;
 }
 
-export function placesArea(places: number): number {
-  return Math.max(0, places) * PLACE_AREA_M2;
+/** The server reports ground as area, always 2,150 m² for each cell (`guild_cell_m2`, 0021), so this is exact. */
+const SERVER_CELL_M2 = 2150;
+export function cellsOf(areaM2: number): number {
+  return areaM2 > 0 ? Math.max(1, Math.round(areaM2 / SERVER_CELL_M2)) : 0;
 }
 
-/** Completion headline: "1.3 ha newly discovered", or "No new ground this time". */
+/** Completion headline: "6 new places", or "No new ground this time". */
 export function discoveryHeadline(places: number): string {
-  return places > 0 ? `${formatArea(placesArea(places))} newly discovered` : "No new ground this time";
+  return places > 0 ? `${grouped(places)} new ${places === 1 ? "place" : "places"}` : "No new ground this time";
 }
 
 export function formatPlaces(places: number): string {

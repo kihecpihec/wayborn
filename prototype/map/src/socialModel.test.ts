@@ -50,10 +50,10 @@ test("inbox sections follow Today / Earlier (design/journeys 35)", () => {
   assert.deepEqual(inboxSections([], now), []);
 });
 test("a takeover reads as one grouped, named event and never names a blocked taker", () => {
-  assert.deepEqual(inboxText(event({ areaM2: 9000 })), { title: "Territory changed", detail: "9,000 m²" });
+  assert.deepEqual(inboxText(event({ areaM2: 4 * 2150 })), { title: "Territory changed", detail: "4 cells" });
   // design/journeys 35: "Friend request accepted", the friend's name as the detail.
-  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 3 })), { title: "Your unicorn is back", detail: "3 places captured" });
-  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 0 })), { title: "Your unicorn is back", detail: "No places this time" });
+  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 3 })), { title: "Your unicorn is back", detail: "3 cells captured" });
+  assert.deepEqual(inboxText(event({ kind: "pet_back", actor: null, count: 0 })), { title: "Your unicorn is back", detail: "No cells this time" });
   assert.deepEqual(inboxText(event({ actor: null, kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Another player" });
   assert.deepEqual(inboxText(event({ kind: "friend_accepted" })), { title: "Friend request accepted", detail: "Luka" });
 });

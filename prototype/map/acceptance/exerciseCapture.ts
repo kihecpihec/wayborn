@@ -1,12 +1,13 @@
 // CAPTURE, CLAIM, TERRITORY, PRIVACY and ACTIVITY cases against the real local backend: migrations, row-level
 // security and the served Edge function. Expected outcomes come from the specification (D15, D22). Routes are
 // synthetic squares on an invented metre grid, placed at a random spot per run.
+import { timingWords } from "../src/adventure/timing.ts";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { latLngToCell } from "h3-js";
 import type { ExpeditionResult, Sample, TerritoryPage } from "../src/contracts/expedition.ts";
-import { confirmedCaptureLine, durationLabel, heldNow } from "../src/territory/captureSummary.ts";
+import { confirmedCaptureLine, heldNow } from "../src/territory/captureSummary.ts";
 import { syncStorage } from "../src/storage/syncStorage.ts";
 import { migrateWalkStorage } from "../src/storage/walkStorage.ts";
 import { cliQuery, recoverCaptures } from "../tools/recoverCaptures.ts";
@@ -321,8 +322,9 @@ export async function exerciseHistoricalCard() {
     assert.deepEqual([...cells].sort(), [...(await owned(a))].sort(), "the card draws the confirmed cell union");
     assert.equal((await device.store.revealedCells()).length, cells.length);
     assert.ok((await device.store.confirmedCells()).length < cells.length, "capture is not counted as discovery");
-    assert.match(confirmedCaptureLine(result.capture!, cells).headline, /ha captured$/);
-    assert.equal(durationLabel(600, 750_000), "10:00 active · 12:30 elapsed");
+    assert.match(confirmedCaptureLine(result.capture!).headline, /^\d+ cells captured$/);
+    // ACTIVITY-01: active time and pauses are told apart between the start and the end.
+    assert.deepEqual(timingWords({ startedAt: 0, endedAt: 750_000, activeSeconds: 600, pauseAt: 0.5 }), { value: "10 min", note: "2 min paused" });
 
     await walk(b, world.route(square(0, 0, 300), DAY + 3_600_000));
     const later = await cache(a);

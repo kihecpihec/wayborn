@@ -212,7 +212,7 @@ test("display styles use Jersey 20 and functional styles use Signika (design/jou
     "shelfName",
     "placeTitle",
     "lossWho",
-    "sceneName",
+    "sceneName", "outingTitle",
     "balance",
     "rewardTotal",
     "resultTotal",

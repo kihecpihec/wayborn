@@ -3,32 +3,21 @@ import { tileEngineSource } from "./tileEngine";
 import { mapLoadingSource } from "./mapLoading";
 import { fogLayerSource, fogStyle } from "./fogLayer";
 import { tripTrailSource } from "./tripTrail";
-import { worldPresenceSprite } from "./mapSprites";
+import { tentSprite, worldPresenceSprite } from "./mapSprites";
 import { crownIconUri } from "../avatar/spriteUris";
 import { leafletCss, leafletJs } from "../vendor/leafletSource";
 import { mapFontBold, mapFontSemiBold, mapFontTile } from "./mapFont";
-import { color, rainbow } from "../ui/tokens";
+import { rainbow } from "../ui/tokens";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
 // Native above this WebView; this page draws only the pixel world: basemap, fog, reveal,
-// pending edge, trail and the avatar marker, plus the provider attribution.
+// pending edge, trail and the avatar marker.
 const face = (weight: number, data: string) => `@font-face{font-family:Signika;font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2")}`;
 const style = `
 ${face(600, mapFontSemiBold)}${face(700, mapFontBold)}
 html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .leaflet-container{font-family:Signika,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
-/* design/journeys 05: a 24 pt bar 6 pt from the edges, Signika SemiBold 12, providers split by 1 × 12 rules. */
-.leaflet-control-attribution{display:flex!important;align-items:center;justify-content:safe center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Signika,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
-.leaflet-control-attribution a{color:#f9faff!important;text-decoration:none}
-/* Frontier review 08: on the idle Map one centred line of Signika SemiBold 12 under Play, on the navy fade. */
-.wb-compact .leaflet-control-attribution{justify-content:center;gap:0;height:22px;font-size:12px!important;line-height:22px!important;background:transparent!important}
-.wb-compact .wb-full{display:none}
-/* The navy fade is drawn here on the idle Map, under the controls (1000), so the credit reads on top of it. */
-html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:131px;background:linear-gradient(180deg,${color.background}00,${color.background});pointer-events:none;z-index:900}
-.wb-compact .wb-sep{width:3px;height:3px;margin:0 10.5px;border-radius:2px;background:#f9faffcc}
-.wb-sep{display:block;flex:none;width:1px;height:12px;background:#f9faff85}
-.leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
 #map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Signika,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
 #map-feedback[hidden]{display:none}
 .wb-still .leaflet-tile,.wb-still .leaflet-zoom-animated,.wb-still .leaflet-pane{transition:none!important}
@@ -38,7 +27,6 @@ html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;he
 .wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
 .wb-avatar .ground{position:absolute;left:6px;top:45px;width:36px;height:11px;box-sizing:border-box;border-radius:50%;background:#0a1224e6;border:2px solid #f3f4ee}
 .wb-avatar img{position:absolute;left:8px;top:14px;width:33px;height:38px;image-rendering:pixelated;image-rendering:crisp-edges}
-.wb-avatar.held img{opacity:.72}
 /* design/pets 06: the unicorn 38.7 pt wide on the avatar's right, a step behind, with its own contact shadow. */
 .wb-avatar .pet-ground{position:absolute;left:46px;top:46px;width:32px;height:9px;border-radius:50%;background:#0a122459}
 .wb-avatar img.pet{left:41px;top:14px;width:39px;height:39px}
@@ -46,8 +34,15 @@ html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;he
 .wb-runner .pet-ground{position:absolute;left:-16px;top:-4px;width:32px;height:9px;border-radius:50%;background:#0a122459}
 .wb-runner img{position:absolute;left:-20px;top:-36px;width:39px;height:39px;image-rendering:pixelated;image-rendering:crisp-edges}
 .wb-reach{transform:translate(-50%,-50%);width:46px;height:20px;box-sizing:border-box;border-radius:10px;background:#101d34;color:#f9faff;font:700 12px/20px Signika,system-ui,-apple-system,sans-serif;text-align:center}
-.wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
-.wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
+/* An evening over the ground while an adventure is paused (design/places map 09): it darkens everything below the player,
+   and the camp's light keeps the ground around them warm. */
+.wb-dusk{position:absolute;background:#454a70}
+.wb-glow{image-rendering:pixelated;image-rendering:crisp-edges}
+.leaflet-dusk-pane{mix-blend-mode:multiply;animation:wb-dusk .7s ease-out}
+.wb-still .leaflet-dusk-pane{animation:none}
+@keyframes wb-dusk{from{opacity:0}}
+.wb-evening .wb-owner{filter:brightness(.55)}
+.wb-tent{display:block;width:72px;height:68px;image-rendering:pixelated;image-rendering:crisp-edges}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
 /* Owner tags (design/journeys 05, T05): a 24 pt tag with 5 pt corners, Signika Bold 13 in capitals. The frames
    draw a flag; D24 keeps the owner's current appearance beside the name, so the portrait takes the flag's place. */
@@ -144,8 +139,7 @@ const PixelGrid=L.GridLayer.extend({
     return c;
   }
 });
-const pixelGrid=new PixelGrid({pane:'pixel',tileSize:TS,minZoom:MINZ,maxZoom:MAXZ,keepBuffer:1,updateWhenIdle:false,
-  attribution:'&copy; <a href="https://openmaptiles.org/" target="_blank" rel="noopener noreferrer">OpenMapTiles</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>'});
+const pixelGrid=new PixelGrid({pane:'pixel',tileSize:TS,minZoom:MINZ,maxZoom:MAXZ,keepBuffer:1,updateWhenIdle:false});
 pixelGrid.on('tileunload',e=>{const c=e.tile,set=live.get(c._k);if(set){set.delete(c);if(!set.size)live.delete(c._k)}});
 
 function targetZoom(){return map._animatingZoom&&map._animateToZoom!==undefined?map._animateToZoom:map.getZoom()}
@@ -309,8 +303,6 @@ window.updateWayborn=data=>{
   latest=data;
   if(data.insets){
     document.documentElement.style.setProperty('--wb-top',data.insets.top+'px');
-    document.documentElement.style.setProperty('--wb-bottom',(data.insets.attribution??data.insets.bottom)+'px');
-    document.documentElement.classList.toggle('wb-compact',!!data.insets.compact);
   }
   if(applyUpdate)applyUpdate(data);
 };
@@ -328,14 +320,11 @@ function loadMap(){
 retry.addEventListener('click',loadMap);
 function initializeMap(){
 const preview=[46.0514,14.506];
-// No zoom buttons: pinch and double-tap zoom; the native layers and recenter buttons sit above.
-const map=L.map('map',{zoomControl:false}).setView(preview,17);
+// No zoom buttons: pinch and double-tap zoom; the native layers and recenter buttons sit above. The credits are native too
+// (src/map/credits.ts), at the end of the pack that covers the map's lower edge.
+const map=L.map('map',{zoomControl:false,attributionControl:false}).setView(preview,17);
 window.wbView={center:()=>map.getCenter(),zoom:()=>map.getZoom()};/* read by the UI tests, like wbFog */
-map.attributionControl.setPrefix(false);
-map.attributionControl.setPosition('bottomleft');
-/* Providers as separate items with a rule between them (design/journeys 05), not one comma-separated line. */
-{const control=map.attributionControl,draw=control._update;control._update=function(){draw.call(this);if(this._container&&this._container.innerHTML)this._container.innerHTML='<span>'+this._container.innerHTML.split(/, | · /).join('</span><i class="wb-sep" aria-hidden="true"></i><span>')+'</span>'}}
-const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)},attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a><span class="wb-full"> contributors</span>'});
+const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,errorTileUrl:${JSON.stringify(missingTile)}});
 // The "Map not loaded" placeholder (M2-13) is not a drawable basemap tile (MAP-04).
 tiles.on('tileload',e=>{if(!String(e.tile.src).startsWith('data:'))loading.tileDrawn()}).addTo(map);
 redraw=()=>tiles.redraw();
@@ -476,12 +465,32 @@ window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]
 const casing=L.polyline([],{color:'#16243e',weight:10,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map);
 const line=L.polyline([],{color:'#ffcc43',weight:5,lineJoin:'round',lineCap:'round',interactive:false}).addTo(map);
 const startMarker=L.marker(preview,{interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[20,20],iconAnchor:[10,10],html:'<div class="wb-start"></div>'})});
-const pauseMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="wb-pause"><i></i><i></i></div>'})});
+/* The camp of a paused adventure: a tent beside the player, on the other side when the unicorn stands there, and the evening. */
+const tentIcon=left=>L.divIcon({className:'',iconSize:[72,68],iconAnchor:[left?88:-16,76],html:'<img class="wb-tent" alt="" src="${tentSprite}">'});
+const tentMarker=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:500,icon:tentIcon(false)});
+map.createPane('dusk').style.zIndex=450;
+const dusk=L.DomUtil.create('div','wb-dusk',map.getPane('dusk'));
+const GLOW=48,glowPx=4;
+const glowMarker=L.marker(preview,{pane:'dusk',interactive:false,keyboard:false,icon:L.divIcon({className:'',iconSize:[GLOW*glowPx,GLOW*glowPx],iconAnchor:[GLOW*glowPx/2,GLOW*glowPx/2+14],html:'<canvas class="wb-glow" width="'+GLOW+'" height="'+GLOW+'" style="width:'+GLOW*glowPx+'px;height:'+GLOW*glowPx+'px"></canvas>'})});
+/* The light in whole pixels: five shades, with a checked edge between two of them. */
+function drawGlow(){const canvas=glowMarker.getElement().querySelector('canvas'),pen=canvas.getContext('2d'),shades=['#fff3d6','#f0d3a4','#b49b97','#7b7590','#454a70'];
+  for(let y=0;y<GLOW;y++)for(let x=0;x<GLOW;x++){const far=Math.hypot(x-GLOW/2+.5,y-GLOW/2+.5)/(GLOW/2)*4.6-1.1,step=Math.floor(far);
+    pen.fillStyle=shades[Math.max(0,Math.min(4,step+(far-step>.5&&(x+y)%2?1:0)))];pen.fillRect(x,y,1,1)}}
+function placeDusk(){const size=map.getSize();L.DomUtil.setPosition(dusk,map.containerPointToLayerPoint([-120,-120]));dusk.style.width=size.x+240+'px';dusk.style.height=size.y+240+'px'}
+let evening=false;
+function setEvening(on,at){
+  const pane=map.getPane('dusk');
+  if(on!==evening||!pane.style.display){evening=on;pane.style.display=on?'block':'none';L.DomUtil[on?'addClass':'removeClass'](map.getContainer(),'wb-evening');
+    map[on?'on':'off']('move resize zoomend',placeDusk);if(on)placeDusk()}
+  show(tentMarker,on);
+  if(on&&!map.hasLayer(glowMarker)){glowMarker.addTo(map);drawGlow()}else show(glowMarker,on);
+  if(on){tentMarker.setIcon(tentIcon(!!petSprite&&!trip));tentMarker.setLatLng(at);glowMarker.setLatLng(at)}
+}
 /* The player marker is the pixel avatar (Avatar / World presence), anchored at its ground ellipse. */
 let avatarSprite="${worldPresenceSprite}";
 let petSprite='',petTrot=[];
-function avatarIcon(held){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar'+(held?' held':'')+'" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
-const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon(false)});
+function avatarIcon(){return L.divIcon({className:'',iconSize:[48,60],iconAnchor:[24,50],html:'<div class="wb-avatar" role="img" aria-label="'+(petSprite&&!trip?'Your position, with your unicorn':'Your position')+'"><div class="ground"></div>'+(petSprite&&!trip?'<div class="pet-ground"></div><img class="pet" alt="" src="'+petSprite+'">':'')+'<img alt="" src="'+avatarSprite+'"></div>'})}
+const avatar=L.marker(preview,{interactive:false,keyboard:false,zIndexOffset:1000,icon:avatarIcon()});
 /* The unicorn at rest beside you: whole poses, one after another. The tail's pose is one pixel wider. */
 let petRest=null,restTimer=0,restAt=0;
 function restPet(){clearTimeout(restTimer);restTimer=0;
@@ -489,9 +498,8 @@ function restPet(){clearTimeout(restTimer);restTimer=0;
   const beat=petRest.beats[restAt%petRest.beats.length];restAt++;
   img.src=petRest.art[beat[0]];img.style.width=beat[0]===2?'41.2px':'';restTimer=setTimeout(restPet,beat[1])}
 function setRest(rest){
-  if(!rest&&petRest){petRest=null;clearTimeout(restTimer);restTimer=0;restAt=0;avatar.setIcon(avatarIcon(avatarHeld))}
+  if(!rest&&petRest){petRest=null;clearTimeout(restTimer);restTimer=0;restAt=0;avatar.setIcon(avatarIcon())}
   if(rest){petRest=rest;if(!restTimer)restPet()}}
-let avatarHeld=false;
 /* Weak GPS (M2-12): the avatar stays at the last accepted position inside a dashed ring. */
 const uncertainty=L.circleMarker(preview,{radius:60,color:'#ffcc43',weight:3,dashArray:'8 6',fillColor:'#fffefb',fillOpacity:.35,interactive:false});
 /* The unicorn's sheet (design/pets T01 to T10 and 16 to 19), only while it is open: a close view centred on the position
@@ -616,12 +624,12 @@ function stepTrip(){
   tripTimer=setTimeout(stepTrip,running||home?33:lively?160:Math.min(every,5000));
 }
 function setTrip(trail){
-  if(!trail){if(trip){trip=null;clearTimeout(tripTimer);tripTimer=0;show(petRunner,false);petTrail.style.display='none';petTrail.width=petTrail.height=0;avatar.setIcon(avatarIcon(avatarHeld))}return}
+  if(!trail){if(trip){trip=null;clearTimeout(tripTimer);tripTimer=0;show(petRunner,false);petTrail.style.display='none';petTrail.width=petTrail.height=0;avatar.setIcon(avatarIcon())}return}
   if(!trip||trip.id!==trail.id||trip.trail.closed!==trail.closed){
     const loops=Trail.path(project(trail.rings,18)),points=project(trail.rings,18).flat();
     const middle=[0,1].map(i=>points.reduce((sum,p)=>sum+p[i],0)/points.length);
     trip={id:trail.id,loops,middle,trail,z:null,scale:1,line:null,look:'',painted:-1e9,dirty:true,home:false,started:performance.now(),runs:trail.closed&&trail.whole&&!still&&trail.lively&&!document.hidden};
-    avatar.setIcon(avatarIcon(avatarHeld));
+    avatar.setIcon(avatarIcon());
   }
   trip.trail=trail;trip.dirty=true;stepTrip();
 }
@@ -680,13 +688,11 @@ if(data.focus&&data.focus.nonce!==focusNonce){focusNonce=data.focus.nonce;follow
   /* The pixel world draws from MINZ; framing a wider area still lands on drawable ground. */
   if(map.getZoom()<MINZ)map.setZoom(MINZ,{animate:false})}
 if(recentered){if(!framed){following=true;if(nonce!==-1&&!data.point)map.panTo(preview,{animate:false})}nonce=data.recenter}
-const held=data.phase==='paused'||data.phase==='interrupted';
 petTrot=data.trot||petTrot;
 // A new look swaps only the marker's icon; the document and the marker position stay.
-if((data.sprite&&data.sprite!==avatarSprite)||(data.pet||'')!==petSprite){avatarSprite=data.sprite||avatarSprite;petSprite=data.pet||'';avatar.setIcon(avatarIcon(avatarHeld))}
+if((data.sprite&&data.sprite!==avatarSprite)||(data.pet||'')!==petSprite){avatarSprite=data.sprite||avatarSprite;petSprite=data.pet||'';avatar.setIcon(avatarIcon())}
 if(data.point){
   last=[data.point.latitude,data.point.longitude];
-  if(held!==avatarHeld){avatarHeld=held;avatar.setIcon(avatarIcon(held))}
   show(avatar,true);avatar.setLatLng(last);
   show(uncertainty,!!data.weak);uncertainty.setLatLng(last);
   if(petView){if(reframed&&petView.at)focus(petView.at,false)}
@@ -697,8 +703,7 @@ const segments=(data.segments||[]).concat(data.path&&data.path.length?[data.path
 pathPts=segments.length?segments[segments.length-1]:[];
 casing.setLatLngs(segments);line.setLatLngs(segments);
 show(startMarker,segments.length>0);if(segments.length)startMarker.setLatLng(segments[0][0]);
-const lastSegment=segments[segments.length-1];
-show(pauseMarker,held&&!!lastSegment);if(held&&lastSegment)pauseMarker.setLatLng(lastSegment[lastSegment.length-1]);
+setEvening(data.phase==='paused'&&!!last,last);
 if(pixelOn)soonPlan();}
 applyUpdate=update;if(latest)update(latest);if(latestPet)applyPet();
 window.addEventListener('resize',()=>map.invalidateSize());

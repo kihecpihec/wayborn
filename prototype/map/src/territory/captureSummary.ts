@@ -1,8 +1,7 @@
 // What the completion sheet and Activity cards say about an adventure's capture (CAPTURE-04,
 // ACTIVITY-01/02). Pure. Pending values are estimates; confirmed values come from the server result.
 import type { CaptureResult, TerritoryCell } from "../contracts/expedition.ts";
-import { formatActiveTime, formatArea, placesArea } from "../progressDisplay.ts";
-import { cellsArea } from "./overlay.ts";
+import { formatCells } from "../progressDisplay.ts";
 
 /** Capture XP per newly taken cell before the server confirms (capture-xp-v1 trial, D22). */
 export const ESTIMATED_XP_PER_CAPTURED_CELL = 10;
@@ -12,8 +11,8 @@ export type CaptureLine = {
   detail: string;
   /** Capture XP (confirmed, or the estimate while pending). */
   xp: number;
-  /** Area newly taken, when there is any: the "Captured" figure (design/journeys 29). */
-  areaM2?: number;
+  /** Cells newly taken, when there are any: the "Captured" figure (design/places map 21). */
+  cells?: number;
 };
 
 const mineOf = (territory: readonly TerritoryCell[]) =>
@@ -25,6 +24,8 @@ export function estimatedTaken(cells: readonly string[], territory: readonly Ter
   return cells.filter((cell) => !mine.has(cell));
 }
 
+/** Said when nothing about a waiting capture needs explaining. */
+export const PENDING_CAPTURE = "Capture pending";
 const TOO_LARGE = "One loop was over 4 km², too large to capture.";
 const LIMIT = "This adventure reached its capture limit.";
 
@@ -44,16 +45,15 @@ export function pendingCaptureLine(
     return { headline: "No ground captured", detail: reason ?? "Close a loop to capture.", xp: 0 };
   const taken = estimatedTaken(capture.cells, territory);
   if (!taken.length) return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: 0 };
-  const areaM2 = cellsArea(taken);
   return {
-    headline: `${formatArea(areaM2)} captured`,
-    detail: reason ?? "Capture pending",
+    headline: `${formatCells(taken.length)} captured`,
+    detail: reason ?? PENDING_CAPTURE,
     xp: taken.length * ESTIMATED_XP_PER_CAPTURED_CELL,
-    areaM2,
+    cells: taken.length,
   };
 }
 
-export function confirmedCaptureLine(capture: CaptureResult, cells: readonly string[] | undefined): CaptureLine {
+export function confirmedCaptureLine(capture: CaptureResult): CaptureLine {
   if (capture.status === "no_display_name")
     return { headline: "No ground captured", detail: "A username is needed to capture.", xp: 0 };
   const reason = refused(capture.rejected);
@@ -69,23 +69,17 @@ export function confirmedCaptureLine(capture: CaptureResult, cells: readonly str
   if(!capture.takenCells && capture.guildProtected)return {headline:"Guild ground protected",detail:"Your guildmates keep their ground. Discovery stays.",xp:capture.xp};
   if (!capture.takenCells)
     return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: capture.xp };
-  // The area of the cells actually listed, scaled to the part that changed hands.
-  const areaM2 = cells?.length ? (cellsArea(cells) * capture.takenCells) / cells.length : placesArea(capture.takenCells);
   const rival = capture.fromRivals.length === 1 ? capture.fromRivals[0] : null;
   const from = rival && rival.cells === capture.takenCells ? ` taken from ${rival.name}` : " captured";
   const shared = capture.fromRivals.length && !from.includes("taken")
     ? `Includes ground from ${capture.fromRivals.map((r) => r.name).join(", ")}`
     : "Interior revealed";
-  return { headline: `${formatArea(areaM2)}${from}`, detail: reason ?? shared, xp: capture.xp, areaM2 };
+  return { headline: `${formatCells(capture.takenCells)}${from}`, detail: reason ?? shared, xp: capture.xp, cells: capture.takenCells };
 }
-
-/** Active time excludes pauses and gaps; elapsed is start to finish. Both are labelled (ACTIVITY-01). */
-export const durationLabel = (activeSeconds: number, elapsedMs: number) =>
-  `${formatActiveTime(activeSeconds)} active · ${formatActiveTime(elapsedMs / 1000)} elapsed`;
 
 /** How much of what an adventure captured the player holds now; history itself never changes. */
 export function heldNow(cells: readonly string[], territory: readonly TerritoryCell[]): string {
   const mine = mineOf(territory);
   const held = cells.filter((cell) => mine.has(cell));
-  return held.length ? `You hold ${formatArea(cellsArea(held))} of it now` : "You hold none of it now";
+  return held.length ? `You hold ${held.length === cells.length ? "all of it" : `${formatCells(held.length)} of it`} now` : "You hold none of it now";
 }

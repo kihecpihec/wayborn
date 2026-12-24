@@ -359,6 +359,17 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
 - **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
 
+### 24 December 2026 · The Map in symbols, and cells everywhere
+
+Ismar chose the first of three open styles: "I like A the most, the goals should stay as they are in A." He then approved [the whole set](../../design/places/map/README.md): "You can build it like this, change it to cells everywhere, its okay for the unicorn to say 3 cells captured."
+
+- **No panels on the Map.** Every button is a pixel symbol without a word, and the player's character says what is going on. Screen readers still hear the words.
+- **Goals during an adventure.** The notice board stays on the Map while you record or pause, and says when the adventure counts.
+- **Campfire.** It stays the place where an adventure is sent. It now shows the start, the end, the active and paused time, and the average pace or speed.
+- **Cells.** Ground is a number of cells on every screen, never m² or ha ([change 0058](../specifications/changes/0058-cells-and-times.json)).
+
+This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and waits for Ismar's yes before a release.
+
 ### 24 December 2026 · Frontier in the tab bar
 
 Ismar wants Frontier in the tab bar, because it is "the sole center of the game for people to compete on the leaderboard and be on top". He chose [option 1](../../design/places/navigation/README.md): "I agree with the first option, that goals go on the Map screen and everything else you changed with the guilds."

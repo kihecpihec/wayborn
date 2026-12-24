@@ -1,7 +1,7 @@
 // Pure rules for the social screens: card and inbox copy, grouping, the silhouette codec, quiet-hour
 // times and the feed's no-longer-shared notice. No React, so Node tests run it.
 import { countLabel } from "../progression/model";
-import { formatArea, formatPlaces } from "../progressDisplay";
+import { cellsOf, formatCells, formatPlaces } from "../progressDisplay";
 import { guildEventText } from "../guild/model";
 import type { Card, InboxEvent, InboxKind } from "./types";
 
@@ -39,7 +39,7 @@ export function ago(at: number, now = Date.now()): string {
 }
 
 export const cardStats = (card: Card) => ({
-  area: card.areaM2 ? formatArea(card.areaM2) : null,
+  area: card.areaM2 ? formatCells(cellsOf(card.areaM2)) : null,
   duration: `${card.minutes} min`,
   // Shared distances are rounded to 100 m on the server: one decimal is exact (journeys M03).
   distance: `${(Math.max(0, card.distanceM || 0) / 1000).toFixed(1)} km`,
@@ -65,9 +65,9 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
   const who = event.actor ?? "Another player";
   switch (event.kind as InboxKind) {
     case "territory_loss":
-      return { title: "Territory changed", detail: formatArea(event.areaM2 ?? 0) };
+      return { title: "Territory changed", detail: formatCells(cellsOf(event.areaM2 ?? 0)) };
     case "guild_result": return {title:"Frontier results",detail:""};
-    case "pet_back": return { title: "Your unicorn is back", detail: event.count ? `${countLabel(event.count, "place")} captured` : "No places this time" };
+    case "pet_back": return { title: "Your unicorn is back", detail: event.count ? `${countLabel(event.count, "cell")} captured` : "No cells this time" };
     case "season_start": return { title: "The Frontier is open", detail: "New season has started" };
     case "guild_disqualified": return {title:"Competition update",detail:"A moderation decision affected your round."};
     case "territory_reset":
@@ -85,7 +85,7 @@ export function inboxText(event: InboxEvent): { title: string; detail: string } 
     case "guild_removed":
       return guildEventText(event.kind, event.guild, event.actor, event.state);
     default:
-      return { title: `${who} shared an adventure`, detail: event.areaM2 ? formatArea(event.areaM2) : "Summary only" };
+      return { title: `${who} shared an adventure`, detail: event.areaM2 ? formatCells(cellsOf(event.areaM2)) : "Summary only" };
   }
 }
 
@@ -112,7 +112,3 @@ export const minutesToClock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 /** Offset of this device from UTC in minutes, east positive; what quiet hours are judged against. */
 export const deviceUtcOffset = (now = new Date()) => -now.getTimezoneOffset();
-
-/** Area shown for a number of cells: the same average-cell rule the server uses for cards and inbox rows (D25). */
-export const AVERAGE_CELL_M2 = 2150;
-export const areaOfCells = (count: number) => count * AVERAGE_CELL_M2;

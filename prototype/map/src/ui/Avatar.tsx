@@ -5,9 +5,7 @@ import {
   type ImageSourcePropType,
 } from "react-native";
 import { faceUri } from "../avatar/spriteUris";
-import { AppText } from "./AppText";
-import { XpBar } from "./Progress";
-import { color, journeys } from "./tokens";
+import { color } from "./tokens";
 import type { XpBarInput } from "./xpBar";
 
 // Canonical artwork copied unchanged from design/assets (default look). Callers pass
@@ -144,27 +142,9 @@ export type PlayerChipProps = Omit<XpBarInput, "estimatedXp"> & {
   portrait?: ImageSourcePropType;
 };
 
-/**
- * `Native / Player chip`: portrait, level and confirmed XP. Shows confirmed values only;
- * estimates never reach it.
- */
-export function PlayerChip({ level, portrait, ...xp }: PlayerChipProps) {
-  const label =
-    level === null
-      ? "Level not loaded yet"
-      : `Level ${level}, ${xp.confirmedXp.toLocaleString("en")} of ${xp.levelEndXp.toLocaleString("en")} XP`;
-  return (
-    <View style={styles.chip} accessible accessibilityLabel={label}>
-      <AvatarPortrait size={40} source={portrait} well={journeys.portraitWell} />
-      <View style={styles.chipText}>
-        <AppText variant="chipLevel" chrome style={styles.chipLevel}>
-          {level === null ? "Lv. –" : `Lv. ${level}`}
-        </AppText>
-        {level === null ? null : <XpBar size="compact" width={55} accessibilityLabel={label} {...xp} />}
-      </View>
-    </View>
-  );
-}
+/** What a level says aloud. */
+export const levelLabel = (level: number | null, confirmedXp: number, levelEndXp: number) =>
+  level === null ? "Level not loaded yet" : `Level ${level}, ${confirmedXp.toLocaleString("en")} of ${levelEndXp.toLocaleString("en")} XP`;
 
 const styles = StyleSheet.create({
   portrait: {
@@ -173,19 +153,4 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
   },
   face: { width: "100%", height: "100%" },
-  // design/journeys 05 "Level · Open standings": a 50 pt navy pill, a 40 pt portrait well 5 pt in,
-  // "Lv. 19" (Signika Bold 14, box 5–28) over a 55 × 5 track at 33.
-  chip: {
-    alignSelf: "flex-start",
-    height: 50,
-    borderRadius: 25,
-    paddingLeft: 5,
-    paddingRight: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: color.background,
-  },
-  chipText: { alignSelf: "stretch", paddingTop: 5 },
-  chipLevel: { height: 23, lineHeight: 23, marginBottom: 5 },
 });

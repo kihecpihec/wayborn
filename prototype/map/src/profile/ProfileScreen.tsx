@@ -15,7 +15,7 @@ import { minutesLeft } from "../pets/model";
 import { useServerNow } from "../pets/useServerNow";
 import { CampFacts, PetTag, PlaceRow, ShelfLabel, UNDER_CAMP, campArt, campGround, guildMark, type Fact } from "../places/Camp";
 import { PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
-import { formatArea, placesArea } from "../progressDisplay";
+import { formatCells } from "../progressDisplay";
 import { AppText, Button, CoinBalance, HeaderIconButton, Icon, LeagueBadge, ModeArt, Tap, XpBar, color, haptics, layout, placeThemes, usePlaceTheme } from "../ui";
 import { profileModel, type ProfileModel } from "./profileModel";
 import { useOwnLeagueTier } from "./useOwnLeagueTier";
@@ -77,7 +77,7 @@ export function ProfileScreen() {
   const totals = model.kind === "ready" ? [
     { value: String(model.adventures), label: "Adventures" },
     { value: model.area, label: "Explored" },
-    { value: held === undefined ? "–" : held > 0 ? formatArea(placesArea(held)) : "0", label: "Held now" },
+    { value: held === undefined ? "–" : held > 0 ? formatCells(held) : "0", label: "Held now" },
   ] : null;
 
   const header = (

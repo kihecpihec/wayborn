@@ -24,7 +24,7 @@ test('MAP-01: panning, switching style and recentering leave the walk unchanged'
   await styleButton(page).click();
   await expect(styleButton(page)).toHaveAccessibleName(/pixel\. Switch to standard/);
   await home(page).getByRole('button', { name: 'Recenter on your position' }).click();
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   expect(await hudDistance(page)).toBe(before);
   await home(page).getByRole('button', { name: 'Pause', exact: true }).click();
   await expect(home(page).getByRole('button', { name: 'Resume', exact: true })).toBeVisible();
@@ -43,12 +43,12 @@ test('MAP-02: unavailable tiles show retry and the walk is still recorded', asyn
   });
   await stubGps(page, 'walk');
   await register(page);
-  // design/journeys M05: the Map says so in its own sheet; Play still works.
-  const unavailable = home(page).getByTestId('map-unavailable-sheet');
+  // design/places map 15: the character says so; Play still works.
+  const unavailable = home(page).getByTestId('map-unavailable');
   const retry = unavailable.getByRole('button', { name: 'Try again', exact: true });
   await expect(unavailable).toContainText('Map unavailable', { timeout: 10000 });
   await expect(retry).toBeVisible();
-  // M05 replaces the recording sheet, so its GPS line is not shown; the HUD still counts.
+  // It is said while recording too, and the figures still count.
   await pressStart(page);
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
   const walked = await hudDistance(page);
@@ -79,14 +79,12 @@ test('MAP-03: both map styles keep provider attribution', async ({ page }) => {
     route.fulfill({ contentType: 'image/png', body: tilePng }));
   await stubGps(page, 'forbid');
   await register(page);
-  const attribution = map(page).locator('.leaflet-control-attribution');
-  await expect(attribution).toContainText('OpenStreetMap contributors');
-  await expect(attribution).toContainText('OpenMapTiles');
-  await expect(attribution).toContainText('OpenFreeMap');
+  // One line over the tab bar; every name opens its provider's page.
+  const credits = home(page).getByTestId('map-credits');
+  for (const name of ['© OpenStreetMap', '© OpenMapTiles', 'OpenFreeMap']) await expect(credits.getByRole('link', { name, exact: true })).toBeVisible();
   await styleButton(page).click();
   await expect(styleButton(page)).toHaveAccessibleName(/standard\. Switch to pixel/);
-  await expect(attribution).toContainText('OpenStreetMap contributors');
-  await expect(attribution).toBeVisible();
+  await expect(credits.getByRole('link', { name: '© OpenStreetMap', exact: true })).toBeVisible();
 });
 
 test('LIFE-01: denied location shows the denial and browsing continues without progress', async ({ page }) => {
@@ -96,7 +94,7 @@ test('LIFE-01: denied location shows the denial and browsing continues without p
   await register(page);
   await pressStart(page);
   const notice = home(page).getByTestId('map-notice');
-  await expect(notice).toHaveAttribute('role', 'alert');
+  await expect(notice.getByRole('alert')).toBeVisible();
   await expect(notice).toContainText('Location is off');
   await expect(notice).toContainText('You can browse the map. Allow precise location to start an adventure.');
   await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeEnabled();
@@ -120,10 +118,10 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   await startAdventure(page);
   // Readings turn inaccurate (80 m): recording continues, nothing is counted.
   await setGpsAccuracy(page, 80);
-  // As drawn in design/journeys 11: the status line turns to weak GPS and the message replaces the guidance.
-  await expect(home(page).getByTestId('gps-status')).toContainText('Weak GPS while recording');
-  await expect(home(page).getByTestId('map-notice')).toContainText('Move to open sky. Missing distance won’t count.');
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toHaveCount(0);
+  // design/places map 08: the bars turn weak and the character says what to do.
+  await expect(home(page).getByTestId('gps-status')).toHaveAccessibleName('Weak GPS while recording');
+  await expect(home(page).getByTestId('map-notice')).toContainText('Weak GPS. Find open sky.');
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toHaveCount(0);
   const weakDistance = await hudDistance(page);
   await page.waitForTimeout(2500); // several more rejected readings
   expect(await hudDistance(page)).toBe(weakDistance);
@@ -138,7 +136,7 @@ test('LIFE-10: weak GPS keeps recording, shows M2-12 and the attention banner, a
   await expect(activity.getByTestId('active-adventure-banner').getByLabel(/^Recording · Walk, /)).toBeVisible();
   await expect(activity.getByTestId('journal-adventure')).toHaveCount(0);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-notice')).toHaveCount(0);
   // The first valid reading starts a new segment; later readings add distance again.
   await expect.poll(() => hudDistance(page).then((d) => parseFloat(d)), { timeout: 10000 }).toBeGreaterThan(parseFloat(weakDistance));

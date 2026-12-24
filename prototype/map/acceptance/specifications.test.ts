@@ -27,7 +27,7 @@ import { exerciseFogRejection } from "./exerciseFogRejection";
 import { exerciseAutomaticRecovery, exercisePauseDuringWeakSignal, exerciseProlongedSignalLoss, exerciseRepeatedInaccurateSamples } from "./exerciseGpsRecovery";
 import { exerciseAccessLifecycle, exerciseDeliveryOnlyWhileRecording, exerciseStaleTaskAndRapidResume } from "./exerciseTracking";
 import { exerciseProfileProgress, exerciseProfileStates, exerciseSignOutDuringAdventure, exerciseSignOutWithUnsynced } from "./exerciseProfile";
-import { discoveryHeadline, formatArea } from "../src/progressDisplay";
+import { cellsOf, discoveryHeadline, formatCells } from "../src/progressDisplay";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -284,12 +284,13 @@ for (const id of progressionScenarios) executable[id] = exerciseProgression;
 for (const id of petScenarios) executable[id] = exercisePets;
 for (const id of ["PET_CAPTURE-09", "PET_CAPTURE-17"]) executable[id] = browserCase(id);
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "GOALS-05"]) executable[id] = browserCase(id);
-// PROGRESS-03: expected strings are the scenario's own (D17 decision 15).
+// PROGRESS-03: expected strings are the scenario's own (D17 item 7 as amended on 24 December 2026).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(
-    [2150, 8600, 9940, 9960, 12900].map(formatArea),
-    ["2,200 m²", "8,600 m²", "9,900 m²", "1.0 ha", "1.3 ha"],
+    [0, 2150, 8600, 12_900, 2_588_600].map((areaM2) => formatCells(cellsOf(areaM2))),
+    ["0 cells", "1 cell", "4 cells", "6 cells", "1,204 cells"],
   );
+  assert.equal(discoveryHeadline(6), "6 new places");
   assert.equal(discoveryHeadline(0), "No new ground this time");
 };
 

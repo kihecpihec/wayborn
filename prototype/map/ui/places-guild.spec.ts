@@ -17,22 +17,23 @@ const out = process.env.PLACES_SHOTS;
 const [width, height] = (process.env.PLACES_SIZE ?? "390x844").split("x").map(Number);
 test.use({ viewport: { width, height }, deviceScaleFactor: 2, timezoneId: "Europe/Ljubljana", locale: "en-GB" });
 
-const HA = 10_000;
+/** The server counts 2,150 m² for each cell. */
+const CELL = 2150;
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const look = (head: string, outfit: string) => ({ head, outfit, pack: "daypack" });
 const guild = (n: number, name: string, emblem: GuildSummary["emblem"], more: Partial<GuildSummary> = {}): GuildSummary =>
-  ({ id: id(n), name, description: "Waders of the river bend", emblem, policy: "request", members: 6, areaM2: 7.1 * HA, mix: { walker: 3, runner: 2, cyclist: 1 }, leader: null, ...more });
+  ({ id: id(n), name, description: "Waders of the river bend", emblem, policy: "request", members: 6, areaM2: 33 * CELL, mix: { walker: 3, runner: 2, cyclist: 1 }, leader: null, ...more });
 const HERON = guild(1, "Heron", "heron");
-const EMBER = guild(2, "Ember Watch", "ember", { description: "First out, last home", policy: "open", members: 8, areaM2: 5.2 * HA, mix: { walker: 2, runner: 5, cyclist: 1 } });
-const NORTHGATE = guild(3, "Northgate", "northgate", { description: "Exploring the trails north of the river", members: 5, areaM2: 4.1 * HA });
-const MOSSGATE = guild(4, "Mossgate", "mossgate", { members: 3, areaM2: 1.4 * HA });
+const EMBER = guild(2, "Ember Watch", "ember", { description: "First out, last home", policy: "open", members: 8, areaM2: 24 * CELL, mix: { walker: 2, runner: 5, cyclist: 1 } });
+const NORTHGATE = guild(3, "Northgate", "northgate", { description: "Exploring the trails north of the river", members: 5, areaM2: 19 * CELL });
+const MOSSGATE = guild(4, "Mossgate", "mossgate", { members: 3, areaM2: 7 * CELL });
 const hit = (g: GuildSummary, more: Partial<DiscoverHit> = {}): DiscoverHit => ({ ...g, nearYou: true, requested: false, ...more });
 const member = (name: string, role: RosterEntry["role"], areaM2: number, wears: ReturnType<typeof look> | null, more: Partial<RosterEntry> = {}): RosterEntry =>
   ({ name, role, areaM2, look: wears, specialization: "walker", you: false, ...more });
 const ROSTER = [
-  member("Maja", "leader", 2 * HA, look("trail_beanie", "ranger_coat")), member("Trailkeeper", "officer", 1.3 * HA, look("gold_cap", "trail_jacket"), { you: true }),
-  member("Luka", "member", HA, look("ranger_hat", "ranger_coat")), member("Tine", "member", HA, look("aviator_goggles", "rain_slicker")),
-  member("Eva", "member", HA, look("trail_beanie", "trail_jacket")), member("Jan", "member", 0.8 * HA, look("straw_hat", "rain_slicker")),
+  member("Maja", "leader", 9 * CELL, look("trail_beanie", "ranger_coat")), member("Trailkeeper", "officer", 6 * CELL, look("gold_cap", "trail_jacket"), { you: true }),
+  member("Luka", "member", 5 * CELL, look("ranger_hat", "ranger_coat")), member("Tine", "member", 5 * CELL, look("aviator_goggles", "rain_slicker")),
+  member("Eva", "member", 5 * CELL, look("trail_beanie", "trail_jacket")), member("Jan", "member", 4 * CELL, look("straw_hat", "rain_slicker")),
 ];
 /** An uneven patch of ground, as a phone that explored part of it would know it. */
 const home = latLngToCell(46.5547, 15.6459, 11);
@@ -121,7 +122,7 @@ test("Your hall: who you are together, your ground, your league and one tap to t
   const hall = visible(page, "guild-screen");
   await expect(hall.getByRole("heading", { name: "Heron" })).toBeVisible();
   await expect(hall).toContainText("Waders of the river bend");
-  for (const total of ["Members: 6", "Guild territory: 7.1 ha", "You hold: 1.3 ha"]) await expect(hall.getByLabel(total, { exact: true })).toBeVisible();
+  for (const total of ["Members: 6", "Guild territory: 33 cells", "You hold: 6 cells"]) await expect(hall.getByLabel(total, { exact: true })).toBeVisible();
   // Decided 24 December 2026: the league card stands where the Frontier button was.
   await expect(visible(page, "guild-league")).toHaveAccessibleName("2nd in the Gold league, 21 pts to take 1st");
   await expect(hall.getByText("Go to Frontier")).toHaveCount(0);
@@ -148,9 +149,9 @@ test("Your hall: who you are together, your ground, your league and one tap to t
 
   // 02: a member sees neither requests nor invitations.
   world.state = { ...world.state, guild: EMBER, role: "member", requests: 0 };
-  world.view = { status: "ok", guild: EMBER, member: true, role: "member", requested: false, roster: ROSTER.map((entry) => (entry.you ? { ...entry, role: "member" as const, areaM2: 0.4 * HA } : entry)) };
+  world.view = { status: "ok", guild: EMBER, member: true, role: "member", requested: false, roster: ROSTER.map((entry) => (entry.you ? { ...entry, role: "member" as const, areaM2: 2 * CELL } : entry)) };
   await open(page, "/guild", "guild-members");
-  await expect(hall.getByLabel("You hold: 4,000 m²", { exact: true })).toBeVisible();
+  await expect(hall.getByLabel("You hold: 2 cells", { exact: true })).toBeVisible();
   await expect(visible(page, "guild-requests-row")).toHaveCount(0);
   await expect(visible(page, "guild-invite")).toHaveCount(0);
   await expect(visible(page, "guild-members")).toHaveAccessibleName("Members, You’re a Member");
@@ -199,7 +200,7 @@ test("Out of reach, large text and during an adventure", async ({ browser }) => 
     await shot(page, "06");
   });
   await one({ gps: "stream" }, async (page) => {
-    await page.goto("/");
+    await open(page, "/", "choose-name");
     await startAdventure(page);
     await page.getByRole("tab", { name: "Guild", exact: true }).click();
     await expect(visible(page, "guild-league")).toBeVisible();
@@ -270,7 +271,7 @@ test("Guild territory shows only revealed ground, and friends can be invited", a
   await visible(page, "guild-territory").click();
   const table = visible(page, "guild-territory-screen");
   await expect(table).toContainText("Only ground you’ve explored is shown.");
-  await expect(table.getByLabel("Guild territory: 7.1 ha", { exact: true })).toBeVisible();
+  await expect(table.getByLabel("Guild territory: 33 cells", { exact: true })).toBeVisible();
   await expect(table.getByLabel(/^Shape of Heron's ground/)).toHaveCount(1);
   await shot(page, "12");
   await visible(page, "guild-show-on-map").click();
@@ -312,7 +313,7 @@ test("The guild street: finding a guild, being invited, asking and waiting", asy
   await open(page, "/guild", "guild-row-Heron");
   const street = visible(page, "guild-screen");
   await expect(street.getByRole("heading", { name: "Guilds" })).toBeVisible();
-  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 7.1 ha");
+  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 33 cells");
   await expect(street.getByRole("tab", { name: "Near you" })).toHaveAttribute("aria-selected", "true");
   await expect(street.getByText("Frontier")).toHaveCount(0);
   await shot(page, "15");
@@ -331,7 +332,7 @@ test("The guild street: finding a guild, being invited, asking and waiting", asy
   await expect(visible(page, "guild-row-Heron")).toHaveCount(0);
   await shot(page, "17");
   await visible(page, "guild-search").getByRole("textbox").fill("heron");
-  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 7.1 ha, request sent");
+  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 33 cells, request sent");
   await rpc("guild_request_cancel", () => {
     world.state = nobody;
     return { status: "ok" };

@@ -9,7 +9,7 @@ import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
 import { usePlaceTheme } from "./placeTheme";
-import { color, layout } from "./tokens";
+import { color, layout, type ColorRole } from "./tokens";
 
 export type FlatRowProps = {
   title: string;
@@ -385,17 +385,15 @@ export function FactRow({ label, value, valueTone = "textPrimary", height = 54, 
   );
 }
 
-export type Figure = { value: string; label: string; testID?: string };
+export type Figure = { value: string; label: string; testID?: string; tone?: ColorRole; accessibilityLabel?: string };
 
-/** Three centred figures, e.g. Adventures · Explored · Held now. */
+/** Three centred figures of an adventure: distance, pace or speed, and the ground it brought (design/places map 19 to 28). */
 export function Figures({ items, testID }: { items: Figure[]; testID?: string }) {
-  const place = usePlaceTheme();
   return (
     <View style={styles.figures} testID={testID}>
-      {items.map(({ value, label, testID: id }, i) => (
-        <View key={label} style={styles.figure} accessible accessibilityLabel={`${label}: ${value}`} testID={id}>
-          {i > 0 && <View style={[styles.figureRule, place && { backgroundColor: place.separator }]} />}
-          <AppText variant="figure" align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.figureValue}>
+      {items.map(({ value, label, testID: id, tone, accessibilityLabel }) => (
+        <View key={label} style={styles.figure} accessible accessibilityLabel={accessibilityLabel ?? `${label}: ${value}`} testID={id}>
+          <AppText variant="figure" tone={tone} align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.figureValue}>
             {value}
           </AppText>
           <AppText variant="figureLabel" tone="textSecondary" align="center" style={styles.figureLabel}>
@@ -445,8 +443,7 @@ const styles = StyleSheet.create({
   figures: { flexDirection: "row", minHeight: layout.minTouchTarget },
   // design/journeys Summary: the value in a 33 pt line, the label in a 22 pt line from 35.
   figure: { flex: 1, alignItems: "center", gap: 2 },
-  figureValue: { lineHeight: 33 },
-  figureLabel: { lineHeight: 22 },
-  figureRule: { position: "absolute", left: 0, top: 11, width: 1, height: 42, backgroundColor: color.separator },
+  figureValue: { lineHeight: 28 },
+  figureLabel: { lineHeight: 18 },
   disabled: { opacity: 0.45 },
 });

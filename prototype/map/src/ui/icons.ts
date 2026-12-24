@@ -22,6 +22,7 @@ export const icons = {
   locate: symbol("scope", "my_location"), // locate-fixed
   back: symbol("chevron.left", "arrow_back"), // chevron-left
   chevronRight: symbol("chevron.right", "chevron_right"), // chevron-right
+  chevronUp: symbol("chevron.up", "keyboard_arrow_up"), // chevron-up (the open XP breakdown)
   chevronDown: symbol("chevron.down", "keyboard_arrow_down"), // chevron-down (S01 area and activity filter)
   arrowRight: symbol("arrow.right", "arrow_forward"), // arrow-right
   switch: symbol("arrow.left.arrow.right", "swap_horiz"), // repeat

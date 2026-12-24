@@ -4,10 +4,9 @@ import { expect, type Page } from '@playwright/test';
 export const map = (page: Page) => page.frameLocator('iframe[title="Wayborn map"]');
 export const home = (page: Page) => page.getByTestId('map-home');
 
-/** A live figure from the Map: the HUD while recording, the paused sheet while paused. */
+/** A live figure of the adventure; the Map keeps them on top while it records and while it is paused. */
 export async function mapFigure(page: Page, label: 'Distance' | 'Active time') {
-  const surface = home(page).getByTestId('map-hud').or(home(page).getByTestId('adventure-paused'));
-  return (await surface.getByLabel(new RegExp(`^${label}: `)).getAttribute('aria-label'))!.slice(label.length + 2);
+  return (await home(page).getByTestId('map-hud').getByLabel(new RegExp(`^${label}: `)).getAttribute('aria-label'))!.slice(label.length + 2);
 }
 
 /** The distance on the Map, e.g. "0.01 km". */
@@ -34,7 +33,7 @@ export async function pressStart(page: Page, mode?: 'Walk' | 'Run' | 'Cycle') {
 /** Starts an adventure and waits until the second walking reading (about 11 m) is accepted. */
 export async function startAdventure(page: Page) {
   await pressStart(page);
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
 }
 
