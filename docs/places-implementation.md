@@ -8,7 +8,7 @@
 | Campfire | Activity | In the iOS beta since 23 December 2026 (PR #93), phone checks open |
 | Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
 | Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
-| Summit | Frontier | Built 24 December 2026, not released, web evidence only |
+| Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
 | Market stall | Shop | Not built. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
