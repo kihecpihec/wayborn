@@ -1,4 +1,6 @@
-Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans)
+Signika: Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika)
+Jersey 20: Copyright 2023 The Soft Type Project Authors (https://github.com/scfried/soft-type-jersey)
+Both are cut to the app's sizes by tools/buildFonts.py.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

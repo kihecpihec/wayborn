@@ -52,7 +52,7 @@ const headerStyles = StyleSheet.create({
   filled: { borderRadius: layout.glassButtonSize / 2, backgroundColor: color.surfaceRaised },
 });
 
-/** Tab root title, e.g. "Goals": Pixelify, with trailing controls and an optional line below. */
+/** Tab root title, e.g. "Goals": Jersey 20, with trailing controls and an optional line below. */
 export function LargeTitleHeader({
   title,
   subtitle,
@@ -86,7 +86,7 @@ export function LargeTitleHeader({
 
 /**
  * Pushed-screen header (design/journeys, 111 frames): a plain 25 pt back chevron
- * centred at x 28.5, an Inter ExtraBold 23 title from x 53, and an optional trailing
+ * centred at x 28.5, a Signika Bold 23 title from x 53, and an optional trailing
  * control whose 22 pt icon is centred at x 355. The row is 48 pt tall, centred 24 pt
  * below the safe area (y 76 in a 390 × 844 frame).
  */
@@ -103,7 +103,7 @@ export function NavHeader({
   /** Trailing control, e.g. "More" or the coin balance on the Shop (COS-03). */
   accessory?: React.ReactNode;
   title?: string;
-  /** design/places activity 23: a camp is titled with its player's name, in Pixelify. */
+  /** design/places activity 23: a camp is titled with its player's name, in Jersey 20. */
   playerName?: boolean;
   onBack?: () => void;
   backLabel?: string;

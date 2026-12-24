@@ -72,6 +72,7 @@ export const tokenNumbers = {
   targetMin: 48,
 } as const;
 
+/** The export's own fonts. The app uses the ones in typography.ts, chosen later (design/places/fonts). */
 export const fontFamilyTokens = {
   display: "Pixelify Sans",
   body: "Nunito",

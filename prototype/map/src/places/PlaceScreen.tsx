@@ -46,11 +46,11 @@ export type PlaceArt = {
 export type PlaceBottom = {
   /** The safe area under the content, with the tab bar where content runs behind it. */
   inset: number;
-  /** The active-adventure banner's height, or 0. */
+  /** The height of the active-adventure banner and the screen's own footer, or 0. */
   banner: number;
 };
 
-export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", ground, art, header, contentKey, children }: {
+export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", ground, art, header, contentKey, footer, children }: {
   testID: string;
   place?: PlaceName;
   /** The title's controls and the switch: navy on the notice board, the place's own colours elsewhere. */
@@ -61,6 +61,8 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
   header: ReactNode;
   /** Change it when the content is replaced, so the new content starts at its top. */
   contentKey?: string;
+  /** Stays over the tab bar, under the adventure banner; the content ends above it. */
+  footer?: ReactNode;
   children: (bottom: PlaceBottom) => ReactNode;
 }) {
   const focused = useIsFocused();
@@ -94,6 +96,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
         </ScrollView>
         <View style={[styles.banner, { bottom: insets.bottom }]} pointerEvents="box-none" onLayout={(event) => setBanner(event.nativeEvent.layout.height)}>
           {inTabBar ? null : <BannerSlot />}
+          {footer}
         </View>
       </View>
     </PlaceThemeProvider>

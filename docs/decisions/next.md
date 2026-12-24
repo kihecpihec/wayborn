@@ -342,6 +342,14 @@ Contract: [change 0057](../specifications/changes/0057-beta-unicorn-invites-scor
 - **Continue with Apple and with Google** are the same size. Apple draws its own label at 43% of the button's height, so the height is 44 pt, which Apple recommends, and Google's label follows at 19 pt.
 - **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day.
 
+### 24 December 2026 · Switching boards and new fonts
+
+Ismar: "I pick A for frontier, and for the fonts the first one, change every text."
+
+- **Switch.** [Scoreboard and Leagues](../../design/places/frontier/switch/README.md) stand right above the tab bar and also change by swiping sideways. Local or National and Individual or Guild stay on top.
+- **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
+- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day.
+
 ### 24 December 2026 · Frontier in the tab bar
 
 Ismar wants Frontier in the tab bar, because it is "the sole center of the game for people to compete on the leaderboard and be on top". He chose [option 1](../../design/places/navigation/README.md): "I agree with the first option, that goals go on the Map screen and everything else you changed with the guilds."

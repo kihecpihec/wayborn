@@ -1,7 +1,7 @@
 // The Frontier tab (design/places frontier and navigation): the mountain. Scoreboard and Leagues share one screen, so the
-// title, the tabs and the switch stay where they are while the scene and the words under it change.
-import { useCallback, useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+// title and both switches stay where they are while the scene and the words under it change.
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PanResponder, StyleSheet, View } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useNavigation, usePathname, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { useEconomy } from "../economy/EconomyProvider";
@@ -10,19 +10,16 @@ import { CALM_PATHS } from "../navigation/tabs";
 import { PlaceScreen, UnderScene } from "../places/PlaceScreen";
 import { LeagueBody, leagueArt, leagueRead } from "../scoreboard/LeaguePanel";
 import { StandingsBody, standingsArt, useStandings } from "../scoreboard/StandingsPanel";
-import { SectionTabs } from "../scoreboard/StandingsPieces";
+import { BoardSwitch } from "../scoreboard/StandingsPieces";
 import { scoreboardApi } from "../scoreboard/api";
 import { HEADER, podiumArt, summitGround, trailArt } from "../scoreboard/summit";
-import { HeaderIconButton, LargeTitleHeader, Segmented } from "../ui";
+import { leagueTier } from "../scoreboard/leagueTier";
+import { HeaderIconButton, Icon, LargeTitleHeader, LeagueBadge, Segmented, haptics } from "../ui";
 import { GuildRace, NextSeason, useSeasonState } from "./Frontier";
 import { useRead } from "./useRead";
 
 type Section = "local" | "national" | "league" | "guilds";
 type Group = "standings" | "leagues";
-const GROUPS: readonly { value: Group; label: string }[] = [
-  { value: "standings", label: "Scoreboard" },
-  { value: "leagues", label: "Leagues" },
-];
 const SCOPES: Record<Group, readonly { value: Section; label: string }[]> = {
   standings: [
     { value: "local", label: "Local" },
@@ -33,6 +30,8 @@ const SCOPES: Record<Group, readonly { value: Section; label: string }[]> = {
     { value: "guilds", label: "Guild" },
   ],
 };
+/** A sideways drag this long, in points, changes the board. */
+const SWIPE = 56;
 const groupOf = (section: Section): Group => (section === "local" || section === "national" ? "standings" : "leagues");
 
 /**
@@ -91,12 +90,36 @@ export function FrontierScreen() {
   const section: Section = available === false ? "guilds" : picked && sections.some((s) => s.value === picked) ? picked : "local";
   const group = groupOf(section);
   const scopes = sections.filter((s) => groupOf(s.value) === group);
-  const header = available === false ? HEADER.pushed : scopes.length > 1 ? HEADER.switched : HEADER.tabs;
+  const header = available === false ? HEADER.pushed : scopes.length > 1 ? HEADER.switched : HEADER.titled;
   const scope = section === "national" ? "national" : "local";
   const board = useStandings(scope, scope === "local" ? area : undefined, available === true && group === "standings");
   const inGuild = section === "guilds";
   const league = inGuild ? guildLeague : playerLeague;
   const race = available === false || (group === "leagues" && league.value?.status === "disabled");
+
+  // Where a group opens: the board you left it on, or its first one.
+  const elsewhere: Group = group === "standings" ? "leagues" : "standings";
+  const there: Section = kept[elsewhere] ?? sections.find((s) => groupOf(s.value) === elsewhere)!.value;
+  const change = useCallback(() => {
+    keep((k) => ({ ...k, [group]: section }));
+    pick(there);
+  }, [group, section, there, keep, pick]);
+  const swipe = useMemo(
+    () => PanResponder.create({
+      // Only a clearly sideways drag; everything else scrolls the page.
+      onMoveShouldSetPanResponder: (_, { dx, dy }) => Math.abs(dx) > 14 && Math.abs(dx) > 2 * Math.abs(dy),
+      onPanResponderRelease: (_, { dx }) => {
+        // Leagues are on the right.
+        if (group === "standings" ? dx > -SWIPE : dx < SWIPE) return;
+        haptics.selection();
+        change();
+      },
+    }),
+    [group, change],
+  );
+  // Your own league's badge names what is behind Leagues.
+  const own = playerLeague.value;
+  const tier = leagueTier(own?.status === "released" ? own.settledTier : own?.status === "ok" ? own.tier : null)?.rank;
 
   const refresh = () => {
     season.reload();
@@ -109,51 +132,49 @@ export function FrontierScreen() {
       : group === "standings" ? standingsArt(board, header, look)
         : leagueArt(league.value, inGuild, header, look, guild?.guild?.emblem ?? null);
   return (
-    <PlaceScreen testID="frontier-overview" place="summit" headerPlace="summitHeader" ground={summitGround} art={art}
-      contentKey={race ? "race" : group === "standings" ? `${section} ${area ?? ""} ${board.kind}` : `${section} ${league.value?.status ?? ""}`}
-      header={
-        <View style={styles.header}>
-          <LargeTitleHeader title="Frontier" accessory={
-            <View style={styles.actions}>
-              {available === false ? null : <HeaderIconButton icon="retry" accessibilityLabel="Refresh Frontier" onPress={refresh} />}
-              <HeaderIconButton icon="info" accessibilityLabel={race ? "Rules and rewards" : "Rules"}
-                onPress={() => router.push({ pathname: "/frontier/[page]", params: race ? { page: "rules" } : { page: "rules", section } })} />
-            </View>
-          } />
-          {available === false ? null : (
-            <>
-              <View style={styles.tabs}>
-                <SectionTabs options={GROUPS} value={group} onChange={(next) => {
-                  keep((k) => ({ ...k, [group]: section }));
-                  pick(kept[next] ?? sections.find((s) => groupOf(s.value) === next)!.value);
-                }} />
+    <View style={styles.screen} {...(available === false ? null : swipe.panHandlers)}>
+      <PlaceScreen testID="frontier-overview" place="summit" headerPlace="summitHeader" ground={summitGround} art={art}
+        contentKey={race ? "race" : group === "standings" ? `${section} ${area ?? ""} ${board.kind}` : `${section} ${league.value?.status ?? ""}`}
+        header={
+          <View style={styles.header}>
+            <LargeTitleHeader title="Frontier" accessory={
+              <View style={styles.actions}>
+                {available === false ? null : <HeaderIconButton icon="retry" accessibilityLabel="Refresh Frontier" onPress={refresh} />}
+                <HeaderIconButton icon="info" accessibilityLabel={race ? "Rules and rewards" : "Rules"}
+                  onPress={() => router.push({ pathname: "/frontier/[page]", params: race ? { page: "rules" } : { page: "rules", section } })} />
               </View>
-              {scopes.length > 1 ? (
-                <View style={styles.scopes}>
-                  <Segmented label={group === "standings" ? "Scoreboard area" : "League race"} options={scopes} value={section} onChange={pick} />
-                </View>
-              ) : null}
-            </>
-          )}
-        </View>
-      }>
-      {(bottom) => (
-        <UnderScene from={race ? 450 : header} headerEnd={header} bottom={bottom}>
-          {available === undefined ? null
-            : race ? <GuildRace season={season} />
-              : group === "standings" ? <StandingsBody board={board} header={header} onScope={pick} />
-                : <LeagueBody data={league.value} guild={inGuild} header={header} reload={league.reload} />}
-          {inGuild && !race && season.data?.nextSeason ? <NextSeason season={season.data.nextSeason} /> : null}
-        </UnderScene>
-      )}
-    </PlaceScreen>
+            } />
+            {available !== false && scopes.length > 1 ? (
+              <View style={styles.scopes}>
+                <Segmented label={group === "standings" ? "Scoreboard area" : "League race"} options={scopes} value={section} onChange={pick} />
+              </View>
+            ) : null}
+          </View>
+        }
+        footer={available === false ? null : (
+          <BoardSwitch value={group} onChange={change} options={[
+            { value: "standings", label: "Scoreboard", mark: (tint) => <Icon name="trophy" size={20} color={tint} /> },
+            { value: "leagues", label: "Leagues", mark: (tint) => (tier ? <LeagueBadge ladder="player" tier={tier} size={28} label={false} /> : <Icon name="award" size={20} color={tint} />) },
+          ]} />
+        )}>
+        {(bottom) => (
+          <UnderScene from={race ? 450 : header} headerEnd={header} bottom={bottom}>
+            {available === undefined ? null
+              : race ? <GuildRace season={season} />
+                : group === "standings" ? <StandingsBody board={board} header={header} onScope={pick} />
+                  : <LeagueBody data={league.value} guild={inGuild} header={header} reload={league.reload} />}
+            {inGuild && !race && season.data?.nextSeason ? <NextSeason season={season.data.nextSeason} /> : null}
+          </UnderScene>
+        )}
+      </PlaceScreen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // The title row 52 to 100, the tabs 98 to 142 and the switch 146 to 190, under a 52 pt status bar.
+  screen: { flex: 1 },
+  // switch/A1: the title row to 100 and the switch 102 to 146, under a 52 pt status bar.
   header: { paddingTop: 4 },
   actions: { flexDirection: "row", marginRight: -11 },
-  tabs: { marginTop: -2 },
-  scopes: { marginTop: 4, marginHorizontal: 20 },
+  scopes: { marginTop: 2, marginHorizontal: 20 },
 });

@@ -1,24 +1,23 @@
-// Wayborn type scale. Families follow the approved Journeys file
-// (design/journeys/Wayborn.fig): Pixelify Sans SemiBold for display, Inter for
-// everything functional (Medium, SemiBold, Bold, ExtraBold, Black, Black Italic).
-// Journeys supersedes the Nunito body face in design/tokens.json; see
-// docs/journeys-implementation.md. Pixelify Sans draws "≈" as "=", so estimates must
-// never use a display variant (see `assertDisplaySafe`).
+// Wayborn type scale. Sizes follow the approved frames. The faces are the ones Ismar chose on 24 December 2026
+// (design/places/fonts): Jersey 20 for names and big titles, Signika for everything functional. Both files are cut by
+// tools/buildFonts.py, so a size draws letters as tall as the frames' Pixelify Sans and Inter.
+// Jersey 20 has no "≈", so estimates must never use a display variant (see `assertDisplaySafe`).
 //
 // Each weight is its own font family, because Android does not pick faces of a custom
 // family from `fontWeight`. Never set `fontWeight` together with these families.
 // This module must stay free of react-native imports so Node unit tests can load it.
 
 export const fontFamily = {
-  display: "PixelifySans-SemiBold",
-  /** Inter Medium: Journeys' lightest weight; the key keeps the older 400 slot. */
-  body400: "Inter_500Medium",
-  body600: "Inter_600SemiBold",
-  body700: "Inter_700Bold",
-  body800: "Inter_800ExtraBold",
-  black: "Inter_900Black",
-  /** Inter Black Italic: competition headings ("FRONTIER", "SILVER"). */
-  heading: "Inter_900Black_Italic",
+  display: "Jersey20-Regular",
+  /** Signika Medium, the lightest weight; the key keeps the older 400 slot. */
+  body400: "Signika-Medium",
+  body600: "Signika-SemiBold",
+  body700: "Signika-Bold",
+  /** Signika's heaviest weight is Bold: size sets these apart from body700. */
+  body800: "Signika-Bold",
+  black: "Signika-Bold",
+  /** Competition headings ("FRONTIER", "SILVER"). */
+  heading: "Signika-Bold",
   /** Google's sign-in button label only (Google branding guidelines: Roboto Medium). */
   googleBrand: "Roboto_500Medium",
 } as const;
@@ -31,15 +30,12 @@ export type TypeStyle = {
   lineHeight: number;
   letterSpacing?: number;
   textTransform?: "uppercase";
-  fontVariant?: "no-common-ligatures"[];
 };
 
 const display = (fontSize: number): TypeStyle => ({
   fontFamily: fontFamily.display,
   fontSize,
   lineHeight: Math.round(fontSize * 1.2),
-  // Pixelify Sans draws "fi" as one wide glyph ("Proﬁle"); M2-DESIGN-PACKAGE.md.
-  fontVariant: ["no-common-ligatures"],
 });
 
 const body = (
@@ -53,11 +49,11 @@ const body = (
 });
 
 export const typography = {
-  // Display (Pixelify Sans 600)
+  // Display (Jersey 20)
   largeTitle: display(40), // Activity screen title
   totalReward: display(38), // completion sheet "+60 XP"
   title: display(28), // sheet title
-  tabTitle: { ...body(800, 29, 1.25), letterSpacing: -0.6 }, // design/journeys 06, Goals: Inter ExtraBold 29 tab root titles
+  tabTitle: { ...body(800, 29, 1.25), letterSpacing: -0.6 }, // design/journeys 06, Goals: Signika Bold 29 tab root titles
   pushedTitle: display(24), // design/simplicity: pushed-screen titles, mode chooser
   stat: display(26), // Native / Stat value
   figure: display(23), // design/simplicity: three-figure rows, path names
@@ -90,16 +86,16 @@ export const typography = {
   entryTitle: display(34), // ENT-02/03/16/17/18 screen titles, ENT-11
   heroTitle: { ...display(33), lineHeight: 38 }, // ENT-01 headline, ENT-07 title
   onboardingTitle: { ...display(32), lineHeight: 37 }, // ENT-06 title
-  // Functional (Inter)
-  primaryButton: body(800, 16, 1.25), // Journeys: Inter ExtraBold 16
+  // Functional (Signika)
+  primaryButton: body(800, 16, 1.25), // Journeys: Signika Bold 16
   secondaryButton: body(800, 16, 1.25),
   bannerDetail: body(600, 13, 1.54), // design/journeys 58: "2.10 km | 24:08", in a 20 pt line
   rewardValue: body(800, 17, 1.25),
   placeholderTitle: body(800, 20), // M2-15 "Guilds are on the way"
-  estimate: body(800, 29, 1.25), // a pending "≈ 760 XP": Pixelify cannot draw "≈"
+  estimate: body(800, 29, 1.25), // a pending "≈ 760 XP": Jersey 20 cannot draw "≈"
   statusHeading: body(800, 21, 1.25), // design/simplicity: "Waiting to sync"
   cardTitle: body(800, 16),
-  // Journeys pushed-screen title (111 frames): Inter ExtraBold 23, -0.6 tracking
+  // Journeys pushed-screen title (111 frames): Signika Bold 23, -0.6 tracking
   navTitle: { ...body(800, 23, 1.25), letterSpacing: -0.6 },
   // Journeys player profile (design/journeys M03, T01–T04, 36, J02)
   playerName: display(33), // "Luka"
@@ -151,7 +147,7 @@ export const typography = {
   gateWordmark: { ...display(58), lineHeight: 70 }, // onboarding 01 "WAYBORN"
   boardName: { ...display(27), lineHeight: 34 }, // onboarding 02 "Trailkeeper" on the board
   roadHeading: { ...display(24), lineHeight: 30 }, // onboarding 06 "Lift the fog"
-  explanation: body(400, 15, 1.35), // Inter Medium 15 explanations
+  explanation: body(400, 15, 1.35), // Signika Medium 15 explanations
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
   setupStep: { ...body(800, 12, 1.5), letterSpacing: 1 }, // design/journeys 41: "SET UP / 1 OF 4"
   choiceTitle: body(700, 17, 1.3), // design/journeys 42: "Walker"
@@ -167,7 +163,7 @@ export const typography = {
   stateHeading: body(800, 22, 29 / 22), // 11 "The round starts Monday"
   ruleLine: body(600, 15, 22 / 15), // 40 "Claim 10 different territories…"
   peakKicker: body(700, 15, 20 / 15), // 15 "Round 3  ·  Final result"
-  sectionTab: body(700, 16, 21 / 16), // 01 "Standings"
+  boardSwitch: body(800, 16, 21 / 16), // switch/A1 "Scoreboard"
   areaTitle: body(800, 21, 27 / 21), // 01 "Maribor"
   roundMeta: body(600, 13, 17 / 13), // 01 "Round 3 of 8", 21 "Holding"
   roundLeft: body(700, 13, 17 / 13), // 01 "6d 4h left"
@@ -301,17 +297,17 @@ export function isDisplayVariant(variant: TypographyVariant) {
   return typography[variant].fontFamily === fontFamily.display;
 }
 
-/** Characters Pixelify Sans cannot draw faithfully. */
+/** Characters Jersey 20 cannot draw faithfully. */
 const DISPLAY_UNSAFE = /≈/;
 
 /**
- * Throws in development when text is rendered in Pixelify Sans that would be drawn
- * wrongly (the approximation sign becomes "="). Estimates belong in Inter.
+ * Throws in development when text is rendered in Jersey 20 that would be drawn
+ * wrongly (it has no approximation sign). Estimates belong in Signika.
  */
 export function assertDisplaySafe(variant: TypographyVariant, text: string) {
   if (isDisplayVariant(variant) && DISPLAY_UNSAFE.test(text))
     throw new Error(
-      `"${text}" uses "≈" in Pixelify Sans (${variant}); render estimates in Inter.`,
+      `"${text}" uses "≈" in Jersey 20 (${variant}); render estimates in Signika.`,
     );
 }
 

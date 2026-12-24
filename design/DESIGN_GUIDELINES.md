@@ -38,7 +38,8 @@ round them off, or replace them with generic vector illustrations.
   3px borders belong only inside pixel artwork. No retro bevels on forms, lists or navigation.
 - **Surfaces:** deep navy `#16243e` base, elevated cards `#ffffff12` to `#1d3254`, glass chrome for
   floating map controls. Gold `#ffcc43` is the single accent and primary action.
-- **Typography:** Pixelify Sans for the wordmark, screen titles that name a place or player, level,
+- **Typography:** since 24 December 2026 the app uses [Jersey 20 and Signika](places/fonts/README.md) where
+  this guide says Pixelify Sans and Nunito. Pixelify Sans for the wordmark, screen titles that name a place or player, level,
   records, prices and reward numbers. Nunito for everything functional: labels, rows, buttons,
   captions, forms. Avoid all-caps pixel labels for ordinary UI text.
 - **Spacing:** 20px screen margins, 12-16px between cards, minimum 44px touch targets, comfortable

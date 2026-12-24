@@ -45,8 +45,8 @@ export type FlatRowProps = {
   /** The 16 pt title of reward and item lists. */
   small?: boolean;
   /**
-   * Journeys link row (design/journeys 01): 52 pt, 20 pt icon, Inter Bold 15 title and a
-   * rule under the title that stops at the row's end. With `small` the title is Inter Bold 16
+   * Journeys link row (design/journeys 01): 52 pt, 20 pt icon, Signika Bold 15 title and a
+   * rule under the title that stops at the row's end. With `small` the title is Signika Bold 16
    * (the reward and share rows of design/journeys 29).
    */
   ruled?: boolean;
@@ -162,7 +162,7 @@ type NoteTone = "textSecondary" | "textSuccess" | "textAccent" | "textDanger";
 const noteTop = (height: number, detail: boolean) => (height - (detail ? 46 : 24)) / 2 + 12 - 8.75;
 
 /**
- * A reward or item row (design/journeys 15, 17, 18, 32): 44 pt pixel art, an Inter Bold 16 name over its
+ * A reward or item row (design/journeys 15, 17, 18, 32): 44 pt pixel art, a Signika Bold 16 name over its
  * metadata, a Bold 14 note on the name's line ("Owned", "Next", "+5 coins") and the rule from x 58.
  */
 export function ArtRow({ art, note, ...row }: Omit<FlatRowProps, "leading" | "trailing" | "ruled" | "small" | "icon" | "value"> & {
@@ -183,7 +183,7 @@ export function ArtRow({ art, note, ...row }: Omit<FlatRowProps, "leading" | "tr
 
 /**
  * A rounded note with a leading icon (design/journeys 06 "Saved on this device…", 43 "Friends can see…"):
- * 354 pt wide on a 390 pt screen, Inter SemiBold 14 beside a 20 pt icon.
+ * 354 pt wide on a 390 pt screen, Signika SemiBold 14 beside a 20 pt icon.
  */
 export function InfoNotice({ icon, iconColor = color.accent, text, minHeight, alert, testID, textStyle }: {
   icon: IconName;
@@ -247,7 +247,7 @@ export function MetaLine({ items, variant = "explanation", tone = "textSecondary
 }
 
 /**
- * Headed paragraphs split by rules (design/journeys F11 to F13): an Inter ExtraBold 18 head in a 29 pt line,
+ * Headed paragraphs split by rules (design/journeys F11 to F13): a Signika Bold 18 head in a 29 pt line,
  * Medium 15 text in 18 pt lines centred in a 92 pt block 10 pt under it, and a rule 16 pt below that block.
  */
 export function TextBlocks({ blocks, testID }: { blocks: readonly { title: string; body: string }[]; testID?: string }) {

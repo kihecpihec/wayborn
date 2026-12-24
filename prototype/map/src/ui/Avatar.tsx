@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   },
   face: { width: "100%", height: "100%" },
   // design/journeys 05 "Level · Open standings": a 50 pt navy pill, a 40 pt portrait well 5 pt in,
-  // "Lv. 19" (Inter ExtraBold 14, box 5–28) over a 55 × 5 track at 33.
+  // "Lv. 19" (Signika Bold 14, box 5–28) over a 55 × 5 track at 33.
   chip: {
     alignSelf: "flex-start",
     height: 50,

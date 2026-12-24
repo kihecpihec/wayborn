@@ -1,39 +1,46 @@
-// The pieces on the mountain (design/places frontier): the section tabs, the area and its round, the steps' names, your
+// The pieces on the mountain (design/places frontier): the switch between the boards, the area and its round, the steps' names, your
 // place on its card and the players around it. Shared by the boards, the leagues and the Map's standing peek.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { normalizeAvatar } from "../avatar/appearance";
 import { miniSprite } from "../avatar/sprites";
 import { pixelated } from "../places/Paper";
 import { useLargeText, useSceneScale } from "../places/PlaceScreen";
-import { AppText as T, Breathe, Fill, FlatRow, Icon, Pop, Tap, color, haptics, journeys, places, usePlaceTheme, type IconName } from "../ui";
+import { AppText as T, Breathe, Fill, FlatRow, Icon, SlidingPill, Tap, color, haptics, journeys, places, usePlaceTheme, type IconName } from "../ui";
 import type { PodiumPlace } from "./summit";
 
-/** Scoreboard and Leagues, the chosen one in mint. */
-export function SectionTabs<V extends string>({ options, value, onChange }: {
-  options: readonly { value: V; label: string }[];
+/** Scoreboard and Leagues over the tab bar, under the thumb that opened Frontier (design/places frontier/switch A1, A2). */
+export function BoardSwitch<V extends string>({ options, value, onChange }: {
+  /** `mark`: 28 pt or smaller, before the name. */
+  options: readonly { value: V; label: string; mark: (tint: string) => ReactNode }[];
   value: V;
   onChange: (value: V) => void;
 }) {
+  const [track, setTrack] = useState(0);
+  const width = track / options.length;
   return (
-    <View style={styles.tabs} accessibilityRole="tablist">
+    <View style={styles.boards} accessibilityRole="tablist" accessibilityLabel="Board" onLayout={(event) => setTrack(event.nativeEvent.layout.width - 2 * BOARDS_INSET)}>
+      {width > 0 ? <SlidingPill index={options.findIndex((option) => option.value === value)} count={options.length} width={width} style={styles.boardPill} /> : null}
       {options.map((option) => {
         const on = option.value === value;
         return (
-          <Tap key={option.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} style={styles.tab}
+          <Tap key={option.value} accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on}
+            // Until the track is measured the chosen one carries the pill itself.
+            style={[styles.board, on && !width && styles.boardOn]}
             onPress={() => {
               if (on) return;
               haptics.selection();
               onChange(option.value);
             }}>
-            <T variant="sectionTab" tone={on ? "textSuccess" : "textPrimary"} align="center" numberOfLines={1} chrome>{option.label}</T>
-            <Pop show={on} wide style={styles.tabMark} />
+            <View style={styles.boardMark}>{option.mark(on ? journeys.onAccent : color.textPrimary)}</View>
+            <T variant="boardSwitch" align="center" numberOfLines={1} chrome style={on ? styles.ink : null}>{option.label}</T>
           </Tap>
         );
       })}
     </View>
   );
 }
+const BOARDS_INSET = 4;
 
 /** "Maribor ⌄", "Round 3 of 8", "6d 4h left" and the activity filter on the right. */
 export function AreaHeader({ label, onArea, round, left, filter }: {
@@ -250,10 +257,12 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   ink: { color: journeys.onAccent },
   ice: { backgroundColor: places.ice },
-  // 98 to 142, two halves of the margins' width; the mark 86 x 3, 5 pt under the word.
-  tabs: { height: 44, marginHorizontal: 20, flexDirection: "row" },
-  tab: { flex: 1, height: 44, alignItems: "center", paddingTop: 7.5 },
-  tabMark: { position: "absolute", top: 33.5, width: 86, height: 3, borderRadius: 2, backgroundColor: color.success },
+  // 366 x 54, 8 pt over the tab bar.
+  boards: { marginBottom: 8, marginHorizontal: 12, minHeight: 54, padding: BOARDS_INSET, borderRadius: 27, flexDirection: "row", backgroundColor: color.surfaceCard },
+  board: { flex: 1, minHeight: 46, borderRadius: 23, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center" },
+  boardOn: { backgroundColor: color.success },
+  boardPill: { position: "absolute", left: BOARDS_INSET, top: BOARDS_INSET, bottom: BOARDS_INSET, borderRadius: 23, backgroundColor: color.success },
+  boardMark: { minWidth: 20, height: 28, alignItems: "center", justifyContent: "center" },
   // The area at 196, the filter at 198.
   area: { flexDirection: "row", alignItems: "flex-start", paddingTop: 6, zIndex: 3 },
   areaText: { flex: 1, minWidth: 0, gap: 1, marginRight: 8 },

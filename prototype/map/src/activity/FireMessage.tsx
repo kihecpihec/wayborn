@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { AppText, Appear, Button, Icon, color, layout, usePlaceTheme } from "../ui";
 
-/** `pixel`: a place of its own, in Pixelify; otherwise something that can change any moment. */
+/** `pixel`: a place of its own, in Jersey 20; otherwise something that can change any moment. */
 export function FireMessage({ title, line, pixel = false, action, children, testID, style }: {
   title: string; line: string; pixel?: boolean; action?: ReactNode; children?: ReactNode; testID?: string; style?: StyleProp<ViewStyle>;
 }) {

@@ -46,7 +46,7 @@ Ismar asked on 24 December 2026 that the season start matches the other screens.
 
 ## Switching boards
 
-[Two options](switch/README.md) for an easier switch between Scoreboard and Leagues wait for approval. Since 24 December 2026 the app says Scoreboard where these frames say Standings.
+Scoreboard and Leagues switch right above the tab bar ([approved option A](switch/README.md)). The frames here still have them at the top. Since 24 December 2026 the app says Scoreboard where these frames say Standings.
 
 ## Unchanged
 

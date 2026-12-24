@@ -29,7 +29,7 @@ export type MapHudProps = {
 
 /**
  * The live HUD (design/journeys 10, 46): a 358 × 78 navy card, 19 pt corners, with distance and active
- * time in Pixelify 26 and the adventure's mode (icon and name) on the right.
+ * time in Jersey 20 26 and the adventure's mode (icon and name) on the right.
  */
 export function MapHud({ distance, activeTime, status, statusLabel, activityIcon = "walker", testID }: MapHudProps) {
   return (
@@ -61,11 +61,11 @@ export function MapHud({ distance, activeTime, status, statusLabel, activityIcon
 }
 
 /**
- * Pending places, a loop to close or the estimated area: an estimate in Inter with "≈",
+ * Pending places, a loop to close or the estimated area: an estimate in Signika with "≈",
  * never a reward.
  */
 /**
- * design/journeys 05 "Season": a 44 pt navy pill (95%), a 16 pt gold icon 13 pt in, Inter Bold 13.
+ * design/journeys 05 "Season": a 44 pt navy pill (95%), a 16 pt gold icon 13 pt in, Signika Bold 13.
  */
 export function MapCountdownPill({ label, icon = "hourglass", onPress, accessibilityHint, testID }: {
   label: string;
@@ -234,7 +234,7 @@ const mapStyles = StyleSheet.create({
 });
 
 /**
- * The first line of the recording sheet (design/journeys 10, 11, M01): a 10 pt dot and Inter Bold 14,
+ * The first line of the recording sheet (design/journeys 10, 11, M01): a 10 pt dot and Signika Bold 14,
  * mint with good GPS, gold when the signal is weak or lost.
  */
 export function SheetStatusLine({ label, tone, testID }: { label: string; tone: "good" | "warning"; testID?: string }) {
@@ -341,7 +341,7 @@ export function DecisionSheet({ title, body, bottom, children, testID }: {
 
 export type PanelStat = { value: string; label: string; muted?: boolean; accessibilityLabel?: string };
 
-/** Three Pixelify stats in a row (M2-04, M2-08, M2-14). */
+/** Three Jersey 20 stats in a row (M2-04, M2-08, M2-14). */
 export function StatRow({ stats }: { stats: PanelStat[] }) {
   return (
     <View style={styles.statRow}>

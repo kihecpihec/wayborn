@@ -1,6 +1,6 @@
 # Fonts
 
-**Waits for approval (24 December 2026).** Ismar asked to check whether the fonts look AI generated and to replace those that do. [Real app screens in three sets](options.png)
+**Option 1 approved by Ismar on 24 December 2026:** "for the fonts the first one, change every text". Google's button keeps Roboto, as Google asks. He asked to check whether the fonts look AI generated and to replace those that do. [Real app screens in three sets](options.png)
 
 | Font today | Used for | Finding |
 | --- | --- | --- |
@@ -17,5 +17,9 @@
 - Alegreya Sans and Atkinson Hyperlegible were tried and left out: the first sets numbers and spaces too tightly, the second crosses out every zero.
 - Jersey 20 has no "≈", like Pixelify Sans, so estimates stay in the text font.
 - Signika's heaviest weight is Bold. Text that is ExtraBold or Black today becomes Bold.
-- The wordmark changes with the font. It can also stay as it is.
-- Both text fonts are narrower than Inter, so nothing gets longer. Sizes and positions still need a pass on every screen once one is chosen.
+- The wordmark changes with the font. The W in the app's icon is drawn by hand and stays.
+- Both text fonts are narrower than Inter, so nothing gets longer.
+
+## In the app
+
+[buildFonts.py](../../../prototype/map/tools/buildFonts.py) cuts the app's files from the [originals](source/). Signika and Jersey 20 are drawn smaller than the fonts they replace, so the script enlarges them until the capitals are as tall as before and keeps the height of a line. Every size and position in the approved frames still holds. The frames themselves keep the old fonts.

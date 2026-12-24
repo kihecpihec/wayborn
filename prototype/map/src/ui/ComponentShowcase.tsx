@@ -133,9 +133,9 @@ const TYPE_SAMPLES: [TypographyVariant, string][] = [
   ["title", "Adventure complete"],
   ["stat", "2.31 km"],
   ["level", "LV 12"],
-  ["primaryButton", "Primary button · Inter 800"],
+  ["primaryButton", "Primary button · Signika 700"],
   ["cardTitle", "Walk · Today, 18:20"],
-  ["rowLabel", "Row label · Inter 700"],
+  ["rowLabel", "Row label · Signika 700"],
   ["fieldValue", "traveler@example.com"],
   ["body", "Body · ≈ 6 places · 1.3 ha"],
   ["subtitle", "Private to you · synced across your devices"],
@@ -211,7 +211,7 @@ function Showcase() {
         </View>
       </Section>
 
-      <Section title="Typography" source="Pixelify Sans 600 · Inter 500–900">
+      <Section title="Typography" source="Jersey 20 · Signika 500–700">
         {TYPE_SAMPLES.map(([variant, sample]) => (
           <View key={variant} style={styles.typeRow}>
             <AppText variant="caption" tone="textTertiary" chrome>

@@ -16,6 +16,7 @@
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
+- **Fonts.** `src/ui/typography.ts` holds every size, `tools/buildFonts.py` makes the font files. The map page can't use the app's fonts, so it carries its own copy in `src/map/mapFont.ts`.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
 - **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`**, **`tools/buildShopArt.py`** and **`tools/buildOnboardingArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
@@ -198,7 +199,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 
 | Frames | Where |
 | --- | --- |
-| The tab, its title, tabs and switch | `competition/FrontierTab.tsx` |
+| The tab, its title and both switches | `competition/FrontierTab.tsx`, `BoardSwitch` in `scoreboard/StandingsPieces.tsx` |
 | 01 to 05, 07 to 20 Standings and the round's weather | `scoreboard/StandingsPanel.tsx`, `scoreboard/StandingsPieces.tsx` |
 | 06 Choosing an activity | `scoreboard/ActivityFilter.tsx` |
 | 21 to 23, 25, 27 to 32 Leagues | `scoreboard/LeaguePanel.tsx` |
@@ -213,7 +214,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 - **One mountain.** Standings and Leagues share one screen. The header stays where it is, and the scene behind it fades over in 300 ms.
 - **A league ledge** draws you and the players nearest to you by place, up to four. A private player stays in the list and is not drawn.
 - **Motion.** Players breathe and blink, never two at once. Mist, clouds and snow drift. If you gained a place since this phone last showed the board, you climb to it once. A new final result does the same and opens the flag. During an adventure and with Reduce Motion everything stands still.
-- **Without an answer from the server** the tabs stay and the board says it can't refresh. Before, Frontier fell back to the older guild race. That race now appears only where no country has standings.
+- **The switch above the tab bar** ([A1, A2](../design/places/frontier/switch/README.md), [evidence](evidence/frontier-switch-and-fonts/README.md)) shows your own league's badge, or a plain rosette while you have no league. It stands under the adventure banner. The scene and its words are 44 pt higher than in frames 01 to 40, which had the tabs on top.
+- **Without an answer from the server** both switches stay and the board says it can't refresh. Before, Frontier fell back to the older guild race. That race now appears only where no country has standings.
 - Scoring, places, leagues, seasons and visibility did not change, apart from the minimum above.
 
 ### Differences from the frames

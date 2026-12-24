@@ -167,6 +167,47 @@ test("Standings: the podium, your card, equal points and the activities (01 to 0
   await expect.poll(() => world.calls.filter(({ name }) => name === "scoreboard_view").at(-1)?.body?.p_mode).toBe("walk");
 });
 
+test("Scoreboard and Leagues switch over the tab bar, by a tap or a swipe, and each keeps its board (switch A1, A2)", async ({ page }) => {
+  test.setTimeout(180_000);
+  await start(page);
+  await open(page, "/frontier", "standings-own");
+  const boards = frontier(page).getByRole("tablist", { name: "Board", exact: true });
+  const chosen = (name: string) => expect(boards.getByRole("tab", { name, exact: true })).toHaveAttribute("aria-selected", "true");
+  await chosen("Scoreboard");
+  const [bar, tabs] = [(await boards.boundingBox())!, (await page.getByTestId("tab-bar").filter({ visible: true }).boundingBox())!];
+  expect(tabs.y - (bar.y + bar.height)).toBeCloseTo(8, 0);
+  await frontier(page).getByRole("tab", { name: "National", exact: true }).click();
+  await expect(frontier(page).getByText("Slovenia", { exact: true })).toBeVisible();
+  await boards.getByRole("tab", { name: "Leagues", exact: true }).click();
+  await chosen("Leagues");
+  await expect(visible(page, "league-own")).toBeVisible();
+  // The last row and links can be scrolled clear of the switch.
+  await frontier(page).getByText("Season history", { exact: true }).last().scrollIntoViewIfNeeded();
+  await page.mouse.move(width / 2, 400);
+  await page.mouse.wheel(0, 4000);
+  await expect.poll(async () => { const link = (await frontier(page).getByText("Season history", { exact: true }).last().boundingBox())!; return link.y + link.height <= bar.y; }).toBe(true);
+
+  // A finger, not the mouse: a mouse selects text instead.
+  const finger = await page.context().newCDPSession(page);
+  const drag = async (from: number, to: number, down = 0) => {
+    const touch = (type: "touchStart" | "touchMove" | "touchEnd", part = 0) =>
+      finger.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: from + (to - from) * part, y: 300 + down * part }] });
+    await touch("touchStart");
+    for (let i = 1; i <= 8; i++) await touch("touchMove", i / 8);
+    await touch("touchEnd");
+  };
+  // Back to the board it was on. The other way, a short drag and a slanted one change nothing.
+  await drag(80, 280);
+  await chosen("Scoreboard");
+  await expect(frontier(page).getByRole("tab", { name: "National", exact: true })).toHaveAttribute("aria-selected", "true");
+  await drag(80, 280);
+  await drag(280, 240);
+  await drag(280, 180, 120);
+  await chosen("Scoreboard");
+  await drag(280, 80);
+  await chosen("Leagues");
+});
+
 test("Everyone with ten cells is on the board; the others see them and how far they still have to go (07, 08, 12)", async ({ page }) => {
   test.setTimeout(180_000);
   const world = await start(page);

@@ -146,7 +146,7 @@ export function PageDots({
   );
 }
 
-/** `Native / Stat`: Pixelify value over an Inter label (HUD). */
+/** `Native / Stat`: Jersey 20 value over a Signika label (HUD). */
 export function Stat({
   value,
   label,

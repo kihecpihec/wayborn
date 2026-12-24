@@ -21,7 +21,7 @@ const art = {
 
 export type HeroStat = { value: string; label: string; accessibilityLabel?: string };
 
-/** PRF-01 hero card (FewRP): the saved character on its stage with up to three Pixelify stats. */
+/** PRF-01 hero card (FewRP): the saved character on its stage with up to three Jersey 20 stats. */
 export function ProfileHeroCard({
   stats,
   testID,

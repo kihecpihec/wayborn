@@ -1,6 +1,6 @@
 # Switching between Scoreboard and Leagues
 
-**Waits for approval (24 December 2026).** Ismar asked for an easier switch: today a player taps Frontier at the bottom and then reaches for the tabs at the top. Names and numbers are illustrative.
+**Option A approved by Ismar on 24 December 2026.** He asked for an easier switch: today a player taps Frontier at the bottom and then reaches for the tabs at the top. Names and numbers are illustrative.
 
 | Option | Frames | What changes |
 | --- | --- | --- |

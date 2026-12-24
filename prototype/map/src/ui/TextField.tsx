@@ -48,7 +48,7 @@ const helperLook = {
   error: { icon: "alert", color: color.danger, tone: "textDanger" },
 } as const;
 
-/** Journeys text field (design/journeys A02): Inter Bold 14 label, a 54 pt filled field, an optional helper line. */
+/** Journeys text field (design/journeys A02): Signika Bold 14 label, a 54 pt filled field, an optional helper line. */
 export function TextField({
   label,
   hideLabel = false,
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   label: { lineHeight: 22, paddingLeft: 3 },
-  // design/journeys J01: a 48 pt bar, radius 14; the icon at 15, the value in Inter Medium 15 at 49.
+  // design/journeys J01: a 48 pt bar, radius 14; the icon at 15, the value in Signika Medium 15 at 49.
   search: { minHeight: 48, borderRadius: 14 },
   searchInput: { ...typography.explanation, lineHeight: undefined, color: color.textSecondary },
   quiet: { borderColor: "transparent" },

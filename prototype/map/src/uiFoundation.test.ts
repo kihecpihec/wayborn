@@ -150,9 +150,9 @@ test("focus, error and progress indicators reach the 3:1 non-text contrast", () 
   );
 });
 
-test("Pixelify Sans is never used for the approximation sign", () => {
-  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Inter/);
-  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Inter/);
+test("Jersey 20 is never used for the approximation sign", () => {
+  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Signika/);
+  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Signika/);
   assert.doesNotThrow(() => assertDisplaySafe("totalReward", "+60 XP"));
   assert.doesNotThrow(() => assertDisplaySafe("rewardValue", "≈ +60 XP"));
 });
@@ -185,7 +185,7 @@ test("text on every paper, sign and place ground reaches 4.5:1 and progress bars
   readable("#cde8d8", places.road.pages[5], 4.5, "quiet text on the season morning");
 });
 
-test("display styles use Pixelify Sans and functional styles use Inter (design/journeys)", () => {
+test("display styles use Jersey 20 and functional styles use Signika (design/journeys)", () => {
   const display = [
     "largeTitle",
     "totalReward",
@@ -256,7 +256,7 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
       ? fontFamily.display
       : name === "googleLabel"
         ? fontFamily.googleBrand
-        : /^Inter_/;
+        : /^Signika-/;
     if (typeof expected === "string")
       assert.equal(style.fontFamily, expected, name);
     else assert.match(style.fontFamily, expected, name);
@@ -373,4 +373,13 @@ test("status variant sets cover every state drawn on page 03", () => {
   // Only a server confirmation is green; nothing provisional looks confirmed.
   for (const [state, look] of Object.entries(syncStatusAppearance))
     assert.equal(look.surface === "green", state === "confirmed", state);
+});
+
+test("the map page and the tab bar are set in the app's own font (design/places/fonts)", () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const page = read("./map/mapDocument.ts");
+  assert.doesNotMatch(page.replaceAll(/Signika,\s*system-ui/g, ""), /system-ui/, "nothing is set in the phone's own font alone");
+  assert.doesNotMatch(page, /Inter,/);
+  for (const face of ["mapFontSemiBold", "mapFontBold", "mapFontTile"]) assert.match(read("./map/mapFont.ts"), new RegExp(`${face} =\\s+"[A-Za-z0-9+/=]{1000,}"`));
+  assert.match(read("./navigation/AppTabs.tsx"), /fontFamily: fontFamily\.body700/);
 });
