@@ -30,7 +30,7 @@ Part of [Places](../README.md). Frontier is a mountain. The top three stand on a
 
 1. **The title** is plain, like in the other places. The mockup had the slanted FRONTIER lettering.
 2. **Two tabs with a switch**, as approved on 21 December. The mockup still had four tabs.
-3. **No tab bar**, as in the app today, because Frontier opens from the Guild tab. This leaves room for the full characters.
+3. **Tab bar.** Replaced on 24 December 2026: Frontier is a tab, with the tab bar and without a back button ([navigation](../navigation/README.md)). The frames still show the old header.
 4. **Gold buttons** replace the mint ones, and ice blue replaces lavender, to match the other places.
 
 ## Unchanged

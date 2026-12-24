@@ -1,6 +1,6 @@
 # Guild · The guild hall
 
-**Approved by Ismar on 23 December 2026. Nothing here is built.** [Overview](overview.png) · [Six halls](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026 and [built](../../../docs/places-implementation.md#guild).** [Navigation](../navigation/README.md) replaces the Frontier buttons drawn here. [Overview](overview.png) · [Six halls](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). A guild has a hall in its own colors, with its members on the carpet and its ground on the wall. Without a guild you stand in the street outside, where every guild has a house. The 28 frames are 390 × 844 pt with 2× exports. Names and numbers are illustrative.
 
@@ -39,4 +39,4 @@ Roles, limits, joining, the 24 hour wait, reports, blocking and what outsiders m
 
 [build_guild.py](build_guild.py) draws the halls, street, doors, map table and workshop into [art](art/). Characters, emblems and the other portraits are existing art. The ground shapes are examples.
 
-Text has a contrast of at least 4.5 to 1. Device checks have not been done, because nothing is built.
+Text has a contrast of at least 4.5 to 1. Device checks are open.
