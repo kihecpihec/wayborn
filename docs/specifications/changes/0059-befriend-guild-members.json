@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "TEAM",
+      "before": "6e97a280218b8aa6750087c1bc2cf4574e1788865fe1f3906a81c67bc9c9ecfc",
+      "after": "f4928a5656f6bf86b56bfb8de8f00a82908e4578b9eaaf79b1f35aeb5eff824f",
+      "rationale": "Ismar, 24 December 2026: \"In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them\".",
+      "impact": "Any member can send a friend request from the member list, or accept one there. It uses the existing friend request with its limits, so the server does not change. Case 19 is new and all others stay.",
+      "review": "Check that nothing is offered across a block, that a declined request is not revealed, and that nobody becomes a friend without accepting."
+    }
+  ]
+}

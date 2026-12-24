@@ -359,6 +359,10 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
 - **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
 
+### 24 December 2026 · Adding guild members as friends
+
+Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
+
 ### 24 December 2026 · A red high-top for walking goals
 
 Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf stays as it was approved.

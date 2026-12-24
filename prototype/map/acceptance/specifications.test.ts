@@ -383,7 +383,7 @@ for (const id of [
 }
 
 // These scenarios need both the model or backend and the rendered behavior.
-for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17"]) {
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17", "TEAM-19"]) {
   const browser = browserCase(id);
   const model = executable[id];
   executable[id] = async (scenario) => {
