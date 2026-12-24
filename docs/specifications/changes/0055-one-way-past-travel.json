@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "SPECIALIZATION",
+      "before": "86750e26bdc26f733ec14b325c8d68d60a43c8de9aae0f175cf3b93f259ed06f",
+      "after": "5f4ae5a040fa73b9d0de9164493e30dd0f7d5182d514c4578dd8f6b3027e3dff",
+      "rationale": "Ismar, 24 December 2026: \"i agree the Continue as Walker\" and \"yes i approve everything\". \"Use Walker for now\" did the same as continuing with Walker, which is already chosen.",
+      "impact": "The travel step of onboarding has one button, \"Continue as\" the chosen specialization. SPECIALIZATION-04 names the heading the app shows, \"How do you travel?\". Walker as the default, free changes, saving, the order of the steps and existing players stay the same. No server change.",
+      "review": "Check that continuing without touching a choice saves Walker, that Runner is saved and preselects Run, and that a player who finished onboarding never sees the step."
+    }
+  ]
+}

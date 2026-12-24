@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { registerOnly } from "./accountFixture";
+import { registerOnly, skipSpecialization } from "./accountFixture";
 import { livePosition } from "./gps";
 import { bridgeWalkDatabase } from "./sqliteBridge";
 
@@ -50,11 +50,11 @@ async function besideTheUnicorn(page: Page, context: BrowserContext) {
   const { email } = await registerOnly(page);
   await page.getByLabel("Player name", { exact: true }).fill(`P${randomBytes(4).toString("hex")}`);
   await page.getByRole("button", { name: "Save name", exact: true }).click();
-  await page.getByRole("button", { name: /^Use Walker for now/ }).click();
+  await skipSpecialization(page);
   // Location was granted in the browser, so its step may answer itself; the area step is optional.
-  const intro = page.getByRole("button", { name: "Skip intro", exact: true });
+  const intro = page.getByRole("button", { name: "Enter the world", exact: true });
   const later = page.getByRole("button", { name: "Not now", exact: true });
-  const area = page.getByTestId("onboarding-area-continue");
+  const area = page.getByTestId("onboarding-area").getByRole("button", { name: "Choose later", exact: true });
   for (const step of [later, area]) {
     await expect(step.or(area).or(intro).first()).toBeVisible();
     if (await step.isVisible()) await step.click();

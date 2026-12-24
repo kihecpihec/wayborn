@@ -1,33 +1,35 @@
-// design/places frontier 33, 34 (SCOREBOARD-31, SCOREBOARD-32): the screen every player sees once when a new
+// design/places frontier 41, 42 (SCOREBOARD-31, SCOREBOARD-32): the screen every player sees once when a new
 // official season starts. The SeasonStartGate opens it from a calm tab; the server decides whether it is due
 // and remembers that it was seen, so it never returns on another device or after a reinstall.
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
 import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { useEconomy } from "../economy/EconomyProvider";
 import { FooterAction } from "../entry/EntryScaffold";
-import { PlaceScreen, UnderScene, useSceneScale } from "../places/PlaceScreen";
-import { AppText as T, Button, Icon, color, journeys, placeThemes, type IconName } from "../ui";
+import { pixelated } from "../places/Paper";
+import { PlaceScreen, UnderScene, useLargeText, useSceneScale } from "../places/PlaceScreen";
+import { AppText as T, Button, journeys, placeThemes } from "../ui";
 import { CALM_PATHS } from "../navigation/tabs";
 import { useRecording } from "../WalkSession";
 import { scoreboardApi } from "./api";
 import { seasonStartCopy, type SeasonShow } from "./seasonStart";
-import { TrailBadges, summitGround, trailArt, underTrailBadge } from "./summit";
+import { morningArt, morningWord } from "./summit";
 
-/** The season and round over the scene end here in the frame, just above Legend's badge. */
-const HEADER_END = 90;
+/** Nothing stands over the scene but the phone's status bar. */
+const HEADER_END = 48;
 
 // The intro the gate fetched, so the screen opens without a second request.
 let handed: { account: string; intro: SeasonShow } | null = null;
 // Seasons shown in this app session ("account:season"), so the gate never reopens one the screen already marked.
 const shown = new Set<string>();
 
-const STEPS: { icon: IconName; title: string; detail: string }[] = [
-  { icon: "flag", title: "Capture ground", detail: "Every new cell is a point." },
-  { icon: "trophy", title: "Take the podium", detail: "Finish top three where you play." },
-  { icon: "promote", title: "Climb your league", detail: "Beat your rivals to move up." },
+/** Three ways to play, with their pictures; they are not buttons. */
+const WAYS = [
+  { picture: require("../../assets/places/frontier/way-capture.png"), title: "Capture ground", detail: "Every new cell is a point." },
+  { picture: require("../../assets/places/frontier/way-podium.png"), title: "Take the podium", detail: "Finish top three where you play." },
+  { picture: require("../../assets/places/frontier/way-climb.png"), title: "Climb your league", detail: "Beat your rivals to move up." },
 ];
 
 /** Opens the season start once per mount, from a tab's own screen and never while an adventure is recording. */
@@ -62,6 +64,7 @@ export function SeasonStartScreen() {
   const router = useRouter();
   const openTab = useOpenTab();
   const scale = useSceneScale();
+  const large = useLargeText();
   const { look } = useEconomy();
   const [intro, setIntro] = useState<SeasonShow | null>(handed?.account === account ? handed.intro : null);
   const marked = useRef(false);
@@ -94,64 +97,60 @@ export function SeasonStartScreen() {
   if (!intro) return <View style={styles.screen} testID="season-start-loading" />;
   const copy = seasonStartCopy(intro, now);
   const marks = [
-    ...(copy.start ? [{ tier: copy.start, word: "Start" }] : []),
-    ...(copy.best && copy.best !== copy.start ? [{ tier: copy.best, word: "Best" }] : []),
+    ...(copy.start ? [{ tier: copy.start, word: "Start" as const }] : []),
+    ...(copy.best && copy.best !== copy.start ? [{ tier: copy.best, word: "Best" as const }] : []),
   ];
   return (
-    <PlaceScreen testID="season-start" place="summit" headerPlace="summitHeader" ground={summitGround}
-      art={trailArt("mountain", HEADER_END, { look, x: 320, children: <TrailBadges marked={marks.map(({ tier }) => tier)} /> })}
-      header={
-        <View style={styles.kicker}>
-          <T variant="outlook" tone="textAccent" chrome numberOfLines={1} style={styles.shrink}>{copy.kicker}</T>
-          <T variant="outlook" tone="textAccent" chrome numberOfLines={1}>{copy.left}</T>
-        </View>
-      }>
+    <PlaceScreen testID="season-start" place="morning" headerPlace="morning" ground={morning.background} header={null}
+      art={morningArt(HEADER_END, look, marks.map(({ tier }) => tier))}>
       {(bottom) => (
-        <UnderScene from={444} headerEnd={HEADER_END} bottom={bottom}>
+        <UnderScene from={440} headerEnd={HEADER_END} bottom={bottom}>
           {marks.map(({ tier, word }) => {
-            const at = underTrailBadge(tier);
+            const at = morningWord(tier, word);
             return (
-              <View key={word} style={[styles.mark, word === "Start" ? styles.startMark : styles.bestMark, { left: at.x * scale - 25, top: (at.y - HEADER_END) * scale }]}>
-                <T variant="seasonMark" chrome style={word === "Start" ? styles.startWord : styles.bestWord}>{word}</T>
+              <View key={word} style={[styles.mark, word === "Start" ? styles.startMark : styles.bestMark, { left: at.left * scale, top: (at.top - HEADER_END) * scale }]}>
+                <T variant="seasonMark" chrome style={word === "Start" ? styles.startWord : null}>{word}</T>
               </View>
             );
           })}
-          <T variant="seasonTitle" align="center" accessibilityRole="header">{copy.title}</T>
+          <T variant="outlook" tone="textAccent" align="center">{`${copy.kicker}  ·  ${copy.left}`}</T>
+          <T variant="seasonTitle" align="center" accessibilityRole="header" style={styles.title}>{copy.title}</T>
           <T variant="placeLine" tone="textSecondary" align="center" style={styles.hook}>{copy.hook}</T>
-          <View style={styles.steps}>
-            {STEPS.map((s, i) => (
-              <View key={s.icon} style={styles.step}>
-                <View style={styles.tile}><Icon name={s.icon} size={22} color={color.success} /></View>
-                <View style={styles.stepText}>
-                  <T variant="seasonStep">{i === 2 ? copy.climb : s.title}</T>
-                  <T variant="seasonStepDetail" tone="textSecondary">{s.detail}</T>
+          <View style={large ? styles.stack : styles.ways}>
+            {WAYS.map(({ picture, title, detail }, i) => (
+              <View key={title} style={large ? styles.row : styles.way} accessible>
+                <Image source={picture} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.picture, pixelated]} />
+                <View style={large ? styles.grow : null}>
+                  <T variant="seasonStep" align={large ? "left" : "center"}>{i === 2 ? copy.climb : title}</T>
+                  <T variant="seasonStepDetail" tone="textSecondary" align={large ? "left" : "center"}>{detail}</T>
                 </View>
               </View>
             ))}
           </View>
           <Button label="Enter the Frontier" onPress={() => openTab("/frontier")} testID="season-start-enter" style={styles.enter} />
-          <FooterAction label="Later" onPress={close} />
+          <FooterAction label="Later" onPress={close} style={styles.later} />
         </UnderScene>
       )}
     </PlaceScreen>
   );
 }
 
-const { summit } = placeThemes;
+const { morning } = placeThemes;
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: summit.background },
-  // 62 to 82, from 24 to 366.
-  kicker: { height: HEADER_END - 52, paddingTop: 10, paddingHorizontal: 24, flexDirection: "row", justifyContent: "space-between", gap: 12 },
-  shrink: { flexShrink: 1 },
+  screen: { flex: 1, backgroundColor: morning.background },
   mark: { position: "absolute", width: 50, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center" },
   startMark: { backgroundColor: journeys.mint },
-  bestMark: { backgroundColor: "#1a2036" },
+  bestMark: { backgroundColor: morning.background },
   startWord: { color: journeys.onAccent },
-  bestWord: { color: journeys.silver },
-  hook: { marginTop: 5, alignSelf: "center", maxWidth: 320 },
-  steps: { marginTop: 17, marginHorizontal: 16, gap: 6 },
-  step: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 16 },
-  tile: { width: 44, height: 44, borderRadius: 13, backgroundColor: summit.surface, alignItems: "center", justifyContent: "center" },
-  stepText: { flex: 1, gap: 1 },
-  enter: { marginTop: 12 },
+  // 41: the line at 440, the title at 459, the hook at 505, the ways at 556 in columns of 122, the button at 708, Later at 766.
+  title: { marginTop: 1 },
+  hook: { marginTop: 2, alignSelf: "center", maxWidth: 320 },
+  ways: { marginTop: 10, marginHorizontal: -8, flexDirection: "row" },
+  way: { flex: 1, alignItems: "center", gap: 6, paddingHorizontal: 1 },
+  stack: { marginTop: 18, gap: 16 },
+  row: { flexDirection: "row", alignItems: "center", gap: 16 },
+  grow: { flex: 1 },
+  picture: { width: 78, height: 60 },
+  enter: { marginTop: 24 },
+  later: { marginTop: 4 },
 });

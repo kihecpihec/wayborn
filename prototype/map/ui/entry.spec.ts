@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { expect, test, type Page } from '@playwright/test';
-import { finishOnboarding, mailboxCode, register, registerOnly, signIn, skipSpecialization, skipUsername, signOutFromProfile } from './accountFixture';
+import { enterWorld, finishOnboarding, mailboxCode, register, registerOnly, signIn, signOutFromProfile, skipArea, skipSpecialization, skipUsername } from './accountFixture';
 import { emulateSafeArea, iPhones } from './device';
 import { stubGps } from './gps';
 
@@ -158,7 +158,7 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   // Allow asks for permission only: one probe, no walk.
   await page.getByRole('button', { name: 'Allow location access' }).click();
   await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
-  await page.getByTestId('onboarding-area-continue').click();
+  await skipArea(page);
   await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   expect(await probes(page)).toBe(1);
   await expect(tabs(page)).toHaveCount(0);
@@ -167,7 +167,6 @@ test('AUTH-11: onboarding comes before the tabs, resumes after a restart and nev
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Allow location access' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Make your mark' })).toBeVisible();
   // There is no display name yet, so the design's "Trailkeeper · Walker" chip is absent.
   await expect(page.getByText(/Walker/)).toHaveCount(0);
@@ -212,7 +211,7 @@ test('AUTH-11: onboarding started on one device resumes on another at the first 
   await skipSpecialization(page);
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
-  await page.getByTestId('onboarding-area-continue').click();
+  await skipArea(page);
   await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
   const other = await browser.newContext();
   try {
@@ -289,11 +288,8 @@ for (const [name, phone] of Object.entries(iPhones)) {
     await expectFixed(page);
     await page.getByRole('button', { name: 'Not now', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
-    await page.getByTestId('onboarding-area-continue').click();
+    await skipArea(page);
     await expect(page.getByRole('heading', { name: 'Lift the fog' })).toBeVisible();
-    await expectFixed(page);
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Make your mark' })).toBeVisible();
     await expectFixed(page);
 
     // A small display: the same screen scrolls instead of cutting off its action.
@@ -334,8 +330,8 @@ test('SPECIALIZATION-04: a new player chooses a specialization that preselects t
   await expect(page.getByRole('heading', { name: 'Where do you play?' })).toBeVisible();
   // design/journeys S17: step 4 uses the same setup header as steps 1 to 3.
   await expect(page.getByRole('heading', { name: 'Set up, step 4 of 4' })).toBeVisible();
-  await page.getByTestId('onboarding-area-continue').click();
-  await page.getByRole('button', { name: 'Skip intro' }).click();
+  await skipArea(page);
+  await enterWorld(page);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('mode-option-run')).toBeChecked();
   await expect.poll(async () => {

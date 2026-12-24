@@ -56,11 +56,13 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await expect(profile(page).getByTestId('open-collection')).toBeVisible();
   await shot(page, 'profile-new');
 
-  // Not affordable: the price stays visible, nothing can be bought.
+  // Not affordable: the price stays visible, nothing can be bought. The Shop is one tap from the Profile, and only there.
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   const customize = page.getByTestId('customize-screen');
   await customize.getByRole('tab', { name: 'Equipment' }).click();
-  await customize.getByTestId('open-shop').click();
+  await expect(customize.getByTestId('open-shop')).toHaveCount(0);
+  await reopen(page, 'Profile');
+  await profile(page).getByTestId('open-shop').click();
   const shop = page.getByTestId('shop-screen');
   await expect(shop.getByTestId('shop-star_beanie')).toContainText('120');
   // Everything happens at the stall: no item page opens (design/places/shop).
@@ -73,9 +75,7 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await fund(await userId(email), 410);
   await reopen(page, 'Profile');
   await expect(profile(page).getByTestId('coin-balance')).toHaveText('410');
-  await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
-  await customize.getByRole('tab', { name: 'Equipment' }).click();
-  await customize.getByTestId('open-shop').click();
+  await profile(page).getByTestId('open-shop').click();
   await shot(page, 'shop');
   await shop.getByTestId('shop-star_beanie').click();
   await expect(shop.getByTestId('trying-note')).toHaveText('You’ll have 290 coins left');

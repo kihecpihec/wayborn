@@ -329,7 +329,6 @@ test("During an adventure the banner takes the space under the button", async ({
   await page.goto("/");
   await startAdventure(page);
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
-  await visible(page, "open-collection").click();
   await visible(page, "open-shop").click();
   await visible(page, "shop-star_beanie").click();
   await expect(page.getByRole("button", { name: /^Return/ }).filter({ visible: true }).first()).toBeVisible();

@@ -34,9 +34,9 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 3. **The unicorn leaves the camp while it is on a trip.** A rainbow trail and "On a trip · 18 min" take its place. Only the owner sees this. Visitors always see the unicorn, because nobody else may know that a pet is out.
 4. **Each player names their unicorn.** The pencil beside its name opens frame 26. Until then it is called Unicorn. A name has up to 16 letters, numbers and spaces, can be changed as often as the player likes, and doesn't have to be unique. The words that are blocked in usernames are blocked here too, because visitors see the name. The lock screen alert keeps saying "Your unicorn is back", because alerts never show names.
 
-## For approval: Shop on the Profile
+## Shop on the Profile
 
-Ismar asked on 24 December 2026 to open the Shop directly from the Profile. In [frame 28](review/28.png), Shop stands beside Customize, so the page still fits without scrolling. At large text the two buttons stack. The Shop rows in Customize and Collection would go, because the Profile is one step back from both. Items that link to their own spot in the Shop stay.
+Ismar asked on 24 December 2026 to open the Shop directly from the Profile, and approved this frame the same day. In [frame 28](review/28.png), Shop stands beside Customize, so the page still fits without scrolling. At large text the two buttons stack. The Shop rows in Customize and Collection are gone, because the Profile is one step back from both. Items that link to their own spot in the Shop stay.
 
 ## Unchanged
 

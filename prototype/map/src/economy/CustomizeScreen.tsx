@@ -327,12 +327,12 @@ export function CustomizeScreen() {
                   </ScrollView>
                 </Appear>
               )}
-              <Rule style={styles.tilesRule} />
               {slot === "pet" ? (
-                <PlaceRow testID="open-pet" icon="info" title="What your unicorn does" rule={false} onPress={() => router.push("/profile/pet")} />
-              ) : (
-                <PlaceRow testID="open-shop" icon="shop" title="Shop" rule={false} onPress={() => router.push("/profile/shop")} />
-              )}
+                <>
+                  <Rule style={styles.tilesRule} />
+                  <PlaceRow testID="open-pet" icon="info" title="What your unicorn does" rule={false} onPress={() => router.push("/profile/pet")} />
+                </>
+              ) : null}
             </>
           )}
           {lockedScene || !economy.state ? null : (

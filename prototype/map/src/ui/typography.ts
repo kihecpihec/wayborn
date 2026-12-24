@@ -86,9 +86,7 @@ export const typography = {
   goalLevel: display(22), // GOL-01 "Level 12"
   windowHeading: display(20), // GOL-01 "Daily", COS-03 stall name
   wordmark: { ...display(62), letterSpacing: 3 }, // ENT-01 "WAYBORN"
-  brandTitle: display(48), // design/journeys A00, A01 "WAYBORN"
-  authTitle: display(26), // design/journeys A07 "Signing you in…"
-  codeDigit: display(25), // design/journeys A04 code boxes
+  codeDigit: body(800, 24, 1.25), // onboarding 09 code boxes
   entryTitle: display(34), // ENT-02/03/16/17/18 screen titles, ENT-11
   heroTitle: { ...display(33), lineHeight: 38 }, // ENT-01 headline, ENT-07 title
   onboardingTitle: { ...display(32), lineHeight: 37 }, // ENT-06 title
@@ -149,8 +147,10 @@ export const typography = {
   nameTag: body(700, 12, 16 / 12), // activity 11 "Maja" over a character
   skyCaption: body(800, 17, 22 / 17), // activity 11 "Maja’s walk"
   coinBox: { ...display(44), lineHeight: 56 }, // shop 21 "410"
+  gateWordmark: { ...display(58), lineHeight: 70 }, // onboarding 01 "WAYBORN"
+  boardName: { ...display(27), lineHeight: 34 }, // onboarding 02 "Trailkeeper" on the board
+  roadHeading: { ...display(24), lineHeight: 30 }, // onboarding 06 "Lift the fog"
   explanation: body(400, 15, 1.35), // Inter Medium 15 explanations
-  introLine: body(400, 17, 1.3), // design/journeys 61, 44: the intro sentence
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
   setupStep: { ...body(800, 12, 1.5), letterSpacing: 1 }, // design/journeys 41: "SET UP / 1 OF 4"
   choiceTitle: body(700, 17, 1.3), // design/journeys 42: "Walker"
@@ -194,10 +194,10 @@ export const typography = {
   hiddenLine: body(600, 14, 18 / 14), // 08 "Hidden from Local"
   agreementTitle: { fontFamily: fontFamily.heading, fontSize: 25, lineHeight: 42, letterSpacing: -0.6, textTransform: "uppercase" }, // S13
   profileLeagueTitle: body(800, 17, 28 / 17), // S16 "Current player league"
-  seasonTitle: { ...display(34), lineHeight: 44 }, // 33 "The Frontier is open"
-  seasonStep: body(800, 16, 21 / 16), // 33 "Capture ground"
-  seasonStepDetail: body(600, 14, 18 / 14), // 33 "Every new cell is a point."
-  seasonMark: body(800, 12, 16 / 12), // 34 "Start", "Best"
+  seasonTitle: { ...display(34), lineHeight: 44 }, // 41 "The Frontier is open"
+  seasonStep: body(800, 13, 17 / 13), // 41 "Capture ground"
+  seasonStepDetail: body(600, 13, 17 / 13), // 41 "Every new cell is a point."
+  seasonMark: body(800, 12, 16 / 12), // 42 "Start", "Best"
   frontierLink: body(800, 15, 30 / 15), // S20 "View standings"
   guildHomeName: body(800, 26, 40 / 26), // S20 "Heron"
   guildMotto: body(600, 15, 29 / 15), // S20 "Waders of the river bend"

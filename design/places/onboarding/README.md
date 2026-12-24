@@ -1,6 +1,6 @@
 # Onboarding · The road into the world
 
-**Ismar approved the direction (frames 01 to 06) on 24 December 2026. Frames 07 to 22 are for approval. Nothing here is built.** [Overview](overview.png) · [The walk (video)](walk.mp4) · [Frame index](screens.json)
+**Approved by Ismar on 24 December 2026. [Built](../../../docs/places-implementation.md#onboarding), with the differences listed there.** [Overview](overview.png) · [The walk (video)](walk.mp4) · [Frame index](screens.json)
 
 Part of [Places](../README.md). A new player starts at night, at a gate in front of the fog. Every step is a stop further along one road. The fog lifts, the light changes, and at the last stop it is morning and the world lies open. The 22 frames are 390 × 844 pt with 2× exports. Frame 22 is 375 × 667. The name, the town and the email address are illustrative.
 
@@ -39,11 +39,8 @@ Other messages use the notice of frame 14. A player from before the four steps s
 1. **One closing screen instead of two.** "Lift the fog" and "Make your mark" share the morning screen, with the same words. "Skip" goes, because there is nothing left to skip.
 2. **"Use Walker for now" goes.** Walker is already chosen, so "Continue as Walker" does the same.
 3. **Travel choices side by side** instead of three rows.
-
-## To decide
-
-1. **"Choose municipality" instead of "Continue"** while no municipality is chosen (17). Today "Continue" and "Choose later" do the same there. For the same reason 19 has only "Continue".
-2. **No connection gets its own screen** (20) with "Try again". Today the app says "Standings aren’t available in your country yet", which is wrong when only the connection is missing.
+4. **"Choose municipality" instead of "Continue"** while no municipality is chosen (17). Before, "Continue" and "Choose later" did the same there. For the same reason 19 has only "Continue".
+5. **No connection gets its own screen** (20) with "Try again". Before, the app said "Standings aren’t available in your country yet", which was wrong when only the connection is missing.
 
 One line is shorter: "Players who reveal your territory can see it" instead of "can see your name". "Suggested from your location" moved into the municipality row.
 

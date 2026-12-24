@@ -1,26 +1,24 @@
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { ActivityIndicator, StyleSheet } from "react-native";
 import { AppText, color } from "../ui";
-import { WelcomeHero } from "./EntryArt";
+import { GateScreen } from "./EntryScaffold";
+import { Wordmark } from "./Wordmark";
 
 /**
- * design/journeys A00: the launch view while the saved session or onboarding progress is
- * read. No network dependency; the spinner is the platform's.
+ * The launch view while the saved session or onboarding progress is read: the gate of Welcome, so that Welcome comes up
+ * in place (no frame draws it). No network dependency; the spinner is the platform's.
  */
 export function StartupScreen() {
   return (
-    <View style={styles.startup} testID="startup-screen">
-      <WelcomeHero />
+    <GateScreen testID="startup-screen" look="moon" end={480} over={(shorter) => <Wordmark shorter={shorter} />}>
       <ActivityIndicator size="large" color={color.accent} style={styles.spinner} />
-      <AppText variant="explanation" tone="textSecondary" align="center" accessibilityLiveRegion="polite" style={styles.label}>
+      <AppText variant="rowValue" tone="textSecondary" align="center" accessibilityLiveRegion="polite" style={styles.label}>
         Opening your world…
       </AppText>
-    </View>
+    </GateScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  startup: { flex: 1, backgroundColor: color.background },
-  // The spinner at 599, the label at 645.
-  spinner: { marginTop: 93, height: 36 },
-  label: { marginTop: 13, lineHeight: 40, paddingHorizontal: 22 },
+  spinner: { marginTop: 88, height: 40 },
+  label: { marginTop: 16, marginBottom: 146 },
 });

@@ -194,7 +194,15 @@ test("Your camp: who you are, your shelf and your unicorn, in the backdrop you w
   await expect(visible(page, "profile-specialization")).toContainText("Walker");
   await expect(visible(page, "camp-pet")).toContainText("Comet");
   await expect(camp.getByLabel(/Loopkeeper emblem.*Wayfarer emblem.*Pathfinder emblem.*Triple compass crest/)).toHaveCount(1);
-  await shot(page, "01");
+  // 28: the Shop stands beside Customize, and Back returns here.
+  const beside = await Promise.all([camp.getByRole("button", { name: "Customize avatar" }).boundingBox(), visible(page, "open-shop").boundingBox()]);
+  expect(Math.abs(beside[0]!.y - beside[1]!.y)).toBeLessThan(1);
+  expect(beside[1]!.x).toBeGreaterThan(beside[0]!.x + beside[0]!.width);
+  await shot(page, "28");
+  await visible(page, "open-shop").click();
+  await expect(visible(page, "shop-screen")).toBeVisible();
+  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await expect(visible(page, "profile-level")).toBeVisible();
 
   world.progression.appearance = { ...wearing, backdrop: "beacon", outfit: "meridian_mantle" };
   await open(page, "/profile", "profile-level");
@@ -261,6 +269,8 @@ test("First day, no connection, large text and during an adventure", async ({ br
     confirmed(phone, NOW);
     await open(page, "/profile", "profile-level");
     await expect(visible(page, "profile-league")).toContainText("League");
+    const [customize, shop] = await Promise.all([page.getByRole("button", { name: "Customize avatar" }).boundingBox(), visible(page, "open-shop").boundingBox()]);
+    expect(shop!.y).toBeGreaterThanOrEqual(customize!.y + customize!.height);
     await shot(page, "08");
   });
   await one({ gps: "stream" }, async (page, { phone }) => {

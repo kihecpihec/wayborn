@@ -16,3 +16,8 @@ export const iPhones = {
   'iPhone 15': { width: 393, height: 852, top: 59, bottom: 34 },
   'iPhone 16 Pro': { width: 402, height: 874, top: 62, bottom: 34 },
 } as const;
+
+/** Keeps the root layout on its startup screen, a development-build test hook (TestSafeArea.tsx). */
+export async function holdStartup(page: Page) {
+  await page.addInitScript(() => Object.assign(window, { __waybornHoldStartup: true }));
+}

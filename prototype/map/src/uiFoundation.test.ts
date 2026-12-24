@@ -177,6 +177,12 @@ test("text on every paper, sign and place ground reaches 4.5:1 and progress bars
   readable(color.textInkSign, places.sign, 4.5, "a sign");
   for (const bar of Object.values(places.signBar)) readable(bar, places.sign, 3, "a sign's bar");
   readable(color.textOnWood, places.wood, 4.5, "wood");
+  for (const page of places.road.pages) {
+    readable("#c3d6ce", page, 4.5, "quiet text on the road");
+    readable(color.danger, page, 4.5, "an error on the road");
+  }
+  readable(color.success, places.road.pages[4], 4.5, "a suggestion on the road");
+  readable("#cde8d8", places.road.pages[5], 4.5, "quiet text on the season morning");
 });
 
 test("display styles use Pixelify Sans and functional styles use Inter (design/journeys)", () => {
@@ -234,9 +240,9 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
     "roundRewards",
     "resultTitle",
     "stateTitle",
-    "brandTitle",
-    "authTitle",
-    "codeDigit",
+    "gateWordmark",
+    "boardName",
+    "roadHeading",
     "setupTitle",
     "choiceHeading",
     "promptTitle",

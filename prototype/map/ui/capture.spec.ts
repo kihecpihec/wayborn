@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { finishOnboarding, registerOnly } from './accountFixture';
+import { enterWorld, finishOnboarding, registerOnly, skipArea, skipSpecialization } from './accountFixture';
 import { finishFromMap, home, map, pressStart } from './adventure';
 import { stubGps } from './gps';
 
@@ -12,10 +12,10 @@ async function registerNamed(page: Page) {
   await page.getByRole('button', { name: 'Save name', exact: true }).click();
   // The username step is done; the rest of onboarding is skipped as usual.
   await expect(page.getByRole('heading', { name: 'How do you travel?' })).toBeVisible();
-  await page.getByRole('button', { name: /^Use Walker for now/ }).click();
+  await skipSpecialization(page);
   await page.getByRole('button', { name: 'Not now', exact: true }).click();
-  await page.getByTestId('onboarding-area-continue').click();
-  await page.getByRole('button', { name: 'Skip intro', exact: true }).click();
+  await skipArea(page);
+  await enterWorld(page);
   await expect(page.getByRole('tab', { name: 'Map', exact: true })).toBeVisible();
   return name;
 }

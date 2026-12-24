@@ -319,9 +319,13 @@ Ismar: "Yeah i like the direction, and the two explanation pages can go at the e
 
 - **One closing screen.** Lift the fog and Make your mark share the last stop. "Skip" goes.
 - **"Use Walker for now" goes.** "Continue as Walker" does the same.
-- **Also asked:** the season start in the style of the other places ([frames 41 and 42](../../design/places/frontier/README.md)) and a direct link to the Shop on the Profile ([frame 28](../../design/places/profile/README.md)). Both designs wait for approval.
+- **Also asked:** the season start in the style of the other places ([frames 41 and 42](../../design/places/frontier/README.md)) and a direct link to the Shop on the Profile ([frame 28](../../design/places/profile/README.md)).
 
-Nothing is built yet.
+Later the same day he approved the rest: "yes i approve everything".
+
+- **Every onboarding frame** (07 to 22). "Choose municipality" replaces "Continue" while none is chosen, a country without standings has only "Continue", and a missing connection gets its own screen with "Try again".
+- **The season start** (frontier frames 41 and 42).
+- **Shop beside Customize** on the Profile (frame 28). The Shop rows in Customize and Collection go.
 
 ### 24 December 2026 · Frontier in the tab bar
 

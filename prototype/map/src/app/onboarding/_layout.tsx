@@ -1,24 +1,14 @@
-import { Stack } from "expo-router";
-import { color } from "../../ui";
+import { Slot, useSegments } from "expo-router";
+import { useAuthSession } from "../../entry/AuthSession";
+import { RoadStage } from "../../entry/Road";
 
-// Onboarding (AUTH-11, SPECIALIZATION-04). Available only to a signed-in player who has not finished
-// it (root layout). Steps are native stack screens, so they slide in like any push.
+const STOPS: Record<string, number> = { username: 1, specialization: 2, location: 3, area: 4, intro: 5 };
+
+// Onboarding (AUTH-11, SPECIALIZATION-04). Available only to a signed-in player who has not finished it (root layout).
+// One road stands behind every step (design/places onboarding), so the steps change in place instead of sliding over it.
 export default function OnboardingLayout() {
-  return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-        gestureEnabled: true,
-        contentStyle: { backgroundColor: color.background },
-      }}
-    >
-      <Stack.Screen name="index" options={{ animation: "none" }} />
-      <Stack.Screen name="username" />
-      <Stack.Screen name="specialization" />
-      <Stack.Screen name="location" />
-      <Stack.Screen name="area" />
-      <Stack.Screen name="intro" />
-      <Stack.Screen name="world" />
-    </Stack>
-  );
+  const { onboardingStep } = useAuthSession();
+  const step = (useSegments() as string[])[1];
+  // The first route only decides where to resume: the player already stands there.
+  return <RoadStage stop={STOPS[step] ?? STOPS[onboardingStep ?? "username"] ?? 1}><Slot /></RoadStage>;
 }

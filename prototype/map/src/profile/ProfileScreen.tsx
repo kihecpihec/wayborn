@@ -1,5 +1,5 @@
-// Profile tab (design/places profile 01 to 08, 25): the player's camp. Their name, coins, guild, league and specialty, the
-// shelf and the unicorn, one level row, three totals and two destinations. Confirmed values come only from the server;
+// Profile tab (design/places profile 01 to 08, 25, 28): the player's camp. Their name, coins, guild, league and specialty, the
+// shelf and the unicorn, one level row, Customize and the Shop, three totals and two destinations. Confirmed values come only from the server;
 // adventures waiting to sync are a separate estimate (PROGRESS-04..06) and are never added to them.
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -16,7 +16,7 @@ import { useServerNow } from "../pets/useServerNow";
 import { CampFacts, PetTag, PlaceRow, ShelfLabel, UNDER_CAMP, campArt, campGround, guildMark, type Fact } from "../places/Camp";
 import { PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
 import { formatArea, placesArea } from "../progressDisplay";
-import { AppText, Button, CoinBalance, HeaderIconButton, Icon, LeagueBadge, ModeArt, Tap, XpBar, color, haptics, layout, usePlaceTheme } from "../ui";
+import { AppText, Button, CoinBalance, HeaderIconButton, Icon, LeagueBadge, ModeArt, Tap, XpBar, color, haptics, layout, placeThemes, usePlaceTheme } from "../ui";
 import { profileModel, type ProfileModel } from "./profileModel";
 import { useOwnLeagueTier } from "./useOwnLeagueTier";
 
@@ -57,7 +57,7 @@ export function ProfileScreen() {
   const now = useServerNow(trip?.offset ?? 0, trip?.state.away ? 5_000 : undefined);
   /** Its place on the rug is empty until it is back. */
   const away = trip?.state.away && trip.state.away.dueAt > now ? trip.state.away : null;
-  const open = (path: "/username" | "/profile/settings" | "/profile/specialization" | "/profile/customize" | "/profile/wallet" | "/profile/stats" | "/profile/collection") => {
+  const open = (path: "/username" | "/profile/settings" | "/profile/specialization" | "/profile/customize" | "/profile/shop" | "/profile/wallet" | "/profile/stats" | "/profile/collection") => {
     haptics.selection();
     router.push(path);
   };
@@ -118,8 +118,11 @@ export function ProfileScreen() {
             onPending={() => router.navigate("/activity")}
             onRetry={() => void walks.retry()}
           />
-          <Button label="Customize" accessibilityLabel="Customize avatar" icon="shirt" onPress={() => open("/profile/customize")}
-            style={[styles.customize, model.kind !== "ready" ? styles.afterMessage : model.pending ? styles.afterPending : null]} />
+          <View style={[large ? styles.actionsLarge : styles.pair, model.kind !== "ready" ? styles.afterMessage : model.pending ? styles.afterPending : null]}>
+            <Button label="Customize" accessibilityLabel="Customize avatar" icon="shirt" onPress={() => open("/profile/customize")} style={[styles.action, !large && styles.wide]} />
+            <Button variant="secondary" label="Shop" testID="open-shop" art={<Icon name="shop" size={20} color={placeThemes.camp.icon} />} onPress={() => open("/profile/shop")}
+              style={[styles.action, styles.shop, !large && styles.narrow]} />
+          </View>
           {totals ? (
             <View style={[styles.totals, large && styles.totalsLarge]}>
               {totals.map(({ value, label }) => (
@@ -223,7 +226,13 @@ const styles = StyleSheet.create({
   levelLarge: { alignItems: "flex-start", gap: 4, marginBottom: 10 },
   remaining: { flexDirection: "row", alignItems: "center", gap: 6 },
   pending: { marginTop: 6 },
-  customize: { minHeight: 50, marginTop: 12 },
+  // 28: Customize 226 wide and Shop 114, 10 apart; one under the other at large text sizes.
+  pair: { flexDirection: "row", gap: 10, marginTop: 12 },
+  actionsLarge: { gap: 10, marginTop: 12 },
+  action: { minHeight: 50 },
+  wide: { flex: 226 },
+  narrow: { flex: 114, paddingHorizontal: 8 },
+  shop: { backgroundColor: placeThemes.camp.surface },
   afterPending: { marginTop: 8 },
   afterMessage: { marginTop: 14 },
   totals: { flexDirection: "row", marginTop: 14 },

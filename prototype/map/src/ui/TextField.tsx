@@ -78,7 +78,7 @@ export function TextField({
       {hideLabel ? null : (
         <AppText
           variant="fieldTitle"
-          tone="textSecondary"
+          tone={place?.strongLabels ? "textPrimary" : "textSecondary"}
           nativeID={testID && `${testID}-label`}
           style={styles.label}
         >
@@ -197,6 +197,7 @@ const styles = StyleSheet.create({
   readOnly: { opacity: 0.6 },
   input: {
     flex: 1,
+    minWidth: 0,
     alignSelf: "stretch",
     ...typography.fieldValue,
     lineHeight: undefined,

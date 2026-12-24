@@ -21,6 +21,8 @@ export type PlaceTheme = {
   plainFields?: boolean;
   /** Icons that start a row; without it they take the quiet text's colour. */
   rowIcon?: string;
+  /** Labels over fields in full white (design/places onboarding). */
+  strongLabels?: boolean;
   /** A sheet that opens over the place; without it sheets stay navy. */
   sheet?: { background: string; handle: string; scrim: string };
 };
@@ -35,6 +37,9 @@ const navy: PlaceTheme = {
   track: null,
   icon: color.info,
 };
+
+/** The onboarding's road: the same greens, lighter at every stop (design/places onboarding). */
+const road = { separator: "#3a5e50", textSecondary: "#c3d6ce", button: places.road.chosen, track: null, icon: "#ffe6a0", rowIcon: "#ffe6a0", strongLabels: true } as const;
 
 export const placeThemes = {
   navy,
@@ -64,6 +69,15 @@ export const placeThemes = {
   market: { background: places.market, separator: "#2e5d62", textSecondary: "#c6e0de", surface: "#1f4a50", button: "#3a6e72", well: "#2e5d62", track: "#2e5d62", icon: "#ffd9a0", rowIcon: "#ffd9a0" },
   /** The switch and the coins over the stall. */
   marketHeader: { background: places.market, separator: "#2e5d62", textSecondary: "#c6e0de", surface: places.market, button: "#3a6e72", well: "#2e5d62", track: "#2e5d62", icon: "#ffd9a0" },
+  /** The gate at night: signing in. */
+  gate: { ...road, background: places.road.pages[0], surface: "#2a3836", button: "#2c3d3a", well: "#2a3836" },
+  /** The name board, the fence and the trail map. */
+  road: { ...road, background: places.road.pages[1], surface: "#2a3d3a", well: "#2a3d3a" },
+  trail: { ...road, background: places.road.pages[3], surface: "#28463d", well: "#28463d" },
+  /** Your town, and the list of municipalities. */
+  town: { ...road, background: places.road.pages[4], surface: "#2c5044", well: "#2c5044", plainFields: true },
+  /** The first morning of a season (design/places frontier 41, 42). */
+  morning: { background: places.road.pages[5], separator: "#3a5e50", textSecondary: "#cde8d8", surface: places.road.pages[5], button: "#2d5a4c", well: null, track: null, icon: "#ffe6a0" },
   /** The switch and the filter over the mountain. */
   summitHeader: { background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#1a2036e6", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92", icon: "#c6deff" },
 } as const satisfies Record<string, PlaceTheme>;

@@ -359,7 +359,7 @@ test("The guild's league, your part in it, and no league at all (25, 27 to 32)",
   await shot(page, "32");
 });
 
-test("Seasons start on the trail and your standing opens from the Map (33 to 35)", async ({ page }) => {
+test("Seasons start on the trail and your standing opens from the Map (41, 42, 35)", async ({ page }) => {
   test.setTimeout(180_000);
   const world = await start(page);
   await emulateSafeArea(page, { top: 52, bottom: 34 });
@@ -367,11 +367,12 @@ test("Seasons start on the trail and your standing opens from the Map (33 to 35)
   world.intro = intro({});
   await open(page, "/season-start", "season-start");
   await expect(page.getByRole("heading", { name: "The Frontier is open" })).toBeVisible();
-  await shot(page, "33");
+  await shot(page, "41");
   world.intro = intro({ season: 4, number: 2, startTier: 2, bestTier: 4 });
   await page.goto("/season-start");
   await expect(page.getByRole("heading", { name: "Season 2 is open" })).toBeVisible();
-  await shot(page, "34");
+  await expect(page.getByTestId("season-start")).toContainText("Season 2  ·  Round 1 of 8");
+  await shot(page, "42");
   await visible(page, "season-start-enter").click();
   await expect(visible(page, "standings-own")).toBeVisible();
   await expect(page).toHaveURL(/\/frontier/);

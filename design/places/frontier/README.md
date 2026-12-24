@@ -33,9 +33,9 @@ Part of [Places](../README.md). Frontier is a mountain. The top three stand on a
 3. **Tab bar.** Replaced on 24 December 2026: Frontier is a tab, with the tab bar and without a back button ([navigation](../navigation/README.md)). The frames still show the old header.
 4. **Gold buttons** replace the mint ones, and ice blue replaces lavender, to match the other places.
 
-## For approval: a season starts in the morning
+## A season starts in the morning
 
-Ismar asked on 24 December 2026 that the season start matches the other screens. [41 The first season starts](review/41.png) and [42 A later season starts](review/42.png) would replace 33 and 34.
+Ismar asked on 24 December 2026 that the season start matches the other screens. [41 The first season starts](review/41.png) and [42 A later season starts](review/42.png) replace 33 and 34. He approved them the same day.
 
 - **The road goes on.** Onboarding ends in the morning on the road. The season starts at the next stop, with the whole mountain ahead and flags out for opening day.
 - **Three small pictures** replace the grey icon tiles: your loop with a flag, the podium and the mountain trail. They are not buttons.

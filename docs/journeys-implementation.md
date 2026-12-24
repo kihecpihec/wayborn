@@ -212,8 +212,8 @@ space above them shrinks first on a 59 pt status bar.
 | 41 | Choose a name: "Player name" with its icon, the short rule, Save name, Choose later | Built |
 | 42 | How do you travel?: filled rows, the chosen one raised with a check, Continue as …, Use Walker for now | Built |
 | 43 | Find yourself on the map: the private-route line, the friends notice card, Allow location access, Not now | Built |
-| 61 | Lift the fog: Skip, art, sentence, Next | Built |
-| 44 | Make your mark: art, sentence, the safety line, Enter the world | Built |
+| 61 | Lift the fog: Skip, art, sentence, Next | Replaced by the [road](places-implementation.md#onboarding) |
+| 44 | Make your mark: art, sentence, the safety line, Enter the world | Replaced by the [road](places-implementation.md#onboarding) |
 
 Copy follows the frames: "Player name" (onboarding only; Settings and the Map prompt keep "Username"), "Choose
 later", "Find yourself on the map", "Walk, run or cycle to reveal the world. The places you discover stay visible."
