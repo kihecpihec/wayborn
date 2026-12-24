@@ -55,7 +55,7 @@ test("every option list matches the artwork data, with a name for each option", 
   for (const key of Object.keys(CHARACTER_OPTIONS) as (keyof typeof CHARACTER_OPTIONS)[]) {
     for (const id of CHARACTER_OPTIONS[key]) assert.ok(OPTION_NAMES[key][id as never], `${key}/${id}`);
   }
-  // The approved counts of the design: 6 skin tones, 8 hairstyles and the 13 of change 0059, 8 hair colours, 5 eye colours, 4 and 4.
+  // The approved counts of the design: 6 skin tones, 8 hairstyles and the 13 of change 0060, 8 hair colours, 5 eye colours, 4 and 4.
   assert.deepEqual(
     [CHARACTER_OPTIONS.skin.length, CHARACTER_OPTIONS.hair.length, CHARACTER_OPTIONS.hairColour.length,
       CHARACTER_OPTIONS.eyes.length, CHARACTER_OPTIONS.facialHair.length, CHARACTER_OPTIONS.detail.length],

@@ -1,4 +1,4 @@
-// The whole character wherever they stand (change 0059): the body, and behind and in front of it what moves of the clothes.
+// The whole character wherever they stand (change 0060): the body, and behind and in front of it what moves of the clothes.
 // Every place in the app draws them with this, so a cape hangs and a cloud rains the same everywhere. They hold still on a
 // hidden screen, while an adventure records and with Reduce Motion.
 import { useEffect, useState } from "react";

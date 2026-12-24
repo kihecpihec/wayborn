@@ -1,4 +1,4 @@
--- Clothes (decision "Clothes, hair and no hat", approved by Ismar on 24 December 2026; change 0059).
+-- Clothes (decision "Clothes, hair and no hat", approved by Ismar on 24 December 2026; change 0060).
 --
 --  1. Nineteen things to wear: "No hat", the headscarf and the Trail skirt for everyone, twelve in the shop, and four that an
 --     achievement gives. Players who already have the achievement receive theirs here.

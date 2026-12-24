@@ -1,4 +1,4 @@
-// Clothes, hair and no hat (change 0059): the wardrobe, the stall, the map and the firefly lantern at 390 × 844. The account
+// Clothes, hair and no hat (change 0060): the wardrobe, the stall, the map and the firefly lantern at 390 × 844. The account
 // is real; what it owns, wears and earned is answered by the test, so each state is exact. The server's own rules (older
 // apps, prices, who gets what) are in acceptance (progression). PLACES_SHOTS=<folder> also saves one screenshot per state:
 //   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/clothes npx playwright test ui/clothes.spec.ts

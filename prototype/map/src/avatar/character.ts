@@ -121,7 +121,7 @@ const paint = (grid: Grid, list: readonly (readonly [number, number, string] | r
 };
 
 const HAT_LAYERS: Record<string, readonly string[] | undefined> = { ...(D.hats as Record<string, readonly string[]>), ...E.hats };
-type OutfitLayers = { rows: Rows; extra: Pixels; poncho: boolean; /** Its own map rows, for the clothes of change 0059. */ mini?: readonly string[] };
+type OutfitLayers = { rows: Rows; extra: Pixels; poncho: boolean; /** Its own map rows, for the clothes of change 0060. */ mini?: readonly string[] };
 const OUTFIT_LAYERS: Record<string, OutfitLayers | undefined> = {
   ...(D.outfits as unknown as Record<string, OutfitLayers>),
   ...(E.outfits as unknown as Record<string, OutfitLayers>),

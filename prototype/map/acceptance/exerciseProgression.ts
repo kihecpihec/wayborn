@@ -28,7 +28,7 @@ const cases: Record<string, string> = {
   "SHOWCASE-15": "until a player picks, the shelf is their honors in order",
   "SHOWCASE-16": "a save with one thing that is not earned",
   "SHOWCASE-17": "a finished season gives one badge",
-  // The clothes (change 0059).
+  // The clothes (change 0060).
   "COSMETIC-16": "an app from before the clothes never hears of them",
   "COSMETIC-17": "no hat, the headscarf|bought clothes cost their price once|a first loop gives the spark runner",
   "GOALS-10": "30 collected daily goals give the lantern",

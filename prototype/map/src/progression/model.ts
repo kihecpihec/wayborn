@@ -248,7 +248,7 @@ export const petReceipt = (receipt: Receipt): string | null =>
   receipt.pets.length === 1 && receipt.levels.length <= 1 && receipt.items.length <= 1
     && !receipt.backdrops.length && !receipt.honors.length && !receipt.patches.length ? receipt.pets[0] : null;
 
-/** Why a piece of clothing is the player's, for its own reward page (change 0059). */
+/** Why a piece of clothing is the player's, for its own reward page (change 0060). */
 export const EARNED_BY: Readonly<Record<string, string>> = {
   spark_runner: "You closed your first loop",
   wind_cape: "You finished 50 adventures",

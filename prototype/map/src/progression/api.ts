@@ -4,7 +4,7 @@ import type { AdventureRewards, AppearancePatch, ProgressionView, SaveResult, Sh
 type Inactive = { status: "inactive" };
 export function progressionApi(accountId: string) {
   return {
-    // What this app can draw: with the older `progression_view` the server would hide the clothes (change 0059).
+    // What this app can draw: with the older `progression_view` the server would hide the clothes (change 0060).
     view: () => call<ProgressionView | Inactive>(accountId, "wardrobe_view", undefined,
       (v) => v.status === "inactive" || (v.status === "ok" && !!v.appearance && Array.isArray(v.receipts) && Array.isArray(v.items))),
     adventure: (expedition: string) => call<AdventureRewards | Inactive | { status: "not_found" }>(accountId, "progression_adventure",

@@ -27,7 +27,7 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
 .wb-avatar .ground{position:absolute;left:6px;top:45px;width:36px;height:11px;box-sizing:border-box;border-radius:50%;background:#0a1224e6;border:2px solid #f3f4ee}
 .wb-avatar img{position:absolute;left:8px;top:14px;width:33px;height:38px;image-rendering:pixelated;image-rendering:crisp-edges}
-/* Clothes that move (change 0059): 27 x 23 drawn pixels, so 6 more on the left and 7 above, with every
+/* Clothes that move (change 0060): 27 x 23 drawn pixels, so 6 more on the left and 7 above, with every
    frame beside the next and a clear column between them. */
 .wb-avatar .moves{position:absolute;left:-7.23px;top:-3.73px;width:68.54px;height:58.27px;overflow:hidden}
 .wb-avatar .moves img{left:0;top:0;height:100%}

@@ -16,7 +16,7 @@ export const EARNED_HEADS: readonly string[] = ["ridgeline_hat", "surveyor_visor
 export const EARNED_OUTFITS: readonly string[] = ["ridgeline_jacket", "surveyor_vest", "nightfall_cloak", "atlas_mantle", "meridian_mantle"];
 export const EARNED_PACKS: readonly string[] = ["field_satchel", "ridgeline_pack", "surveyor_frame_pack", "nightfall_pack", "northlight_pack"];
 
-/** Clothes, change 0059. Everyone owns "none" (no hat), the headscarf and the Trail skirt. */
+/** Clothes, change 0060. Everyone owns "none" (no hat), the headscarf and the Trail skirt. */
 export const CLOTHES_HEADS: readonly string[] = ["headscarf", "flower_crown", "rain_cloud", "ember_crown"];
 export const CLOTHES_OUTFITS: readonly string[] = [
   "trail_skirt", "breeze_set", "overalls", "climber", "meadow_dress", "puffer", "duster", "starlight_gown", "galaxy_coat", "spark_runner", "wind_cape", "map_poncho",

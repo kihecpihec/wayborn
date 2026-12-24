@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "02201dd6e7b667b52cce7ac5f2ccb65def8c1d022e7fc6a391a283e569475537",
+      "after": "fd72a00f7e76d8879cce59e4d9f4f5b3a6a38fec35361462b41fb5664fbc77c7",
+      "rationale": "Ismar, 24 December 2026, about the drawings, the prices, the free things and the pieces that goals give: \"I agree with everything you said.\" and \"I really like them and the prices are good\". He chose the second of three capes: \"I like B the most\".",
+      "impact": "19 things to wear, 13 hairstyles and wearing no hat. No earlier scenario changes. A new account owns six free things instead of three, which older apps are not told. Earned clothes arrive retroactively. Migration 202701060001 has to be on the server before the app.",
+      "review": "Check that an older app can never overwrite clothes it does not know, that an earned piece can not be bought, and that nothing moves during an adventure or with Reduce Motion."
+    },
+    {
+      "feature": "GOALS",
+      "before": "a7c672c9da6d320b9ef22c9fc80f93da99ddd7199b1a3a444833e4b94e1bbd9d",
+      "after": "bb5a9b3c5e4ea4257935384b7173ea57358d4935b895563fc281496a9caf989b",
+      "rationale": "Ismar, 24 December 2026: \"I agree with the new achivement, but maybe make it cooler\", then \"i like the firefly keeper\" and, of three lanterns, \"the first one just make the character cuter that hangs on the lamp post\".",
+      "impact": "One new achievement, so there are 13. Daily goals, their rewards, windows and deadlines do not change.",
+      "review": "Check that a firefly is counted only from a confirmed claim, that the coins are paid once, and that claims from before the update count."
+    }
+  ]
+}

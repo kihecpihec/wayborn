@@ -1,4 +1,4 @@
-// The clothes of change 0059: the app draws exactly what the approved design scripts draw.
+// The clothes of change 0060: the app draws exactly what the approved design scripts draw.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

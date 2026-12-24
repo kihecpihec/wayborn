@@ -20,7 +20,7 @@ test("the app composes every new item and palette exactly like the approved art"
   const drawn = new Set<string>();
   for (const { look, large, mini } of golden) {
     const avatar = normalizeAvatar(look);
-    // The top bun and the curls have their own shape under a hat since change 0059: clothes.test.ts compares them.
+    // The top bun and the curls have their own shape under a hat since change 0060: clothes.test.ts compares them.
     if (!["bun", "curls"].includes(avatar.hair)) {
       assert.deepEqual(hex(composeGrid(avatar), avatar), large, JSON.stringify(look));
       assert.deepEqual(hex(miniGrid(avatar), avatar), mini, JSON.stringify(look));

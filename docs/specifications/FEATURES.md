@@ -630,6 +630,9 @@ Rules:
 - Customize has separate Appearance and Equipment sections; Appearance previews the character with a bare head so hair and face can be judged.
 - The Founder's Crown is a permanent, immutable server-side entitlement granted by migration to two named accounts (D24). It is never sold, unlocked or shown to anyone else, is in a founder's inventory by default, can be worn and removed freely, is visible to other players when worn, and gives no gameplay advantage. No role, sign-up date or administrator status grants it.
 - The small avatar chips (Friends, Find players, Inbox, Activity feed, Profile and Settings identity, territory owner labels) show the player's face, with both eyes, glasses, beard and the lower hat or hair visible and the headwear never filling the chip, for both bases, every hairstyle and every headwear. The World Map character is drawn from the same layer data as the saved appearance: skin tone, hair style and colour, eye colour, glasses, freckles, blush, stubble, moustache, beard and worn items are recognisable at the existing sprite size, in whole pixels, with the shipped size, outline and map anchor unchanged. A detail never vanishes against the chosen skin or hair.
+- "No hat", the headscarf, the Trail skirt and all 21 hairstyles are free for everyone. The other new clothes are sold at the prices Ismar approved on 24 December 2026, or are given only by an achievement: Spark runner for the first loop, Wind cape for 50 adventures, Map poncho for 5,000 places and Firefly lantern for 30 collected daily goals. Players who already have the achievement receive the clothes with the update.
+- Animated clothes move wherever the character stands large, and on the player's own map character while nothing is being recorded. They stand still during an adventure and with Reduce Motion. They never change XP, distance or territory.
+- An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice.
 
 End result: Authorized inventory and persistent selected appearance.
 
@@ -647,6 +650,13 @@ Acceptance scenarios:
 - **COSMETIC-08** (ui): Given A signed-in player without the crown, then the same account after being entitled; when open Equipment, wear the crown, save and take it off again; then the crown is absent before and present after, wearing and removing it is free, and it is kept in Equipment afterwards.
 - **COSMETIC-09** (domain): Given Every combination of base, hairstyle and headwear, and a set of faces with glasses, beards, freckles and blush; when draw the circular face chip; then both eyes and a large part of the face are in the chip, the eyes are near its middle, the headwear fills less than half of it, and the face details of the saved appearance are inside it.
 - **COSMETIC-10** (domain): Given Representative saved appearances across both bases, all skin tones, hair colours, hairstyles, glasses, facial hair, freckles, blush and every headwear; when draw the World Map character; then each face detail, hairstyle and colour is visible and different from the others for every skin tone, glasses and beards stand out from the skin, the sprite size, outline and anchor are exactly those of the shipped sprite, the default character is unchanged, and the reviewed images still match.
+- **COSMETIC-11** (domain): Given Every hairstyle with every hat and outfit on both base characters; when draw the character large and on the map; then each picture is exactly the one the approved design draws.
+- **COSMETIC-12** (domain): Given The eight pieces that move; when draw every frame of the map character; then each frame is exactly the one the approved design draws.
+- **COSMETIC-13** (ui): Given A player wearing a hat in Customize; when choose No hat, then another hat, then open Hair; then the player's own hair appears and is the first tile, the hat that came off waits first on the rail, and the hair page shows the head bare while the worn hat lies on the chest.
+- **COSMETIC-14** (ui): Given A player with coins in the Shop; when try on new clothes in every group; then the clothes are sold among the earlier ones at their price, the trader describes them in three short lines, and a piece that moves also moves in the mirror.
+- **COSMETIC-15** (ui): Given A player wearing animated clothes; when open the Map, start an adventure, and open the Map again with Reduce Motion; then the clothes move while nothing is recorded, hold still during the adventure, and never move with Reduce Motion.
+- **COSMETIC-16** (integration): Given A player wearing new clothes and new hair, and an app from before the clothes; when read the state in the older app and save what it shows, then really change one thing there; then the older app sees only things it can draw, its save keeps the real clothes and hair, and only the real change is stored.
+- **COSMETIC-17** (integration): Given A new player, a player with coins, and a player who closed a loop before the update; when read the wardrobe, save free and unowned clothes, buy a piece twice, and run the update again; then the free things are owned and the rest has its approved price, an unowned piece changes nothing, a piece is paid once, others see what is worn, and earned clothes arrive once with their reward page.
 
 ## CHEST: Exploration chests
 
@@ -910,6 +920,7 @@ Rules:
 - The daily distance goal is one shared goal for every mode: 3 km walking, 4 km running or 10 km cycling count the same, mixed activities add up in proportion, and it pays one reward however it is reached (D23).
 - The daily discovery goal can also be completed by revisiting known ground, five revisited places counting as one new place, for the same single reward (D23).
 - A completed goal can be claimed, and a late-synced adventure still counts, until 24 hours after its window ends (D23).
+- Every collected daily goal is one firefly for the achievement Firefly keeper, also the ones collected before it existed. 30 give 50 coins and the Firefly lantern once. Weekly goals catch none.
 
 End result: Daily/weekly goals that roll over predictably and grant each eligible reward once.
 
@@ -925,6 +936,8 @@ Acceptance scenarios:
 - **GOALS-06** (integration): Given Players who walk 3 km, run 4 km, cycle 10 km, or a mix of modes adding up to the same share; when check the daily distance goal one metre short and at the target; then it completes exactly at the target in every case and pays one 40 XP and 10 coin reward, however far or in how many modes they went.
 - **GOALS-07** (integration): Given An established player whose nearby places are already discovered; when revisit known ground, alone or with a few new places, on the same day; then five revisited places count as one new place towards the discovery goal, completing it pays its single reward once, and further new places pay nothing more.
 - **GOALS-08** (integration): Given A goal completed yesterday and one completed two days ago, neither claimed; when claim each after the 24-hour late window is open and again after it closes; then yesterday's goal is claimable until 24 hours after its window ended, the older one is refused as closed, and nothing is paid twice.
+- **GOALS-09** (ui): Given A player with 18 fireflies and a finished daily goal; when open Statistics, collect the goal, and later open the reward for the thirtieth; then Statistics shows the lantern and 18 of 30, a firefly flies from the coin into the lantern and the count becomes 19 of 30 only after the server confirms, and the reward page turns to night with every firefly out.
+- **GOALS-10** (integration): Given A player with 29 collected daily goals and some weekly ones; when collect one more daily goal and read the achievements twice; then progress is 29 of 30 before, the lantern and 50 coins arrive exactly once after, and the weekly goals do not count.
 
 ## FRIENDS: Friendship and social access
 
