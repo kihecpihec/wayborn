@@ -167,7 +167,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await shot(page, "S34-leading");
   // Review 01 to 04: Leagues holds the player and guild leagues under one switch.
   await page.getByRole("tab", { name: "Leagues", exact: true }).click();
-  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await page.getByTestId("frontier-overview").getByRole("tab", { name: "Guild", exact: true }).click();
   // S26: without a guild, the invitation to race as one.
   await expect(page.getByTestId("league-no-guild")).toContainText("Race as a guild");
   await shot(page,"S26-no-guild");
@@ -183,9 +183,9 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByTestId("league-tier-bronze")).toContainText("Move down");
   await shot(page,"F15-player-leagues");
   // No guild yet: the guild ladder marks no rank and shows no badge.
-  await page.getByRole("tab",{name:"Guild",exact:true}).click();
-  await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
-  await expect(page.getByTestId("league-tier-bronze")).not.toContainText("Current");
+  await page.getByTestId("frontier-leagues").getByRole("tab",{name:"Guild",exact:true}).click();
+  await expect(page.getByTestId("frontier-leagues").getByText("Current", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("league-tier-bronze")).toHaveAccessibleName("Bronze");
   await shot(page,"S24-guild-leagues-no-guild");
   await page.goBack();
   await page.getByText("Rules and rewards", { exact: true }).click();
@@ -216,8 +216,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByText("Legend",{exact:true})).toBeVisible();
   await expect(page.getByTestId("league-tier-gold")).toContainText("Current");
   await shot(page,"S24-ranks");
-  // The ladder card returns to its race.
-  await page.getByTestId("league-ladder-current").click();
+  await page.goBack();
   await expect(page.getByTestId("league-ranks")).toBeVisible();
   // S29: the contribution opens its own screen with your share of the guild total.
   await page.getByTestId("league-contribution").click();

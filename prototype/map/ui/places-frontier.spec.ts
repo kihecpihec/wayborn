@@ -402,3 +402,32 @@ test("The season, what a reset keeps, the history and the rules (37 to 40)", asy
   await open(page, "/frontier/rules?section=local", "frontier-rules");
   await shot(page, "40-standings");
 });
+
+test("You climb to a place you gained once; with Reduce Motion the mountain stands still", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const frames = async (reduceMotion: boolean) => {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+    try {
+      const page = await context.newPage();
+      const world = await start(page, { reduceMotion });
+      await open(page, "/frontier", "standings-own");
+      // The place gained while the board was away: the card starts below its place and arrives there.
+      world.local = board({ podium: [row(1, "Maja", 84), row(2, "Luka", 71), row(3, "Trailkeeper", 67)], rows: [row(4, "Tine", 66)], own: own({ rank: 3, points: 67, gap: 5 }) });
+      await frontier(page).getByRole("button", { name: "Refresh Frontier" }).click();
+      await expect(visible(page, "standings-own")).toContainText("5 pts to take 2nd");
+      await page.waitForTimeout(1_500);
+      // Above the plates and below the header: only the three players, the sky and the mountain.
+      const clip = { x: 0, y: 270, width, height: 100 };
+      const seen = new Set<string>();
+      for (let i = 0; i < 14; i += 1) {
+        seen.add((await page.screenshot({ clip })).toString("base64"));
+        await page.waitForTimeout(400);
+      }
+      return seen.size;
+    } finally {
+      await context.close();
+    }
+  };
+  expect(await frames(true)).toBe(1);
+  expect(await frames(false)).toBeGreaterThan(1);
+});
