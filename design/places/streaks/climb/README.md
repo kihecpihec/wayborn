@@ -19,6 +19,7 @@
 - **Day 30 is the moon.** It gives the space suit, the moon backdrop and 100 coins.
 - **A freeze holds a missed day.** The stone breaks, you freeze in the air and something that lives at that height brings you back. The stone keeps its ice.
 - **Without a freeze you fall back to the last coins you reached**, by parachute. From day 17 that is day 14. Coins that were paid are not paid again.
+- **Several missed days in a row** drop you one coin stop each: from day 17 to 14, then 10, then 7. Freezes are used first. Day 1 is the lowest you can fall.
 - **Coins, the 10% chance of a freeze, at most two, and the end of the day** stay as [agreed](../../../../docs/decisions/next.md). The freeze was called a wedge in the cairn.
 - **After day 30** the count goes on and a new climb starts from the next hill.
 
@@ -40,7 +41,6 @@
 
 ## Open
 
-1. How far several missed days in a row drop you.
-2. What the second and later moons give besides coins.
+- What the second and later moons give besides coins.
 
 [build_climb.py](build_climb.py) draws the picture, the suit and the views, [build_moves.py](build_moves.py) the jumps and the missed days, [build_mockups.py](build_mockups.py) the screens and [build_ride.py](build_ride.py) the ride.

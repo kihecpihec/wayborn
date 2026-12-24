@@ -371,7 +371,8 @@ Ismar's idea: "by day 30 you are up on space or on the moon and you get a cool r
 - **Day 30** gives the space suit and the moon backdrop, with the 100 coins.
 - **A freeze** holds a missed day, with its own animation for each height.
 - **Without a freeze** "you just fall back to the last coins you reached", not to the start. Coins that were paid are not paid again.
-- **Open:** how far several missed days in a row drop you.
+- **Several missed days in a row** drop you one coin stop each, for example 17, 14, 10. Ismar: "I agree with the proposed solution".
+- **Later:** Ismar wants the design saved now and the climb built later.
 
 Freezes, coins and the end of the day stay as in the entry below. STREAK gets its reviewed change before anything is built.
 
