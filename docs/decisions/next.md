@@ -340,7 +340,7 @@ Contract: [change 0057](../specifications/changes/0057-beta-unicorn-invites-scor
 - **Scoreboard** replaces the word Standings on every screen. Leagues keep their name.
 - **Invitations.** Friends who are in a guild are no longer on the page for inviting friends.
 - **Continue with Apple and with Google** are the same size. Apple draws its own label at 43% of the button's height, so the height is 44 pt, which Apple recommends, and Google's label follows at 19 pt.
-- **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day.
+- **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day. The app part is in the iOS beta (PR #103, update group `f954bed8-3b4f-461b-8902-1b1b5c5dba4d`), and the gift was then switched on: 8 players received the unicorn, 4 already had one.
 
 ### 24 December 2026 · Switching boards and new fonts
 
@@ -348,7 +348,7 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 
 - **Switch.** [Scoreboard and Leagues](../../design/places/frontier/switch/README.md) stand right above the tab bar and also change by swiping sideways. Local or National and Individual or Guild stay on top.
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
-- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day.
+- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
 
 ### 24 December 2026 · Frontier in the tab bar
 
