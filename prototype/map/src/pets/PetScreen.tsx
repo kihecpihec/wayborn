@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useEconomy } from "../economy/EconomyProvider";
 import { grouped } from "../economy/model";
 import { OfflineNotice } from "../economy/OfflineNotice";
@@ -19,6 +20,7 @@ import { useServerNow } from "./useServerNow";
 
 export function PetScreen() {
   const router = useRouter();
+  const openTab = useOpenTab();
   const economy = useEconomy();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,7 +117,7 @@ export function PetScreen() {
           <View style={styles.meadowActions}>
             {withYou ? (
               <>
-                <Button label="Go to map" icon="map" onPress={() => router.navigate("/")} style={[styles.action, styles.grow]} />
+                <Button label="Go to map" icon="map" onPress={() => openTab("/")} style={[styles.action, styles.grow]} />
                 {/* It can only stay at home once it is back. */}
                 <Button variant="secondary" label="Leave at home" disabled={!!away} loading={saving} onPress={() => void move(null)} style={[styles.action, styles.home]} />
               </>

@@ -4,6 +4,7 @@
 import React, { useState } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { signOutOnRequest } from "../auth/auth";
 import { revokePushOnSignOut } from "../social/pushRoute";
 import { largeSprite } from "../avatar/sprites";
@@ -23,6 +24,7 @@ import { signOutModel, type SignOutModel } from "./signOutModel";
 
 export function SignOutSheet() {
   const router = useRouter();
+  const openTab = useOpenTab();
   const { walks, session } = useWalkSession();
   const sync = useSync();
   const online = useOnline();
@@ -90,10 +92,7 @@ export function SignOutSheet() {
       error={error}
       afterSync={afterSync}
       onCancel={close}
-      onGoToMap={() => {
-        close();
-        router.navigate("/");
-      }}
+      onGoToMap={() => openTab("/")}
       onSync={() => void syncThenSignOut()}
       onSignOut={() => void signOut()}
     />

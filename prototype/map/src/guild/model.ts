@@ -68,6 +68,9 @@ export function contributionShares(roster: readonly Pick<RosterEntry, "areaM2">[
   return roster.map((r) => (most > 0 ? r.areaM2 / most : 0));
 }
 
+/** "6 members", "7.1 ha". */
+export const guildFacts = (guild: { members: number; areaM2: number }) => [`${guild.members} ${guild.members === 1 ? "member" : "members"}`, heldText(guild.areaM2)];
+
 export const heldText = (areaM2: number) => (areaM2 > 0 ? formatArea(areaM2) : "0 ha");
 
 /**

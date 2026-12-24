@@ -11,6 +11,7 @@ import { SheetModal } from "./SheetModal";
 import { haptics } from "./haptics";
 import { Icon } from "./Icon";
 import type { IconName } from "./icons";
+import { usePlaceTheme } from "./placeTheme";
 import { color, journeys } from "./tokens";
 
 export type SheetAction = { label: string; icon?: IconName; destructive?: boolean; onPress: () => void; testID?: string };
@@ -32,19 +33,22 @@ type ActionSheetProps = {
 
 export function ActionSheet({ title, actions, open, onClose, testID, children, footer, closeLabel = "Cancel", closeStyle, rowsStyle }: ActionSheetProps) {
   const bottom = useSafeAreaInsets().bottom;
+  // design/places guild 08 to 10: a place with its own sheets also has rows 53 pt apart and a filled close button.
+  const place = usePlaceTheme();
+  const own = place?.sheet;
   return (
-    <SheetModal open={open} scrim={journeys.actionSheetScrim} onRequestClose={onClose} onDismiss={onClose}>
+    <SheetModal open={open} scrim={own?.scrim ?? journeys.actionSheetScrim} onRequestClose={onClose} onDismiss={onClose}>
       {(sheet) => (
         <>
           <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
-          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(bottom, 34) + 23 }, sheet.style]} accessibilityViewIsModal testID={testID}>
+          <Animated.View style={[styles.sheet, { paddingBottom: Math.max(bottom, 34) + (own ? 0 : 23) }, own && { backgroundColor: own.background }, sheet.style]} accessibilityViewIsModal testID={testID}>
             <View {...sheet.handlers} style={styles.grip}>
-              <View style={styles.handle} />
+              <View style={[styles.handle, own && { backgroundColor: own.handle }]} />
             </View>
             <AppText variant="figure" align="center" accessibilityRole="header" numberOfLines={1} style={styles.title}>{title}</AppText>
             {children}
-            <View style={[styles.rows, rowsStyle]} accessibilityRole="menu">
-              {actions.map((action) => (
+            <View style={[styles.rows, own && styles.placeRows, rowsStyle]} accessibilityRole="menu">
+              {actions.map((action, i) => (
                 <Tap
                   key={action.label}
                   testID={action.testID}
@@ -55,25 +59,25 @@ export function ActionSheet({ title, actions, open, onClose, testID, children, f
                     onClose();
                     action.onPress();
                   }}
-                  style={styles.row}
+                  style={[styles.row, own && styles.placeRow]}
                 >
                   {action.icon ? (
-                    <View style={styles.icon}>
-                      <Icon name={action.icon} size={20} color={action.destructive ? color.danger : color.textSecondary} />
+                    <View style={[styles.icon, own && styles.placeIcon]}>
+                      <Icon name={action.icon} size={own ? 22 : 20} color={action.destructive ? color.danger : own ? place.icon : color.textSecondary} />
                     </View>
                   ) : (
                     <View style={styles.plain} />
                   )}
-                  <AppText variant="rewardTitle" tone={action.destructive ? "textDanger" : "textPrimary"} numberOfLines={1} style={styles.label}>
+                  <AppText variant={own ? "choiceTitle" : "rewardTitle"} tone={action.destructive ? "textDanger" : "textPrimary"} numberOfLines={1} style={[styles.label, own && styles.placeLabel]}>
                     {action.label}
                   </AppText>
-                  <View style={styles.rule} />
+                  {own ? i < actions.length - 1 && <View style={[styles.placeRule, { backgroundColor: place.separator }]} /> : <View style={styles.rule} />}
                 </Tap>
               ))}
             </View>
             {footer}
-            <Tap accessibilityRole="button" onPress={onClose} style={[styles.cancel, closeStyle]}>
-              <AppText variant="textAction" align="center">{closeLabel}</AppText>
+            <Tap accessibilityRole="button" onPress={onClose} style={[styles.cancel, own && [styles.placeCancel, { backgroundColor: place.button }], closeStyle]}>
+              <AppText variant={own ? "secondaryButton" : "textAction"} align="center">{closeLabel}</AppText>
             </Tap>
           </Animated.View>
         </>
@@ -98,4 +102,11 @@ const styles = StyleSheet.create({
   label: { flex: 1, lineHeight: 55 },
   rule: { position: "absolute", left: 0, right: 0, top: 56, height: 1, backgroundColor: journeys.rule },
   cancel: { minHeight: 44, justifyContent: "center", marginTop: 15 },
+  // From the sheet's top: rows from 76, 53 apart, 38 pt in; the close button 12 under them, 50 high, 34 above the edge.
+  placeRows: { marginTop: 9 },
+  placeRow: { height: 53, alignItems: "center" },
+  placeIcon: { width: 38, height: 22, paddingLeft: 0 },
+  placeLabel: { lineHeight: 22 },
+  placeRule: { position: "absolute", left: 38, right: 0, bottom: 0, height: 1 },
+  placeCancel: { minHeight: 50, borderRadius: 14, marginTop: 11 },
 });

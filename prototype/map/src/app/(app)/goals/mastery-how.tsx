@@ -1,3 +1,3 @@
-import { HowMasteryScreen } from "../../../../progression/MasteryScreens";
+import { HowMasteryScreen } from "../../../progression/MasteryScreens";
 
 export default HowMasteryScreen;

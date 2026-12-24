@@ -17,8 +17,12 @@ export type PlaceTheme = {
   track: string | null;
   /** Feature icons. */
   icon: string;
+  /** Fields without a rule, 48 pt tall and in the place's own quiet text (design/places guild 15, 26 and 27). */
+  plainFields?: boolean;
   /** Icons that start a row; without it they take the quiet text's colour. */
   rowIcon?: string;
+  /** A sheet that opens over the place; without it sheets stay navy. */
+  sheet?: { background: string; handle: string; scrim: string };
 };
 
 const navy: PlaceTheme = {
@@ -46,6 +50,11 @@ export const placeThemes = {
   campHeader: { background: places.dusk, separator: "#5a3a4a", textSecondary: "#e3c4c0", surface: places.dusk, button: "#6a4258", well: "#5a3a4a", track: "#5a3a4a", icon: "#ffd9b0" },
   /** The unicorn's meadow (design/places profile 23, 26, 27). */
   meadow: { background: places.meadow, separator: "#2d5a4c", textSecondary: "#cfe8d8", surface: "#1f4a40", button: "#2d5a4c", well: "#2d5a4c", track: "#2d5a4c", icon: "#ffd9b0", rowIcon: "#ffd9b0" },
+  /** The guild hall, the street outside and the workshop (design/places guild). */
+  hall: {
+    background: places.hall, separator: "#54303f", textSecondary: "#ddc2cc", surface: "#432a38", button: "#6b4055", well: "#5a3d4c", track: "#54303f",
+    icon: "#ffd9b0", rowIcon: "#ffd9b0", plainFields: true, sheet: { background: "#38202d", handle: "#8f6c7c", scrim: "#120a10b8" },
+  },
 } as const satisfies Record<string, PlaceTheme>;
 export type PlaceName = keyof typeof placeThemes;
 

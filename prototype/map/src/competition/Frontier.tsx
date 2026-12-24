@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { ActivityIndicator, Image, StyleSheet, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useFocusEffect, useLocalSearchParams, useNavigation, usePathname, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
-import { PushedScreen } from "../navigation/TabScreen";
+import { PushedScreen, TabScreen } from "../navigation/TabScreen";
 import { useEconomy } from "../economy/EconomyProvider";
 import { miniSprite, itemIcon } from "../avatar/sprites";
 import {
@@ -34,6 +34,7 @@ import { SceneShowcase } from "../showcase/SceneShowcase";
 import { GuildContribution, LeaguePanel, leagueRead } from "../scoreboard/LeaguePanel";
 import { LeagueLadder } from "../scoreboard/LeagueLadder";
 import { StandingsPanel } from "../scoreboard/StandingsPanel";
+import { CALM_PATHS } from "../navigation/tabs";
 import { SectionTabs } from "../scoreboard/StandingsPieces";
 import { scoreboardApi } from "../scoreboard/api";
 import { ordinal } from "../scoreboard/model";
@@ -216,14 +217,43 @@ function resetText(ms: number) {
     m = minutes % 60;
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`;
 }
+/** The Frontier tab (design/places navigation 1): Standings and Leagues. */
 export function FrontierScreen() {
-  const { page, id, season, mode, section: sectionParam, area } = useLocalSearchParams<{
-    page?: Page;
+  const navigation = useNavigation();
+  const path = usePathname();
+  const asked = useLocalSearchParams<{ section?: Section; area?: string }>();
+  const [section, setSection] = useState(asked.section);
+  const [area, setArea] = useState(asked.area);
+  // Another screen can ask for a board once (the guild's league, a browsed municipality); the request is cleared when honoured.
+  const request = asked.section ? `${asked.section} ${asked.area ?? ""}` : null;
+  const [honoured, setHonoured] = useState(request);
+  if (request !== honoured) {
+    setHonoured(request);
+    if (asked.section) {
+      setSection(asked.section);
+      setArea(asked.area);
+    }
+  }
+  useEffect(() => {
+    if (request) navigation.setParams({ section: undefined, area: undefined } as never);
+  }, [request, navigation]);
+  // A browsed municipality lasts until the player opens another tab; the tab then starts at home again.
+  if (area && !asked.section && path !== "/frontier" && CALM_PATHS.includes(path)) setArea(undefined);
+  return <Frontier view="overview" picked={section} pick={setSection} area={area} />;
+}
+/** Everything behind the tab: rules, history, a season, results. Pushed above the tabs. */
+export function FrontierPage() {
+  const { page } = useLocalSearchParams<{ page?: string }>();
+  if (!page || page === "overview" || !Object.hasOwn(names, page)) return <Redirect href="/frontier" />;
+  return <Frontier view={page as Page} />;
+}
+const noPick = () => undefined;
+function Frontier({ view, picked, pick = noPick, area }: { view: Page; picked?: Section; pick?: (section: Section) => void; area?: string }) {
+  const { id, season, mode, section: sectionParam } = useLocalSearchParams<{
     id?: string;
     season?: string;
     mode?: Board;
     section?: Section;
-    area?: string;
   }>();
   const standings = useStandingsAvailable();
   const account = useAccountId();
@@ -231,7 +261,6 @@ export function FrontierScreen() {
   const guildLeague = useRead(useCallback(() => leagueRead(account, true), [account]));
   const hasLeague = !!playerLeague.value && playerLeague.value.status !== "disabled";
   const sections = [...SCOPES.standings, ...SCOPES.leagues].filter((s) => hasLeague || s.value !== "league");
-  const [picked, pick] = useState<Section | undefined>();
   // The last scope of each group, so switching back keeps it.
   const [kept, keep] = useState<Partial<Record<Group, Section>>>({});
   const [refresh, setRefresh] = useState(0);
@@ -240,13 +269,12 @@ export function FrontierScreen() {
       ? undefined
       : !standings
         ? "guilds"
-        : (picked ?? (sectionParam && sections.some((s) => s.value === sectionParam) ? sectionParam : "local"));
-  const view = page && Object.hasOwn(names, page) ? page : "overview";
+        : (picked && sections.some((s) => s.value === picked) ? picked : "local");
   const router = useRouter();
   const api = useApi();
   const go = (page: Page, round?: string, number?: number, mode?: Board) =>
     router.push({
-      pathname: "/frontier",
+      pathname: "/frontier/[page]",
       params: {
         page,
         ...(round && { id: round }),
@@ -371,17 +399,10 @@ export function FrontierScreen() {
   const rulesTitle =
     sectionParam === "guilds" ? "Guild league rules" : sectionParam === "league" ? "League rules" : sectionParam === "local" || sectionParam === "national" ? "Standings rules" : names.rules;
   const boardTitle = boardMode === "guild" ? "Guild standings" : "Individual standings";
-  return (
-    <PushedScreen
-      title={view === "rules" ? rulesTitle : view === "board" ? boardTitle : names[view]}
-      testID={"frontier-" + view}
-      onBack={() => router.back()}
-      wordmark={(view === "overview" && !!standings) || view === "contribution" || view === "leagues"}
-      accessory={
-        view === "leagues" ? (
+  const accessory = view === "leagues" ? (
           // F15/S24: the rules of the ladder shown.
           <HeaderIconButton icon="info" accessibilityLabel="Rules"
-            onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: sectionParam === "guilds" ? "guilds" : "league" } })} />
+            onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: sectionParam === "guilds" ? "guilds" : "league" } })} />
         ) : view !== "overview" ? undefined : standings ? (
           // design/journeys S01: refresh and the rules of the open section, 55 pt apart.
           <View style={styles.headerActions}>
@@ -400,15 +421,15 @@ export function FrontierScreen() {
               icon="info"
               size={21}
               accessibilityLabel="Rules"
-              onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: section ?? "local" } })}
+              onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: section ?? "local" } })}
             />
           </View>
         ) : (
           // design/journeys 52: the guild race explains itself from the header.
           <HeaderIconButton icon="info" accessibilityLabel="Rules and rewards" onPress={() => go("rules")} />
-        )
-      }
-    >
+        );
+  const body = (
+    <>
       {!data ? (
         <Waiting failed={data === null} reload={read.reload} />
       ) : view === "overview" ? (
@@ -507,6 +528,18 @@ export function FrontierScreen() {
           />
         </Rise>
       )}
+    </>
+  );
+  if (view === "overview") return <TabScreen title="Frontier" testID="frontier-overview" headerAccessory={accessory}>{body}</TabScreen>;
+  return (
+    <PushedScreen
+      title={view === "rules" ? rulesTitle : view === "board" ? boardTitle : names[view]}
+      testID={"frontier-" + view}
+      onBack={() => (router.canGoBack() ? router.back() : router.replace("/frontier"))}
+      wordmark={view === "contribution" || view === "leagues"}
+      accessory={accessory}
+    >
+      {body}
     </PushedScreen>
   );
 }

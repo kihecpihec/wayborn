@@ -1,30 +1,42 @@
-// Create guild (GLD-03, design/journeys U04) and, for the Leader, Edit guild (U05: the same form; the name is fixed after
-// creation, D26 point 3). Six original pixel emblems. The description is one line, as the shared text field is single-line.
+// The banner workshop (design/places guild 26 to 28): create a guild and, for the Leader, edit it with the same form; the
+// name is fixed after creation (D26 point 3). The banner on the frame shows the chosen emblem. The description is one line.
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, Button, Segmented, TextField, LoadingText, Tap, color, haptics } from "../ui";
-import { OfflineNotice } from "../social/parts";
+import { FireMessage } from "../activity/FireMessage";
+import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
+import { AppText, Button, Segmented, TextField, LoadingText, Tap, color, haptics, placeThemes } from "../ui";
 import { Emblem } from "./parts";
 import { useGuild } from "./GuildProvider";
 import { createMessage, EMBLEMS, MAX_DESCRIPTION, nameProblem, OFFLINE_NOTE } from "./model";
+import { UNDER, guildGround, workshopArt } from "./scenes";
 import type { EmblemId, JoinPolicy } from "./types";
 
 export function CreateGuildScreen({ editing = false }: { editing?: boolean }) {
   const router = useRouter();
   const { state, status, refresh } = useGuild();
   const title = editing ? "Edit guild" : "Create guild";
-  if (!state && status === "offline") return <PushedScreen title={title} testID="create-guild-screen" onBack={() => router.back()}><OfflineNotice what="guilds" retry={() => void refresh()} /></PushedScreen>;
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/guild"));
+  if (!state && status === "offline")
+    return (
+      <PushedScreen place="hall" title={title} testID="create-guild-screen" onBack={back}>
+        <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load guilds." style={{ marginHorizontal: -20 }} action={<Button icon="retry" label="Try again" onPress={() => void refresh()} />} />
+      </PushedScreen>
+    );
   // Opened before the guild has loaded (a cold start or a deep link): fill the form only once it arrives.
-  if (editing && !state?.guild) return <PushedScreen title={title} testID="create-guild-screen" onBack={() => router.back()}><LoadingText /></PushedScreen>;
+  if (editing && !state?.guild) return <PushedScreen place="hall" title={title} testID="create-guild-screen" onBack={back}><LoadingText /></PushedScreen>;
   return <GuildForm key={editing ? state?.guild?.id : "new"} editing={editing} />;
 }
 
 function GuildForm({ editing }: { editing: boolean }) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const { api, state, refresh } = useGuild();
   const current = state?.guild;
+  const title = editing ? "Edit guild" : "Create guild";
+  const back = () => (router.canGoBack() ? router.back() : router.replace("/guild"));
   const [name, setName] = useState(editing ? (current?.name ?? "") : "");
   const [description, setDescription] = useState(editing ? (current?.description ?? "") : "");
   const [emblem, setEmblem] = useState<EmblemId>(editing ? (current?.emblem ?? "heron") : "heron");
@@ -60,7 +72,7 @@ function GuildForm({ editing }: { editing: boolean }) {
       if (result?.status === "ok") {
         haptics.confirmed();
         await refresh();
-        return router.back();
+        return back();
       }
       return setError(result ? "Check the description and try again." : OFFLINE_NOTE);
     }
@@ -70,94 +82,81 @@ function GuildForm({ editing }: { editing: boolean }) {
     if (result.status === "ok") {
       haptics.confirmed();
       await refresh();
-      return router.replace("/guild");
+      return openTab("/guild");
     }
     if (result.status === "taken") setChecked({ name, status: "taken" });
     setError(createMessage(result.status, result.waitMs));
   };
 
+  const wait = !editing && !!state && state.waitMs > 0;
   return (
-    <PushedScreen title={editing ? "Edit guild" : "Create guild"} testID="create-guild-screen" onBack={() => router.back()}>
-      <View style={styles.crest} accessible accessibilityRole="image" accessibilityLabel={`${EMBLEMS.find((e) => e.id === emblem)?.label ?? ""} emblem`}>
-        <Emblem id={emblem} width={(92 * 16) / 19} />
-      </View>
-      <View style={styles.emblems} accessibilityRole="radiogroup" accessibilityLabel="Emblem">
-        {EMBLEMS.map((e) => (
-          <Tap press="control"
-            key={e.id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: emblem === e.id }}
-            accessibilityLabel={`${e.label} emblem`}
-            onPress={() => {
-              haptics.selection();
-              setEmblem(e.id);
-            }}
-            style={[styles.emblem, emblem === e.id && styles.emblemOn]}
-            testID={`emblem-${e.id}`}
-          >
-            <Emblem id={e.id} width={(36 * 16) / 19} />
-          </Tap>
-        ))}
-      </View>
-      <View style={styles.name}>
-        {editing ? (
-          // design/journeys U05: "Guild name | Fixed"; a guild's name cannot change (D26 point 3).
-          <View style={styles.fixed} accessible accessibilityLabel="Guild name, fixed">
-            <AppText variant="fieldTitle" tone="textSecondary">Guild name</AppText>
-            <View style={styles.fixedRule} />
-            <AppText variant="fieldTitle" tone="textSecondary">Fixed</AppText>
+    <PlaceScreen testID="create-guild-screen" place="hall" headerPlace="hall" ground={guildGround} art={workshopArt(emblem)} header={<PlaceNavHeader title={title} onBack={back} />}>
+      {(bottom) => (
+        <UnderScene from={UNDER.workshop} headerEnd={100} bottom={bottom}>
+          <View style={styles.emblems} accessibilityRole="radiogroup" accessibilityLabel="Emblem">
+            {EMBLEMS.map((e) => {
+              const on = emblem === e.id;
+              return (
+                <Tap key={e.id} press="control" testID={`emblem-${e.id}`} accessibilityRole="radio" accessibilityState={{ checked: on, selected: on }} aria-checked={on} accessibilityLabel={`${e.label} emblem`}
+                  onPress={() => {
+                    haptics.selection();
+                    setEmblem(e.id);
+                  }}
+                  style={[styles.emblem, on && styles.emblemOn]}>
+                  <Emblem id={e.id} width={32} />
+                </Tap>
+              );
+            })}
           </View>
-        ) : null}
-        <TextField
-          label="Guild name"
-          hideLabel={editing}
-          value={name}
-          onChangeText={setName}
-          editable={!editing}
-          fixed={editing}
-          maxLength={24}
-          autoCapitalize="words"
-          autoCorrect={false}
-          valid={!editing && available === "ok"}
-          helper={!editing && helper.tone === "error" ? helper : undefined}
-          testID="guild-name"
-        />
-      </View>
-      <View style={styles.description}>
-        <TextField
-          label="Description"
-          value={description}
-          onChangeText={(t) => setDescription(t.slice(0, MAX_DESCRIPTION))}
-          maxLength={MAX_DESCRIPTION}
-          testID="guild-description"
-        />
-      </View>
-      <AppText variant="rowTitle" tone="textSecondary" style={styles.joining}>Joining</AppText>
-      <Segmented<JoinPolicy>
-        label="Joining"
-        value={policy}
-        onChange={setPolicy}
-        options={[{ value: "request", label: "By request" }, { value: "open", label: "Open to all" }]}
-      />
-      {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
-      <View style={styles.action}>
-        <Button variant="primary" label={editing ? "Save changes" : "Create guild"} icon="flag" disabled={!ready || busy || (!editing && state?.waitMs ? state.waitMs > 0 : false)} loading={busy} onPress={() => void submit()} testID="guild-create-submit" />
-      </View>
-    </PushedScreen>
+          <View style={styles.label}>
+            <AppText variant="rowTitle" tone="textSecondary">Guild name</AppText>
+            {editing ? <AppText variant="noteLine" tone="textSecondary">Can’t be changed</AppText> : null}
+          </View>
+          <TextField
+            label="Guild name"
+            hideLabel
+            value={name}
+            onChangeText={setName}
+            editable={!editing}
+            fixed={editing}
+            errorIcon
+            maxLength={24}
+            autoCapitalize="words"
+            autoCorrect={false}
+            valid={!editing && available === "ok"}
+            helper={!editing && helper.tone !== "info" ? helper : undefined}
+            testID="guild-name"
+          />
+          <View style={styles.label}><AppText variant="rowTitle" tone="textSecondary">Description</AppText></View>
+          <TextField
+            label="Description"
+            hideLabel
+            value={description}
+            onChangeText={(t) => setDescription(t.slice(0, MAX_DESCRIPTION))}
+            maxLength={MAX_DESCRIPTION}
+            testID="guild-description"
+          />
+          <View style={styles.label}><AppText variant="rowTitle" tone="textSecondary">Joining</AppText></View>
+          <Segmented<JoinPolicy>
+            label="Joining"
+            value={policy}
+            onChange={setPolicy}
+            options={[{ value: "request", label: "By request" }, { value: "open", label: "Open to all" }]}
+          />
+          {error && error !== helper.text ? <AppText accessibilityLiveRegion="polite" tone="textDanger" style={styles.error}>{error}</AppText> : null}
+          <Button waiting label={editing ? "Save changes" : "Create guild"} icon="flag" disabled={!ready || wait} loading={busy} onPress={() => void submit()} testID="guild-create-submit" style={styles.action} />
+        </UnderScene>
+      )}
+    </PlaceScreen>
   );
 }
 
-// design/journeys U04, U05 (screen y): the chosen crest at 120 (92 tall), the six emblems 239 (52 × 54, 7 apart), the
-// name label 326 and its field 356, the description 435, "Joining" 549, the switch 589 and the action 735.
+// The frame's y: the emblems 284 (52 x 54), the name's label 352 and its field 378, 48 high; 26 between a field and the next label.
 const styles = StyleSheet.create({
-  crest: { alignItems: "center", marginTop: 9 },
-  emblems: { flexDirection: "row", gap: 7, marginTop: 17 },
-  emblem: { width: 52, height: 54, borderRadius: 13, alignItems: "center", justifyContent: "center", backgroundColor: color.surfaceRaised },
-  emblemOn: { backgroundColor: color.surfaceSelected },
-  name: { marginTop: 21 },
-  fixed: { flexDirection: "row", alignItems: "center", marginLeft: 3, marginBottom: 8 },
-  fixedRule: { width: 1, height: 14, marginHorizontal: 10, backgroundColor: color.textSecondary, opacity: 0.52 },
-  description: { marginTop: 15 },
-  joining: { marginTop: 20, marginLeft: 3, lineHeight: 30 },
-  action: { marginTop: "auto", marginBottom: -3, paddingTop: 12 },
+  emblems: { flexDirection: "row", justifyContent: "space-between", marginTop: 4 },
+  emblem: { width: 52, height: 54, borderRadius: 13, borderWidth: 2, borderColor: placeThemes.hall.surface, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.hall.surface },
+  emblemOn: { backgroundColor: placeThemes.hall.button, borderColor: color.accent },
+  label: { minHeight: 21, marginTop: 12, marginBottom: 5, paddingHorizontal: 2, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  error: { marginTop: 12 },
+  action: { marginTop: 24 },
 });

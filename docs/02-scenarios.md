@@ -16,7 +16,7 @@ Given/When/Then cases live in [Feature specifications](specifications/FEATURES.m
 11. Notification → current territory/event detail, preserving any active recording.
 12. Season reset → new ownership competition without losing lifetime discovery or inventory.
 
-Map, Activity, Guild, Goals and Profile are primary tabs. Notifications and shop are
+Map, Activity, Frontier, Guild and Profile are primary tabs. Goals opens from the Map. Notifications and shop are
 secondary destinations. Empty states, denied permissions, revoked sessions, offline
 operation and reduced motion are part of the behavior, not optional polish.
 

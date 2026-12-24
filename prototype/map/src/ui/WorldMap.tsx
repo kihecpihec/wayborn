@@ -97,6 +97,22 @@ export function MapCountdownPill({ label, icon = "hourglass", onPress, accessibi
   );
 }
 
+/** design/places navigation 3: Goals, under the level chip, with the rewards that are ready to collect. */
+export function MapGoalsPill({ ready, onPress, testID }: { ready: number; onPress: () => void; testID?: string }) {
+  return (
+    <Tap testID={testID} accessibilityRole="button" accessibilityLabel={ready ? `Goals, ${ready} ${ready === 1 ? "reward" : "rewards"} ready to collect` : "Goals"}
+      hitSlop={2} press="control" style={mapStyles.goals}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }}>
+      <Icon name="flag" size={18} color={color.accent} />
+      <AppText variant="stubTitle" chrome numberOfLines={1}>Goals</AppText>
+      {ready ? <View style={mapStyles.goalsReady}><AppText variant="noteKicker" tone="textOnGold" chrome>{String(ready)}</AppText></View> : null}
+    </Tap>
+  );
+}
+
 /** design/journeys 05 "Map control": a 46 pt navy circle (94%) with a 22 pt icon, 48 pt to touch. */
 export function MapRoundButton({ icon, accessibilityLabel, onPress, testID }: {
   icon: IconName;
@@ -204,6 +220,9 @@ const mapStyles = StyleSheet.create({
     gap: 7,
     backgroundColor: journeys.mapPill,
   },
+  // design/places navigation 3: 44 pt tall, the count a 24 by 22 pt gold pill.
+  goals: { height: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: journeys.mapPill },
+  goalsReady: { minWidth: 24, height: 22, borderRadius: 11, paddingHorizontal: 6, alignItems: "center", justifyContent: "center", backgroundColor: color.accent },
   round: {
     width: 46,
     height: 46,

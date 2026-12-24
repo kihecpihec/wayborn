@@ -5,6 +5,7 @@
 import React, { useMemo, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { zoneInStars } from "../activity/constellation";
 import { FireMessage } from "../activity/FireMessage";
 import { ZoneInSky } from "../activity/PixelSky";
@@ -34,6 +35,7 @@ export function InboxScreen() {
 
 function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (filter: InboxFilter) => void}) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const { api, unread, setUnread, refreshUnread } = useSocial();
   const view = useLoad(() => api.inbox(filter), filter);
   const [read, setRead] = useState<Set<string>>(new Set());
@@ -65,17 +67,17 @@ function InboxList({filter,changeFilter}: {filter: InboxFilter; changeFilter: (f
       } else setNote("Couldn’t mark this notification as read.");
     });
     if (event.kind === "territory_loss") router.push({ pathname: "/inbox/[id]", params: { id: event.id } });
-    else if (event.kind === "territory_reset") router.push({pathname:"/frontier",params:{page:"reset"}});
+    else if (event.kind === "territory_reset") router.push({pathname: "/frontier/[page]", params: { page:"reset"}});
     // NOTIFY-13: a season start opens the Frontier; its own screen showed once already.
-    else if (event.kind === "season_start") router.push("/frontier");
+    else if (event.kind === "season_start") openTab("/frontier");
     else if (event.kind === "pet_back") {
       requestPetSheet();
-      router.navigate("/");
+      openTab("/");
     }
-    else if (event.competitionId) router.push({pathname:"/frontier",params:{page:"results",id:event.competitionId}});
-    else if (event.kind.startsWith("guild_")) router.navigate("/guild");
+    else if (event.competitionId) router.push({pathname: "/frontier/[page]", params: { page:"results",id:event.competitionId}});
+    else if (event.kind.startsWith("guild_")) openTab("/guild");
     // FEED-12: a shared adventure opens on its story in Activity › Friends (J08 once it is gone).
-    else if (event.kind === "friend_share" && event.expeditionId) router.navigate({ pathname: "/activity", params: { view: "friends", story: event.expeditionId } });
+    else if (event.kind === "friend_share" && event.expeditionId) openTab({ pathname: "/activity", params: { view: "friends", story: event.expeditionId } });
     else if (event.actor) router.push({ pathname: "/players/[name]", params: { name: event.actor } });
   };
   const respond = async (event: InboxEvent, accept: boolean) => {
@@ -167,6 +169,7 @@ function EventRow({ event, onOpen, onRespond }: { event: InboxEvent; onOpen: () 
 /** SOC-02: what changed, who holds it now and what stays yours. Shows the ground as it is now, not as it was. */
 export function LossDetailScreen({ id }: { id: string }) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const { api, setUnread } = useSocial();
   const view = useLoad(() => api.lossDetail(id), id);
   const detail = view.data && view.data.status === "ok" ? view.data : null;
@@ -190,7 +193,7 @@ export function LossDetailScreen({ id }: { id: string }) {
   const showOnMap = () => {
     if (!framing) return;
     requestMapFocus(framing);
-    router.navigate("/");
+    openTab("/");
   };
   const owner = detail?.cells.find(([, name]) => name)?.[1] ?? null;
   // The event's own area counts ground the player never revealed too; the cells are only the revealed part.

@@ -1012,8 +1012,10 @@ test("Page 08: Mastery while recording (58)", async ({ page }) => {
     await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible({ timeout: 30_000 });
     await record(page);
     await page.waitForTimeout(3_000);
-    await page.getByRole("tab", { name: "Goals", exact: true }).click();
-    await page.getByRole("tab", { name: "Mastery", exact: true }).click();
+    // During an adventure Goals opens from the collection; the Map shows the adventure's own controls.
+    await page.getByRole("tab", { name: "Profile", exact: true }).click();
+    await page.getByTestId("open-collection").click();
+    await page.getByTestId("open-mastery-gear").click();
     await expect(page.getByTestId("mastery-recording")).toBeVisible();
     await shot(page, "58");
   } finally {
@@ -1337,11 +1339,11 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
     await expect(page.getByTestId("guild-about-sheet")).toBeVisible();
     await expect(page.getByTestId("guild-about-sheet")).toContainText(/3\s*Walkers/);
   };
-  const selected = (tab: "members" | "territory") => expect(page.getByTestId(`guild-${tab}-tab`)).toHaveAttribute("aria-selected", "true");
+  const inHall = () => expect(page.getByTestId("guild-league")).toBeVisible();
   try {
-    // Officer: Members (01), About Heron (02), Report (03) and Leave (04) from the header.
+    // Officer: the hall (design/places guild 01), About Heron (02), Report (03) and Leave (04) from the header.
     await goals(page, "/guild", "guild-screen");
-    await expect(page.getByTestId("request-Nika")).toBeVisible();
+    await expect(page.getByTestId("guild-requests-row")).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "G01");
     await about();
@@ -1356,19 +1358,14 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
     await expect(confirm()).toContainText("You’ll need to wait 24 hours before joining or creating another guild.");
     await shot(page, "G04");
     await cancel();
-    await selected("members");
-    // Territory (13) and the same sheet over it (14); Done returns to Territory.
-    await page.getByTestId("guild-territory-tab").click();
+    await inHall();
+    // Territory (13) has its own page; the sheet belongs to the hall.
+    await page.getByTestId("guild-territory").click();
     await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "G13");
-    await about();
-    await shot(page, "G14");
-    await page.getByTestId("guild-about-sheet").getByRole("button", { name: "Done" }).click();
-    await selected("territory");
-    // A link to the viewer's own guild opens the Guild tab, never a second copy of it.
-    await goals(page, `/guild/${heron}?tab=territory`, "guild-screen");
-    await selected("territory");
+    // A link to the viewer's own guild opens its own page or the hall, never its door.
+    await goals(page, `/guild/${heron}?tab=territory`, "guild-territory-screen");
     await expect(page.getByTestId("guild-detail-screen")).toHaveCount(0);
     await goals(page, `/guild/${heron}`, "guild-screen");
     await expect(page.getByTestId("guild-about-sheet")).toBeVisible();
@@ -1378,7 +1375,7 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
          delete from guild_requests where user_id = '${nika}'; delete from guild_members where user_id = '${eva}';
          insert into guild_members(user_id,guild_id,role,specialization) values ('${nika}','${heron}','member','walker')`);
     await capture(nika, gridDisk(latLngToCell(-40 + Math.random() * 6, -150 + Math.random() * 300, 11), 1));
-    await goals(page, "/guild", "guild-screen");
+    await goals(page, "/guild/members", "guild-members-screen");
     await expect(page.getByTestId("member-Nika")).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "G09");
@@ -1393,31 +1390,26 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
     await expect(confirm()).toContainText("Luka will have to wait 24 hours before joining or creating another guild.");
     await shot(page, "G12");
     await cancel();
-    // The leader's sheet: Edit, Report, Disband and how to leave (15), then Report (16).
+    // The leader's sheet: Edit, Report, Disband and how to leave (15), then Report (16) and Disband (08).
+    await goals(page, "/guild", "guild-league");
     await about();
     await expect(page.getByRole("menuitem", { name: "Leave guild" })).toHaveCount(0);
-    await expect(page.getByTestId("guild-about-sheet")).toContainText("To leave, open a member’s menu and choose Make Leader.");
+    await expect(page.getByTestId("guild-about-sheet")).toContainText("To leave, open a member’s options and choose Make Leader.");
     await shot(page, "G15");
     await page.getByTestId("guild-about-sheet").getByRole("button", { name: "Done" }).click();
-    await selected("members");
-    // Territory (05), its sheet (06), Report (16) and Disband (08).
-    await page.getByTestId("guild-territory-tab").click();
-    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
-    await page.waitForTimeout(1_500);
-    await shot(page, "G05");
+    await inHall();
     await about();
-    await shot(page, "G06");
     await page.getByRole("menuitem", { name: "Report guild" }).click();
     await expect(page.getByTestId("guild-report-sheet")).toBeVisible();
     await shot(page, "G16");
     await page.getByTestId("guild-report-sheet").getByRole("button", { name: "Cancel" }).click();
-    await selected("territory");
+    await inHall();
     await about();
     await page.getByRole("menuitem", { name: "Disband guild" }).click();
     await expect(confirm()).toContainText("All members will lose their membership.");
     await shot(page, "G08");
     await cancel();
-    await selected("territory");
+    await inHall();
 
     await about();
     await page.getByRole("menuitem", { name: "Edit guild" }).click();
@@ -1568,32 +1560,32 @@ test("Page 14: Seasons and legacy rounds (52, F05, F06, F08, F10, F11, F12, F13,
   await expect(page.getByText("Guild race", { exact: true })).toBeVisible();
   await shot(page, "52");
   await page.unroute("**/rest/v1/rpc/scoreboard_settings");
-  await frontier(`?page=board&id=${id}`, "frontier-board");
+  await frontier(`/board?id=${id}`, "frontier-board");
   await shot(page, "F05");
-  await frontier(`?page=board&id=${id}&mode=walk`, "frontier-board");
+  await frontier(`/board?id=${id}&mode=walk`, "frontier-board");
   await shot(page, "F06");
-  await frontier(`?page=members&id=${id}`, "frontier-members");
+  await frontier(`/members?id=${id}`, "frontier-members");
   await shot(page, "F08");
   await goals(page, "/frontier-visibility", "frontier-visibility");
   await shot(page, "F10");
-  await frontier("?page=rules&section=league", "frontier-rules");
+  await frontier("/rules?section=league", "frontier-rules");
   await shot(page, "F11");
-  await frontier("?page=rules&section=local", "frontier-rules");
+  await frontier("/rules?section=local", "frontier-rules");
   await shot(page, "F12");
-  await frontier("?page=rules&section=guilds", "frontier-rules");
+  await frontier("/rules?section=guilds", "frontier-rules");
   await shot(page, "F13");
-  await frontier("?page=reset", "frontier-reset");
+  await frontier("/reset", "frontier-reset");
   await shot(page, "F02");
-  await frontier("?page=gear&season=1", "frontier-gear");
+  await frontier("/gear?season=1", "frontier-gear");
   await shot(page, "F03");
   // Scoring closes, then the 24-hour review releases the round and its rewards.
   await tick(3_700_000);
   await tick(26 * 3_600_000);
-  await frontier(`?page=results&id=${id}`, "frontier-results");
+  await frontier(`/results?id=${id}`, "frontier-results");
   await shot(page, "F07");
-  await frontier(`?page=reward&id=${id}`, "frontier-reward");
+  await frontier(`/reward?id=${id}`, "frontier-reward");
   await shot(page, "F09");
-  await frontier("?page=history", "frontier-history");
+  await frontier("/history", "frontier-history");
   await shot(page, "F04");
   // F01: an official season (synthetic, one week) whose ownership resets in 2 d 6 h; removed afterwards.
   const ends = Date.now() + (2 * 24 + 6) * 3_600_000 + 120_000;
@@ -1601,7 +1593,7 @@ test("Page 14: Seasons and legacy rounds (52, F05, F06, F08, F10, F11, F12, F13,
   const season = sql(`insert into seasons(kind,number,name,starts_at,claims_from,first_round_at,ends_at,rounds,round_seconds,status)
     values ('official',1,'Dawnwatch','${first}','${first}','${first}','${new Date(ends).toISOString()}',1,604800,'scheduled') returning id`).split("\n")[0];
   try {
-    await frontier(`?page=season&season=${season}`, "frontier-season");
+    await frontier(`/season?season=${season}`, "frontier-season");
     await shot(page, "F01");
   } finally {
     sql(`delete from seasons where id = ${season}`);
@@ -1617,7 +1609,7 @@ test("Page 14: Player league without a seat (F14)", async ({ page }) => {
   sql("insert into competition_settings values ('test_controls', 'on') on conflict do nothing");
   const me = await newPlayer(page, "Trailkeeper");
   const round = await seat(me, null);
-  await goals(page, "/frontier?page=leagues&section=league", "frontier-leagues");
+  await goals(page, "/frontier/leagues?section=league", "frontier-leagues");
   await expect(page.getByText("Players enter automatically. Your rank isn’t available yet.")).toBeVisible();
   await expect(page.getByTestId("league-ladder-current")).toHaveCount(0);
   await shot(page, "F15-unavailable");
@@ -1803,7 +1795,7 @@ test("Page 16: Beta competition rules (F16, F17, F18)", async ({ page }) => {
   expect(error).toBeNull();
   created.push(id);
   expect((await admin.rpc("competition_tick", { p_now: new Date().toISOString(), p_competition: id })).error).toBeNull();
-  await goals(page, "/frontier?page=rules", "frontier-rules");
+  await goals(page, "/frontier/rules", "frontier-rules");
   await expect(page.getByTestId("rules-scoring")).toContainText("BETA PRESEASON");
   await shot(page, "F16");
   await page.getByText("Schedule", { exact: true }).click();
@@ -2369,13 +2361,15 @@ test("Frontier F4: Guild home and Find a guild (S21, review 05, 06)", async ({ p
     await capture(luka, ground.slice(0, 20));
     await capture(me, ground.slice(20), ground);
     await goals(page, "/guild", "guild-screen");
-    // Frontier review 05: Members under the crest, with Nika's request and the roster in place.
+    // design/places guild 01 and 07: the request waits in the hall and is answered on Members.
+    await page.getByTestId("guild-requests-row").click();
     await expect(page.getByTestId("guild-requests")).toBeVisible();
     await expect(page.getByText("6 members", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "R05");
-    // Review 06: Territory in place, only revealed ground.
-    await page.getByTestId("guild-territory-tab").click();
+    // Only revealed ground.
+    await page.goBack();
+    await page.getByTestId("guild-territory").click();
     await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "R06");

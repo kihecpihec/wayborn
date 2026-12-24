@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { AppText as T, FlatRow, Icon, LeagueBadge, Segmented, Tap, color, journeys } from "../ui";
 import type { League } from "./LeaguePanel";
@@ -24,6 +25,7 @@ export function LeagueLadder({
   initial: Ladder;
 }) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const [ladder, setLadder] = useState<Ladder>(initial);
   const data = ladder === "guild" ? guild : player;
   const current = confirmedTier(data);
@@ -50,7 +52,7 @@ export function LeagueLadder({
           accessibilityRole="button"
           accessibilityLabel={[name, current.name, live ? `Round ${data!.round} of ${data!.rounds}` : null].filter(Boolean).join(", ")}
           accessibilityHint="Opens this league race"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace({ pathname: "/frontier", params: { section } }))}
+          onPress={() => openTab({ pathname: "/frontier", params: { section } })}
           style={styles.card}
         >
           <Image
@@ -121,7 +123,7 @@ export function LeagueLadder({
           height={57}
           title={ladder === "guild" ? "How guilds move up" : "How players move up"}
           icon="help"
-          onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section } })}
+          onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section } })}
         />
       </View>
     </View>

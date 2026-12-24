@@ -120,14 +120,17 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
 test('GOALS-05: completed goals are collected once and shown in the history', async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await register(page);
-  await tab(page, 'Goals');
+  await home(page).getByTestId('map-goals').click();
   const goals = page.getByTestId('goals-screen');
   await expect(goals.getByTestId('goal-daily_distance')).toContainText('0%');
   await expect(goals.getByTestId('goal-daily_distance')).toContainText(/\d+[hdm][^·]* left/);
   await shot(page, 'goals-empty');
 
   await walk(await userId(email));
-  await reopen(page, 'Goals');
+  await page.goto('/');
+  // The Map counts what is ready to collect (design/places navigation 3).
+  await expect(home(page).getByTestId('map-goals')).toHaveAccessibleName(/^Goals, \d+ rewards? ready to collect$/, { timeout: 30_000 });
+  await home(page).getByTestId('map-goals').click();
   // A finished goal comes loose with its own Collect button (design/places goals 03).
   await expect(goals.getByTestId('collect-daily_distance')).toBeVisible();
   await expect(goals.getByTestId('collect-daily_places')).toBeVisible();

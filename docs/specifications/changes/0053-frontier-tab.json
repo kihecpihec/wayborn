@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "NAV",
+      "before": "829ce359cea51cc0f45fdffb7ff8850f03a174ad211ca7c9a26b8cb579aca746",
+      "after": "cc2ebb4d4b6856514c252747dd54364e2b3552288284f37145e45b6fb3bd91dd",
+      "rationale": "Ismar, 24 December 2026: \"I agree with the first option, that goals go on the Map screen\". Frontier is where players compete, so it gets the middle tab. Android has no room for a sixth tab and iPhone would hide it behind More.",
+      "impact": "Replaces the Goals tab with Frontier. Goals opens from the idle Map and stands above the tabs with a back button. NAV-04 and NAV-06 name the new tabs. During an adventure the Map shows its own controls, so Goals has no button there.",
+      "review": "Check that no screen opens a second copy of the tabs, that the count matches the rewards on the board, and that recording continues on every tab."
+    },
+    {
+      "feature": "SCOREBOARD",
+      "before": "a35ce24c46d53be69a83e74355e3682807d077fd8a92ffa983ce56169f13c41e",
+      "after": "2e83581c4b15ca8b1739bb9bf499ce87b74fba2beb37796ba9e6e82f39a85c00",
+      "rationale": "Follows the new tab (NAV, same pull request).",
+      "impact": "Removes \"under Guild\" and \"No new tab\". Boards, scoring, visibility and all cases stay.",
+      "review": "Check that a player without a guild can open Frontier and that a browsed municipality still opens on Local."
+    },
+    {
+      "feature": "LEAGUES",
+      "before": "0f17e3bc30bb46d5478d6165aae24e8f65ce8f2008fb701c290f99b37f68c7d8",
+      "after": "f6b59df88e705bcac057f4d4ba974f918582f2899ae613dd101f4ee8606d4be6",
+      "rationale": "Follows the new tab (NAV, same pull request) and the approved guild hall, where a card replaces the Go to Frontier button.",
+      "impact": "The hall shows the place and the points to the next one from the league view that Frontier already reads. Ranks, tiers and all cases stay.",
+      "review": "Check that the card never states a place the server did not confirm: no seat, in review, not placed and no answer."
+    }
+  ]
+}

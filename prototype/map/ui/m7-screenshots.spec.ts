@@ -121,9 +121,10 @@ test('M7 screenshots', async ({ page }) => {
   await admin.from('blocks').insert({ blocker: viewer.id, blocked: nika.id });
   await page.goto('/');
   await guildTab();
-  // Review 05: the guild home opens on its members, with join requests first.
-  await expect(page.getByTestId('guild-members-tab')).toHaveAttribute('aria-selected', 'true');
+  // design/places guild 01: the hall says a request waits; Members answers it.
+  await expect(page.getByTestId('guild-requests-row')).toBeVisible();
   await shot(page, '06-guild-overview');
+  await page.getByTestId('guild-members').click();
   await expect(page.getByTestId(`member-${maja.name}`)).toBeVisible();
   await shot(page, '07-guild-members-requests-and-blocked');
   await page.getByRole('button', { name: `More for ${tine.name}` }).click();
@@ -145,7 +146,7 @@ test('M7 screenshots', async ({ page }) => {
   await page.goto('/');
   await guildTab();
   await page.getByTestId('guild-more').click();
-  await expect(page.getByTestId('guild-about-sheet')).toContainText('To leave, open a member’s menu and choose Make Leader.');
+  await expect(page.getByTestId('guild-about-sheet')).toContainText('To leave, open a member’s options and choose Make Leader.');
   await shot(page, '12-guild-menu-leader');
   await page.getByRole('menuitem', { name: 'Disband guild' }).filter({ visible: true }).first().click();
   await shot(page, '13a-disband-confirmation');

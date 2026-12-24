@@ -1,5 +1,5 @@
 import { Platform } from "react-native";
-import { useRouter } from "expo-router";
+import { useOpenTab } from "./useOpenTab";
 import { ActiveAdventureBanner, haptics } from "../ui";
 import { useWalkSession } from "../WalkSession";
 import { adventureBanner } from "./adventureBannerModel";
@@ -40,7 +40,7 @@ export function SessionAdventureBanner({
   placement?: "panel" | "accessory" | "inline";
 }) {
   const banner = useAdventureBanner();
-  const router = useRouter();
+  const openTab = useOpenTab();
   if (!banner) return null;
   return (
     <ActiveAdventureBanner
@@ -52,7 +52,7 @@ export function SessionAdventureBanner({
       detail={banner.detail}
       onOpenMap={() => {
         haptics.selection();
-        router.navigate("/");
+        openTab("/");
       }}
     />
   );

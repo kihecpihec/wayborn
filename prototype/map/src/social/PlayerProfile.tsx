@@ -6,6 +6,7 @@
 import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { FireMessage } from "../activity/FireMessage";
 import { modeLabel } from "../activityMode";
@@ -33,6 +34,7 @@ export function PlayerProfileScreen({ name, from = "other" }: { name: string; fr
 
 function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const { api } = useSocial();
   const ownGuild = useGuild().state?.guild ?? null;
   const view = useLoad(() => api.profile(name), name);
@@ -62,7 +64,7 @@ function PlayerProfile({ name, from }: { name: string; from: ProfileOrigin }) {
     else setNotice("Couldn’t remove this friend. Check your connection and try again.");
   };
   const openGuild = (guild: { id: string }) =>
-    guild.id === ownGuild?.id ? router.navigate("/guild") : router.push({ pathname: "/guild/[id]", params: { id: guild.id, from: "profile" } });
+    guild.id === ownGuild?.id ? openTab("/guild") : router.push({ pathname: "/guild/[id]", params: { id: guild.id, from: "profile" } });
 
   if (!ok)
     // Nobody camps here (26): the player is blocked, removed or renamed, still loading, or out of reach.

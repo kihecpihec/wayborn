@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useState, type ComponentProps } from "react";
 import { ActivityIndicator, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SheetFrame } from "../economy/SheetFrame";
@@ -223,6 +224,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
   const mode = params.mode === "browse" ? "browse" : "home";
   const { api, settings } = useSettings();
   const router = useRouter();
+  const openTab = useOpenTab();
   const [country, setCountry] = useState<string | null>(params.country || null);
   const [query, setQuery] = useState("");
   const [regions, setRegions] = useState<Region[] | null | undefined>();
@@ -257,7 +259,7 @@ export function StandingsArea({ onDone }: { onDone?: () => void } = {}) {
   const finish = () => (onDone ? onDone() : router.back());
   const pick = async (code: string) => {
     if (!chosenCountry) return;
-    if (mode === "browse") return router.navigate({ pathname: "/frontier", params: { section: "local", area: code } });
+    if (mode === "browse") return openTab({ pathname: "/frontier", params: { section: "local", area: code } });
     const result = await api.select(chosenCountry, code);
     if (result?.status === "ok") finish();
     else setFailed(true);

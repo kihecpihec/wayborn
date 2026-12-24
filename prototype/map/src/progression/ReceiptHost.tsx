@@ -4,10 +4,9 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
 import { useRecording } from "../WalkSession";
+import { CALM_PATHS } from "../navigation/tabs";
 import { grownPet } from "../pets/model";
 import { buildReceipt } from "./model";
-
-const CALM = ["/", "/activity", "/goals", "/profile", "/guild"];
 
 export function ReceiptHost() {
   const router = useRouter();
@@ -18,7 +17,7 @@ export function ReceiptHost() {
   const shown = useRef(0);
   const through = receipt?.through ?? 0;
   const compact = !!receipt?.compact;
-  const calm = CALM.includes(path) && !recording && !collecting;
+  const calm = CALM_PATHS.includes(path) && !recording && !collecting;
   useEffect(() => {
     if (!through || through <= shown.current || !calm) return;
     shown.current = through;

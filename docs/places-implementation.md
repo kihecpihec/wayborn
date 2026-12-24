@@ -1,20 +1,21 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
-| Village notice board | Goals | In the iOS beta since 23 December 2026 (PR #92, update group `a70891c6-16f7-4a23-b090-c12f8c28e6ad`), phone checks open |
+| Village notice board | Goals, from the Map | In the iOS beta since 23 December 2026 (PR #92, update group `a70891c6-16f7-4a23-b090-c12f8c28e6ad`), phone checks open |
 | Campfire | Activity | In the iOS beta since 23 December 2026 (PR #93), phone checks open |
-| Camp | Profile | Built 23 December 2026, not released, web evidence only |
-| Guild hall, summit, market stall | Guild, Frontier, Shop | Not built. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
+| Guild hall | Guild | Built 24 December 2026, not released, web evidence only |
+| Summit, market stall | Frontier, Shop | Not built. Frontier is a tab with its earlier content. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`** and **`tools/buildProfileArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`** and **`tools/buildGuildArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -141,3 +142,55 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | M01 | The flag's second frame moves its tip by one pixel. | Small, so the flag stays quiet |
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the keyboard over the name field, safe areas and scrolling on an iPhone and an Android phone before release.
+
+## Guild
+
+| Frames | Where |
+| --- | --- |
+| 01 to 04, 06 Your hall | `guild/GuildHall.tsx`. Who stands where, the league card and the ground come from `guild/hall.ts`. |
+| 05, 15 to 20 Street, fog, dark hall | `guild/GuildStreet.tsx`, `guild/GuildHome.tsx` |
+| 07, 08 Members and their options | `guild/GuildMembers.tsx`, route `/guild/members` |
+| 09 to 11 About and leaving | `guild/AboutSheet.tsx` |
+| 12, 13 Guild territory | `guild/GuildTerritory.tsx`, route `/guild/territory` |
+| 14 Invite a friend | `guild/InviteScreen.tsx` |
+| 21 to 25 At a guild's door | `guild/GuildDetail.tsx` |
+| 26 to 28 Workshop | `guild/CreateGuild.tsx` |
+| M01 Halls and motion | `guild/scenes.tsx` |
+
+- **The league card** ([navigation, frame 2](../design/places/navigation/README.md)) reads the same league view as Frontier. It states a place only when the server did. Otherwise it says "Not placed yet", "Results in review", "No seat this round" or "View standings".
+- **Motion.** Members breathe and blink, never two at once. A new member walks in, and the wall map redraws when the ground has changed. Both compare with the last visit since the app was opened, so no other player's name is stored. During an adventure and with Reduce Motion everything stands still.
+- **Links to your own guild** open the hall, its members or its territory, never its door. Joining walks you straight into the hall.
+- Roles, limits, joining, the wait, reports, blocking and the server did not change.
+
+### Screens that are gone
+
+| Gone | Now |
+| --- | --- |
+| The Members and Territory tabs under the guild's name | Their own pages, one tap from the hall |
+| Go to Frontier in the hall, Frontier on the street | The league card and the Frontier tab |
+
+### Differences from the frames
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | Title sizes, icons and the browser's tab bar | As in Goals |
+| 02 | Ground under 1 ha reads "4,000 m²" | The app's usual number format |
+| 08 to 10 | The guild's and member's name in the sheet is smaller | The shared sheet title |
+| 11 | On phones the confirmation is the system's own | Native controls |
+| 12 | The ground has no light in its middle | It is drawn from the real shape |
+| 17 | The guild you asked to join is not repeated in the list | As drawn. A search still finds it. |
+| 24 | "Back" when it wasn't opened from a profile | It leads back to where you were |
+| Loading, a hall that can't refresh, a full guild, the wait at a door | The dark hall or a line above the button | Not drawn |
+
+Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the keyboard over the workshop's fields, safe areas and scrolling on an iPhone and an Android phone.
+
+## Tabs
+
+[Navigation](../design/places/navigation/README.md), frames 1 to 3, with [change 0053](specifications/changes/0053-frontier-tab.json).
+
+- **Frontier** is the middle tab (`(tabs)/frontier.tsx`). Rules, history, results and the other pages stand above the tabs at `/frontier/[page]`. A card or a notice can open it on one board. A browsed municipality lasts until another tab is opened.
+- **Goals** and its pages moved above the tabs (`(app)/goals`) with a back button. The Map's button counts the same rewards as the board and hides with the level while an adventure runs, a mode is chosen or the unicorn's sheet is open.
+- **One set of tabs.** A screen above the tabs returns to them with `useOpenTab`. Before, "Show on map", "Go to Map" and similar buttons opened a second copy of every tab, the Map included.
+- **Fixed:** on iOS 26 and later, the places drew the active-adventure banner in the page and again in the tab bar. Only the tab bar shows it now.
+
+Open: during an adventure, Goals can be reached only from Collection. The Map's controls for an adventure have no drawn place for the button.

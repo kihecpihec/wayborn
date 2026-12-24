@@ -1,3 +1,3 @@
-import { PathRewardsScreen } from "../../../../../progression/MasteryScreens";
+import { PathRewardsScreen } from "../../../../progression/MasteryScreens";
 
 export default PathRewardsScreen;

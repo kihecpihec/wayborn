@@ -1,3 +1,3 @@
-import { TrialRulesScreen } from "../../../../progression/MasteryScreens";
+import { TrialRulesScreen } from "../../../progression/MasteryScreens";
 
 export default TrialRulesScreen;

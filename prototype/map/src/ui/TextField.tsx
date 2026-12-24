@@ -34,6 +34,8 @@ export type TextFieldProps = Omit<
   secure?: boolean;
   /** Extra tracking for the value, e.g. the 6-digit code on ENT-16 and ENT-18. */
   letterSpacing?: number;
+  /** An alert mark in a field with an error (design/places guild 27). */
+  errorIcon?: boolean;
   /** A read-only value that is already labelled as fixed (design/journeys U05) keeps full contrast instead of dimming. */
   fixed?: boolean;
   testID?: string;
@@ -56,6 +58,7 @@ export function TextField({
   secure,
   letterSpacing,
   fixed = false,
+  errorIcon = false,
   testID,
   onFocus,
   onBlur,
@@ -67,6 +70,7 @@ export function TextField({
   const [revealed, setRevealed] = useState(false);
   const place = usePlaceTheme();
   const themed = leadingIcon === "search" && place?.well ? place : null;
+  const plain = place?.plainFields ? place : null;
   const error = helper?.tone === "error";
   const look = helper && helperLook[helper.tone];
   return (
@@ -88,16 +92,18 @@ export function TextField({
           leadingIcon === "search" && styles.search,
           hideLabel && styles.quiet,
           // design/places activity 16: the place's own ground, with a rule around it.
-          themed && { backgroundColor: themed.surface, borderColor: themed.button },
+          themed && { backgroundColor: themed.surface, borderColor: plain ? "transparent" : themed.button },
+          plain && styles.search,
           // design/places profile: the camp's own ground under any other field.
           leadingIcon !== "search" && !!place?.well && { backgroundColor: place.surface },
+          fixed && place?.well ? { backgroundColor: place.background, borderColor: place.separator } : null,
           focused && styles.focused,
           error && styles.error,
           !editable && !fixed && styles.readOnly,
         ]}
       >
         {leadingIcon && (
-          <Icon name={leadingIcon} size={20} color={color.textSecondary} />
+          <Icon name={leadingIcon} size={20} color={plain?.textSecondary ?? color.textSecondary} />
         )}
         <TextInput
           ref={ref}
@@ -107,7 +113,7 @@ export function TextField({
           accessibilityHint={helper?.text}
           accessibilityState={{ disabled: !editable }}
           secureTextEntry={secure && !revealed}
-          placeholderTextColor={color.textTertiary}
+          placeholderTextColor={plain?.textSecondary ?? color.textTertiary}
           selectionColor={color.accent}
           cursorColor={color.accent}
           maxFontSizeMultiplier={maxFontScale.chrome}
@@ -119,7 +125,7 @@ export function TextField({
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, leadingIcon === "search" && !themed && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
+          style={[styles.input, fixed && place?.well ? { color: place.textSecondary } : null, leadingIcon === "search" && !themed && styles.searchInput, letterSpacing !== undefined && { letterSpacing }]}
         />
         {secure ? (
           <Tap
@@ -136,6 +142,10 @@ export function TextField({
               color={color.textSecondary}
             />
           </Tap>
+        ) : fixed && place?.well ? (
+          <Icon name="lock" size={18} color={place.textSecondary} />
+        ) : errorIcon && error ? (
+          <Icon name="alert" size={20} color={color.danger} />
         ) : (
           <Pop show={!!valid} style={styles.trailing}>
             <Icon name="check" size={20} color={color.success} />
@@ -144,7 +154,7 @@ export function TextField({
       </View>
       {helper && look && (
         // Keyed by tone: an error arrives, while text that only updates (a count) stays still.
-        <Appear key={helper.tone} rise={-4} style={styles.helper}>
+        <Appear key={helper.tone} rise={-4} style={[styles.helper, plain && styles.plainHelper]}>
           {/* design/journeys A03: the helper is text only. The alert role sits on the text, so it announces exactly the message. */}
           <AppText
             variant="fieldHelper"
@@ -197,5 +207,6 @@ const styles = StyleSheet.create({
   },
   trailing: { marginLeft: 4 },
   helper: { marginTop: 3, paddingHorizontal: 2 },
+  plainHelper: { marginTop: -5 },
   helperText: { flexShrink: 1 },
 });

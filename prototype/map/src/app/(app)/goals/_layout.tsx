@@ -1,8 +1,8 @@
 import { Stack } from "expo-router";
-import { color } from "../../../../ui";
+import { color } from "../../../ui";
 
-// Goal details and history are pushed inside the Goals tab, so the tabs and the active-adventure banner stay
-// available (D17). Screens draw their own Pixelify headers.
+// Goals opens from the Map, above the tabs (design/places navigation 3). Its details, history, Mastery and Trials are
+// pushed inside it. Screens draw their own headers.
 export default function GoalsStack() {
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.background } }} />;
 }

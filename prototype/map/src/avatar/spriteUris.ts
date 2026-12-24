@@ -48,6 +48,26 @@ export const faceUri = (value: unknown, scale = 12) => {
   return remember(`f${scale}:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar).slice(5,18).map(row=>row.slice(4,17)), characterPalette(avatar), scale));
 };
 
+/** Breathing in: everything above the belt stands one art pixel lower. The whole character, 21 x 26 cells. */
+export const breathUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`b:${avatarKey(avatar)}`, () => {
+    const grid = equippedGrid(avatar);
+    return pngDataUri([grid[0].map(() => "."), ...grid.slice(0, 21), ...grid.slice(22)], characterPalette(avatar), 12);
+  });
+};
+
+/** Closed eyes, to lay over the face: cells 6 to 14 of rows 11 and 12. */
+export const BLINK = { x: 6, y: 11, width: 9, height: 2 } as const;
+export const blinkUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`e:${avatarKey(avatar)}`, () => {
+    const face = equippedGrid(avatar).slice(BLINK.y, BLINK.y + BLINK.height).map((row) => row.slice(BLINK.x, BLINK.x + BLINK.width));
+    const eye = (cell: string) => cell === "e" || cell === "w";
+    return pngDataUri(face.map((row, y) => row.map((cell) => (!eye(cell) ? "." : y ? "e" : "s"))), characterPalette(avatar), 12);
+  });
+};
+
 /** The Founder's Crown alone, for the small mark beside a founder's name on the map. */
 export const crownIconUri = () =>
   remember("crown-icon", () => {

@@ -69,7 +69,7 @@ export function ProfileScreen() {
         mark: (size) => <Icon name="shieldOff" size={size - 2} color={color.textSecondary} />, onPress: () => router.navigate("/guild") },
     ...(league ? [{ key: "league", kind: "League", testID: "profile-league", text: league.name, label: `${league.name} League`, hint: "Opens your league race",
       mark: (size: number) => <LeagueBadge ladder="player" tier={league.rank} size={size + 8} label={false} />,
-      onPress: () => router.push({ pathname: "/frontier", params: { section: "league" } }) }] : []),
+      onPress: () => router.navigate({ pathname: "/frontier", params: { section: "league" } }) }] : []),
     { key: "specialty", kind: "Specialty", testID: "profile-specialization", text: specialty, label: `Specialization: ${specialty}. Change`, hint: "Opens the specialization choice",
       mark: (size) => <ModeArt mode={defaultModeFor(specialization)} size={size + 4} />, onPress: () => router.push("/profile/specialization") },
   ];

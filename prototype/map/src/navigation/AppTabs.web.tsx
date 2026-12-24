@@ -17,7 +17,7 @@ const BAR = { height: 63, side: 15, bottom: 34, radius: 28 };
 function JourneysTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   return (
     <View style={styles.bar}>
-      <View style={styles.capsule} accessibilityRole="tablist">
+      <View testID="tab-bar" style={styles.capsule} accessibilityRole="tablist">
         {state.routes.map((route, index) => {
           const tab = primaryTabs.find((t) => t.name === route.name);
           if (!tab) return null;

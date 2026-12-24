@@ -2,7 +2,7 @@
 // account opens, when the app returns to the foreground and after every change. An unreachable server leaves the last
 // answer in place and marks it stale; nothing here ever blocks the Map or an adventure. When the player is in a
 // guild the saved Walker/Runner/Cyclist badge is pushed to the server whenever it differs (display only, TEAM-04).
-import { createContext, useContext, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
 import { useAccountId } from "../AccountContext";
 import { useSpecialization } from "../specialization/SpecializationProvider";
@@ -11,13 +11,16 @@ import { useWalkSession } from "../WalkSession";
 import type { GuildMapLayer } from "../territory/overlay";
 import { loadGuildGround, type GuildGround } from "./territory";
 import { guildApi, type GuildApi } from "./api";
-import type { GuildState } from "./types";
+import type { GuildState, GuildView } from "./types";
 
 type Value = {
   api: GuildApi;
   /** Who holds revealed guild ground on this phone's map (M7 map layer); null outside a guild. */
   ground: ReturnType<typeof useLoad<GuildGround>>;
   mapLayer: GuildMapLayer | null;
+  /** The own guild with its members, shared by the hall and its pages. Loaded once the first of them opens. */
+  own: ReturnType<typeof useLoad<GuildView>>;
+  wantOwn: () => void;
   state: GuildState | null;
   /** loading: nothing yet; offline: the server could not be asked (state may be the last answer). */
   status: "loading" | "ready" | "offline";
@@ -53,6 +56,15 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     return { names: new Set(ground.data.cells.map((c) => c[1])), viewerIn: true };
   }, [guildId, ground.data]);
 
+  const [wanted, setWanted] = useState(false);
+  const wantOwn = useCallback(() => setWanted(true), []);
+  const shown = wanted ? guildId : "";
+  const own = useLoad<GuildView>(
+    () => (shown ? api.view(shown) : Promise.resolve(null)),
+    `${accountId}:${shown}`,
+    `${state?.guild?.areaM2 ?? 0}:${state?.guild?.members ?? 0}:${state?.role ?? ""}`,
+  );
+
   const { specialization, loaded } = useSpecialization();
   const sent = useRef<string | null>(null);
   useEffect(() => {
@@ -66,7 +78,7 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     });
   }, [api, loaded, refresh, specialization, state]);
 
-  const value = {api, state, status, refresh, mapLayer, ground};
+  const value = {api, state, status, refresh, mapLayer, ground, own, wantOwn};
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -74,4 +86,15 @@ export function useGuild(): Value {
   const value = useContext(Context);
   if (!value) throw new Error("useGuild needs GuildProvider");
   return value;
+}
+
+/** The own guild with its roster, for the hall and its pages; null until it is there. */
+export function useOwnGuild() {
+  const { own, wantOwn, refresh } = useGuild();
+  useEffect(wantOwn, [wantOwn]);
+  const { reload } = own;
+  const changed = useCallback(async () => {
+    await Promise.all([reload(), refresh()]);
+  }, [reload, refresh]);
+  return { view: own.data?.status === "ok" ? own.data : null, offline: own.status === "offline", reload, changed };
 }

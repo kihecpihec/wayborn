@@ -214,7 +214,7 @@
         "Keep business logic outside routes.",
         "Unconfigured services fail clearly.",
         "Authentication is mandatory (D17): without a valid session the app opens to account entry and no route renders the Map or a tab; with a valid session it opens into the Map after bounded branded loading. Location permission stays contextual.",
-        "Map, Activity, Guild, Goals and Profile are primary destinations; each becomes functional in its own milestone and an unavailable destination says so.",
+        "Map, Activity, Frontier, Guild and Profile are the five primary tabs, with Frontier in the middle (Ismar, 24 December 2026). Goals opens from a button on the idle Map, under the level, with the number of rewards ready to collect, and leads back to where it was opened. Each destination becomes functional in its own milestone and an unavailable destination says so.",
         "Primary tabs stay visible and usable while an adventure is waiting for a fix, recording, paused or awaiting recovery; only an open finish confirmation blocks them (D17). Switching tabs never pauses, finishes or discards an adventure. The location subscription, active-time clock, durable sample writer and provisional discovery live in the session layer above the tabs, never in the Map route. Backgrounding the app is separate and still interrupts the foreground alpha (LIFE-02).",
         "On every tab except Map, a persistent active-adventure banner above the tab bar shows the adventure status, live active time and distance, and returns to the Map tab in the same state. The Map tab shows its own recording controls instead of the banner.",
         "Player-facing copy calls the activity an adventure and names its type (Walk; Run and Cycle from M3); contracts and storage keep expedition (D17). Existing scenario wording that says walk refers to the Walk type.",
@@ -247,8 +247,8 @@
         {
           "id": "NAV-04",
           "given": "A signed-in player launches the development shell",
-          "when": "browse Map, Activity, Guild, Goals and Profile then return to Map",
-          "then": "all five destinations are reachable without location permission; unavailable services are explained and no walk starts",
+          "when": "browse Map, Activity, Frontier, Guild and Profile, return to Map and open Goals from it",
+          "then": "all five tabs and Goals are reachable without location permission; unavailable services are explained and no walk starts",
           "level": "ui"
         },
         {
@@ -261,7 +261,7 @@
         {
           "id": "NAV-06",
           "given": "A recording adventure on Map",
-          "when": "switch to Activity, Guild, Goals and Profile and then back to Map",
+          "when": "switch to Activity, Frontier, Guild and Profile and then back to Map",
           "then": "recording never paused, accepted samples kept counting, each non-Map tab showed the active-adventure banner with live active time and distance, and Map shows the same adventure with unchanged lifecycle state",
           "level": "ui"
         },
@@ -3619,7 +3619,7 @@
       "goal": "Find the local podium and the next achievable place after a legitimate capture in Slovenia.",
       "rules": [
         "Contract scoreboard-rules-v1 under [D31](../decisions/next.md) working revisions 4–7 (owner answers 17–18 December 2026). Apply the [delivery contract](delivery.md) and [scoring and board contract](competition.md) with D02/D13/D15/D25–27. Independent review, the licensed boundary release, independent H3 fixtures, equal-duration mode evidence and approved OpenPencil frames remain separate gates. Targets — supabase/migrations/<timestamp>_scoreboard.sql, prototype/map/acceptance/scoreboard.suite.ts, prototype/map/src/scoreboard/ and competition/{api,types,model}.ts and Frontier.tsx.",
-        "Rename Weekly Frontier to Frontier under Guild, open without membership. Keep the five tabs and Map simplicity. Add Local and National standings beside the preserved guild and mode boards. No new tab, home tracking, league dependency, bounty, geographic payout or change to existing board reach. League, Guilds sections, pets, billing and Gems stay outside this ID.",
+        "Rename Weekly Frontier to Frontier, open without membership. It is its own tab since 24 December 2026 (NAV); before that it opened from Guild. Keep five tabs and Map simplicity. Add Local and National standings beside the preserved guild and mode boards. No home tracking, league dependency, bounty, geographic payout or change to existing board reach. League, Guilds sections, pets, billing and Gems stay outside this ID.",
         "One point per unique eligible resolution-11 cell per player per competition, where captured, without diminishing returns. Count the first eligible ownership transfer or renewal per player and cell across modes, ordered by server instant then recorded sequence. A renewal is a validated capture of a cell the player already holds. It scores once per competition and changes no owner, XP, discovery or ownership reward. A retake, loss, mode switch or retry adds nothing further that round.",
         "Pin one sealed licensed boundary release per round. Attribute each cell by centre, the lower official code on shared edges, and foreign cells to no Slovenian scope. Count each municipality separately and the national union once, including subthreshold municipalities. Ten eligible cells place per scope. Missing coverage makes the round unavailable, never partial.",
         "Fourteen-day competitions from Monday 00:00 UTC by server receipt, 24-hour review and existing cancellation. Only future published rounds register for these rules. Beta rounds finish under competition-rules-v1 without rescoring. Equal points rank by first attainment of that score, then first recorded transaction. A zero-point repeat never worsens it. The gap is the next higher place's points minus mine plus one.",
@@ -3873,7 +3873,7 @@
       "status": "planned",
       "goal": "Give consenting players a fair national peer group even in small towns.",
       "rules": [
-        "Frontier under Guild. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.",
+        "Frontier is its own tab (NAV); the guild hall shows the guild's place in its league and opens that league. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.",
         "Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.",
         "Every player automatically enters each active league round, including the round in progress and mid-round sign-ups. No join or leave choice. Keep existing seats and guild rosters fixed. Group after previous review, count from the start, seed by tier with target 30 and add later players without moving peers. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.",
         "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.",

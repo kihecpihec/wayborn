@@ -1,5 +1,7 @@
 # M7 — Guilds
 
+The screens were replaced on 24 December 2026 by the [guild hall](places-implementation.md#guild). Rules and server did not change.
+
 Scope: roadmap milestone 7 (`TEAM`), decision D26 (`guild-rules-v1`, accepted 13 December 2026 after the owner's consultation).
 Designs: GLD-01 Discover (`hivtG`), GLD-03 Create guild (`kc4B9`), GLD-04 Guild overview (`R7dPv`), GLD-07 Guild details and
 members (`Yq6ev`). GLD-12 (Competition and leaderboard) is M8 and is not built. Backend:

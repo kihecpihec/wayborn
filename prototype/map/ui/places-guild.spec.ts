@@ -1,0 +1,507 @@
+// The Guild tab as the guild's hall (design/places/guild and navigation 2): its rules and every frame at 390 × 844. The
+// account is real; the guild's answers are made by the test, so each state is exact. The server's own rules are in
+// acceptance (the guild suite). PLACES_SHOTS=<folder> also saves one screenshot per frame:
+//   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/guild npx playwright test ui/places-guild.spec.ts
+import { expect, test, type Page } from "@playwright/test";
+import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
+import type { DiscoverHit, GuildState, GuildSummary, GuildView, RosterEntry, StaffView } from "../src/guild/types";
+import type { League } from "../src/scoreboard/LeaguePanel";
+import { register } from "./accountFixture";
+import { startAdventure } from "./adventure";
+import { emulateSafeArea } from "./device";
+import { stubGps } from "./gps";
+import { bridgeWalkDatabase } from "./sqliteBridge";
+
+const out = process.env.PLACES_SHOTS;
+// PLACES_SIZE=375x667 checks another phone.
+const [width, height] = (process.env.PLACES_SIZE ?? "390x844").split("x").map(Number);
+test.use({ viewport: { width, height }, deviceScaleFactor: 2, timezoneId: "Europe/Ljubljana", locale: "en-GB" });
+
+const HA = 10_000;
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const look = (head: string, outfit: string) => ({ head, outfit, pack: "daypack" });
+const guild = (n: number, name: string, emblem: GuildSummary["emblem"], more: Partial<GuildSummary> = {}): GuildSummary =>
+  ({ id: id(n), name, description: "Waders of the river bend", emblem, policy: "request", members: 6, areaM2: 7.1 * HA, mix: { walker: 3, runner: 2, cyclist: 1 }, leader: null, ...more });
+const HERON = guild(1, "Heron", "heron");
+const EMBER = guild(2, "Ember Watch", "ember", { description: "First out, last home", policy: "open", members: 8, areaM2: 5.2 * HA, mix: { walker: 2, runner: 5, cyclist: 1 } });
+const NORTHGATE = guild(3, "Northgate", "northgate", { description: "Exploring the trails north of the river", members: 5, areaM2: 4.1 * HA });
+const MOSSGATE = guild(4, "Mossgate", "mossgate", { members: 3, areaM2: 1.4 * HA });
+const hit = (g: GuildSummary, more: Partial<DiscoverHit> = {}): DiscoverHit => ({ ...g, nearYou: true, requested: false, ...more });
+const member = (name: string, role: RosterEntry["role"], areaM2: number, wears: ReturnType<typeof look> | null, more: Partial<RosterEntry> = {}): RosterEntry =>
+  ({ name, role, areaM2, look: wears, specialization: "walker", you: false, ...more });
+const ROSTER = [
+  member("Maja", "leader", 2 * HA, look("trail_beanie", "ranger_coat")), member("Trailkeeper", "officer", 1.3 * HA, look("gold_cap", "trail_jacket"), { you: true }),
+  member("Luka", "member", HA, look("ranger_hat", "ranger_coat")), member("Tine", "member", HA, look("aviator_goggles", "rain_slicker")),
+  member("Eva", "member", HA, look("trail_beanie", "trail_jacket")), member("Jan", "member", 0.8 * HA, look("straw_hat", "rain_slicker")),
+];
+/** An uneven patch of ground, as a phone that explored part of it would know it. */
+const home = latLngToCell(46.5547, 15.6459, 11);
+const GROUND = gridDisk(home, 7).filter((cell) => {
+  const [lat, lng] = cellToLatLng(cell);
+  return (lat - 46.5547) * 1.3 + (lng - 15.6459) < 0.0024 && (lng - 15.6459) * 0.6 - (lat - 46.5547) < 0.0021;
+});
+const row = (rank: number, name: string, points: number, more: object = {}) => ({ rank, name, points, toTier: 3, mine: false, emblem: "ember", look: null, profile: false, ...more });
+const LEAGUE = {
+  status: "ok", round: 3, rounds: 8, endsAt: Date.now() + 6 * 86_400_000, serverNow: Date.now(), phase: "active", tier: 3,
+  rows: [row(1, "Ember Watch", 146), row(2, "Heron", 126, { mine: true, emblem: "heron" }), row(3, "Northgate", 90, { emblem: "northgate" })],
+} as unknown as League;
+
+type World = {
+  offline: boolean;
+  state: GuildState;
+  view: GuildView;
+  hits: DiscoverHit[];
+  staff: StaffView;
+  cells: string[];
+  league: League | null;
+  friends: { name: string; look: object }[];
+  taken: boolean;
+  calls: { name: string; body: Record<string, unknown> | null }[];
+};
+const nobody: GuildState = { guild: null, role: null, specialization: null, requests: 0, waitMs: 0, pending: [], invites: [] };
+
+async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText?: boolean; reduceMotion?: boolean } = {}) {
+  page.setDefaultTimeout(20_000);
+  await emulateSafeArea(page, { top: 52, bottom: 0 });
+  // Pictures are compared as they rest; the motion has its own test.
+  if (options.reduceMotion ?? !!out) await page.emulateMedia({ reducedMotion: "reduce" });
+  if (options.largeText) await page.addInitScript(() => { (globalThis as Record<string, unknown>).__waybornTestLargeText = true; });
+  await stubGps(page, options.gps ?? "forbid");
+  await bridgeWalkDatabase(page);
+  const world: World = {
+    offline: false, hits: [hit(HERON), hit(EMBER), hit(NORTHGATE), hit(MOSSGATE)], cells: GROUND, league: LEAGUE, taken: false, calls: [], staff: { status: "ok", requests: [], invites: [] },
+    state: { ...nobody, guild: HERON, role: "officer", specialization: "walker", requests: 1 },
+    view: { status: "ok", guild: HERON, member: true, role: "officer", requested: false, roster: ROSTER },
+    friends: [{ name: "Nika", look: look("ranger_hat", "rain_slicker") }, { name: "Jure", look: look("straw_hat", "trail_jacket") }],
+  };
+  const rpc = (name: string, answer: (body: Record<string, unknown> | null) => unknown) =>
+    page.route(`**/rest/v1/rpc/${name}`, async (route) => {
+      if (world.offline) return route.abort("internetdisconnected");
+      const body = route.request().postDataJSON() as Record<string, unknown> | null;
+      world.calls.push({ name, body });
+      const json = answer(body);
+      return json === null ? route.abort("internetdisconnected") : route.fulfill({ json: json as object });
+    });
+  await rpc("guild_state", () => world.state);
+  await rpc("guild_view", (body) => {
+    const asked = [HERON, EMBER, NORTHGATE, MOSSGATE].find((g) => g.id === body?.p_guild);
+    if (world.view.status === "ok" && world.view.guild.id === body?.p_guild) return world.view;
+    if (!asked) return { status: "not_found" };
+    return { status: "ok", guild: asked, member: false, role: null, requested: world.state.pending.some((p) => p.guild.id === asked.id), roster: null };
+  });
+  await rpc("guild_discover", (body) => world.hits.filter(({ name }) => !body?.p_query || name.toLowerCase().includes(String(body.p_query).toLowerCase())));
+  await rpc("guild_territory", () => ({ status: "ok", cells: world.cells.map((cell, i) => [cell, i % 3 ? "Maja" : "Trailkeeper", i % 3 === 0]), next: null, totalM2: world.state.guild?.areaM2 ?? 0 }));
+  await rpc("guild_requests_view", () => world.staff);
+  await rpc("guild_specialization_set", () => ({ status: "ok" }));
+  await rpc("guild_name_check", () => ({ status: world.taken ? "taken" : "ok" }));
+  await rpc("league_view", (body) => (body?.p_guild ? world.league : { ...LEAGUE, status: "pending" }));
+  await rpc("friends_view", () => ({ friends: world.friends.map((friend, i) => ({ friendshipId: id(90 + i), since: Date.now(), ...friend })), incoming: [], outgoing: [] }));
+  await register(page);
+  return { world, rpc };
+}
+
+const settle = (page: Page, ms = 700) => page.waitForTimeout(ms);
+async function shot(page: Page, name: string) {
+  if (!out) return;
+  await settle(page);
+  await page.screenshot({ path: `${out}/${name}.png` });
+}
+const visible = (page: Page, testId: string) => page.getByTestId(testId).filter({ visible: true });
+async function open(page: Page, path: string, ready: string) {
+  await page.goto(path);
+  await expect(visible(page, ready).first()).toBeVisible({ timeout: 30_000 });
+}
+const menu = (page: Page) => page.getByRole("menuitem").evaluateAll((items) => items.map((item) => item.getAttribute("aria-label")));
+const memberRow = (page: Page, name: string) => visible(page, `member-${name}`);
+
+test("Your hall: who you are together, your ground, your league and one tap to the rest", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world } = await start(page);
+  await open(page, "/guild", "guild-league");
+  const hall = visible(page, "guild-screen");
+  await expect(hall.getByRole("heading", { name: "Heron" })).toBeVisible();
+  await expect(hall).toContainText("Waders of the river bend");
+  for (const total of ["Members: 6", "Guild territory: 7.1 ha", "You hold: 1.3 ha"]) await expect(hall.getByLabel(total, { exact: true })).toBeVisible();
+  // Decided 24 December 2026: the league card stands where the Frontier button was.
+  await expect(visible(page, "guild-league")).toHaveAccessibleName("2nd in the Gold league, 21 pts to take 1st");
+  await expect(hall.getByText("Go to Frontier")).toHaveCount(0);
+  await expect(visible(page, "guild-requests-row")).toHaveAccessibleName("Join requests, 1 waiting");
+  await expect(visible(page, "guild-invite")).toHaveCount(0);
+  await expect(visible(page, "guild-members")).toHaveAccessibleName("Members, You’re an Officer");
+  await expect(visible(page, "guild-territory")).toHaveAccessibleName("Guild territory, Revealed only");
+  await expect(hall.getByLabel(/^Shape of Heron's ground inside your revealed map, 1 zone held now$/)).toHaveCount(1);
+  await shot(page, "01");
+  await visible(page, "guild-league").click();
+  // It opens on the guild league in the Frontier tab, and the request is honoured once.
+  await expect(visible(page, "frontier-overview")).toBeVisible();
+  await expect(page).toHaveURL(/\/frontier$/);
+  await expect(page.getByRole("tab", { name: "Frontier", exact: true })).toHaveAttribute("aria-selected", "true");
+  const overview = visible(page, "frontier-overview");
+  await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
+  await shot(page, "frontier");
+  // The player can move on, and the card leads back to the guild league.
+  await overview.getByRole("tab", { name: "Standings", exact: true }).click();
+  await expect(overview.getByRole("tab", { name: "Standings", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await visible(page, "guild-league").click();
+  await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
+
+  // 02: a member sees neither requests nor invitations.
+  world.state = { ...world.state, guild: EMBER, role: "member", requests: 0 };
+  world.view = { status: "ok", guild: EMBER, member: true, role: "member", requested: false, roster: ROSTER.map((entry) => (entry.you ? { ...entry, role: "member" as const, areaM2: 0.4 * HA } : entry)) };
+  await open(page, "/guild", "guild-members");
+  await expect(hall.getByLabel("You hold: 4,000 m²", { exact: true })).toBeVisible();
+  await expect(visible(page, "guild-requests-row")).toHaveCount(0);
+  await expect(visible(page, "guild-invite")).toHaveCount(0);
+  await expect(visible(page, "guild-members")).toHaveAccessibleName("Members, You’re a Member");
+  await shot(page, "02");
+
+  // 03: a new guild, with nothing on the wall yet and no place in a league.
+  const owls = guild(9, "Night Owls", "starfall", { description: "Out after sunset", members: 1, areaM2: 0 });
+  world.state = { ...world.state, guild: owls, role: "leader" };
+  world.view = { status: "ok", guild: owls, member: true, role: "leader", requested: false, roster: [{ ...ROSTER[1], role: "leader", areaM2: 0 }] };
+  world.cells = [];
+  world.league = { ...LEAGUE, status: "unseated" };
+  await open(page, "/guild", "guild-invite");
+  await expect(hall.getByLabel("Member: 1", { exact: true })).toBeVisible();
+  await expect(visible(page, "guild-league")).toHaveAccessibleName("Guild league, No seat this round");
+  await expect(visible(page, "guild-territory")).toHaveAccessibleName("Guild territory, Nothing yet");
+  await expect(visible(page, "guild-ground")).toHaveCount(0);
+  await shot(page, "03");
+});
+
+test("Out of reach, large text and during an adventure", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const one = async (options: Parameters<typeof start>[1], run: (page: Page, given: Awaited<ReturnType<typeof start>>) => Promise<void>) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    try { await run(page, await start(page, options)); } finally { await context.close(); }
+  };
+  await one({}, async (page, { world }) => {
+    world.offline = true;
+    await open(page, "/guild", "guild-screen");
+    await expect(visible(page, "guild-screen")).toContainText("Connect to the internet to load your guild.");
+    await shot(page, "05");
+    world.offline = false;
+    await visible(page, "guild-screen").getByRole("button", { name: "Try again" }).click();
+    await expect(visible(page, "guild-league")).toBeVisible();
+    // Once known, the hall stays while the server is away.
+    world.offline = true;
+    await page.getByRole("tab", { name: "Activity", exact: true }).click();
+    await page.getByRole("tab", { name: "Guild", exact: true }).click();
+    await expect(visible(page, "guild-stale")).toBeVisible();
+    await expect(visible(page, "guild-screen").getByLabel("Members: 6", { exact: true })).toBeVisible();
+    await shot(page, "stale");
+  });
+  await one({ largeText: true }, async (page) => {
+    await open(page, "/guild", "guild-league");
+    await expect(visible(page, "guild-members")).toHaveAccessibleName("Members, You’re an Officer");
+    await shot(page, "06");
+  });
+  await one({ gps: "stream" }, async (page) => {
+    await page.goto("/");
+    await startAdventure(page);
+    await page.getByRole("tab", { name: "Guild", exact: true }).click();
+    await expect(visible(page, "guild-league")).toBeVisible();
+    await expect(visible(page, "active-adventure-banner")).toBeVisible();
+    await shot(page, "04");
+  });
+});
+
+test("Members, their options, About and leaving", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  world.staff = { status: "ok", requests: [{ requestId: id(70), name: "Nika", look: look("ranger_hat", "rain_slicker"), at: Date.now() }], invites: [] };
+  await rpc("guild_request_respond", (body) => {
+    world.staff = { status: "ok", requests: [], invites: [] };
+    world.state = { ...world.state, requests: 0 };
+    return { status: body?.p_accept ? "accepted" : "declined" };
+  });
+  await open(page, "/guild", "guild-requests-row");
+  await visible(page, "guild-requests-row").click();
+  const members = visible(page, "guild-members-screen");
+  await expect(members.getByRole("heading", { name: "Join request", exact: true })).toBeVisible();
+  await expect(visible(page, "request-Nika")).toContainText("Wants to join");
+  await expect(members.getByRole("heading", { name: "6 members" })).toBeVisible();
+  await expect(memberRow(page, "Trailkeeper")).toContainText("Officer  ·  You");
+  // An Officer manages Members only.
+  await expect(members.getByRole("button", { name: "More for Maja" })).toHaveCount(0);
+  await shot(page, "07");
+  await members.getByRole("button", { name: "Accept Nika" }).click();
+  await expect(members).toContainText("Request accepted.");
+  await expect(visible(page, "guild-requests")).toHaveCount(0);
+  await members.getByRole("button", { name: "More for Luka" }).click();
+  await expect.poll(() => menu(page)).toEqual(["Report", "Block", "Remove from guild"]);
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await members.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(visible(page, "guild-invite")).toBeVisible();
+
+  await visible(page, "guild-more").click();
+  const about = page.getByTestId("guild-about-sheet");
+  for (const mix of ["Walkers: 3", "Runners: 2", "Cyclist: 1"]) await expect(about.getByLabel(mix, { exact: true })).toBeVisible();
+  await expect(about.getByLabel("By request. A leader or officer reviews each request.")).toBeVisible();
+  await expect.poll(() => menu(page)).toEqual(["Report guild", "Leave guild"]);
+  await shot(page, "09");
+  await page.getByRole("menuitem", { name: "Leave guild" }).click();
+  await expect(page.getByTestId("confirm-sheet")).toContainText("You’ll need to wait 24 hours before joining or creating another guild.");
+  await shot(page, "11");
+  await page.getByTestId("confirm-sheet").getByRole("button", { name: "Cancel" }).click();
+
+  // The Leader.
+  world.state = { ...world.state, role: "leader" };
+  const led = ROSTER.map((entry) => (entry.you ? { ...entry, role: "leader" as const } : entry.name === "Maja" ? { ...entry, role: "officer" as const } : entry));
+  world.view = { status: "ok", guild: HERON, member: true, role: "leader", requested: false, roster: [led[1], led[0], ...led.slice(2)] };
+  await open(page, "/guild", "guild-members");
+  await visible(page, "guild-more").click();
+  await expect.poll(() => menu(page)).toEqual(["Edit guild", "Report guild", "Disband guild"]);
+  await expect(about).toContainText("To leave, open a member’s options and choose Make Leader.");
+  await shot(page, "10");
+  await about.getByRole("button", { name: "Done" }).click();
+  await visible(page, "guild-members").click();
+  await members.getByRole("button", { name: "More for Luka" }).click();
+  await expect.poll(() => menu(page)).toEqual(["Make Officer", "Make Leader", "Report", "Block", "Remove from guild"]);
+  await shot(page, "08");
+});
+
+test("Guild territory shows only revealed ground, and friends can be invited", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  await open(page, "/guild", "guild-territory");
+  await visible(page, "guild-territory").click();
+  const table = visible(page, "guild-territory-screen");
+  await expect(table).toContainText("Only ground you’ve explored is shown.");
+  await expect(table.getByLabel("Guild territory: 7.1 ha", { exact: true })).toBeVisible();
+  await expect(table.getByLabel(/^Shape of Heron's ground/)).toHaveCount(1);
+  await shot(page, "12");
+  await visible(page, "guild-show-on-map").click();
+  await expect(page.getByTestId("map-home")).toBeVisible();
+  // It is the same Map, not a second one over the page.
+  await expect(page.getByTestId("guild-territory-screen")).toHaveCount(0);
+
+  world.cells = [];
+  await open(page, "/guild/territory", "guild-go-to-map");
+  await expect(table).toContainText("No guild territory visible yet");
+  await expect(visible(page, "guild-ground")).toHaveCount(0);
+  await shot(page, "13");
+
+  world.staff = { status: "ok", requests: [], invites: [{ inviteId: id(80), name: "Jure", look: look("straw_hat", "trail_jacket") }] };
+  await rpc("guild_invite", () => ({ status: "invited" }));
+  await open(page, "/guild/invite", "invite-Jure");
+  await expect(visible(page, "invite-Jure")).toContainText("Invitation sent");
+  await expect(visible(page, "invite-Jure")).toContainText("Withdraw");
+  await shot(page, "14");
+  await visible(page, "invite-Nika").click();
+  await expect(visible(page, "guild-invite-screen")).toContainText("Invitation sent to Nika.");
+  expect(world.calls.find(({ name }) => name === "guild_invite")?.body).toMatchObject({ p_name: "Nika" });
+});
+
+test("The guild street: finding a guild, being invited, asking and waiting", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  world.state = nobody;
+  world.view = { status: "not_found" };
+  await open(page, "/guild", "guild-row-Heron");
+  const street = visible(page, "guild-screen");
+  await expect(street.getByRole("heading", { name: "Guilds" })).toBeVisible();
+  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 7.1 ha");
+  await expect(street.getByRole("tab", { name: "Near you" })).toHaveAttribute("aria-selected", "true");
+  await expect(street.getByText("Frontier")).toHaveCount(0);
+  await shot(page, "15");
+
+  world.state = { ...nobody, invites: [{ inviteId: id(60), guild: HERON, by: "Maja" }] };
+  await open(page, "/guild", "guild-invite");
+  await expect(visible(page, "guild-invite")).toContainText("Maja invited you to Heron");
+  await shot(page, "16");
+
+  // A guild you asked stands above the list, once.
+  world.state = { ...nobody, pending: [{ requestId: id(61), guild: HERON }] };
+  world.hits = [hit(HERON, { requested: true }), hit(EMBER), hit(NORTHGATE), hit(MOSSGATE)];
+  await open(page, "/guild", "guild-pending");
+  await expect(visible(page, "guild-pending")).toContainText("Request sent to Heron");
+  await expect(visible(page, "guild-row-Ember Watch")).toBeVisible();
+  await expect(visible(page, "guild-row-Heron")).toHaveCount(0);
+  await shot(page, "17");
+  await visible(page, "guild-search").getByRole("textbox").fill("heron");
+  await expect(visible(page, "guild-row-Heron")).toHaveAccessibleName("Heron, 6 members, 7.1 ha, request sent");
+  await rpc("guild_request_cancel", () => {
+    world.state = nobody;
+    return { status: "ok" };
+  });
+  await visible(page, "guild-pending").getByRole("button", { name: "Cancel request to Heron" }).click();
+  await expect(visible(page, "guild-pending")).toHaveCount(0);
+
+  world.hits = [hit(HERON), hit(EMBER)];
+  world.state = { ...nobody, waitMs: 22.5 * 3_600_000 };
+  await open(page, "/guild", "guild-wait");
+  await expect(visible(page, "guild-wait")).toContainText("You can join or create a guild in 23 h.");
+  await expect(visible(page, "create-guild")).toBeDisabled();
+  await shot(page, "18");
+
+  world.state = nobody;
+  await open(page, "/guild", "guild-row-Heron");
+  await visible(page, "guild-search").getByRole("textbox").fill("Foxglove");
+  await expect(street).toContainText("No guild with that name");
+  await visible(page, "guild-search").getByRole("textbox").blur();
+  await shot(page, "19");
+  // The way to a guild of your own is on the empty plot too.
+  await street.getByRole("button", { name: "Create guild" }).last().click();
+  await expect(visible(page, "create-guild-screen")).toBeVisible();
+});
+
+test("At a guild's door", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  world.state = nobody;
+  world.view = { status: "not_found" };
+  const door = visible(page, "guild-detail-screen");
+  await open(page, `/guild/${HERON.id}`, "guild-join");
+  await expect(door.getByLabel("By request. A leader or officer reviews your request.")).toBeVisible();
+  await shot(page, "21");
+  await open(page, `/guild/${EMBER.id}`, "guild-join");
+  await expect(visible(page, "guild-join")).toHaveAccessibleName("Join guild");
+  await shot(page, "22");
+
+  await rpc("guild_request", () => {
+    world.state = { ...nobody, pending: [{ requestId: id(61), guild: HERON }] };
+    return { status: "requested", requestId: id(61) };
+  });
+  await open(page, `/guild/${HERON.id}`, "guild-join");
+  await visible(page, "guild-join").click();
+  await expect(visible(page, "guild-request-sent")).toContainText("You can still compete in Frontier.");
+  await expect(visible(page, "guild-cancel-request")).toBeEnabled();
+  await shot(page, "23");
+
+  // A full guild, and the wait after leaving one, say why the button rests.
+  world.state = { ...nobody, waitMs: 3_600_000 };
+  await open(page, `/guild/${EMBER.id}`, "guild-join");
+  await expect(visible(page, "guild-join")).toBeDisabled();
+  await expect(door).toContainText("You can join a guild in 1 h.");
+  await shot(page, "door-wait");
+
+  world.state = { ...nobody, guild: HERON, role: "member", specialization: "walker" };
+  await open(page, `/guild/${NORTHGATE.id}?from=profile`, "guild-back");
+  await expect(door.getByLabel("You’re a member of Heron. You can only belong to one guild at a time.")).toBeVisible();
+  await expect(visible(page, "guild-join")).toHaveCount(0);
+  await expect(visible(page, "guild-back")).toHaveAccessibleName("Back to profile");
+  await shot(page, "24");
+
+  world.state = nobody;
+  await page.goto(`/guild/${id(99)}`);
+  await expect(door).toContainText("Guild not available");
+  await shot(page, "25");
+  await door.getByRole("button", { name: "Back to Guild" }).click();
+  await expect(visible(page, "guild-row-Heron")).toBeVisible();
+});
+
+test("A link to your own guild opens the hall, its members or its territory, and joining walks you in", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  for (const [tab, screen] of [["members", "guild-members-screen"], ["territory", "guild-territory-screen"]]) {
+    await page.goto(`/guild/${HERON.id}?tab=${tab}`);
+    await expect(visible(page, screen)).toBeVisible({ timeout: 30_000 });
+    await expect(visible(page, "guild-detail-screen")).toHaveCount(0);
+  }
+  await page.goto(`/guild/${HERON.id}`);
+  await expect(page.getByTestId("guild-about-sheet")).toBeVisible({ timeout: 30_000 });
+  await expect(visible(page, "guild-detail-screen")).toHaveCount(0);
+
+  const mine = world.view;
+  world.state = nobody;
+  world.view = { status: "not_found" };
+  await rpc("guild_request", () => {
+    world.state = { ...nobody, guild: HERON, role: "member", specialization: "walker" };
+    world.view = mine;
+    return { status: "joined" };
+  });
+  await open(page, `/guild/${HERON.id}`, "guild-join");
+  await visible(page, "guild-join").click();
+  await expect(visible(page, "guild-league")).toBeVisible();
+  await expect(page.getByTestId("guild-about-sheet")).toHaveCount(0);
+});
+
+test("The workshop: creating a guild and editing it", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  world.state = nobody;
+  await open(page, "/guild/create", "guild-create-submit");
+  await expect(visible(page, "guild-create-submit")).toBeDisabled();
+  await visible(page, "emblem-starfall").click();
+  await expect(visible(page, "emblem-starfall")).toHaveAttribute("aria-checked", "true");
+  const name = visible(page, "guild-name").getByRole("textbox");
+  await name.fill("Night Owls");
+  await visible(page, "guild-description").getByRole("textbox").fill("Out after sunset");
+  await visible(page, "guild-description").getByRole("textbox").blur();
+  await expect(visible(page, "guild-name")).toContainText("Night Owls is available");
+  await expect(visible(page, "guild-create-submit")).toBeEnabled();
+  await shot(page, "26");
+  world.taken = true;
+  await name.fill("Night Owl");
+  await name.fill("Night Owls");
+  await name.blur();
+  await expect(visible(page, "guild-name")).toContainText("That name is taken. Try another.");
+  await expect(visible(page, "guild-create-submit")).toBeDisabled();
+  await shot(page, "27");
+
+  world.state = { ...nobody, guild: HERON, role: "leader", specialization: "walker" };
+  await rpc("guild_edit", () => ({ status: "ok" }));
+  await open(page, "/guild/edit", "guild-create-submit");
+  await expect(visible(page, "create-guild-screen")).toContainText("Can’t be changed");
+  await expect(name).toHaveValue("Heron");
+  await expect(name).not.toBeEditable();
+  await shot(page, "28");
+  await visible(page, "emblem-riverbend").click();
+  await visible(page, "guild-create-submit").click();
+  await expect.poll(() => world.calls.find(({ name: call }) => call === "guild_edit")?.body).toMatchObject({ p_emblem: "riverbend", p_policy: "request" });
+});
+
+test("The street is out of reach behind fog", async ({ page }) => {
+  const { world, rpc } = await start(page);
+  world.state = nobody;
+  await page.unroute("**/rest/v1/rpc/guild_discover");
+  await rpc("guild_discover", () => null);
+  await page.goto("/guild");
+  await expect(visible(page, "guild-screen")).toContainText("Connect to the internet to load guilds.", { timeout: 30_000 });
+  await shot(page, "20");
+});
+
+test("With Reduce Motion the hall stands still; otherwise its members breathe", async ({ browser }) => {
+  test.setTimeout(120_000);
+  const frames = async (reduceMotion: boolean) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    try {
+      await start(page, { reduceMotion });
+      await open(page, "/guild", "guild-ground");
+      await settle(page, 1500);
+      const seen = new Set<string>();
+      for (let i = 0; i < 10; i++) {
+        seen.add((await page.screenshot({ clip: { x: 60, y: 300, width: 270, height: 170 } })).toString("base64"));
+        await settle(page, 200);
+      }
+      return seen.size;
+    } finally { await context.close(); }
+  };
+  expect(await frames(true)).toBe(1);
+  expect(await frames(false)).toBeGreaterThan(2);
+});
+
+test("Creating a guild walks you from the street into your own hall", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { world, rpc } = await start(page);
+  world.state = { ...nobody, specialization: "walker" };
+  const owls = guild(9, "Night Owls", "starfall", { members: 1, areaM2: 0 });
+  await rpc("guild_create", () => {
+    world.state = { ...world.state, guild: owls, role: "leader" };
+    world.view = { status: "ok", guild: owls, member: true, role: "leader", requested: false, roster: [{ ...ROSTER[1], role: "leader", areaM2: 0 }] };
+    return { status: "ok", id: owls.id };
+  });
+  await open(page, "/guild", "create-guild");
+  await visible(page, "create-guild").click();
+  await visible(page, "guild-name").getByRole("textbox").fill("Night Owls");
+  await expect(visible(page, "guild-create-submit")).toBeEnabled();
+  await visible(page, "guild-create-submit").click();
+  await expect(visible(page, "guild-screen").getByRole("heading", { name: "Night Owls" })).toBeVisible();
+  // One hall, one set of tabs: nothing is left standing over or under it.
+  await expect(page.getByTestId("create-guild-screen")).toHaveCount(0);
+  await expect(page.getByTestId("tab-bar")).toHaveCount(1);
+});

@@ -1,3 +1,3 @@
-import { GoalHistoryScreen } from "../../../../economy/GoalHistoryScreen";
+import { GoalHistoryScreen } from "../../../economy/GoalHistoryScreen";
 
 export default GoalHistoryScreen;

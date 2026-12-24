@@ -1,6 +1,6 @@
-// Guild options: a link to the viewer's own guild opens the Guild tab instead of a second guild screen. The detail route
-// leaves the requested view here and returns to the tab, which takes it once on focus.
-export type GuildFocus = "members" | "territory" | "about";
+// A link to the viewer's own guild opens the hall instead of a second guild screen. Members and Territory have pages of
+// their own; the detail route leaves a request for the About sheet here, and the hall takes it once on focus.
+export type GuildFocus = "about";
 
 let pending: GuildFocus | null = null;
 

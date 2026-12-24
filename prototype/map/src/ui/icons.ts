@@ -15,6 +15,7 @@ const symbol = (
 export const icons = {
   play: symbol("play", "play_arrow"), // play
   flag: symbol("flag", "flag"), // flag
+  mountain: symbol("mountain.2", "landscape"), // mountain (Frontier)
   speech: symbol("bubble.left", "chat_bubble"), // message-circle (J03 "Harassment")
   pin: symbol("pin", "keep"), // pin
   unpin: symbol("pin.slash", "keep_off"), // pin-off
@@ -127,6 +128,8 @@ export const icons = {
   demote: symbol("chevron.down.2", "keyboard_double_arrow_down"), // chevrons-down
   shieldOff: symbol("shield.slash", "remove_moderator"), // shield-off (Profile "No guild")
   walker: symbol("figure.walk", "directions_walk"), // person-walking (Profile specialty)
+  doorOpen: symbol("door.left.hand.open", "door_open"), // door-open (design/places guild 22 "Open to all")
+  add: symbol("plus", "add"), // plus (design/places guild 15 "Create")
   tent: symbol("tent", "camping"), // tent (design/places profile 26)
   hold: symbol("minus", "remove"), // minus (S03 "Holding")
 } as const satisfies Record<string, PlatformSymbol>;

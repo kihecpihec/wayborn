@@ -42,8 +42,8 @@ older exploration-only MVP scope. It describes the target, not delivered functio
 
 ## Navigation and screen ownership
 
-Five main destinations: **Map**, **Activity**, **Guild**, **Goals**, **Profile**.
-Notifications open from a shared inbox button; shop opens from Profile. Keep an
+Five main destinations: **Map**, **Activity**, **Frontier**, **Guild**, **Profile**.
+Goals opens from the Map. Notifications open from a shared inbox button; shop opens from Profile. Keep an
 active-activity banner accessible across tabs. Territory details, activity detail,
 finish confirmation and permission dialogs are secondary routes. Restore active
 recordings before processing deep links; a notification must not discard a walk.

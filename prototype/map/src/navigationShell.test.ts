@@ -71,8 +71,8 @@ test("five primary tabs in the designed order", () => {
     [
       ["index", "Map"],
       ["activity", "Activity"],
+      ["frontier", "Frontier"],
       ["guild", "Guild"],
-      ["goals", "Goals"],
       ["profile", "Profile"],
     ],
   );
@@ -94,6 +94,8 @@ test("tab symbols have fallbacks where the SF Symbol is newer than the OS", () =
   assert.equal(tabSymbol("walk", 16), "figure.walk");
   assert.equal(tabSymbol("walk", 17), "shoeprints.fill");
   assert.equal(tabSymbol("shield", 26), "shield");
+  // Frontier: SF Symbols has the mountain from iOS 16.
+  assert.equal(tabSymbol("mountain", 16), "mountain.2");
   assert.equal(tabMaterialSymbol("walk"), "footprint");
   assert.equal(tabMaterialSymbol("person"), "person");
 });

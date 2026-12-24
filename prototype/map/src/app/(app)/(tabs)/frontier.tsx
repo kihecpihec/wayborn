@@ -1,1 +1,1 @@
-export {FrontierScreen as default} from "../../competition/Frontier"
+export { FrontierScreen as default } from "../../../competition/Frontier";

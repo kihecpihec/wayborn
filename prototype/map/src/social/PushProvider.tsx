@@ -6,6 +6,7 @@ import * as SecureStore from "expo-secure-store";
 import { useAccountId } from "../AccountContext";
 import { AppState } from "react-native";
 import { usePathname, useRouter, type Href } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import {
   pushSupported,
   askPushPermission,
@@ -28,6 +29,7 @@ const Context = createContext<Value | null>(null);
 export function PushProvider({ children }: { children: ReactNode }) {
   const { api, unread } = useSocial();
   const router = useRouter();
+  const openTab = useOpenTab();
   const [permission, setPermission] = useState<PushPermission>("undetermined");
   const key = "wayborn.push." + useAccountId();
   const [ready, setReady] = useState(false);
@@ -116,7 +118,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
     const open = () => {
       if (path !== PET_TRIP_PATH) return router.push(path as Href);
       requestPetSheet();
-      router.navigate("/");
+      openTab("/");
     };
     try {
       open();
@@ -129,7 +131,7 @@ export function PushProvider({ children }: { children: ReactNode }) {
         }
       }, 600);
     }
-  }, [tapped, router]);
+  }, [tapped, router, openTab]);
 
   const asking = useRef<Promise<PushPermission> | null>(null);
   const ask = useCallback(() => {
