@@ -44,6 +44,10 @@ Ismar asked on 24 December 2026 that the season start matches the other screens.
 
 [build_season.py](build_season.py) draws the scene and the pictures. Large text and small phones keep today's rules: the scene gets shorter, the three points stack and the page scrolls.
 
+## Switching boards
+
+[Two options](switch/README.md) for an easier switch between Scoreboard and Leagues wait for approval. Since 24 December 2026 the app says Scoreboard where these frames say Standings.
+
 ## Unchanged
 
 Scoring, places, leagues, seasons, visibility and all private data rules stay as they are. These only take the mountain's colors: Standings rules, Guild league rules and competition rules (like frame 40), round results, contributions, rewards and seasonal gear, and the [visibility settings](../../journeys/review/S15.png). The old [sharing prompt](../../journeys/review/S13.png) and [Join the standings](../../journeys/review/S36.png) are not redrawn, because standings are now visible by default. Their code is still in the app.
