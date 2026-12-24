@@ -1,6 +1,6 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
@@ -9,14 +9,14 @@
 | Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
 | Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
-| Market stall | Shop | Not built. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Market stall | Shop, from Collection and Customize | Built, not released. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`** and **`tools/buildFrontierArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`** and **`tools/buildShopArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -223,6 +223,44 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | No supported country, a league that can't refresh, loading a league | The trail, the clouds and the empty podium | Not drawn |
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, VoiceOver and TalkBack, the activity menu, scrolling behind the header and the time a scene takes to appear on an iPhone and an Android phone.
+
+## Shop
+
+| Frames | Where |
+| --- | --- |
+| 01 to 16, 19, 20 At the stall | `economy/ShopScreen.tsx`. What the trader says, the words under him and what can be pressed come from `economy/stall.ts`. |
+| 17, 18 Opening and closed | `economy/ShopScreen.tsx`, `Shutter` in `economy/StallScene.tsx` |
+| 21 to 24 Coins | `economy/WalletScreen.tsx` |
+| 25 to 27 Gear you earn | `economy/GearScreen.tsx`, with [Profile](#profile) |
+| M01 The trader, his stall and motion | `economy/StallScene.tsx` |
+
+- **One screen.** Look, try on, buy and wear all happen at the stall. A shop item opened from Collection, or from an old link, opens the stall with that item on you.
+- **Too few coins.** He first describes the item. Tapping "75 more coins needed", or the server counting fewer coins than the phone, gets "No rush, friend. Come back soon."
+- **Going back.** Collection, Shop and Coins link to each other. A link to a screen that is already open goes back to it instead of opening a second copy (`navigation/useStackLink.ts`).
+- **Motion.** The shutter rolls up when the goods arrive. A tapped item flies from its hook to the mirror, and back with Take off. Coins hop into the box after buying, and you hop in the mirror when you wear something. During an adventure and with Reduce Motion everything stands still.
+- Prices, coins, what is for sale and the server did not change.
+
+### Screens that are gone
+
+| Gone | Now |
+| --- | --- |
+| A page for every shop item, with Preview and Saved look | The mirror and Take off, at the stall |
+| The page for achievement and starter items | The tent of earned gear |
+
+### Differences from the frames
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | The tab bar has Frontier instead of Goals | [Navigation](../design/places/navigation/README.md), decided later |
+| All | Title sizes and position, icons and the browser's tab bar | As in Goals |
+| 12 to 15 | The red of the message is slightly pinker | The app's shared color for errors |
+| 16 | With an item you own: "Connect to the internet to wear it." | Not drawn. It follows the line for buying. |
+| 19 | Below iOS 26 and in the browser, the banner covers the last few points of the button until you scroll | The shared adventure banner |
+| 02, 19 | On a very short phone (375 × 667) the page scrolls to the button | The stall keeps its size |
+| 23 | When only "Show older" fails, the list stays and says "Couldn’t reach Wayborn." | Not drawn |
+| Collection out of date | The tent's colors only | As decided in the design |
+
+Open: no phone has shown these screens yet. Check text size, Reduce Motion, VoiceOver and TalkBack, haptics, the rail beside the back swipe, safe areas and scrolling on an iPhone and an Android phone.
 
 ## Tabs
 
