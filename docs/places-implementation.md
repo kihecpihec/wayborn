@@ -11,7 +11,7 @@
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
 | Market stall | Shop, from Profile | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
 | Road into the world | Signing in and onboarding | In the iOS beta since 24 December 2026 with the season start and the Shop button on the Profile (PR #101, update group `e628e7f0-9fae-4b4c-9d4c-76dc21a815d3`), phone checks open |
-| Just the symbols | Map, sending an adventure and the unicorn's trip | Built 24 December 2026, not released. Waits for approval. |
+| Just the symbols | Map, sending an adventure and the unicorn's trip | In the iOS beta since 24 December 2026 (PR #106, update group `c45cb81e-1c11-489a-9c8e-4ede78988f7e`), phone checks open |
 
 ## Shared by every place
 

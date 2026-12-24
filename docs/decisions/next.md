@@ -372,7 +372,7 @@ Ismar chose the first of three open styles: "I like A the most, the goals should
 - **Campfire.** It stays the place where an adventure is sent. It now shows the start, the end, the active and paused time, and the average pace or speed.
 - **Cells.** Ground is a number of cells on every screen, never m² or ha ([change 0058](../specifications/changes/0058-cells-and-times.json)).
 
-This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and waits for Ismar's yes before a release.
+This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and, with Ismar's yes, in the iOS beta since the same day (PR #106, update group `c45cb81e-1c11-489a-9c8e-4ede78988f7e`).
 
 ### 24 December 2026 · Frontier in the tab bar
 
