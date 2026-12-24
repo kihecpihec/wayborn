@@ -42,6 +42,8 @@ const board = (more: Partial<StandingsView> = {}): StandingsView => ({
 });
 const NATIONAL = board({ scope: SLOVENIA, total: 40, podium: [row(1, "Maja", 412), row(2, "Luka", 388), row(3, "Tine", 351)],
   rows: [row(25, "Nika", 164), row(26, "Jan", 163, { profile: false }), row(28, "Eva", 159)], own: own({ rank: 27, points: 162, gap: 2 }) });
+const REGIONS = ["Ajdovščina", "Ankaran", "Apače", "Beltinci", "Benedikt", "Bistrica ob Sotli", "Bled", "Bloke", "Maribor"]
+  .map((label, i) => ({ code: label === "Maribor" ? "070" : String(i + 1).padStart(3, "0"), label }));
 const SETTINGS: StandingsSettings = {
   status: "ok", agreement: "scoreboard-disclosure-v1", agreed: true, local: true, national: true, revision: 1,
   country: "SI", municipality: "070", municipalityLabel: "Maribor", homes: {}, supported: ["SI"],
@@ -101,6 +103,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
     });
   await rpc("scoreboard_settings", () => world.settings);
   await rpc("scoreboard_view", (body) => (body?.p_scope === "SI" ? world.national : world.local), true);
+  await rpc("scoreboard_regions", () => ({ status: "ok", country: "SI", regions: REGIONS, next: null }));
   await rpc("league_view", (body) => (body?.p_guild ? world.guilds : world.player));
   await rpc("guild_state", () => world.guild);
   await rpc("competition_state", () => world.state);

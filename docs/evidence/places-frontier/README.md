@@ -12,7 +12,7 @@ Each pair puts the approved frame on the left and Chromium on the right, at 390 
 | 09, 10 | [adventure-large-text.jpg](adventure-large-text.jpg) | 10: a browser has no text size setting, so only the layout is compared |
 | 11, 13, 14 | [round.jpg](round.jpg) | |
 | 15 to 17 | [round-states.jpg](round-states.jpg) | 17: without an answer the app doesn't know the round |
-| 18 to 20, 36 | [loading-areas.jpg](loading-areas.jpg) | 36: the test server has three municipalities |
+| 18 to 20, 36 | [loading-areas.jpg](loading-areas.jpg) | |
 | 21 to 23 | [league.jpg](league.jpg) | |
 | 24, 26 | [all-leagues.jpg](all-leagues.jpg) | |
 | 25, 27, 28 | [guild-league.jpg](guild-league.jpg) | |

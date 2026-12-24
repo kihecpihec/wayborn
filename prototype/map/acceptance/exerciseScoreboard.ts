@@ -21,7 +21,7 @@ const cases: Record<string, string> = {
   "SCOREBOARD-04": "SCOREBOARD-04 a claim at end minus 1 ms",
   "SCOREBOARD-05": "SCOREBOARD-05 blocked rivals stay",
   "SCOREBOARD-07": "SCOREBOARD-07 equal scores at one server instant",
-  "SCOREBOARD-08": "SCOREBOARD-08 four published qualifiers",
+  "SCOREBOARD-08": "SCOREBOARD-08 ten cells place a player from the first one on and every viewer sees them, without a post-release rewrite",
   "SCOREBOARD-11": "SCOREBOARD-11 a missing mapping",
   "SCOREBOARD-12": "SCOREBOARD-12 a removal before release",
   "SCOREBOARD-13": "SCOREBOARD-13 a local-only choice",
