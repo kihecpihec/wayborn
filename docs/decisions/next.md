@@ -245,6 +245,15 @@ Ismar approved all eight frames of the [OpenPencil review](../../design/frontier
 
 Ismar approved the 16 [Guild options frames](../../design/guild-options/README.md). The Guild tab's "…" opens one About sheet over Members or Territory with the guild's line, activity mix, joining policy and the viewer's actions: Report and Leave for members and officers; Edit, Report and Disband for a leader, who hands leadership over before leaving. Member actions stay in each row's menu. The separate guild screen for the viewer's own guild is gone; links to it open the Guild tab. Leave and Remove confirmations state the existing 24-hour wait (TEAM-09). No audience, permission or contract changes.
 
+### 21 December 2026 · Sound, motion and shopkeeper exploration
+
+Ismar decided the direction for an exploration in OpenPencil. See the [exploration brief](../../design/sound-and-motion/README.md). Nothing here is a feature ID, a frozen rule or authority to implement.
+
+- **Music.** Background music plays by default and stops when an adventure starts. Players can turn Music and Sounds off separately. Still open: whether music comes back while an adventure is paused, whether it waits when the player's own audio is already playing, and the silent-switch behavior.
+- **No spins.** The shop gets no spins, wheels or random items. Prices stay fixed (G3).
+- **Audio sources.** The team makes its own audio or uses open-licensed audio. Each file records its source, author, license and any attribution required. Audio with an unclear license is never used.
+- **Exploration.** Animations and a shopkeeper are explored in OpenPencil to compare ideas. The frames need separate approval. Code, a dependency or a contract needs a new feature ID and its own review.
+
 ### 22 December 2026 · The unicorn
 
 Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still art and these rules. Contract: [change 0048](../specifications/changes/0048-unicorn-capture.json).
