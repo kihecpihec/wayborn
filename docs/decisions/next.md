@@ -366,7 +366,7 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 - **Location** shows the country and the municipality you compete in. Only the municipality can be changed for now. The same rows stay in the Scoreboard settings, and browsing other boards in Frontier stays as it is.
 - **Play** stands in the middle of the Map and never moves. The pencil stands to its left and Try again to its right.
 - **Guild members.** "also change that you can click on a profile of a player in the guild": a tap on a member opens their profile. A blocked member has none.
-- **Your clothes in the guild.** "change it also so your character displayed in the guild changes clothes the same time you change your clothes": the hall and the member list show the look you saved last. Other members still appear as they were when the guild was loaded.
+- **Your clothes in the guild.** "change it also so your character displayed in the guild changes clothes the same time you change your clothes": the hall and the member list show the look you saved last. The others wear what they saved last each time you open the guild.
 
 ### 24 December 2026 · Adding guild members as friends
 

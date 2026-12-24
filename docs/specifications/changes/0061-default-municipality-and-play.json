@@ -19,9 +19,9 @@
     {
       "feature": "TEAM",
       "before": "f4928a5656f6bf86b56bfb8de8f00a82908e4578b9eaaf79b1f35aeb5eff824f",
-      "after": "b8e216189023280d57b3ae54f5da0ff1a535b67e362932912036412e1c941820",
-      "rationale": "Ismar, 24 December 2026: \"also change that you can click on a profile of a player in the guild and check out their profile\". Later: \"change it also so your character displayed in the guild changes clothes the same time you change your clothes normally on customization\".",
-      "impact": "A member row opens the profile that friends lists and join requests already open. The server decides what it shows, as before. The player's own figure and portrait come from the look saved on this phone's account, not from the guild's older answer. Cases 20 and 21 are new and all others stay.",
+      "after": "7bebf7ab28031bc646c22b08363250484ac53c245e3fd9674a376cc0006b87f1",
+      "rationale": "Ismar, 24 December 2026: \"also change that you can click on a profile of a player in the guild and check out their profile\". Later: \"change it also so your character displayed in the guild changes clothes the same time you change your clothes normally on customization\". And, about the other members' outfits: \"that waas the whole point of the update\".",
+      "impact": "A member row opens the profile that friends lists and join requests already open. The server decides what it shows, as before. The player's own figure and portrait come from the look saved on this phone's account, not from the guild's older answer. The member list is read again on every visit. Cases 20 to 22 are new and all others stay.",
       "review": "Check that a blocked member still has no way in (case 15)."
     }
   ]

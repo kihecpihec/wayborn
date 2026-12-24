@@ -705,6 +705,7 @@ Rules:
 - On the guild's own member list a plus sends a friend request to a member who is not a friend yet, in every role (change 0059). A member who already asked the player can be accepted there, and a sent request reads Requested. There is no plus for the player, a friend or across a block. Limits, silent declines and consent are those of FRIENDS: the other player still has to accept.
 - On the guild's own member list a tap on another member opens their profile, with what profiles show today. There is none for the player's own row or across a block (change 0061).
 - In their own guild the player always stands in the look they saved last, in the hall and in the member list, as soon as the save is confirmed (change 0061).
+- Opening the own guild, one of its pages or the app again asks for the members once more, so everyone stands there in what they wear now. The last answer stays on screen meanwhile and when the server can't be reached (change 0061).
 
 End result: Consistent team views limited to authorized members and chosen visibility.
 
@@ -733,6 +734,7 @@ Acceptance scenarios:
 - **TEAM-19** (ui): Given a guild member whose fellow members are a friend, a stranger, someone who already asked them and someone behind a block; when they open the member list, add the stranger while requests are refused, while offline and then normally, and accept the one who asked; then only strangers have a plus, a refusal or lost connection is explained and keeps the plus, a sent request reads Requested, and accepting makes them friends.
 - **TEAM-20** (ui): Given a guild member whose fellow members are a stranger and someone behind a block; when they tap the stranger, go back, and look for a way to open their own row and the blocked one; then the stranger's profile opens and Back returns to the member list, and neither the own row nor the blocked one opens a profile.
 - **TEAM-21** (ui): Given a guild member who has seen their guild since the app opened; when they save other clothes and return to the guild without opening the app again; then they stand in the hall and in the member list in the new clothes.
+- **TEAM-22** (ui): Given a guild member who has seen their guild since the app opened, and another member who then saved other clothes; when they open the guild again without opening the app again; then the other member wears the new clothes.
 
 ## MODE: Walk, Run and Cycle activity selection
 

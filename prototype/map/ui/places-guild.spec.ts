@@ -310,6 +310,34 @@ test("TEAM-21: new clothes are worn in the guild at once, without opening the ap
   expect(await page.evaluate(() => (globalThis as Record<string, unknown>).sameRun)).toBe(true);
 });
 
+test("TEAM-22: another member's new clothes show the next time the guild is opened, without opening the app again", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { world } = await start(page);
+  const wearing = (head: string) => ({ status: "ok" as const, guild: HERON, member: true, role: "officer" as const, requested: false,
+    roster: ROSTER.map((entry) => (entry.name === "Luka" ? { ...entry, look: look(head, "trail_jacket") } : entry.name === "Eva" ? { ...entry, look: look("headscarf", "trail_jacket") } : entry)) });
+  world.view = wearing("ranger_hat");
+  await open(page, "/guild", "guild-members");
+  await page.evaluate(() => { (globalThis as Record<string, unknown>).sameRun = true; });
+  await visible(page, "guild-members").click();
+  const members = visible(page, "guild-members-screen");
+  const face = (name: string) => members.getByTestId(`member-${name}`).locator("img").first().getAttribute("src");
+  expect(await face("Luka")).not.toBe(await face("Eva"));
+  await members.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+
+  // Luka changes on their own phone. Opening the guild asks for it once more, and the members' page shows the answer.
+  world.view = wearing("headscarf");
+  const asked = () => world.calls.filter(({ name }) => name === "guild_view").length;
+  const before = asked();
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await expect.poll(asked).toBe(before + 1);
+  // Nothing more arrives, so what the members' page shows comes from that visit.
+  world.offline = true;
+  await visible(page, "guild-members").click();
+  await expect.poll(async () => (await face("Luka")) === (await face("Eva"))).toBe(true);
+  expect(await page.evaluate(() => (globalThis as Record<string, unknown>).sameRun)).toBe(true);
+});
+
 test("TEAM-19, TEAM-20: a plus sends a friend request to a member who is not a friend yet, and a tap opens their profile", async ({ page }) => {
   test.setTimeout(180_000);
   const { world, rpc } = await start(page);
