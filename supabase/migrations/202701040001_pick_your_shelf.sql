@@ -96,7 +96,8 @@ end;
 $$;
 
 -- In place, as in 202612290001: each text must match exactly once or the migration stops without changing anything.
-create function pg_temp.patch(p_name text, p_old text, p_new text) returns void
+-- "or replace", because 202701020001 leaves its helper behind when one session applies both.
+create or replace function pg_temp.patch(p_name text, p_old text, p_new text) returns void
 language plpgsql as $$
 declare v_oid oid; v_def text;
 begin
