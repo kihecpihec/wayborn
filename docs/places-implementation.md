@@ -9,7 +9,7 @@
 | Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
 | Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
-| Market stall | Shop, from Collection and Customize | Built, not released. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Market stall | Shop, from Collection and Customize | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
 
 ## Shared by every place
 
