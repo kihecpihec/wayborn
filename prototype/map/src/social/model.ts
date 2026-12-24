@@ -3,7 +3,7 @@
 import { countLabel } from "../progression/model";
 import { cellsOf, formatCells, formatPlaces } from "../progressDisplay";
 import { guildEventText } from "../guild/model";
-import type { Card, InboxEvent, InboxKind } from "./types";
+import type { Card, FriendsView, InboxEvent, InboxKind, Relation, RequestStatus } from "./types";
 
 export const SILHOUETTE_COLUMNS = 32;
 export const SILHOUETTE_ROWS = 12;
@@ -112,3 +112,22 @@ export const minutesToClock = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 /** Offset of this device from UTC in minutes, east positive; what quiet hours are judged against. */
 export const deviceUtcOffset = (now = new Date()) => -now.getTimezoneOffset();
+
+/** What the player reads after asking someone to be friends. */
+export const requestMessage: Record<RequestStatus, string> = {
+  requested: "Request sent.",
+  friends: "You are friends.",
+  not_found: "No player with that name.",
+  blocked: "You blocked this player. Unblock them in Settings first.",
+  friend_limit: "You have reached the friend limit (200).",
+  request_limit: "You have 20 requests waiting. Wait for answers or cancel some.",
+};
+
+/** How the player stands with someone, by name. `asked`: requests sent on this page. The server never tells the sender that
+ * a request was declined, so one it no longer lists still reads as sent. */
+export function relationTo(name: string, friends: FriendsView, asked: ReadonlySet<string>): Relation {
+  const has = (people: { name: string }[]) => people.some((person) => person.name === name);
+  if (has(friends.friends)) return "friend";
+  if (has(friends.incoming)) return "incoming";
+  return has(friends.outgoing) || asked.has(name) ? "requested" : "none";
+}

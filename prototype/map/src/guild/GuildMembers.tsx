@@ -1,4 +1,5 @@
-// The guild's members (design/places guild 07, 08): waiting join requests first, then everyone with their role. The roster
+// The guild's members (design/places guild 07, 08): waiting join requests first, then everyone with their role, and a plus
+// to befriend those the player doesn't know yet (TEAM-19). The roster
 // never reaches a non-member (D26 point 6) and the server enforces every action.
 import { useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -7,9 +8,10 @@ import { useOpenTab } from "../navigation/useOpenTab";
 import { FireMessage } from "../activity/FireMessage";
 import { PushedScreen } from "../navigation/TabScreen";
 import { ActionMenu, PlayerPortrait, type MenuItem } from "../social/parts";
-import { useLoad } from "../social/SocialProvider";
+import { relationTo, requestMessage } from "../social/model";
+import { useLoad, useSocial } from "../social/SocialProvider";
 import { useSafety } from "../social/useSafety";
-import { AppText, BlockHead, Button, FlatRow, LoadingText, TextAction, confirmAction, haptics } from "../ui";
+import { AppText, BlockHead, Button, FlatRow, HeaderIconButton, LoadingText, TextAction, confirmAction, haptics, layout } from "../ui";
 import { useGuild, useOwnGuild } from "./GuildProvider";
 import { joinMessage, OFFLINE_NOTE, roleLabel } from "./model";
 import { StaleNote } from "./parts";
@@ -26,6 +28,9 @@ export function GuildMembersScreen() {
   const staff = role === "leader" || role === "officer";
   const requestsLoad = useLoad<StaffView | null>(async () => (staff ? api.staff() : { status: "forbidden" }), `staff:${staff}`);
   const requests = requestsLoad.data?.status === "ok" ? requestsLoad.data.requests : [];
+  const { api: social } = useSocial();
+  const friends = useLoad(() => social.friends(), "friends");
+  const [asked, setAsked] = useState<ReadonlySet<string>>(new Set());
   const roster = useMemo(() => view?.roster ?? [], [view]);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/guild"));
 
@@ -45,6 +50,19 @@ export function GuildMembersScreen() {
     else if (result.status === "declined") setNote("Request declined.");
     else setNote(joinMessage(result.status as never));
     await Promise.all([requestsLoad.reload(), changed()]);
+  };
+  const befriend = async (name: string) => {
+    const result = await social.request(name);
+    setNote(result ? requestMessage[result.status] : "Can’t reach Wayborn. The request was not sent.");
+    if (result?.status === "requested") setAsked((names) => new Set(names).add(name));
+    if (result) await friends.reload();
+  };
+  const acceptFriend = async (name: string) => {
+    const waiting = friends.data?.incoming.find((request) => request.name === name);
+    if (!waiting) return;
+    const result = await social.respond(waiting.friendshipId, true);
+    setNote(!result ? OFFLINE_NOTE : result.status === "friends" || result.status === "friend_limit" ? requestMessage[result.status] : "That request is no longer open.");
+    if (result) await friends.reload();
   };
   const guild = view?.guild.name ?? state?.guild?.name ?? "";
   const remove = async (name: string) => {
@@ -72,6 +90,20 @@ export function GuildMembersScreen() {
     return items.length ? <ActionMenu label={`More for ${entry.name}`} title={entry.name} items={items} /> : null;
   };
 
+  // Nothing is offered until the server has said who the player's friends are, and never across a block.
+  const connection = (entry: RosterEntry) => {
+    if (entry.you || entry.blocked || !friends.data) return null;
+    const relation = relationTo(entry.name, friends.data, asked);
+    if (relation === "none") return <HeaderIconButton testID={`befriend-${entry.name}`} icon="add" accessibilityLabel={`Add ${entry.name} as a friend`} onPress={() => void befriend(entry.name)} />;
+    if (relation === "incoming") return <TextAction label="Accept" accessibilityLabel={`Accept ${entry.name}’s friend request`} onPress={() => void acceptFriend(entry.name)} />;
+    return relation === "requested" ? <AppText variant="textAction" tone="textSecondary">Requested</AppText> : null;
+  };
+  const controls = (entry: RosterEntry) => {
+    const friend = connection(entry);
+    const more = actions(entry);
+    return friend || more ? <View style={styles.controls}>{friend}{more ?? <View style={styles.noMore} />}</View> : undefined;
+  };
+
   const message = note || safety.message;
   const gone = !!state && !state.guild;
   return (
@@ -82,7 +114,7 @@ export function GuildMembersScreen() {
       {!gone && !view ? (offline ? (
         <FireMessage title="Can’t reach Wayborn" line="Connect to the internet to load your guild’s members." style={styles.message} action={<Button icon="retry" label="Try again" onPress={() => void reload()} />} />
       ) : <LoadingText />) : null}
-      {view && offline ? <StaleNote retry={() => void changed()} /> : null}
+      {view && (offline || friends.status === "offline") ? <StaleNote retry={() => void Promise.all([changed(), friends.reload()])} /> : null}
       {view && requests.length ? (
         <View testID="guild-requests" style={styles.requests}>
           <BlockHead large title={requests.length === 1 ? "Join request" : "Join requests"} />
@@ -105,8 +137,7 @@ export function GuildMembersScreen() {
             {roster.map((entry, i) => (
               <View key={entry.name} testID={`member-${entry.name}`}>
                 <FlatRow ruled small height={64} rule={i < roster.length - 1} leading={<PlayerPortrait look={entry.look ?? {}} />} title={entry.name}
-                  detail={[roleLabel[entry.role], ...(entry.you ? ["You"] : []), ...(entry.blocked ? ["Blocked"] : [])].join("  ·  ")} />
-                <View style={styles.more} pointerEvents="box-none">{actions(entry)}</View>
+                  detail={[roleLabel[entry.role], ...(entry.you ? ["You"] : []), ...(entry.blocked ? ["Blocked"] : [])].join("  ·  ")} trailing={controls(entry)} />
               </View>
             ))}
           </View>
@@ -126,5 +157,7 @@ const styles = StyleSheet.create({
   decide: { flexDirection: "row", gap: 10 },
   half: { flex: 1, minHeight: 50 },
   rows: { marginTop: 0 },
-  more: { position: "absolute", right: -11, top: 0, bottom: 0, justifyContent: "center" },
+  controls: { flexDirection: "row", alignItems: "center", marginRight: -11 },
+  // The plus stands in one column, also beside a member without options.
+  noMore: { width: layout.glassButtonSize },
 });

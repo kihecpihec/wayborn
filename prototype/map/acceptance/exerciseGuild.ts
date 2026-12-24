@@ -23,10 +23,13 @@ const cases: Record<string, string> = {
   "TEAM-16": "profiles show the guild to friends and fellow members only",
 };
 // Pure client rules run in the unit file.
-const unitCases: Record<string, string> = { "TEAM-17": "the guild map layer colours guild ground only" };
+const unitCases: Record<string, [file: string, name: string]> = {
+  "TEAM-17": ["src/guildModel.test.ts", "the guild map layer colours guild ground only"],
+  "TEAM-19": ["src/socialModel.test.ts", "TEAM-19 a guild member is a friend"],
+};
 export const guildScenarios = [...Object.keys(cases), ...Object.keys(unitCases)];
 
 export function exerciseGuild({ id }: { id: string }) {
-  if (id in unitCases) return verifySuite("src/guildModel.test.ts", id, unitCases[id]);
+  if (id in unitCases) return verifySuite(unitCases[id][0], id, unitCases[id][1]);
   return verifySuite("acceptance/guild.suite.ts", id, cases[id]);
 }

@@ -297,7 +297,7 @@
       ]
     },
     "TEAM": {
-      "digest": "6e97a280218b8aa6750087c1bc2cf4574e1788865fe1f3906a81c67bc9c9ecfc",
+      "digest": "f4928a5656f6bf86b56bfb8de8f00a82908e4578b9eaaf79b1f35aeb5eff824f",
       "status": "planned",
       "scenarios": [
         "TEAM-01",
@@ -317,7 +317,8 @@
         "TEAM-15",
         "TEAM-16",
         "TEAM-17",
-        "TEAM-18"
+        "TEAM-18",
+        "TEAM-19"
       ]
     },
     "MODE": {

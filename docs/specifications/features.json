@@ -2073,7 +2073,8 @@
         "Roster, contributions, requests and guild ground are visible to current members only (guild ground only inside the viewer's own revealed map). Others see the name, emblem, description, leader, member count and area. Raw tracks, cells and live positions are never returned.",
         "Membership changes are logged and roster snapshots are immutable, so archived results are never rewritten by later joins, leaves or removals.",
         "A block never changes who is in a guild: members who block each other stay, see each other's names and contributions, but not each other's appearance or profile, and have no direct interaction; Leader and Officer management (roles, removal, transfer) is unaffected. A block still hides a guild from, and refuses requests by, someone outside it.",
-        "A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground in one guild colour as an optional layer; owners keep their own names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth."
+        "A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground in one guild colour as an optional layer; owners keep their own names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth.",
+        "On the guild's own member list a plus sends a friend request to a member who is not a friend yet, in every role (change 0059). A member who already asked the player can be accepted there, and a sent request reads Requested. There is no plus for the player, a friend or across a block. Limits, silent declines and consent are those of FRIENDS: the other player still has to accept."
       ],
       "endResult": "Consistent team views limited to authorized members and chosen visibility.",
       "dependencies": [
@@ -2208,6 +2209,13 @@
           "when": "the Leader and a Member ask who can be invited, and one friend's guild disbands",
           "then": "name to the Leader exactly the friends who are in a guild, refuse the Member, refuse an invitation to someone in a guild, and allow it again once they are in none",
           "level": "integration"
+        },
+        {
+          "id": "TEAM-19",
+          "given": "a guild member whose fellow members are a friend, a stranger, someone who already asked them and someone behind a block",
+          "when": "they open the member list, add the stranger while requests are refused, while offline and then normally, and accept the one who asked",
+          "then": "only strangers have a plus, a refusal or lost connection is explained and keeps the plus, a sent request reads Requested, and accepting makes them friends",
+          "level": "ui"
         }
       ]
     },

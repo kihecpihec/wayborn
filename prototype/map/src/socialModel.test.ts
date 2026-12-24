@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { gridDisk, latLngToCell } from "h3-js";
 import { focusBounds } from "./map/mapFocus.ts";
 import { pushPath } from "./social/pushRoute.ts";
-import { ago, cardStats, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, silhouetteUsable } from "./social/model.ts";
+import { ago, cardStats, decodeSilhouette, encodeSilhouette, inboxSections, inboxText, mergeFeed, minutesToClock, relationTo, silhouetteUsable } from "./social/model.ts";
 import type { Card, InboxEvent } from "./social/types.ts";
 
 const card = (id: string, sharedAt: number): Card => ({ id, author: "Maja", look: null, mode: "walk", areaM2: 28000, minutes: 38, distanceM: 3200, newCells: 0, sharedAt, silhouette: "" });
@@ -129,4 +129,13 @@ test("NOTIFY-14 automatic alerts wait for an idle foreground and an undecided ph
   await Promise.all([1, 2].map(() => check("undetermined", enabled, () => true, ask)));
   await check("undetermined", enabled, () => true, ask);
   assert.equal(requests, 1);
+});
+
+test("TEAM-19 a guild member is a friend, waits for an answer, has asked or can be added", () => {
+  const person = (name: string) => ({ friendshipId: name, name, look: null, at: 0, lastShared: null });
+  const friends = { friends: [person("Maja")], incoming: [person("Luka")], outgoing: [person("Tine")] };
+  const relations = (asked: string[]) => ["Maja", "Luka", "Tine", "Eva"].map((name) => relationTo(name, friends, new Set(asked)));
+  assert.deepEqual(relations([]), ["friend", "incoming", "requested", "none"]);
+  // A request the server no longer lists stays sent, and an answer that came meanwhile wins over it.
+  assert.deepEqual(relations(["Maja", "Luka", "Eva"]), ["friend", "incoming", "requested", "requested"]);
 });

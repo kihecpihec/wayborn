@@ -269,6 +269,55 @@ test("Members, their options, About and leaving", async ({ page }) => {
   await shot(page, "08");
 });
 
+test("TEAM-19: a plus sends a friend request to a member who is not a friend yet", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world, rpc } = await start(page);
+  // As a Member: everyone can add friends, not only the staff. Jan and the player blocked each other.
+  world.state = { ...world.state, role: "member", requests: 0 };
+  world.view = { status: "ok", guild: HERON, member: true, role: "member", requested: false,
+    roster: ROSTER.map((entry) => (entry.you ? { ...entry, role: "member" as const } : entry.name === "Jan" ? { ...entry, look: null, blocked: true } : entry)) };
+  const person = (n: number, name: string) => ({ friendshipId: id(n), name, look: look("ranger_hat", "ranger_coat"), at: Date.now(), lastShared: null });
+  const friends = { friends: [person(90, "Luka")], incoming: [person(91, "Tine")], outgoing: [] as ReturnType<typeof person>[] };
+  let answer: string | null = "request_limit";
+  await rpc("friends_view", () => friends);
+  await rpc("friend_request", (body) => {
+    if (answer === "requested") friends.outgoing.push(person(92, String(body?.p_name)));
+    return answer && { status: answer };
+  });
+  await rpc("friend_respond", () => {
+    friends.friends.push(...friends.incoming.splice(0));
+    return { status: "friends" };
+  });
+  await open(page, "/guild/members", "befriend-Maja");
+  const members = visible(page, "guild-members-screen");
+  const plus = (name: string) => members.getByRole("button", { name: `Add ${name} as a friend` });
+  await expect(plus("Maja")).toHaveCount(1);
+  await expect(plus("Eva")).toHaveCount(1);
+  // Not for yourself, a friend, someone who already asked you, or across a block.
+  for (const name of ["Trailkeeper", "Luka", "Tine", "Jan"]) await expect(plus(name)).toHaveCount(0);
+  await shot(page, "07-add-friend");
+
+  // A refusal and a lost connection say so, and the plus stays.
+  await plus("Eva").click();
+  await expect(members).toContainText("You have 20 requests waiting.");
+  answer = null;
+  await plus("Eva").click();
+  await expect(members).toContainText("Can’t reach Wayborn. The request was not sent.");
+  await expect(plus("Eva")).toHaveCount(1);
+
+  answer = "requested";
+  await plus("Eva").click();
+  await expect(members).toContainText("Request sent.");
+  await expect(memberRow(page, "Eva")).toContainText("Requested");
+  await expect(plus("Eva")).toHaveCount(0);
+  expect(world.calls.filter(({ name }) => name === "friend_request").at(-1)?.body).toEqual({ p_name: "Eva" });
+  await members.getByRole("button", { name: "Accept Tine’s friend request" }).click();
+  await expect(members).toContainText("You are friends.");
+  await expect(memberRow(page, "Tine")).not.toContainText("Accept");
+  expect(world.calls.find(({ name }) => name === "friend_respond")?.body).toEqual({ p_friendship: id(91), p_accept: true });
+  await shot(page, "07-requested");
+});
+
 test("Guild territory shows only revealed ground, and friends can be invited", async ({ page }) => {
   test.setTimeout(180_000);
   const { world, rpc } = await start(page);
