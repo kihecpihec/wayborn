@@ -60,6 +60,10 @@ export const placeThemes = {
     background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#2e3963", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92",
     icon: "#c6deff", rowIcon: "#c6deff", plainFields: true, sheet: { background: "#2a3358", handle: "#7c8cbd", scrim: "#0d122699" },
   },
+  /** The trader's stall and his coin box (design/places shop). */
+  market: { background: places.market, separator: "#2e5d62", textSecondary: "#c6e0de", surface: "#1f4a50", button: "#3a6e72", well: "#2e5d62", track: "#2e5d62", icon: "#ffd9a0", rowIcon: "#ffd9a0" },
+  /** The switch and the coins over the stall. */
+  marketHeader: { background: places.market, separator: "#2e5d62", textSecondary: "#c6e0de", surface: places.market, button: "#3a6e72", well: "#2e5d62", track: "#2e5d62", icon: "#ffd9a0" },
   /** The switch and the filter over the mountain. */
   summitHeader: { background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#1a2036e6", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92", icon: "#c6deff" },
 } as const satisfies Record<string, PlaceTheme>;

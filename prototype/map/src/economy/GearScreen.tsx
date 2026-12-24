@@ -1,4 +1,5 @@
-// Gear earned with a level or a mastery path, tried on in the tent (design/places shop 25 to 27). The server confirms what
+// Everything that isn't sold, tried on in the tent (design/places shop 25 to 27): gear from a level, a path, an achievement or a
+// season, what you set out with, and the Founder's Crown. The server confirms what
 // is owned and what is worn; a failed save leaves the saved look as it is.
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
@@ -15,11 +16,11 @@ import { CollectionStale } from "../progression/states";
 import { AppText, Button, Rule, haptics, placeThemes, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS } from "./model";
+import { outOfDate } from "./stall";
 import type { CatalogItem } from "./types";
 
 const gearLevel = (id: string) => LEVEL_ITEMS.find((entry) => entry.id === id)?.level;
-/** Earned by a level or a path, never sold. */
-export const isEarnedGear = (item: CatalogItem) => item.source === "level" || item.source === "mastery" || gearLevel(item.id) !== undefined;
+const FROM: Partial<Record<CatalogItem["source"], string>> = { founder: "Founder reward", season: "Season reward", achievement: "Achievement" };
 
 export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => void }) {
   const router = useRouter();
@@ -47,11 +48,11 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
     setSaving(false);
     if (result?.status === "ok") return haptics.confirmed();
     haptics.failure();
-    if (result && ["not_owned", "wrong_slot", "unknown_item"].includes(result.status)) setStale(true);
+    if (outOfDate(result)) setStale(true);
     else setFailed(true);
   };
 
-  const kind = [path ? "Signature" : SLOT_LABELS[item.slot], level ? `Level ${level}` : path ? PATH_NAMES[path] : null].filter(Boolean);
+  const kind = [path ? "Signature" : SLOT_LABELS[item.slot], level ? `Level ${level}` : path ? PATH_NAMES[path] : FROM[item.source]].filter(Boolean);
   const state = worn ? "Wearing" : owned ? "Owned" : "Locked";
   // SHOWCASE-13: how a level's reward arrived, only as far as its grant records it.
   const story = owned && level && economy.progression ? levelStory(level, levelUnlock(level, economy.progression.unlocks)) : null;
@@ -71,7 +72,9 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
             <AppText variant="rowTitle" tone={owned ? "textSuccess" : "textSecondary"}>{state}</AppText>
           </View>
           <Rule style={styles.rule} />
-          <AppText variant="gearLine" testID={owned ? undefined : "item-locked"} style={styles.story}>{item.description}</AppText>
+          <AppText variant="gearLine" testID={item.source === "founder" ? "founder-reward" : owned ? undefined : "item-locked"} style={styles.story}>
+            {item.source === "founder" ? "Yours to keep. Not sold in the shop." : item.description}
+          </AppText>
           {path && owned ? (
             <View style={styles.colors}>
               <PlaceRow icon="sparkles" title="Colors and entrance" rule={false} onPress={() => router.push(`/profile/signature/${item.id}`)} />

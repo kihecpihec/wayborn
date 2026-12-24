@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -26,6 +27,8 @@ export type ButtonProps = {
   onPress: () => void;
   variant?: ButtonVariant;
   icon?: IconName;
+  /** Pixel art in place of the icon (the coin on "Buy for 120 coins"). */
+  art?: ReactNode;
   disabled?: boolean;
   /** Shows a spinner, blocks presses and announces the busy state. */
   loading?: boolean;
@@ -81,6 +84,7 @@ export function Button({
   onPress,
   variant = "primary",
   icon,
+  art,
   disabled = false,
   loading = false,
   accessibilityLabel,
@@ -111,7 +115,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={look.icon} />
       ) : (
-        icon && <Icon name={icon} color={look.icon} size={20} />
+        art ?? (icon && <Icon name={icon} color={look.icon} size={20} />)
       )}
       <AppText variant={quiet ? "rowLabel" : compact ? "pairValue" : look.text} tone={quiet ? "textSecondary" : look.label} numberOfLines={1} chrome>
         {label}

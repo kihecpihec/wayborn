@@ -148,6 +148,7 @@ export const typography = {
   lossWho: { ...display(27), lineHeight: 35 }, // activity 21 "Luka claimed this area"
   nameTag: body(700, 12, 16 / 12), // activity 11 "Maja" over a character
   skyCaption: body(800, 17, 22 / 17), // activity 11 "Maja’s walk"
+  coinBox: { ...display(44), lineHeight: 56 }, // shop 21 "410"
   explanation: body(400, 15, 1.35), // Inter Medium 15 explanations
   introLine: body(400, 17, 1.3), // design/journeys 61, 44: the intro sentence
   introNote: body(400, 14, 1.25), // design/journeys 44: the safety line
@@ -279,7 +280,6 @@ export const typography = {
   recordDistance: { ...display(38), lineHeight: 54 }, // design/journeys 19: "84.6 km"
   honorTitle: { ...display(21), lineHeight: 37 }, // design/journeys 24: "Veteran Loopkeeper" under the scene
   honorName: { ...display(24), lineHeight: 40 }, // design/journeys P04 to P06: the chosen title, frame or crest
-  coinTotal: { ...display(40), lineHeight: 56 }, // design/journeys 28: the balance under the coin
   aboutLine: { ...display(23), lineHeight: 39 }, // design/journeys U01: a guild's line, "Waders of the river bend"
   seasonCountdown: body(800, 28, 36 / 28), // 37 "2d 6h" until ownership resets
   guildTotal: body(600, 26, 1.6), // design/journeys F08: "Heron | 80 pts"

@@ -1,6 +1,6 @@
 # Shop · The market stall
 
-**Approved by Ismar on 23 December 2026. Nothing here is built.** [Overview](overview.png) · [The trader, his stall and motion](review/M01.png) · [Frame index](screens.json)
+**Approved by Ismar on 23 December 2026. Built on 24 December 2026.** [Record and differences](../../../docs/places-implementation.md#shop) · [Overview](overview.png) · [The trader, his stall and motion](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). The Shop is a market stall run by an old trader. The goods hang on his rail with a price tag, and a mirror shows you wearing what you tap. The 27 frames are 390 × 844 pt with 2× exports. Items, prices and descriptions are the ones on the server today. Balances and the new price in frame 13 are illustrative.
 
@@ -40,4 +40,4 @@ Prices, coins, what is for sale and how things are earned stay as they are. The 
 
 [build_shop.py](build_shop.py) draws the trader, the stall, the shutter and the coin box into [art](art/). The goods, characters, coin and tent are existing art.
 
-The accessibility check only flags the paper price tags as 42 pt tall. They are part of the larger tap target, so this is not a problem. Text over pictures was checked by eye. Device checks have not been done, because nothing is built.
+The accessibility check only flags the paper price tags as 42 pt tall. They are part of the larger tap target, so this is not a problem. Text over pictures was checked by eye. Device checks have not been done.

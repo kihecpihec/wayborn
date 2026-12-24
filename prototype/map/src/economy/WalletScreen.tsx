@@ -1,13 +1,15 @@
-// Coin history (design/simplicity 28): the balance, then signed entries from today and earlier.
+// Coin history at the trader's coin box (design/places shop 21 to 24): the balance, then signed entries from today and earlier.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
-import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, Button, TextAction, LoadingText, color } from "../ui";
+import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText } from "../places/PlaceScreen";
+import { AppText, Button, TextAction, placeThemes, places } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { grouped } from "./model";
+import { PLAIN_HEADER_END, tillArt } from "./StallScene";
+import { coins } from "./stall";
 import type { WalletEntry, WalletPage } from "./types";
 
 const COIN = require("../../assets/ui/coin.png");
@@ -26,12 +28,14 @@ export function WalletScreen() {
   const api = useMemo(() => economyApi(accountId), [accountId]);
   const economy = useEconomy();
   const [page, setPage] = useState<WalletPage | null | undefined>(undefined);
+  const [missed, setMissed] = useState(false);
   const load = useCallback(
     async (before?: number) => {
       const next = await api.wallet(before);
-      setPage((current) =>
-        next && before && current ? { entries: [...current.entries, ...next.entries], next: next.next } : next,
-      );
+      // Older entries that didn't come leave the ones already shown.
+      setMissed(!next && !!before);
+      if (next || !before)
+        setPage((current) => (next && before && current ? { entries: [...current.entries, ...next.entries], next: next.next } : next));
     },
     [api],
   );
@@ -42,6 +46,10 @@ export function WalletScreen() {
       live = false;
     };
   }, [api, economy.balance]);
+  const retry = () => {
+    setPage(undefined);
+    void load();
+  };
   const itemName = (id: string) => economy.state?.catalog.find((item) => item.id === id)?.name ?? "An item";
   const titleOf = (id: string) =>
     economy.goals?.windows.flatMap((window) => window.goals).find((goal) => goal.id === id)?.title ??
@@ -65,56 +73,84 @@ export function WalletScreen() {
         accessible
         accessibilityLabel={`${entry.reason === "purchase" ? "Bought " : ""}${name}, ${entry.delta > 0 ? "plus" : "minus"} ${amount} coins, ${new Date(entry.createdAt).toLocaleDateString()}`}
       >
-        <AppText variant="cutoffLabel" tone="textSecondary" numberOfLines={1} style={styles.grow}>{name}</AppText>
-        <AppText variant="cutoffValue" tone={entry.delta > 0 ? "textSuccess" : "textPrimary"}>{`${entry.delta > 0 ? "+" : "−"}${amount}`}</AppText>
+        <AppText variant="gearLine" numberOfLines={1} style={styles.grow}>{name}</AppText>
+        <AppText variant="noteTitle" tone={entry.delta > 0 ? "textSuccess" : "textPrimary"}>{`${entry.delta > 0 ? "+" : "−"}${amount}`}</AppText>
       </View>
     );
   };
 
+  const empty = economy.balance === 0;
+  const large = useLargeText();
   return (
-    <PushedScreen title="Coins" testID="wallet-screen" onBack={() => router.back()}>
-      <View style={styles.balance} testID="coin-balance" accessible accessibilityLabel={economy.balance === null ? "Coins not loaded yet" : `${grouped(economy.balance)} coins`}>
-        <Image source={COIN} style={[styles.coin, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
-        <AppText variant="coinTotal" tone="textAccent" align="center" style={styles.total}>{economy.balance === null ? "–" : grouped(economy.balance)}</AppText>
-      </View>
-      {page === undefined ? (
-        <LoadingText />
-      ) : page === null ? (
-        <>
-          <AppText tone="textSecondary">{"Can't reach Wayborn. Your coins are safe."}</AppText>
-          <Button variant="secondary" label="Try again" icon="retry" onPress={() => void load()} />
-        </>
-      ) : page.entries.length === 0 ? (
-        <AppText tone="textSecondary">No coins yet. Finish goals and achievements to earn them.</AppText>
-      ) : (
-        <>
-          {groups.map((group, i) => (
-            <View key={group.title} style={i ? styles.later : styles.first}>
-              <BlockHead title={group.title} />
-              <View style={styles.entries}>{group.entries.map(row)}</View>
+    <PlaceScreen testID="wallet-screen" place="market" headerPlace="marketHeader" ground={places.market} art={tillArt(empty, empty ? "calm" : "happy")}
+      header={<PlaceNavHeader title="Coins" onBack={() => (router.canGoBack() ? router.back() : router.replace("/profile"))} />}>
+      {(bottom) => (
+        <UnderScene from={322} headerEnd={PLAIN_HEADER_END} bottom={bottom}>
+          <View style={styles.balance} testID="coin-balance" accessible accessibilityLabel={economy.balance === null ? "Coins not loaded yet" : coins(economy.balance)}>
+            <Image source={COIN} style={[styles.coin, { imageRendering: "pixelated" } as object]} accessibilityIgnoresInvertColors />
+            <AppText variant="coinBox" tone="textAccent" chrome>{economy.balance === null ? "–" : grouped(economy.balance)}</AppText>
+          </View>
+          {page === undefined ? (
+            <View testID="wallet-loading" accessible accessibilityLabel="Loading…" accessibilityLiveRegion="polite">
+              <AppText variant="sheetRow" tone="textSecondary" align="center" style={styles.loading}>Loading…</AppText>
+              <View style={styles.bars}>
+                {[0, 1, 2].map((i) => (
+                  <View key={i} style={styles.bar}><View style={[styles.unloaded, styles.name]} /><View style={[styles.unloaded, styles.amount]} /></View>
+                ))}
+              </View>
             </View>
-          ))}
-          {page.next ? (
-            <View style={styles.more}>
-              <TextAction label="Show older" onPress={() => void load(page.next!)} />
+          ) : page === null ? (
+            <View style={styles.state}>
+              <AppText variant="messageTitle" align="center" accessibilityRole="header">Can’t reach Wayborn</AppText>
+              <AppText variant="sheetRow" tone="textSecondary" align="center">Your coins are safe.</AppText>
+              <Button variant="secondary" label="Try again" icon="retry" onPress={retry} style={styles.action} />
             </View>
-          ) : null}
-        </>
+          ) : page.entries.length === 0 ? (
+            <View style={styles.state}>
+              <AppText variant="messageTitle" align="center" accessibilityRole="header">No coins yet</AppText>
+              <AppText variant="sheetRow" tone="textSecondary" align="center">{`Finish goals and achievements${large ? " " : "\n"}to earn them.`}</AppText>
+              <Button label="Earn coins with goals" icon="flag" onPress={() => router.push("/goals")} style={styles.action} />
+            </View>
+          ) : (
+            <>
+              {groups.map((group, i) => (
+                <View key={group.title} style={i ? styles.later : styles.first}>
+                  <AppText variant="stripTitle" accessibilityRole="header">{group.title}</AppText>
+                  <View style={styles.entries}>{group.entries.map(row)}</View>
+                </View>
+              ))}
+              {missed ? <AppText variant="headNote" tone="textDanger" align="center" accessibilityRole="alert" style={styles.missed}>Couldn’t reach Wayborn.</AppText> : null}
+              {page.next ? (
+                <View style={styles.more}>
+                  <TextAction label="Show older" onPress={() => void load(page.next!)} />
+                </View>
+              ) : null}
+            </>
+          )}
+        </UnderScene>
       )}
-    </PushedScreen>
+    </PlaceScreen>
   );
 }
 
-// design/journeys 28 (screen y): the coin at 137 (100 pt), the balance 251, "Today" 337, entries from 383 (54 tall,
-// ruled under), the next group 20 under the last rule, Show older 23 under the entries.
+// design/places shop 21 to 24 (frame y): the balance 322 to 378, "Today" 390, entries from 416 (44 tall, ruled under), the
+// next group 18 under the last rule, Show older 20 under the entries; a message 398, its line 432 and its button 476.
 const styles = StyleSheet.create({
-  balance: { alignItems: "center", marginTop: 26 },
-  coin: { width: 100, height: 100 },
-  total: { marginTop: 11, alignSelf: "stretch" },
-  first: { marginTop: 19 },
-  later: { marginTop: 10 },
-  entries: { marginTop: 16 },
-  entry: { flexDirection: "row", alignItems: "center", gap: 12, height: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: color.surfaceSelected },
+  balance: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, minHeight: 56 },
+  coin: { width: 40, height: 40 },
+  first: { marginTop: 12 },
+  later: { marginTop: 18 },
+  entries: { marginTop: 3 },
+  entry: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, borderBottomWidth: 1, borderBottomColor: placeThemes.market.separator },
   grow: { flex: 1 },
-  more: { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 13 },
+  missed: { marginTop: 16 },
+  more: { alignItems: "center", justifyContent: "center", minHeight: 44, marginTop: 9 },
+  state: { marginTop: 20, gap: 8 },
+  action: { minHeight: 50, marginTop: 16 },
+  loading: { marginTop: 14 },
+  bars: { marginTop: 18, gap: 34 },
+  bar: { flexDirection: "row", justifyContent: "space-between" },
+  unloaded: { height: 14, borderRadius: 7, backgroundColor: placeThemes.market.surface },
+  name: { width: 150 },
+  amount: { width: 40 },
 });

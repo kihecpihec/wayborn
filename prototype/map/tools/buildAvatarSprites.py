@@ -146,7 +146,7 @@ def main():
 
     for item, name in ITEM_ICONS.items():
         copy(COSMETICS / name, UI / "items" / f"{item}.png")
-    for name in ("coin", "shop-awning", "stage-wardrobe", "stage-detail", "stage-sheet"):
+    for name in ("coin", "stage-wardrobe", "stage-detail", "stage-sheet"):
         copy(COSMETICS / f"{name}.png", UI / f"{name}.png")
     for name in ("burst", "icon-boot", "icon-calendar", "icon-compass", "icon-loop", "icon-xp"):
         copy(DESIGN / "goals" / f"{name}.png", UI / "goals" / f"{name}.png")

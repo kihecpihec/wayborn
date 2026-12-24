@@ -469,6 +469,8 @@ evidence yet.
 
 ## Page 11 · Collection and shop
 
+Since 24 December 2026, the Shop, its items and Coins look like [the market stall](places-implementation.md#shop). This section records the earlier look.
+
 The Collection lists the last three level rewards reached and the next one as rows with art, then links to
 Mastery gear, More equipment, All level rewards and the Shop. Honors shows the saved look in its scene, the
 chosen title under it, and rows for Title, Frame and Crests and emblems. The title, frame and crest lists show

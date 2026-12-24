@@ -164,6 +164,12 @@ export const places = {
   /** Your place while it is hidden for now or in review, and a place going down. */
   ice: "#c6deff",
   fall: "#ffb3a7",
+  /** The market stall (design/places shop), and above its scenes on a phone with a taller status bar. */
+  market: "#123238",
+  marketTop: "#154f5c",
+  tillTop: "#39211a",
+  /** A price tag: its paper, the one you are trying on, its edge, and the hook above it. */
+  priceTag: { paper: "#fff0c2", chosen: "#ffce51", edge: "#17131f", hook: "#e8eefb" },
   /** The colours of each guild emblem: its ground on a map, the edge and the weave. */
   guildCloth: {
     heron: { fill: "#2f5fa8", edge: "#24497f", weave: "#3a70bd" },
@@ -262,6 +268,8 @@ export const color = {
   textInkSign: "#5e3d36",
   textInkClosed: "#4f3531",
   textInkDone: "#1f6b45",
+  /** Also on a gold price tag. */
+  textInkOwned: "#1d5c45",
   textInkFailed: "#a32a22",
   textInkPinned: "#6540a3",
   textInkPlaces: "#24548c",
