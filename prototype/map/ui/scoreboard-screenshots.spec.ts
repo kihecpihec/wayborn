@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { gridDisk, latLngToCell } from "h3-js";
 import { test, expect, type Page } from "@playwright/test";
-import { registerOnly, skipSpecialization } from "./accountFixture";
+import { enterWorld, registerOnly, skipSpecialization } from "./accountFixture";
 
 import { bridgeWalkDatabase } from "./sqliteBridge";
 
@@ -106,7 +106,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByText("Maribor", { exact: true })).toBeVisible();
   await shot(page, "S17-onboarding-area-chosen");
   await page.getByTestId("onboarding-area-continue").click();
-  await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+  await enterWorld(page);
   await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
 
   const viewer = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!;

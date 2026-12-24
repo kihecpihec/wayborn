@@ -1,6 +1,6 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md) · [Onboarding evidence](evidence/places-onboarding/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
@@ -9,14 +9,15 @@
 | Camp | Profile | In the iOS beta since 23 December 2026 (PR #94), phone checks open |
 | Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
-| Market stall | Shop, from Collection and Customize | Built, not released. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Market stall | Shop, from Profile | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
+| Road into the world | Signing in and onboarding | Built 24 December 2026 with the season start and the Shop button on the Profile. Not released, phone checks open. |
 
 ## Shared by every place
 
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
-- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`** and **`tools/buildShopArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
+- **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`**, **`tools/buildShopArt.py`** and **`tools/buildOnboardingArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
 
@@ -99,7 +100,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 
 | Frames | Where |
 | --- | --- |
-| 01 to 08, 25 Your camp | `profile/ProfileScreen.tsx`, `places/Camp.tsx` |
+| 01 to 08, 25, 28 Your camp | `profile/ProfileScreen.tsx`, `places/Camp.tsx` |
 | 09, 10, 12 The trail | `progression/LevelScreens.tsx` |
 | 11 Level reward, Shop 25 to 27 Earned gear | `economy/GearScreen.tsx`, `places/Tent.tsx` |
 | 13 to 15 Notebook and cabinet | `economy/StatisticsScreen.tsx` |
@@ -125,6 +126,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | Your territory, opened by tapping your own ground | The tap opens Profile, which shows the same things |
 | Level reward, frame 11 | The reward opens the piece itself in the tent, with the level and how it arrived. They were two pages about one item. |
 | "Map data and licences" under Map & display | The same row in Settings, which opened the same page |
+| The Shop rows in Customize and Collection | Shop beside Customize on the Profile, one step back from both |
 | Mastery gear in Collection | The row opens Mastery in Goals, where each path already shows its gear |
 
 ### Differences from the frames
@@ -194,7 +196,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 06 Choosing an activity | `scoreboard/ActivityFilter.tsx` |
 | 21 to 23, 25, 27 to 32 Leagues | `scoreboard/LeaguePanel.tsx` |
 | 24, 26 All leagues | `scoreboard/LeagueLadder.tsx`, route `/frontier/leagues` |
-| 33, 34 Season start | `scoreboard/SeasonStartScreen.tsx` |
+| 41, 42 Season start (replace 33, 34) | `scoreboard/SeasonStartScreen.tsx` |
 | 35 Your standing, from the Map | `scoreboard/StandingPeek.tsx` |
 | 36 Choosing a municipality | `scoreboard/StandingsScreens.tsx` |
 | 37 to 40 Season, reset, history and rules | `competition/Frontier.tsx`, routes `/frontier/[page]` |
@@ -217,6 +219,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 12 | "Nobody on the board yet. Capture 10 cells here to get a place." replaces "Waiting for more players" | The minimum is gone |
 | 17 | No round under the area's name | The app doesn't know it without an answer |
 | 21 to 23, 25 | Your contribution, Rules and rewards and Season history start under the tab bar and scroll up | The tab bar |
+| 41 | The three pictures and their words sit a few points lower | The app's line heights |
 | 28 | The bar ends just under Rules and rewards | The tab bar |
 | 39 | Coins stand beside the round's name, not in the middle of the row | The app's usual row |
 | Standings rules, guild league rules, competition rules, results, contributions, rewards, gear, visibility, the older guild race | The mountain's colors only | As decided in the design |
@@ -261,6 +264,42 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, Voic
 | Collection out of date | The tent's colors only | As decided in the design |
 
 Open: no phone has shown these screens yet. Check text size, Reduce Motion, VoiceOver and TalkBack, haptics, the rail beside the back swipe, safe areas and scrolling on an iPhone and an Android phone.
+
+## Onboarding
+
+| Frames | Where |
+| --- | --- |
+| 01, 07 to 14 The gate | `entry/EntryScreens.tsx` on `GateScreen` in `entry/EntryScaffold.tsx` |
+| 02 to 05, 15 to 22 The stops | `entry/Onboarding.tsx` on `RoadStep`, `entry/TravelTiles.tsx` |
+| 06 Morning | `IntroRoute` in `entry/Onboarding.tsx` |
+| The road, the walk, the fog and the signs | `entry/Road.tsx`, `entry/roadLayout.ts` |
+| 18 Choosing a municipality | A page of `AreaRoute`. Back and Android's back button return to the stop. |
+
+- **One road.** The road stays while the steps change. Moving on takes 1.2 seconds: the ground slides by, the page's color changes and the fog ahead thins out. With Reduce Motion the next stop is simply there. Someone who comes back stands where they stopped.
+- **Less room.** On a short phone, at large text and with the keyboard up, the scene gets shorter first. After that the page scrolls.
+- **Fixed:** when saving the municipality failed, the buttons stayed busy until the app was restarted.
+- Accounts, codes, passwords, permissions and what is saved did not change. The travel step has one button: [change 0055](specifications/changes/0055-one-way-past-travel.json).
+
+### Screens that are gone
+
+| Gone | Now |
+| --- | --- |
+| Lift the fog and Make your mark, two pages | The morning, one page. `/onboarding/world` no longer exists. |
+| "Use Walker for now" and "Skip" | "Continue as Walker" and "Enter the world" |
+
+### Differences from the frames
+
+| Frame | Difference | Reason |
+| --- | --- | --- |
+| All | Buttons and fields are 54 pt high instead of 50. Icons are the platform's. | As in Goals |
+| 01, 07, 08, 14 | On Android and in the browser there is no Apple button, so the gate stands up to 60 pt lower | Apple sign-in exists only on iPhone |
+| 01, 07, 08, 14 | The Google button keeps Google's own lettering | Google's rules for its button |
+| 08, 12 | The line under a good password turns green | Existing pattern |
+| 21 | In the browser the text keeps its size, so only the layout is compared | A browser has no text size setting |
+| Typing on a sign-in screen | Only the road shows behind the title, so the title never crosses the player | Not drawn |
+| While the app starts | The gate, WAYBORN and a spinner | Not drawn. It is the screen before Welcome, so it uses the same picture. |
+
+Open: no phone has shown these screens yet. Check the walk's smoothness, the keyboard over the name and the code, Reduce Motion, VoiceOver and TalkBack, text size, the change from the launch screen to the gate, and Apple and Google sign-in on an iPhone and an Android phone.
 
 ## Tabs
 

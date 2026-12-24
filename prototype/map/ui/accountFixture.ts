@@ -47,23 +47,34 @@ export async function registerOnly(page: Page) {
   return { email, password };
 }
 
-/** Skips the username (ENT-04), specialization (ENT-05), location (ENT-06 "Not now"), area (SCOREBOARD-20 "Continue") and intro (ENT-07 "Skip") steps. */
+/** Walks the onboarding without choosing anything: no name, Walker, no location, no municipality, and into the world. */
 export async function finishOnboarding(page: Page) {
   await skipUsername(page);
   await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
-  await page.getByTestId("onboarding-area-continue").click();
-  await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+  await skipArea(page);
+  await enterWorld(page);
 }
 
-/** ENT-04 "Choose later" (design/journeys 41). */
+/** "Where do you play?" is left for later (SCOREBOARD-20); with a municipality from before, or without any standings, there is only Continue. */
+export const areaSkip = (page: Page) => page.getByTestId("onboarding-area").getByRole("button", { name: /^(Choose later|Continue)$/ }).last();
+export async function skipArea(page: Page) {
+  await areaSkip(page).click();
+}
+
+/** The last stop: one page about the world, then the app. */
+export async function enterWorld(page: Page) {
+  await page.getByRole("button", { name: "Enter the world", exact: true }).click();
+}
+
+/** The name is left for later. */
 export async function skipUsername(page: Page) {
-  await page.getByRole("button", { name: "Choose later", exact: true }).click();
+  await page.getByTestId("onboarding-username").getByRole("button", { name: "Choose later", exact: true }).click();
 }
 
-/** ENT-05 "Use Walker for now": the player starts as Walker. */
+/** Walker is already chosen: the player starts as Walker. */
 export async function skipSpecialization(page: Page) {
-  await page.getByRole("button", { name: /^Use Walker for now/ }).click();
+  await page.getByRole("button", { name: "Continue as Walker", exact: true }).click();
 }
 
 /** Signs in with email and password from wherever account entry opened. */

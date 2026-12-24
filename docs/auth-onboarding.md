@@ -1,5 +1,8 @@
 # Authentication and onboarding UI (plan step 4)
 
+> Since 24 December 2026 these screens are [one road from night to morning](places-implementation.md#onboarding). The
+> rules, routes and server settings below still apply. The artwork, the ENT frames and `/onboarding/world` do not.
+
 Status: implemented on branch `t3/auth-onboarding-ui`. First round: visual quality
 approved by Ismar on his iPhone on 8 December 2026. Second round (this revision, same
 day, from that review): 30-second resend cooldown matched on the hosted server, the

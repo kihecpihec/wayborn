@@ -1126,7 +1126,7 @@ Rules:
 - Use the preference to preselect the next activity mode, but allow any supported mode before starting.
 - Guilds display this specialization separately from permission roles. An ongoing activity retains its original mode after preference changes.
 - Specialization is descriptive, not an administrative permission, reward entitlement or retroactive competition category.
-- New players choose or skip on the ENT-05 onboarding screen, before the location step. A player who finished the location step or the intro before M3 is never sent back to it and changes specialization in Settings.
+- New players choose on the travel step of onboarding, before the location step. Walker is already chosen, so continuing is enough and there is no separate skip. A player who finished the location step or the intro before M3 is never sent back to it and changes specialization in Settings.
 - Profile shows the current specialization with a Change action that opens the same selection as Settings.
 
 End result: A durable, freely changeable specialization displayed on profile and guild roster, with independent activity choice.
@@ -1138,7 +1138,7 @@ Acceptance scenarios:
 - **SPECIALIZATION-01** (integration): Given A player with XP, coins, inventory and history; when change Walker to Runner then sign in on another device; then retain all progress and show Runner as the saved preference.
 - **SPECIALIZATION-02** (integration): Given A running expedition is active; when change the saved specialization to Cyclist; then keep the current expedition Run and default the next expedition to Cycle.
 - **SPECIALIZATION-03** (ui): Given A player without a chosen specialization; when open activity setup; then show Walk as the editable default without forcing onboarding.
-- **SPECIALIZATION-04** (ui): Given A new player, and a player who finished onboarding before M3; when each signs in; then the new player sees 'Find your stride.' before the location step, with Walker preselected, and choosing Runner is saved and preselects Run; the existing player opens the Map without it and finds Specialization in Settings.
+- **SPECIALIZATION-04** (ui): Given A new player, and a player who finished onboarding before M3; when each signs in; then the new player sees 'How do you travel?' before the location step, with Walker preselected, and choosing Runner is saved and preselects Run; the existing player opens the Map without it and finds Specialization in Settings.
 - **SPECIALIZATION-05** (ui): Given A signed-in Walker; when open Profile, choose Change and select Cyclist; then Profile shows Cyclist after going back and the next adventure preselects Cycle.
 
 ## MODE_REWARDS: Effort-balanced mode rewards and capture limits

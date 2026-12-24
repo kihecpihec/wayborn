@@ -478,6 +478,30 @@
     "F11"
    ],
    "export": "review/40.png"
+  },
+  {
+   "key": "41",
+   "title": "The first season starts, in the morning",
+   "frameId": "1414332081:21358",
+   "routes": [
+    "/season-start"
+   ],
+   "source": [
+    "FS01"
+   ],
+   "export": "review/41.png"
+  },
+  {
+   "key": "42",
+   "title": "A later season starts, in the morning",
+   "frameId": "1414332081:21410",
+   "routes": [
+    "/season-start"
+   ],
+   "source": [
+    "FS02"
+   ],
+   "export": "review/42.png"
   }
  ],
  "boards": [

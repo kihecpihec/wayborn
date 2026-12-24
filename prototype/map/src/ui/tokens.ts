@@ -170,6 +170,18 @@ export const places = {
   tillTop: "#39211a",
   /** A price tag: its paper, the one you are trying on, its edge, and the hook above it. */
   priceTag: { paper: "#fff0c2", chosen: "#ffce51", edge: "#17131f", hook: "#e8eefb" },
+  /** The road of the onboarding (design/places onboarding): the page under each stop, from night to morning. */
+  road: {
+    pages: ["#14201f", "#162523", "#182c28", "#1a332c", "#1b3a30", "#1c4034"],
+    tile: "#24403a",
+    chosen: "#34544b",
+    stepAhead: "#ffffff59",
+    /** Above the gate, where the scene stands lower because there is no Apple button. */
+    nightTop: "#0f0e26",
+    townSign: "#17131f",
+  },
+  /** Above the season morning, on a phone with a taller status bar (design/places frontier 41). */
+  morningTop: "#3d93d8",
   /** The colours of each guild emblem: its ground on a map, the edge and the weave. */
   guildCloth: {
     heron: { fill: "#2f5fa8", edge: "#24497f", weave: "#3a70bd" },

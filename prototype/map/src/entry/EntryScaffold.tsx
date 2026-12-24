@@ -1,15 +1,13 @@
-// Shared frame for the account entry and onboarding screens (design page 05):
-// navy page, artwork backdrop, glass back button, keyboard avoidance and light status
-// bar. No tab bar appears in this flow. Screens are fixed like native screens: they
-// scroll only when their content does not fit (keyboard, small display, large text).
+// Shared frames for signing in and the onboarding (design/places onboarding): the gate behind every sign-in screen, and the
+// steps along the road. Screens are fixed like native screens: the scene gets shorter first, and they scroll only when
+// their content still does not fit (keyboard, small display, large text).
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Image,
+  Animated,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
-  ScrollView,
   StyleSheet,
   type StyleProp,
   type ViewStyle,
@@ -17,48 +15,17 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AppText, GlassRoundButton, Icon, NavHeader, Fill, Tap, color, layout } from "../ui";
-import { CharacterShowcase } from "../showcase/CharacterShowcase";
-import {
-  ArtLayer,
-  DESIGN_WIDTH,
-  Fade,
-  PlacedAvatar,
-  Sparks,
-  bandFadeStops,
-  entryArt,
-  statusFadeStops,
-  toNavyStops,
-} from "./EntryArt";
+import { useSceneScale } from "../places/PlaceScreen";
+import { Appear, AppText, Fill, InfoNotice, NavHeader, PlaceThemeProvider, Tap, color, layout, places, type PlaceName } from "../ui";
+import { Gate, useRoad } from "./Road";
+import { SCENE, sceneEnd, titledEnd } from "./roadLayout";
 
-export type Backdrop =
-  /** ENT-02/03 (250 pt) and ENT-17/18 (340 pt): artwork band fading into navy. */
-  | { kind: "band"; art: "mountains" | "village" | "forest"; height: 250 | 340 }
-  /** ENT-16 (envelope): the night stage. */
-  | { kind: "stage"; scene: "mail" }
-  /** ENT-06, ENT-07: the backdrop glow. */
-  | { kind: "glow" }
-  /** Onboarding (design/simplicity 41 to 44, 61): flat navy. */
-  | { kind: "plain" };
-
-/**
- * Space below the header row (back button), for placing content at an absolute
- * design position under full-bleed art: `max(0, designY * k - useHeaderBottom())`.
- */
-export function useHeaderBottom() {
-  const insets = useSafeAreaInsets();
-  return Math.max(insets.top, 20) + 4 + layout.glassButtonSize;
-}
-
-/** Width scale against the 390 pt design frame, capped so tablets stay composed. */
-export function useDesignScale() {
-  const { width } = useWindowDimensions();
-  return Math.min(width, 430) / DESIGN_WIDTH;
-}
+/** Browser tests have no software keyboard: a development test states that it is up and makes the page as short as it leaves it. */
+const testKeyboard = () => __DEV__ && !!(globalThis as { __waybornTestKeyboard?: boolean }).__waybornTestKeyboard;
 
 /** True while the software keyboard is shown. */
-function useKeyboardShown() {
-  const [shown, setShown] = useState(false);
+export function useKeyboardShown() {
+  const [shown, setShown] = useState(testKeyboard);
   useEffect(() => {
     const show = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow", () => setShown(true));
     const hide = Keyboard.addListener(Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide", () => setShown(false));
@@ -76,14 +43,12 @@ function useKeyboardShown() {
  * it does not (a small display, a large accessibility text size) or while the
  * keyboard is up, so every field and action stays reachable.
  */
-export function FitScrollView({
-  children,
-  contentContainerStyle,
-  testID = "entry-scroll",
-}: {
+function FitScrollView({ children, onView, scroll }: {
   children: ReactNode;
-  contentContainerStyle?: StyleProp<ViewStyle>;
-  testID?: string;
+  /** The height there is, less the keyboard. */
+  onView: (height: number) => void;
+  /** Follows the scrolling, for a scene behind the page. */
+  scroll?: Animated.Value;
 }) {
   const [viewport, setViewport] = useState(0);
   const [content, setContent] = useState(0);
@@ -91,227 +56,177 @@ export function FitScrollView({
   const overflow = viewport > 0 && content > viewport + 1;
   const scrollable = overflow || keyboard;
   return (
-    <ScrollView
-      testID={testID}
+    <Animated.ScrollView
+      testID="entry-scroll"
       scrollEnabled={scrollable}
-      bounces={scrollable}
+      bounces={scrollable && !scroll}
       alwaysBounceVertical={false}
       overScrollMode="never"
       showsVerticalScrollIndicator={overflow}
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
       contentInsetAdjustmentBehavior="never"
-      onLayout={(e) => setViewport(e.nativeEvent.layout.height)}
+      scrollEventThrottle={16}
+      onScroll={scroll ? Animated.event([{ nativeEvent: { contentOffset: { y: scroll } } }], { useNativeDriver: Platform.OS !== "web" }) : undefined}
+      onLayout={(e) => {
+        setViewport(e.nativeEvent.layout.height);
+        onView(e.nativeEvent.layout.height);
+      }}
       onContentSizeChange={(_w, h) => setContent(h)}
-      contentContainerStyle={[styles.scroll, contentContainerStyle]}
+      contentContainerStyle={styles.scroll}
     >
       {children}
-    </ScrollView>
+    </Animated.ScrollView>
   );
 }
 
-export function EntryScaffold({
-  backdrop,
-  title,
-  onBack,
-  backLabel = "Back",
-  topCenter,
-  topRight,
-  bottomSpace = 16,
-  bare = false,
-  children,
-  testID,
-}: {
-  /**
-   * design/journeys 41 to 44 and 61: no header row. Children start under the status bar,
-   * so a child's position is its frame position minus the frame's 48 pt status area.
-   */
-  bare?: boolean;
-  backdrop: Backdrop;
-  /** design/journeys A02 to A07: a native back header with the screen title. */
+function Avoiding({ children }: { children: ReactNode }) {
+  return <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>{children}</KeyboardAvoidingView>;
+}
+
+/** The home indicator and the 14 pt the frames keep over it. */
+const useBottom = () => Math.max(useSafeAreaInsets().bottom, 16) + 14;
+
+/** The same gate stands behind Welcome, every sign-in screen and the launch. `end`: where its scene ends in the frame. */
+export function GateScreen({ testID, look = "plain", end = 334, room = 0, title, onBack, over, children }: {
+  testID: string;
+  look?: "moon" | "plain" | "letterbox";
+  end?: number;
+  /** Points the scene may grow by where the content leaves them free. */
+  room?: number;
   title?: string;
   onBack?: () => void;
-  backLabel?: string;
-  topCenter?: ReactNode;
-  topRight?: ReactNode;
-  /** Space above the home indicator; screens with a pinned primary action use less. */
-  bottomSpace?: number;
+  /** Over the scene; it is told how much shorter the scene is than drawn. */
+  over?: (shorter: number) => ReactNode;
   children: ReactNode;
-  testID?: string;
 }) {
   const insets = useSafeAreaInsets();
+  const scale = useSceneScale();
+  const { height } = useWindowDimensions();
+  const bottom = useBottom();
+  const [view, setView] = useState(height);
+  const [body, setBody] = useState(0);
+  const typing = useKeyboardShown();
+  const space = { view, body: body + bottom, most: end * scale + room };
+  // The title ends 48 pt under the status bar; the player's cap is 152 pt above the end of the scene.
+  const clear = insets.top + 48 + 156 * scale;
+  const at = title ? titledEnd({ ...space, typing, clear, road: insets.top + 52 }) : sceneEnd({ ...space, least: insets.top + 110 });
   return (
-    <View style={styles.page} testID={testID}>
-      <StatusBar style="light" />
-      <KeyboardAvoidingView
-        style={styles.page}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
-        <FitScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + bottomSpace }}>
-          <BackdropArt backdrop={backdrop} />
-          {bare ? (
-            <View style={{ height: insets.top }} />
-          ) : title ? (
-            // The title row centred at 77 pt: chevron at 16, title at 53 (A02).
-            <View style={{ marginTop: insets.top + 3 }}>
-              <NavHeader title={title} onBack={onBack} backLabel={backLabel} />
+    <PlaceThemeProvider place="gate">
+      <View style={[styles.fill, styles.gate]} testID={testID}>
+        <StatusBar style="light" />
+        <Avoiding>
+          <FitScrollView onView={setView}>
+            <Gate look={look} end={at} empty={!!title && typing && at < clear} />
+            <View style={{ height: at, paddingTop: insets.top }}>
+              {title ? <View style={styles.nav}><NavHeader title={title} onBack={onBack} /></View> : null}
+              {over?.(end * scale - at)}
             </View>
-          ) : (
-          <View style={[styles.header, { marginTop: Math.max(insets.top, 20) + 4 }]}>
-            {onBack ? (
-              <GlassRoundButton icon="back" accessibilityLabel={backLabel} onPress={onBack} />
-            ) : (
-              <View style={styles.headerSpacer} />
-            )}
-            {topCenter}
-            {topRight}
+            <View style={{ paddingBottom: bottom }}>
+              <View style={styles.body} onLayout={(e) => setBody(e.nativeEvent.layout.height)}>{children}</View>
+            </View>
+          </FitScrollView>
+        </Avoiding>
+      </View>
+    </PlaceThemeProvider>
+  );
+}
+
+/** Between the words and the actions of a step, at least. */
+const PAD = 7;
+
+/** One stop on the road: the scene above, the words and controls under it, its actions at the bottom (02 to 06, 15 to 21). */
+export function RoadStep({ testID, step, place = "road", title, longTitle = false, line, children, actions }: {
+  testID: string;
+  /** Four points smaller, so that it stays on one line (04). */
+  longTitle?: boolean;
+  /** "2 of 4"; a player from before the four steps, and the last screen, see none. */
+  step?: number | null;
+  place?: PlaceName;
+  title?: string;
+  line?: string;
+  children?: ReactNode;
+  actions: ReactNode;
+}) {
+  const insets = useSafeAreaInsets();
+  const scale = useSceneScale();
+  const road = useRoad();
+  const typing = useKeyboardShown();
+  const { height } = useWindowDimensions();
+  const [view, setView] = useState(height);
+  const [words, setWords] = useState(0);
+  const [foot, setFoot] = useState(0);
+  const home = useBottom();
+  const bottom = typing ? 14 : home;
+  const whole = SCENE * scale;
+  const measured = words > 0 && foot > 0;
+  const end = sceneEnd({ view, body: measured ? 8 + words + PAD + foot + bottom : 0, most: whole, least: (typing ? 170 : 244) * scale });
+  useEffect(() => {
+    road.scroll.setValue(0);
+  }, [road]);
+  useEffect(() => {
+    if (measured) road.lift(whole - end);
+  }, [road, whole, end, measured]);
+  return (
+    <PlaceThemeProvider place={place}>
+      <View style={styles.fill} testID={testID}>
+        <StatusBar style="light" />
+        <Avoiding>
+          <FitScrollView onView={setView} scroll={road.scroll}>
+            <Appear rise={0} style={styles.grow}>
+              <View style={{ height: end, paddingTop: insets.top }}>{step && !typing ? <StepsTaken step={step} /> : null}</View>
+              <View style={[styles.body, styles.words]}>
+                <View onLayout={(e) => setWords(e.nativeEvent.layout.height)}>
+                  {title && !typing ? (
+                    <>
+                      <AppText variant="placeTitle" align="center" accessibilityRole="header" style={longTitle && styles.longTitle}>{title}</AppText>
+                      {line ? <AppText variant="rowValue" tone="textSecondary" align="center" style={styles.line}>{line}</AppText> : null}
+                    </>
+                  ) : null}
+                  {children}
+                </View>
+              </View>
+              <View style={[styles.body, styles.actions, { paddingBottom: bottom }]}>
+                {/* One button stands where it stands beside a second one. */}
+                <View style={!typing && view > 750 ? styles.pair : null} onLayout={(e) => setFoot(e.nativeEvent.layout.height)}>{actions}</View>
+              </View>
+            </Appear>
+          </FitScrollView>
+        </Avoiding>
+      </View>
+    </PlaceThemeProvider>
+  );
+}
+
+/** "2 of 4" and four segments over the scene. */
+function StepsTaken({ step, of = 4 }: { step: number; of?: number }) {
+  return (
+    <View style={styles.steps} accessible accessibilityRole="header" accessibilityLabel={`Set up, step ${step} of ${of}`}>
+      <AppText variant="headNote" chrome>{`${step} of ${of}`}</AppText>
+      <View style={styles.segments}>
+        {Array.from({ length: of }, (_, i) => (
+          <View key={i} style={[styles.segment, i < step - 1 && styles.segmentDone]}>
+            {/* The step just reached fills in. */}
+            {i === step - 1 ? <Fill share={1} style={[styles.segmentNow, styles.segmentDone]} /> : null}
           </View>
-          )}
-          {children}
-        </FitScrollView>
-      </KeyboardAvoidingView>
+        ))}
+      </View>
     </View>
   );
 }
 
-function BackdropArt({ backdrop }: { backdrop: Backdrop }) {
-  const k = useDesignScale();
-  if (backdrop.kind === "plain") return null;
-  if (backdrop.kind === "glow")
-    return (
-      <ArtLayer>
-        <Fade top={0} height={420} stops={[[color.backgroundGlow, 0], [`${color.background}00`, 1]]} />
-      </ArtLayer>
-    );
-  if (backdrop.kind === "band") {
-    const h = backdrop.height;
-    return (
-      <ArtLayer>
-        <Image
-          source={entryArt[backdrop.art]}
-          resizeMode="cover"
-          style={{ position: "absolute", left: 0, right: 0, top: 0, height: h, width: "100%" }}
-        />
-        <Fade top={h - 200} height={200} stops={bandFadeStops} />
-        <Fade top={0} height={110} stops={statusFadeStops} />
-      </ArtLayer>
-    );
-  }
-  const stageHeight = 440 * k;
-  return (
-    <ArtLayer>
-      {/* The starter scene until a saved appearance exists (design/backdrops). */}
-      <CharacterShowcase
-        look={{ head: "gold_cap", outfit: "trail_jacket", pack: "daypack" }}
-        backdrop="sunward"
-        height={stageHeight}
-        footInset={stageHeight - 328 * k}
-        cell={(198 / 26) * k}
-        wearer={false}
-        label="Explorer"
-        style={{ position: "absolute", left: 0, top: 0, width: DESIGN_WIDTH * k, borderWidth: 0, borderRadius: 0 }}
-      />
-      <Fade top={300 * k} height={140 * k} stops={toNavyStops} />
-      <Fade top={0} height={100 * k} stops={statusFadeStops} />
-      <Image
-        source={entryArt.mail}
-        resizeMode="stretch"
-        style={{ position: "absolute", left: 111 * k, top: 150 * k, width: 168 * k, height: 126 * k }}
-      />
-      <Sparks k={k} points={[[60, 110, 14], [318, 170, 12], [110, 300, 10], [290, 296, 12]]} />
-      <PlacedAvatar x={171} y={326} k={k} />
-    </ArtLayer>
-  );
-}
-
-/** Pixelify screen title and a Nunito subtitle (ENT-02, 03, 17, 18). */
-export function EntryTitle({
-  title,
-  subtitle,
-  align = "left",
-}: {
-  title: string;
-  subtitle?: ReactNode;
-  align?: "left" | "center";
-}) {
-  return (
-    <View style={styles.titleBlock}>
-      <AppText variant="entryTitle" accessibilityRole="header" align={align}>
-        {title}
-      </AppText>
-      {subtitle ? (
-        typeof subtitle === "string" ? (
-          <AppText variant="entrySubtitle" tone="textSecondary" align={align}>
-            {subtitle}
-          </AppText>
-        ) : (
-          subtitle
-        )
-      ) : null}
-    </View>
-  );
-}
-
-/**
- * A message after an action: an error from the server (rival-soft) or a confirmation.
- * Not drawn in the design (page 05 lists error states as not designed); follows the
- * text field helper pattern. Only the text carries the alert role, so assistive
- * technology and tests read exactly the message.
- */
-export function FormNotice({
-  text,
-  tone = "error",
-  testID,
-}: {
-  text: string;
-  tone?: "error" | "success" | "info";
-  testID?: string;
-}) {
+/** A message after an action (14): an error from the server or a confirmation. Only the text carries the alert role. */
+export function FormNotice({ text, tone = "error", style }: { text: string; tone?: "error" | "success" | "info"; style?: StyleProp<ViewStyle> }) {
   if (!text) return null;
   const look = {
-    error: { icon: "alert", color: color.danger, text: "textDanger" },
-    success: { icon: "confirmed", color: color.success, text: "textSuccess" },
-    info: { icon: "info", color: color.textSecondary, text: "textSecondary" },
+    error: { icon: "alert", color: color.danger },
+    success: { icon: "confirmed", color: color.success },
+    info: { icon: "info", color: color.textPrimary },
   } as const;
-  return (
-    <View style={styles.notice} testID={testID}>
-      <Icon name={look[tone].icon} size={18} color={look[tone].color} />
-      <AppText
-        variant="noticeTitle"
-        tone={look[tone].text}
-        accessibilityRole="alert"
-        accessibilityLiveRegion="polite"
-        style={styles.noticeText}
-      >
-        {text}
-      </AppText>
-    </View>
-  );
+  return <View style={style}><InfoNotice alert icon={look[tone].icon} iconColor={look[tone].color} text={text} minHeight={48} /></View>;
 }
 
-/** "New to Wayborn? Create account" style prompt with a gold action. */
-export function SwitchPrompt({
-  prompt,
-  action,
-  onPress,
-  disabled,
-}: {
-  prompt: string;
-  action: string;
-  onPress: () => void;
-  disabled?: boolean;
-}) {
-  return (
-    <View style={styles.switchRow}>
-      <AppText variant="entrySubtitle" tone="textSecondary">
-        {prompt}
-      </AppText>
-      <InlineLink label={action} onPress={onPress} disabled={disabled} />
-    </View>
-  );
-}
-
-/** Gold text action with a 48 pt touch target (`Native / Text link`). */
+/** Gold text action with a 44 pt touch target (`Native / Text link`). */
 export function InlineLink({
   label,
   onPress,
@@ -325,11 +240,11 @@ export function InlineLink({
   label: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "link" | "linkSmall" | "quietLink" | "cardTitle" | "rewardValue" | "rewardTitle" | "rowTitle" | "rowDetail";
+  variant?: "link" | "rowTitle" | "headNote";
   tone?: "textAccent" | "textSecondary" | "textPrimary";
   accessibilityLabel?: string;
   align?: "flex-start" | "center" | "flex-end";
-  /** ENT-16 draws the running resend countdown in full gold. */
+  /** The running resend countdown keeps its full contrast. */
   dimWhenDisabled?: boolean;
 }) {
   return (
@@ -349,29 +264,7 @@ export function InlineLink({
   );
 }
 
-/** "Your adventures are safe" card (ENT-17, ENT-18). */
-export function SafeWorkCard() {
-  return (
-    <View style={styles.safeCard} accessible>
-      <View style={styles.safeTile}>
-        <Icon name="shieldCheck" size={20} color={color.success} />
-      </View>
-      <View style={styles.featureText}>
-        <AppText variant="featureTitle">Your adventures are safe</AppText>
-        <AppText variant="featureDetail" tone="textSecondary">
-          Anything saved on this device stays here and syncs once you are back in.
-        </AppText>
-      </View>
-    </View>
-  );
-}
-
-export const entryStyles = StyleSheet.create({
-  /** Column of form content with the 20 pt screen margins. */
-  body: { paddingHorizontal: layout.screenMargin, gap: 16 },
-});
-
-/** A centred text action under the primary button (design/journeys A01 to A06, 41 to 43), 44 pt tall. */
+/** A centred text action under the primary button, 44 pt tall. */
 export function FooterAction({ label, onPress, disabled, tone = "textPrimary", style, accessibilityLabel }: {
   label: string;
   onPress: () => void;
@@ -387,69 +280,24 @@ export function FooterAction({ label, onPress, disabled, tone = "textPrimary", s
   );
 }
 
-/**
- * "SET UP / 2 OF 4" and four segments (design/journeys 41 to 43): the label at 68 and the
- * segments at 98 on the 844 pt frame, under the status bar.
- */
-export function SetupHeader({ step, of = 4 }: { step: number; of?: number }) {
-  return (
-    <View style={styles.setup} accessible accessibilityRole="header" accessibilityLabel={`Set up, step ${step} of ${of}`}>
-      <AppText variant="setupStep" tone="textAccent">{`SET UP   /   ${step} OF ${of}`}</AppText>
-      <View style={styles.segments}>
-        {Array.from({ length: of }, (_, i) => (
-          <View key={i} style={[styles.segment, i < step - 1 && styles.segmentDone]}>
-            {/* The step just reached fills in. */}
-            {i === step - 1 ? <Fill share={1} style={[styles.segmentNow, styles.segmentDone]} /> : null}
-          </View>
-        ))}
-      </View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: color.background },
+  fill: { flex: 1 },
+  grow: { flexGrow: 1 },
+  gate: { backgroundColor: places.road.pages[0], overflow: "hidden" },
+  scroll: { flexGrow: 1 },
+  nav: { marginTop: 3 },
+  body: { paddingHorizontal: layout.screenMargin },
+  words: { paddingTop: 8 },
+  longTitle: { fontSize: 25 },
+  line: { marginTop: 2 },
+  actions: { marginTop: "auto", paddingTop: PAD },
+  pair: { minHeight: 106 },
   footer: { minHeight: 44, alignItems: "center", justifyContent: "center" },
-  setup: { marginTop: 20, paddingHorizontal: 2 },
-  segments: { flexDirection: "row", gap: 6, marginTop: 12 },
-  segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: color.progressTrack },
+  // 02: y 66 to 86 under a 48 pt status bar.
+  steps: { marginTop: 18, height: 20, marginHorizontal: layout.screenMargin, flexDirection: "row", alignItems: "center", gap: 10 },
+  segments: { flex: 1, flexDirection: "row", gap: 6 },
+  segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: places.road.stepAhead },
   segmentDone: { backgroundColor: color.accent },
   segmentNow: { height: 5, borderRadius: 3 },
-  scroll: { flexGrow: 1 },
-  header: {
-    height: layout.glassButtonSize,
-    marginHorizontal: layout.screenMargin,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerSpacer: { width: layout.glassButtonSize },
-  titleBlock: { gap: 7 },
-  notice: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
-  noticeText: { flex: 1 },
-  switchRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    alignItems: "center",
-    columnGap: 6,
-  },
   inlineLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 2 },
-  featureText: { flex: 1, gap: 3, paddingTop: 1 },
-  safeCard: {
-    flexDirection: "row",
-    gap: 14,
-    padding: 16,
-    paddingTop: 18,
-    borderRadius: 22,
-    backgroundColor: color.surfaceRaised,
-  },
-  safeTile: {
-    width: 36,
-    height: 36,
-    borderRadius: 11,
-    backgroundColor: color.successTint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
 });

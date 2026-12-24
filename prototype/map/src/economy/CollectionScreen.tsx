@@ -14,7 +14,7 @@ import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { PushedScreen } from "../navigation/TabScreen";
 import { useStackLink } from "../navigation/useStackLink";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText, ArtRow, FlatRow, LandscapeHero, Rule, Segmented, places } from "../ui";
+import { AppText, ArtRow, LandscapeHero, Rule, Segmented, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, SLOTS, grouped, itemState } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -109,9 +109,6 @@ export function CollectionScreen() {
                 <ArtRow key={item.id} testID={`item-${item.id}`} art={itemIcon(item.id)} title={item.name} note={note(item)} height={87} onPress={open(item)} />
               ))}
             </View>
-            <View style={styles.moreShop}>
-              <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => link("shop", "/profile/shop")} />
-            </View>
           </>
         ) : <OfflineNotice />}
       </PushedScreen>
@@ -162,5 +159,4 @@ const styles = StyleSheet.create({
   moreScene: { marginTop: 0 },
   me: { position: "absolute", top: 19, alignSelf: "center", width: 100.4, height: 124 },
   moreRows: { marginTop: -3 },
-  moreShop: { marginTop: 0 },
 });

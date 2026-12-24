@@ -313,6 +313,25 @@ He then approved the 27 [Shop frames](../../design/places/shop/README.md), where
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
 
+### 24 December 2026 · Onboarding as one road
+
+Ismar: "Yeah i like the direction, and the two explanation pages can go at the end and become one, and i agree the Continue as Walker". This approves [frames 01 to 06](../../design/places/onboarding/README.md) of the road into the world.
+
+- **One closing screen.** Lift the fog and Make your mark share the last stop. "Skip" goes.
+- **"Use Walker for now" goes.** "Continue as Walker" does the same.
+- **Also asked:** the season start in the style of the other places ([frames 41 and 42](../../design/places/frontier/README.md)) and a direct link to the Shop on the Profile ([frame 28](../../design/places/profile/README.md)).
+
+Later the same day he approved the rest: "yes i approve everything".
+
+- **Every onboarding frame** (07 to 22). "Choose municipality" replaces "Continue" while none is chosen, a country without standings has only "Continue", and a missing connection gets its own screen with "Try again".
+- **The season start** (frontier frames 41 and 42).
+- **Shop beside Customize** on the Profile (frame 28). The Shop rows in Customize and Collection go.
+- **Old onboarding pictures** stay in the repository for the designs, [marked as no longer used](../../design/assets/onboarding/README.md).
+
+He then approved the release of all three. **The Map restyle is not approved**, so the Map stays as it is.
+
+**The shelf changes next.** Ismar wants players to pick what they show off on their shelf, "like achievements and stuff". This replaces the rule that it shows the honors in the order they were earned. It needs a design and a new contract for SHOWCASE and HIGHLIGHTS before anything is built.
+
 ### 24 December 2026 · Frontier in the tab bar
 
 Ismar wants Frontier in the tab bar, because it is "the sole center of the game for people to compete on the leaderboard and be on top". He chose [option 1](../../design/places/navigation/README.md): "I agree with the first option, that goals go on the Map screen and everything else you changed with the guilds."

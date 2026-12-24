@@ -5,11 +5,12 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROWS = {
     "goals": [("The board", 1, 11), ("One note, collecting and history", 12, 19), ("Mastery and Trials", 20, 24)],
-    "profile": [("Your camp", 1, 8), ("Level, records and achievements", 9, 15), ("Your tent, chest and unicorn", 16, 24), ("No guild, and naming the unicorn", 25, 27)],
+    "profile": [("Your camp", 1, 8), ("Level, records and achievements", 9, 15), ("Your tent, chest and unicorn", 16, 24), ("No guild, and naming the unicorn", 25, 27), ("Shop on the Profile", 28, 28)],
     "activity": [("Your journal", 1, 10), ("Friends", 11, 18), ("Inbox and other players’ camps", 19, 26)],
     "guild": [("Your hall", 1, 6), ("Members, territory and options", 7, 14), ("Finding a guild", 15, 20), ("At the door, and your own guild", 21, 28)],
-    "frontier": [("Standings", 1, 10), ("The round", 11, 20), ("The leagues", 21, 32), ("Seasons, areas and rules", 33, 40)],
+    "frontier": [("Standings", 1, 10), ("The round", 11, 20), ("The leagues", 21, 32), ("Seasons, areas and rules", 33, 40), ("A season starts, in the morning", 41, 42)],
     "shop": [("At the stall", 1, 10), ("When something is in the way", 11, 20), ("Coins", 21, 24), ("Gear you earn", 25, 27)],
+    "onboarding": [("The road into the world", 1, 6), ("Signing in with email", 7, 14), ("Other states", 15, 22)],
 }
 W, H, G, COLS = 234, 506, 22, 8
 place = sys.argv[1]
@@ -26,7 +27,8 @@ for title, keys in rows:
     for i, key in enumerate(keys):
         if i and i % COLS == 0:
             y += H + G
-        shot = Image.open(folder / f"review/{key:02d}.png").convert("RGBA").resize((W, H), Image.LANCZOS)
+        shot = Image.open(folder / f"review/{key:02d}.png").convert("RGBA")
+        shot = shot.resize((W, round(shot.height * W / shot.width)), Image.LANCZOS)
         out.paste(shot, (G + (i % COLS) * (W + G), y), shot)
     y += H + G
 out.save(folder / "overview.png", optimize=True)

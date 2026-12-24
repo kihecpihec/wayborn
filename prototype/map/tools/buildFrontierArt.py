@@ -10,7 +10,7 @@ the league mountain and the standards, and 4 pt elsewhere, saved at @3x, so phon
   peak-plain, peak-dusk           the peak without a flag
   camps-<look>[-top|-bottom]      the league ledge at night (players) and sunset (guilds); nothing above Legend or below Bronze
   ladder                          all seven leagues, no ledge marked
-  trailhead[-low|-sign|-away]     the foot of the mountain
+  trailhead-low, -sign, -away     the foot of the mountain
   standard-<emblem>, shadow       a guild's standard, and the shadow under a player
 """
 import sys, tempfile
@@ -61,7 +61,7 @@ def cut(a, b, box):
             im.putpixel((x - box[0], y - box[1]), a.getpixel((x, y)) + (255,))
     return im
 
-for name in ("podium-local", "podium-national", "podium-dawn", "peak-plain", "peak-dusk", "trailhead", "trailhead-low", "trailhead-sign", "trailhead-away"):
+for name in ("podium-local", "podium-national", "podium-dawn", "peak-plain", "peak-dusk", "trailhead-low", "trailhead-sign", "trailhead-away"):
     same(drawn[name], approved(name, 8), name); put(drawn[name], name, 4)
 
 # Weather: the same call without the weather, and the weather on nothing.

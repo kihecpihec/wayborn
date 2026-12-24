@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createClient } from "@supabase/supabase-js";
 import { cellToBoundary, gridDisk, latLngToCell } from "h3-js";
 import { test, expect, type Page } from "@playwright/test";
-import { finishOnboarding, registerOnly } from "./accountFixture";
+import { enterWorld, finishOnboarding, registerOnly, skipArea, skipSpecialization } from "./accountFixture";
 import { bridgeWalkDatabase } from "./sqliteBridge";
 import { setGpsAccuracy, stubGps } from "./gps";
 import { emulateSafeArea, iPhones } from "./device";
@@ -38,20 +38,17 @@ test.afterAll(() => {
 const release = (name: string) =>
   sql(`delete from auth.users where email like '%@example.test' and id in (select id from profiles where lower(display_name) = lower('${name}'))`);
 
-/** A new account through onboarding: name chosen, Walker, no location, intro skipped. */
+/** A new account through onboarding: name chosen, Walker, no location, no municipality. */
 async function newPlayer(page: Page, name: string) {
   release(name);
   await bridgeWalkDatabase(page);
   const { email } = await registerOnly(page);
   await page.getByLabel("Player name", { exact: true }).fill(name);
   await page.getByRole("button", { name: "Save name", exact: true }).click();
-  await page.getByRole("button", { name: /^Use Walker for now/ }).click();
+  await skipSpecialization(page);
   await page.getByRole("button", { name: "Not now", exact: true }).click();
-  const area = page.getByTestId("onboarding-area-continue");
-  const intro = page.getByRole("button", { name: "Skip intro", exact: true });
-  await expect(area.or(intro).first()).toBeVisible();
-  if (await area.isVisible()) await area.click();
-  await intro.click();
+  await skipArea(page);
+  await enterWorld(page);
   await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible();
   const user = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!;
   return user.id;
@@ -548,123 +545,6 @@ test("Page 03: Level up (30)", async ({ page }) => {
   } finally {
     await admin.from("progression_config").delete().neq("activated_at", -1);
   }
-});
-
-/** Keeps the root layout on its startup screen (A00), a development-build test hook (TestSafeArea.tsx). */
-async function holdStartup(page: Page) {
-  await page.addInitScript(() => Object.assign(window, { __waybornHoldStartup: true }));
-}
-
-/** The synthetic address of the frames, on the test domain; earlier runs' copies are removed first. */
-const PLAYER = "player@example.test";
-const releasePlayer = () => sql(`delete from auth.users where email = '${PLAYER}'`);
-const field = (page: Page, label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true }).last();
-
-test("Page 04: Restoring session (A00)", async ({ page }) => {
-  shotsOnly();
-  await holdStartup(page);
-  await page.goto("/");
-  await expect(page.getByText("Opening your world…", { exact: true })).toBeVisible();
-  await shot(page, "A00");
-});
-
-test("Page 04: Welcome, Sign in, Create account (A01, A02, A03)", async ({ page }) => {
-  shotsOnly();
-  await stubGps(page, "forbid");
-  await page.goto("/");
-  await expect(page.getByRole("button", { name: "Sign in with email", exact: true })).toBeVisible();
-  await shot(page, "A01");
-  await page.getByRole("button", { name: "Sign in with email", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
-  await field(page, "Email").fill("player@example.com");
-  await field(page, "Password").fill("lantern-07");
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "A02");
-  await page.goto("/register");
-  await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
-  await field(page, "Email").fill("player@example.com");
-  await field(page, "Password").fill("lantern-07");
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "A03");
-});
-
-test("Page 04: Verify email (A04)", async ({ page }) => {
-  shotsOnly();
-  releasePlayer();
-  await stubGps(page, "forbid");
-  await page.goto("/register");
-  await field(page, "Email").fill(PLAYER);
-  await field(page, "Password").fill("lantern-07");
-  await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Verify email" })).toBeVisible();
-  await field(page, "Code from your email").fill("427816");
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "A04");
-});
-
-test("Page 04: Forgot password?, New password (A05, A06)", async ({ page }) => {
-  shotsOnly();
-  releasePlayer();
-  expect((await admin.auth.admin.createUser({ email: PLAYER, password: "lantern-07", email_confirm: true })).error).toBeNull();
-  await stubGps(page, "forbid");
-  await page.goto("/");
-  await page.getByRole("button", { name: "Sign in with email", exact: true }).click();
-  await page.getByRole("button", { name: "Forgot password?" }).click();
-  await expect(page.getByRole("heading", { name: "Forgot password?" })).toBeVisible();
-  await field(page, "Email").fill("player@example.com");
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "A05");
-  await field(page, "Email").fill(PLAYER);
-  await page.getByRole("button", { name: "Send reset code" }).click();
-  await expect(page.getByRole("heading", { name: "New password" })).toBeVisible();
-  await field(page, "Code from your email").fill("427816");
-  await field(page, "New password (at least 8 characters)").fill("lantern-08");
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "A06");
-});
-
-test("Page 04: Opening Wayborn (A07)", async ({ page }) => {
-  shotsOnly();
-  await stubGps(page, "forbid");
-  // Google's side is simulated: the authorize page sends the browser straight back with a
-  // synthetic code, and the code exchange never answers, so the sign-in stays in progress.
-  await page.route("**/auth/v1/authorize**", (route) => {
-    const back = new URL(new URL(route.request().url()).searchParams.get("redirect_to")!);
-    back.searchParams.set("code", "synthetic");
-    return route.fulfill({ status: 302, headers: { location: back.toString() } });
-  });
-  await page.route("**/auth/v1/token**", () => {});
-  await page.goto("/");
-  await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
-  await expect(page.getByTestId("opening-screen")).toBeVisible();
-  await shot(page, "A07");
-});
-
-test("Page 05: First adventure (41, 42, 43, 61, 44)", async ({ page }) => {
-  shotsOnly();
-  test.setTimeout(120_000);
-  release("Trailkeeper");
-  await stubGps(page, "forbid");
-  // The iPhone 14 safe area (47 and 34 pt), so the frames compare at their own geometry.
-  await emulateSafeArea(page, iPhones["iPhone 14"]);
-  await registerOnly(page);
-  await expect(page.getByRole("heading", { name: "Choose a name" })).toBeVisible();
-  await page.getByLabel("Player name", { exact: true }).filter({ visible: true }).last().fill("Trailkeeper");
-  await page.locator("body").click({ position: { x: 5, y: 300 } });
-  await shot(page, "41");
-  await page.getByRole("button", { name: "Save name", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "How do you travel?" })).toBeVisible();
-  await shot(page, "42");
-  await page.getByRole("button", { name: /^Use Walker for now/ }).click();
-  await expect(page.getByRole("heading", { name: /on the map/ })).toBeVisible();
-  await shot(page, "43");
-  await page.getByRole("button", { name: "Not now", exact: true }).click();
-  await page.getByTestId("onboarding-area-continue").click();
-  await expect(page.getByRole("heading", { name: "Lift the fog" })).toBeVisible();
-  await shot(page, "61");
-  await page.getByRole("button", { name: "Next", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Make your mark" })).toBeVisible();
-  await shot(page, "44");
 });
 
 test("Page 06: Empty journal (57)", async ({ page }) => {
@@ -1761,26 +1641,6 @@ test("Page 15: Empty friends and inbox, failed code, confirmations and menus (E0
   await expect(page.getByTestId("share-sheet")).toBeVisible();
   await page.waitForTimeout(800);
   await shot(page, "E12");
-});
-
-test("Page 15: Verification failed (E08)", async ({ page }) => {
-  shotsOnly();
-  test.setTimeout(120_000);
-  releasePlayer();
-  await emulateSafeArea(page, { top: 52, bottom: 34 });
-  await stubGps(page, "forbid");
-  await page.goto("/register");
-  await field(page, "Email").fill(PLAYER);
-  await field(page, "Password").fill("lantern-07");
-  await page.getByRole("button", { name: "Create account", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Verify email" })).toBeVisible();
-  await field(page, "Code from your email").fill("427816");
-  await page.getByRole("button", { name: "Verify email", exact: true }).click();
-  await expect(page.getByText("That code didn’t work. Check the latest email or request a new code.", { exact: true })).toBeVisible();
-  // The frame shows the resend action once its wait is over.
-  await expect(page.getByRole("button", { name: "Resend code", exact: true })).toBeVisible({ timeout: 45_000 });
-  await page.locator("body").click({ position: { x: 5, y: 830 } });
-  await shot(page, "E08");
 });
 
 test("Page 16: Beta competition rules (F16, F17, F18)", async ({ page }) => {

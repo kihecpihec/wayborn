@@ -31,7 +31,6 @@ const peaks = {
 } satisfies Record<string, { source: ImageSourcePropType; above: string }>;
 
 const trails = {
-  mountain: require("../../assets/places/frontier/trailhead.png"),
   meadow: require("../../assets/places/frontier/trailhead-low.png"),
   sign: require("../../assets/places/frontier/trailhead-sign.png"),
   away: require("../../assets/places/frontier/trailhead-away.png"),
@@ -227,16 +226,32 @@ function Trail({ look, x = 195, emblems = [], children }: { look?: unknown; x?: 
   );
 }
 
-/** Where the leagues' badges are on the trail, Bronze first (33, 34). */
-const TRAIL_BADGES = [[44, 323, 46], [132, 299, 46], [224, 271, 46], [140, 231, 46], [212, 191, 46], [152, 151, 46], [178, 91, 58]] as const;
-/** The way up, from Bronze to Legend. With leagues to point out, the others step back. */
-export function TrailBadges({ marked }: { marked: readonly number[] }) {
-  return <>{TRAIL_BADGES.map((box, i) => <Badge key={i} ladder="player" tier={i + 1} box={box} faded={marked.length > 0 && !marked.includes(i + 1)} />)}</>;
+/** The middle of each league's badge on the morning's trail, Bronze first (41, 42), and its size. */
+const MORNING_BADGES = [[68, 308, 46], [156, 288, 46], [232, 260, 46], [164, 224, 46], [236, 188, 46], [176, 152, 46], [210, 104, 58]] as const;
+/**
+ * The first morning of a season: the whole way up, and you on the road the onboarding ended on. With leagues to point
+ * out, the others step back. It scrolls with the words under it.
+ */
+export function morningArt(header: number, look: unknown, marked: readonly number[]): PlaceArt {
+  return { source: require("../../assets/places/frontier/season-morning.png"), width: 392, height: 456, top: -20, anchor: header, above: places.morningTop, scrolls: true, children: () => <Morning look={look} marked={marked} /> };
 }
-/** A word under a badge on the trail: the middle of its lower edge. */
-export const underTrailBadge = (tier: number) => {
-  const [x, y, size] = TRAIL_BADGES[tier - 1];
-  return { x: x + size / 2, y: y + size + 1 };
+function Morning({ look, marked }: { look: unknown; marked: readonly number[] }) {
+  const moving = useSceneMoves();
+  const beat = useBeat(moving);
+  return (
+    <>
+      {MORNING_BADGES.map(([x, y, size], i) => <Badge key={i} ladder="player" tier={i + 1} box={[x - size / 2, y - size / 2, size]} faded={marked.length > 0 && !marked.includes(i + 1)} />)}
+      <Piece source={pieces.shadow} box={[285, 388, 84, 20]} />
+      <Standing look={look} x={327} feet={401} px={4} rest={moving ? restAt(0, beat) : "still"} moving={moving} />
+    </>
+  );
+}
+/** Where a word of 50 × 20 stands at a badge of the morning: under the league you start in, beside your best one. */
+export const morningWord = (tier: number, word: "Start" | "Best") => {
+  const [x, y, size] = MORNING_BADGES[tier - 1];
+  if (word === "Start") return { left: x - 26, top: y + size / 2 + 1 };
+  // Outwards, where no other badge is.
+  return { left: x > 195 ? x + size / 2 + 3 : x - size / 2 - 53, top: y - 28 };
 };
 
 export type OnLedge = { key: string; look?: unknown; emblem?: EmblemId | null };
