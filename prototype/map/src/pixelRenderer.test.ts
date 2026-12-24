@@ -372,3 +372,10 @@ test("map document: every inline script parses, detail layer is wired, attributi
   assert.ok(mapDocument.includes("OpenMapTiles") && mapDocument.includes("OpenStreetMap") && mapDocument.includes("OpenFreeMap"));
   assert.ok(tileEngineSource.includes("https://tiles.openfreemap.org/planet") && !/\/planet\/\d{8}/.test(tileEngineSource));
 });
+
+test("map privacy: the tile engine contacts only the approved map servers", () => {
+  // Each of these sees the player's IP address and the area on screen. Adding one is a privacy decision.
+  const hosts = [...tileEngineSource.matchAll(/https?:\/\/([^/'"\s]+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(hosts)].sort(), ["overpass-api.de", "overpass.private.coffee", "tiles.openfreemap.org"]);
+  assert.ok(!mapDocument.includes("mail.ru"));
+});
