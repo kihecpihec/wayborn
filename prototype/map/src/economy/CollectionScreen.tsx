@@ -12,6 +12,7 @@ import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt }
 import { HonorsSection, honorsScene } from "../progression/Honors";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { PushedScreen } from "../navigation/TabScreen";
+import { useStackLink } from "../navigation/useStackLink";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { AppText, ArtRow, FlatRow, LandscapeHero, Rule, Segmented, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
@@ -41,6 +42,7 @@ function Inside({ ids }: { ids: readonly string[] }) {
 
 export function CollectionScreen() {
   const router = useRouter();
+  const link = useStackLink();
   const economy = useEconomy();
   const { view, section: opened } = useLocalSearchParams<{ view?: string; section?: string }>();
   // A path's honors (design/journeys 15) open the Honors section directly.
@@ -75,7 +77,9 @@ export function CollectionScreen() {
     if (economy.progression && path) return { label: `${PATH_NAMES[path]} day 20`, tone: "textAccent" };
     return { label: item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement", tone: "textSecondary" };
   };
-  const open = (item: CatalogItem) => () => router.push(`/item/${item.id}`);
+  // What the Shop sells is tried on in the stall, with the tabs still there.
+  const open = (item: CatalogItem) => () =>
+    item.source === "shop" ? link("shop", { pathname: "/profile/shop", params: { item: item.id } }, true) : router.push(`/item/${item.id}`);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
   const progress = economy.progression;
 
@@ -106,7 +110,7 @@ export function CollectionScreen() {
               ))}
             </View>
             <View style={styles.moreShop}>
-              <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => router.push("/profile/shop")} />
+              <FlatRow testID="open-shop" ruled icon="shop" title="Shop" height={56} onPress={() => link("shop", "/profile/shop")} />
             </View>
           </>
         ) : <OfflineNotice />}

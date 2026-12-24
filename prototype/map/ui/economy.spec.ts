@@ -43,11 +43,6 @@ async function walk(id: string) {
   });
   if (error) throw error;
 }
-/** Closes the item sheet. History goes back asynchronously; a reload started before it lands is overridden. */
-async function closeSheet(page: Page) {
-  await page.getByTestId('item-sheet').getByRole('button', { name: 'Close', exact: true }).last().click();
-  await expect(page).toHaveURL(/\/profile\/shop$/);
-}
 async function reopen(page: Page, name: string) {
   await page.goto('/');
   await tab(page, name);
@@ -67,11 +62,13 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await customize.getByRole('tab', { name: 'Equipment' }).click();
   await customize.getByTestId('open-shop').click();
   const shop = page.getByTestId('shop-screen');
-  await expect(shop.getByTestId('shop-star_beanie')).toContainText('120 more');
+  await expect(shop.getByTestId('shop-star_beanie')).toContainText('120');
+  // Everything happens at the stall: no item page opens (design/places/shop).
   await shop.getByTestId('shop-star_beanie').click();
-  const sheet = page.getByTestId('item-sheet');
-  await expect(sheet.getByTestId('buy-item')).toBeDisabled();
-  await closeSheet(page);
+  await expect(page).toHaveURL(/\/profile\/shop$/);
+  await expect(shop.getByTestId('buy-item')).toContainText('120 more coins needed');
+  await expect(shop.getByRole('button', { name: /^Buy for/ })).toHaveCount(0);
+  await expect(shop.getByTestId('trying-note')).toHaveText('You have 0 coins');
 
   await fund(await userId(email), 410);
   await reopen(page, 'Profile');
@@ -81,11 +78,11 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await customize.getByTestId('open-shop').click();
   await shot(page, 'shop');
   await shop.getByTestId('shop-star_beanie').click();
-  await expect(sheet.getByTestId('price-panel')).toContainText('290');
-  await shot(page, 'item-sheet');
-  await sheet.getByTestId('buy-item').click();
-  await expect(sheet.getByTestId('item-owned')).toBeVisible();
-  await closeSheet(page);
+  await expect(shop.getByTestId('trying-note')).toHaveText('You’ll have 290 coins left');
+  await shot(page, 'shop-trying');
+  await shop.getByTestId('buy-item').click();
+  await expect(shop.getByTestId('trying-note')).toHaveText('Bought. Not worn yet.');
+  await expect(shop.getByTestId('save-item')).toBeVisible();
   await expect(shop.getByTestId('coin-balance')).toHaveText('290');
 
   // Buying does not equip; previewing does not save.

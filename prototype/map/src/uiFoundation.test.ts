@@ -221,7 +221,7 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
     "recordDistance",
     "honorTitle",
     "honorName",
-    "coinTotal",
+    "coinBox",
     "aboutLine",
     "leaveTitle",
     "peakTitle",

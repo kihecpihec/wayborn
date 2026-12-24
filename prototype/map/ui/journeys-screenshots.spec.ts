@@ -1238,15 +1238,14 @@ test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, 
     await shot(page, "P11");
     await goals(page, "/profile/shop", "shop-screen");
     await shot(page, "27");
-    // The item screen has no tab bar: the home indicator's 34 pt are the device's bottom inset.
-    await emulateSafeArea(page, { top: 52, bottom: 34 });
-    await goals(page, "/item/star_beanie", "item-sheet");
+    // P07 and P08 happen at the stall itself (design/places/shop 02, 03).
+    await goals(page, "/profile/shop?item=star_beanie", "shop-screen");
     await page.waitForTimeout(1500);
     await shot(page, "P07");
     await page.getByTestId("buy-item").click();
-    await expect(page.getByTestId("item-owned")).toBeVisible();
+    await expect(page.getByTestId("save-item")).toBeVisible();
+    await page.waitForTimeout(1500);
     await shot(page, "P08");
-    await emulateSafeArea(page, { top: 52, bottom: 0 });
     await goals(page, "/profile/wallet", "wallet-screen");
     await expect(page.getByTestId("wallet-screen").getByLabel(/^Bought Star beanie/)).toBeVisible();
     await shot(page, "28");
@@ -1978,20 +1977,19 @@ test("Page 18: Star beanie saved look and short of coins, headwear, packs (P14, 
   page.setDefaultTimeout(20_000);
   await stubGps(page, "forbid");
   const me = await newPlayer(page, "Lookwalker");
-  await emulateSafeArea(page, { top: 52, bottom: 34 });
+  await emulateSafeArea(page, { top: 52, bottom: 0 });
   await goals(page, "/profile/wallet", "wallet-screen");
   // 90 coins against the 120-coin Star beanie (synthetic balance).
   expect((await admin.from("wallets").update({ balance: 90 }).eq("user_id", me)).error).toBeNull();
-  await goals(page, "/item/star_beanie", "item-sheet");
-  const sheet = page.getByTestId("item-sheet");
-  await expect(sheet.getByTestId("buy-item")).toHaveText(/30 more coins needed/);
-  await sheet.getByRole("radio", { name: "Saved look" }).or(sheet.getByRole("tab", { name: "Saved look" })).first().click();
-  await expect(sheet.getByTestId("saved-look-notice")).toBeVisible();
-  await page.waitForTimeout(1_000);
-  await shot(page, "P14");
-  await sheet.getByRole("radio", { name: "Preview" }).or(sheet.getByRole("tab", { name: "Preview" })).first().click();
+  await goals(page, "/profile/shop?item=star_beanie", "shop-screen");
+  await expect(page.getByTestId("buy-item")).toHaveText(/30 more coins needed/);
   await page.waitForTimeout(1_000);
   await shot(page, "P15");
+  // The saved look is one tap away: Take off (design/places/shop 01).
+  await page.getByTestId("take-off").click();
+  await expect(page.getByTestId("trying-note")).toHaveText("Tap something to try it on");
+  await page.waitForTimeout(1_000);
+  await shot(page, "P14");
   // Level 5 (the Field satchel), the Star beanie bought, Ranger hat and Bedroll earned (synthetic grants).
   const now = Date.now();
   expect((await admin.from("inventory").insert([
