@@ -25,11 +25,11 @@ const OLD = [
 ];
 const NEW = [
   item("none", "head", "No hat", 5), item("headscarf", "head", "Headscarf", 12), item("flower_crown", "head", "Flower crown", 25, 100), item("rain_cloud", "head", "Rain cloud", 45, 450, "shop", "It follows you. It means well."),
-  item("ember_crown", "head", "Ember crown", 46, 550), item("trail_skirt", "outfit", "Trail skirt", 115), item("breeze_set", "outfit", "Breeze set", 121, 160), item("overalls", "outfit", "Overalls", 122, 180),
+  item("ember_crown", "head", "Ember crown", 46, 550, "shop", "Careful, it’s hot!"), item("trail_skirt", "outfit", "Trail skirt", 115), item("breeze_set", "outfit", "Breeze set", 121, 160), item("overalls", "outfit", "Overalls", 122, 180),
   item("climber", "outfit", "Climber", 125, 200), item("meadow_dress", "outfit", "Meadow dress", 132, 240), item("puffer", "outfit", "Puffer jacket", 134, 260), item("duster", "outfit", "Duster coat", 142, 320),
-  item("starlight_gown", "outfit", "Starlight gown", 144, 400), item("galaxy_coat", "outfit", "Galaxy coat", 146, 500, "shop", "A whole sky, drifting by."),
+  item("starlight_gown", "outfit", "Starlight gown", 144, 400), item("galaxy_coat", "outfit", "Galaxy coat", 146, 500, "shop", "Those stars are real."),
   item("spark_runner", "outfit", "Spark runner", 151, null, "achievement"), item("wind_cape", "outfit", "Wind cape", 152, null, "achievement", "The wind knows your name."), item("map_poncho", "outfit", "Map poncho", 153, null, "achievement"),
-  item("glider_wings", "pack", "Glider wings", 235, 600, "shop", "Canvas, wood and a little hope."), item("firefly_lantern", "pack", "Firefly lantern", 241, null, "achievement"),
+  item("glider_wings", "pack", "Glider wings", 235, 600, "shop", "Flap twice, friend."), item("firefly_lantern", "pack", "Firefly lantern", 241, null, "achievement"),
 ];
 const grant = (seq: number, ref: string): Grant => ({ seq, key: `item:${ref}`, kind: "item", ref, coins: 0, origin: "sync", grantedAt: Date.now() });
 const achievement = (id: string, title: string, metric: string, target: number, progress: number, coins: number, icon: string, unlockItem: string | null = null): Achievement =>
@@ -149,9 +149,14 @@ test("COSMETIC-14: the stall sells the clothes among the old things, and they mo
   await shop.getByRole("tab", { name: "Head" }).click();
   expect(await order()).toEqual(["straw_hat", "flower_crown", "star_beanie", "goggle_cap", "rain_cloud", "ember_crown"]);
   await shop.getByTestId("shop-ember_crown").click();
+  // The words come a letter at a time, and the unsaid ones are there but clear.
+  await expect(visible(page, "trader-says")).toHaveText(/Careful,\s*it’s hot!/);
+  await page.waitForTimeout(1_500);
   await shot(page, "shop-head");
   await shop.getByRole("tab", { name: "Outfit" }).click();
   await shop.getByTestId("shop-galaxy_coat").click();
+  await expect(visible(page, "trader-says")).toHaveText(/Those stars\s*are real\./);
+  await page.waitForTimeout(1_500);
   await shot(page, "shop-outfit");
   await shop.getByRole("tab", { name: "Pack" }).click();
   await shop.getByTestId("shop-glider_wings").click();

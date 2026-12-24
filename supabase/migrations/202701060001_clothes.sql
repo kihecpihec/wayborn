@@ -19,7 +19,7 @@ insert into public.cosmetic_items (id, slot, name, description, price, source, u
   ('headscarf', 'head', 'Headscarf', 'Covers all of your hair.', null, 'starter', null, 12, 2),
   ('flower_crown', 'head', 'Flower crown', 'Picked this morning, just for you.', 100, 'shop', null, 25, 2),
   ('rain_cloud', 'head', 'Rain cloud', 'It follows you. It means well.', 450, 'shop', null, 45, 2),
-  ('ember_crown', 'head', 'Ember crown', 'Real fire. It doesn’t bite.', 550, 'shop', null, 46, 2),
+  ('ember_crown', 'head', 'Ember crown', 'Careful, it’s hot!', 550, 'shop', null, 46, 2),
   ('trail_skirt', 'outfit', 'Trail skirt', 'Swings well on a long path.', null, 'starter', null, 115, 2),
   ('breeze_set', 'outfit', 'Breeze set', 'Wide and light for hot days.', 160, 'shop', null, 121, 2),
   ('overalls', 'outfit', 'Overalls', 'Pockets for every pebble.', 180, 'shop', null, 122, 2),
@@ -28,11 +28,11 @@ insert into public.cosmetic_items (id, slot, name, description, price, source, u
   ('puffer', 'outfit', 'Puffer jacket', 'Like walking in a warm cloud.', 260, 'shop', null, 134, 2),
   ('duster', 'outfit', 'Duster coat', 'For roads that never end.', 320, 'shop', null, 142, 2),
   ('starlight_gown', 'outfit', 'Starlight gown', 'Sewn from a clear night.', 400, 'shop', null, 144, 2),
-  ('galaxy_coat', 'outfit', 'Galaxy coat', 'A whole sky, drifting by.', 500, 'shop', null, 146, 2),
+  ('galaxy_coat', 'outfit', 'Galaxy coat', 'Those stars are real.', 500, 'shop', null, 146, 2),
   ('spark_runner', 'outfit', 'Spark runner', 'Every step throws sparks.', null, 'achievement', 'Close your first loop', 151, 2),
   ('wind_cape', 'outfit', 'Wind cape', 'The wind knows your name.', null, 'achievement', 'Finish 50 adventures', 152, 2),
   ('map_poncho', 'outfit', 'Map poncho', 'The route on it draws itself.', null, 'achievement', 'Discover 5,000 places', 153, 2),
-  ('glider_wings', 'pack', 'Glider wings', 'Canvas, wood and a little hope.', 600, 'shop', null, 235, 2),
+  ('glider_wings', 'pack', 'Glider wings', 'Flap twice, friend.', 600, 'shop', null, 235, 2),
   ('firefly_lantern', 'pack', 'Firefly lantern', 'Thirty fireflies and a friend.', null, 'achievement', 'Collect 30 daily goals', 241, 2);
 
 -- In place, as in 202612290001: each text must match exactly once or the migration stops without changing anything.

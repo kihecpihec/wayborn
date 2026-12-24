@@ -353,3 +353,30 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | Large text | The Journal lists start, end and times as rows | A line with three times does not fit |
 
 Open: no phone has shown these screens yet. Check the symbols in sunlight and with gloves, the paused evening, VoiceOver and TalkBack over the bubbles, larger text, Reduce Motion, and an adventure with a real pause.
+
+## Clothes
+
+[Hanan's set](../design/places/avatar-options/README.md) and [the animated pieces](../design/places/clothes/README.md), with [change 0060](specifications/changes/0060-clothes-and-fireflies.json). [Evidence](evidence/clothes/README.md).
+
+| What | Where |
+| --- | --- |
+| The art | `tools/buildClothesArt.py` turns the approved design scripts into `avatar/clothes.generated.ts` and the moving sheets in `assets/clothes`. Tests compare the app with the scripts pixel for pixel. |
+| A character that moves | `avatar/Character.tsx`, `avatar/Sheet.tsx`. Every screen that shows the character large uses it. |
+| On the map | `mapSheet` in `avatar/spriteUris.ts`, `map/mapDocument.ts` |
+| Wardrobe and hair | `economy/CustomizeScreen.tsx`, `economy/HairRow.tsx`, `places/Tent.tsx` |
+| The stall | `economy/ShopScreen.tsx`, `economy/StallScene.tsx` |
+| Fireflies | `economy/Fireflies.tsx`, on Goal collected, in Statistics and on the reward page |
+
+- **Server.** `202701060001_clothes.sql` has to be on the hosted server before the app. The app asks `wardrobe_view`, which does not exist without it.
+- **Older apps** keep `economy_state` and `progression_view`. There the clothes are left out, and a worn one reads as something they can draw. Saving that back keeps the real choice.
+- **Motion.** Clothes stand still with Reduce Motion, on a screen that is not open, and on the map during an adventure. Other players' characters on the map do not move.
+
+| Drawn | Difference | Reason |
+| --- | --- | --- |
+| Customize, the straw hat | Third is a different hat: the headscarf | It is free, so everyone has it |
+| The Shop row in Customize | Gone | Shop stands beside Customize on the Profile since the same day |
+| Shop, the rail | Clothes hang at 4 points a pixel where they fit, and smaller where they do not | So the wide ones clear their hooks and price |
+| Statistics | Achievements without clothes show their goal icon | So every line starts at the same place |
+| Map | The canvas is two pixels wider | The left wing was cut |
+
+Open: no phone has shown any of this. Check the smoothness of the cape, wings and rain, the battery with the map open, Reduce Motion, VoiceOver and TalkBack on the lantern and the wardrobe, and an update from an app that wears an older look.

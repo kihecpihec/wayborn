@@ -245,6 +245,8 @@ test("Standings during an adventure (09)", async ({ page }) => {
   test.setTimeout(180_000);
   await start(page, { gps: "stream" });
   await page.goto("/");
+  // This player has no name yet. The pencil for it comes a moment after Play and moves Play aside.
+  await expect(visible(page, "map-home").getByRole("button", { name: "Choose a name", exact: true })).toBeVisible();
   await startAdventure(page);
   await page.getByRole("tab", { name: "Frontier", exact: true }).click();
   await expect(visible(page, "standings-own")).toBeVisible();
