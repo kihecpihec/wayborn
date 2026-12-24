@@ -56,9 +56,10 @@ export async function finishOnboarding(page: Page) {
   await enterWorld(page);
 }
 
-/** "Where do you play?" is left for later (SCOREBOARD-20); with a municipality from before there is only Continue. */
+/** "Where do you play?" is left for later (SCOREBOARD-20); with a municipality from before, or without any standings, there is only Continue. */
+export const areaSkip = (page: Page) => page.getByTestId("onboarding-area").getByRole("button", { name: /^(Choose later|Continue)$/ }).last();
 export async function skipArea(page: Page) {
-  await page.getByTestId("onboarding-area").getByRole("button", { name: /^(Choose later|Continue)$/ }).last().click();
+  await areaSkip(page).click();
 }
 
 /** The last stop: one page about the world, then the app. */

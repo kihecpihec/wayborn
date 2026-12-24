@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
-import { registerOnly, skipSpecialization } from "./accountFixture";
+import { areaSkip, registerOnly, skipSpecialization } from "./accountFixture";
 import { livePosition } from "./gps";
 import { bridgeWalkDatabase } from "./sqliteBridge";
 
@@ -54,7 +54,7 @@ async function besideTheUnicorn(page: Page, context: BrowserContext) {
   // Location was granted in the browser, so its step may answer itself; the area step is optional.
   const intro = page.getByRole("button", { name: "Enter the world", exact: true });
   const later = page.getByRole("button", { name: "Not now", exact: true });
-  const area = page.getByTestId("onboarding-area").getByRole("button", { name: "Choose later", exact: true });
+  const area = areaSkip(page);
   for (const step of [later, area]) {
     await expect(step.or(area).or(intro).first()).toBeVisible();
     if (await step.isVisible()) await step.click();

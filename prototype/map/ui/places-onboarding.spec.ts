@@ -208,7 +208,12 @@ test("Where you play: your town on the sign, or a list, a country without standi
   test.setTimeout(90_000);
   await start(page);
   let answers = true;
-  await page.route("**/rest/v1/rpc/scoreboard_settings", (route) => (answers ? route.continue() : route.abort("internetdisconnected")));
+  await page.route("**/rest/v1/rpc/scoreboard_settings", async (route) => {
+    if (!answers) return route.abort("internetdisconnected");
+    // A fresh database has no boundaries yet; this case needs one country with standings.
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), supported: ["SI"] } });
+  });
   await page.route("**/rest/v1/rpc/scoreboard_regions", (route) => route.fulfill({ json: { status: "ok", next: null, regions:
     ["Ajdovščina", "Ankaran", "Apače", "Beltinci", "Benedikt", "Bistrica ob Sotli", "Bled", "Bloke", "Bohinj", "Maribor"].map((label, i) => ({ code: `SI-TEST-${i}`, label })) } }));
   await arrive(page, "area");
@@ -266,8 +271,14 @@ test("Where you play: your town on the sign, or a list, a country without standi
   await button(page, "Continue").click();
   await expect(page.getByRole("alert")).toHaveText("Couldn’t save your area. Try again or choose later.");
   await page.unroute("**/rest/v1/rpc/scoreboard_select");
+  let saved: unknown;
+  await page.route("**/rest/v1/rpc/scoreboard_select", (route) => {
+    saved = route.request().postDataJSON();
+    return route.fulfill({ json: { status: "ok" } });
+  });
   await button(page, "Continue").click();
   await expect(page.getByTestId("onboarding-intro")).toBeVisible();
+  expect(JSON.stringify(saved)).toContain('"SI"');
   await expect(page.getByRole("heading", { name: "Lift the fog" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Make your mark" })).toBeVisible();
   await expect(page.getByRole("button", { name: /Skip/ })).toHaveCount(0);
