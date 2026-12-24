@@ -19,5 +19,6 @@ Differences:
 - Signika has no weight above Bold. What was extra bold is now bold.
 - The phone's own messages, pickers and permission questions keep the phone's font.
 - The tab bar on a phone is the system's. Its labels are set in Signika at 11 points on iPhone. That needs a check on a phone.
+- On a very small phone (375 × 667 points) your own row starts behind the switch and shows after a short scroll.
 
 Reproduce from `prototype/map`, with `SUPABASE_WORKDIR` set to a disposable stack and `PLACES_SHOTS` to an output directory: `npx playwright test ui/places-frontier.spec.ts`. The switch, its swipe and what each side remembers are tested in "Scoreboard and Leagues switch over the tab bar".
