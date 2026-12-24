@@ -38,6 +38,24 @@ Part of [Places](../README.md). Profile is the player's camp: their tent, their 
 
 Ismar asked on 24 December 2026 to open the Shop directly from the Profile, and approved this frame the same day. In [frame 28](review/28.png), Shop stands beside Customize, so the page still fits without scrolling. At large text the two buttons stack. The Shop rows in Customize and Collection are gone, because the Profile is one step back from both. Items that link to their own spot in the Shop stay.
 
+## Pick what is on your shelf (for approval)
+
+Ismar asked on 24 December 2026 that players pick what their shelf shows: crests, emblems, achievements and the league badges of past seasons. Once approved, this replaces "The player doesn't pick or arrange them" above.
+
+| Frame | What it shows |
+| --- | --- |
+| [29 Your shelf](review/29.png) | Opens from the shelf in the camp and from Honors. Tap a spot, then what goes in it. |
+| [30 Something else in a spot](review/30.png) | A league badge says its season. Save and Reset wake up after a change. |
+| [31 Your shelf in the camp](review/31.png) | The player and everyone who visits see the same shelf. |
+| [32 Just started](review/32.png) | Spots may stay empty. |
+| [33 Not saved](review/33.png) | The choice stays on the screen. |
+| [34 Honors](review/34.png) | "Your shelf" replaces the page "Crests and emblems". |
+
+- Only earned things can be chosen, each one once. Until a player chooses, the shelf shows their honors as it does today.
+- An achievement or a past league badge stays private until its owner puts it on the shelf. Dates are never shown.
+- League badges come from finished seasons, so the first ones arrive when Season 1 ends. The seasons and names in these frames are examples.
+- The frames are drawn from [the source](../source/profile-f.jsx) in a browser, because OpenPencil could not be reached. They still have to be added to the Places document.
+
 ## Unchanged
 
 Levels, rewards, achievements, prices and unlocks stay as they are. These screens keep their layout and only take the colors of their part of the camp:
