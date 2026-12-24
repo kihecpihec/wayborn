@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { after, before, describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -593,6 +594,128 @@ describe("a shelf the player picks", () => {
       badges: "91:3", fell: "91:3", seated: "0", lower: "not_owned", set: "ok", spots: '[null, "league:91:3", null, null]',
       later: "91:3,92:3", offered: "league:92:3,league:91:3",
     });
+  });
+});
+
+describe("clothes", () => {
+  const wardrobe = (p: Player) => rpc(p.client, "wardrobe_view");
+  const save = (p: Player, appearance: Result) => rpc(p.client, "appearance_save", { p_appearance: { ...appearance, drawn: "clothes" } });
+  const buy = (p: Player, item: string, price: number) =>
+    rpc(p.client, "purchase_item", { p_item: item, p_key: randomUUID(), p_expected_price: price });
+  async function fund(p: Player, coins: number) {
+    await rpc(p.client, "economy_state");
+    assert.ifError((await admin.from("wallets").update({ balance: coins }).eq("user_id", p.id)).error);
+  }
+  /** Collected daily goals on days long past, as the claims themselves are stored. */
+  async function collected(p: Player, count: number, goal = "daily_places", fromBack = 100) {
+    const { error } = await admin.from("goal_claims").insert(Array.from({ length: count }, (_, i) => ({
+      user_id: p.id, goal_id: goal, window_start: (today() - fromBack - i) * DAY, xp: 0, coins: 0, claimed_at: at(fromBack + i), economy_version: "economy-v1" })));
+    assert.ifError(error);
+  }
+  const look = (a: Result) => [a.head, a.outfit, a.pack, a.hair];
+  const keeper = async (p: Player) =>
+    (await rpc(p.client, "achievements_view")).achievements.find((a: Result) => a.id === "firefly_keeper");
+
+  test("no hat, the headscarf, the trail skirt and every hairstyle are free, and the rest has its approved price", async () => {
+    const p = await player();
+    const mine = await wardrobe(p);
+    const clothes = mine.items.filter((i: Result) => !["level", "mastery"].includes(i.source));
+    assert.deepEqual(clothes.filter((i: Result) => i.source === "starter").map((i: Result) => i.id).sort(), ["headscarf", "none", "trail_skirt"]);
+    assert.deepEqual(Object.fromEntries(clothes.filter((i: Result) => i.source === "shop").map((i: Result) => [i.name, i.price])), {
+      "Flower crown": 100, "Breeze set": 160, "Overalls": 180, "Climber": 200, "Meadow dress": 240, "Puffer jacket": 260,
+      "Duster coat": 320, "Starlight gown": 400, "Rain cloud": 450, "Galaxy coat": 500, "Ember crown": 550, "Glider wings": 600 });
+    assert.deepEqual(clothes.filter((i: Result) => i.source === "achievement").map((i: Result) => i.id).sort(),
+      ["firefly_lantern", "map_poncho", "spark_runner", "wind_cape"]);
+    for (const hair of ["bob", "shag", "undercut", "waves", "fringe", "afro", "coils", "puffs", "side_braid", "space_buns", "box_braids", "locs", "cornrows"]) {
+      assert.equal((await save(p, { hair })).appearance.hair, hair);
+    }
+    const free = await save(p, { head: "none", outfit: "trail_skirt" });
+    assert.deepEqual(look(free.appearance), ["none", "trail_skirt", "daypack", "cornrows"]);
+    assert.equal((await save(p, { hair: "mohawk" })).status, "invalid_character");
+  });
+
+  test("bought clothes cost their price once and are worn, and clothes that are not owned change nothing", async () => {
+    const p = await player();
+    await fund(p, 1_000);
+    assert.equal((await save(p, { pack: "glider_wings" })).status, "not_owned");
+    assert.equal((await save(p, { outfit: "wind_cape" })).status, "not_owned");
+    assert.equal((await buy(p, "wind_cape", 0)).status === "ok", false, "an earned piece is not for sale");
+    assert.equal((await buy(p, "glider_wings", 600)).status, "ok");
+    assert.equal(await balance(p), 400);
+    assert.notEqual((await buy(p, "glider_wings", 600)).status, "ok");
+    assert.equal(await balance(p), 400);
+    assert.equal((await save(p, { pack: "glider_wings" })).appearance.pack, "glider_wings");
+    const stranger = await player();
+    assert.equal((await rpc(stranger.client, "player_profile", { p_name: p.name })).look.pack, "glider_wings", "others see what is worn");
+  });
+
+  test("an app from before the clothes never hears of them, and saving what it shows keeps the real choice", async () => {
+    const p = await player();
+    await fund(p, 2_000);
+    for (const [item, price] of [["rain_cloud", 450], ["glider_wings", 600]] as const) assert.equal((await buy(p, item, price)).status, "ok");
+    const worn = ["rain_cloud", "trail_skirt", "glider_wings", "afro"];
+    assert.deepEqual(look((await save(p, { head: worn[0], outfit: worn[1], pack: worn[2], hair: worn[3] })).appearance), worn);
+    const state = await rpc(p.client, "economy_state"), old = await view(p);
+    const stand = ["gold_cap", "trail_jacket", "daypack", "curls"];
+    assert.deepEqual(look(state.appearance), stand);
+    assert.deepEqual(look(old.appearance), stand);
+    assert.equal(state.catalog.length, 14);
+    const clothes = new Set((await wardrobe(p)).items.map((i: Result) => i.id).filter((id: string) => !old.items.some((i: Result) => i.id === id)));
+    assert.equal(clothes.size, 19);
+    assert.ok([...state.inventory, ...old.inventory].every((i: Result) => !clothes.has(i.itemId)));
+    // Both ways an older app saves: what it was told comes back, with another skin.
+    assert.equal((await rpc(p.client, "equip_appearance", { p_head: stand[0], p_outfit: stand[1], p_pack: stand[2], p_character: { hair: stand[3], skin: "deep" } })).status, "ok");
+    assert.deepEqual(look((await wardrobe(p)).appearance), worn);
+    const saved = await rpc(p.client, "appearance_save", { p_appearance: { head: stand[0], outfit: stand[1], pack: stand[2], hair: stand[3], skin: "tan" } });
+    assert.deepEqual([look(saved.appearance), saved.appearance.skin], [stand, "tan"]);
+    assert.deepEqual(look((await wardrobe(p)).appearance), worn);
+    // A real change in the older app counts, and only for what was changed.
+    await rpc(p.client, "appearance_save", { p_appearance: { head: stand[0], outfit: stand[1], pack: stand[2], hair: "buzz" } });
+    assert.deepEqual(look((await wardrobe(p)).appearance), ["rain_cloud", "trail_skirt", "glider_wings", "buzz"]);
+    // An app that draws clothes can really choose the gold cap.
+    assert.equal((await save(p, { head: "gold_cap" })).appearance.head, "gold_cap");
+  });
+
+  test("30 collected daily goals give the lantern and 50 coins once, and weekly goals catch no firefly", async () => {
+    const p = await player();
+    await collected(p, 29);
+    await collected(p, 3, "weekly_explore_5_days", 300);
+    const before = await keeper(p);
+    assert.deepEqual([before.progress, before.target, before.unlockedAt, before.unlockItem], [29, 30, null, "firefly_lantern"]);
+    assert.ok((await wardrobe(p)).inventory.every((i: Result) => i.itemId !== "firefly_lantern"));
+    const coins = await balance(p);
+    await collected(p, 1, "daily_distance");
+    assert.notEqual((await keeper(p)).unlockedAt, null);
+    await keeper(p);
+    assert.equal(await balance(p), coins + 50);
+    const mine = await wardrobe(p);
+    assert.equal(mine.inventory.filter((i: Result) => i.itemId === "firefly_lantern").length, 1);
+    assert.equal(mine.receipts.filter((r: Result) => r.ref === "firefly_lantern").length, 1);
+    assert.ok((await view(p)).receipts.every((r: Result) => r.ref !== "firefly_lantern"), "an older app has no page for it");
+    assert.equal((await save(p, { pack: "firefly_lantern" })).appearance.pack, "firefly_lantern");
+  });
+
+  test("a first loop gives the spark runner, and players who closed theirs before the clothes receive it too", async () => {
+    const p = await player();
+    await adventure(p, { meters: 1_000, cells: take(3), capture: take(2) });
+    await rpc(p.client, "achievements_view");
+    const mine = await wardrobe(p);
+    assert.ok(mine.inventory.some((i: Result) => i.itemId === "spark_runner" && i.source === "achievement"));
+    assert.equal(mine.receipts.filter((r: Result) => r.ref === "spark_runner").length, 1);
+
+    const earlier = await player();
+    const { error } = await admin.from("achievements").insert(["first_loop", "veteran", "cartographer"].map((achievement_id) => ({ user_id: earlier.id, achievement_id, unlocked_at: at(200) })));
+    assert.ifError(error);
+    // The statement of the migration itself, run once more.
+    const migration = readFileSync(`${root}/supabase/migrations/202701060001_clothes.sql`, "utf8");
+    const backfill = migration.match(/select public\.clothes_earn\(a\.user_id[^;]+;/)?.[0];
+    assert.ok(backfill);
+    sql(backfill);
+    sql(backfill);
+    const theirs = await wardrobe(earlier);
+    assert.deepEqual(theirs.inventory.map((i: Result) => i.itemId).filter((id: string) => ["spark_runner", "wind_cape", "map_poncho"].includes(id)).sort(),
+      ["map_poncho", "spark_runner", "wind_cape"]);
+    assert.equal(theirs.receipts.filter((r: Result) => r.kind === "item").length, 3);
   });
 });
 

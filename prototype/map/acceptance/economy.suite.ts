@@ -105,6 +105,9 @@ async function fund(p: Player, coins: number) {
   assert.ifError(error);
 }
 
+/** What every player owns from the start; the last three came with the clothes (change 0059) and older apps are not told. */
+const FREE = ["daypack", "gold_cap", "trail_jacket", "headscarf", "none", "trail_skirt"];
+
 describe("economy_state and the catalog", () => {
   test("a new player gets an empty wallet, the three starter items and the current look, once", async () => {
     const p = await player();
@@ -114,6 +117,7 @@ describe("economy_state and the catalog", () => {
     assert.deepEqual([first.appearance.head, first.appearance.outfit, first.appearance.pack], ["gold_cap", "trail_jacket", "daypack"]);
     assert.deepEqual(first.inventory.map((i: Result) => i.itemId).sort(), ["daypack", "gold_cap", "trail_jacket"]);
     assert.ok(first.inventory.every((i: Result) => i.source === "starter"));
+    assert.deepEqual((await rows("inventory", p.id)).map((i) => i.item_id).sort(), [...FREE].sort());
     assert.equal(first.catalog.length, 14);
     const slots = (slot: string) => first.catalog.filter((i: Result) => i.slot === slot).length;
     assert.deepEqual([slots("head"), slots("outfit"), slots("pack")], [5, 5, 4]);
@@ -147,7 +151,7 @@ describe("purchases", () => {
       const spent = bought.reduce((sum, r) => sum + r.price, 0);
       assert.equal(await balance(p), 250 - spent);
       assert.ok((await balance(p)) >= 0);
-      assert.equal((await rows("inventory", p.id)).length, 3 + 2);
+      assert.equal((await rows("inventory", p.id)).length, FREE.length + 2);
       assert.equal((await rows("coin_ledger", p.id)).reduce((sum, r) => sum - r.delta, 0), spent);
     }
   });
@@ -156,7 +160,7 @@ describe("purchases", () => {
     const p = await player();
     await fund(p, 50);
     assert.deepEqual(await buy(p, "straw_hat", 90), { status: "insufficient_funds", price: 90, balance: 50, shortfall: 40 });
-    assert.equal((await rows("inventory", p.id)).length, 3);
+    assert.equal((await rows("inventory", p.id)).length, FREE.length);
     assert.equal((await rows("coin_ledger", p.id)).length, 0);
   });
 
@@ -180,7 +184,7 @@ describe("purchases", () => {
     assert.deepEqual(await buy(p, "star_beanie", 120, key), { status: "key_conflict" });
     assert.equal(await balance(p), 410);
     assert.equal((await rows("coin_ledger", p.id)).length, 1);
-    assert.equal((await rows("inventory", p.id)).length, 4);
+    assert.equal((await rows("inventory", p.id)).length, FREE.length + 1);
     assert.equal((await state(p)).appearance.head, "gold_cap");
     // Two players may use the same key.
     const other = await player();
@@ -199,7 +203,7 @@ describe("purchases", () => {
       assert.deepEqual(result, { status: "invalid_request" });
     }
     assert.equal(await balance(p), 500);
-    assert.equal((await rows("inventory", p.id)).length, 3);
+    assert.equal((await rows("inventory", p.id)).length, FREE.length);
     assert.equal((await rows("coin_ledger", p.id)).length, 0);
   });
 
@@ -211,7 +215,7 @@ describe("purchases", () => {
     }
     assert.deepEqual(await buy(p, "crown", 10), { status: "unknown_item" });
     assert.equal(await balance(p), 5000);
-    assert.equal((await rows("inventory", p.id)).length, 3);
+    assert.equal((await rows("inventory", p.id)).length, FREE.length);
   });
 
   test("wallet history is newest first and paged", async () => {
@@ -568,7 +572,7 @@ describe("achievements and records", () => {
     const p = await player();
     const view = await rpc(p.client, "achievements_view");
     assert.deepEqual(view.newlyUnlocked, []);
-    assert.equal(view.achievements.length, 12);
+    assert.equal(view.achievements.length, 13);
     assert.ok(view.achievements.every((a: Result) => a.unlockedAt === null));
     assert.equal(await balance(p), 0);
   });

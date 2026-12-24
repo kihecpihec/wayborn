@@ -1,4 +1,4 @@
-"""PROPOSAL (not approved): puts the animated pieces into screenshots of the app and draws the boards. Run after build_clothes.py.
+"""Approved by Ismar on 24 December 2026: puts the animated pieces into screenshots of the app and draws the boards. Run after build_clothes.py.
 
 source/ holds real screens of the app at 390 x 844 pt, 2x, with the character taken out and the new names filled in.
 """

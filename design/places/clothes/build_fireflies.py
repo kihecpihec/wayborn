@@ -1,4 +1,4 @@
-"""PROPOSAL (not approved): the achievement for 30 daily goals. Every goal you collect catches one firefly for the lantern.
+"""Approved by Ismar on 24 December 2026: the achievement for 30 daily goals. Every goal you collect catches one firefly for the lantern.
 
 Run: python3 design/places/clothes/build_fireflies.py. Draws review/fireflies.gif from the app's screens in source/.
 """

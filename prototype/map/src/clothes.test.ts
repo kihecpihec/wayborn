@@ -6,6 +6,7 @@ import { CLOTHES_HEADS, CLOTHES_OUTFITS, CLOTHES_PACKS, normalizeAvatar } from "
 import { HAIRS, HAIR_GROUPS, MOTION, characterPalette, composeGrid, miniGrid, type Avatar } from "./avatar/character.ts";
 import { CLOTHES_CELLS } from "./avatar/clothes.generated.ts";
 import { mapFrames } from "./avatar/mapFrames.ts";
+import { spoken } from "./economy/stall.ts";
 
 const golden = JSON.parse(readFileSync(new URL("./avatar/clothesGolden.generated.json", import.meta.url), "utf8")) as {
   looks: string[][]; map: [string, number, ...string[]][];
@@ -44,4 +45,14 @@ test("the wardrobe's groups hold every hairstyle once, and every new thing has i
   assert.deepEqual(Object.values(HAIR_GROUPS).flat(), [...HAIRS]);
   assert.equal(HAIRS.length, 21);
   assert.deepEqual([...CLOTHES_HEADS, ...CLOTHES_OUTFITS, ...CLOTHES_PACKS].sort(), Object.keys(CLOTHES_CELLS).sort());
+});
+
+test("COSMETIC-14: the shopkeeper can say every new description in three short lines", () => {
+  const migration = readFileSync(new URL("../../../supabase/migrations/202701060001_clothes.sql", import.meta.url), "utf8");
+  const said = [...migration.matchAll(/^ {2}\('(\w+)', '(?:head|outfit|pack)', '[^']+', '([^']+)', \d+, 'shop'/gm)];
+  assert.equal(said.length, 12);
+  for (const [, id, text] of said) {
+    const lines = spoken(text).split("\n");
+    assert.ok(lines.length <= 3 && lines.every((line) => line.length <= 17), `${id}: ${lines.join(" / ")}`);
+  }
 });

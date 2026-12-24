@@ -1,4 +1,4 @@
-"""PROPOSAL (not approved): three new ways for the Wind cape to hang and move. Run: python3 design/places/clothes/build_capes.py
+"""Three new ways for the Wind cape to hang and move. Ismar chose B, Gust, on 24 December 2026. Run: python3 design/places/clothes/build_capes.py
 
 24 frames of 100 ms, three times as smooth a loop as the first drawing, on the same 41 x 36 canvas.
 """

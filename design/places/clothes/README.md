@@ -1,6 +1,6 @@
 # Clothes · Hanan's set, and eight pieces that move
 
-**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". Nothing is built yet.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
+**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". All of it is [built](../../../docs/places-implementation.md#clothes), not released.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
 
 ## Approved answers
 
@@ -35,7 +35,7 @@
 
 - One loop is 8 frames of 200 ms (the new capes have 24 frames of 100 ms), like the mastery gear in [M10.1](../../m10-1/README.md).
 - They move wherever the character stands large, and on the map. Reduce Motion shows one still frame.
-- The canvas is 41 × 36 with the character at 10, 9. The map canvas is 25 × 23 with the sprite at 5, 7. The app's 21 × 26 and 13 × 15 pictures have no room for a cape or wings, so building this needs the larger ones.
+- The canvas is 41 × 36 with the character at 10, 9. The map canvas is 27 × 23 with the sprite at 6, 7. It was drawn at 25 × 23, which cut the left wing.
 - An outfit from this set covers the pack's straps, as the Rust poncho does today.
 - They only change how a player looks.
 
@@ -43,7 +43,7 @@
 
 - The screens are browser screenshots of the app with the clothes placed in them. Names, coins and progress are examples.
 - The wings pass behind the speech bubble and the counter in the shop.
-- Nothing has been tried on a phone, and the effect of moving map characters on the battery isn't measured.
+- Nothing has been tried on a phone. The battery isn't measured either, so the map character moves only while nothing is recorded.
 
 ## Sources
 

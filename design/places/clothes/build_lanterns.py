@@ -1,4 +1,4 @@
-"""PROPOSAL (not approved): three lanterns with a character of their own. Run: python3 design/places/clothes/build_lanterns.py
+"""Three lanterns with a character of their own. Ismar chose the first on 24 December 2026. Run: python3 design/places/clothes/build_lanterns.py
 
 "*" is glass: it holds the fireflies and gets brighter with each one. draw(kind, caught, frame, joy) gives one frame, where
 joy is 0 to 1 while a new firefly arrives.

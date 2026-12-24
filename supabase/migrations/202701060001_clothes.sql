@@ -1,6 +1,6 @@
 -- Clothes (decision "Clothes, hair and no hat", approved by Ismar on 24 December 2026; change 0059).
 --
---  1. Eighteen things to wear: "No hat", the headscarf and the Trail skirt for everyone, eleven in the shop, and four that an
+--  1. Nineteen things to wear: "No hat", the headscarf and the Trail skirt for everyone, twelve in the shop, and four that an
 --     achievement gives. Players who already have the achievement receive theirs here.
 --  2. Thirteen more hairstyles, free like all hair.
 --  3. The achievement "Firefly keeper": 30 collected daily goals, counting the ones collected before today.

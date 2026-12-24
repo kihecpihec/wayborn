@@ -28,10 +28,16 @@ const cases: Record<string, string> = {
   "SHOWCASE-15": "until a player picks, the shelf is their honors in order",
   "SHOWCASE-16": "a save with one thing that is not earned",
   "SHOWCASE-17": "a finished season gives one badge",
+  // The clothes (change 0059).
+  "COSMETIC-16": "an app from before the clothes never hears of them",
+  "COSMETIC-17": "no hat, the headscarf|bought clothes cost their price once|a first loop gives the spark runner",
+  "GOALS-10": "30 collected daily goals give the lantern",
   "SHOWCASE-05": "backdrops unlock at 4,500",
 };
 // Pure client rules run in their unit files. SHOWCASE-11 needs a physical iPhone and stays a TODO.
 const unitCases: Record<string, [string, string]> = {
+  "COSMETIC-11": ["src/clothes.test.ts", "COSMETIC-11: every hairstyle"],
+  "COSMETIC-12": ["src/clothes.test.ts", "COSMETIC-12: every frame"],
   "MASTERY-09": ["src/progressionModel.test.ts", "two walks are compared only when"],
   "SHOWCASE-06": ["src/showcaseMotion.test.ts", "strips and ambient loops show whole frames"],
   "SHOWCASE-07": ["src/progressionModel.test.ts", "the most recently equipped eligible entrance leads"],
