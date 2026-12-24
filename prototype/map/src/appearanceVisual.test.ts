@@ -23,7 +23,8 @@ test("the face chip shows the face, not the headwear, for both bases, every hair
         assert.deepEqual([crop.length, crop[0].length], [13, 13], label);
         const flat = crop.flat();
         // Skin and both eyes are in the crop; the headwear and hair fill less than half of it.
-        assert.ok(flat.filter((c) => c === "s").length >= 30, `${label}: not enough face`);
+        // The fringe covers the forehead on purpose.
+        assert.ok(flat.filter((c) => c === "s").length >= (hair === "fringe" ? 24 : 30), `${label}: not enough face`);
         assert.ok(flat.filter((c) => c === "e").length >= 2, `${label}: eyes hidden`);
         const eyeRow = crop.findIndex((row) => row.includes("e"));
         assert.ok(eyeRow >= 4 && eyeRow <= 8, `${label}: the eyes are not near the middle (row ${eyeRow})`);

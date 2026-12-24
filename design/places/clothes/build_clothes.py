@@ -1,8 +1,8 @@
-"""PROPOSAL (not approved): eight animated pieces for the 21 x 26 character. Needs Pillow and NumPy.
+"""Approved by Ismar on 24 December 2026: eight animated pieces for the 21 x 26 character. Needs Pillow and NumPy.
 
 Run: python3 design/places/clothes/build_clothes.py [output folder]
 
-Every piece is a loop of 8 frames of 200 ms on a 41 x 36 canvas with the character at 10,9, so capes, wings, rain and sparks
+Every piece is a loop of 8 frames of 200 ms (the Wind cape: 24 of 100 ms) on a 41 x 36 canvas with the character at 10,9, so capes, wings, rain and sparks
 have room. Hair, hats and bodies come from ../avatar-options and are not changed. "still" is the frame for Reduce Motion.
 """
 import math
@@ -87,25 +87,10 @@ def spark_runner(k):
 
 
 def wind_cape(k):
-    """A red cape that never hangs still."""
-    put_outfit("cape", [
-        "O655sss556O", "O55556g5555O"[1:], "OzzO5z5z5OzzO", "OzyOzzyzzOyzO", "OskOzzyzzOksO", "OskOBBgBBOksO",
-        "OO7770777OO", "O770O077O", "O77O.O77O", "ObBO.OBbO", "OOOO.OOOO"],
-        [".55sssss55.", "zz.55g55.zz", "s..zzyzz..s", "...BBgBB...", "...77.77...", "...bb.bb..."])
-    back, p = Layer(), phase(k)
-    for x in range(4, 29):
-        loose = max(0, x - 13)
-        sway = min(1, loose / 6)
-        top = 15 + 2.0 * math.sin(p - loose * 0.62) * sway - loose * 0.10
-        low = 24 + 1.7 * math.sin(p - loose * 0.55 - 0.7) * max(sway, 0.25) - loose * 0.22
-        if x == 28 and k % 2:
-            continue
-        for y in range(round(top), round(low) + 1):
-            fold = math.sin(p - loose * 0.62 + 0.9 + (y - top) * 0.10)
-            back.dot(x, y, "6" if fold < -0.35 or x < 13 else "5" if fold < 0.75 else "P")
-        if x > 13:
-            back.dot(x, round(low), "g")
-    return back.outline(), None
+    """B, Gust, of build_capes.py: 24 frames of 100 ms."""
+    import build_capes
+    build_capes.body()
+    return build_capes.gust(k)
 
 
 ROUTE = [(4, 20), (5, 20), (6, 19), (7, 18), (8, 18), (9, 19), (10, 20), (11, 20), (12, 19), (13, 18), (14, 17), (15, 17)]
@@ -280,7 +265,7 @@ def ember_crown(k):
 
 PIECES = {
     "spark-runner": dict(name="Spark runner", slot="outfit", draw=spark_runner, wear="spark", still=0, look=dict(hair="curls", skin="honey", hair_colour="ink", base="masculine")),
-    "wind-cape": dict(name="Wind cape", slot="outfit", draw=wind_cape, wear="cape", still=1, look=dict(hair="ponytail", skin="tan", hair_colour="brown")),
+    "wind-cape": dict(name="Wind cape", slot="outfit", draw=wind_cape, wear="cape", still=0, count=24, look=dict(hair="ponytail", skin="tan", hair_colour="brown")),
     "map-poncho": dict(name="Map poncho", slot="outfit", draw=map_coat, wear="map", still=6, look=dict(hair="buzz", skin="brown", hair_colour="ink", base="masculine")),
     "firefly-lantern": dict(name="Firefly lantern", slot="pack", draw=firefly_lantern, still=3, look=dict(hair="side-braid", skin="peach", hair_colour="auburn", outfit="duster")),
     "galaxy-coat": dict(name="Galaxy coat", slot="outfit", draw=galaxy_coat, wear="galaxy", still=1, look=dict(hair="space-buns", skin="porcelain", hair_colour="silver")),
@@ -288,6 +273,10 @@ PIECES = {
     "rain-cloud": dict(name="Rain cloud", slot="head", draw=rain_cloud, still=1, look=dict(hair="coils", skin="tan", hair_colour="ink", outfit="rain-slicker")),
     "ember-crown": dict(name="Ember crown", slot="head", draw=ember_crown, still=2, look=dict(hair="waves", skin="deep", hair_colour="ink", outfit="star-coat")),
 }
+
+
+def count(piece):
+    return PIECES[piece].get("count", FRAMES)
 
 
 def frame(piece, k, size="large", **override):
@@ -320,8 +309,8 @@ def frame(piece, k, size="large", **override):
 MW, MH, MX, MY = 25, 23, 5, 7
 
 
-def map_frame(piece, k, **override):
-    """The same frame as the map draws it: the 13 x 15 sprite on a 25 x 23 canvas, with only what still reads at that size."""
+def map_layers(piece, k, **override):
+    """Behind, the 13 x 15 sprite and in front, each on the 25 x 23 canvas of the map, with only what still reads at that size."""
     item, p = PIECES[piece], phase(k)
     look = {**item["look"], **override}
     item["draw"](k)
@@ -348,11 +337,15 @@ def map_frame(piece, k, **override):
         for i, key in enumerate(line):
             dot(body, i, j, key)
     if piece == "wind-cape":
-        for x in range(3, 19):
-            sway = max(0, x - 9)
-            top, low = 8 + 1.2 * math.sin(p - sway * 0.8) * min(1, sway / 3), 13 + math.sin(p - sway * 0.7 - 0.6) * min(1, sway / 3) - sway * 0.2
-            for y in range(round(top), round(low) + 1):
-                dot(back, x, y, "6" if math.sin(p - sway * 0.8 + 0.9) < -0.3 else "5")
+        from build_capes import gust_at
+        g, ripple = gust_at(k), TAU * k * 3 / count(piece)
+        for y in range(7, 15):
+            v = (y - 7) / 6
+            half = 3.6 + (1.5 + 4.6 * g) * v ** 0.7
+            for x in range(-5, 18):
+                u = (x - 6) / half
+                if abs(u) <= 1 and y <= 13.4 - g * (0.8 + 2.6 * abs(u) ** 1.5) + (0.3 + 0.5 * g) * math.sin(u * 5 + ripple):
+                    dot(back, x, y, "6" if math.sin(u * 6 + ripple - v * 2) < -0.3 else "5")
     if piece == "glider-wings":
         for side in (1, -1):
             for n in range(1, 9):
@@ -400,9 +393,14 @@ def map_frame(piece, k, **override):
         for n, (x, y) in enumerate(((2, 11), (3, 10), (4, 10), (5, 11), (6, 11), (7, 10), (8, 10), (9, 9))):
             if n <= k + 1:
                 dot(front, x, y, "5")
+    return [Image.fromarray(layer) for layer in (back, body, front)]
+
+
+def map_frame(piece, k, **override):
+    """The same frame as the map draws it."""
     out = Image.new("RGBA", (MW, MH))
-    for layer in (back, body, front):
-        out.alpha_composite(Image.fromarray(layer))
+    for layer in map_layers(piece, k, **override):
+        out.alpha_composite(layer)
     return out
 
 
@@ -437,13 +435,13 @@ if __name__ == "__main__":
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "art"
     out.mkdir(parents=True, exist_ok=True)
     for key in PIECES:
-        strip = Image.new("RGBA", (CW * FRAMES, CH))
-        for k in range(FRAMES):
+        strip = Image.new("RGBA", (CW * count(key), CH))
+        for k in range(count(key)):
             strip.alpha_composite(frame(key, k), (k * CW, 0))
         strip.save(out / f"{key}-idle.png", optimize=True)
         frame(key, PIECES[key]["still"]).save(out / f"{key}-still.png", optimize=True)
         on_its_own(key).save(out / f"{key}.png", optimize=True)
-        strip = Image.new("RGBA", (MW * FRAMES, MH))
-        for k in range(FRAMES):
+        strip = Image.new("RGBA", (MW * count(key), MH))
+        for k in range(count(key)):
             strip.alpha_composite(map_frame(key, k), (k * MW, 0))
         strip.save(out / f"{key}-map.png", optimize=True)

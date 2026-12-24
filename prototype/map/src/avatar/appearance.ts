@@ -16,6 +16,15 @@ export const EARNED_HEADS: readonly string[] = ["ridgeline_hat", "surveyor_visor
 export const EARNED_OUTFITS: readonly string[] = ["ridgeline_jacket", "surveyor_vest", "nightfall_cloak", "atlas_mantle", "meridian_mantle"];
 export const EARNED_PACKS: readonly string[] = ["field_satchel", "ridgeline_pack", "surveyor_frame_pack", "nightfall_pack", "northlight_pack"];
 
+/** Clothes, change 0059. Everyone owns "none" (no hat), the headscarf and the Trail skirt. */
+export const CLOTHES_HEADS: readonly string[] = ["headscarf", "flower_crown", "rain_cloud", "ember_crown"];
+export const CLOTHES_OUTFITS: readonly string[] = [
+  "trail_skirt", "breeze_set", "overalls", "climber", "meadow_dress", "puffer", "duster", "starlight_gown", "galaxy_coat", "spark_runner", "wind_cape", "map_poncho",
+];
+export const CLOTHES_PACKS: readonly string[] = ["glider_wings", "firefly_lantern"];
+/** No hat: the hair as it is. A choice like any hat, and what a picture of hair or a face is drawn with. */
+export const BARE_HEAD = "none";
+
 export const DEFAULT_LOOK: Readonly<Look> = Object.freeze({ head: "gold_cap", outfit: "trail_jacket", pack: "daypack" });
 
 /** Every wearable combination. */
@@ -38,16 +47,15 @@ export const lookKey = (look: Look): string => `${look.head}__${look.outfit}__${
 export function normalizeLook(value: unknown): Look {
   const { head, outfit, pack } = record(value);
   return {
-    head: known(HEADS, head) || known(EARNED_HEADS, head) ? head : DEFAULT_LOOK.head,
-    outfit: known(OUTFITS, outfit) || known(EARNED_OUTFITS, outfit) ? outfit : DEFAULT_LOOK.outfit,
-    pack: known(PACKS, pack) || known(EARNED_PACKS, pack) || (typeof pack==="string" && /^s[1-9]\d*_pennant$/.test(pack)) ? pack : DEFAULT_LOOK.pack,
+    head: known(HEADS, head) || known(EARNED_HEADS, head) || known(CLOTHES_HEADS, head) || head === BARE_HEAD ? head as string : DEFAULT_LOOK.head,
+    outfit: known(OUTFITS, outfit) || known(EARNED_OUTFITS, outfit) || known(CLOTHES_OUTFITS, outfit) ? outfit : DEFAULT_LOOK.outfit,
+    pack: known(PACKS, pack) || known(EARNED_PACKS, pack) || known(CLOTHES_PACKS, pack) || (typeof pack==="string" && /^s[1-9]\d*_pennant$/.test(pack)) ? pack : DEFAULT_LOOK.pack,
   };
 }
 
 /** The Founder's Crown is wearable by anyone who is shown wearing it, but it is only ever owned through a server grant. */
-export const WEARABLE_HEADS: readonly string[] = [...HEADS, ...EARNED_HEADS, FOUNDERS_CROWN];
-/** What a sprite can be drawn with: any wearable head, or none at all (option tiles show the hair and face bare). */
-export const BARE_HEAD = "none";
+export const WEARABLE_HEADS: readonly string[] = [...HEADS, ...EARNED_HEADS, ...CLOTHES_HEADS, FOUNDERS_CROWN];
+/** What a sprite can be drawn with: any wearable head, or none at all. */
 const DRAWABLE_HEADS: readonly string[] = [...WEARABLE_HEADS, BARE_HEAD];
 
 /** A complete appearance as the server stores it and other players see it: cosmetics plus the character. */

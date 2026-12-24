@@ -3,12 +3,18 @@
 // The layer data is generated from design/assets/cosmetics/source/character.py, and characterGolden.generated.json
 // holds that script's own output for 460 appearances: character.test.ts requires this module to match it exactly.
 import { CHARACTER_DATA as D } from "./characterData.generated.ts";
+import { CLOTHES as C, CLOTHES_MOTION } from "./clothes.generated.ts";
 import { EARNED_LAYERS as E } from "./earnedLayers.generated.ts";
 import type { Rgb } from "./png.ts";
 
 export const BASES = ["masculine", "feminine"] as const;
 export const SKINS = ["porcelain", "peach", "honey", "tan", "brown", "deep"] as const;
-export const HAIRS = ["crop", "buzz", "sweep", "curls", "long", "ponytail", "bun", "braids"] as const;
+/** In the order of the wardrobe's row: its groups one after another (HAIR_GROUPS). */
+export const HAIRS = [
+  "bob", "shag", "undercut", "crop", "sweep", "buzz", "waves", "fringe", "long", "afro", "coils", "puffs", "curls",
+  "side_braid", "space_buns", "ponytail", "bun", "braids", "box_braids", "locs", "cornrows",
+] as const;
+export const HAIR_GROUPS = C.groups as Readonly<Record<"Short" | "Long" | "Textured" | "Tied" | "Protective", readonly (typeof HAIRS)[number][]>>;
 export const HAIR_COLOURS = ["ink", "brown", "chestnut", "auburn", "ginger", "blond", "silver", "ocean"] as const;
 export const EYE_COLOURS = ["umber", "hazel", "green", "blue", "grey"] as const;
 export const FACIAL_HAIRS = ["none", "stubble", "moustache", "beard"] as const;
@@ -23,6 +29,15 @@ export type Character = {
   facialHair: (typeof FACIAL_HAIRS)[number];
   detail: (typeof DETAILS)[number];
 };
+type Rows = Readonly<Record<string, string>>;
+type Pixels = readonly (readonly (string | number)[])[];
+type HairLayers = { name: string; front: Rows; back: Rows; lower: Pixels };
+/** What a hairstyle needs beside its bare self: its shape under a hat and its two map versions. */
+type HairStates = { hatFront?: Rows; hatBack?: Rows; mini: Rows; miniHat?: Rows };
+const NEW_HAIR = C.hairs as Readonly<Record<string, { name: string; front: Rows; back: Rows } & HairStates>>;
+const hairLayers = (id: string): HairLayers => (id in NEW_HAIR ? { ...NEW_HAIR[id], lower: [] } : (D.hairs as unknown as Record<string, HairLayers>)[id]);
+const hairStates = (id: string): HairStates => NEW_HAIR[id] ?? (C.approved as Readonly<Record<string, HairStates>>)[id];
+
 /** What every existing player looks like: the shipped character. */
 export const DEFAULT_CHARACTER: Readonly<Character> = Object.freeze({
   base: "masculine", skin: "peach", hair: "crop", hairColour: "ink", eyes: "umber", facialHair: "none", detail: "none",
@@ -37,7 +52,7 @@ export const CHARACTER_OPTIONS = {
 export const OPTION_NAMES = {
   base: { masculine: "Masculine", feminine: "Feminine" },
   skin: Object.fromEntries(SKINS.map((id) => [id, D.skins[id].name])),
-  hair: Object.fromEntries(HAIRS.map((id) => [id, D.hairs[id].name])),
+  hair: Object.fromEntries(HAIRS.map((id) => [id, hairLayers(id).name])),
   hairColour: Object.fromEntries(HAIR_COLOURS.map((id) => [id, D.hairColours[id].name])),
   eyes: Object.fromEntries(EYE_COLOURS.map((id) => [id, D.eyeColours[id].name])),
   facialHair: Object.fromEntries(FACIAL_HAIRS.map((id) => [id, D.facial[id].name])),
@@ -92,24 +107,28 @@ const palette = (character: Character): Record<string, Rgb> => {
   return {
     ...(D.palette as unknown as Record<string, Rgb>),
     ...(E.palette as unknown as Record<string, Rgb>),
+    ...(C.palette as unknown as Record<string, Rgb>),
     s: skin.s as unknown as Rgb, k: skin.k as unknown as Rgb, r: skin.r as unknown as Rgb,
     h: hair.h as unknown as Rgb, H: hair.H as unknown as Rgb, e: D.eyeColours[character.eyes].e as unknown as Rgb,
   };
 };
 export { palette as characterPalette };
 
-const pixels = (rows: Record<string, string>): [number, number, string][] =>
+const pixels = (rows: Rows): [number, number, string][] =>
   Object.entries(rows).flatMap(([j, text]) => [...text].flatMap((c, i): [number, number, string][] => (c === "." ? [] : [[Number(j), i, c]])));
 const paint = (grid: Grid, list: readonly (readonly [number, number, string] | readonly (string | number)[])[]) => {
   for (const [j, i, c] of list) grid[j as number][i as number] = c as string;
 };
 
-type Pixels = readonly (readonly (string | number)[])[];
 const HAT_LAYERS: Record<string, readonly string[] | undefined> = { ...(D.hats as Record<string, readonly string[]>), ...E.hats };
-const OUTFIT_LAYERS: Record<string, { rows: Record<string, string>; extra: Pixels; poncho: boolean } | undefined> = {
-  ...(D.outfits as unknown as Record<string, { rows: Record<string, string>; extra: Pixels; poncho: boolean }>),
-  ...(E.outfits as unknown as Record<string, { rows: Record<string, string>; extra: Pixels; poncho: boolean }>),
+type OutfitLayers = { rows: Rows; extra: Pixels; poncho: boolean; /** Its own map rows, for the clothes of change 0059. */ mini?: readonly string[] };
+const OUTFIT_LAYERS: Record<string, OutfitLayers | undefined> = {
+  ...(D.outfits as unknown as Record<string, OutfitLayers>),
+  ...(E.outfits as unknown as Record<string, OutfitLayers>),
+  ...Object.fromEntries(Object.entries(C.outfits).map(([id, { rows, mini, covers }]) => [id, { rows: rows as Rows, extra: [], poncho: covers, mini }])),
 };
+/** Headwear that is no hat: a crown of flowers on the hair, and a scarf that covers all of it. */
+const HEADWEAR = C.headwear as Readonly<Record<string, { front: Rows; mini: Rows; covers: boolean } | undefined>>;
 const PACK_LAYERS: Record<string, { front: Pixels; back: Pixels } | undefined> = {
   ...(D.packs as unknown as Record<string, { front: Pixels; back: Pixels }>),
   ...(E.packs as unknown as Record<string, { front: Pixels; back: Pixels }>),
@@ -121,25 +140,50 @@ for (const set of [D.mini.grids, E.miniGrids] as unknown as Record<string, Recor
 }
 const MINI_STRAPS: Record<string, string> = { ...(D.mini.straps as Record<string, string>), ...E.straps };
 
-/** The full 21 x 26 sprite: the same layer order as the design script. */
-export function composeGrid(avatar: Avatar): Grid {
+/** What moves of a piece: whole frames behind and in front of the character, and rows of the outfit itself. */
+export type Motion = {
+  slot: "head" | "outfit" | "pack"; frames: number; ms: number; still: number; columns: number; back: boolean; front: boolean;
+  /** The still frame in palette keys, as far as it lies on the 21 x 26 sprite: [x, y, keys]. */
+  backStill?: Runs; frontStill?: Runs;
+  /** The outfit's rows that differ from the still, by frame: on the sprite and on the map. */
+  body?: readonly Rows[]; mini?: readonly Rows[];
+  map: { back?: readonly Runs[]; front?: readonly Runs[] };
+};
+export type Runs = readonly (readonly [number, number, string])[];
+export const MOTION = CLOTHES_MOTION as unknown as Readonly<Record<string, Motion | undefined>>;
+const SLOTS = ["pack", "outfit", "head"] as const;
+/** The worn pieces that move, from the back to the front of what lies in front of the character. */
+export const movingPieces = (avatar: Wearing): (Motion & { id: string })[] => SLOTS.flatMap((slot) => {
+  const motion = MOTION[avatar[slot]];
+  return motion ? [{ ...motion, id: avatar[slot] }] : [];
+});
+
+/** The full 21 x 26 sprite: the same layer order as the design script. `frame`: of an outfit whose cloth itself moves. */
+export function composeGrid(avatar: Avatar, frame?: number): Grid {
   const character = normalizeCharacter(avatar);
-  const hair = D.hairs[character.hair];
+  const hair = hairLayers(character.hair);
   const grid: Grid = D.bases[character.base].map((row) => [...row]);
-  const outfit = OUTFIT_LAYERS[drawn(avatar, avatar.outfit)] ?? D.outfits.trail_jacket;
+  const outfit: OutfitLayers = OUTFIT_LAYERS[drawn(avatar, avatar.outfit)] ?? (D.outfits.trail_jacket as unknown as OutfitLayers);
   const pack = PACK_LAYERS[drawn(avatar, avatar.pack)] ?? D.packs.daypack;
-  for (const [j, text] of Object.entries(outfit.rows)) grid[Number(j)] = [...text];
+  const moved = frame === undefined ? undefined : MOTION[avatar.outfit]?.body?.[frame];
+  for (const [j, text] of Object.entries({ ...outfit.rows, ...moved })) grid[Number(j)] = [...text];
   paint(grid, outfit.extra);
-  if (!outfit.poncho) paint(grid, pack.front);
+  // On the newer clothes a strap lies on cloth only, never on a bare arm or an outline.
+  if (!outfit.poncho) paint(grid, outfit.mini ? pack.front.filter(([j, i]) => !"Osk".includes(grid[j as number][i as number])) : pack.front);
   paint(grid, pixels(D.details[character.detail].rows));
   paint(grid, pixels(D.facial[character.facialHair].rows));
   const hat = HAT_LAYERS[drawn(avatar, avatar.head)];
   const covered = hat !== undefined; // a hat hides hair above its brim; the crown and a bare head do not
-  paint(grid, pixels(hair.front).filter(([j]) => j >= (covered ? 9 : 0)));
-  paint(grid, hair.lower);
+  const scarf = HEADWEAR[avatar.head]?.covers === true;
+  const under = covered ? hairStates(character.hair) : undefined;
+  if (!scarf) {
+    paint(grid, under?.hatFront ? pixels(under.hatFront) : pixels(hair.front).filter(([j]) => j >= (covered ? 9 : 0)));
+    paint(grid, hair.lower);
+  }
   // Behind the body: hair first, then the pack (a pack pixel listed twice keeps its first colour, as in the shipped
   // sprites), and the pack shows above the hat rows wherever the hat is transparent.
-  const hairBehind = pixels(hair.back).filter(([j, i]) => i >= 0 && i < W && j < H && grid[j][i] === ".");
+  const behind = scarf ? [] : pixels(under?.hatBack ?? hair.back);
+  const hairBehind = behind.filter(([j, i]) => i >= 0 && i < W && j < H && grid[j][i] === ".");
   const packBehind = new Map<string, [number, number, string]>();
   for (const [j, i, c] of pack.back as readonly (readonly [number, number, string])[]) {
     if (i >= 0 && i < W && j < H && grid[j][i] === "." && !packBehind.has(`${j},${i}`)) packBehind.set(`${j},${i}`, [j, i, c]);
@@ -148,9 +192,12 @@ export function composeGrid(avatar: Avatar): Grid {
   paint(grid, [...packBehind.values()]);
   if (covered) {
     hat.forEach((text, j) => (grid[j] = [...text]));
+    // Hair wider than the hat shows beside it.
+    if (under?.hatBack || character.hair in NEW_HAIR) paint(grid, behind.filter(([j, i]) => j < 9 && grid[j][i] === "."));
     paint(grid, [...packBehind.values()].filter(([j, i]) => j < 9 && grid[j][i] === "."));
   }
   else if (avatar.head === FOUNDERS_CROWN) paint(grid, pixels(D.crown));
+  else paint(grid, pixels(HEADWEAR[avatar.head]?.front ?? {}));
   return grid;
 }
 
@@ -167,19 +214,35 @@ export const FACE_COLUMNS = [4, 17] as const;
 export const facePortraitGrid = (avatar: Avatar): Grid =>
   composeGrid(avatar).slice(FACE_ROWS[0], FACE_ROWS[1]).map((row) => row.slice(FACE_COLUMNS[0], FACE_COLUMNS[1]));
 
+const BARE_FACE = ["..sssssss..", "..sessses..", "..sssssss.."];
 /** The 13 x 15 map sprite, outlined like the shipped one. */
-export function miniGrid(avatar: Avatar): Grid {
+export function miniGrid(avatar: Avatar, frame?: number): Grid {
   const character = normalizeCharacter(avatar);
   const crown = avatar.head === FOUNDERS_CROWN;
   const worn = drawn(avatar, avatar.head);
-  const grids = MINI_GRIDS[crown || !(worn in MINI_GRIDS) ? "gold_cap" : worn];
+  const hatted = crown || worn in MINI_GRIDS;
+  const outfit: OutfitLayers = OUTFIT_LAYERS[drawn(avatar, avatar.outfit)] ?? (D.outfits.trail_jacket as unknown as OutfitLayers);
+  const own = outfit.mini;
+  const grids = MINI_GRIDS[crown || !hatted ? "gold_cap" : worn];
   const rows = (grids[drawn(avatar, avatar.outfit)] ?? grids.trail_jacket).map((row) => [...row]);
   if (crown) D.mini.crown.forEach((text, j) => (rows[j] = [...text]));
-  const face = D.mini.faces[character.hair];
-  face.rows.forEach((text, k) => (rows[4 + k] = [...text]));
-  for (const [j, i] of face.extra) rows[j][i] = "h";
+  if (!hatted) for (let j = 0; j < 4; j++) rows[j] = j < 3 ? Array(11).fill(".") : [...BARE_FACE[0]];
+  const moved = frame === undefined ? undefined : MOTION[avatar.outfit]?.mini?.[frame];
+  own?.forEach((text, j) => (rows[7 + j] = [...(moved?.[j] ?? text)]));
   const strap = MINI_STRAPS[drawn(avatar, avatar.pack)] ?? D.mini.straps.daypack;
-  for (const j of [7, 8]) rows[j][2] = rows[j][8] = strap;
+  if (!own || !outfit.poncho) for (const j of [7, 8]) for (const i of [2, 8]) if (!own || !".s".includes(rows[j][i])) rows[j][i] = strap;
+  const states = hairStates(character.hair);
+  const face = (D.mini.faces as unknown as Record<string, { rows: readonly string[]; extra: Pixels } | undefined>)[character.hair];
+  if (hatted && face && !states.miniHat) {
+    face.rows.forEach((text, k) => (rows[4 + k] = [...text]));
+    for (const [j, i] of face.extra) rows[j as number][i as number] = "h";
+  } else {
+    BARE_FACE.forEach((text, k) => (rows[4 + k] = [...text]));
+    const scarf = HEADWEAR[avatar.head]?.covers;
+    if (hatted) paint(rows, states.miniHat ? pixels(states.miniHat) : pixels(states.mini).filter(([j]) => j >= 4));
+    else if (!scarf) paint(rows, pixels(states.mini));
+  }
+  paint(rows, pixels(HEADWEAR[avatar.head]?.mini ?? {}));
   const width = rows[0].length;
   const padded: Grid = [Array(width + 2).fill("."), ...rows.map((row) => [".", ...row, "."]), Array(width + 2).fill(".")];
   const result = padded.map((row) => [...row]);
@@ -237,9 +300,9 @@ function legible(colours: Record<string, Rgb>, keys: readonly string[], skin: Rg
  * sprite. A detail whose design colour would vanish against the chosen skin or hair (dark frames on deep skin, an
  * auburn beard on a brown face) takes the next legible shade of the same palette instead.
  */
-export function mapGrid(avatar: Avatar): Grid {
+export function mapGrid(avatar: Avatar, frame?: number): Grid {
   const character = normalizeCharacter(avatar);
-  const grid = miniGrid(avatar);
+  const grid = miniGrid(avatar, frame);
   const colours = palette(character);
   const skin = colours.s;
   const put = (list: readonly (readonly [number, number])[], key: string) => {
