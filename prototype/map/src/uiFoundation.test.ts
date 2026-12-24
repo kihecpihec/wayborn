@@ -150,9 +150,9 @@ test("focus, error and progress indicators reach the 3:1 non-text contrast", () 
   );
 });
 
-test("Pixelify Sans is never used for the approximation sign", () => {
-  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Inter/);
-  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Inter/);
+test("Jersey 20 is never used for the approximation sign", () => {
+  assert.throws(() => assertDisplaySafe("totalReward", "≈ +60 XP"), /Signika/);
+  assert.throws(() => assertDisplaySafe("title", "≈ 1.3 ha"), /Signika/);
   assert.doesNotThrow(() => assertDisplaySafe("totalReward", "+60 XP"));
   assert.doesNotThrow(() => assertDisplaySafe("rewardValue", "≈ +60 XP"));
 });
@@ -185,7 +185,7 @@ test("text on every paper, sign and place ground reaches 4.5:1 and progress bars
   readable("#cde8d8", places.road.pages[5], 4.5, "quiet text on the season morning");
 });
 
-test("display styles use Pixelify Sans and functional styles use Inter (design/journeys)", () => {
+test("display styles use Jersey 20 and functional styles use Signika (design/journeys)", () => {
   const display = [
     "largeTitle",
     "totalReward",
@@ -256,7 +256,7 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
       ? fontFamily.display
       : name === "googleLabel"
         ? fontFamily.googleBrand
-        : /^Inter_/;
+        : /^Signika-/;
     if (typeof expected === "string")
       assert.equal(style.fontFamily, expected, name);
     else assert.match(style.fontFamily, expected, name);

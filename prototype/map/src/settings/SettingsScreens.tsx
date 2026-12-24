@@ -224,12 +224,12 @@ const links = {
   openMapTiles: "https://openmaptiles.org/",
 } as const;
 
-// The bundled fonts (Pixelify Sans and Inter) and the libraries the app ships.
+// The bundled fonts (Jersey 20 and Signika) and the libraries the app ships.
 const LICENCES = [
   ["Leaflet", "BSD-2-Clause"],
   ["H3", "Apache-2.0"],
-  ["Pixelify Sans", "OFL-1.1"],
-  ["Inter", "OFL-1.1"],
+  ["Jersey 20", "OFL-1.1"],
+  ["Signika", "OFL-1.1"],
   ["React Native and Expo", "MIT"],
   ["Supabase client", "MIT"],
 ] as const;

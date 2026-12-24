@@ -8,7 +8,7 @@ import { primaryTabs } from "./tabs";
  * Web fallback. Browsers have no system tab bar, so the web build draws the Journeys
  * tab bar (design/journeys "Tab bar"): a 360 × 63 navy capsule with 28 pt corners,
  * 15 pt from the screen edges and 34 pt above the bottom. Five 72 pt items, a 20 pt
- * icon 10 pt from the top and an Inter Bold 12 label centred 44 pt from the top, mint
+ * icon 10 pt from the top and a Signika Bold 12 label centred 44 pt from the top, mint
  * when selected. The banner is pinned inside each non-Map screen (TabScreen), as on
  * Android and iOS before 26.
  */

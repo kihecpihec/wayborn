@@ -6,7 +6,7 @@ import {
   type MaterialIcon,
   type SFSymbolIcon,
 } from "expo-router/native-tabs";
-import { color, compositeOver, haptics, palette } from "../ui";
+import { color, compositeOver, fontFamily, haptics, palette } from "../ui";
 import {
   bannerInTabBarAccessory,
   SessionAdventureBanner,
@@ -35,6 +35,9 @@ const iosMajor = iosMajorVersion(Platform.OS, Platform.Version);
  */
 const glassAware = (dark: string, light: string) =>
   usesLiquidGlass(iosMajor) ? DynamicColorIOS({ dark, light }) : dark;
+
+/** Without a size iOS sets a chosen font at 14 pt; its own labels are 10, and Signika runs narrower. Android keeps its size. */
+const tabLabel = { fontFamily: fontFamily.body700, ...(Platform.OS === "ios" ? { fontSize: 11 } : null) };
 
 const tabColors = {
   idle: glassAware(color.textSecondary, palette.textPrimary),
@@ -73,8 +76,8 @@ export function AppTabs() {
         tintColor={tabColors.selected}
         iconColor={{ default: tabColors.idle, selected: tabColors.selected }}
         labelStyle={{
-          default: { color: tabColors.idle },
-          selected: { color: tabColors.selected },
+          default: { color: tabColors.idle, ...tabLabel },
+          selected: { color: tabColors.selected, ...tabLabel },
         }}
         backgroundColor={tabColors.background}
         blurEffect="systemChromeMaterialDark"

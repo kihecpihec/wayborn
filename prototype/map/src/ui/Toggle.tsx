@@ -32,7 +32,7 @@ export function Toggle({ value, onChange, label, testID, disabled }: {
   );
 }
 
-/** A titled switch (design/journeys 62, K03): Inter Bold 16 in a 28 pt line, an optional note under it. */
+/** A titled switch (design/journeys 62, K03): Signika Bold 16 in a 28 pt line, an optional note under it. */
 export function SwitchRow({ title, detail, value, onChange, testID, disabled }: {
   title: string;
   detail?: string;

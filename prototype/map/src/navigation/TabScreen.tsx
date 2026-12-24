@@ -14,7 +14,7 @@ import {
 import { bannerInTabBarAccessory, SessionAdventureBanner, useAdventureBanner } from "./AdventureBanner";
 
 /**
- * Root of every non-Map tab (M2-09, M2-15): navy background, Pixelify large title and,
+ * Root of every non-Map tab (M2-09, M2-15): navy background, Jersey 20 large title and,
  * while an adventure is under way, the active-adventure banner directly above the tab
  * bar. On iOS 26 and later the banner is the tab bar's bottom accessory instead
  * (see AppTabs), so it is not drawn here.
@@ -71,7 +71,7 @@ export function BannerSlot() {
 
 /**
  * A screen pushed inside a tab's stack (Settings and its pages, SET-01..SET-06): glass back
- * button and Pixelify title. The tabs and the active-adventure banner stay available.
+ * button and Jersey 20 title. The tabs and the active-adventure banner stay available.
  */
 export function PushedScreen({
   title,

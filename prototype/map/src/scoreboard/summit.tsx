@@ -64,8 +64,12 @@ const pieces = {
 
 /** The ground colour below every scene. */
 export const summitGround = places.summit;
-/** The frame's y of the header's lower edge: with the tabs and the switch, with the tabs alone, and on a pushed screen. */
-export const HEADER = { switched: 190, tabs: 142, pushed: 100, pushedSwitch: 144 } as const;
+/**
+ * The y of the header's lower edge in frames 01 to 40: with a switch, with the title alone, and on a pushed screen. Those
+ * frames had the Scoreboard and Leagues tabs in the header; now they stand over the tab bar (switch/A1, A2), so the scene
+ * and its words are 44 pt higher on the phone than in the frame.
+ */
+export const HEADER = { switched: 190, titled: 142, pushed: 100, pushedSwitch: 144 } as const;
 
 const tall = { width: 392, height: 848, top: -2, scrolls: true, fades: true } as const;
 const wide = { width: 390, height: 846, top: -1, scrolls: true, fades: true } as const;

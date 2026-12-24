@@ -6,19 +6,22 @@ import { tripTrailSource } from "./tripTrail";
 import { worldPresenceSprite } from "./mapSprites";
 import { crownIconUri } from "../avatar/spriteUris";
 import { leafletCss, leafletJs } from "../vendor/leafletSource";
+import { mapFontBold, mapFontSemiBold, mapFontTile } from "./mapFont";
 import { color, rainbow } from "../ui/tokens";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
 // Native above this WebView; this page draws only the pixel world: basemap, fog, reveal,
 // pending edge, trail and the avatar marker, plus the provider attribution.
+const face = (weight: number, data: string) => `@font-face{font-family:Signika;font-weight:${weight};src:url(data:font/woff2;base64,${data}) format("woff2")}`;
 const style = `
+${face(600, mapFontSemiBold)}${face(700, mapFontBold)}
 html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
-.leaflet-container{font-family:Inter,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
-/* design/journeys 05: a 24 pt bar 6 pt from the edges, Inter SemiBold 12, providers split by 1 × 12 rules. */
-.leaflet-control-attribution{display:flex!important;align-items:center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Inter,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
+.leaflet-container{font-family:Signika,system-ui,-apple-system,sans-serif;background:${fogStyle.deep}}
+/* design/journeys 05: a 24 pt bar 6 pt from the edges, Signika SemiBold 12, providers split by 1 × 12 rules. */
+.leaflet-control-attribution{display:flex!important;align-items:center;gap:6px;float:none!important;box-sizing:border-box;height:24px;width:calc(100vw - 12px);margin:0 6px!important;padding:0 2.5px!important;font:600 12px/24px Signika,system-ui,-apple-system,sans-serif!important;letter-spacing:-.42px;color:#f9faff!important;background:#0a1427f0!important;border-radius:7px;white-space:nowrap;overflow:hidden}
 .leaflet-control-attribution a{color:#f9faff!important;text-decoration:none}
-/* Frontier review 08: on the idle Map one centred line of Inter SemiBold 12 under Play, on the navy fade. */
+/* Frontier review 08: on the idle Map one centred line of Signika SemiBold 12 under Play, on the navy fade. */
 .wb-compact .leaflet-control-attribution{justify-content:center;gap:0;height:22px;font-size:12px!important;line-height:22px!important;background:transparent!important}
 .wb-compact .wb-full{display:none}
 /* The navy fade is drawn here on the idle Map, under the controls (1000), so the credit reads on top of it. */
@@ -26,10 +29,10 @@ html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;he
 .wb-compact .wb-sep{width:3px;height:3px;margin:0 10.5px;border-radius:2px;background:#f9faffcc}
 .wb-sep{display:block;flex:none;width:1px;height:12px;background:#f9faff85}
 .leaflet-bottom.leaflet-left{bottom:var(--wb-bottom,12px)}
-#map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Inter,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
+#map-feedback{position:absolute;top:calc(var(--wb-top,12px) + 8px);left:16px;right:16px;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;z-index:1000;display:flex;align-items:center;gap:8px;background:#12203aeb;padding:6px 6px 6px 14px;border:1px solid #ffffff33;border-radius:20px;color:#fff;font:600 14px/18px Signika,system-ui,-apple-system,sans-serif;box-shadow:0 8px 24px #0a122459}
 #map-feedback[hidden]{display:none}
 .wb-still .leaflet-tile,.wb-still .leaflet-zoom-animated,.wb-still .leaflet-pane{transition:none!important}
-#map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Inter,system-ui,-apple-system,sans-serif;cursor:pointer}
+#map-feedback button{min-height:44px;color:#16243e;background:#ffcc43;border:0;border-radius:22px;padding:0 16px;font:700 15px Signika,system-ui,-apple-system,sans-serif;cursor:pointer}
 .pixel-tile{image-rendering:pixelated;image-rendering:crisp-edges;pointer-events:none}
 .fog-layer{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
 .wb-avatar{position:relative;width:48px;height:60px;pointer-events:none}
@@ -42,19 +45,19 @@ html.wb-compact body::after{content:'';position:fixed;left:0;right:0;bottom:0;he
 .wb-runner{position:relative;width:0;height:0}
 .wb-runner .pet-ground{position:absolute;left:-16px;top:-4px;width:32px;height:9px;border-radius:50%;background:#0a122459}
 .wb-runner img{position:absolute;left:-20px;top:-36px;width:39px;height:39px;image-rendering:pixelated;image-rendering:crisp-edges}
-.wb-reach{transform:translate(-50%,-50%);width:46px;height:20px;box-sizing:border-box;border-radius:10px;background:#101d34;color:#f9faff;font:700 12px/20px Inter,system-ui,-apple-system,sans-serif;text-align:center}
+.wb-reach{transform:translate(-50%,-50%);width:46px;height:20px;box-sizing:border-box;border-radius:10px;background:#101d34;color:#f9faff;font:700 12px/20px Signika,system-ui,-apple-system,sans-serif;text-align:center}
 .wb-pause{width:32px;height:32px;border-radius:50%;background:#12203aeb;border:1px solid #ffffff33;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:4px}
 .wb-pause i{display:block;width:4px;height:12px;border-radius:1px;background:#ffcc43}
 .wb-start{width:20px;height:20px;box-sizing:border-box;background:#fffefb;border:4px solid #16243e}
-/* Owner tags (design/journeys 05, T05): a 24 pt tag with 5 pt corners, Inter ExtraBold 13 in capitals. The frames
+/* Owner tags (design/journeys 05, T05): a 24 pt tag with 5 pt corners, Signika Bold 13 in capitals. The frames
    draw a flag; D24 keeps the owner's current appearance beside the name, so the portrait takes the flag's place. */
-.wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-radius:5px;height:24px;box-sizing:border-box;padding:0 12px 0 6px;font:800 13px/24px Inter,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:0;cursor:pointer}
+.wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-radius:5px;height:24px;box-sizing:border-box;padding:0 12px 0 6px;font:700 13px/24px Signika,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:0;cursor:pointer}
 .wb-owner .wb-face{width:18px;height:18px;border-radius:4px;box-sizing:border-box;border:0;image-rendering:pixelated;background:#101d34;object-fit:cover}
 .wb-owner .wb-crown{height:10px;image-rendering:pixelated}
 .wb-dots .wb-owner{padding:2px}.wb-dots .wb-owner .wb-face{width:30px;height:30px}
 .wb-dots .wb-owner .wb-name,.wb-dots .wb-owner .wb-crown{display:none}
 body.wb-tiles-down #pixel-status{visibility:hidden}
-#pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Inter,system-ui,-apple-system,sans-serif;pointer-events:none}
+#pixel-status{position:absolute;left:16px;top:calc(var(--wb-top,12px) + 8px);z-index:999;display:none;max-width:70%;background:#12203ab8;color:#fff;border:1px solid #ffffff33;border-radius:16px;padding:6px 12px;font:600 12px/1.4 Signika,system-ui,-apple-system,sans-serif;pointer-events:none}
 `;
 
 
@@ -251,7 +254,7 @@ map.on('zoomend',()=>{showStatus();soonPlan()});
 const missingTile =
   "data:image/svg+xml," +
   encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="${fogStyle.near}"/><text x="128" y="132" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="600" fill="#56698a">Map not loaded</text></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><style>${face(600, mapFontTile)}</style><rect width="256" height="256" fill="${fogStyle.near}"/><text x="128" y="132" text-anchor="middle" font-family="Signika,system-ui,sans-serif" font-size="13" font-weight="600" fill="#56698a">Map not loaded</text></svg>`,
   );
 
 export const mapDocument = `<!doctype html>

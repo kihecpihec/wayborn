@@ -1,5 +1,5 @@
 // The action sheet of design/journeys U07, U08 and E11: a sheet from the bottom with a handle, a display title, ruled
-// rows (a 20 pt icon and an Inter Bold 16 label, destructive ones in the danger colour) and Cancel. Tapping outside,
+// rows (a 20 pt icon and a Signika Bold 16 label, destructive ones in the danger colour) and Cancel. Tapping outside,
 // Cancel or the system back gesture closes it without acting. Guild options 02, 03: optional content under the title
 // (the About sheet), rows without icons (report reasons), a footer note and a "Done" close.
 import type { ReactNode } from "react";

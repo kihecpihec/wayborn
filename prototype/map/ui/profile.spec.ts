@@ -75,7 +75,7 @@ test('NAV-08: Settings, Account, Location, Map & display and Map data open and r
   // design/journeys K05: the sources open their pages; the licences follow.
   for (const name of ['OpenStreetMap contributors, ODbL', 'OpenFreeMap, Tiles', 'OpenMapTiles, Schema'])
     await expect(about.getByRole('link', { name })).toBeVisible();
-  for (const name of ['Leaflet, BSD-2-Clause', 'H3, Apache-2.0', 'Pixelify Sans, OFL-1.1', 'Inter, OFL-1.1'])
+  for (const name of ['Leaflet, BSD-2-Clause', 'H3, Apache-2.0', 'Jersey 20, OFL-1.1', 'Signika, OFL-1.1'])
     await expect(about.getByLabel(name, { exact: true })).toBeVisible();
   await back(page, 'about-screen');
 

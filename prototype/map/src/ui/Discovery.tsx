@@ -194,7 +194,7 @@ export type AdventureCardProps = {
   /** e.g. "≈ +60 XP" (pending) or "+50 XP" (confirmed). */
   xp: string;
   /**
-   * estimate: gold Inter ("≈ +60 XP"). confirmed: gold Pixelify record ("+50 XP").
+   * estimate: gold Signika ("≈ +60 XP"). confirmed: gold Jersey 20 record ("+50 XP").
    * none: nothing awarded (rejected, "0 XP").
    */
   xpState: "estimate" | "confirmed" | "none";

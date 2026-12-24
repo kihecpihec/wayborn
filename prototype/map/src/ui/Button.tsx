@@ -315,7 +315,7 @@ const styles = StyleSheet.create({
     borderColor: color.googleStroke,
   },
   googleG: { width: 20, height: 20 },
-  // design/journeys A02: two 147 pt rules at the field margins, "or" in Inter SemiBold 14 between.
+  // design/journeys A02: two 147 pt rules at the field margins, "or" in Signika SemiBold 14 between.
   divider: { flexDirection: "row", alignItems: "center", height: 28 },
   dividerLine: { flex: 1, height: 1, backgroundColor: color.separator },
   dividerLabel: { width: 56, textAlign: "center" },
