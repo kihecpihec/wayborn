@@ -121,10 +121,10 @@ export function StandingsPanel({ scope, area, onScope }: { scope: Scope; area?: 
     <StandingsLink testID="standings-join" icon="friends" title="Join the standings" highlight onPress={() => router.push("/standings-agreement")} />
   );
   const rulesLink = (
-    <FlatRow ruled height={56} title="Rules and rewards" icon="gift" onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: scope } })} />
+    <FlatRow ruled height={56} title="Rules and rewards" icon="gift" onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: scope } })} />
   );
   const historyLink = (
-    <FlatRow ruled height={56} title="Season history" icon="history" onPress={() => router.push({ pathname: "/frontier", params: { page: "history" } })} />
+    <FlatRow ruled height={56} title="Season history" icon="history" onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "history" } })} />
   );
 
   if (state === "offline")

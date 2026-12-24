@@ -145,8 +145,7 @@ test("Frontier production navigation and real local round", async ({
   ).toBeNull();
   const open = async () => {
     await page.goto("/");
-    await page.getByRole("tab", { name: "Guild", exact: true }).click();
-    await page.getByText("Frontier", { exact: true }).last().click();
+    await page.getByRole("tab", { name: "Frontier", exact: true }).click();
     await expect(page.getByTestId("frontier-overview")).toBeVisible();
   };
   const press = async (label: string) =>

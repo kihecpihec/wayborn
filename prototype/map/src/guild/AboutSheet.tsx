@@ -1,11 +1,9 @@
-// Guild options 02, 06, 14, 15: the Guild tab's "…" opens one sheet over Members or Territory with the guild's line, who
-// travels how, how joining works and the actions the viewer's role allows. Members and Territory stay on the tab, so
-// the sheet never repeats them. The server enforces every action.
+// About your guild (design/places guild 09, 10): one sheet over the hall with the guild's line, who travels how, how joining
+// works and the actions your role allows. The server enforces every action.
 import { StyleSheet, View } from "react-native";
-import { ActionSheet, AppText, Figures, InfoNotice, color, type SheetAction } from "../ui";
+import { ActionSheet, AppText, type SheetAction } from "../ui";
+import { DoorNote, Totals, travelMix } from "./GuildDetail";
 import type { GuildRole, GuildView } from "./types";
-
-const SPECS = [["walker", "Walkers", "Walker"], ["runner", "Runners", "Runner"], ["cyclist", "Cyclists", "Cyclist"]] as const;
 
 export function GuildAboutSheet({ view, role, open, onClose, onEdit, onReport, onLeave, onDisband }: {
   view: Extract<GuildView, { status: "ok" }>;
@@ -27,43 +25,26 @@ export function GuildAboutSheet({ view, role, open, onClose, onEdit, onReport, o
     ...(handOver ? [] : [{ label: "Leave guild", icon: "signOut" as const, destructive: true, onPress: onLeave, testID: "guild-leave" }]),
     ...(leader ? [{ label: "Disband guild", icon: "trash" as const, destructive: true, onPress: onDisband, testID: "guild-disband" }] : []),
   ];
-  const policy = g.policy === "open" ? "Open to all. Anyone can join right away." : "By request. A leader or officer reviews each request.";
+  const everyone = g.policy === "open";
   return (
-    <ActionSheet
-      title={`About ${g.name}`}
-      open={open}
-      onClose={onClose}
-      testID="guild-about-sheet"
-      actions={actions}
-      closeLabel="Done"
-      rowsStyle={styles.rows}
-      closeStyle={handOver ? styles.doneAfterNote : styles.done}
+    <ActionSheet title={`About ${g.name}`} open={open} onClose={onClose} testID="guild-about-sheet" actions={actions} closeLabel="Done"
       footer={handOver ? (
         <View style={styles.note}>
-          <AppText variant="introNote" tone="textSecondary" align="center">To leave, open a member’s menu and choose Make Leader.</AppText>
+          <AppText variant="adventureWhen" tone="textSecondary" align="center" style={styles.noteText}>To leave, open a member’s options and choose Make Leader.</AppText>
         </View>
-      ) : undefined}
-    >
-      <AppText variant="guildMotto" tone="textSecondary" align="center" numberOfLines={2} style={styles.motto}>{g.description || "No description yet."}</AppText>
-      <View style={styles.mix}>
-        <Figures items={SPECS.map(([key, many, one]) => ({ value: String(g.mix[key]), label: g.mix[key] === 1 ? one : many }))} />
-      </View>
-      <View style={styles.policy}>
-        <InfoNotice icon="shieldCheck" iconColor={color.info} minHeight={65} text={policy} textStyle={styles.policyText} />
-      </View>
+      ) : undefined}>
+      <AppText variant="placeLine" tone="textSecondary" align="center" numberOfLines={2} style={styles.motto}>{g.description || "No description yet."}</AppText>
+      <Totals items={travelMix(g)} />
+      <DoorNote icon={everyone ? "doorOpen" : "shieldCheck"} title={everyone ? "Open to all" : "By request"}
+        line={everyone ? "Anyone can join right away." : "A leader or officer reviews each request."} style={styles.joining} />
     </ActionSheet>
   );
 }
 
-// From the sheet's top (Guild options 02 and 06): the title at 34 (39 tall), the guild's line 73 (27), the mix 113, the
-// notice 192 (65 tall, 354 wide), rows from 270 (61 apart), then Done; a leader's note 10 under the last row (47 tall).
+// From the sheet's top: the guild's line 70, who travels how 102, how joining works 162 (60 high), rows from 238.
 const styles = StyleSheet.create({
-  motto: { lineHeight: 27 },
-  mix: { marginTop: 13, height: 79, marginHorizontal: -4 },
-  policy: { marginHorizontal: -2 },
-  policyText: { maxWidth: 270 },
-  rows: { marginTop: 13 },
-  done: { marginTop: 28 },
-  note: { marginTop: 10, minHeight: 47, marginHorizontal: 8, justifyContent: "center" },
-  doneAfterNote: { marginTop: 3 },
+  motto: { marginTop: 1 },
+  joining: { marginTop: 14, minHeight: 60 },
+  note: { alignItems: "center", marginTop: 10 },
+  noteText: { maxWidth: 250 },
 });

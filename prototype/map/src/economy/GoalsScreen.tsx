@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { largeSprite } from "../avatar/sprites";
 import { LivingPet } from "../pets/PetArt";
 import { EDGE_WIDTH, pixelated } from "../places/Paper";
-import { PlaceScreen, PlaceTabHeader, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
+import { PlaceNavHeader, PlaceScreen, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { AppText, Icon, Segmented, Appear, color, places } from "../ui";
 import { MasterySection, TrialsSection, crossroads, objectiveRoute, trialsCave } from "../progression/MasteryScreens";
 import { objective } from "../progression/model";
@@ -32,13 +32,9 @@ export function GoalsScreen() {
   const economy = useEconomy();
   const { progression } = economy;
   const recording = useRecording();
-  const [segment, setSegment] = useState<Section>("goals");
-  // Another screen can ask for a segment once ("View mastery"); the request is cleared when honoured.
+  // Another screen can open it on Mastery ("View mastery", "Mastery gear"). Goals is opened anew each time.
   const { section } = useLocalSearchParams<{ section?: string }>();
-  if (section === "mastery" && segment !== "mastery") setSegment("mastery");
-  useEffect(() => {
-    if (section) router.setParams({ section: undefined });
-  }, [section, router]);
+  const [segment, setSegment] = useState<Section>(section === "mastery" ? "mastery" : "goals");
   const shown = progression ? segment : "goals";
 
   // Mastery and Trials add help beside the history; on Trials it shows what counts.
@@ -46,12 +42,12 @@ export function GoalsScreen() {
     shown === "mastery" ? [{ icon: "help", label: "How mastery works", testID: "mastery-help", onPress: () => router.push("/goals/mastery-how") }]
       : shown === "trials" ? [{ icon: "help", label: "What counts?", testID: "trial-help", onPress: () => router.push("/goals/what-counts") }] : [];
   const header = (
-    <PlaceTabHeader title="Goals" actions={[...help, { icon: "history", label: "Completed goals", testID: "goal-history", onPress: () => router.push("/goals/history") }]}>
+    <PlaceNavHeader title="Goals" onBack={() => (router.canGoBack() ? router.back() : router.replace("/"))} actions={[...help, { icon: "history", label: "Completed goals", testID: "goal-history", onPress: () => router.push("/goals/history") }]}>
       {progression ? (
         <Segmented label="Goals sections" value={shown} onChange={setSegment}
           options={[{ value: "goals", label: "Now" }, { value: "mastery", label: "Mastery" }, { value: "trials", label: "Trials" }]} />
       ) : null}
-    </PlaceTabHeader>
+    </PlaceNavHeader>
   );
   const scene = shown === "mastery" ? crossroads(economy.look, recording) : shown === "trials" ? trialsCave : { art: village, ground: places.hills, place: "navy" as const };
   return (

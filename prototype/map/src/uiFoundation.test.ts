@@ -202,6 +202,7 @@ test("display styles use Pixelify Sans and functional styles use Inter (design/j
     "figure",
     "record",
     "campName",
+    "hallName",
     "placeTitle",
     "lossWho",
     "sceneName",

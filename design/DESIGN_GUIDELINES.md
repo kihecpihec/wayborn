@@ -25,7 +25,7 @@ round them off, or replace them with generic vector illustrations.
 
 | Area | Rule |
 | --- | --- |
-| Navigation | Platform-native bottom tabs (confirmed decision 8): Expo Router `NativeTabs`, Liquid Glass on iOS 26+, Material bar on Android, and the standard system tab bar tinted navy and gold on older supported versions. Five tabs: Map, Activity, Guild, Goals, Profile. Native stack push with the iOS edge-swipe back; Android back. No custom tab bar. |
+| Navigation | Platform-native bottom tabs (confirmed decision 8): Expo Router `NativeTabs`, Liquid Glass on iOS 26+, Material bar on Android, and the standard system tab bar tinted navy and gold on older supported versions. Five tabs: Map, Activity, Frontier, Guild, Profile. Goals opens from the Map (24 December 2026). Native stack push with the iOS edge-swipe back; Android back. No custom tab bar. |
 | Sheets | Contextual detail and purchase use native form sheets with detents and a grabber (territory details, item preview and buy, audience choice). The map stays interactive beside the medium detent. |
 | Controls | Segmented controls, pull-down menus, grouped list rows, capsule buttons, system switches and pickers. One gold primary action per surface. |
 | Icons | SF Symbols on iOS, Material Symbols on Android for interface icons. Lucide is only a mockup stand-in. Game icons (coin, items, markers) stay pixel art. |

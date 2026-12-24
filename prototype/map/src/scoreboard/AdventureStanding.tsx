@@ -1,7 +1,7 @@
 // A confirmed adventure's standing (design/journeys S22): the place it left you in and the way to the board.
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { AppText as T, Icon, Tap, journeys } from "../ui";
 import { scoreboardApi } from "./api";
@@ -10,7 +10,7 @@ import { ordinal } from "./model";
 
 export function AdventureStanding({ id, onShown }: { id: string; onShown?: (shown: boolean) => void }) {
   const account = useAccountId();
-  const router = useRouter();
+  const openTab = useOpenTab();
   const [loaded, set] = useState<{ account: string; id: string; result: StandingsView | null }>();
   const result = loaded?.account === account && loaded.id === id ? loaded.result : null;
   useEffect(() => {
@@ -30,7 +30,7 @@ export function AdventureStanding({ id, onShown }: { id: string; onShown?: (show
   const { own, scope } = result!;
   const place = own!.rank ?? own!.place;
   const title = place ? `${ordinal(place)} in ${scope!.label}` : `${own!.points} pts in ${scope!.label}`;
-  const open = result!.phase === "active" ? () => router.push({ pathname: "/frontier", params: { section: "local", area: scope!.code! } }) : undefined;
+  const open = result!.phase === "active" ? () => openTab({ pathname: "/frontier", params: { section: "local", area: scope!.code! } }) : undefined;
   const parts = [
     own!.neededCells ? `${own!.neededCells} more to qualify` : place ? `${own!.points} pts` : "Qualified",
     place && own!.private ? "Private" : null,

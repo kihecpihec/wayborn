@@ -333,18 +333,41 @@ test("GOALS mastery and trials: signs, a path, the crest", async ({ page }) => {
   await shot(page, "24");
 });
 
+test("GOALS opens from the Map, which counts the rewards that are ready", async ({ page }) => {
+  test.setTimeout(120_000);
+  const world = await start(page);
+  await open(page, "/", "map-goals");
+  await expect(visible(page, "map-goals")).toHaveAccessibleName("Goals");
+  world.goals = goalsView({ ...RUNNING, daily_places: 20 });
+  await open(page, "/", "map-goals");
+  await expect(visible(page, "map-goals")).toHaveAccessibleName("Goals, 1 reward ready to collect");
+  await shot(page, "map");
+  await visible(page, "map-goals").click();
+  await expect(visible(page, "collect-daily_places")).toBeVisible();
+  await expect(visible(page, "tab-bar")).toHaveCount(0);
+  await shot(page, "from-map");
+  await visible(page, "goals-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await expect(visible(page, "map-goals")).toBeVisible();
+});
+
 test("GOALS board during an adventure, then with its places waiting to sync", async ({ page }) => {
   test.setTimeout(180_000);
   const world = await start(page, { gps: "walk" });
   await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
   await startAdventure(page);
-  await page.getByRole("tab", { name: "Goals", exact: true }).click();
+  // The Map shows the adventure's own controls instead of the Goals button; the collection leads there meanwhile.
+  await expect(visible(page, "map-goals")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+  await visible(page, "open-collection").click();
+  await visible(page, "open-mastery-gear").click();
+  await page.getByRole("tab", { name: "Now", exact: true }).click();
   await expect(visible(page, "goal-daily_places")).toContainText("15 / 20");
   await shot(page, "09");
   await page.getByRole("tab", { name: "Mastery", exact: true }).click();
   await expect(visible(page, "mastery-recording")).toHaveText("Progress updates after confirmation.");
   await expect(visible(page, "open-mastery-how")).toHaveCount(0);
   await shot(page, "r58");
+  await page.goBack();
   await page.getByRole("tab", { name: "Map", exact: true }).click();
   await finishFromMap(page);
   world.goals = goalsView({ ...RUNNING, daily_places: 12 });

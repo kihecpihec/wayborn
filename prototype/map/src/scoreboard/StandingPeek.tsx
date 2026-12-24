@@ -4,6 +4,7 @@
 import { useCallback, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useAccountId } from "../AccountContext";
 import { SheetFrame } from "../economy/SheetFrame";
 import { AppText as T, Button, Icon, TextAction, color, journeys } from "../ui";
@@ -24,6 +25,7 @@ export function StandingPeek() {
   const account = useAccountId();
   const api = useMemo(() => scoreboardApi(account), [account]);
   const router = useRouter();
+  const openTab = useOpenTab();
   const [peek, set] = useState<Peek | undefined>();
   const [attempt, retry] = useState(0);
 
@@ -68,10 +70,7 @@ export function StandingPeek() {
     }, [api, attempt]),
   );
 
-  const openFrontier = () => {
-    router.back();
-    router.push("/frontier");
-  };
+  const openFrontier = () => openTab("/frontier");
 
   if (peek?.kind === "board") return <Board peek={peek} open={openFrontier} close={() => router.back()} />;
   // S32: a failed read says so plainly and offers another try; no rival and no guessed place.

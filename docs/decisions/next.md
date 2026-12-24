@@ -305,13 +305,24 @@ He also approved the 26 [Activity frames](../../design/places/activity/README.md
 
 Activity is [built](../places-implementation.md#activity). Ismar asked for no useless or double screens, so requests moved into Friends (frame 17), the interrupted notice gave way to the banner (frame 08), and the extra "Back to map" and "Back to search" links went.
 
-He then approved the 28 [Guild frames](../../design/places/guild/README.md), where a guild has a hall in the colors of its emblem. Members and Guild territory become their own pages instead of opening inside the tab. Guild rules do not change.
+He then approved the 28 [Guild frames](../../design/places/guild/README.md), where a guild has a hall in the colors of its emblem. Members and Guild territory become their own pages instead of opening inside the tab. Guild rules do not change. Guild is [built](../places-implementation.md#guild).
 
 He also approved the 40 [Frontier frames](../../design/places/frontier/README.md), where Frontier is a mountain: the top three stand on the summit and each league is a ledge. The title is plain, Standings and Leagues stay two tabs with a switch, there is no tab bar, and buttons are gold. Scoring, leagues, seasons and privacy do not change.
 
 He then approved the 27 [Shop frames](../../design/places/shop/README.md), where the Shop is a market stall with an old trader. Trying on, buying and wearing happen on that one screen. "Wear it now" replaces "Save appearance" there and on earned gear, while Customize keeps it. The stall links to Collection, Coin history and Goals. Prices, coins and what is for sale do not change. With this, every place is designed.
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
+
+### 24 December 2026 · Frontier in the tab bar
+
+Ismar wants Frontier in the tab bar, because it is "the sole center of the game for people to compete on the leaderboard and be on top". He chose [option 1](../../design/places/navigation/README.md): "I agree with the first option, that goals go on the Map screen and everything else you changed with the guilds."
+
+- **Tabs.** Map, Activity, Frontier, Guild, Profile. Five is the most Android allows, and iPhone would hide a sixth behind More.
+- **Goals** opens from a button on the idle Map, under the level. A gold number counts rewards ready to collect.
+- **Guild hall.** The guild's place in its league replaces the Go to Frontier button. The guild street loses its Frontier button, too.
+- **Frontier** has a tab bar and no back button. This replaces "there is no tab bar" from the day before.
+
+This replaces the older rules to keep Frontier under Guild and Goals as a tab ([change 0053](../specifications/changes/0053-frontier-tab.json)). It is [built](../places-implementation.md#tabs). The mountain scenes of Frontier come next.
 
 ### 23 December 2026 · Open profiles
 

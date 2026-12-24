@@ -5,7 +5,7 @@ import { finishFromMap, home, mapFigure, pressStart, startAdventure } from './ad
 
 // Visited tabs stay mounted behind the focused one on web, so each check is scoped
 // to one screen: a tab's own banner, or the Map screen.
-const screen = (page: Page, title: string) => page.getByTestId(title === 'Map' ? 'map-home' : `${title.toLowerCase()}-screen`);
+const screen = (page: Page, title: string) => page.getByTestId(title === 'Map' ? 'map-home' : title === 'Frontier' ? 'frontier-overview' : `${title.toLowerCase()}-screen`);
 const banner = (page: Page, title: string) => screen(page, title).getByTestId('active-adventure-banner');
 // The banner draws "2.10 km | 24:08" (design/journeys 58); its label carries both, read here as "24:08 · 2.10 km".
 const bannerDetail = async (page: Page, title: string) => {
@@ -13,7 +13,7 @@ const bannerDetail = async (page: Page, title: string) => {
   const [, km, time] = label.match(/(\d+\.\d\d km) · (\d+:\d\d)/) ?? [];
   return km ? `${time} · ${km}` : '';
 };
-const nonMapTabs = ['Activity', 'Guild', 'Goals', 'Profile'];
+const nonMapTabs = ['Activity', 'Frontier', 'Guild', 'Profile'];
 // M7: without a guild the Guild tab's heading is "Guilds".
 const heading = (title: string) => (title === 'Guild' ? 'Guilds' : title);
 /** Distance and active time as the Map shows them, e.g. "0.01 km|0:12". */
@@ -26,12 +26,18 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
   // M7: a player without a guild lands on guild discovery, so the Guild tab's heading is "Guilds".
-  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Guild', 'Create guild', 'Guilds'], ['Goals', 'Walk 3 km', 'Goals'], ['Profile', "Progress isn't available here", 'Profile']]) {
+  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Frontier', '', 'Frontier'], ['Guild', 'Create', 'Guilds'], ['Profile', "Progress isn't available here", 'Profile']]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
-    await expect(page.getByText(text).first()).toBeVisible();
+    // What Frontier shows depends on the player's area; its rules are always one tap away.
+    await expect(text ? page.getByText(text).first() : page.getByTestId('frontier-overview').getByRole('button', { name: /^Rules/ }).first()).toBeVisible();
   }
+  // Five tabs, Frontier in the middle; Goals opens from the Map and leads back to it.
+  await expect(page.getByTestId('tab-bar').getByRole('tab')).toHaveText([/Map$/, /Activity$/, /Frontier$/, /Guild$/, /Profile$/]);
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
+  await home(page).getByTestId('map-goals').click();
+  await expect(page.getByTestId('goals-screen').getByText('Walk 3 km').first()).toBeVisible();
+  await page.getByTestId('goals-screen').getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Finish adventure', exact: true })).toHaveCount(0);
   // No adventure, so no tab shows the active-adventure banner.
@@ -57,6 +63,34 @@ test('the idle Map shows the level chip; tapping it opens the standing peek, and
   await expect(peek).toHaveCount(0);
   await startAdventure(page);
   await expect(home(page).getByTestId('map-player-chip')).toHaveCount(0);
+});
+
+test('a tab opened from a screen above the tabs is the same tab, never a second copy', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  await register(page);
+  const one = async () => {
+    await expect(page.getByTestId('tab-bar')).toHaveCount(1);
+    await expect(page.getByTestId('map-home')).toHaveCount(1);
+  };
+  await home(page).getByTestId('map-player-chip').click();
+  await page.getByTestId('standing-peek-frontier').click();
+  await expect(page.getByTestId('frontier-overview')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Frontier', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await one();
+  // Frontier's own pages stand above the tabs and lead back to it.
+  await page.getByTestId('frontier-overview').getByRole('button', { name: /^Rules/ }).first().click();
+  await expect(page.getByTestId('frontier-rules')).toBeVisible();
+  await page.getByTestId('frontier-rules').getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByTestId('frontier-overview')).toBeVisible();
+  await one();
+  // Goals stands above the tabs too, and a goal sends the player back to the same Map.
+  await page.getByRole('tab', { name: 'Map', exact: true }).click();
+  await home(page).getByTestId('map-goals').click();
+  await page.getByTestId('goal-daily_distance').click();
+  await page.getByTestId('goal-screen').getByRole('button', { name: 'Go to Map', exact: true }).click();
+  await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(page.getByTestId('goal-screen')).toHaveCount(0);
+  await one();
 });
 
 test('NAV-05: completed walks accumulate in Activity', async ({ page }) => {

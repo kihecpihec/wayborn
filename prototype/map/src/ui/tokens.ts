@@ -148,6 +148,22 @@ export const places = {
   night: "#1a1422",
   dusk: "#33202e",
   meadow: "#17352f",
+  /** The guild hall (design/places guild), and above its scenes on a phone with a taller status bar. */
+  hall: "#2a1722",
+  hallTop: "#170e12",
+  streetTop: "#4a2f5a",
+  streetNightTop: "#141a36",
+  tableTop: "#221314",
+  workshopTop: "#352328",
+  /** The colours of each guild emblem: its ground on a map, the edge and the weave. */
+  guildCloth: {
+    heron: { fill: "#2f5fa8", edge: "#24497f", weave: "#3a70bd" },
+    mossgate: { fill: "#2f7a50", edge: "#235c40", weave: "#3f9464" },
+    northgate: { fill: "#9a3f3f", edge: "#722e35", weave: "#b5524c" },
+    ember: { fill: "#b5642a", edge: "#8a4a22", weave: "#cf7f3a" },
+    starfall: { fill: "#5a4a9a", edge: "#43377a", weave: "#7060b5" },
+    riverbend: { fill: "#1f7f86", edge: "#18626b", weave: "#2f9aa0" },
+  },
   /** Above the scenes of the profile (design/places profile), on a phone with a taller status bar. */
   levelDay: "#1d5480",
   levelNight: "#141a3a",

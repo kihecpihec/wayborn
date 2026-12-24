@@ -31,6 +31,7 @@ import { leftLabel, quarters } from "../pets/model";
 import { clearPetRequest, usePetRequest } from "../pets/petRequest";
 import { clearMapFocus, useMapFocus } from "./mapFocus";
 import { useEconomy } from "../economy/EconomyProvider";
+import { goalBoard } from "../economy/model";
 import { contextualLocationRequest } from "../location/locationExplanation";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { cellsArea, territoryOverlay } from "../territory/overlay";
@@ -55,6 +56,7 @@ import {
   Figures,
   Icon,
   MapCountdownPill,
+  MapGoalsPill,
   MapPetButton,
   MapRoundButton,
   DecisionSheet,
@@ -160,7 +162,8 @@ export default function MapHome() {
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
-  const { look, pet, pets } = useEconomy();
+  const { look, pet, pets, goals } = useEconomy();
+  const goalsReady = goals ? goalBoard(goals, false).ready.length : 0;
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
   const { mapLayer } = useGuild();
@@ -689,6 +692,12 @@ export default function MapHome() {
             </Tap>
           </Appear>
         ) : null}
+        {/* Goals opens from here (decided 24 December 2026); it hides and returns with the chip. */}
+        {showChip ? (
+          <Appear rise={-8} style={styles.goals}>
+            <MapGoalsPill testID="map-goals" ready={goalsReady} onPress={() => router.push("/goals")} />
+          </Appear>
+        ) : null}
         {showReset && season?.endsAt ? (
           <Appear rise={-8} style={[styles.reset, showChip && styles.resetBeside]}>
             <MapCountdownPill
@@ -696,7 +705,7 @@ export default function MapHome() {
                 ? "Refreshing territory"
                 : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
               accessibilityHint="Opens the season"
-              onPress={() => router.push({ pathname: "/frontier", params: { page: "season" } })}
+              onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "season" } })}
             />
           </Appear>
         ) : null}
@@ -915,6 +924,7 @@ const styles = StyleSheet.create({
   // Beside the level chip: the chip keeps its place top left and the countdown stays top right.
   resetBeside: { position: "absolute", right: -1, top: 12, marginTop: 0 },
   playerChip: { alignSelf: "flex-start", marginTop: 10 },
+  goals: { alignSelf: "flex-start", marginTop: -2 },
   bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
   // 05: two 46 pt buttons 6 pt apart, 17 pt from the edge, 85 pt above the action; the
   // attribution bar sits between them.

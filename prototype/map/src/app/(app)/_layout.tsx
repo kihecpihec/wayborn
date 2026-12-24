@@ -89,9 +89,13 @@ export default function SignedInLayout() {
                 <Stack.Screen name="inbox/[id]" />
                 <Stack.Screen name="players/[name]" />
                 {/* design/journeys T04: your own ground, tapped on the Map. */}
-                {/* M7: guild details, create, edit and invite. Pushed above the tabs. */}
+                {/* M7: a guild's door, members, territory, create, edit and invite. Pushed above the tabs. */}
                 <Stack.Screen name="guild/[id]" />
-                <Stack.Screen name="frontier" />
+                <Stack.Screen name="guild/members" />
+                <Stack.Screen name="guild/territory" />
+                {/* Frontier's own pages, over its tab; and Goals, opened from the Map (design/places navigation 1 and 3). */}
+                <Stack.Screen name="frontier/[page]" />
+                <Stack.Screen name="goals" />
                 {/* design/journeys FS01, FS02: the season start, once per account and season. */}
                 <Stack.Screen name="season-start" options={fullScreenOptions} />
                 <Stack.Screen name="frontier-visibility" />

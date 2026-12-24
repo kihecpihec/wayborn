@@ -1,8 +1,8 @@
-// The five primary destinations (DESIGN_GUIDELINES §2, NAV rules) and the platform
+// The five primary destinations (DESIGN_GUIDELINES §2, NAV rules; design/places navigation, 24 December 2026) and the platform
 // facts the native tab bar depends on. Pure: Node unit tests load it.
 import { icons, type IconName } from "../ui/icons";
 
-export type TabName = "index" | "activity" | "guild" | "goals" | "profile";
+export type TabName = "index" | "activity" | "frontier" | "guild" | "profile";
 
 export type TabDefinition = {
   name: TabName;
@@ -10,14 +10,17 @@ export type TabDefinition = {
   icon: IconName;
 };
 
-/** Order and icons follow M2-09 and M2-15. */
+/** Frontier stands in the middle; Goals opens from the Map. Android has no room for a sixth tab. */
 export const primaryTabs: readonly TabDefinition[] = [
   { name: "index", title: "Map", icon: "map" },
   { name: "activity", title: "Activity", icon: "walk" },
+  { name: "frontier", title: "Frontier", icon: "mountain" },
   { name: "guild", title: "Guild", icon: "shield" },
-  { name: "goals", title: "Goals", icon: "flag" },
   { name: "profile", title: "Profile", icon: "person" },
 ];
+
+/** Where a receipt, the season start or a permission prompt may open by itself: each tab's own screen, and Goals. */
+export const CALM_PATHS: readonly string[] = ["/", "/activity", "/frontier", "/guild", "/profile", "/goals"];
 
 /** Major iOS version from `Platform.Version` ("26.1" → 26); null elsewhere. */
 export function iosMajorVersion(

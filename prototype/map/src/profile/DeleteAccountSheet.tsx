@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { accountRpc } from "../auth/accountRpc";
 import { useAccountId } from "../AccountContext";
 import { signOutOnRequest } from "../auth/auth";
@@ -31,6 +32,7 @@ async function deleteKey(key: string) {
 
 export function DeleteAccountSheet() {
   const router = useRouter();
+  const openTab = useOpenTab();
   const accountId = useAccountId();
   const online = useOnline();
   const { walks, session } = useWalkSession();
@@ -72,10 +74,7 @@ export function DeleteAccountSheet() {
     return (
       <PushedScreen place="camp" title="Adventure in progress" testID="delete-account-sheet" onBack={close}>
         <AdventureFirst sprite={largeSprite(look)} outing={outingLabel(session.mode ?? "walk")} onCancel={close}
-          onGoToMap={() => {
-            close();
-            router.navigate("/");
-          }} />
+          onGoToMap={() => openTab("/")} />
       </PushedScreen>
     );
   return (

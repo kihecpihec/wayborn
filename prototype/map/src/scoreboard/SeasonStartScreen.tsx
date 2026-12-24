@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { usePathname, useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAccountId } from "../AccountContext";
 import { largeSprite } from "../avatar/sprites";
@@ -11,6 +12,7 @@ import { useEconomy } from "../economy/EconomyProvider";
 import { FooterAction } from "../entry/EntryScaffold";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { AppText as T, Button, Icon, LandscapeHero, LeagueBadge, color, journeys, type IconName } from "../ui";
+import { CALM_PATHS } from "../navigation/tabs";
 import { useRecording } from "../WalkSession";
 import { scoreboardApi } from "./api";
 import { seasonStartCopy, type SeasonShow } from "./seasonStart";
@@ -41,8 +43,6 @@ const STEPS: { icon: IconName; title: string; detail: string }[] = [
 ];
 
 /** Opens the season start once per mount, from a tab's own screen and never while an adventure is recording. */
-const CALM = ["/", "/activity", "/goals", "/profile", "/guild"];
-
 export function SeasonStartGate() {
   const account = useAccountId();
   const router = useRouter();
@@ -59,7 +59,7 @@ export function SeasonStartGate() {
       live = false;
     };
   }, [account]);
-  const calm = CALM.includes(path) && !recording;
+  const calm = CALM_PATHS.includes(path) && !recording;
   useEffect(() => {
     if (!intro || !calm || opened.current || shown.has(`${account}:${intro.season}`)) return;
     opened.current = true;
@@ -72,6 +72,7 @@ export function SeasonStartGate() {
 export function SeasonStartScreen() {
   const account = useAccountId();
   const router = useRouter();
+  const openTab = useOpenTab();
   const insets = useSafeAreaInsets();
   const { look } = useEconomy();
   const [intro, setIntro] = useState<SeasonShow | null>(handed?.account === account ? handed.intro : null);
@@ -166,7 +167,7 @@ export function SeasonStartScreen() {
           ))}
         </View>
         <View style={styles.actions}>
-          <Button label="Enter the Frontier" onPress={() => router.replace("/frontier")} testID="season-start-enter" />
+          <Button label="Enter the Frontier" onPress={() => openTab("/frontier")} testID="season-start-enter" />
           <FooterAction label="Later" onPress={close} style={styles.later} />
         </View>
       </ScrollView>

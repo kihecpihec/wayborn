@@ -93,6 +93,8 @@ export type ShowcaseProps = {
   label?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Draws the wearer instead of the still: poses of the same character at the same place. */
+  drawWearer?: (box: { left: number; top: number; cell: number }) => ReactNode;
   /** Drawn on the scene and behind the wearer, such as a reward burst. */
   behind?: ReactNode;
   children?: ReactNode;
@@ -100,7 +102,7 @@ export type ShowcaseProps = {
 
 export function CharacterShowcase({
   look, backdrop, height, footX, footInset = 30, fade = [30, 90], cell = 6, entrance = null, replay = 0, still = false,
-  bareHead = false, wearer = true, scenery = true, shadow = true, dim = true, label = "Your character", style, testID, behind, children,
+  bareHead = false, wearer = true, scenery = true, shadow = true, dim = true, label = "Your character", style, testID, behind, drawWearer, children,
 }: ShowcaseProps) {
   const [width, setWidth] = useState(0);
   const focused = useIsFocused();
@@ -147,7 +149,7 @@ export function CharacterShowcase({
         </View>
       ) : null}
       {behind}
-      {width && wearer ? (
+      {width && wearer ? drawWearer ? drawWearer({ left: charLeft, top: charTop, cell }) : (
         <Image
           source={largeSprite(bareHead ? { ...avatar, head: BARE_HEAD } : avatar)}
           resizeMode="stretch"

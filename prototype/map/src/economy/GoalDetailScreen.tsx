@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { PaperTrack, pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen } from "../places/PlaceScreen";
 import { PaperFact, PaperFigures, PaperLine, PaperRule, Sheet, onWood, woodArt } from "../places/wood";
@@ -112,7 +113,7 @@ const PROBLEM: Record<CollectProblem, string> = {
 };
 
 function Detail({ goal, window, now }: GoalCard & { now: number }) {
-  const router = useRouter();
+  const openTab = useOpenTab();
   const card = { goal, window };
   const { current, problems, collect, finish } = useCollect();
   // Here the note stays up: the result opens as soon as the server has paid.
@@ -200,7 +201,7 @@ function Detail({ goal, window, now }: GoalCard & { now: number }) {
           <AppText variant="primaryButton" tone="textSuccess">Reward collected</AppText>
         </View>
       ) : (
-        <Button label="Go to Map" icon="map" onPress={() => router.navigate("/")} style={[styles.action, onWood]} />
+        <Button label="Go to Map" icon="map" onPress={() => openTab("/")} style={[styles.action, onWood]} />
       )}
     </>
   );

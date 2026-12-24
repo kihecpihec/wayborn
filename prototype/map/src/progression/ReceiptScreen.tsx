@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
@@ -313,7 +314,7 @@ function ReceiptPage({ place, children }: { place: PlaceName; children: ReactNod
 
 /** design/pets 01: the level 5 reward leads with the unicorn. Nothing is equipped until the player asks for it. */
 function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt; item: string | null; onClose: () => void }) {
-  const router = useRouter();
+  const openTab = useOpenTab();
   const economy = useEconomy();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
@@ -331,8 +332,7 @@ function NewPet({ pet, receipt, item, onClose }: { pet: PetId; receipt: Receipt;
     }
     haptics.confirmed();
     // The unicorn is now on the Map, beside the player.
-    onClose();
-    router.navigate("/");
+    openTab("/");
   };
   return (
     <ReceiptPage place="meadow">

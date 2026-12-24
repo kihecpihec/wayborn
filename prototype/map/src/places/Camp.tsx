@@ -11,7 +11,7 @@ import { LivingPet } from "../pets/PetArt";
 import { knownPet } from "../pets/art";
 import { honorName } from "../progression/model";
 import type { BackdropId } from "../progression/rules";
-import { CharacterShowcase, knownBackdrop } from "../showcase/CharacterShowcase";
+import { CharacterShowcase, knownBackdrop, type ShowcaseProps } from "../showcase/CharacterShowcase";
 import { SYMBOL_ICONS } from "../showcase/sources.generated";
 import { useRecording } from "../WalkSession";
 import { AppText, FlatRow, Icon, Tap, color, haptics, places, useReduceMotion, usePlaceTheme, type FlatRowProps, type IconName } from "../ui";
@@ -56,7 +56,8 @@ export function campArt(life: CampLife, anchor = 100): PlaceArt {
 /** Ground nobody camps on. */
 export const clearing: PlaceArt = { source: require("../../assets/places/activity/camp-gone.png"), above: "#101635", width: 392, height: 424, anchor: 100, scrolls: true };
 
-const at = (scale: number, left: number, top: number, width: number, height: number) =>
+/** A place in the scene, in frame points. */
+export const at = (scale: number, left: number, top: number, width: number, height: number) =>
   ({ position: "absolute" as const, left: left * scale, top: top * scale, width: width * scale, height: height * scale });
 
 const TICK_MS = 150;
@@ -105,12 +106,16 @@ function Life({ look, backdrop, shelf, pet, away = false }: CampLife) {
 export const honorArt = (key: string) => SYMBOL_ICONS[key.startsWith("trial:") ? "triple_compass" : key.split(":")[0]];
 
 /** A character standing in a scene, with the quiet effects of what they wear. `x` is their middle, both in frame points. */
-export function Figure({ look, x, feet, entrance = null }: { look: CampLife["look"]; x: number; feet: number; entrance?: string | null }) {
+export function Figure({ look, x, feet, entrance = null, px = 4, drawWearer }: {
+  look: CampLife["look"]; x: number; feet: number; entrance?: string | null;
+  /** Points of one drawn pixel in this scene. */
+  px?: number; drawWearer?: ShowcaseProps["drawWearer"];
+}) {
   const scale = useSceneScale();
-  const cell = 4 * scale;
+  const cell = px * scale;
   return (
     <View style={{ position: "absolute", left: x * scale - 21 * cell, top: feet * scale - 34 * cell, width: 42 * cell }}>
-      <CharacterShowcase look={normalizeAvatar(look)} scenery={false} height={34 * cell} footInset={0} cell={cell} entrance={entrance} />
+      <CharacterShowcase look={normalizeAvatar(look)} scenery={false} height={34 * cell} footInset={0} cell={cell} entrance={entrance} drawWearer={drawWearer} />
     </View>
   );
 }

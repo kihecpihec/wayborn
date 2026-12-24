@@ -2,9 +2,10 @@
 // content scrolling between them. The active-adventure banner stays above the tab bar, as on every tab.
 import { useState, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
-import { useIsFocused } from "expo-router";
+import { useIsFocused, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { bannerInTabBarAccessory } from "../navigation/AdventureBanner";
 import { BannerSlot } from "../navigation/TabScreen";
 import { HeaderIconButton, LargeTitleHeader, NavHeader, PlaceThemeProvider, Pop, color, layout, type IconName, type PlaceName } from "../ui";
 import { pixelated } from "./Paper";
@@ -59,6 +60,8 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
   children: (bottom: PlaceBottom) => ReactNode;
 }) {
   const focused = useIsFocused();
+  // From iOS 26 the tab bar carries the banner itself; a place above the tabs still needs its own.
+  const inTabBar = (useSegments() as string[]).includes("(tabs)") && bannerInTabBarAccessory;
   const insets = useSafeAreaInsets();
   const scale = useSceneScale();
   const [headerHeight, setHeaderHeight] = useState(insets.top + 100);
@@ -86,7 +89,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
           {children({ inset: insets.bottom, banner })}
         </ScrollView>
         <View style={[styles.banner, { bottom: insets.bottom }]} pointerEvents="box-none" onLayout={(event) => setBanner(event.nativeEvent.layout.height)}>
-          <BannerSlot />
+          {inTabBar ? null : <BannerSlot />}
         </View>
       </View>
     </PlaceThemeProvider>
@@ -116,10 +119,10 @@ function Actions({ actions }: { actions: readonly HeaderAction[] }) {
 }
 
 /** A tab's own title over its scene, with round actions and the section switch under it. */
-export function PlaceTabHeader({ title, actions = [], children }: { title: string; actions?: readonly HeaderAction[]; children?: ReactNode }) {
+export function PlaceTabHeader({ title, actions = [], accessory, children }: { title: string; actions?: readonly HeaderAction[]; accessory?: ReactNode; children?: ReactNode }) {
   return (
     <View style={styles.tabHeader}>
-      <LargeTitleHeader title={title} accessory={<Actions actions={actions} />} />
+      <LargeTitleHeader title={title} accessory={accessory ?? <Actions actions={actions} />} />
       {children ? <View style={styles.switch}>{children}</View> : null}
     </View>
   );

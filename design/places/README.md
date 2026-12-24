@@ -1,13 +1,13 @@
 # Places
 
-Every tab is a place in the Wayborn world, with its own colors and its own personality. Ismar chose this direction on 23 December 2026. The Map stays as it is.
+Every tab is a place in the Wayborn world, with its own colors and its own personality. Ismar chose this direction on 23 December 2026. The Map stays as it is, with one new button for Goals. Since 24 December, [Frontier is in the tab bar](navigation/README.md) and Goals opens from the Map.
 
 | Place | Tab | Status |
 | --- | --- | --- |
-| [The village notice board](goals/README.md) | Goals | Approved 23 December 2026, [built](../../docs/places-implementation.md) |
+| [The village notice board](goals/README.md) | Goals, from the Map | Approved 23 December 2026, [built](../../docs/places-implementation.md) |
 | [Your camp](profile/README.md) | Profile | Approved 23 December 2026, [built](../../docs/places-implementation.md#profile) |
 | [The campfire](activity/README.md) | Activity | Approved 23 December 2026, [built](../../docs/places-implementation.md#activity) |
-| [The guild hall](guild/README.md) | Guild | Approved 23 December 2026 |
+| [The guild hall](guild/README.md) | Guild | Approved 23 December 2026, [built](../../docs/places-implementation.md#guild) |
 | [The summit](frontier/README.md) | Frontier | Approved 23 December 2026 |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026 |
 

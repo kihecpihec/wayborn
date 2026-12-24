@@ -1,9 +1,10 @@
+import { CALM_PATHS } from "../navigation/tabs.ts";
 import type { idleWalk } from "../adventure/foregroundWalk";
 import type { PushPermission } from "./push";
 
 export function idleForAlerts(path: string, phase: typeof idleWalk.phase, canStart: boolean, draftCount: number) {
   return canStart && draftCount === 0 && (phase === "idle" || phase === "finished")
-    && ["/", "/activity", "/goals", "/profile", "/guild"].includes(path);
+    && CALM_PATHS.includes(path);
 }
 
 // One gate per signed-in session. A trip to Settings, a walk or an account switch

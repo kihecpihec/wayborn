@@ -1,5 +1,6 @@
 import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useOpenTab } from "../navigation/useOpenTab";
 import { accountRpc } from "../auth/accountRpc";
 import { SeasonHero, points, type Entry } from "../competition/pieces";
 import { largeSprite } from "../avatar/sprites";
@@ -35,6 +36,7 @@ export function leagueRead(account: string, guild: boolean) {
 
 export function LeaguePanel({ data, guild, reload }: { data: League; guild: boolean; reload: () => void }) {
   const router = useRouter();
+  const openTab = useOpenTab();
   const mine = data.rows?.find((p) => p.mine);
   const ahead = data.rows?.find((p) => p.rank && p.rank === (mine?.rank ?? 0) - 1);
   const tier = leagueTier(data.tier);
@@ -44,10 +46,10 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
   const section = guild ? "guilds" : "league";
   const rulesLink = (
     <FlatRow ruled height={56} title="Rules and rewards" icon="gift"
-      onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section } })} />
+      onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section } })} />
   );
   const historyLink = (
-    <FlatRow ruled height={56} title="Season history" icon="history" onPress={() => router.push({ pathname: "/frontier", params: { page: "history" } })} />
+    <FlatRow ruled height={56} title="Season history" icon="history" onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "history" } })} />
   );
   const links = <View>{rulesLink}{historyLink}</View>;
   if (data.status === "pending")
@@ -75,7 +77,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
         <View style={styles.noGuildBody}>
           <T variant="explanation" tone="textSecondary">Each territory counts once per guild per round. Your top 15 contributors set the guild score.</T>
         </View>
-        <Button variant="mint" label="Find a guild" onPress={() => router.navigate("/guild")} style={styles.findGuild} />
+        <Button variant="mint" label="Find a guild" onPress={() => openTab("/guild")} style={styles.findGuild} />
         <View style={styles.noGuildLinks}>{rulesLink}</View>
       </View>
     );
@@ -167,7 +169,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
         accessibilityRole="button"
         accessibilityLabel={`${title}, ${round}, ${left}`}
         accessibilityHint="Shows every league rank"
-        onPress={() => router.push({ pathname: "/frontier", params: { page: "leagues", section } })}
+        onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "leagues", section } })}
         style={styles.heading}
       >
         <LeagueBadge ladder={ladder} tier={data.tier} size={64} label={false} />
@@ -236,7 +238,7 @@ export function LeaguePanel({ data, guild, reload }: { data: League; guild: bool
       </View>
       {guild ? (
         <StandingsLink highlight height={54} icon="shieldCheck" title="Your contribution" value={points(total)} testID="league-contribution"
-          onPress={() => router.push({ pathname: "/frontier", params: { page: "contribution", section: "guilds" } })} style={styles.contribution} />
+          onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "contribution", section: "guilds" } })} style={styles.contribution} />
       ) : null}
       <View style={guild ? styles.linksAfterContribution : styles.linksAfterRows}>{links}</View>
     </Appear>
@@ -306,7 +308,7 @@ export function GuildContribution({ data }: { data: League }) {
       </View>
       <View style={styles.contributionLinks}>
         <FlatRow ruled height={56} title="Rules and rewards" icon="gift"
-          onPress={() => router.push({ pathname: "/frontier", params: { page: "rules", section: "guilds" } })} />
+          onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: "guilds" } })} />
       </View>
     </View>
   );
