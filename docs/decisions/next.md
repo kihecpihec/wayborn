@@ -359,6 +359,10 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
 - **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
 
+### 24 December 2026 · A red high-top for walking goals
+
+Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf stays as it was approved.
+
 ### 24 December 2026 · The Map in symbols, and cells everywhere
 
 Ismar chose the first of three open styles: "I like A the most, the goals should stay as they are in A." He then approved [the whole set](../../design/places/map/README.md): "You can build it like this, change it to cells everywhere, its okay for the unicorn to say 3 cells captured."
