@@ -363,6 +363,15 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 24 December 2026 · Streaks: a freeze, coins and four hills
+
+Ismar: "i agree with all four". This answers the open points of [Hanan's cairn](../../design/places/streaks/README.md). The new mockups still need his approval, and STREAK gets its reviewed change before anything is built.
+
+- **A freeze can save a missed day.** It is the wedge in the design. Every day that counts has a 10% chance of giving one. A player holds two at most, they are used automatically, and they are never sold. This replaces "no freezes" in STREAK.
+- **Coins.** 5, 10, 15, 25, 30, 40, 50 and 100 for days 1, 3, 5, 7, 10, 14, 21 and 30 in a row, 275 in all, starting again after day 30. Starting over after a missed day never pays the same early days again. The special items for days 30, 60, 100, 180 and 365 get their own design later.
+- **A day ends at midnight UTC**, 1:00 in winter and 2:00 in summer in Slovenia, like the daily goals. The screen shows the local time.
+- **Four hills**, a new one every seven stones, then they repeat. Two of them are new.
+
 ### 24 December 2026 · Clothes, hair and no hat
 
 Ismar approved [Hanan's set](../../design/places/avatar-options/README.md) and [eight animated pieces](../../design/places/clothes/README.md) with their prices: "I agree with everything you said." and "I really like them and the prices are good". The rules are in [change 0060](../specifications/changes/0060-clothes-and-fireflies.json).
