@@ -170,7 +170,7 @@ def morning(d):
     if d>=6:
         dr=ImageDraw.Draw(im); bx,by=-38,2; B=lambda *v:tuple(k+(by if j%2 else bx) for j,k in enumerate(v)); dr.line(B(39,151,49,151),fill=hx(T("#4a3040"))); dr.line(B(40,152,48,152),fill=hx(T("#8f5a36"))); dr.line(B(40,150,48,150),fill=hx(T("#d99a58"))); dr.rectangle(B(43,146,45,149),fill=hx("#c95a4c")); dr.rectangle(B(43,144,45,145),fill=hx("#f1c9a0")); dr.line(B(46,148,51,152),fill=hx(T("#d99a58"))); dr.line(B(36,154,53,154),fill=hx(T("#d3f0ea")))
     if d==7:
-        for x,y in((52,58),(60,53),(44,62),(13,57)): dr.point([(x-2,y-1),(x-1,y),(x,y+1),(x+1,y),(x+2,y-1)],fill=hx("#3d4a78"))
+        for x,y in((78,52),(86,47),(97,55),(112,50)): dr.point([(x-2,y-1),(x-1,y),(x,y+1),(x+1,y),(x+2,y-1)],fill=hx("#3d4a78"))
     return im
 # ---- mist: banks of cloud, each with a lit edge and a soft underside
 MIST=(88,97,104,113,122,135,150,176)

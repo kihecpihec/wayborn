@@ -1,6 +1,36 @@
 # Streaks · The cairn
 
-**Proposal for review, 23 December 2026. Nothing is approved or built.** [Overview](overview.png) · [Eight mornings, one stone and the sign](review/M01.png) · [Frame index](screens.json) · [OpenPencil](Streaks.fig)
+**Replaced on 24 December 2026 by [the climb to the moon](climb/README.md), before anything was built.** The rules below still hold for the climb, where the wedge is called a freeze. Its pictures and the four hills are used there.
+
+| Current mockups | |
+| --- | --- |
+| [Every day](mockups/1-every-day.png) | Goals, today’s stone, found, laid. [Laying a stone, animated](mockups/laying-a-stone.gif) |
+| [Seven days and after](mockups/2-seven-days.png) | The clear valley, the next hill, all cairns, how it works |
+| [First day, wedges and missed days](mockups/3-missed-days.png) | |
+| [The rest](mockups/4-the-rest.png) | Part of the way, waiting to sync, offline, large text |
+| [The four hills](mockups/5-four-hills.png) | Castle, bay, mill, snow |
+| [The sign on Goals](mockups/6-the-sign.png) | Six states |
+
+## Agreed rules
+
+- **A wedge can save a missed day.** Every day that counts has a 10% chance of giving one. At most two, used automatically, never sold. The ones you hold lie in the grass beside the cairn.
+- **Coins:** 5, 10, 15, 25, 30, 40, 50 and 100 for days 1, 3, 5, 7, 10, 14, 21 and 30 in a row, then again from the start. Starting over after a missed day does not pay the same early days again. The line under the count always names the next coins.
+- **A day ends at midnight UTC**, shown in local time.
+- **Four hills**, seven stones each, then they repeat.
+
+## What changed since 23 December
+
+- The app’s own fonts and icons, the red high-top, and today’s Goals page without the tab bar. The cairn pages stand above the tabs too.
+- Coins, a found wedge and an offline state are new. All cairns shows every hill as a small picture of its own view.
+- The bay has all seven mornings. The mill and the snow are new places. They follow the approved [backdrops](../../backdrops/README.md), but reaching a hill does not unlock a backdrop.
+
+Still open: the special items for days 30, 60, 100, 180 and 365, which get their own design. If two days are missed and two wedges are left, both are used and the text names both days.
+
+[build_hills.py](build_hills.py) draws the new hills, [build_mockups.py](build_mockups.py) and [render_mockups.mjs](render_mockups.mjs) make the pictures, and [build_animation.py](build_animation.py) the animation.
+
+# The first proposal, 23 December 2026
+
+Everything below is Hanan’s original proposal. Where it differs, the mockups and rules above are newer. [Overview](overview.png) · [Eight mornings, one stone and the sign](review/M01.png) · [Frame index](screens.json) · [OpenPencil](Streaks.fig)
 
 Hikers leave a stone on the cairn. Here, every day you go out you bring one back, carve the day into it and lay it on a hilltop at dawn. Each stone lowers the mist, so the valley shows a little more of itself. The 16 frames are 390 × 844 pt with 2× exports. Names, dates and numbers are illustrative, but they belong to one example player, and the build script counts every total from that player’s dates.
 

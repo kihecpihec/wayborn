@@ -372,6 +372,28 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 24 December 2026 · Streaks become a climb to the moon
+
+Ismar's idea: "by day 30 you are up on space or on the moon and you get a cool reward". He approved [the climb](../../design/places/streaks/climb/README.md) and that it replaces the cairn, before anything was built.
+
+- **One day is one step up**, from the valley to the moon on day 30. The jump looks different at every height.
+- **Day 30** gives the space suit and the moon backdrop, with the 100 coins.
+- **A freeze** holds a missed day, with its own animation for each height.
+- **Without a freeze** "you just fall back to the last coins you reached", not to the start. Coins that were paid are not paid again.
+- **Several missed days in a row** drop you one coin stop each, for example 17, 14, 10. Ismar: "I agree with the proposed solution".
+- **Later:** Ismar wants the design saved now and the climb built later.
+
+Freezes, coins and the end of the day stay as in the entry below. STREAK gets its reviewed change before anything is built.
+
+### 24 December 2026 · Streaks: a freeze, coins and four hills
+
+Ismar: "i agree with all four". This answers the open points of [Hanan's cairn](../../design/places/streaks/README.md). The new mockups still need his approval, and STREAK gets its reviewed change before anything is built.
+
+- **A freeze can save a missed day.** It is the wedge in the design. Every day that counts has a 10% chance of giving one. A player holds two at most, they are used automatically, and they are never sold. This replaces "no freezes" in STREAK.
+- **Coins.** 5, 10, 15, 25, 30, 40, 50 and 100 for days 1, 3, 5, 7, 10, 14, 21 and 30 in a row, 275 in all, starting again after day 30. Starting over after a missed day never pays the same early days again. The special items for days 30, 60, 100, 180 and 365 get their own design later.
+- **A day ends at midnight UTC**, 1:00 in winter and 2:00 in summer in Slovenia, like the daily goals. The screen shows the local time.
+- **Four hills**, a new one every seven stones, then they repeat. Two of them are new.
+
 ### 24 December 2026 · Clothes, hair and no hat
 
 Ismar approved [Hanan's set](../../design/places/avatar-options/README.md) and [eight animated pieces](../../design/places/clothes/README.md) with their prices: "I agree with everything you said." and "I really like them and the prices are good". The rules are in [change 0060](../specifications/changes/0060-clothes-and-fireflies.json).
@@ -382,7 +404,7 @@ Ismar approved [Hanan's set](../../design/places/avatar-options/README.md) and [
 - **Firefly keeper** is the new achievement for the 30 daily goals. Every collected goal catches one firefly. Of three lanterns Ismar chose "the first one just make the character cuter that hangs on the lamp post".
 - **Battery.** The player's clothes move on the map only while nothing is recorded, like the unicorn.
 
-It is [built](../places-implementation.md#clothes). It is not released: that needs Ismar's yes.
+It is [built](../places-implementation.md#clothes) and, with Ismar's yes, in the iOS beta since the same day (PR #109, update group `c2dd9a47-ec9a-47f6-9daf-c13ea7d3f42b`). The server update `202701060001` went out first. Phone checks are open.
 
 ### 24 December 2026 · A red high-top for walking goals
 

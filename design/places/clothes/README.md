@@ -1,6 +1,6 @@
 # Clothes · Hanan's set, and eight pieces that move
 
-**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". All of it is [built](../../../docs/places-implementation.md#clothes), not released.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
+**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, the animated pieces and all prices. The Wind cape was redrawn and the achievement became "Firefly keeper". All of it is [built](../../../docs/places-implementation.md#clothes) and in the iOS beta since the same day.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
 
 ## Approved answers
 
