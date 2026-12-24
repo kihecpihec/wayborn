@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "SHOWCASE",
+      "before": "a85a963559221e866032e484218ce2ec192f5c1e9b4f8f86e836c07518f6e969",
+      "after": "2e771ce492089923bd8f607a7dc45175e50d7dbee8c503a0c2918503d7996f7e",
+      "rationale": "Ismar, 24 December 2026: \"you can pick what you show off on your shelf, like achievements and stuff\", \"you can fill the shelf with crests, emblems, and league badges from previous season, and achivements\" and \"I approve the screen, do the server update, it should be the highest league reached\".",
+      "impact": "The shelf changes from the honors in the order they were earned to four spots the player fills. Players who never save keep what they show today, so 14 keeps its answer and now names that case. Rules for the badges of finished seasons and cases 15 to 17 are new. Achievements, patches and past badges can become public, one by one and only by the player's own choice. The patches come along because the page that listed them is replaced by the shelf.",
+      "review": "Check that nothing leaves the server that is not on the shelf, that a refused save changes nothing, that older apps still get only emblems and the crest, and that a season without its last result gives no badge."
+    },
+    {
+      "feature": "HIGHLIGHTS",
+      "before": "ff09452e02f0324a4cf3d5f8da1eafa4efd9e5daf40af2f778c3746b7084547b",
+      "after": "bfc403863f6f342ce909334271aaee676eddf9bf4afcfe04462052e5153b665c",
+      "rationale": "The shelf now holds what a player picks, so the rule that names the shelf follows.",
+      "impact": "Wording only. All cases stay. Not built. The picked shelf already shows chosen recognition to everyone, so little of this feature may be left.",
+      "review": "Decide with Ismar under row R2 whether HIGHLIGHTS is still needed."
+    }
+  ]
+}

@@ -25,6 +25,9 @@ const cases: Record<string, string> = {
   "SHOWCASE-03": "owned styles, titles and frames",
   "SHOWCASE-04": "another player sees the look",
   "SHOWCASE-14": "everyone sees the emblems and the crest",
+  "SHOWCASE-15": "until a player picks, the shelf is their honors in order",
+  "SHOWCASE-16": "a save with one thing that is not earned",
+  "SHOWCASE-17": "a finished season gives one badge",
   "SHOWCASE-05": "backdrops unlock at 4,500",
 };
 // Pure client rules run in their unit files. SHOWCASE-11 needs a physical iPhone and stays a TODO.

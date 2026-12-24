@@ -24,6 +24,8 @@ test.use({ viewport: { width, height }, deviceScaleFactor: 2, timezoneId: "Europ
 
 const DAY = 86_400_000;
 const SHELF = ["loopkeeper:1", "wayfarer:1", "pathfinder:1", "trial:triple_compass"];
+const EARNED = [...SHELF, "league:2:3", "league:1:2", "achievement:level_10", "achievement:level_5", "achievement:ten_km", "achievement:first_loop", "achievement:first_ride", "achievement:first_run",
+  "achievement:regular", "achievement:first_steps"];
 const wearing = {
   head: "gold_cap", outfit: "trail_jacket", pack: "daypack", base: "masculine", skin: "sand", hair: "short", hairColour: "umber", eyes: "brown",
   facialHair: "none", detail: "none", updatedAt: Date.now() - DAY, backdrop: "sunward", styles: {}, title: null, frame: null, headAt: null, outfitAt: null, packAt: null,
@@ -73,7 +75,9 @@ type World = {
   coins: number;
   owned: string[];
   progression: Partial<ProgressionView>;
-  shelf: string[] | undefined;
+  shelf: (string | null)[] | undefined;
+  /** What may stand on the shelf, or undefined for a server that has no choice yet. */
+  shelfEarned: string[] | undefined;
   pet: { owned: boolean; equipped: boolean; name: string | null | undefined; away: TripState["away"]; seenReachM?: number };
   petReceipts: Grant[];
   rename: PetRenameResult;
@@ -94,7 +98,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
   await stubGps(page, options.gps ?? "forbid");
   const sqlite = await bridgeWalkDatabase(page);
   const world: World = {
-    offline: false, saves: true, xp: 18_360, coins: 410, owned: ["field_satchel", "ranger_coat", "ridgeline_hat"], progression: {}, shelf: SHELF,
+    offline: false, saves: true, xp: 18_360, coins: 410, owned: ["field_satchel", "ranger_coat", "ridgeline_hat"], progression: {}, shelf: SHELF, shelfEarned: EARNED,
     pet: { owned: true, equipped: true, name: "Comet", away: null }, petReceipts: [], rename: { status: "ok", name: "Comet" }, records: RECORDS,
     achievements: achievements({ adventures: 48, metres: 84_600, runs: 5, rides: 1, places: 640, level: 19, loops: 4 }),
     guild: { name: "Heron", emblem: "heron" }, tier: 2, profile: { status: "not_found" }, calls: [],
@@ -117,7 +121,8 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
   await rpc("progression_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: world.xp, level: levelFor(world.xp), items: [...LEVEL_GEAR, ...PATH_GEAR], inventory: inventory(earned()),
     days: { loopkeeper: 19, pathfinder: 12, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
-    honors: ["backdrop:beacon", ...SHELF], shelf: world.shelf, pin: null, receipts: [], history: [], unlocks: LEVEL_ITEMS.filter(({ id }) => world.owned.includes(id)).map(({ id }, i) => grant(i + 1, id)),
+    honors: ["backdrop:beacon", ...SHELF], shelf: world.shelf?.filter((key) => key && !/^(league|achievement|patch):/.test(key)) as string[] | undefined,
+    ...(world.shelfEarned ? { shelfSpots: world.shelf, shelfEarned: world.shelfEarned } : {}), pin: null, receipts: [], history: [], unlocks: LEVEL_ITEMS.filter(({ id }) => world.owned.includes(id)).map(({ id }, i) => grant(i + 1, id)),
     crest: null, unknownLoops: false, ...world.progression, appearance: appearance(),
   }));
   await rpc("pet_view", () => ({
@@ -142,6 +147,11 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
     if (!world.saves) return null;
     world.progression.appearance = { ...appearance(), ...(body?.p_appearance as object) };
     return { status: "ok", appearance: appearance() };
+  });
+  await rpc("shelf_set", (body) => {
+    if (!world.saves) return null;
+    world.shelf = body?.p_spots as (string | null)[];
+    return { status: "ok", spots: world.shelf };
   });
   await rpc("records", () => world.records);
   await rpc("achievements_view", () => ({ version: "test", newlyUnlocked: [], achievements: world.achievements }));
@@ -193,7 +203,7 @@ test("Your camp: who you are, your shelf and your unicorn, in the backdrop you w
   await expect(visible(page, "profile-league")).toContainText("Silver");
   await expect(visible(page, "profile-specialization")).toContainText("Walker");
   await expect(visible(page, "camp-pet")).toContainText("Comet");
-  await expect(camp.getByLabel(/Loopkeeper emblem.*Wayfarer emblem.*Pathfinder emblem.*Triple compass crest/)).toHaveCount(1);
+  await expect(camp.getByLabel("On the shelf: Loopkeeper, Wayfarer, Pathfinder, Triple compass")).toHaveCount(1);
   // 28: the Shop stands beside Customize, and Back returns here.
   const beside = await Promise.all([camp.getByRole("button", { name: "Customize avatar" }).boundingBox(), visible(page, "open-shop").boundingBox()]);
   expect(Math.abs(beside[0]!.y - beside[1]!.y)).toBeLessThan(1);
@@ -394,12 +404,101 @@ test("The chest and the shelf", async ({ page }) => {
   await open(page, "/profile/collection?section=honors", "honor-shelf");
   await expect(visible(page, "honor-shown-title")).toHaveText("Veteran Loopkeeper");
   await expect(visible(page, "honor-frame")).toContainText("Loopkeeper II");
-  await expect(visible(page, "honor-crests")).toContainText("4 earned");
-  await shot(page, "22");
-  for (const kind of ["title", "frame", "crests"]) {
+  await expect(visible(page, "honor-arrange")).toContainText("Your shelf");
+  await expect(page.getByText("Crests and emblems")).toHaveCount(0);
+  for (const kind of ["title", "frame"]) {
     await open(page, `/profile/honors/${kind}`, "honors-screen");
     await shot(page, `honors-${kind}`);
   }
+});
+
+test("Your shelf: a spot, then what goes in it, and nothing changes before it is saved", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world } = await start(page);
+  await open(page, "/profile", "profile-screen");
+  const camp = visible(page, "honor-shelf");
+  await expect(camp).toHaveAccessibleName("On the shelf: Loopkeeper, Wayfarer, Pathfinder, Triple compass");
+  await camp.click();
+  await expect(visible(page, "shelf-screen")).toBeVisible();
+  const inSpot = visible(page, "shelf-in-spot");
+  const save = visible(page, "shelf-save");
+  await expect(inSpot).toHaveText("LoopkeeperEmblem");
+  await expect(save).toBeDisabled();
+  await expect(page.getByText("Everyone can see your shelf.")).toBeVisible();
+  await shot(page, "29");
+  // The whole choice and Save fit on the phone of the design.
+  const bottom = async (id: string) => visible(page, id).evaluate((node) => node.getBoundingClientRect().bottom);
+  if (height >= 844) {
+    expect(await bottom("shelf-achievement:first_steps")).toBeLessThan(await visible(page, "shelf-save").evaluate((node) => node.getBoundingClientRect().top));
+    expect(await bottom("shelf-save")).toBeLessThan(height - 80);
+  }
+
+  // The crest moves to the second spot, and what stood there takes its place.
+  await visible(page, "spot-1").click();
+  await visible(page, "shelf-trial:triple_compass").click();
+  await expect(visible(page, "spot-3")).toHaveAccessibleName("Spot 4 of 4, Wayfarer, Emblem");
+  await visible(page, "spot-3").click();
+  await visible(page, "shelf-achievement:first_loop").click();
+  await visible(page, "spot-2").click();
+  await visible(page, "shelf-league:2:3").click();
+  await expect(inSpot).toHaveText("GoldLeague badge, Season 2");
+  await expect(visible(page, "shelf-league:2:3")).toHaveAccessibleName("Gold, League badge, Season 2, on your shelf");
+  await expect(visible(page, "shelf-wayfarer:1")).toHaveAccessibleName("Wayfarer, Emblem");
+  expect(world.calls.some(({ name }) => name === "shelf_set"), "nothing is sent before Save").toBe(false);
+  await shot(page, "30");
+
+  // A save that doesn't arrive keeps the choice, and Reset brings the saved shelf back.
+  world.saves = false;
+  await save.click();
+  await expect(page.getByRole("alert").filter({ visible: true })).toHaveText("Couldn’t save your shelf. Try again.");
+  await expect(inSpot).toHaveText("GoldLeague badge, Season 2");
+  await shot(page, "33");
+  world.saves = true;
+  await save.click();
+  await expect(visible(page, "shelf-saved")).toBeVisible();
+  await expect(save).toBeDisabled();
+  expect(world.shelf).toEqual(["loopkeeper:1", "trial:triple_compass", "league:2:3", "achievement:first_loop"]);
+  await visible(page, "shelf-none").click();
+  await expect(inSpot).toHaveText("Empty spotPick something you’ve earned");
+  await visible(page, "shelf-reset").click();
+  await expect(inSpot).toHaveText("GoldLeague badge, Season 2");
+
+  // The camp and Honors show the same four things.
+  await open(page, "/profile", "profile-screen");
+  await expect(camp).toHaveAccessibleName("On the shelf: Loopkeeper, Triple compass, Gold League badge, Season 2, First loop");
+  await shot(page, "31");
+  world.progression = { days: { loopkeeper: 731, pathfinder: 12, wayfarer: 7 }, honors: ["backdrop:beacon", ...SHELF, "loopkeeper:5", "loopkeeper:200", "loopkeeper:365", "loopkeeper:730"],
+    appearance: { ...wearing, title: "loopkeeper:200", frame: "loopkeeper:730" } };
+  await open(page, "/profile/collection?section=honors", "honor-arrange");
+  await shot(page, "34");
+  await visible(page, "honor-arrange").click();
+  await expect(visible(page, "shelf-screen")).toBeVisible();
+  // The page it replaced leads here too.
+  await open(page, "/profile/honors/crests", "shelf-screen");
+});
+
+test("A shelf that is just started, one with nothing to put on it, and a server without the choice", async ({ page }) => {
+  test.setTimeout(180_000);
+  const { world } = await start(page);
+  Object.assign(world, { shelf: [null, null, null, null], shelfEarned: ["achievement:first_loop", "achievement:first_steps"] });
+  await open(page, "/profile/shelf", "shelf-screen");
+  await visible(page, "shelf-achievement:first_steps").click();
+  await visible(page, "spot-1").click();
+  await visible(page, "shelf-achievement:first_loop").click();
+  await visible(page, "spot-2").click();
+  await expect(visible(page, "shelf-in-spot")).toHaveText("Empty spotPick something you’ve earned");
+  await shot(page, "32");
+
+  world.shelfEarned = [];
+  await open(page, "/profile/shelf", "shelf-screen");
+  await expect(visible(page, "shelf-in-spot")).toHaveText("Empty spotFinish an adventure to earn something for your shelf");
+  await expect(page.getByTestId("shelf-save")).toHaveCount(0);
+  await shot(page, "shelf-nothing");
+
+  Object.assign(world, { shelf: SHELF, shelfEarned: undefined });
+  await open(page, "/profile", "profile-screen");
+  await expect(visible(page, "honor-shelf")).toHaveAccessibleName("On the shelf: Loopkeeper, Wayfarer, Pathfinder, Triple compass");
+  await expect(visible(page, "honor-shelf")).toHaveAttribute("role", "img");
 });
 
 test("The meadow: your unicorn has the name you gave it", async ({ page }) => {
@@ -456,14 +555,14 @@ test("The meadow: your unicorn has the name you gave it", async ({ page }) => {
 test("Visitors see your progress, shelf and the unicorn's name", async ({ page }) => {
   const { world } = await start(page);
   const visited = {
-    status: "ok", name: "Maja", look: { ...wearing, frame: "loopkeeper:730" }, backdrop: "bloom", pet: "unicorn", petName: "Biscuit", shelf: SHELF.slice(0, 2), relation: "none", friendshipId: null,
+    status: "ok", name: "Maja", look: { ...wearing, frame: "loopkeeper:730" }, backdrop: "bloom", pet: "unicorn", petName: "Biscuit", shelf: SHELF.slice(0, 1), shelfSpots: [SHELF[0], null, "league:1:4", "achievement:ten_km"], relation: "none", friendshipId: null,
     title: "loopkeeper:200", level: 24, since: 2026, sharedCount: 1,
     cards: [{ id: "p1", author: "Maja", look: wearing, mode: "run", areaM2: null, minutes: 41, distanceM: 6_400, newCells: 9, sharedAt: Date.now(), silhouette: null }],
   };
   world.profile = visited as unknown as Profile;
   await open(page, "/players/Maja", "camp-pet");
   await expect(visible(page, "camp-pet")).toContainText("Biscuit");
-  await expect(page.getByLabel(/Loopkeeper emblem.*Wayfarer emblem/).filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByLabel("On the shelf: Loopkeeper, Platinum League badge, Season 1, Ten kilometres").filter({ visible: true })).toHaveCount(1);
   await expect(page.getByText(/On a trip/)).toHaveCount(0);
   // The title waits for a new place (Ismar, 23 December 2026).
   await expect(page.getByText("Veteran Loopkeeper")).toHaveCount(0);
@@ -471,7 +570,7 @@ test("Visitors see your progress, shelf and the unicorn's name", async ({ page }
   await expect(visible(page, "friend-card")).toHaveCount(1);
   await shot(page, "visit");
   // Nobody named it, and there is nothing on the shelf: no shelf at all.
-  world.profile = { ...visited, look: wearing, title: null, petName: null, shelf: [], cards: [], sharedCount: 0 } as unknown as Profile;
+  world.profile = { ...visited, look: wearing, title: null, petName: null, shelf: [], shelfSpots: [null, null, null, null], cards: [], sharedCount: 0 } as unknown as Profile;
   await open(page, "/players/Maja", "camp-pet");
   await expect(visible(page, "camp-pet")).toContainText("Unicorn");
   await expect(page.getByLabel(/emblem/).filter({ visible: true })).toHaveCount(0);

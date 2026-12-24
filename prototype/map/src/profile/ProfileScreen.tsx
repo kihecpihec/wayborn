@@ -106,7 +106,7 @@ export function ProfileScreen() {
       art={campArt({ look: economy.look, backdrop: economy.backdrop, shelf: economy.shelf, pet: economy.pet, away: !!away })}>
       {(bottom) => (
         <UnderScene from={UNDER_CAMP} headerEnd={100} bottom={bottom}>
-          <ShelfLabel shelf={economy.shelf} />
+          <ShelfLabel shelf={economy.shelf} onPress={economy.shelfEarned ? () => router.push("/profile/shelf") : undefined} />
           {economy.pet ? (
             <PetTag name={economy.petName ?? "Unicorn"} trip={away ? `On a trip  ·  ${minutesLeft(away, now)} min` : undefined} onPress={() => router.push("/profile/pet")} />
           ) : null}

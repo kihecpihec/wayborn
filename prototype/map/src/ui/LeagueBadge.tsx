@@ -25,6 +25,12 @@ const art: Record<LeagueLadder, Record<LeagueTierId, ImageSourcePropType>> = {
   },
 };
 
+/** The badge itself, for a scene that draws it. */
+export const leagueArt = (ladder: LeagueLadder, tier: number) => {
+  const t = leagueTier(tier);
+  return t ? art[ladder][t.id] : undefined;
+};
+
 export function LeagueBadge({
   ladder,
   tier,

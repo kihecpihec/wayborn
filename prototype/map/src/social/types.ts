@@ -32,8 +32,8 @@ export type FeedPage = { cards: Card[]; hasMore: boolean };
 
 export type Profile =
   | { status: "ok"; name: string; look: Look; backdrop?: string; pet?: string | null;
-      /** What the player called the pet, and the honors on their shelf in the order they were earned. */
-      petName?: string | null; shelf?: string[];
+      /** What the player called the pet, and what stands on their shelf: one entry per spot. An older server sends the honors only. */
+      petName?: string | null; shelfSpots?: (string | null)[]; shelf?: string[];
       /** The title they chose, as its honor key. Their frame travels in `look`. */
       title?: string | null; relation: Relation; friendshipId: string | null; level?: number; since?: number; cards?: Card[]; sharedCount?: number; guild?: { id: string; name: string; emblem: string } }
   | { status: "not_found" | "self" };

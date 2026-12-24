@@ -3497,8 +3497,9 @@
         "Six backdrops: Sunward Meadow free; Beacon Coast at level 10; Frost Pass at level 50; Bloom Grove at 20 Pathfinder days; Harvest Ridge at 20 Wayfarer days; Hollow Ruins at 20 Loopkeeper days. Unlocks are permanent, automatic and retroactive; one backdrop applies to every character showcase.",
         "Nothing is equipped without an explicit save. A save with any unowned or unknown choice changes nothing. Simultaneous unlocks form one skippable receipt that counts equipment and backdrops separately.",
         "Older apps keep working: they see starter items in place of newer worn items, and saving that starter keeps the newer item.",
-        "An authorized full character profile shows the worn look, its palettes, the equipped backdrop, the honor shelf and the title the player chose (change 0052). The title has no place on screen until its new position is designed. The frame they chose stands only around their small round portrait, in every list that shows it, never at the camp or on the map. Inventory, unlock history, days, entrance settings, and titles and frames that were earned but not chosen stay private.",
-        "The honor shelf holds the Loopkeeper, Pathfinder and Wayfarer emblems and the Triple compass crest a player has earned, in the order they were earned, at most four. Everyone who can open the profile sees it, without dates, day counts or how each was earned. There is no setting. A player without honors has no shelf for others and an empty one in their own camp.",
+        "An authorized full character profile shows the worn look, its palettes, the equipped backdrop, the honor shelf and the title the player chose (change 0052). The title has no place on screen until its new position is designed. The frame they chose stands only around their small round portrait, in every list that shows it, never at the camp or on the map. Inventory, unlock history, days, entrance settings, titles and frames that were earned but not chosen, and achievements, patches and past league badges that are not on the shelf stay private.",
+        "The shelf has four spots, and the player picks what stands in each (change 0056): the Loopkeeper, Pathfinder and Wayfarer emblems, the Triple compass crest, Expedition patches, achievements and the league badges of finished seasons. Only earned things, each at most once, and a spot may stay empty. One save replaces the whole shelf or changes nothing. Until a player saves one, the shelf shows their emblems and crest in the order they were earned. Everyone who can open the profile sees it, without dates, day counts or how each was earned. A player with nothing on it has no shelf for others and an empty one in their own camp.",
+        "A season gives a player one league badge: the highest league they reached in it by a reviewed result, once the season has ended and every result is out. Only someone who took a place in at least one of its rounds has one. A running season, a guild's league and a seat without a place give none.",
         "Motion follows design/m10-1/motion.json: 8-frame effect strips and 12-frame backdrop ambience without interpolation; the most recently equipped entrance leads except during a preview; ambience stops while hidden, during an entrance or an active recording, and Reduce Motion shows stills at once.",
         "Level replay, trial and late-confirmation screens state only what confirmed grants and adventures record. A replay pays nothing and gives no haptic.",
         "Low-power pausing needs a native module that is not in the current build and is not delivered until it is decided."
@@ -3535,7 +3536,7 @@
           "id": "SHOWCASE-04",
           "given": "another player and a blocked player",
           "when": "they open an owner's profile",
-          "then": "show only look, palettes, backdrop, honor shelf, level, the chosen title and the chosen frame for the small portrait, nothing of them before they are chosen, and nothing once blocked",
+          "then": "show only look, palettes, backdrop, shelf, level, the chosen title and the chosen frame for the small portrait, nothing of them before they are chosen, and nothing once blocked",
           "level": "integration"
         },
         {
@@ -3603,9 +3604,30 @@
         },
         {
           "id": "SHOWCASE-14",
-          "given": "a player with two path emblems, the trial crest, crests of levels, titles and frames, and a player with none",
+          "given": "a player with two path emblems, the trial crest, crests of levels, titles and frames who never picked a shelf, and a player with none",
           "when": "a stranger opens both profiles and each player opens their own camp",
           "then": "list the three honors in the order they were earned to both of them, without dates or days, no title that was earned but not chosen, and an empty shelf for the other player",
+          "level": "integration"
+        },
+        {
+          "id": "SHOWCASE-15",
+          "given": "a player with emblems, a patch and an achievement who never picked a shelf",
+          "when": "a stranger opens the profile, the player saves a shelf with an empty spot, an achievement, an emblem and a patch, earns the crest later and then empties the shelf",
+          "then": "the stranger sees the emblems first, then exactly the saved spots, unchanged by what is earned later, then an empty shelf, and never an achievement or patch that is not on it",
+          "level": "integration"
+        },
+        {
+          "id": "SHOWCASE-16",
+          "given": "a player with a saved shelf",
+          "when": "they save one with something not earned, unknown or there twice, or with more or fewer than four spots, another player saves the same shelf, and one of the things is no longer earned",
+          "then": "refuse every such save as a whole and keep the shelf, leave the spot of the lost thing empty, and delete the choice with the account",
+          "level": "integration"
+        },
+        {
+          "id": "SHOWCASE-17",
+          "given": "a player who reached Silver, Gold and Silver again in a finished season, a season with one result still out, a running season, and a player with a seat but no place",
+          "when": "the badges are listed and one is put on the shelf",
+          "then": "give one Gold badge for the finished season, refuse a lower one, add the second season's badge only when its last result is out, and give nothing for the running season or to the player without a place",
           "level": "integration"
         }
       ]
@@ -4044,7 +4066,7 @@
       "goal": "Choose what recognition others can see.",
       "rules": [
         "Planning only. Approval rows R2 (08) in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for HIGHLIGHTS. Targets under prototype/map/src unless qualified — social/, showcase/, player_profile.",
-        "Changes 0051 and 0052: the honor shelf, the level, the chosen title and the current league are shown to everyone who can open the profile, the chosen frame on small portraits. They need no choice here. This feature covers only the best tier, which stays private until R2 is approved, and up to three highlights.",
+        "Changes 0051, 0052 and 0056: the shelf with what its player picked, the level, the chosen title and the current league are shown to everyone who can open the profile, the chosen frame on small portraits. They need no choice here. This feature covers only the best tier, which stays private until R2 is approved, and up to three highlights.",
         "Requires an explicit SHOWCASE privacy amendment. Private selection(user,slot 1..3,grant,audience) unique per user/slot and user/grant with same-owner FK. Save full versioned set plus a separate best tier toggle through showcase_set. Default all new publication off. Limit audience to friends or explicit public. No municipality, streak dates, inventory or implied activity sharing. Revalidate grants and relation on reads. Preserve existing friend fields.",
         "Scope recognition consent to the surface and field. Never copy a profile toggle to geographic or league visibility."
       ],

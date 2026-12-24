@@ -551,7 +551,7 @@
       ]
     },
     "SHOWCASE": {
-      "digest": "a85a963559221e866032e484218ce2ec192f5c1e9b4f8f86e836c07518f6e969",
+      "digest": "2e771ce492089923bd8f607a7dc45175e50d7dbee8c503a0c2918503d7996f7e",
       "status": "planned",
       "scenarios": [
         "SHOWCASE-01",
@@ -567,7 +567,10 @@
         "SHOWCASE-11",
         "SHOWCASE-12",
         "SHOWCASE-13",
-        "SHOWCASE-14"
+        "SHOWCASE-14",
+        "SHOWCASE-15",
+        "SHOWCASE-16",
+        "SHOWCASE-17"
       ]
     },
     "SCOREBOARD": {
@@ -639,7 +642,7 @@
       ]
     },
     "HIGHLIGHTS": {
-      "digest": "ff09452e02f0324a4cf3d5f8da1eafa4efd9e5daf40af2f778c3746b7084547b",
+      "digest": "bfc403863f6f342ce909334271aaee676eddf9bf4afcfe04462052e5153b665c",
       "status": "planned",
       "scenarios": [
         "HIGHLIGHTS-01",

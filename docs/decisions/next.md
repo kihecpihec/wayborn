@@ -330,7 +330,7 @@ Later the same day he approved the rest: "yes i approve everything".
 
 He then approved the release of all three. **The Map restyle is not approved**, so the Map stays as it is.
 
-**The shelf changes next.** Ismar wants players to pick what they show off on their shelf, "like achievements and stuff". This replaces the rule that it shows the honors in the order they were earned. It needs a design and a new contract for SHOWCASE and HIGHLIGHTS before anything is built.
+**The shelf.** Ismar wants players to pick what they show off on their shelf: "crests, emblems, and league badges from previous season, and achivements". He approved [frames 29 to 34](../../design/places/profile/README.md#pick-what-is-on-your-shelf) the same day and decided that a season's badge is "the highest league reached". The rules are in [change 0056](../specifications/changes/0056-pick-your-shelf.json). A past league badge or an achievement is public only while its owner has it on the shelf.
 
 ### 24 December 2026 · Frontier in the tab bar
 

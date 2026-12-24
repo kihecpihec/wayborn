@@ -9,14 +9,14 @@ import type { Palettes } from "../avatar/character";
 import { Emblem, isEmblem } from "../guild/parts";
 import { LivingPet } from "../pets/PetArt";
 import { knownPet } from "../pets/art";
-import { honorName } from "../progression/model";
+import { shelfWords, type Shelf } from "../progression/shelf";
 import type { BackdropId } from "../progression/rules";
 import { CharacterShowcase, knownBackdrop, type ShowcaseProps } from "../showcase/CharacterShowcase";
-import { SYMBOL_ICONS } from "../showcase/sources.generated";
 import { useRecording } from "../WalkSession";
 import { AppText, FlatRow, Icon, Tap, color, haptics, places, useReduceMotion, usePlaceTheme, type FlatRowProps, type IconName } from "../ui";
 import { pixelated } from "./Paper";
 import { useSceneScale, type PlaceArt } from "./PlaceScreen";
+import { ShelfThings } from "./ShelfArt";
 
 /** Where the words under a camp start, in the frame. */
 export const UNDER_CAMP = 416;
@@ -35,14 +35,14 @@ const pieces = {
   lantern: require("../../assets/places/profile/lantern-dim.png"),
   petShadow: require("../../assets/places/activity/shadow-pet.png"),
 } satisfies Record<string, ImageSourcePropType>;
-/** The four places on the shelf, filled in the order the honors were earned. */
-const spots = [[13, 207], [74, 207], [13, 275], [74, 275]] as const;
+/** The four spots on the shelf: the middle of each, and the board it stands on. */
+const spots = [[43, 267], [104, 267], [43, 335], [104, 335]] as const;
 
 export type CampLife = {
   look: Wearing & { palettes?: Palettes };
   backdrop?: string | null;
-  /** Honor keys. null: no shelf at all, as others see the camp of someone without honors. */
-  shelf: readonly string[] | null;
+  /** One key per spot. null: no shelf at all, as others see the camp of someone with nothing on it. */
+  shelf: Shelf | null;
   pet?: string | null;
   /** The pet is out: its trail leads off instead. Only its own player ever sees this. */
   away?: boolean;
@@ -89,9 +89,7 @@ function Life({ look, backdrop, shelf, pet, away = false }: CampLife) {
       {piece(scenes[knownBackdrop(backdrop)].flag, [291, 128, 36, 24], flag)}
       {piece(pieces.lantern, [283, 212, 20, 24], dim)}
       {shelf ? piece(pieces.shelf, [3, 200, 140, 152]) : null}
-      {shelf?.slice(0, 4).map((key, i) => (
-        <Image key={key} source={honorArt(key)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[at(scale, spots[i][0], spots[i][1], 60, 60), pixelated]} />
-      ))}
+      {shelf ? <ShelfThings shelf={shelf} places={spots} scale={scale} /> : null}
       <Figure look={look} x={191} feet={388} />
       {away ? piece(pieces.trail, [263, 372, 128, 24]) : knownPet(pet) ? (
         <>
@@ -102,8 +100,6 @@ function Life({ look, backdrop, shelf, pet, away = false }: CampLife) {
     </>
   );
 }
-
-export const honorArt = (key: string) => SYMBOL_ICONS[key.startsWith("trial:") ? "triple_compass" : key.split(":")[0]];
 
 /** A character standing in a scene, with the quiet effects of what they wear. `x` is their middle, both in frame points. */
 export function Figure({ look, x, feet, entrance = null, px = 4, drawWearer }: {
@@ -122,13 +118,20 @@ export function Figure({ look, x, feet, entrance = null, px = 4, drawWearer }: {
 
 /**
  * What stands on the shelf, for assistive technology: the picture itself is silent. Placed over the scene, so `headerEnd`
- * is the frame's y of the header's lower edge.
+ * is the frame's y of the header's lower edge. With `onPress` the shelf is a button: its owner changes it there.
  */
-export function ShelfLabel({ shelf, headerEnd = 100, box = [3, 200, 140, 152] }: { shelf: readonly string[]; headerEnd?: number; box?: readonly [number, number, number, number] }) {
+export function ShelfLabel({ shelf, headerEnd = 100, box = [3, 200, 140, 152], onPress }: {
+  shelf: Shelf; headerEnd?: number; box?: readonly [number, number, number, number]; onPress?: () => void;
+}) {
   const scale = useSceneScale();
+  const place = at(scale, box[0], box[1] - headerEnd, box[2], box[3]);
+  if (!onPress) return <View testID="honor-shelf" accessible accessibilityRole="image" pointerEvents="none" style={place} accessibilityLabel={shelfWords(shelf)} />;
   return (
-    <View testID="honor-shelf" accessible accessibilityRole="image" pointerEvents="none" style={at(scale, box[0], box[1] - headerEnd, box[2], box[3])}
-      accessibilityLabel={shelf.length ? `Honors: ${shelf.map(honorName).join(", ")}` : "Honor shelf, empty"} />
+    <Tap testID="honor-shelf" press="control" accessibilityRole="button" accessibilityLabel={shelfWords(shelf)} accessibilityHint="Opens your shelf"
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }} style={place} />
   );
 }
 

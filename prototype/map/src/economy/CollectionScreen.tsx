@@ -9,7 +9,8 @@ import { PlaceRow, campGround } from "../places/Camp";
 import { GearArt, GearRow, type Note } from "../places/Gear";
 import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
-import { HonorsSection, honorsScene } from "../progression/Honors";
+import { HonorsSection } from "../progression/Honors";
+import { shelfScene } from "../progression/ShelfScreen";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { PushedScreen } from "../navigation/TabScreen";
 import { useStackLink } from "../navigation/useStackLink";
@@ -118,7 +119,7 @@ export function CollectionScreen() {
   const headerEnd = progress ? 144 : 100;
   return (
     <PlaceScreen testID="collection-screen" place="camp" headerPlace="campHeader" ground={campGround} contentKey={section}
-      art={{ ...(honors ? honorsScene(economy.shelf) : chest(reached.slice(-3).map((item) => item.id))), anchor: headerEnd }}
+      art={{ ...(honors ? shelfScene(economy.shelf) : chest(reached.slice(-3).map((item) => item.id))), anchor: headerEnd }}
       header={
         <PlaceNavHeader title="Collection" onBack={back} tight>
           {progress ? (

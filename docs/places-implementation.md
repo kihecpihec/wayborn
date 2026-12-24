@@ -10,7 +10,7 @@
 | Guild hall | Guild | In the iOS beta since 24 December 2026 (PR #98, update group `5efb983f-379b-48d4-bc5a-e7cee8c01fa8`), phone checks open |
 | Summit | Frontier | In the iOS beta since 24 December 2026 (PR #99, update group `b3b0bb5c-8245-44ff-8e9a-95c8df5e8a16`), phone checks open |
 | Market stall | Shop, from Profile | In the iOS beta since 24 December 2026 (PR #100, update group `e09af07f-5f1c-420a-9cd8-eb39f695b35b`), phone checks open. Earned gear (Shop frames 25 to 27) came with Profile. |
-| Road into the world | Signing in and onboarding | Built 24 December 2026 with the season start and the Shop button on the Profile. Not released, phone checks open. |
+| Road into the world | Signing in and onboarding | In the iOS beta since 24 December 2026 with the season start and the Shop button on the Profile (PR #101, update group `e628e7f0-9fae-4b4c-9d4c-76dc21a815d3`), phone checks open |
 
 ## Shared by every place
 
@@ -105,18 +105,21 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 11 Level reward, Shop 25 to 27 Earned gear | `economy/GearScreen.tsx`, `places/Tent.tsx` |
 | 13 to 15 Notebook and cabinet | `economy/StatisticsScreen.tsx` |
 | 16 to 20 Inside the tent | `economy/CustomizeScreen.tsx`, `economy/BackdropSection.tsx` |
-| 21, 22 Chest and shelf | `economy/CollectionScreen.tsx`, `progression/Honors.tsx` |
+| 21, 34 Chest and honors | `economy/CollectionScreen.tsx`, `progression/Honors.tsx` |
+| 29 to 33 Your shelf | `progression/ShelfScreen.tsx`, `progression/shelf.ts`, `places/ShelfArt.tsx`, route `/profile/shelf` |
 | 23 The meadow | `pets/PetScreen.tsx`, `pets/Meadow.tsx` |
 | 26, 27 Name | `pets/PetNameScreen.tsx`, route `/profile/pet-name` |
 | 24 Settings | `settings/SettingsScreens.tsx` |
 | M01 Motion | `useCampMotion` in `places/Camp.tsx`, `Walker` in `progression/LevelScreens.tsx`, `LivingPet` in `pets/PetArt.tsx` |
 
-- **Shelf.** The server returns the path emblems and the Trial crest in the order they were earned. There are four of them in all, so the shelf always has room. `player_profile` gives them to everyone who can open the profile. Without honors, visitors see no shelf at all.
+- **Shelf** ([change 0056](specifications/changes/0056-pick-your-shelf.json)). The player fills four spots with emblems, the crest, patches, achievements and past league badges. `shelf_set` replaces the whole shelf or nothing. `progression_view` gives the owner `shelfSpots` and `shelfEarned`, the list to pick from. `player_profile` gives everyone else `shelfSpots` only. On the hosted server since 24 December 2026 (`202701040001_pick_your_shelf.sql`). The app part is not released yet. [Evidence](evidence/places-shelf/README.md). Until a player saves a shelf, it shows their emblems and crest in the order they were earned. With nothing on it, visitors see no shelf at all.
+- **League badges** are read from reviewed results, never stored again: `league_badges` gives the highest league a player played in or was sent to by a result, for each finished official season. The first ones come when Season 1 ends and its last result is out.
+- **Older apps** read `shelf`, which holds only the emblems and the crest among what is on the shelf. **An older server** has no `shelfEarned`: the shelf then can't be tapped, and the page says it is unavailable.
 - **Open profiles** ([change 0052](specifications/changes/0052-open-profiles.json)). The level, title, frame, league and shared adventures are there for everyone. The title is public but has no place on screen yet: Ismar took it off the camp the same day, and it needs a new design. The frame stands only around the small portraits in lists.
 - **The unicorn moves** at the camp, in the meadow, by the campfire, at the Goals board and on the map: it blinks, flicks an ear, looks down and swishes its tail. It hops only in the meadow. During an adventure and with Reduce Motion it is the still.
 - **Name.** `pet_rename` checks the length, the characters and the words blocked in usernames. Visitors get the name, never the trip.
 - **An older server** sends neither. The app then shows an empty shelf, calls the pet Unicorn and offers no pencil. The migration can go out before or after the app.
-- **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Crests, Colors and entrance, More equipment, Sign out, Delete account and the level receipts. The new pet, "Reach level 5" and "Your unicorn grew!" take the meadow's colors.
+- **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Colors and entrance, More equipment, Sign out, Delete account and the level receipts. The new pet, "Reach level 5" and "Your unicorn grew!" take the meadow's colors.
 - Levels, rewards, prices and unlocks did not change. Server contract: [change 0051](specifications/changes/0051-camp-shelf-and-pet-name.json).
 
 ### Screens that are gone
@@ -127,6 +130,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | Level reward, frame 11 | The reward opens the piece itself in the tent, with the level and how it arrived. They were two pages about one item. |
 | "Map data and licences" under Map & display | The same row in Settings, which opened the same page |
 | The Shop rows in Customize and Collection | Shop beside Customize on the Profile, one step back from both |
+| Crests and emblems | Your shelf, which holds the same things and lets you pick |
 | Mastery gear in Collection | The row opens Mastery in Goals, where each path already shows its gear |
 
 ### Differences from the frames
@@ -141,6 +145,9 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 16 | The skin tones are the app's own. Save and Reset wait until something changes. | Existing palette and rule |
 | 17 | The rail shows up to two owned outfits, without the one being worn | It is a picture of the choice below |
 | 23 | The meadow is empty while the unicorn is on a trip | Follows the camp's rule (frame 03) |
+| 29 to 33 | Picking something that already stands in another spot swaps the two | Each thing is on the shelf once |
+| 29 | Expedition patches can be picked, too | The page that listed them is gone |
+| 29 | Someone who has earned nothing yet reads "Finish an adventure to earn something for your shelf" and gets no buttons | State without a frame |
 | 26 | The line about visitors takes two lines | The app's Inter is wider |
 | M01 | The flag's second frame moves its tip by one pixel. | Small, so the flag stays quiet |
 
