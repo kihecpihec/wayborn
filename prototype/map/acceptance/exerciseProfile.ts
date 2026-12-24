@@ -128,7 +128,7 @@ export async function exerciseProfileProgress(scenario: { id: string }) {
     assert.equal(model.level, 12);
     assert.equal(model.xpLabel, "7,480 / 7,800 XP");
     assert.equal(model.remainingLabel, "320 XP to level 13");
-    assert.equal(model.area, "2.1 ha");
+    assert.equal(model.area, "10 cells");
     assert.equal(model.places, "10 places");
     assert.equal(model.adventures, 3);
     assert.equal(model.distance, "4.21 km");

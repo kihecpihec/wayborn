@@ -93,7 +93,7 @@ async function besideTheUnicorn(page: Page, context: BrowserContext) {
   return { player, rival, rivalName, cell, button, sheet, inMap, holder, used, pass };
 }
 
-test("PET_CAPTURE-09 the sheet names the places, the rival and the trips left; cancelling uses nothing and focus returns", async ({ page, context }) => {
+test("PET_CAPTURE-09 the sheet names the cells, the rival and the trips left; cancelling uses nothing and focus returns", async ({ page, context }) => {
   test.setTimeout(90_000);
   const { rival, rivalName, button, sheet, inMap, holder, used } = await besideTheUnicorn(page, context);
   await expect(button).toHaveAccessibleName("Unicorn. 3 trips left today. Send it to capture around you");
@@ -104,7 +104,7 @@ test("PET_CAPTURE-09 the sheet names the places, the rival and the trips left; c
   });
   await button.click();
   await expect(sheet).toContainText("Send your unicorn?");
-  await expect(page.getByTestId("pet-line")).toHaveText(`1 place of ${rivalName}’s. It’s back in 30 min.`);
+  await expect(page.getByTestId("pet-line")).toHaveText(`1 cell of ${rivalName}’s. It’s back in 30 min.`);
   await expect(page.getByTestId("pet-left")).toHaveText("3 trips left today");
   await expect.poll(drawn).toEqual([1, "solid", true]);
   await sheet.getByRole("button", { name: "Cancel" }).click();
@@ -115,8 +115,8 @@ test("PET_CAPTURE-09 the sheet names the places, the rival and the trips left; c
 
   await button.click();
   await page.getByTestId("pet-confirm").click();
-  await expect(sheet).toContainText("On its way");
-  await expect(page.getByTestId("pet-line")).toHaveText(/^Back at \d\d:\d\d with up to 1 place\.$/);
+  await expect(sheet).toContainText("On my way!");
+  await expect(page.getByTestId("pet-line")).toHaveText(/^Back at \d\d:\d\d with up to 1 cell\.$/);
   expect([holder(), used()], "the trip counts now, the place changes hands later").toEqual([rival, "1"]);
   await sheet.getByRole("button", { name: /^(Not now|Keep playing)$/ }).click();
   await expect(sheet).toHaveCount(0);
@@ -131,7 +131,7 @@ test("PET_CAPTURE-17 the trail, the ring and the minutes show the time that has 
   const trail = () => inMap(() => (window as unknown as { wbPet: { trail(): Trail } }).wbPet.trail());
   await button.click();
   await page.getByTestId("pet-confirm").click();
-  await expect(sheet).toContainText("On its way");
+  await expect(sheet).toContainText("On my way!");
   await expect.poll(async () => (await trail())?.share ?? 1).toBeLessThan(0.05);
 
   // The app is closed and opened again after 18 of the 30 minutes.
@@ -149,7 +149,7 @@ test("PET_CAPTURE-17 the trail, the ring and the minutes show the time that has 
   expect((await admin.rpc("pet_trips_tick")).data.failed).toBe(0);
   expect(holder()).toBe(player);
   await page.goto("/");
-  await expect(sheet).toContainText("1 place captured", { timeout: 15_000 });
+  await expect(sheet).toContainText("1 cell captured!", { timeout: 15_000 });
   await expect(page.getByTestId("pet-line")).toHaveText("It’s yours until someone takes it.");
   await expect(page.getByTestId("pet-left")).toHaveText("2 trips left today");
   await expect.poll(async () => (await trail())?.closed).toBe(true);
@@ -165,5 +165,5 @@ test("PET_CAPTURE-17 the trail, the ring and the minutes show the time that has 
   // The inbox keeps it, and without a new result it leads back to the Map.
   await page.goto("/inbox");
   await expect(page.getByText("Your unicorn is back", { exact: true })).toBeVisible();
-  await expect(page.getByTestId("inbox-pet_back").getByText(/^1 place captured\s+·\s/)).toBeVisible();
+  await expect(page.getByTestId("inbox-pet_back").getByText(/^1 cell captured\s+·\s/)).toBeVisible();
 });

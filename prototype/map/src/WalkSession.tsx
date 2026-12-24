@@ -16,6 +16,7 @@ import { useSync } from "./SyncProvider";
 import { useAccountWalks } from "./adventure/useAccountWalks";
 import { useForegroundWalk } from "./adventure/useForegroundWalk";
 import { createWalkRecorder } from "./adventure/walkRecorder";
+import type { Timing } from "./adventure/timing";
 import { nextTrail, type Trail } from "./adventure/trail";
 import { haptics } from "./ui/haptics";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
@@ -36,8 +37,8 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   held: { since: number | null; totalMs: number };
   /** The adventure finished last in this session: its stored id (null where nothing is stored). */
   lastFinished: { id: string | null; number: number; at: number; capture: boolean } | null;
-  /** When each adventure of this session finished, by its number. */
-  finishedAt: Record<number, number>;
+  /** When each adventure of this session began and ended, by its number. */
+  timings: Record<number, Timing>;
 };
 const WalkSession = createContext<Value | null>(null);
 
@@ -58,7 +59,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const [trail, setTrail] = useState<Trail>([]);
   const [held, setHeld] = useState<{ since: number | null; totalMs: number }>({ since: null, totalMs: 0 });
   const [lastFinished, setLastFinished] = useState<Value["lastFinished"]>(null);
-  const [finishedAt, setFinishedAt] = useState<Record<number, number>>({});
+  const [timings, setTimings] = useState<Value["timings"]>({});
   const sync = useSync();
   // D22: capture is fixed at the start of an adventure and needs a username.
   const { displayName } = useTerritoryProfile();
@@ -153,7 +154,9 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       const number = walk.session.completed.length + 1;
       const at = Date.now();
       setLastFinished({ id, number, at, capture: captureGate.get() });
-      setFinishedAt((all) => ({ ...all, [number]: at }));
+      const { elapsed } = walk.session.track;
+      const rested = held.totalMs + (held.since === null ? 0 : at - held.since);
+      setTimings((all) => ({ ...all, [number]: { startedAt: at - elapsed * 1000 - rested, endedAt: at, activeSeconds: elapsed, pauseAt: null } }));
       await refresh();
       sync.trigger("finished");
       return true;
@@ -179,7 +182,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         capturePreview,
         held,
         lastFinished,
-        finishedAt,
+        timings,
         canStart: walks.canStart && !saving && !saveError,
         activeWalkId: recorder?.activeId ?? null,
         start(mode?: ActivityMode) {

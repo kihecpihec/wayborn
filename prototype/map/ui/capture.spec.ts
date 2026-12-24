@@ -29,13 +29,11 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await expect(sheet).toContainText(`under your username ${name}`, { timeout: 30000 });
   await sheet.getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(home(page).getByTestId('capture-estimate')).toContainText(/Estimated capture of [0-9.,]+ (ha|m²)/);
+  await expect(home(page).getByTestId('capture-estimate')).toContainText(/About [0-9,]+ cells? (to capture|so far)/);
   await expect.poll(() => map(page).locator('body').evaluate(() => (window as unknown as { wbTerritory: { loops(): number } }).wbTerritory.loops())).toBe(1);
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
-  await expect(result.getByTestId('result-capture')).toContainText('captured');
-  await expect(result.getByTestId('result-capture')).toContainText('Capture pending');
-  await expect(result.getByTestId('zone-image')).toBeVisible();
+  await expect(result.getByLabel(/^To capture: [0-9,]+ cells?$/)).toBeVisible();
   await result.getByRole('button', { name: 'Done', exact: true }).click();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await expect(page.getByTestId('journal-adventure').getByRole('heading', { name: /Capture pending/ })).toBeVisible();
@@ -84,5 +82,5 @@ test('CAPTURE-13: a loop over the limit is warned about while recording and expl
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
   await expect(result.getByTestId('result-capture')).toContainText('too large to capture');
-  await expect(result.getByText(/newly discovered/)).toBeVisible();
+  await expect(result.getByLabel(/^New places: [0-9,]+$/)).toBeVisible();
 });

@@ -38,7 +38,7 @@ const line: Record<RouteLook, { color: string; shade?: string }> = {
 };
 
 /** `draws`: the route draws itself once, from its start to its end. With Reduce Motion it is there at once. */
-export function RouteInStars({ route, look, px, draws, onDrawn }: { route: Constellation; look: RouteLook; px: number; draws: boolean; onDrawn?: () => void }) {
+export function RouteInStars({ route, look, px, draws, ms = DRAW_MS, onDrawn }: { route: Constellation; look: RouteLook; px: number; draws: boolean; ms?: number; onDrawn?: () => void }) {
   const still = useReduceMotion() || !draws;
   const [progress] = useState(() => new Animated.Value(still ? 1 : 0));
   const [drawing, setDrawing] = useState(!still);
@@ -47,7 +47,7 @@ export function RouteInStars({ route, look, px, draws, onDrawn }: { route: Const
       progress.setValue(1);
       return;
     }
-    const motion = Animated.timing(progress, { toValue: 1, duration: DRAW_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== "web" });
+    const motion = Animated.timing(progress, { toValue: 1, duration: ms, easing: Easing.inOut(Easing.quad), useNativeDriver: Platform.OS !== "web" });
     motion.start(({ finished }) => {
       if (!finished) return;
       setDrawing(false);
@@ -55,7 +55,7 @@ export function RouteInStars({ route, look, px, draws, onDrawn }: { route: Const
     });
     return () => motion.stop();
     // The route draws once per mount; the parent mounts one per adventure.
-  }, [progress, still, onDrawn]);
+  }, [progress, still, ms, onDrawn]);
   const { color, shade } = line[look];
   const { slices, fill } = route;
   const n = slices.length;

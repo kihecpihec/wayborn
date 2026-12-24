@@ -9,7 +9,7 @@ import { pixelated } from "../places/Paper";
 import { TROPHY_ART } from "../places/ShelfArt";
 import type { AchievementId } from "../progression/shelf";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
-import { formatArea, placesArea, summaryDistance } from "../progressDisplay";
+import { formatCells, summaryDistance } from "../progressDisplay";
 import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, placeThemes, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
@@ -119,8 +119,8 @@ function Records({ bottom, boards, onBoards }: { bottom: PlaceBottom; boards: nu
         </View>
         <View style={styles.lines}>
           <Line label="Longest adventure" value={summaryDistance(records.longestM)} />
-          <Line label="Explored, lifetime" value={formatArea(placesArea(records.discoveredCells))} />
-          <Line label="Territory held now" value={formatArea(placesArea(records.territoryCells))} />
+          <Line label="Explored, lifetime" value={formatCells(records.discoveredCells)} />
+          <Line label="Territory held now" value={formatCells(records.territoryCells)} />
         </View>
         <AppText variant="gearTitle" accessibilityRole="header" style={[styles.adventures, ink]}>
           {`${grouped(records.adventures)} ${records.adventures === 1 ? "adventure" : "adventures"}`}

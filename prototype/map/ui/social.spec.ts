@@ -19,7 +19,7 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
   expect(error).toBeNull();
 
   await pressStart(page);
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Activity', exact: true }).click();
   await page.getByTestId('open-inbox').filter({ visible: true }).click();
   const inbox = page.getByTestId('inbox-screen');
@@ -260,12 +260,15 @@ test('FEED-11: cross-device results show only verified sharing, correct XP and r
   await page.getByTestId('open-adventure').click();
   const sheet = page.getByTestId('adventure-result');
   await expect(sheet.getByText('Only you can see this')).toHaveCount(0);
+  await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
+  await expect(sheet.getByText('Everyone can see this')).toBeVisible();
   // The split is under "XP breakdown"; the confirmed total stays on top.
   await sheet.getByTestId('result-breakdown').click();
   await expect(sheet.getByText('+40 XP', { exact: true })).toBeVisible();
   await expect(sheet.getByTestId('result-capture')).toContainText('+70 XP');
   await expect(sheet.getByTestId('result-total')).toContainText('+110 XP');
-  await sheet.getByRole('button', { name: 'Retry sharing check' }).click();
+  // The rows return when the split is folded again.
+  await sheet.getByTestId('result-breakdown').click();
   // The row opens "Share this walk" with Everyone, Friends and Private (design/journeys E12).
   await sheet.getByText('Everyone can see this').click();
   const share = page.getByTestId('share-sheet');

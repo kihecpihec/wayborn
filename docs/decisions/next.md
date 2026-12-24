@@ -245,6 +245,15 @@ Ismar approved all eight frames of the [OpenPencil review](../../design/frontier
 
 Ismar approved the 16 [Guild options frames](../../design/guild-options/README.md). The Guild tab's "…" opens one About sheet over Members or Territory with the guild's line, activity mix, joining policy and the viewer's actions: Report and Leave for members and officers; Edit, Report and Disband for a leader, who hands leadership over before leaving. Member actions stay in each row's menu. The separate guild screen for the viewer's own guild is gone; links to it open the Guild tab. Leave and Remove confirmations state the existing 24-hour wait (TEAM-09). No audience, permission or contract changes.
 
+### 21 December 2026 · Sound, motion and shopkeeper exploration
+
+Ismar decided the direction for an exploration in OpenPencil. See the [exploration brief](../../design/sound-and-motion/README.md). Nothing here is a feature ID, a frozen rule or authority to implement.
+
+- **Music.** Background music plays by default and stops when an adventure starts. Players can turn Music and Sounds off separately. Still open: whether music comes back while an adventure is paused, whether it waits when the player's own audio is already playing, and the silent-switch behavior.
+- **No spins.** The shop gets no spins, wheels or random items. Prices stay fixed (G3).
+- **Audio sources.** The team makes its own audio or uses open-licensed audio. Each file records its source, author, license and any attribution required. Audio with an unclear license is never used.
+- **Exploration.** Animations and a shopkeeper are explored in OpenPencil to compare ideas. The frames need separate approval. Code, a dependency or a contract needs a new feature ID and its own review.
+
 ### 22 December 2026 · The unicorn
 
 Ismar approved the 19 [unicorn frames](../../design/pets/README.md), the still art and these rules. Contract: [change 0048](../specifications/changes/0048-unicorn-capture.json).
@@ -340,7 +349,7 @@ Contract: [change 0057](../specifications/changes/0057-beta-unicorn-invites-scor
 - **Scoreboard** replaces the word Standings on every screen. Leagues keep their name.
 - **Invitations.** Friends who are in a guild are no longer on the page for inviting friends.
 - **Continue with Apple and with Google** are the same size. Apple draws its own label at 43% of the button's height, so the height is 44 pt, which Apple recommends, and Google's label follows at 19 pt.
-- **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day.
+- **Released.** Ismar: "You can release the finished changes once the tests pass." The server update `202701050001` is on the hosted server since the same day. The app part is in the iOS beta (PR #103, update group `f954bed8-3b4f-461b-8902-1b1b5c5dba4d`), and the gift was then switched on: 8 players received the unicorn, 4 already had one.
 
 ### 24 December 2026 · Switching boards and new fonts
 
@@ -348,7 +357,18 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 
 - **Switch.** [Scoreboard and Leagues](../../design/places/frontier/switch/README.md) stand right above the tab bar and also change by swiping sideways. Local or National and Individual or Guild stay on top.
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
-- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day.
+- **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
+
+### 24 December 2026 · The Map in symbols, and cells everywhere
+
+Ismar chose the first of three open styles: "I like A the most, the goals should stay as they are in A." He then approved [the whole set](../../design/places/map/README.md): "You can build it like this, change it to cells everywhere, its okay for the unicorn to say 3 cells captured."
+
+- **No panels on the Map.** Every button is a pixel symbol without a word, and the player's character says what is going on. Screen readers still hear the words.
+- **Goals during an adventure.** The notice board stays on the Map while you record or pause, and says when the adventure counts.
+- **Campfire.** It stays the place where an adventure is sent. It now shows the start, the end, the active and paused time, and the average pace or speed.
+- **Cells.** Ground is a number of cells on every screen, never m² or ha ([change 0058](../specifications/changes/0058-cells-and-times.json)).
+
+This replaces "the Map restyle is not approved" from the same day. It is [built](../places-implementation.md#map) and waits for Ismar's yes before a release.
 
 ### 24 December 2026 · Frontier in the tab bar
 

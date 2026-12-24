@@ -125,7 +125,7 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     await expect(sheet).toContainText("Finding your exact spot");
     await shot(page, "16", 3_000);
     await moveTo(page, { ...HERE, accuracy: 5 });
-    await expect(line).toHaveText("3 open places. It’s back in 30 min.");
+    await expect(line).toHaveText("3 open cells. It’s back in 30 min.");
     await shot(page, "T01", 4_000);
     // 19: the response goes missing, then the same request is asked again.
     let lose = true;
@@ -138,8 +138,8 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     await expect(sheet).toContainText("Checking your trip");
     await shot(page, "19");
     lose = false;
-    await expect(sheet).toContainText("On its way", { timeout: 20_000 });
-    await expect(line).toHaveText(/with up to 3 places\.$/);
+    await expect(sheet).toContainText("On my way!", { timeout: 20_000 });
+    await expect(line).toHaveText(/with up to 3 cells\.$/);
     await shot(page, "T02", 2_500);
     await sheet.getByRole("button", { name: /^(Not now|Keep playing)$/ }).click();
 
@@ -162,7 +162,7 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     // T07: back with everything. The result opens by itself.
     await bringBack();
     await page.goto("/");
-    await expect(sheet).toContainText("3 places captured", { timeout: 20_000 });
+    await expect(sheet).toContainText("3 cells captured!", { timeout: 20_000 });
     await expect(page.getByTestId("pet-left")).toHaveText("2 trips left today");
     await shot(page, "T07", 3_500);
     await page.getByTestId("pet-done").click();
@@ -188,7 +188,7 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     await bringBack();
     await moveTo(page, RIVAL);
     await page.goto("/");
-    await expect(sheet).toContainText("2 places captured", { timeout: 20_000 });
+    await expect(sheet).toContainText("2 cells captured!", { timeout: 20_000 });
     await expect(line).toHaveText("Luka walked around the other one first.");
     await shot(page, "T08", 3_500);
     await page.getByTestId("pet-done").click();
@@ -197,7 +197,7 @@ test("Unicorn screens (01 to 05, T01 to T13, 16 to 19)", async ({ page, context 
     await bringBack();
     await moveTo(page, { latitude: 46.0491, longitude: 14.5066 });
     await page.goto("/");
-    await expect(sheet).toContainText("No places this time", { timeout: 20_000 });
+    await expect(sheet).toContainText("No cells this time", { timeout: 20_000 });
     await expect(page.getByTestId("pet-left")).toHaveText("You get this trip back. 1 left today.");
     await shot(page, "T09", 3_500);
     await page.getByTestId("pet-done").click();

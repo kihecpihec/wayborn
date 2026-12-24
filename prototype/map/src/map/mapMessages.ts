@@ -14,13 +14,12 @@ export type MapProps = {
   path: Coordinate[];
   /** Earlier segments of this adventure; never joined to each other (gaps are not bridged). */
   segments?: Coordinate[][];
-  /** Lifecycle phase: paused and interrupted show the held avatar and the pause marker. */
+  /** Lifecycle phase: "paused" brings the evening and the tent. */
   phase?: string;
   /** Weak or lost GPS: dashed uncertainty ring around the last accepted position (M2-12). */
   weak?: boolean;
   /** Space taken by native chrome, so the player stays visible between the HUD and controls. */
-  /** `compact`: the idle Map's one-line credit under Play (Frontier review 08), instead of the bar. */
-  insets?: { top: number; bottom: number; attribution?: number; compact?: boolean };
+  insets?: { top: number; bottom: number };
   recenter: number;
   /** Frame this box once per `nonce` (Show on map). Built only from revealed cells. */
   focus?: { north: number; south: number; east: number; west: number; nonce: number } | null;

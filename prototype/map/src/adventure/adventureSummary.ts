@@ -4,6 +4,7 @@
 // are an estimate (the server confirms them).
 import { replayDiscovery, type RecordedFix } from "../discovery.ts";
 import { initial, walkReducer } from "./walkState";
+import type { Span } from "./timing.ts";
 import type { ActivityMode } from "../contracts/expedition.ts";
 import { rulesForMode } from "../rules/modeRules.ts";
 
@@ -12,6 +13,8 @@ export type AdventureSummary = {
   endedAt: number;
   meters: number;
   activeSeconds: number;
+  /** The recorded stretches between pauses and gaps. */
+  spans: Span[];
   /** Cells this adventure reveals per the walking evaluator, or null when it cannot be replayed. */
   cells: string[] | null;
 };
@@ -20,19 +23,23 @@ export function summarizeSamples(samples: readonly RecordedFix[], mode: Activity
   if (!samples.length) return null;
   const rules = rulesForMode(mode);
   let walk = initial;
-  let active = 0;
+  const spans: Span[] = [];
   for (let i = 0; i < samples.length; i++) {
     const s = samples[i];
     // A new segment never connects to the previous one (GPS-03, LIFE-05).
-    if (i > 0 && s.segment !== samples[i - 1].segment) walk = walkReducer(walk, { type: "interrupt" }, rules);
-    else if (i > 0) active += Math.max(0, s.timestamp - samples[i - 1].timestamp) / 1000;
+    const span = spans[spans.length - 1];
+    if (!span || s.segment !== samples[i - 1].segment) {
+      if (span) walk = walkReducer(walk, { type: "interrupt" }, rules);
+      spans.push({ from: s.timestamp, to: s.timestamp });
+    } else span.to = Math.max(span.to, s.timestamp);
     walk = walkReducer(walk, { type: "fix", fix: s }, rules);
   }
   return {
     startedAt: samples[0].timestamp,
     endedAt: samples[samples.length - 1].timestamp,
     meters: walk.meters,
-    activeSeconds: active,
+    activeSeconds: spans.reduce((sum, { from, to }) => sum + to - from, 0) / 1000,
+    spans,
     cells: replayDiscovery([...samples], mode),
   };
 }

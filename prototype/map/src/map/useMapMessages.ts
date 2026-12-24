@@ -22,7 +22,7 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     capture,
     retryTiles = 0,
   } = props;
-  const { top, bottom, attribution, compact } = insets ?? {};
+  const { top, bottom } = insets ?? {};
   useEffect(() => {
     send?.(
       locationMessage({
@@ -37,10 +37,10 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
         reduceMotion,
         look,
         pet,
-        insets: top === undefined || bottom === undefined ? undefined : { top, bottom, attribution, compact },
+        insets: top === undefined || bottom === undefined ? undefined : { top, bottom },
       }),
     );
-  }, [point, path, segments, phase, weak, top, bottom, attribution, compact, recenter, focus, pixel, reduceMotion, look, pet, send]);
+  }, [point, path, segments, phase, weak, top, bottom, recenter, focus, pixel, reduceMotion, look, pet, send]);
 
   useEffect(() => {
     send?.({ type: "wayborn-pet", pet: petTrip ?? null });

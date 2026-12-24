@@ -1,7 +1,7 @@
 // Pure guild rules for the screens: names, copy for every server answer, zones and contribution maths. No React, so Node
 // tests run it. The numbers here only mirror D26 for early feedback; the server decides.
 import { gridDisk } from "h3-js";
-import { formatArea } from "../progressDisplay";
+import { cellsOf, formatCells } from "../progressDisplay";
 import type { CreateStatus, EmblemId, GuildRole, JoinStatus, RosterEntry } from "./types";
 
 export const MAX_MEMBERS = 30;
@@ -68,10 +68,10 @@ export function contributionShares(roster: readonly Pick<RosterEntry, "areaM2">[
   return roster.map((r) => (most > 0 ? r.areaM2 / most : 0));
 }
 
-/** "6 members", "7.1 ha". */
+/** "6 members", "33 cells". */
 export const guildFacts = (guild: { members: number; areaM2: number }) => [`${guild.members} ${guild.members === 1 ? "member" : "members"}`, heldText(guild.areaM2)];
 
-export const heldText = (areaM2: number) => (areaM2 > 0 ? formatArea(areaM2) : "0 ha");
+export const heldText = (areaM2: number) => formatCells(cellsOf(areaM2));
 
 /**
  * Separate patches of ground among the revealed guild cells. Cells touching by an edge are one zone. Only what is

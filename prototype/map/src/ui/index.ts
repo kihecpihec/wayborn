@@ -23,6 +23,7 @@ export * from "./reduceMotion";
 export * from "./motion";
 export * from "./placeTheme";
 export * from "./SheetModal";
+export * from "./MapArt";
 export * from "./WorldMap";
 export * from "./Confirm";
 export * from "./Profile";

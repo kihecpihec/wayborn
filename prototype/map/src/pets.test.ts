@@ -78,10 +78,10 @@ test("the preview names open places, rivals and what isn't known yet", () => {
   const revealed = new Set([a, b, c]);
   const line = (territory: [string, string, boolean][], guild: string[] = [], seen = revealed) =>
     previewCapture(at, territory.map(([cell, owner, mine]): [string, string, boolean, null] => [cell, owner, mine, null]), new Set(guild), seen, 20);
-  assert.equal(previewLine(line([])), "3 open places");
-  assert.equal(previewLine(line([[a, "Luka", false]])), "2 open places and 1 of Luka’s");
-  assert.equal(previewLine(line([[a, "Luka", false], [b, "Me", true], [c, "Me", true]])), "1 place of Luka’s");
-  assert.equal(previewLine(line([[a, "Luka", false]], [], new Set([a]))), "3 places, 1 of Luka’s", "ground under fog is never called open");
+  assert.equal(previewLine(line([])), "3 open cells");
+  assert.equal(previewLine(line([[a, "Luka", false]])), "2 open cells and 1 of Luka’s");
+  assert.equal(previewLine(line([[a, "Luka", false], [b, "Me", true], [c, "Me", true]])), "1 cell of Luka’s");
+  assert.equal(previewLine(line([[a, "Luka", false]], [], new Set([a]))), "3 cells, 1 of Luka’s", "ground under fog is never called open");
   const mates = line([[a, "Mate", false], [b, "Me", true], [c, "Me", true]], ["Mate"]);
   assert.deepEqual([mates.targets, mates.allMine], [[], false]);
   const own = line([[a, "Me", true], [b, "Me", true], [c, "Me", true]]);

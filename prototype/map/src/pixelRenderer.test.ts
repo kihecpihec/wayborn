@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pixelRendererSource } from "./map/pixelRenderer";
 import { tileEngineSource } from "./map/tileEngine";
+import { mapCredits } from "./map/credits";
 import { mapDocument } from "./map/mapDocument";
 
 const WP: any = new Function(`${pixelRendererSource}; return WaybornPixel;`)();
@@ -360,7 +361,7 @@ test("from zoom 17 detail paths replace the tile paths; at zoom 16 the tile path
   }
 });
 
-test("map document: every inline script parses, detail layer is wired, attribution is present", () => {
+test("map document: every inline script parses, detail layer is wired", () => {
   const scripts = [...mapDocument.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.ok(scripts.length >= 4);
   for (const s of scripts) assert.doesNotThrow(() => new Function(s));
@@ -369,8 +370,13 @@ test("map document: every inline script parses, detail layer is wired, attributi
   assert.doesNotThrow(() => new Function(pixelRendererSource + tileEngineSource + glue.replace(/\\"/g, '"')));
   assert.ok(mapDocument.includes("var WaybornPixel") && mapDocument.includes("var WaybornEngine"));
   assert.ok(tileEngineSource.includes("overpass-api.de") && mapDocument.includes("overpass-api.de"));
-  assert.ok(mapDocument.includes("OpenMapTiles") && mapDocument.includes("OpenStreetMap") && mapDocument.includes("OpenFreeMap"));
   assert.ok(tileEngineSource.includes("https://tiles.openfreemap.org/planet") && !/\/planet\/\d{8}/.test(tileEngineSource));
+});
+
+test("both map styles name their providers, each with a link to its page", () => {
+  const listed = (pixel: boolean) => mapCredits(pixel).map(({ name, url }) => [name, new URL(url).host]);
+  assert.deepEqual(listed(true), [["© OpenStreetMap", "www.openstreetmap.org"], ["© OpenMapTiles", "openmaptiles.org"], ["OpenFreeMap", "openfreemap.org"]]);
+  assert.deepEqual(listed(false), [["© OpenStreetMap", "www.openstreetmap.org"]]);
 });
 
 test("map privacy: the tile engine contacts only the approved map servers", () => {

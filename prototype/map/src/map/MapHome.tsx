@@ -1,5 +1,5 @@
-// World Map (Map tab): M2-01, M2-03, M2-04, M2-05, M2-11, M2-11b, M2-12, M2-13, M2-14.
-// The map fills the screen; native glass chrome floats above it. Recording state lives in
+// World Map (Map tab, design/places map). The map fills the screen; its boxes and pixel symbols stand on it, and the player's
+// character says in a bubble what is going on. Recording state lives in
 // WalkSessionProvider above the tabs, so nothing here can pause, finish or discard an
 // adventure except the player's explicit actions.
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
@@ -13,13 +13,10 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
-  type LayoutChangeEvent,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { usePathname, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import MapView from "./MapView";
 import type { PetMarks, TilesState } from "./mapMessages";
@@ -34,7 +31,7 @@ import { useEconomy } from "../economy/EconomyProvider";
 import { goalBoard } from "../economy/model";
 import { contextualLocationRequest } from "../location/locationExplanation";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
-import { cellsArea, territoryOverlay } from "../territory/overlay";
+import { territoryOverlay } from "../territory/overlay";
 import { FirstCaptureSheet } from "../territory/CaptureSheets";
 import { CLOSE_HINT_M } from "../territory/preview";
 import { explanationNeeded } from "../location/locationAccess";
@@ -49,32 +46,33 @@ import { shownPosition } from "../location/idlePosition";
 import { useIdlePosition } from "../location/useIdlePosition";
 import { useOnline } from "../useOnline";
 import { useStoredAdventures } from "../adventure/useStoredAdventure";
-import { formatActiveTime, formatDistance, summaryDistance } from "../progressDisplay";
+import { formatActiveTime, formatDistance, summaryDistance, summaryDuration } from "../progressDisplay";
 import {
   AppText,
-  Button,
-  Figures,
-  Icon,
-  MapCountdownPill,
-  MapGoalsPill,
-  MapPetButton,
-  MapRoundButton,
-  DecisionSheet,
-  MapHud,
-  MODE_ICON,
-  MapSheet,
-  ModeChooser,
-  PlayerChip,
-  SheetStatusLine,
   Appear,
   Breathe,
+  MapCountdownBox,
+  MapCredits,
+  MapGoals,
+  MapHud,
+  MapImage,
+  MapLevelBox,
+  MapPetButton,
+  MapSymbol,
+  MapTalk,
+  ModeChoices,
+  PixelBox,
+  SymbolRow,
   Tap,
   color,
   confirmAction,
   haptics,
+  places,
+  startLabel,
   useReduceMotion,
+  type MapSymbolName,
 } from "../ui";
-import { faceSprite } from "../avatar/sprites";
+import { portraitSprite } from "../avatar/sprites";
 import { useProfileModel } from "../profile/ProfileScreen";
 
 /** Keeps the guidance test IDs the capture and discovery checks rely on. */
@@ -83,14 +81,35 @@ const GUIDANCE_ID: Record<RecordingGuidance["kind"], string> = {
   capture: "capture-estimate",
   places: "discovery-estimate",
 };
-const tabular = { fontVariant: ["tabular-nums" as const] };
+/** The symbol of what a message offers; `label` is its word. */
+const ACTION_SYMBOL = { settings: "gear", "retry-storage": "retry", "retry-save": "retry", "retry-discovery": "retry", play: "play", "cancel-search": "cross" } as const satisfies Record<string, MapSymbolName>;
+const GPS_BARS: Record<string, 0 | 1 | 2 | 3> = { good: 3, acquiring: 1, weak: 1 };
+
+/** What the player's character says (design/places map 02 to 18), and the symbols under it. */
+type Moment = {
+  testID: string;
+  actions: ReactNode;
+  /** No bubble: only symbols. */
+  title?: string;
+  body?: string;
+  /** Something that stopped the adventure, or a question: large words, and nothing else to press on the map. */
+  big?: boolean;
+  aside?: string;
+  asideLabel?: string;
+  bubbleID?: string;
+  bodyTestID?: string;
+  looking?: boolean;
+};
+
+/** The credits' line with its gap, the symbols' row with its gap, and the room for the unicorn's question. */
+const CREDITS = 22;
+const CONTROLS = 88;
+const PET_BUBBLE = 128;
 
 const NO_NAMES: ReadonlySet<string> = new Set();
 const outline = (cell: string) => cellToBoundary(cell) as [number, number][];
 
-/** What the player was doing, for "Wayborn closed during your …". */
-
-/** Re-renders every second while `on` (paused time on M2-04). */
+/** Re-renders every second while `on` (the paused time). */
 function useNow(on: boolean) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -111,9 +130,7 @@ export default function MapHome() {
   const [recenter, setRecenter] = useState(0);
   const focus = useMapFocus();
   const [retryingDiscovery, setRetryingDiscovery] = useState(false);
-  const [controlsHeight, setControlsHeight] = useState(0);
-  const [lowerHeight, setLowerHeight] = useState(0);
-  // The basemap's state from the map document; "unavailable" opens the M05 sheet.
+  // The basemap's state from the map document; "unavailable" is said in the bubble (design/journeys M05).
   const [tiles, setTiles] = useState<TilesState>("loading");
   const [retryTiles, setRetryTiles] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -222,7 +239,6 @@ export default function MapHome() {
   // The unicorn's trips: their own sheet and their own position. Nothing here reaches the adventure being recorded.
   const petTrip = usePetTrip({ online, territory: ground.cells, guildNames: mapLayer?.names ?? NO_NAMES, revealed: confirmed });
   const petOpen = !!petTrip?.open;
-  const [petSheet, setPetSheet] = useState(0);
   const [homeHeight, setHomeHeight] = useState(0);
   const petButton = useRef<ComponentRef<typeof View>>(null);
 
@@ -263,10 +279,16 @@ export default function MapHome() {
   }, [petOpen, petTrip?.state, petTrip?.preview, petTrip?.result, petTrip?.away?.id, petTrip?.away?.dueAt, petTrip?.reachM, petFix, position, ground.cells, petLively]);
   const petWasOpen = useRef(false);
   useEffect(() => {
-    // Focus returns to the unicorn (PET_CAPTURE-09); a browser does this itself.
-    if (petWasOpen.current && !petOpen && petButton.current && Platform.OS !== "web")
-      AccessibilityInfo.sendAccessibilityEvent(petButton.current, "focus");
+    const closed = petWasOpen.current && !petOpen;
     petWasOpen.current = petOpen;
+    if (!closed) return;
+    // Focus returns to the unicorn (PET_CAPTURE-09), once its button is back on the screen.
+    const frame = requestAnimationFrame(() => {
+      if (!petButton.current) return;
+      if (Platform.OS === "web") petButton.current.focus();
+      else AccessibilityInfo.sendAccessibilityEvent(petButton.current, "focus");
+    });
+    return () => cancelAnimationFrame(frame);
   }, [petOpen]);
   const openPet = async () => {
     haptics.selection();
@@ -285,7 +307,6 @@ export default function MapHome() {
   const distance = formatDistance(meters);
   const rate = modeStat(shownMode, meters, seconds);
   const activeTime = formatActiveTime(seconds);
-  const rateName = shownMode === "cycle" ? "Speed" : "Pace";
 
   // The pending capture of the adventure on screen (D22).
   const underway = model.mode === "recording" || model.mode === "paused" || model.mode === "interrupted";
@@ -304,15 +325,21 @@ export default function MapHome() {
   const heldMs =
     held.totalMs + (held.since === null ? 0 : Math.max(0, now - held.since));
 
+  const { height: windowHeight } = useWindowDimensions();
+  const bottomPad = Math.max(insets.bottom, 4) + 1;
+  /** "Finish adventure?" is on the Map: its own symbols wait. */
+  const [asking, setAsking] = useState(false);
   async function finishAdventure() {
     const id = activeWalkId ?? `session-${completed.length + 1}`;
     if (!saveError) {
+      setAsking(true);
       const confirmed = await confirmAction({
         title: "Finish adventure?",
-        message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${activeTime}\n${walks.status === "unavailable" ? "It stays in this browser session only." : "Saved here first, then synced when online."} You can’t resume after this.`,
+        message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${seconds < 60 ? activeTime : summaryDuration(seconds * 1000)}. ${walks.status === "unavailable" ? "It stays in this browser session only. " : ""}You can’t resume after this.`,
+        onMap: { face: portraitSprite(look), evening: model.mode !== "paused", bottom: Math.max(0, windowHeight - (homeHeight || windowHeight)) + bottomPad + CREDITS },
         confirmLabel: "Finish adventure",
         cancelLabel: "Cancel",
-      });
+      }).finally(() => setAsking(false));
       if (!confirmed) return;
       haptics.primaryAction();
     }
@@ -364,17 +391,12 @@ export default function MapHome() {
     }
   }
 
-  const top = insets.top + 4;
   // The completion sheet (a route above the tabs) covers the lower part of the Map; keep the
   // player visible above it, as on M2-06 to M2-08.
   const reduceMotion = useReduceMotion();
   const path = usePathname();
   const sheetRoute = path.startsWith("/adventure/");
-  const { height: windowHeight } = useWindowDimensions();
   const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
-  const bottomPad = Math.max(insets.bottom, 12) + 8;
-  const onControlsLayout = (e: LayoutChangeEvent) =>
-    setControlsHeight(e.nativeEvent.layout.height);
 
   const showToast =
     (model.mode === "recording" ||
@@ -382,227 +404,140 @@ export default function MapHome() {
       model.mode === "interrupted") &&
     sessionPlaces > 0;
 
-  const finishButton = (
-    <Button
-      label="Finish"
-      accessibilityLabel="Finish adventure"
-      icon="flag"
-      variant="secondary"
-      loading={saving}
-      onPress={() => void finishAdventure()}
-      style={styles.finish}
-    />
-  );
-  // design/journeys 10 and 46: the gold action 213 pt wide and Finish 129 pt, 10 pt apart, at y 673.
-  const actionRow = (primary: ReactNode, style?: StyleProp<ViewStyle>) => (
-    <View style={[styles.row, style]}>
-      {primary}
-      {finishButton}
-    </View>
-  );
-  const resumeButton = <Button style={styles.grow} label="Resume" icon="play" onPress={() => start()} disabled={!canStart} />;
-  // design/journeys 46: "Paused" with the paused time on the right, then the note.
-  const stoppedHead = (title: string, aside?: string) => (
-    <View style={styles.stoppedHead}>
-      <AppText variant="levelTitle" accessibilityRole="header" numberOfLines={1} style={styles.stoppedTitle}>
-        {title}
-      </AppText>
-      {aside ? (
-        <AppText variant="sheetStatus" tone="textAccent" style={[styles.stoppedAside, tabular]} accessibilityLabel={`Paused for ${aside}`}>
-          {aside}
-        </AppText>
-      ) : null}
-    </View>
-  );
-  const sheetNote = (text: string, style?: StyleProp<TextStyle>) => (
-    <AppText variant="explanation" tone="textSecondary" style={[styles.note, style]}>
-      {text}
-    </AppText>
-  );
+  // Every button is a pixel symbol without words (Ismar, 24 December 2026); `label` is what a screen reader says.
+  const finishButton = <MapSymbol symbol="finish" label="Finish adventure" loading={saving} onPress={() => void finishAdventure()} />;
+  const resumeButton = <MapSymbol symbol="play" label="Resume" onPress={() => start()} disabled={!canStart} />;
+  const playButton = <MapSymbol symbol="play" label="Play" disabled={!canStart} onPress={openChooser} />;
+  const recordingButtons = <><MapSymbol symbol="pause" label="Pause" onPress={() => dispatch({ type: "pause" })} />{finishButton}</>;
+  const heldButtons = <>{resumeButton}{finishButton}</>;
 
-  const panel = (() => {
-    switch (model.mode) {
-      case "paused":
-        return (
-          <MapSheet testID="adventure-paused" bottom={bottomPad} gap={0}>
-            {stoppedHead("Paused", formatActiveTime(heldMs / 1000).padStart(5, "0"))}
-            <View style={styles.stoppedBody}>
-              {sheetNote(PAUSE_NOTE)}
-              {walks.status === "ready" ? null : sheetNote("This browser keeps your trail for this session only.")}
-            </View>
-            {actionRow(resumeButton, styles.stoppedActions)}
-          </MapSheet>
-        );
-      case "interrupted":
-        if (model.notice) return null;
-        return (
-          <MapSheet testID="adventure-interrupted" bottom={bottomPad} gap={0}>
-            {stoppedHead("Recording interrupted")}
-            <View style={styles.stoppedBody}>
-              {sheetNote(
-                notice === "background"
-                  ? "Wayborn went into the background, so recording stopped. Time away never counts."
-                  : "Recording stopped at your last accepted point. Time away never counts.",
-              )}
-            </View>
-            {actionRow(resumeButton, styles.stoppedActions)}
-          </MapSheet>
-        );
-      case "recovery":
-        // design/journeys 12: the restored draft, finished and saved or discarded.
-        return (
-          <MapSheet testID="adventure-recovery" bottom={bottomPad} gap={0}>
-            <AppText variant="unavailableTitle" align="center" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={styles.recoveryTitle}>
-              {`${modeLabel(shownMode)} interrupted`}
-            </AppText>
-            <AppText variant="explanation" tone="textSecondary" align="center" style={styles.recoveryNote}>
-              {`Wayborn closed during your ${outingLabel(shownMode)}.`}
-            </AppText>
-            <View style={styles.recoveryFigures}>
-              <Figures
-                items={[
-                  { value: summaryDistance(meters), label: "Recorded" },
-                  { value: activeTime, label: "Active time" },
-                ]}
-              />
-            </View>
-            <Button
-              label="Finish and save"
-              icon="check"
-              loading={busy}
-              disabled={walks.busy}
-              onPress={() => void settleDraft("recover")}
-              style={styles.save}
-            />
-            <Tap
-              accessibilityRole="button"
-              disabled={busy || walks.busy}
-              onPress={() => {
-                haptics.selection();
-                void settleDraft("discard");
-              }}
-              style={[styles.discard, (busy || walks.busy) && styles.disabled]}
-            >
-              <AppText variant="rowTitle" tone="textDanger" align="center" chrome>
-                Discard adventure…
-              </AppText>
-            </Tap>
-          </MapSheet>
-        );
-      default:
-        return null;
-    }
-  })();
-
-  // Weak or lost GPS is said on the recording and searching sheets themselves (design/journeys 11, M01).
-  const sheetNotice =
-    model.mode === "recording" && (model.notice?.kind === "weak-gps" || model.notice?.kind === "gps-lost")
-      ? model.notice
-      : null;
   const guidance = recordingGuidance({
     openLoop: loopStart,
-    capturedM2: underway && capturePreview.cells.size ? cellsArea(capturePreview.cells) : 0,
+    captured: underway ? capturePreview.cells.size : 0,
     places: showToast ? sessionPlaces : 0,
     outing: outingLabel(shownMode),
   });
-  // M15, M16: a run or ride with good GPS shows its pace or speed; a loop to close and signal
-  // messages keep the walking layout (10, M02).
-  const rateSheet = shownMode !== "walk" && model.gps?.state === "good" && !sheetNotice && (!guidance || guidance.kind === "places");
-
   const idleControls = model.mode === "idle" || model.mode === "finished";
-  const playButton = (style?: StyleProp<ViewStyle>) => (
-    <Button label="Play" icon="play" disabled={!canStart} onPress={openChooser} style={style} />
-  );
-  const pauseButton = <Button style={styles.grow} label="Pause" icon="pause" onPress={() => dispatch({ type: "pause" })} />;
-  // A decision replaces the Play button or the adventure's controls (design/journeys M04 to M08,
-  // E01 to E04). Weak or lost GPS while recording stays on the recording sheet (11, M01).
-  const decision = ((): { title: string; body: string; testID: string; actions: ReactNode } | null => {
+  // Before any adventure, the idle Map says what Play does (design/journeys M17).
+  const firstMap = model.mode === "idle" && walks.status === "ready" && walks.confirmed.size === 0 && walks.entries.length === 0;
+
+  /** What a notice from the session says, and what can be done about it. */
+  const noticeMoment = (n: NonNullable<typeof model.notice>): Moment => {
+    const action = n.action;
+    const offered = !action || action.id === "play" ? playButton : (
+      <MapSymbol symbol={ACTION_SYMBOL[action.id]} label={action.label} loading={action.id === "retry-discovery" && retryingDiscovery} onPress={() => onNoticeAction(action.id)} />
+    );
+    const actions =
+      action?.id === "retry-save" || action?.id === "cancel-search" || idleControls ? offered
+        : model.mode === "recording" ? recordingButtons
+          : model.mode === "interrupted" ? (action?.id === "settings" ? <>{offered}{finishButton}</> : heldButtons)
+            : offered;
+    return { testID: "map-notice", title: n.title, body: n.body, big: n.kind === "permission" || n.kind === "storage", actions };
+  };
+  const moment = ((): Moment => {
     const n = model.notice;
-    if (n && !sheetNotice && model.mode !== "recovery" && (model.mode !== "paused" || n.action?.id === "retry-save")) {
-      const action = n.action;
-      const label = action?.id === "retry-discovery" && retryingDiscovery ? "Retrying…" : action?.label;
-      const primary = (style?: StyleProp<ViewStyle>) =>
-        !action || action.id === "play"
-          ? playButton(style)
-          : <Button label={label!} onPress={() => onNoticeAction(action.id)} style={style} />;
-      const actions =
-        action?.id === "retry-save" || action?.id === "cancel-search" || idleControls
-          ? primary()
-          : model.mode === "recording"
-            ? actionRow(pauseButton)
-            : model.mode === "interrupted"
-              ? actionRow(action?.id === "settings" ? primary(styles.grow) : resumeButton)
-              : primary();
-      return { title: n.title, body: n.body, testID: "map-notice", actions };
-    }
-    if (tiles === "unavailable" && !n && (model.mode === "recording" || (idleControls && !choosing)))
-      // M05: recording carries on without the basemap.
-      return model.mode === "recording"
-        ? {
-            title: "Map unavailable",
-            body: `Your ${outingLabel(shownMode)} is still recording. Map tiles need a connection.`,
-            testID: "map-unavailable",
-            actions: actionRow(pauseButton),
-          }
-        : {
-            title: "Map unavailable",
-            body: "Map tiles need a connection. You can still start an adventure.",
-            testID: "map-unavailable",
-            actions: (
-              <View style={styles.nameRow}>
-                <Button variant="secondary" label="Try again" onPress={() => setRetryTiles((n) => n + 1)} style={styles.nameButton} />
-                {playButton(styles.namePlay)}
-              </View>
-            ),
-          };
-    if (model.mode === "recording" && capturePreview.oversized && !n)
-      // Said while recording, so no effort is lost without the player knowing (D22).
+    if (model.mode === "recovery")
+      // The restored draft, saved or discarded (design/places map 13).
       return {
-        title: "Loop too large",
-        body: "Try smaller loops under 4 km². Stay on safe paths.",
-        testID: "capture-too-large",
-        actions: actionRow(pauseButton),
-      };
-    if (model.mode === "idle" && !choosing && displayName === null)
-      // M07: exploring works without a name; capture needs one.
-      return {
-        title: "Choose a name to capture",
-        body: "You can start exploring now. Choose a public name to claim territory.",
-        testID: "choose-name",
+        testID: "adventure-recovery",
+        big: true,
+        title: `${modeLabel(shownMode)} interrupted`,
+        body: `Wayborn closed during your ${outingLabel(shownMode)}. Save ${meters > 0 ? `the ${summaryDistance(meters)}` : "what"} you recorded?`,
         actions: (
-          <View style={styles.nameRow}>
-            <Button variant="secondary" label="Choose a name" onPress={() => router.push("/username")} style={styles.nameButton} />
-            {playButton(styles.namePlay)}
+          <View style={styles.recovery}>
+            <MapSymbol symbol="check" label="Finish and save" loading={busy} disabled={walks.busy} onPress={() => void settleDraft("recover")} />
+            <Tap accessibilityRole="button" disabled={busy || walks.busy} hitSlop={6} style={(busy || walks.busy) && styles.disabled}
+              onPress={() => {
+                haptics.selection();
+                void settleDraft("discard");
+              }}>
+              <PixelBox style={styles.discard}>
+                <AppText variant="noteTitle" tone="textDanger" align="center" chrome>Discard adventure…</AppText>
+              </PixelBox>
+            </Tap>
           </View>
         ),
       };
-    return null;
+    if (n && (model.mode !== "paused" || n.action?.id === "retry-save")) return noticeMoment(n);
+    switch (model.mode) {
+      case "paused": {
+        const time = formatActiveTime(heldMs / 1000).padStart(5, "0");
+        return {
+          testID: "adventure-paused",
+          big: true,
+          title: "Paused",
+          aside: time,
+          asideLabel: `Paused for ${time}`,
+          body: `${PAUSE_NOTE}${walks.status === "ready" ? "" : " This browser keeps your trail for this session only."}`,
+          actions: heldButtons,
+        };
+      }
+      case "interrupted":
+        return {
+          testID: "adventure-interrupted",
+          big: true,
+          title: "Recording interrupted",
+          body: notice === "background" ? "Wayborn went into the background. Time away never counts." : "Recording stopped at your last accepted point. Time away never counts.",
+          actions: heldButtons,
+        };
+      case "searching":
+        return {
+          testID: "gps-search",
+          title: "Finding GPS…",
+          body: model.gps?.label ?? "Recording hasn’t started.",
+          bodyTestID: "gps-status",
+          looking: true,
+          actions: <MapSymbol symbol="cross" label="Cancel GPS search" onPress={() => dispatch({ type: "cancel" })} />,
+        };
+      case "recording": {
+        const say = (words: Partial<Moment>): Moment => ({ testID: "adventure-recording", actions: recordingButtons, ...words });
+        // M05: recording carries on without the basemap.
+        if (tiles === "unavailable") return say({ bubbleID: "map-unavailable", title: "Map unavailable", body: `Your ${outingLabel(shownMode)} is still recording. Map tiles need a connection.` });
+        // Said while recording, so no effort is lost without the player knowing (D22).
+        if (capturePreview.oversized) return say({ bubbleID: "capture-too-large", title: "Loop too large", body: "Try smaller loops under 4 km². Stay on safe paths." });
+        // A run or ride leads with its pace or speed until there is a loop to close (design/places map 07).
+        if (shownMode !== "walk" && rate && (!guidance || guidance.kind === "places"))
+          return say({ bubbleID: "mode-rate", title: rate.value, body: shownMode === "cycle" ? "Your average speed" : "Your average pace" });
+        return guidance ? say({ bubbleID: GUIDANCE_ID[guidance.kind], title: guidance.headline, body: guidance.detail }) : say({});
+      }
+      default:
+        if (tiles === "unavailable")
+          return {
+            testID: "map-unavailable",
+            title: "Map unavailable",
+            body: "Map tiles need a connection. You can still start an adventure.",
+            actions: <><MapSymbol symbol="retry" label="Try again" onPress={() => setRetryTiles((count) => count + 1)} />{playButton}</>,
+          };
+        // M07: exploring works without a name; capture needs one.
+        if (model.mode === "idle" && displayName === null)
+          return {
+            testID: "choose-name",
+            title: "Choose a name to capture",
+            body: "You can explore now. Claiming ground needs a public name.",
+            actions: <><MapSymbol symbol="pencil" label="Choose a name" onPress={() => router.push("/username")} />{playButton}</>,
+          };
+        if (firstMap) return { testID: "first-map", title: "Move to lift the fog", body: "Places you discover stay visible.", actions: playButton };
+        return { testID: "map-idle", actions: playButton };
+    }
   })();
-  // The HUD stays over a live, paused or interrupted adventure (design/journeys 10, 46); a restored
-  // draft shows its own figures (12).
-  const showHud = model.top === "hud" && model.mode !== "recovery";
-  const chromeTop = showHud ? top + 10 + 78 + 8 : top + 32 + 8;
-  // A sheet covers the lower map while choosing, searching, recording, paused or recovering.
-  // design/journeys M17: before any adventure, the idle Map says what Play does.
-  const firstMap = model.mode === "idle" && !choosing && !decision && walks.status === "ready"
-    && walks.confirmed.size === 0 && walks.entries.length === 0;
-  const sheetUp =
-    !!decision || firstMap || (choosing && idleControls) || model.mode === "searching" || model.mode === "recording" || !!panel;
-  // The map buttons sit above the Play button and the searching and recording sheets only (05, 45, 10).
-  // A decision sheet stands alone over the map (M04 to M06): no map buttons, level chip or countdown.
-  // The name prompt (M07) only invites: recenter, map style and the level chip stay usable there.
-  const blocking = !!decision && decision.testID !== "choose-name";
-  const showSide =
-    !petOpen && !blocking && ((idleControls && !choosing) || model.mode === "searching" || model.mode === "recording");
-  // "Reset in 2d 6h": only on the idle Map.
-  const showReset = !petOpen && model.mode === "idle" && !choosing && !blocking && !!season?.endsAt;
-  const showChip = !petOpen && model.mode === "idle" && !choosing && !panel && !blocking;
-  const showPet = !!petTrip && !!displayName && !blocking && ((idleControls && !choosing) || model.mode === "recording");
+
+  // The HUD stays over a live, paused or interrupted adventure; a restored draft names its own distance.
+  const showHud = model.top === "hud" && model.mode !== "recovery" && !petOpen;
+  const boxTop = insets.top + 10;
+  const chromeTop = boxTop + (showHud ? 54 : 38) + 8;
+  const calm = !petOpen && !asking && !choosing;
+  // A question or a stop leaves only its own symbols; everything else keeps the round of the Map's symbols.
+  const showSide = calm && !moment.big;
+  const showChip = calm && model.mode === "idle";
+  const showReset = showChip && !!season?.endsAt;
+  // Goals stays through the adventure (design/places map 05 to 09), under its figures.
+  const showGoals = calm && (model.mode !== "recovery" && model.mode !== "finished");
+  const showPet = !!petTrip && !!displayName && !moment.big && (idleControls || model.mode === "recording");
   // The unicorn is back: its result opens by itself on the calm idle Map, a moment after anything else that is waiting. A
   // tapped notification opens it at once, also during an adventure.
   const asked = usePetRequest();
   const petNews = petTrip?.waiting ?? null;
-  const petCalm = path === "/" && model.mode === "idle" && !choosing && !decision && !petOpen;
+  const petCalm = path === "/" && model.mode === "idle" && !choosing && !asking && !petOpen && (moment.testID === "map-idle" || moment.testID === "first-map");
   const showPetSheet = petTrip?.show;
   useEffect(() => {
     if (!petNews || !petCalm || !showPetSheet) return;
@@ -616,10 +551,12 @@ export default function MapHome() {
     if (petOut) showPetSheet?.();
     if (petOut || petKnown) clearPetRequest();
   }, [asked, petOut, petKnown, showPetSheet]);
-  // The unicorn's sheet is measured from the window's edge, the map from the top of the tab bar where there is one below it.
-  const petCover = petSheet - Math.max(0, windowHeight - (homeHeight || windowHeight));
-  // Frontier review 08: on the idle Map the providers fit one line under Play, so no strip crosses the terrain.
-  const compactCredit = !petOpen && model.mode === "idle" && !sheetUp && !decision;
+  // The map stays where it is when a bubble comes or goes: only the symbols count, and the unicorn's question while it is open.
+  const controls = bottomPad + CREDITS + CONTROLS;
+  // The unicorn's question and trip dim the map around its ground (design/places map 29, 30).
+  const petDims = petOpen && !!(petMarks?.targets.length || petMarks?.away.length);
+  const veiled = choosing || asking;
+  const dark = veiled || petDims || model.mode === "paused";
 
   return (
     <View testID="map-home" style={styles.home} onLayout={(e) => setHomeHeight(e.nativeEvent.layout.height)}>
@@ -636,20 +573,7 @@ export default function MapHome() {
             model.mode === "recording" &&
             (signal.state === "weak" || signal.state === "lost")
           }
-          insets={petOpen ? {
-            top: showHud ? chromeTop : insets.top + 70,
-            bottom: petCover + 8,
-            attribution: petCover + 10,
-          } : {
-            top: chromeTop,
-            bottom: Math.max(controlsHeight + 8, sheetCover),
-            // 05: the attribution bar ends 43 pt above the action.
-            // 05: 43 pt above the action. 09 to 12: 10 pt above the sheet, whose negative margin
-            // cancels `bottomPad`.
-            // Review 08: the credit line ends 6 pt above the lower edge, under Play.
-            attribution: compactCredit ? bottomPad - 6 : lowerHeight + bottomPad + (sheetUp ? 10 : 43),
-            compact: compactCredit,
-          }}
+          insets={{ top: chromeTop, bottom: petOpen ? controls + PET_BUBBLE : Math.max(controls + 8, sheetCover) }}
           recenter={recenter + idle.openings}
           focus={focus}
           pixel={pixel}
@@ -663,14 +587,11 @@ export default function MapHome() {
         />
       </View>
 
-      {/* design/journeys 05: a navy band under the status bar and a fade into navy above the tabs. */}
-      <View pointerEvents="none" style={[styles.statusBand, { height: insets.top }]} />
-      {/* Review 08: the map document draws the idle fade under its credit line. */}
-      {compactCredit || petOpen ? null : <View pointerEvents="none" style={styles.fade} />}
+      {path === "/" ? <StatusBar style={dark ? "light" : "dark"} /> : null}
 
-      <View style={[styles.top, { top }]} pointerEvents="box-none">
+      <View style={[styles.top, { top: boxTop }]} pointerEvents="box-none">
         {showChip ? (
-          <Appear rise={-8} style={styles.playerChip}>
+          <Appear rise={-8} style={styles.level}>
             <Tap
               press="control"
               testID="map-player-chip"
@@ -682,8 +603,8 @@ export default function MapHome() {
                 router.push("/standing-peek");
               }}
             >
-              <PlayerChip
-                portrait={faceSprite(look)}
+              <MapLevelBox
+                portrait={portraitSprite(look)}
                 level={profile.kind === "ready" ? profile.level : null}
                 confirmedXp={profile.kind === "ready" ? profile.confirmedXp : 0}
                 levelStartXp={profile.kind === "ready" ? profile.levelStartXp : 0}
@@ -692,51 +613,64 @@ export default function MapHome() {
             </Tap>
           </Appear>
         ) : null}
-        {/* Goals opens from here (decided 24 December 2026); it hides and returns with the chip. */}
-        {showChip ? (
-          <Appear rise={-8} style={styles.goals}>
-            <MapGoalsPill testID="map-goals" ready={goalsReady} onPress={() => router.push("/goals")} />
-          </Appear>
-        ) : null}
         {showReset && season?.endsAt ? (
-          <Appear rise={-8} style={[styles.reset, showChip && styles.resetBeside]}>
-            <MapCountdownPill
-              label={ground.stale || season.endsAt <= frontier.now
-                ? "Refreshing territory"
-                : `Reset in ${countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ")}`}
-              accessibilityHint="Opens the season"
-              onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "season" } })}
-            />
+          <Appear rise={-8} style={styles.reset}>
+            {(() => {
+              const refreshing = ground.stale || season.endsAt <= frontier.now;
+              const time = countdownText(season.endsAt - frontier.now).replace(/ 0(?=\d)/, " ");
+              return (
+                <MapCountdownBox testID="map-countdown" value={refreshing ? "Refreshing" : time} label={refreshing ? "Refreshing territory" : `Reset in ${time}`}
+                  accessibilityHint="Opens the season"
+                  onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "season" } })} />
+              );
+            })()}
           </Appear>
         ) : null}
         {showHud ? (
-          <>
-            <Appear rise={-12} style={styles.hud}>
-              <MapHud
-                testID="map-hud"
-                distance={distance}
-                activeTime={activeTime}
-                status="walk"
-                statusLabel={modeLabel(shownMode)}
-                activityIcon={MODE_ICON[shownMode]}
-              />
-            </Appear>
-          </>
+          <Appear rise={-12} style={styles.hud}>
+            <MapHud testID="map-hud" distance={distance} activeTime={activeTime} mode={shownMode} modeLabel={modeLabel(shownMode)}
+              gps={model.gps ? { bars: GPS_BARS[model.gps.state] ?? 0, label: model.gps.label } : null} />
+          </Appear>
+        ) : null}
+        {showGoals ? (
+          <Appear key={showHud ? "adventure" : "idle"} rise={-8} style={[styles.goals, { top: showChip ? 46 : 60 }]}>
+            <MapGoals testID="map-goals" ready={goalsReady} onPress={() => router.push("/goals")} />
+          </Appear>
         ) : null}
       </View>
 
-      <View
-        style={[styles.bottom, { paddingBottom: bottomPad }]}
-        pointerEvents="box-none"
-        onLayout={onControlsLayout}
-      >
-        <View
-          // This view and the unicorn's button stay mounted: focus returns to that button when its sheet closes.
-          style={[styles.side, compactCredit && styles.sideOverCredit, sheetUp && (firstMap ? styles.sideOverFirst : styles.sideOverSheet), !showSide && styles.hidden]}
-          pointerEvents={showSide ? "box-none" : "none"}
-        >
-          {showPet ? (
-            <View style={styles.petPlace}>
+      {choosing ? <View style={[StyleSheet.absoluteFill, styles.veil]} /> : null}
+      <View style={[styles.bottom, { paddingBottom: bottomPad }]} pointerEvents="box-none">
+        <View pointerEvents="box-none">
+          {asking ? <View style={styles.controls} /> : petOpen ? (
+            <PetTripSheet trip={petTrip} recording={underway} />
+          ) : choosing ? (
+            <Appear testID="mode-chooser">
+              <MapTalk face={portraitSprite(look)} title="How are you moving?" body="You can’t change it until you finish." />
+              <View style={styles.modes}><ModeChoices selected={startMode} defaultMode={defaultMode} onSelect={setChosen} /></View>
+              <SymbolRow style={styles.controls}>
+                <MapSymbol testID="mode-cancel" symbol="cross" label="Cancel" onPress={() => {
+                  setChoosing(false);
+                  setChosen(null);
+                }} />
+                <MapSymbol testID="begin-adventure" symbol="play" label={startLabel[startMode]} disabled={!canStart} onPress={() => void beginAdventure(startMode)} />
+              </SymbolRow>
+            </Appear>
+          ) : (
+            <View testID={moment.testID} pointerEvents="box-none">
+              {moment.title ? (
+                <Appear key={`${moment.testID}:${moment.bubbleID ?? ""}`} rise={6} style={showSide && styles.besideSymbols} pointerEvents="none">
+                  <MapTalk testID={moment.bubbleID} title={moment.title} body={moment.body} bodyTestID={moment.bodyTestID} big={moment.big} alert={moment.big && model.mode !== "paused"}
+                    aside={moment.aside} asideLabel={moment.asideLabel}
+                    face={moment.looking ? <Breathe><MapImage source={portraitSprite(look)} width={42} height={42} /></Breathe> : portraitSprite(look)} />
+                </Appear>
+              ) : null}
+              {model.mode === "recovery" ? moment.actions : <SymbolRow style={styles.controls}>{moment.actions}</SymbolRow>}
+            </View>
+          )}
+          {/* The unicorn's button stays mounted: focus returns to it when its question closes. */}
+          <View style={[styles.petPlace, !showSide && styles.hidden]} pointerEvents="box-none">
+            {showPet ? (
               <MapPetButton
                 ref={petButton}
                 testID="map-pet"
@@ -748,157 +682,34 @@ export default function MapHome() {
                     : `Unicorn. ${leftLabel(petTrip.left)}. Send it to capture around you`}
                 onPress={() => void openPet()}
               >
-                <PetImage art="face" cell={petTrip.waiting || petTrip.away ? 1.74 : 1.9} />
+                <PetImage art="face" cell={1.74} />
               </MapPetButton>
+            ) : null}
+          </View>
+          {showSide ? (
+            <View style={styles.sideButtons} pointerEvents="box-none">
+              <MapSymbol
+                symbol="style"
+                label={pixel ? "Map style: pixel. Switch to standard map" : "Map style: standard. Switch to pixel map"}
+                testID="map-style"
+                onPress={() => setMapStyle(pixel ? "standard" : "pixel")}
+              />
+              <MapSymbol
+                symbol="locate"
+                label={point ? "Recenter on your position" : "Recenter the map"}
+                testID="map-recenter"
+                onPress={() => {
+                  clearMapFocus();
+                  setRecenter((value) => value + 1);
+                  // Recenter works without an adventure; without permission it explains and asks.
+                  if (!point && !idle.granted) void idle.askToLocate();
+                }}
+              />
             </View>
           ) : null}
-          {/* A new key each time the buttons come back, so they fade in where the sheet left them room. */}
-          <Appear key={showSide ? "shown" : "hidden"} rise={0} style={styles.sideButtons} pointerEvents="box-none">
-          <MapRoundButton
-            icon="layers"
-            accessibilityLabel={
-              pixel
-                ? "Map style: pixel. Switch to standard map"
-                : "Map style: standard. Switch to pixel map"
-            }
-            testID="map-style"
-            onPress={() => {
-              haptics.selection();
-              setMapStyle(pixel ? "standard" : "pixel");
-            }}
-          />
-          <MapRoundButton
-            icon="locate"
-            accessibilityLabel={
-              point ? "Recenter on your position" : "Recenter the map"
-            }
-            testID="map-recenter"
-            onPress={() => {
-              clearMapFocus();
-              setRecenter((value) => value + 1);
-              // Recenter works without an adventure; without permission it explains and asks.
-              if (!point && !idle.granted) void idle.askToLocate();
-            }}
-          />
-          </Appear>
         </View>
-        <View
-          style={[styles.lower, compactCredit && styles.lowerOverCredit, petOpen && styles.hidden]}
-          pointerEvents="box-none"
-          onLayout={(e) => setLowerHeight(e.nativeEvent.layout.height)}
-        >
-          {decision ? (
-            <DecisionSheet testID={decision.testID} title={decision.title} body={decision.body} bottom={bottomPad}>
-              {decision.actions}
-            </DecisionSheet>
-          ) : null}
-          {idleControls &&
-            (choosing && !decision ? (
-              <ModeChooser
-                testID="mode-chooser"
-                bottom={bottomPad}
-                selected={startMode}
-                defaultMode={defaultMode}
-                onSelect={setChosen}
-                onBegin={() => void beginAdventure(startMode)}
-                onCancel={() => {
-                  setChoosing(false);
-                  setChosen(null);
-                }}
-                disabled={!canStart}
-              />
-            ) : decision ? null : firstMap ? (
-              <View testID="first-map" style={[styles.firstMap, { marginBottom: -bottomPad, paddingBottom: bottomPad + 2 }]}>
-                <AppText variant="firstMapTitle" align="center" accessibilityRole="header" style={styles.firstMapTitle}>
-                  Move to lift the fog
-                </AppText>
-                <AppText variant="firstMapLine" tone="textSecondary" align="center" style={styles.firstMapLine}>
-                  Places you discover stay visible.
-                </AppText>
-                {playButton(styles.firstMapPlay)}
-              </View>
-            ) : (
-              playButton()
-            ))}
-          {model.mode === "searching" && !decision && (
-            // design/journeys 45: the locate icon beside "Finding GPS", then the cancel action.
-            <MapSheet testID="gps-search" bottom={bottomPad} gap={0}>
-              <View style={styles.search} testID="gps-status" accessible accessibilityRole="text">
-                <View style={styles.searchIcon}>
-                  <Breathe>
-                    <Icon name="locate" size={29} color={color.info} />
-                  </Breathe>
-                </View>
-                <View style={styles.searchText}>
-                  <AppText variant="statusHeading" numberOfLines={1} style={styles.searchTitle}>
-                    Finding GPS
-                  </AppText>
-                  <AppText variant="explanation" tone="textSecondary" style={styles.searchBody}>
-                    {model.gps?.label ?? "Recording hasn’t started."}
-                  </AppText>
-                </View>
-              </View>
-              <Button
-                variant="secondary"
-                label="Cancel GPS search"
-                style={[styles.sheetAction, styles.searchCancel]}
-                onPress={() => dispatch({ type: "cancel" })}
-              />
-            </MapSheet>
-          )}
-          {model.mode === "recording" && !decision && (
-            // design/journeys 10, 11, M01, M02: the GPS line, then the weak-signal message or the
-            // loop guidance, then Pause and Finish.
-            <MapSheet testID="adventure-recording" bottom={bottomPad} gap={0}>
-              {rateSheet ? (
-                // design/journeys M15, M16: a run or ride with good GPS leads with its pace or speed.
-                <>
-                  <AppText variant="sectionLabel" tone="textSuccess" testID="gps-status" numberOfLines={1}
-                    accessibilityLabel={model.gps?.label} style={styles.rateKicker}>
-                    {"Recording   /   GPS good"}
-                  </AppText>
-                  <View style={styles.rateRow} testID="mode-rate" accessible accessibilityRole="text"
-                    accessibilityLabel={`${rateName}, ${rate ? rate.value : "not yet"}`}>
-                    <AppText variant="recordingRate">{rateName}</AppText>
-                    <View style={styles.rateRule} />
-                    <AppText variant="recordingRate" style={tabular}>{rate ? rate.value.replace(" /km", " / km") : "—"}</AppText>
-                  </View>
-                </>
-              ) : (
-              <>
-              <SheetStatusLine
-                testID="gps-status"
-                tone={model.gps?.state === "good" && !sheetNotice ? "good" : "warning"}
-                label={sheetNotice?.title ?? model.gps?.label ?? ""}
-              />
-              {sheetNotice ? (
-                <View style={styles.message} testID="map-notice">
-                  <AppText variant="sheetMessage" style={styles.messageText}>
-                    {sheetNotice.body}
-                  </AppText>
-                </View>
-              ) : guidance ? (
-                <View testID={GUIDANCE_ID[guidance.kind]} accessible accessibilityLabel={`${guidance.headline}. ${guidance.detail}`}>
-                  <AppText variant="statusHeading" numberOfLines={1} adjustsFontSizeToFit style={styles.guideHeadline}>
-                    {guidance.headline}
-                  </AppText>
-                  <AppText variant="rowDetail" tone="textSecondary" numberOfLines={1} style={styles.guideDetail}>
-                    {guidance.detail}
-                  </AppText>
-                </View>
-              ) : null}
-              </>
-              )}
-              {actionRow(
-                pauseButton,
-                rateSheet ? styles.rateActions : sheetNotice || guidance ? styles.recordingActions : styles.recordingActionsAlone,
-              )}
-            </MapSheet>
-          )}
-          {decision && model.mode !== "paused" ? null : panel}
-        </View>
+        <View style={styles.credits}><MapCredits pixel={pixel} onDark={dark} /></View>
       </View>
-      {petOpen ? <PetTripSheet trip={petTrip} recording={underway} onHeight={setPetSheet} /> : null}
       {!petOpen && needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
         <FirstCaptureSheet name={displayName} onDone={markExplained} />
       )}
@@ -908,90 +719,23 @@ export default function MapHome() {
 
 const styles = StyleSheet.create({
   home: { flex: 1, backgroundColor: color.background },
-  statusBand: { position: "absolute", top: 0, left: 0, right: 0, backgroundColor: color.background },
-  // Frame y 633 to 744: clear to navy, ending where the tab bar begins.
-  fade: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 114,
-    backgroundImage: `linear-gradient(180deg, ${color.background}00, ${color.background})`,
-  },
-  top: { position: "absolute", left: 16, right: 16, gap: 10 },
-  // design/journeys 05: the chip at 14 pt and the countdown at 16 pt below the safe area, 16 and 17 pt in.
-  reset: { alignSelf: "flex-end", marginTop: 12, marginRight: -1 },
-  // Beside the level chip: the chip keeps its place top left and the countdown stays top right.
-  resetBeside: { position: "absolute", right: -1, top: 12, marginTop: 0 },
-  playerChip: { alignSelf: "flex-start", marginTop: 10 },
-  goals: { alignSelf: "flex-start", marginTop: -2 },
-  bottom: { position: "absolute", left: 20, right: 20, bottom: 0, gap: 12 },
-  // 05: two 46 pt buttons 6 pt apart, 17 pt from the edge, 85 pt above the action; the
-  // attribution bar sits between them.
-  side: { flexDirection: "row", justifyContent: "flex-end", alignItems: "flex-end", marginRight: -3, marginBottom: 73 },
-  sideButtons: { gap: 6 },
-  // design/pets 06, 09: 12 pt from the edge, its circle level with the lower map button.
-  petPlace: { position: "absolute", left: -8, bottom: -4 },
-  lower: { gap: 12 },
-  // Review 08: Play at 650, 22 pt higher, with the credit line between it and the tabs; the map buttons stay put.
-  lowerOverCredit: { marginBottom: 22 },
-  sideOverCredit: { marginBottom: 51 },
-  // The dark capsules of the Map read over pale fog.
-  darkCapsule: { backgroundColor: color.surfacePanel },
-  row: { flexDirection: "row", gap: 10, marginHorizontal: -1 },
-  grow: { flex: 1 },
-  finish: { width: 129, paddingHorizontal: 14, backgroundColor: color.surfaceSheetAction },
-  notice: { marginHorizontal: -4, marginBottom: 2 },
-  sheetAction: { backgroundColor: color.surfaceSheetAction },
-  // M07: "Choose a name" 168 pt and Play 178 pt, 8 pt apart, from x 18 at y 672.
-  nameRow: { flexDirection: "row", gap: 8, marginHorizontal: -2, marginTop: -1 },
-  nameButton: { width: 168, paddingHorizontal: 12 },
-  namePlay: { flex: 1 },
+  // design/places map 01: the level 14 pt in, the season on the right, Goals under them.
+  top: { position: "absolute", left: 14, right: 14 },
+  level: { alignSelf: "flex-start" },
+  reset: { position: "absolute", right: 0, top: 0 },
+  hud: { alignSelf: "center" },
+  goals: { position: "absolute", left: -2 },
+  veil: { backgroundColor: places.map.veil },
+  bottom: { position: "absolute", left: 12, right: 12, bottom: 0 },
+  controls: { height: 80, marginTop: 8 },
+  modes: { marginTop: 22, marginBottom: 20 },
+  // The bubble ends before the map style's symbol.
+  besideSymbols: { marginRight: 56 },
+  petPlace: { position: "absolute", left: 2, bottom: 4 },
+  sideButtons: { position: "absolute", right: 0, bottom: 2, alignItems: "center", gap: 8 },
+  credits: { paddingTop: CREDITS - 16 },
   hidden: { display: "none" },
   disabled: { opacity: 0.45 },
-  // design/journeys 10: the HUD card 12 pt under the safe area.
-  hud: { marginTop: 10 },
-  // 45, 10: the map buttons end 43 pt above the sheet; the attribution bar sits between.
-  sideOverSheet: { marginBottom: 31 },
-  // M17: a navy band from 598 under the attribution, the title at 609, the line at 637 and Play at 671.
-  sideOverFirst: { marginBottom: 37 },
-  firstMap: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 11, backgroundColor: color.background },
-  firstMapTitle: { height: 26, lineHeight: 26 },
-  firstMapLine: { marginTop: 2, height: 20, lineHeight: 20 },
-  firstMapPlay: { marginTop: 14 },
-  // 45, from the handle (575): the icon at 594, "Finding GPS" 583 to 615, the line 618 to 644, the
-  // button at 673. Single lines keep a natural line height and are centred in their frame box.
-  search: { flexDirection: "row", paddingLeft: 3 },
-  searchIcon: { width: 29, height: 29, marginTop: 19 },
-  searchText: { flex: 1, marginLeft: 17 },
-  searchTitle: { marginTop: 8, height: 32, lineHeight: 32 },
-  searchBody: { marginTop: 7, marginBottom: 4, lineHeight: 18 },
-  searchCancel: { marginTop: 29 },
-  // 10 and M02, from the status line (608): the headline 613 to 642, the detail 643 to 665, the
-  // buttons at 673. 11 and M01: the message centred in 611 to 666.
-  guideHeadline: { marginTop: 5, height: 29, lineHeight: 29 },
-  guideDetail: { marginTop: 1, height: 22, lineHeight: 22 },
-  message: { marginTop: 3, marginBottom: -1, minHeight: 55, justifyContent: "center" },
-  messageText: { lineHeight: 19 },
-  recordingActions: { marginTop: 8 },
-  recordingActionsAlone: { marginTop: 16 },
-  // M15, M16: the kicker at 590, the rate at 620 (35 pt line), Pause and Finish at 673.
-  rateKicker: { marginTop: 7, height: 18, lineHeight: 18 },
-  rateRow: { marginTop: 12, height: 35, flexDirection: "row", alignItems: "center", gap: 10 },
-  rateRule: { width: 1, height: 22, backgroundColor: color.textPrimary, opacity: 0.52 },
-  rateActions: { marginTop: 18 },
-  // 46, from the handle (497): "Paused" 522 to 551, the note centred in 560 to 636, the buttons at 673.
-  stoppedHead: { flexDirection: "row", alignItems: "center", height: 29, marginTop: 25, paddingHorizontal: 2 },
-  stoppedTitle: { flex: 1, lineHeight: 29 },
-  stoppedAside: { lineHeight: 29 },
-  stoppedBody: { marginTop: 9, minHeight: 76, justifyContent: "center", paddingHorizontal: 2, gap: 8 },
-  note: { lineHeight: 18 },
-  stoppedActions: { marginTop: 37 },
-  // 12, from the handle (414): the title 433 to 475, the line 481 to 510, the figures 525 to 592,
-  // the button at 606 and the discard action 675 to 719.
-  recoveryTitle: { marginTop: 19, height: 42, lineHeight: 42, marginHorizontal: -4 },
-  recoveryNote: { marginTop: 11.5, marginBottom: 5.5, lineHeight: 18 },
-  recoveryFigures: { marginTop: 15, marginHorizontal: -4, minHeight: 67 },
-  save: { marginTop: 14 },
-  discard: { minHeight: 44, marginTop: 15, marginBottom: 8, justifyContent: "center" },
+  recovery: { alignItems: "center", gap: 14, marginTop: 14 },
+  discard: { minHeight: 38, justifyContent: "center", paddingHorizontal: 20 },
 });

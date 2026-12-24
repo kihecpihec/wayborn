@@ -249,6 +249,8 @@ not a prerequisite for implementing this visual direction. Source: `design/DESIG
 7. **Area and places.** Places (H3 resolution-11 cells) for counts and XP, area for
    headlines and totals. Round to the nearest 100 m²; m² below 10,000 m², otherwise
    hectares with one decimal. Zero new places reads "No new ground this time".
+   **Amended 24 December 2026 (Ismar):** ground is a number of cells everywhere ("14 cells"), never m² or
+   hectares. The unicorn captures cells too. Only the capture limits still name an area ("4 km²").
 8. **Passwords and codes.** At least 8 characters; 6-digit email codes; two-step
    recovery; resend with a visible cooldown and server rate limiting.
 9. **Display names.** Usernames are unique, changeable and moderated in-game display

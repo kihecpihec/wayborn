@@ -172,7 +172,7 @@ test('NAV-01: cancelling the finish confirmation keeps an active walk recording'
   await sheet.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(sheet).toHaveCount(0);
   // Still recording: the walk was neither paused nor finished by opening and cancelling.
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
@@ -184,7 +184,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   await stubGps(page, 'stream');
   await register(page);
   await pressStart(page);
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   // The Map shows its own controls, never the banner.
   await expect(banner(page, 'Map')).toHaveCount(0);
   let previous = 0;
@@ -207,7 +207,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   await page.getByRole('tab', { name: 'Map', exact: true }).click();
   // Same adventure, still recording: never paused, finished or saved by a tab switch.
   await expect(home(page).getByRole('button', { name: 'Pause', exact: true })).toBeVisible();
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(banner(page, 'Map')).toHaveCount(0);
   const distance = async () => Number.parseFloat((await hudTotals(page)).split('|')[0]);
   const before = await distance();

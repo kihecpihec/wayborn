@@ -41,11 +41,12 @@ export function record({ sqlite, account }: Phone, n: number, { mode, at, minute
     id, status: "accepted", schema: "wayborn.expedition.v1", mode, rulesVersion: rules, xpRulesVersion: "test", distanceM: meters, acceptedSamples: 18, rejectedSamples: {},
     newCellCount: 12, revisitedCellCount: 0, xpAwarded: state.xp, totals: { xp: 17_705, level: 19, discoveredCells: 900 }, startedAt: at, finishedAt: end, receivedAt: end, finalizedAt: end, cursor: n,
   };
-  run("INSERT INTO confirmed_result (account_id, walk_id, cursor, result_json) VALUES (?, ?, ?, ?)", account, id, n, JSON.stringify(result));
-  if (!captured) return;
   // The ground inside the drawn loop.
   const step = (meters / walked(LOOP)) / 111_320;
-  const cells = polygonToCells(LOOP.map(([x, y]) => [46 - y * step, 14.5 + (x * step) / Math.cos((46 * Math.PI) / 180)]), 11);
+  const cells = captured ? polygonToCells(LOOP.map(([x, y]) => [46 - y * step, 14.5 + (x * step) / Math.cos((46 * Math.PI) / 180)]), 11) : [];
+  if (captured) result.capture = { rules: "capture-rules-v1", status: "captured", loops: 1, cells: cells.length, takenCells: cells.length, fromRivals: [], rejected: {}, xp: 0 };
+  run("INSERT INTO confirmed_result (account_id, walk_id, cursor, result_json) VALUES (?, ?, ?, ?)", account, id, n, JSON.stringify(result));
+  if (!captured) return;
   run("INSERT INTO confirmed_capture (account_id, walk_id, cells_json) VALUES (?, ?, ?)", account, id, JSON.stringify(cells));
 }
 /** That many days back, at a time of day. */

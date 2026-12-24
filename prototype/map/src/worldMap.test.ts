@@ -10,7 +10,7 @@ import { mapScreen, PAUSE_NOTE, recordingGuidance, type MapScreenInput } from ".
 import { fixFromLocation } from "./location/locationFix.ts";
 import { worldPresenceSprite } from "./map/mapSprites.ts";
 import { adventureBanner } from "./navigation/adventureBannerModel.ts";
-import { discoveryHeadline, formatArea, levelBounds, placesArea } from "./progressDisplay.ts";
+import { cellsOf, discoveryHeadline, formatCells, levelBounds } from "./progressDisplay.ts";
 import { nextTrail, segmentsFromSamples } from "./adventure/trail.ts";
 
 // Expected values are written by hand from the M2 design package and D07 / D17.
@@ -68,8 +68,8 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
   assert.deepEqual(weak.gps, { state: "weak", label: "Weak GPS while recording" });
   assert.deepEqual(weak.notice, {
     kind: "weak-gps",
-    title: "Weak GPS while recording",
-    body: "Move to open sky. Missing distance won’t count.",
+    title: "Weak GPS. Find open sky.",
+    body: "Missing distance won’t count.",
   });
   const lost = mapScreen({ ...base, phase: "active", signal: "lost" });
   assert.equal(lost.mode, "recording");
@@ -108,7 +108,7 @@ test("M2-06: a pending adventure shows its estimate separately from confirmed XP
   const m = resultModel({ ...input, entry: { state: { state: "pending" } }, estimatedPlaces: 6, progress: { xp: 7480, level: 12 } });
   assert.equal(m.kind, "pending");
   if (m.kind !== "pending") return;
-  assert.equal(m.headline, "1.3 ha newly discovered");
+  assert.equal(m.headline, "6 new places");
   assert.equal(m.detail, "6 places");
   assert.equal(m.xpLabel, "≈ +60 XP");
   assert.deepEqual(m.sync, { state: "waiting", label: "Saved on this device · waiting to sync" });
@@ -123,7 +123,7 @@ test("M2-07: the confirmed result replaces the estimate and explains a smaller c
   });
   assert.equal(m.kind, "confirmed");
   if (m.kind !== "confirmed") return;
-  assert.equal(m.headline, "1.1 ha newly discovered");
+  assert.equal(m.headline, "5 new places");
   assert.equal(m.detail, "5 places");
   assert.equal(m.xp, 50);
   assert.equal(m.level.estimatedXp, 0);
@@ -141,9 +141,10 @@ test("M2-08 and M2-10: rejection keeps its reason; clock_ahead shows the clock c
   assert.equal(unknown.kind === "pending" && unknown.headline, "New ground pending");
 });
 
-test("area and level display (decision 15, D07 trial schedule)", () => {
-  assert.equal(formatArea(placesArea(4)), "8,600 m²");
-  assert.equal(formatArea(placesArea(6)), "1.3 ha");
+test("ground is counted in cells, and level bounds follow the D07 trial schedule", () => {
+  assert.deepEqual([0, 1, 14, 1204].map(formatCells), ["0 cells", "1 cell", "14 cells", "1,204 cells"]);
+  // The server sends 2,150 m² for each cell, so the count comes back exactly.
+  assert.deepEqual([0, 2150, 7 * 2150, 1204 * 2150].map(cellsOf), [0, 1, 7, 1204]);
   assert.equal(discoveryHeadline(0), "No new ground this time");
   assert.deepEqual(levelBounds(1), { start: 0, end: 100 });
   assert.deepEqual(levelBounds(13), { start: 7800, end: 9100 });
@@ -267,30 +268,30 @@ test("Confirmed loop splits the server total without counting capture twice", ()
   }
 });
 
-test("the pause note says what a pause costs and how to keep a loop joined (D22 amendment 2)", () => {
-  // Astra's UX audit: state the consequence in one short sentence; the numbers match the capture rules.
-  assert.equal(PAUSE_NOTE, "Movement won’t count. Resume within 15 m of this spot to keep your loop connected.");
+test("the pause note says how to keep a loop joined (D22 amendment 2, design/places map 09)", () => {
+  // The numbers match the capture rules.
+  assert.equal(PAUSE_NOTE, "Go on within 15 m of here and your loop stays connected.");
   assert.ok(PAUSE_NOTE.length <= 100, "stays a short note");
 });
 
 test("the recording sheet guides with the loop, then the closed capture, then new places (design/journeys 10, M02, M10)", () => {
-  const none = { openLoop: null, capturedM2: 0, places: 0 };
-  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 32.6, areaM2: 8_660 } }), {
+  const none = { openLoop: null, captured: 0, places: 0 };
+  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 32.6, cells: 4 } }), {
     kind: "close-loop",
-    headline: "33 m to close your loop",
-    detail: "About 8,700 m² to capture",
+    headline: "33 m to close your loop!",
+    detail: "About 4 cells to capture",
   });
   // With ground already enclosed, the next loop still guides while the estimate keeps the total so far.
-  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 12, areaM2: 24_000 }, capturedM2: 9_000 }), {
+  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 12, cells: 11 }, captured: 5 }), {
     kind: "capture",
-    headline: "12 m to close your loop",
-    detail: "Estimated capture of 9,000 m²",
+    headline: "12 m to close your loop!",
+    detail: "About 5 cells so far",
   });
-  assert.equal(recordingGuidance({ ...none, openLoop: { distanceM: 12, areaM2: 24_000 } })?.detail, "About 2.4 ha to capture");
-  assert.deepEqual(recordingGuidance({ ...none, capturedM2: 8_712 }), {
+  assert.equal(recordingGuidance({ ...none, openLoop: { distanceM: 12, cells: 11 } })?.detail, "About 11 cells to capture");
+  assert.deepEqual(recordingGuidance({ ...none, captured: 1 }), {
     kind: "capture",
-    headline: "Loop closed",
-    detail: "Estimated capture of 8,700 m²",
+    headline: "Loop closed!",
+    detail: "About 1 cell to capture",
   });
   // design/journeys M10: places stay an estimate until the walk is confirmed.
   assert.deepEqual(recordingGuidance({ ...none, places: 12 }), {
@@ -321,7 +322,7 @@ test("decision sheets carry the copy and actions of design/journeys M04, M08, E0
     { title: save.title, body: save.body, action: save.action },
     {
       title: "Couldn’t save your run",
-      body: "Your recorded data is kept. Retry saving before leaving this session.",
+      body: "Your recorded data is kept. Try again before you leave.",
       action: { label: "Try again", id: "retry-save" },
     },
   );
@@ -355,16 +356,16 @@ test("the map document reports its basemap state so the Map can say it is unavai
   assert.equal(tilesState("wayborn-ready"), null);
 });
 
-test("design/journeys 29: a confirmed capture states its area for the Captured figure", async () => {
+test("design/journeys 29: a confirmed capture states its cells for the Captured figure", async () => {
   const { confirmedCaptureLine, pendingCaptureLine } = await import("./territory/captureSummary.ts");
   const base = { rules: "capture-rules-v2" as const, loops: 1, cells: 10, fromRivals: [], rejected: {}, xp: 70 };
-  const taken = confirmedCaptureLine({ ...base, status: "captured", takenCells: 10 }, undefined);
-  // Ten places of about 0.1 ha each: the figure is the area, never the XP.
-  assert.ok(taken.areaM2 && taken.areaM2 > 0);
-  assert.equal(taken.headline.startsWith(formatArea(taken.areaM2)), true);
-  const none = confirmedCaptureLine({ ...base, status: "none", takenCells: 0, xp: 0 }, undefined);
-  assert.equal(none.areaM2, undefined);
-  const held = confirmedCaptureLine({ ...base, status: "captured", takenCells: 0, xp: 0 }, undefined);
-  assert.equal(held.areaM2, undefined);
-  assert.equal(pendingCaptureLine({ cells: [], rejected: {} }, []).areaM2, undefined);
+  const taken = confirmedCaptureLine({ ...base, status: "captured", takenCells: 10 });
+  // The figure is the ground, never the XP.
+  assert.equal(taken.cells, 10);
+  assert.equal(taken.headline, "10 cells captured");
+  const none = confirmedCaptureLine({ ...base, status: "none", takenCells: 0, xp: 0 });
+  assert.equal(none.cells, undefined);
+  const held = confirmedCaptureLine({ ...base, status: "captured", takenCells: 0, xp: 0 });
+  assert.equal(held.cells, undefined);
+  assert.equal(pendingCaptureLine({ cells: [], rejected: {} }, []).cells, undefined);
 });

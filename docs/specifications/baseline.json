@@ -376,7 +376,7 @@
       ]
     },
     "ACTIVITY": {
-      "digest": "b7fc63342f7dd7b2b7318fa8cfccabde2eee090db238afc05f550823aeaed8b7",
+      "digest": "8f190194c1bdff17f95d531c5d34cc0d43707c1c32f5165e620973669419369d",
       "status": "planned",
       "scenarios": [
         "ACTIVITY-01",
@@ -487,7 +487,7 @@
       ]
     },
     "PROGRESS": {
-      "digest": "2ccb0558631d1e4ac8663b2d8f29eff1d86454d5f1f2753c2bdc37c960dcb738",
+      "digest": "9fa1b21a62f82414be328905980052ae7966f7991d02c7c3968488478d0ddecc",
       "status": "planned",
       "scenarios": [
         "PROGRESS-01",

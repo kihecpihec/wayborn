@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROWS = {
+    "map": [("Before an adventure", 1, 4), ("On an adventure", 5, 11), ("When something is in the way", 12, 18), ("Sending your adventure", 19, 26), ("The unicorn’s trip", 27, 29)],
     "goals": [("The board", 1, 11), ("One note, collecting and history", 12, 19), ("Mastery and Trials", 20, 24)],
     "profile": [("Your camp", 1, 8), ("Level, records and achievements", 9, 15), ("Your tent, chest and unicorn", 16, 24), ("No guild, and naming the unicorn", 25, 27), ("Shop on the Profile", 28, 28), ("Pick what is on your shelf", 29, 34)],
     "activity": [("Your journal", 1, 10), ("Friends", 11, 18), ("Inbox and other players’ camps", 19, 26)],

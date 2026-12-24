@@ -856,7 +856,7 @@ Goal: Make every completed activity understandable and reviewable.
 
 Rules:
 
-- Cards use confirmed capture geometry, area, duration, mode and reward result.
+- Cards use confirmed capture geometry, number of cells, start, end, active time, mode and reward result.
 - Area is derived from the union of confirmed cells, not a bounding box.
 - Preserve historical snapshots after later takeovers/reset; mark pending results clearly.
 - Private by default; zone images are drawn on the owner's device from their own confirmed cells, with no route, endpoint or image URL. Sharing and audiences arrive with M6.
@@ -867,7 +867,7 @@ Dependencies: SYNC, CLAIM, PROGRESS.
 
 Acceptance scenarios:
 
-- **ACTIVITY-01** (integration): Given A confirmed irregular capture; when open its activity card; then image depicts the confirmed cell union with its area and active/elapsed duration clearly labeled.
+- **ACTIVITY-01** (integration): Given A confirmed irregular capture; when open its activity card; then image depicts the confirmed cell union with its number of cells, and the start, the end, the active time and the paused time clearly labeled.
 - **ACTIVITY-02** (ui): Given That territory is later lost or reset; when open the old card; then preserve historical capture and label current ownership separately.
 - **ACTIVITY-03** (integration): Given Another signed-in player; when request the capture data behind a player's zone image; then deny access; no image file or URL exists.
 
@@ -1098,9 +1098,9 @@ Rules:
 - Show confirmed XP and level using the approved versioned schedule.
 - Pending rewards remain separate; account data is private and recoverable on a second device.
 - Basic private history can exist without capture cards, coins or cosmetics.
-- Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP and as area for headlines and lifetime totals (D17). Confirmed area derives from the server's confirmed cell count. Area rounds to the nearest 100 square metres, shows square metres below 10,000 and hectares with one decimal from 10,000. Zero new places reads 'No new ground this time'. Which other surfaces use area or places is open.
+- Discovery is shown as places (1 place = 1 H3 resolution-11 cell) for counts and XP. Ground that is held, captured or explored in total is shown as a number of cells everywhere, never as square metres or hectares (Ismar, 24 December 2026, amending D17 item 7): '1 cell', '14 cells', '1,204 cells'. The server's areas are 2,150 square metres for each cell, so the count is exact. Zero new places reads 'No new ground this time'. Capture limits keep their area ('4 km²').
 - The level bar fills by (confirmed total - level start) / (next level start - level start); pending XP is shown only as a separate estimate and is never added to the confirmed fill.
-- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime discovered area and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05).
+- M2 Profile (coin-free, requested by Ismar on 8 December 2026 for plan step 8; no coin-free design exists, A-40): the level, the XP bar and its labels, lifetime explored cells and places, completed adventures and confirmed distance come only from the server-confirmed progress cached for the signed-in account. Adventures waiting to sync appear as a separately labelled estimate ('≈', Nunito) and never change a confirmed value. Without durable storage, before the first progress download of a fresh device, or when stored progress cannot be read, Profile says so instead of showing zero totals as confirmed. No coins, cosmetics, display name, territory or achievements before their milestones; from M3 Profile also shows the specialization (SPECIALIZATION-05).
 
 End result: A durable confirmed profile total and private expedition result history.
 
@@ -1110,9 +1110,9 @@ Acceptance scenarios:
 
 - **PROGRESS-01** (integration): Given A walk finished offline and restored after restart; when reconnect and retry submission; then show one confirmed reward and one private expedition entry.
 - **PROGRESS-02** (integration): Given Confirmed progress on one device; when sign in on a second device; then show the same confirmed XP and history without needing a new local walk.
-- **PROGRESS-03** (domain): Given Discovered areas of 2,150, 8,600, 9,940, 9,960 and 12,900 square metres, and an adventure with zero new places; when format them for display; then they read '2,200 m²', '8,600 m²', '9,900 m²', '1.0 ha' and '1.3 ha', and the zero-place adventure reads 'No new ground this time'.
+- **PROGRESS-03** (domain): Given Ground of 0, 2,150, 8,600, 12,900 and 2,588,600 square metres from the server, and adventures with six and with zero new places; when format them for display; then it reads '0 cells', '1 cell', '4 cells', '6 cells' and '1,204 cells', and the adventures read '6 new places' and 'No new ground this time'.
 - **PROGRESS-04** (ui): Given A player with 7,480 confirmed XP and a pending adventure estimated at 60 XP; when view their level progress; then they are level 12 with the bar filled from confirmed XP only (880 of 1,200 XP toward level 13), and the 60 XP estimate is shown separately.
-- **PROGRESS-05** (ui): Given Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed; when open Profile; then Profile shows Level 12, '320 XP to level 13', 3 adventures and '2.1 ha' explored, and separately that 1 adventure is waiting to sync with '≈ +60 XP'; the confirmed total '7,480 XP' is on the level screen and the confirmed distance on Statistics; no confirmed value includes the estimate.
+- **PROGRESS-05** (ui): Given Confirmed progress of 7,480 XP and 10 discovered places from three confirmed adventures of 1,000, 1,500 and 1,710 metres, plus one finished adventure waiting to sync that reveals 6 places not yet confirmed; when open Profile; then Profile shows Level 12, '320 XP to level 13', 3 adventures and '10 cells' explored, and separately that 1 adventure is waiting to sync with '≈ +60 XP'; the confirmed total '7,480 XP' is on the level screen and the confirmed distance on Statistics; no confirmed value includes the estimate.
 - **PROGRESS-06** (ui): Given A build without durable storage, a fresh device whose first progress download has not finished, and stored progress that cannot be read; when open Profile in each case; then the browser build says progress is not available here, the fresh device says it is loading (or waits for a connection when offline), the read failure offers Retry, and none of them shows level 1 or zero totals as confirmed progress.
 
 ## SPECIALIZATION: Changeable player and guild activity specialization

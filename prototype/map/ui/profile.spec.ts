@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import { register } from './accountFixture';
-import { home, map, startAdventure } from './adventure';
+import { home, startAdventure } from './adventure';
 import { stubGps } from './gps';
 
 // M2 Profile and Settings (plan steps 8 and 9). The browser build has no durable storage, so
@@ -93,13 +93,13 @@ test('MAP-06: the standard style chosen in Settings applies to the Map and survi
   await page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' }).click();
   await expect(page.getByTestId('map-display-screen').getByRole('radio', { name: 'Standard map' })).toBeChecked();
   const styleButton = home(page).getByTestId('map-style');
-  const attribution = map(page).locator('.leaflet-control-attribution');
+  const attribution = home(page).getByTestId('map-credits');
   for (const reload of [false, true]) {
     if (reload) await page.reload();
     await page.getByRole('tab', { name: 'Map', exact: true }).click();
     await expect(styleButton).toHaveAccessibleName(/standard\. Switch to pixel/);
     // The map document loads Leaflet over the network; give it longer than the default 5 s.
-    await expect(attribution).toContainText('OpenStreetMap contributors', { timeout: 20000 });
+    await expect(attribution.getByRole('link', { name: '© OpenStreetMap', exact: true })).toBeVisible({ timeout: 20000 });
     await expect(home(page).getByRole('button', { name: 'Play', exact: true })).toBeVisible();
     await expect(home(page).getByTestId('map-hud')).toHaveCount(0);
   }
@@ -122,7 +122,7 @@ test('ISOLATION-04: sign-out is not offered while an adventure records', async (
   await sheet.getByRole('button', { name: 'Go to the Map', exact: true }).click();
   await expect(sheet).toHaveCount(0);
   // Still recording on the Map, nothing finished.
-  await expect(home(page).getByText('Recording with good GPS', { exact: true })).toBeVisible();
+  await expect(home(page).getByLabel('Recording with good GPS', { exact: true })).toBeVisible();
   await expect(home(page).getByRole('button', { name: 'Finish adventure', exact: true })).toBeVisible();
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
 });

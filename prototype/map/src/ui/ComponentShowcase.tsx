@@ -11,7 +11,6 @@ import {
   AvatarIdentity,
   AvatarPortrait,
   AvatarWorldPresence,
-  PlayerChip,
 } from "./Avatar";
 import {
   Button,
@@ -23,7 +22,8 @@ import {
 import { Chip, GpsStatusChip, SyncStatusChip } from "./Chip";
 import { ActiveAdventureBanner, AdventureCard, MapNotice } from "./Discovery";
 import { haptics } from "./haptics";
-import { AdventurePanel, DiscoveryEstimateChip, MapHud } from "./WorldMap";
+import { MapHud, MapLevelBox, MapTalk } from "./WorldMap";
+import { MapSymbol, SymbolRow } from "./MapArt";
 import { AdventureResultView } from "../adventure/AdventureResult";
 import { resultModel } from "../adventure/adventureResultModel";
 import { LevelBlock } from "../profile/ProfileScreen";
@@ -137,7 +137,7 @@ const TYPE_SAMPLES: [TypographyVariant, string][] = [
   ["cardTitle", "Walk · Today, 18:20"],
   ["rowLabel", "Row label · Signika 700"],
   ["fieldValue", "traveler@example.com"],
-  ["body", "Body · ≈ 6 places · 1.3 ha"],
+  ["body", "Body · ≈ 6 places · 6 cells"],
   ["subtitle", "Private to you · synced across your devices"],
   ["caption", "Level 12 · 7,480 / 7,800 XP confirmed"],
   ["sectionLabel", "Section label"],
@@ -446,9 +446,9 @@ function Showcase() {
 
       <Section
         title="Avatar"
-        source="Player chip · Avatar / Equipped identity · World presence"
+        source="Level box · Avatar / Equipped identity · World presence"
       >
-        <PlayerChip level={12} {...LEVEL} />
+        <MapLevelBox level={12} {...LEVEL} />
         <View style={styles.rowBottom}>
           <AvatarPortrait size={40} />
           <AvatarPortrait size={60} />
@@ -502,7 +502,7 @@ function Showcase() {
           stats={[
             { icon: "route", label: "2.31 km" },
             { icon: "timer", label: "18:42 active" },
-            { icon: "place", label: "≈ 6 places · 1.3 ha" },
+            { icon: "place", label: "≈ 6 places · 6 cells" },
           ]}
           sync={{
             state: "waiting",
@@ -517,7 +517,7 @@ function Showcase() {
           stats={[
             { icon: "route", label: "2.31 km" },
             { icon: "timer", label: "18:42 active" },
-            { icon: "place", label: "5 places · 1.1 ha" },
+            { icon: "place", label: "5 places · 5 cells" },
           ]}
           sync={{
             state: "confirmed",
@@ -597,72 +597,14 @@ function Showcase() {
         />
       </Section>
 
-      <Section title="World Map chrome" source="M2-03, M2-04, M2-14 (page 04b)">
-        <MapHud
-          distance="2.31 km"
-          activeTime="18:42"
-          status="walk"
-          statusLabel="Walk"
-        />
-        <MapHud
-          distance="2.31 km"
-          activeTime="18:42"
-          status="paused"
-          statusLabel="Paused"
-        />
-        <MapHud
-          distance="2.31 km"
-          activeTime="18:42"
-          status="stopped"
-          statusLabel="Stopped"
-        />
-        <DiscoveryEstimateChip label="6 new places · ≈ +60 XP · pending" />
-        <AdventurePanel
-          title="Adventure paused"
-          subtitle="Recording is stopped. Your trail is safe on this device."
-          stats={[
-            { value: "2.31 km", label: "Distance" },
-            { value: "18:42", label: "Active time" },
-            { value: "2:18", label: "Paused, not counted", muted: true },
-          ]}
-          info={{
-            icon: "shieldCheck",
-            text: "Pausing breaks your trail. The gap never adds distance, discovery or area.",
-          }}
-        >
-          <Button label="Resume" icon="play" onPress={() => undefined} />
-          <Button
-            variant="secondary"
-            label="Finish adventure"
-            icon="flag"
-            onPress={() => undefined}
-          />
-        </AdventurePanel>
-        <AdventurePanel
-          title="Adventure interrupted"
-          subtitle="From 18:20. Wayborn closed while it was recording."
-          stats={[
-            { value: "2.31 km", label: "Distance" },
-            { value: "18:42", label: "Active time" },
-            { value: "6", label: "New places (≈)", muted: true },
-          ]}
-          info={{
-            icon: "shieldCheck",
-            text: "Saved up to the last accepted point. The time away adds no distance, places or active time.",
-          }}
-        >
-          <Button
-            label="Finish and save"
-            icon="flag"
-            onPress={() => undefined}
-          />
-          <Button
-            variant="destructive"
-            label="Discard adventure…"
-            icon="trash"
-            onPress={() => undefined}
-          />
-        </AdventurePanel>
+      <Section title="World Map chrome" source="design/places map 01 to 09">
+        <MapHud distance="2.31 km" activeTime="18:42" mode="walk" modeLabel="Walk" gps={{ bars: 3, label: "Recording with good GPS" }} />
+        <MapTalk face={<AvatarPortrait size={42} />} title="33 m to close your loop!" body="About 14 cells to capture" />
+        <SymbolRow>
+          <MapSymbol symbol="play" label="Play" onPress={() => undefined} />
+          <MapSymbol symbol="pause" label="Pause" onPress={() => undefined} />
+          <MapSymbol symbol="finish" label="Finish adventure" onPress={() => undefined} />
+        </SymbolRow>
       </Section>
 
       <Section
@@ -676,7 +618,8 @@ function Showcase() {
               inline
               model={model}
               meters={2310}
-              seconds={1122}
+              timing={sampleTiming}
+              places={6}
               onClose={() => undefined}
               onRetry={() => undefined}
               retrying={false}
@@ -779,6 +722,8 @@ const sampleResults = [
   ],
 ] as const;
 
+const sampleTiming = { startedAt: new Date(2026, 11, 8, 9, 13).getTime(), endedAt: new Date(2026, 11, 8, 9, 35).getTime(), activeSeconds: 1122, pauseAt: 0.7 };
+
 const sampleProgress = {
   status: "ready" as const,
   progress: { cursor: 40, xp: 7480, level: 12, discoveredCells: 58 },
@@ -878,7 +823,7 @@ function SheetPreview({
           <RaisedSurface style={styles.reward}>
             <IconTile icon="compass" />
             <View style={{ flex: 1 }}>
-              <AppText variant="noticeTitle">1.3 ha newly discovered</AppText>
+              <AppText variant="noticeTitle">6 new places</AppText>
               <AppText variant="caption" tone="textSecondary">
                 6 places · pending · estimate
               </AppText>

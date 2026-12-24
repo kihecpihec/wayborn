@@ -1,7 +1,8 @@
 // The live capture preview of the adventure being recorded (D22). Provisional: the server evaluates
 // the stored samples again and is the only authority on what is captured.
 import type { ActivityMode } from "../contracts/expedition.ts";
-import { cellsToMultiPolygon } from "h3-js";
+import { cellArea, cellsToMultiPolygon, latLngToCell, UNITS } from "h3-js";
+import { PLACE_RESOLUTION } from "../progressDisplay.ts";
 import { CAPTURE_RULES, createCaptureFeed } from "../rules/capture.ts";
 import { canonicalFix } from "../discovery.ts";
 import type { Coordinate } from "../geo.ts";
@@ -13,9 +14,9 @@ export type CapturePreview = {
   cells: ReadonlySet<string>;
   /**
    * The nearest earlier point that would enclose an area if joined (the "Close the loop" hint), and
-   * the area that loop would enclose: an estimate for the recording sheet ("About 8,700 m² to capture").
+   * the cells that loop would enclose: an estimate while recording ("About 4 cells to capture").
    */
-  open: { start: Coordinate; distanceM: number; areaM2: number } | null;
+  open: { start: Coordinate; distanceM: number; cells: number } | null;
   /** Something enclosed, or about to be, is larger than one capture may be. */
   oversized: boolean;
 };
@@ -23,6 +24,10 @@ export const noCapture: CapturePreview = { loops: [], cells: new Set(), open: nu
 
 /** The "Close the loop" hint appears within this distance of closing (MAP-08). */
 export const CLOSE_HINT_M = 150;
+
+/** How many cells of the size they have here fit in this area; never "0 cells" for a loop that can be captured. */
+const cellsIn = (areaM2: number, at: Coordinate) =>
+  Math.max(1, Math.round(areaM2 / cellArea(latLngToCell(at.latitude, at.longitude, PLACE_RESOLUTION), UNITS.m2)));
 
 export function createPreviewScanner() {
   // Made by the first fix: the mode is fixed for the whole adventure (D13).
@@ -50,7 +55,7 @@ export function createPreviewScanner() {
       const hintTooLarge = hint !== null && hint.areaM2 > CAPTURE_RULES.maxAreaM2;
       return (preview = {
         ...closed,
-        open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM, areaM2: hint.areaM2 } : null,
+        open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM, cells: cellsIn(hint.areaM2, hint.start) } : null,
         oversized: hintTooLarge || (rejected.too_large ?? 0) > 0,
       });
     },

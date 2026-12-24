@@ -5,12 +5,11 @@ import type { ExpeditionResult } from "../contracts/expedition.ts";
 import type { SyncEntry, SyncProgress } from "../storage/syncStorage.ts";
 import {
   ESTIMATED_XP_PER_PLACE,
-  formatArea,
+  formatCells,
   formatDistance,
   formatPlaces,
   formatXp,
   levelBounds,
-  placesArea,
 } from "../progressDisplay";
 
 export type ProfileInput = {
@@ -52,7 +51,7 @@ export type ProfileModel =
       xpLabel: string;
       /** "320 XP to level 13" */
       remainingLabel: string;
-      /** Lifetime discovered area, "2.1 ha". */
+      /** Lifetime discovered area, "96 cells". */
       area: string;
       /** "10 places" */
       places: string;
@@ -129,8 +128,8 @@ export function profileModel(input: ProfileInput): ProfileModel {
     confirmedXp: xp,
     xpLabel,
     remainingLabel: `${grouped(Math.max(0, bounds.end - xp))} XP to level ${level + 1}`,
-    // design/journeys 53: an empty total reads "0", not "0 m²".
-    area: discoveredCells > 0 ? formatArea(placesArea(discoveredCells)) : "0",
+    // design/journeys 53: an empty total reads "0", not "0 cells".
+    area: discoveredCells > 0 ? formatCells(discoveredCells) : "0",
     places: formatPlaces(discoveredCells),
     placeCount: grouped(discoveredCells),
     adventures: results.length,

@@ -6,10 +6,10 @@ import { modeLabel, type ActivityMode } from "../activityMode.ts";
 import type { SignalState } from "../adventure/foregroundWalk";
 import type { WalkNotice } from "../adventure/useForegroundWalk";
 import type { GpsStatusState, MapNoticeKind } from "../ui/statusAppearance";
-import { formatArea } from "../progressDisplay.ts";
+import { formatCells } from "../progressDisplay.ts";
 
-/** Shown on the paused sheet. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
-export const PAUSE_NOTE = "Movement won’t count. Resume within 15 m of this spot to keep your loop connected.";
+/** Said while paused. 15 m is `CAPTURE_RULES.pausedResumeM`; a loop only joins across a pause when resumed that close. */
+export const PAUSE_NOTE = "Go on within 15 m of here and your loop stays connected.";
 
 export type MapMode =
   | "idle" // M2-01, M2-11b
@@ -109,8 +109,8 @@ function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boo
   if (signal === "weak")
     return {
       kind: "weak-gps",
-      title: "Weak GPS while recording",
-      body: "Move to open sky. Missing distance won’t count.",
+      title: "Weak GPS. Find open sky.",
+      body: "Missing distance won’t count.",
     };
   return null;
 }
@@ -164,7 +164,7 @@ function notice(mode: MapMode, input: MapScreenInput): MapNoticeModel | null {
     return {
       kind: "storage",
       title: `Couldn’t save your ${input.outing ?? "walk"}`,
-      body: "Your recorded data is kept. Retry saving before leaving this session.",
+      body: "Your recorded data is kept. Try again before you leave.",
       action: { label: "Try again", id: "retry-save" },
     };
   if (input.storage === "failed")
@@ -221,31 +221,31 @@ export type RecordingGuidance = {
 };
 
 /**
- * The line under the GPS status on the recording sheet (design/journeys 10 and M02). Estimates only:
+ * What the player’s character says while recording (design/places map 05 and 06). Estimates only:
  * the server decides what is captured and confirms XP. An open loop's distance leads because closing
  * it is the next thing the player can do; once ground is enclosed, the estimate is the total so far.
  */
 export function recordingGuidance(input: {
-  openLoop: { distanceM: number; areaM2: number } | null;
-  capturedM2: number;
+  openLoop: { distanceM: number; cells: number } | null;
+  captured: number;
   places: number;
   /** "walk", "run" or "ride" (default "walk"). */
   outing?: string;
 }): RecordingGuidance | null {
-  if (input.openLoop && input.capturedM2 > 0)
+  if (input.openLoop && input.captured > 0)
     return {
       kind: "capture",
-      headline: `${Math.round(input.openLoop.distanceM)} m to close your loop`,
-      detail: `Estimated capture of ${formatArea(input.capturedM2)}`,
+      headline: `${Math.round(input.openLoop.distanceM)} m to close your loop!`,
+      detail: `About ${formatCells(input.captured)} so far`,
     };
   if (input.openLoop)
     return {
       kind: "close-loop",
-      headline: `${Math.round(input.openLoop.distanceM)} m to close your loop`,
-      detail: `About ${formatArea(input.openLoop.areaM2)} to capture`,
+      headline: `${Math.round(input.openLoop.distanceM)} m to close your loop!`,
+      detail: `About ${formatCells(input.openLoop.cells)} to capture`,
     };
-  if (input.capturedM2 > 0)
-    return { kind: "capture", headline: "Loop closed", detail: `Estimated capture of ${formatArea(input.capturedM2)}` };
+  if (input.captured > 0)
+    return { kind: "capture", headline: "Loop closed!", detail: `About ${formatCells(input.captured)} to capture` };
   if (input.places > 0)
     return {
       kind: "places",

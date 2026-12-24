@@ -80,14 +80,14 @@ export function previewCapture(
 }
 
 const listed = (parts: string[]) => (parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : (parts[0] ?? ""));
-/** "3 open places", "2 open places and 1 of Luka’s", "1 place of Luka’s"; "3 places" while any of them is under fog. */
+/** "3 open cells", "2 open cells and 1 of Luka’s", "1 cell of Luka’s"; "3 cells" while any of them is under fog. */
 export function previewLine({ targets, open, rivals, hidden }: CapturePreview): string {
   if (hidden) {
     const known = listed(rivals.map((r) => `${r.cells} of ${r.name}’s`));
-    return `${countLabel(targets.length, "place")}${known ? `, ${known}` : ""}`;
+    return `${countLabel(targets.length, "cell")}${known ? `, ${known}` : ""}`;
   }
-  if (!open && rivals.length === 1) return `${countLabel(rivals[0].cells, "place")} of ${rivals[0].name}’s`;
-  return listed([...(open ? [countLabel(open, "open place")] : []), ...rivals.map((r) => `${r.cells} of ${r.name}’s`)]);
+  if (!open && rivals.length === 1) return `${countLabel(rivals[0].cells, "cell")} of ${rivals[0].name}’s`;
+  return listed([...(open ? [countLabel(open, "open cell")] : []), ...rivals.map((r) => `${r.cells} of ${r.name}’s`)]);
 }
 
 /** Today's trips on the server's clock: after 00:00 UTC the full number is back without asking. */
