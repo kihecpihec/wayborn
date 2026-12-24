@@ -200,7 +200,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 37 to 40 Season, reset, history and rules | `competition/Frontier.tsx`, routes `/frontier/[page]` |
 | M01 Weather, camps and motion | `scoreboard/summit.tsx`. Who stands where comes from `scoreboard/ledge.ts`. |
 
-- **Ten cells and you are on the board** ([decision](decisions/next.md), [change 0054](specifications/changes/0054-no-minimum-players.json)). The five-player minimum is gone, on the server too (`202701030001_scoreboard_everyone_qualified.sql`). Everyone sees the players who qualified, also before qualifying themselves.
+- **Ten cells and you are on the board** ([decision](decisions/next.md), [change 0054](specifications/changes/0054-no-minimum-players.json)). The five-player minimum is gone, on the server too (`202701030001_scoreboard_everyone_qualified.sql`, on the hosted server since 24 December 2026). Everyone sees the players who qualified, also before qualifying themselves.
 - **One mountain.** Standings and Leagues share one screen. The header stays where it is, and the scene behind it fades over in 300 ms.
 - **A league ledge** draws you and the players nearest to you by place, up to four. A private player stays in the list and is not drawn.
 - **Motion.** Players breathe and blink, never two at once. Mist, clouds and snow drift. If you gained a place since this phone last showed the board, you climb to it once. A new final result does the same and opens the flag. During an adventure and with Reduce Motion everything stands still.
