@@ -8,20 +8,11 @@ import { Campfire, You, nightSky } from "../activity/Campfire";
 import { FireMessage } from "../activity/FireMessage";
 import { PlaceNavHeader, PlaceScreen } from "../places/PlaceScreen";
 import { AppText, BlockHead, Button, FlatRow, TextAction, TextField, Appear, LoadingText, haptics, places } from "../ui";
-import { ago } from "./model";
+import { ago, requestMessage } from "./model";
 import { ActionMenu, OfflineNotice, PlayerPortrait, confirmRemoveFriend } from "./parts";
 import { useLoad, useSocial } from "./SocialProvider";
 import { useSafety } from "./useSafety";
-import type { SearchHit, RequestStatus } from "./types";
-
-const requestMessage: Record<RequestStatus, string> = {
-  requested: "Request sent.",
-  friends: "You are friends.",
-  not_found: "No player with that name.",
-  blocked: "You blocked this player. Unblock them in Settings first.",
-  friend_limit: "You have reached the friend limit (200).",
-  request_limit: "You have 20 requests waiting. Wait for answers or cancel some.",
-};
+import type { SearchHit } from "./types";
 
 export function FriendsScreen() {
   const router = useRouter();

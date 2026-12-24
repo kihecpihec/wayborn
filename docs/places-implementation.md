@@ -173,6 +173,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 - **Motion.** Members breathe and blink, never two at once. A new member walks in, and the wall map redraws when the ground has changed. Both compare with the last visit since the app was opened, so no other player's name is stored. During an adventure and with Reduce Motion everything stands still.
 - **Links to your own guild** open the hall, its members or its territory, never its door. Joining walks you straight into the hall.
 - Roles, limits, joining, the wait, reports, blocking and the server did not change.
+- **Adding friends.** On Members, a plus beside everyone who is not your friend yet sends a friend request ([change 0059](specifications/changes/0059-befriend-guild-members.json)). It then reads Requested. Someone who already asked you has Accept instead.
 
 ### Screens that are gone
 
@@ -187,6 +188,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | --- | --- | --- |
 | All | Title sizes, icons and the browser's tab bar | As in Goals |
 | 02 | Ground is a number of cells | [Cells everywhere](#map) |
+| 07 | A plus, Requested or Accept beside members who are not friends | Asked for by Ismar on 24 December 2026, after the frame. Built like the actions in Find players. |
 | 08 to 10 | The guild's and member's name in the sheet is smaller | The shared sheet title |
 | 11 | On phones the confirmation is the system's own | Native controls |
 | 12 | The ground has no light in its middle | It is drawn from the real shape |
