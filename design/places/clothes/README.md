@@ -1,6 +1,6 @@
 # Clothes · Hanan's set, and eight pieces that move
 
-**Hanan's set and the answers below are approved by Ismar (24 December 2026). The eight animated pieces are a proposal for review. Nothing is built.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
+**Approved by Ismar on 24 December 2026: Hanan's set, the answers below, seven of the eight animated pieces and all prices. The Wind cape and the firefly achievement wait for a decision. Nothing is built.** [All eight](review/clothes.gif) · [In the shop](review/shop.gif) · [Goals, the reward and the camp](review/goals.gif)
 
 ## Approved answers
 
@@ -27,14 +27,12 @@
 
 ## Still to approve
 
-- The eight pieces, their names and the four prices above.
-- **The new achievement:** "Goal getter", collect 30 daily goals, with 50 coins.
-- **Pictures of the prize** beside an achievement that gives something to wear, so the player sees what they are working for.
-- **"You closed your first loop"** on the reward screen, instead of "Outfit unlocked".
+- **The Wind cape.** Ismar wants it shown and animated differently. [Three new ways](review/cape.gif): A hangs long and ripples, B rests until a gust fills it, C streams to one side. The first drawing, still in the boards above, is rejected.
+- **The achievement for 30 daily goals.** Ismar agreed to it and asked for something cooler. [The firefly lantern](review/fireflies.gif): every daily goal you collect catches one firefly. It flies into a lantern on the screen that already says "Goal collected", the lantern gets brighter in Statistics, and the thirtieth lets them all out on the reward screen. It is called "Firefly keeper" instead of "Goal getter" and pays 50 coins. Daily goals collected before the update count.
 
 ## How they move
 
-- One loop is 8 frames of 200 ms, like the mastery gear in [M10.1](../../m10-1/README.md).
+- One loop is 8 frames of 200 ms (the new capes have 24 frames of 100 ms), like the mastery gear in [M10.1](../../m10-1/README.md).
 - They move wherever the character stands large, and on the map. Reduce Motion shows one still frame.
 - The canvas is 41 × 36 with the character at 10, 9. The map canvas is 25 × 23 with the sprite at 5, 7. The app's 21 × 26 and 13 × 15 pictures have no room for a cape or wings, so building this needs the larger ones.
 - An outfit from this set covers the pack's straps, as the Rust poncho does today.
@@ -48,4 +46,4 @@
 
 ## Sources
 
-[build_clothes.py](build_clothes.py) draws the pieces into [art](art/), on Hanan's character. [build_screens.py](build_screens.py) puts them into the screens in [source](source/) and draws the boards. Both need Pillow and NumPy.
+[build_clothes.py](build_clothes.py) draws the pieces into [art](art/), on Hanan's character. [build_boards.py](build_boards.py) puts them into the screens in [source](source/) and draws the boards. [build_capes.py](build_capes.py) and [build_fireflies.py](build_fireflies.py) draw the two open points. Both need Pillow and NumPy.
