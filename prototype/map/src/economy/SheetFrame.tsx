@@ -4,11 +4,13 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { color, layout, radius } from "../ui";
 
-export function SheetFrame({ testID, scroll = false, surface, children }: {
+export function SheetFrame({ testID, scroll = false, surface, handle, children }: {
   testID: string;
   scroll?: boolean;
-  /** The sheet's fill when a frame draws it lighter than the screen (design/journeys S30). */
+  /** The sheet's fill when a frame draws it lighter than the screen (design/places frontier 35). */
   surface?: string;
+  /** The handle's colour on that fill. */
+  handle?: string;
   children: ReactNode;
 }) {
   const fill = surface ? { backgroundColor: surface } : null;
@@ -27,7 +29,7 @@ export function SheetFrame({ testID, scroll = false, surface, children }: {
     if (!scroll) return <View style={[styles.native, fill]}>{body}</View>;
     return (
       <View style={[styles.native, styles.fill, fill]}>
-        <View style={styles.grabber} />
+        <View style={[styles.grabber, handle ? { backgroundColor: handle } : null]} />
         {body}
       </View>
     );
@@ -35,7 +37,7 @@ export function SheetFrame({ testID, scroll = false, surface, children }: {
   return (
     <View style={styles.webScrim}>
       <View style={[styles.webSheet, scroll && styles.webTall, fill]}>
-        <View style={styles.grabber} />
+        <View style={[styles.grabber, handle ? { backgroundColor: handle } : null]} />
         {body}
       </View>
     </View>

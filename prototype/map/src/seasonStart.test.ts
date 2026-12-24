@@ -11,7 +11,7 @@ const intro = (o: Partial<SeasonShow> = {}): SeasonShow => ({
 describe("Season start screen wording (design/journeys FS01, FS02)", () => {
   test("FS01: a first season, on its first day", () => {
     assert.deepEqual(seasonStartCopy(intro(), now), {
-      kicker: "SEASON 1   /   ROUND 1 OF 8",
+      kicker: "Season 1  ·  Round 1 of 8",
       left: "14d left",
       title: "The Frontier is open",
       hook: "A new season starts today. Beat your rivals and climb from Bronze to Legend.",
@@ -36,7 +36,7 @@ describe("Season start screen wording (design/journeys FS01, FS02)", () => {
 
   test("FS02: a returning player below their best", () => {
     assert.deepEqual(seasonStartCopy(intro({ number: 2, startTier: 2, bestTier: 4 }), now), {
-      kicker: "SEASON 2   /   ROUND 1 OF 8",
+      kicker: "Season 2  ·  Round 1 of 8",
       left: "14d left",
       title: "Season 2 is open",
       hook: "You start this season in Silver. Platinum, your best, stays on your record.",

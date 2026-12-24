@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Animated, Image, StyleSheet, View } from "react-native";
-import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, Tap, type IconName } from "../ui";
+import { AppText as T, AvatarPortrait, FlatRow, Icon, color as c, journeys, palette, radius, ListGroup, Tap, usePlaceTheme, type IconName } from "../ui";
 import { PlayerPortrait } from "../social/parts";
 import { Emblem } from "../guild/parts";
 import { composedLargeUri, faceUri } from "../avatar/spriteUris";
@@ -101,13 +101,14 @@ export function SeasonHero({ night = false, style }: { night?: boolean; style?: 
  * A place in a race (design/journeys 52, F05 to F07): the rank in a 44 pt column, a 38 pt crest or 36 pt portrait,
  * the name over "Your guild" or "You" in mint, and the points, ruled from the name.
  */
-export function RankRow({ entry, place, note }: { entry: Entry; place: number; note?: string | null }) {
+export function RankRow({ entry, place: at, note }: { entry: Entry; place: number; note?: string | null }) {
+  const place = usePlaceTheme();
   const sub = entry.mine ? (entry.emblem ? "Your guild" : "You") : null;
   const label = [entry.rank ? "#" + entry.rank : null, entry.name, sub, points(entry.score), note].filter(Boolean).join(", ");
   return (
     <View style={styles.rank} accessible accessibilityLabel={label}>
       <T variant="pairValue" tone="textSecondary" align="center" style={styles.rankNumber}>
-        {entry.rank ?? place}
+        {entry.rank ?? at}
       </T>
       <View style={styles.rankArt}>
         {entry.emblem ? (
@@ -129,7 +130,7 @@ export function RankRow({ entry, place, note }: { entry: Entry; place: number; n
       <T variant="cutoffValue" style={styles.rankPoints}>
         {points(entry.score)}
       </T>
-      <View style={styles.rankRule} />
+      <View style={[styles.rankRule, place && { backgroundColor: place.separator }]} />
     </View>
   );
 }

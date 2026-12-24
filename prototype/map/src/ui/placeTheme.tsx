@@ -55,6 +55,13 @@ export const placeThemes = {
     background: places.hall, separator: "#54303f", textSecondary: "#ddc2cc", surface: "#432a38", button: "#6b4055", well: "#5a3d4c", track: "#54303f",
     icon: "#ffd9b0", rowIcon: "#ffd9b0", plainFields: true, sheet: { background: "#38202d", handle: "#8f6c7c", scrim: "#120a10b8" },
   },
+  /** The mountain: standings, leagues and seasons (design/places frontier). */
+  summit: {
+    background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#2e3963", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92",
+    icon: "#c6deff", rowIcon: "#c6deff", plainFields: true, sheet: { background: "#2a3358", handle: "#7c8cbd", scrim: "#0d122699" },
+  },
+  /** The switch and the filter over the mountain. */
+  summitHeader: { background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#1a2036e6", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92", icon: "#c6deff" },
 } as const satisfies Record<string, PlaceTheme>;
 export type PlaceName = keyof typeof placeThemes;
 
