@@ -1423,7 +1423,7 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
     await shot(page, "U14");
     sql(`insert into guild_invites(guild_id,invitee,inviter) values ('${heron}','${tine}','${me}')`);
     await goals(page, "/guild/invite", "guild-invite-screen");
-    await expect(page.getByTestId("invite-Tine")).toContainText("Invited");
+    await expect(page.getByTestId("invite-Tine")).toContainText("Invitation sent");
     await shot(page, "U06");
   } finally {
     sql(`delete from guilds where id in ('${heron}', '${northgate}')`);
@@ -2176,7 +2176,7 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
   await expect(page.getByTestId("league-own-progress")).toHaveCount(0);
   await shot(page, "R03");
   // R04: the guild race in place.
-  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await page.getByTestId("frontier-overview").getByRole("tab", { name: "Guild", exact: true }).click();
   await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
   await shot(page, "R04");
   // Each group keeps its scope: back on Standings, National is still chosen.

@@ -78,7 +78,7 @@ test('M7 screenshots', async ({ page }) => {
   await page.route('**/rest/v1/rpc/guild_state', (route) => route.abort());
   await page.reload();
   await guildTab();
-  await expect(page.getByText("Can't reach Wayborn").first()).toBeVisible();
+  await expect(page.getByText(/Can[’']t reach Wayborn/).first()).toBeVisible();
   await shot(page, '12-offline');
   await page.unroute('**/rest/v1/rpc/guild_state');
   await page.reload();
