@@ -31,7 +31,7 @@ Part of [Places](../README.md), where every tab is a place in the Wayborn world.
 
 1. **Collect in one tap.** Today a ready goal opens a second screen, [Claim reward](../../journeys/review/31.png), before the reward is paid. That screen goes: Collect on the board or on the note asks the server directly. The rules do not change, and a reward is still never paid twice.
 2. **"Collect" replaces "Claim"** in this tab, because the result already says "Goal collected". An ended goal says "This goal has ended" instead of "Claim window closed".
-3. **A red high-top for walking goals.** Ismar chose D of [four shoes](shoe/options.png) on 24 December 2026. It replaces the brown boot everywhere the app shows a goal or an achievement. [draw_shoe.py](shoe/draw_shoe.py) draws it. The review frames here still show the boot.
+3. **A red high-top for walking goals.** Ismar chose D of [four shoes](shoe/options.png) on 24 December 2026. It replaces the brown boot everywhere the app shows a goal or an achievement. [draw_shoe.py](shoe/draw_shoe.py) draws it. The First steps trophy in the [achievements cabinet](../profile/art/cabinet.png) and on the Profile shelf is the same shoe. The review frames here still show the boot.
 
 ## Unchanged
 

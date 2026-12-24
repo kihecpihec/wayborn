@@ -8,7 +8,7 @@ import { pixelated } from "./Paper";
 
 /** Each trophy with the middle of what is drawn in its 80 × 68 picture. */
 export const TROPHY_ART: Record<AchievementId, { source: ImageSourcePropType; middle: readonly [number, number] }> = {
-  first_steps: { source: require("../../assets/places/profile/trophy-steps.png"), middle: [40, 46] },
+  first_steps: { source: require("../../assets/places/profile/trophy-steps.png"), middle: [38, 40] },
   regular: { source: require("../../assets/places/profile/trophy-regular.png"), middle: [38, 48] },
   first_loop: { source: require("../../assets/places/profile/trophy-loop.png"), middle: [38, 44] },
   ten_km: { source: require("../../assets/places/profile/trophy-ten-km.png"), middle: [38, 40] },

@@ -113,3 +113,52 @@ test('ACCESS-04: the explanation is not repeated when the permission is undecide
   await expect(avatar(page)).toBeVisible();
   await expect(sheet).toHaveCount(0);
 });
+
+test('MAP-11: Play keeps its place when something else to do arrives beside it', async ({ page }) => {
+  // The name is held back until Play can be tapped.
+  await stubGps(page, 'forbid');
+  await register(page);
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => { answer = resolve; });
+  await page.route('**/rest/v1/profiles?*', async (route) => {
+    await held;
+    await route.continue();
+  });
+  const at = async (name: string) => (await home(page).getByRole('button', { name, exact: true }).boundingBox())!;
+  for (const width of [390, 375, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/');
+    const play = home(page).getByRole('button', { name: 'Play', exact: true });
+    await expect(play).toBeEnabled();
+    if (width === 390) {
+      await expect(home(page).getByRole('button', { name: 'Choose a name', exact: true })).toHaveCount(0);
+      const before = await at('Play');
+      answer();
+      await expect(home(page).getByRole('button', { name: 'Choose a name', exact: true })).toBeVisible();
+      expect(await at('Play')).toEqual(before);
+    }
+    await expect(home(page).getByRole('button', { name: 'Choose a name', exact: true })).toBeVisible();
+    const box = await at('Play'), pencil = await at('Choose a name');
+    // Play is in the middle and nothing lies where it can be tapped.
+    expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1);
+    expect(pencil.x).toBeGreaterThanOrEqual(0);
+    expect(pencil.x + pencil.width).toBeLessThan(box.x);
+  }
+  await home(page).getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(home(page).getByTestId('begin-adventure')).toBeVisible();
+});
+
+test('MAP-11: without map tiles Try again stands right of Play, clear of the compass', async ({ page }) => {
+  await page.context().route(/tile\.openstreetmap\.org|tiles\.openfreemap\.org|overpass/, (route) => route.abort('internetdisconnected'));
+  await stubGps(page, 'forbid');
+  await register(page);
+  await page.setViewportSize({ width: 375, height: 667 });
+  const retry = home(page).getByRole('button', { name: 'Try again', exact: true });
+  await expect(retry).toBeVisible({ timeout: 10_000 });
+  const play = (await home(page).getByRole('button', { name: 'Play', exact: true }).boundingBox())!;
+  const again = (await retry.boundingBox())!, compass = (await home(page).getByTestId('map-recenter').boundingBox())!;
+  expect(Math.abs(play.x + play.width / 2 - 375 / 2)).toBeLessThanOrEqual(1);
+  expect(again.x).toBeGreaterThan(play.x + play.width);
+  // Beside the compass or below it, never under it.
+  expect(again.x + again.width <= compass.x || again.y >= compass.y + compass.height).toBe(true);
+});

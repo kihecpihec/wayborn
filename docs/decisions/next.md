@@ -359,6 +359,15 @@ Ismar: "I pick A for frontier, and for the fonts the first one, change every tex
 - **Fonts.** [Signika and Jersey 20](../../design/places/fonts/README.md) replace Inter and Pixelify Sans everywhere, also in the logo, on the map and in the tab bar. Only Google's button keeps Roboto. Messages and pickers drawn by the phone itself keep the phone's font.
 - **Release.** Ismar looked at [the pictures](../evidence/frontier-switch-and-fonts/README.md) of both and approved the release the same day. It is in the iOS beta (PR #104, update group `27b8debf-7586-4777-9f30-d03bc5415ee8`). Phone checks are open.
 
+### 24 December 2026 · Default municipality in Location, Play stays put, members open
+
+Ismar: "i want you to add to settings that you can change the default municipilty you want to compete in" and "Fix the jumping play button too". [Pictures](../evidence/default-municipality/README.md), [change 0060](../specifications/changes/0061-default-municipality-and-play.json).
+
+- **Location** shows the country and the municipality you compete in. Only the municipality can be changed for now. The same rows stay in the Scoreboard settings, and browsing other boards in Frontier stays as it is.
+- **Play** stands in the middle of the Map and never moves. The pencil stands to its left and Try again to its right.
+- **Guild members.** "also change that you can click on a profile of a player in the guild": a tap on a member opens their profile. A blocked member has none.
+- **Your clothes in the guild.** "change it also so your character displayed in the guild changes clothes the same time you change your clothes": the hall and the member list show the look you saved last. The others wear what they saved last each time you open the guild.
+
 ### 24 December 2026 · Adding guild members as friends
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
@@ -377,7 +386,7 @@ It is [built](../places-implementation.md#clothes). It is not released: that nee
 
 ### 24 December 2026 · A red high-top for walking goals
 
-Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf stays as it was approved. It is in the iOS beta since the same day (PR #107, update group `f0d0b106-103c-4222-aabc-49946f66d81d`).
+Ismar chose D, the red high-top, from [four shoes](../../design/places/goals/shoe/options.png). It replaces the brown boot on the notice board, on the goal notes, in the completed goals and in the achievements ([in the app](../evidence/places-goals/shoe.png)). The small brown boot trophy on the Profile shelf first stayed as it was approved. Later that day Ismar asked for it too: "the old design of the shoe is still shown on achievements, change it to a better shoe". The achievements cabinet, its shadow before it is earned and the Profile shelf now show the high-top ([picture](../evidence/default-municipality/achievements.png)). It is in the iOS beta since the same day (PR #107, update group `f0d0b106-103c-4222-aabc-49946f66d81d`).
 
 ### 24 December 2026 · The Map in symbols, and cells everywhere
 

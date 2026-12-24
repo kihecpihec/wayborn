@@ -269,7 +269,76 @@ test("Members, their options, About and leaving", async ({ page }) => {
   await shot(page, "08");
 });
 
-test("TEAM-19: a plus sends a friend request to a member who is not a friend yet", async ({ page }) => {
+test("TEAM-21: new clothes are worn in the guild at once, without opening the app again", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { world, rpc } = await start(page);
+  // Your own wardrobe: the real answer with a headscarf in it, which the server saves.
+  let worn = "gold_cap";
+  await rpc("equip_appearance", (body) => { worn = String(body?.p_head); return { status: "ok" }; });
+  await page.route("**/rest/v1/rpc/economy_state", async (route) => {
+    const state = await (await route.fetch()).json();
+    const cap = state.catalog.find((item: { id: string }) => item.id === "gold_cap");
+    state.catalog = [...state.catalog.filter((item: { id: string }) => item.id !== "headscarf"), { ...cap, id: "headscarf", name: "Headscarf" }];
+    state.inventory = [...state.inventory, { itemId: "headscarf", source: "starter", at: 0 }];
+    state.appearance = { ...state.appearance, head: worn };
+    await route.fulfill({ json: state });
+  });
+  // The guild's answer from when the app opened: you in the gold cap, and Eva in what you are about to put on.
+  world.view = { status: "ok", guild: HERON, member: true, role: "officer", requested: false,
+    roster: ROSTER.map((entry) => (entry.name === "Eva" ? { ...entry, look: look("headscarf", "trail_jacket") } : entry)) };
+  await open(page, "/guild", "guild-members");
+  await visible(page, "guild-members").click();
+  const members = visible(page, "guild-members-screen");
+  const face = (name: string) => members.getByTestId(`member-${name}`).locator("img").first().getAttribute("src");
+  await expect(members.getByTestId("member-Eva").locator("img").first()).toBeAttached();
+  expect(await face("Trailkeeper")).not.toBe(await face("Eva"));
+  await members.getByRole("button", { name: "Back", exact: true }).click();
+
+  // The page is never loaded again from here on.
+  await page.evaluate(() => { (globalThis as Record<string, unknown>).sameRun = true; });
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+  await page.getByRole("button", { name: /^Customize/ }).filter({ visible: true }).first().click();
+  const customize = visible(page, "customize-screen");
+  await customize.getByRole("tab", { name: "Equipment" }).click();
+  await customize.getByTestId("slot-headscarf").click();
+  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await expect(customize.getByTestId("slot-headscarf")).toHaveAccessibleName("Headscarf, Equipped");
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await shot(page, "01-new-clothes");
+  await visible(page, "guild-members").click();
+  await expect.poll(async () => (await face("Trailkeeper")) === (await face("Eva"))).toBe(true);
+  expect(await page.evaluate(() => (globalThis as Record<string, unknown>).sameRun)).toBe(true);
+});
+
+test("TEAM-22: another member's new clothes show the next time the guild is opened, without opening the app again", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { world } = await start(page);
+  const wearing = (head: string) => ({ status: "ok" as const, guild: HERON, member: true, role: "officer" as const, requested: false,
+    roster: ROSTER.map((entry) => (entry.name === "Luka" ? { ...entry, look: look(head, "trail_jacket") } : entry.name === "Eva" ? { ...entry, look: look("headscarf", "trail_jacket") } : entry)) });
+  world.view = wearing("ranger_hat");
+  await open(page, "/guild", "guild-members");
+  await page.evaluate(() => { (globalThis as Record<string, unknown>).sameRun = true; });
+  await visible(page, "guild-members").click();
+  const members = visible(page, "guild-members-screen");
+  const face = (name: string) => members.getByTestId(`member-${name}`).locator("img").first().getAttribute("src");
+  expect(await face("Luka")).not.toBe(await face("Eva"));
+  await members.getByRole("button", { name: "Back", exact: true }).click();
+  await page.getByRole("tab", { name: "Profile", exact: true }).click();
+
+  // Luka changes on their own phone. Opening the guild asks for it once more, and the members' page shows the answer.
+  world.view = wearing("headscarf");
+  const asked = () => world.calls.filter(({ name }) => name === "guild_view").length;
+  const before = asked();
+  await page.getByRole("tab", { name: "Guild", exact: true }).click();
+  await expect.poll(asked).toBe(before + 1);
+  // Nothing more arrives, so what the members' page shows comes from that visit.
+  world.offline = true;
+  await visible(page, "guild-members").click();
+  await expect.poll(async () => (await face("Luka")) === (await face("Eva"))).toBe(true);
+  expect(await page.evaluate(() => (globalThis as Record<string, unknown>).sameRun)).toBe(true);
+});
+
+test("TEAM-19, TEAM-20: a plus sends a friend request to a member who is not a friend yet, and a tap opens their profile", async ({ page }) => {
   test.setTimeout(180_000);
   const { world, rpc } = await start(page);
   // As a Member: everyone can add friends, not only the staff. Jan and the player blocked each other.
@@ -316,6 +385,15 @@ test("TEAM-19: a plus sends a friend request to a member who is not a friend yet
   await expect(memberRow(page, "Tine")).not.toContainText("Accept");
   expect(world.calls.find(({ name }) => name === "friend_respond")?.body).toEqual({ p_friendship: id(91), p_accept: true });
   await shot(page, "07-requested");
+
+  // A tap on a member opens their profile and Back returns; there is no way in to yourself or across a block (TEAM-15).
+  await rpc("player_profile", (body) => ({ status: "ok", name: body?.p_name, look: look("trail_beanie", "ranger_coat"), relation: "none", friendshipId: null }));
+  await members.getByRole("button", { name: "Maja, Leader", exact: true }).click();
+  await expect(visible(page, "player-screen").getByRole("heading", { name: "Maja" })).toBeVisible();
+  expect(world.calls.filter(({ name }) => name === "player_profile").at(-1)?.body).toEqual({ p_name: "Maja" });
+  await visible(page, "player-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await expect(members).toBeVisible();
+  for (const name of ["Trailkeeper", "Jan"]) await expect(members.getByRole("button", { name: new RegExp(`^${name},`) })).toHaveCount(0);
 });
 
 test("Guild territory shows only revealed ground, and friends can be invited", async ({ page }) => {

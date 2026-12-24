@@ -4,7 +4,9 @@
 // guild the saved Walker/Runner/Cyclist badge is pushed to the server whenever it differs (display only, TEAM-04).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { AppState } from "react-native";
+import { useFocusEffect } from "expo-router";
 import { useAccountId } from "../AccountContext";
+import { useEconomy } from "../economy/EconomyProvider";
 import { useSpecialization } from "../specialization/SpecializationProvider";
 import { useLoad } from "../social/SocialProvider";
 import { useWalkSession } from "../WalkSession";
@@ -35,10 +37,6 @@ export function GuildProvider({ children }: { children: ReactNode }) {
   const { reload: refresh } = load;
   const state = load.data;
   const status = load.status;
-  useEffect(() => {
-    const sub = AppState.addEventListener("change", (s) => s === "active" && void refresh());
-    return () => sub.remove();
-  }, [refresh]);
 
   // The guild's ground inside this player's revealed map, for the optional map layer. It reloads when the guild's area
   // changes and after every territory sync, keeping the marks on screen meanwhile; an unreachable server keeps the last
@@ -65,6 +63,16 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     `${state?.guild?.areaM2 ?? 0}:${state?.guild?.members ?? 0}:${state?.role ?? ""}`,
   );
 
+  const { reload: reloadOwn } = own;
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s !== "active") return;
+      void refresh();
+      if (shown) void reloadOwn();
+    });
+    return () => sub.remove();
+  }, [refresh, reloadOwn, shown]);
+
   const { specialization, loaded } = useSpecialization();
   const sent = useRef<string | null>(null);
   useEffect(() => {
@@ -88,13 +96,31 @@ export function useGuild(): Value {
   return value;
 }
 
-/** The own guild with its roster, for the hall and its pages; null until it is there. */
+/**
+ * The own guild with its roster, for the hall and its pages; null until it is there. The player stands in it in the look
+ * they saved last (TEAM-21), before the guild is asked again. Every visit asks for it again, so the others stand there in
+ * what they wear now (TEAM-22); the last answer stays on screen meanwhile.
+ */
 export function useOwnGuild() {
   const { own, wantOwn, refresh } = useGuild();
   useEffect(wantOwn, [wantOwn]);
   const { reload } = own;
+  const answered = useRef(false);
+  useEffect(() => {
+    answered.current = own.data !== null;
+  }, [own.data]);
+  useFocusEffect(useCallback(() => {
+    // The first visit loads it by itself.
+    if (answered.current) void reload();
+  }, [reload]));
   const changed = useCallback(async () => {
     await Promise.all([reload(), refresh()]);
   }, [reload, refresh]);
-  return { view: own.data?.status === "ok" ? own.data : null, offline: own.status === "offline", reload, changed };
+  const { look, balance } = useEconomy();
+  const known = balance !== null;
+  const view = useMemo(() => {
+    if (own.data?.status !== "ok") return null;
+    return known ? { ...own.data, roster: own.data.roster?.map((entry) => (entry.you ? { ...entry, look } : entry)) } : own.data;
+  }, [own.data, known, look]);
+  return { view, offline: own.status === "offline", reload, changed };
 }

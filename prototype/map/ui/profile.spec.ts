@@ -140,3 +140,69 @@ test('SPECIALIZATION-05: Profile shows the specialization and its Change action 
   await page.getByTestId('map-home').getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByTestId('mode-option-cycle')).toBeChecked();
 });
+
+test('SCOREBOARD-33: Location shows where you compete and changes the default municipality', async ({ page }) => {
+  await stubGps(page, 'forbid');
+  const regions = [{ code: '160', label: 'Hoče-Slivnica' }, { code: '061', label: 'Ljubljana' }, { code: '070', label: 'Maribor' }];
+  let code = '070', refuse = false, offline = false;
+  const opened: (string | null)[] = [], chosen: unknown[] = [];
+  const answer = (status = 'ok') => ({
+    status, agreement: 'scoreboard-disclosure-v1', agreed: true, local: true, national: true, revision: 1, country: 'SI', municipality: code,
+    municipalityLabel: regions.find((region) => region.code === code)!.label, homes: { SI: code }, supported: ['SI'],
+  });
+  await page.route('**/rest/v1/rpc/scoreboard_settings', (route) => (offline ? route.abort('internetdisconnected') : route.fulfill({ json: answer() })));
+  await page.route('**/rest/v1/rpc/scoreboard_regions', (route) => route.fulfill({ json: { status: 'ok', country: 'SI', regions, next: null } }));
+  await page.route('**/rest/v1/rpc/scoreboard_select', (route) => {
+    const body = route.request().postDataJSON() as { p_code: string };
+    chosen.push(body);
+    if (refuse) return route.fulfill({ json: answer('invalid') });
+    code = body.p_code;
+    return route.fulfill({ json: answer() });
+  });
+  await page.route('**/rest/v1/rpc/scoreboard_view', (route) => {
+    opened.push((route.request().postDataJSON() as { p_scope: string | null }).p_scope);
+    return route.fulfill({ json: { status: 'no_round', serverNow: Date.now() } });
+  });
+  await register(page);
+  await openSettings(page);
+  await settings(page).getByRole('button', { name: /^Location, / }).click();
+  const location = page.getByTestId('location-screen');
+  await expect(location.getByRole('heading', { name: 'Where you compete' })).toBeVisible();
+  // Only the municipality can be changed for now.
+  await expect(location.getByLabel('Country, Slovenia', { exact: true })).toBeVisible();
+  await expect(location.getByRole('button', { name: /^Country/ })).toHaveCount(0);
+  const municipality = (name: string) => location.getByRole('button', { name: `Municipality, ${name}`, exact: true });
+  await municipality('Maribor').click();
+  const list = page.getByTestId('standings-area');
+  await expect(list.getByRole('radio', { name: 'Maribor' })).toBeChecked();
+  await expect(list).toContainText('Your Local scoreboard opens here.');
+
+  // A refused choice says so and changes nothing.
+  refuse = true;
+  await list.getByRole('radio', { name: 'Ljubljana' }).click();
+  await expect(list).toContainText('Couldn’t save your choice. Try again.');
+  refuse = false;
+  await list.getByRole('radio', { name: 'Ljubljana' }).click();
+  await expect(municipality('Ljubljana')).toBeVisible();
+  expect(chosen.at(-1)).toEqual({ p_country: 'SI', p_code: '061' });
+
+  // Frontier opens there now; looking at another board does not change the default.
+  await page.getByRole('tab', { name: 'Frontier', exact: true }).click();
+  await expect.poll(() => opened.at(-1)).toBe('061');
+  await page.goto('/standings-area?mode=browse');
+  await expect(list).toContainText('Browsing doesn’t change where you score.');
+  await list.getByRole('radio', { name: 'Hoče-Slivnica' }).click();
+  await expect.poll(() => opened.at(-1)).toBe('160');
+  expect(code).toBe('061');
+
+  // The Scoreboard settings show the same choice.
+  await page.goto('/profile/standings');
+  await expect(page.getByTestId('standings-settings').getByRole('button', { name: 'Municipality, Ljubljana', exact: true })).toBeVisible();
+
+  offline = true;
+  await page.goto('/profile/location');
+  await expect(location).toContainText('Couldn’t load where you compete. Check your connection.');
+  offline = false;
+  await location.getByRole('button', { name: 'Try again', exact: true }).click();
+  await expect(municipality('Ljubljana')).toBeVisible();
+});
