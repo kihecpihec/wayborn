@@ -1,7 +1,7 @@
 // Goal collected (design/places goals 15, 16): only the server's confirmed values. A goal that crosses a level shows the
 // level's rewards apart from its own (M10.1 R08).
-import { useEffect } from "react";
-import { Image, ScrollView, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { useEffect, useState } from "react";
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,8 +14,9 @@ import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
 import { levelBounds } from "../progressDisplay";
 import { AppText, Button, Coin, Icon, Land, Tap, color, haptics, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
+import { FireflyCaught } from "./Fireflies";
 import { rewardText } from "./goalText";
-import { SLOT_LABELS, grouped } from "./model";
+import { FIREFLIES, FIREFLY_KEEPER, SLOT_LABELS, grouped } from "./model";
 
 const burst = require("../../assets/ui/goals/burst.png");
 const COIN = require("../../assets/ui/coin.png");
@@ -51,6 +52,9 @@ export function CollectedScreen() {
   const levelled = crossed.length > 0;
   const light = levelled ? 200 : 240;
   const coin = levelled ? 60 : 72;
+  // A daily goal sends a firefly to the lantern until it is full. The collect already asked the server for the new count.
+  const [caught] = useState(() => (params.cadence === "daily" ? (economy.achievements?.achievements.find((a) => a.id === FIREFLY_KEEPER)?.progress ?? 0) : 0));
+  const { width } = useWindowDimensions();
 
   return (
     <View style={styles.screen} testID="collected-screen">
@@ -63,6 +67,9 @@ export function CollectedScreen() {
           </Land>
           <Land from={0.3} delay={70} style={styles.centred}><Coin size={coin} /></Land>
         </View>
+        {caught > 0 && caught <= FIREFLIES ? (
+          <FireflyCaught caught={caught} coin={{ x: width / 2, y: insets.top + (levelled ? -12 : 48) + light / 2 }} top={insets.top - 24} />
+        ) : null}
         <Sheet kind="ready" pinned={false} contentStyle={levelled ? styles.levelled : styles.paid}>
           <AppText variant="collectedTitle" tone="textInk" accessibilityRole="header" align="center">Goal collected</AppText>
           <AppText variant="sheetReward" tone="textInkDone" align="center" style={levelled ? styles.levelledReward : styles.reward}

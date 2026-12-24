@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import type { Palettes } from "../avatar/character";
 import type { Wearing } from "../avatar/sprites";
-import { miniSprite } from "../avatar/sprites";
+import { MiniCharacter } from "../avatar/Character";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { AppText, AvatarWorldPresence, Capsule, color, type IconName } from "../ui";
 
@@ -51,7 +51,7 @@ export function AvatarStage({
     >
       {chip ? <Capsule tone={chip.tone ?? "gold"} label={chip.label} icon={chip.icon} testID="stage-chip" style={styles.chip} /> : null}
       <View style={styles.onMap} accessible accessibilityRole="image" accessibilityLabel="On map">
-        <AvatarWorldPresence source={miniSprite(look)} decorative />
+        <AvatarWorldPresence decorative><MiniCharacter look={look} width={33} /></AvatarWorldPresence>
         <AppText variant="captionStrong" tone="textSecondary" chrome>
           On map
         </AppText>

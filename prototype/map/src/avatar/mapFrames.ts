@@ -1,9 +1,9 @@
-// The character on the map with what moves on it: whole frames of 25 x 23 cells, with room for wings, a cape and rain
+// The character on the map with what moves on it: whole frames of 27 x 23 cells, with room for wings, a cape and rain
 // round the 13 x 15 sprite. Pure; no react-native.
 import { equippedGrid } from "../competition/art.ts";
 import { movingPieces, type Avatar, type Runs } from "./character.ts";
 
-export const MAP_FRAME = { width: 25, height: 23, x: 5, y: 7 } as const;
+export const MAP_FRAME = { width: 27, height: 23, x: 6, y: 7 } as const;
 const STEP_MS = 200;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 

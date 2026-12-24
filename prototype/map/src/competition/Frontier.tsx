@@ -4,7 +4,8 @@ import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-
 import { useAccountId } from "../AccountContext";
 import { PushedScreen } from "../navigation/TabScreen";
 import { useEconomy } from "../economy/EconomyProvider";
-import { miniSprite, itemIcon } from "../avatar/sprites";
+import { MiniCharacter } from "../avatar/Character";
+import { itemIcon } from "../avatar/sprites";
 import {
   AppText as T,
   ArtRow,
@@ -751,7 +752,7 @@ function Gear({ number, name }: { number: number; name?: string }) {
         <Stage key={index} look={preview} still={still} footInset={35} cell={6.5} />
       </View>
       <View style={styles.gearMap} accessible accessibilityLabel="On the map, preview only">
-        <Image source={miniSprite(preview)} resizeMode="stretch" style={[styles.gearMini, { imageRendering: "pixelated" } as object]} />
+        <MiniCharacter look={preview} width={42} />
         <MetaLine variant="rowValue" items={["On the map", "Preview only"]} />
       </View>
       <View style={styles.gearRows} accessibilityRole="radiogroup" accessibilityLabel="Seasonal gear">
@@ -1115,7 +1116,6 @@ const styles = StyleSheet.create({
   gearKicker: { marginTop: 16, paddingHorizontal: 1 },
   gearStage: { marginTop: 17 },
   gearMap: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 4, paddingHorizontal: 2, minHeight: 52 },
-  gearMini: { width: 42, height: 49 },
   gearRows: { marginTop: 18 },
   gearRow: { flexDirection: "row", alignItems: "center", gap: 18, height: 78, paddingLeft: 3, paddingRight: 12, borderBottomWidth: 1, borderBottomColor: placeThemes.summit.separator },
   gearArt: { width: 53, height: 53 },

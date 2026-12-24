@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { ActionSheet, AppText, Button, FlatRow, HeaderIconButton, Icon, color, confirmAction, journeys, usePlaceTheme, type IconName } from "../ui";
 import { normalizeAvatar } from "../avatar/appearance";
-import { faceSprite, largeSprite } from "../avatar/sprites";
+import { faceSprite, stillSprite } from "../avatar/sprites";
 import { modeLabel } from "../activityMode";
 import { MiniZone } from "../activity/PixelSky";
 import { ago, cardStats, decodeSilhouette } from "./model";
@@ -81,7 +81,7 @@ function RoundPortrait({ look, size, well }: { look: Look; size: number; well?: 
     // design/places activity 11, 15: 44 pt across, every drawn pixel exactly 2 pt.
     return (
       <View style={[styles.portrait, styles.placePortrait, { backgroundColor: place.well }]}>
-        <Image source={largeSprite(normalizeAvatar(look))} resizeMode="stretch" accessibilityIgnoresInvertColors
+        <Image source={stillSprite(normalizeAvatar(look))} resizeMode="stretch" accessibilityIgnoresInvertColors
           style={[{ position: "absolute", left: 1, top: 8, width: 42, height: 52 }, { imageRendering: "pixelated" } as object]} />
       </View>
     );
@@ -89,7 +89,7 @@ function RoundPortrait({ look, size, well }: { look: Look; size: number; well?: 
   return (
     <View style={[styles.portrait, { width: size, height: size, borderRadius: size / 2 }, well ? { backgroundColor: well } : null]}>
       <Image
-        source={largeSprite(normalizeAvatar(look))}
+        source={stillSprite(normalizeAvatar(look))}
         resizeMode="stretch"
         style={[{ position: "absolute", left: -1.3 * k, top: 1.7 * k, width: 44.6 * k, height: 55 * k }, { imageRendering: "pixelated" } as object]}
         accessibilityIgnoresInvertColors

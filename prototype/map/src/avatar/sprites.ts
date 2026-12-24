@@ -3,8 +3,8 @@
 import {seasonIcon} from "../competition/art";
 import type { ImageSourcePropType } from "react-native";
 import { DEFAULT_LOOK, lookKey, normalizeAvatar, normalizeLook, type Look } from "./appearance";
-import type { Character } from "./character";
-import { composedLargeUri, faceUri, portraitUri, isShipped, miniUri } from "./spriteUris";
+import { movingPieces, type Character } from "./character";
+import { composedLargeUri, faceUri, portraitUri, isShipped, miniUri, stillUri } from "./spriteUris";
 import { CLOTHES_ICONS } from "./clothesSources.generated";
 import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
 import { EARNED_ICONS } from "../showcase/sources.generated";
@@ -16,6 +16,12 @@ export type Wearing = Look & Partial<Character>;
 export const largeSprite = (look: Wearing): ImageSourcePropType => {
   const avatar = normalizeAvatar(look);
   return isShipped(avatar) ? largeSources[lookKey(normalizeLook(avatar))] : { uri: composedLargeUri(avatar) };
+};
+
+/** The character held still and cut to their 21 x 26 cells, for the round portraits. */
+export const stillSprite = (look: Wearing): ImageSourcePropType => {
+  const avatar = normalizeAvatar(look);
+  return movingPieces(avatar).length ? { uri: stillUri(avatar) } : largeSprite(avatar);
 };
 
 /** Map-scale character, 130 x 150 px. */

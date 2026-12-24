@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { largeSprite } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
 import { LivingPet } from "../pets/PetArt";
 import { EDGE_WIDTH, pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
@@ -104,7 +104,7 @@ function Visitor({ bottom }: { bottom: number }) {
   const beside = pet && !petTrip?.state.away;
   return (
     <View style={[styles.visitor, { bottom, left: beside ? "52.8%" : "42%" }]}>
-      <Image source={largeSprite(look)} resizeMode="stretch" style={[styles.player, pixelated]} accessibilityIgnoresInvertColors />
+      <Character look={look} cell={3} />
       {beside ? <LivingPet art="mini" cell={3} style={styles.pet} /> : null}
     </View>
   );
@@ -188,6 +188,5 @@ const styles = StyleSheet.create({
   ground: { position: "absolute", left: 0, top: 0 },
   grass: { position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: places.grass },
   visitor: { position: "absolute", flexDirection: "row", alignItems: "flex-end" },
-  player: { width: 63, height: 78 },
   pet: { marginLeft: -7, marginBottom: 2 },
 });

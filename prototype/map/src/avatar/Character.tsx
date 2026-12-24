@@ -1,15 +1,17 @@
 // The whole character wherever they stand (change 0059): the body, and behind and in front of it what moves of the clothes.
 // Every place in the app draws them with this, so a cape hangs and a cloud rains the same everywhere. They hold still on a
 // hidden screen, while an adventure records and with Reduce Motion.
-import { memo, useEffect, useState } from "react";
-import { Image, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { useEffect, useState } from "react";
+import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused } from "expo-router";
 import { useReduceMotion } from "../ui/reduceMotion";
+import { places } from "../ui/tokens";
 import { useRecording } from "../WalkSession";
 import { BARE_HEAD, normalizeAvatar } from "./appearance";
 import { movingPieces, type Motion } from "./character";
 import { MOTION_SHEETS } from "./clothesSources.generated";
 import { MAP_FRAME } from "./mapFrames";
+import { Sheet } from "./Sheet";
 import { largeSprite, miniSprite } from "./sprites";
 import { BLINK, CLOTH, blinkUri, breathUri, clothUri, wideMiniUri } from "./spriteUris";
 
@@ -32,19 +34,6 @@ function useFrame(motion: Motion | undefined, moving: boolean): number {
   return plays ? frame % frames : still;
 }
 
-/** One frame of a sheet. The sheet moves behind a window, so no frame ever loads late. */
-const Sheet = memo(function Sheet({ source, frame, columns, frames, cell, drop }: {
-  source: ImageSourcePropType; frame: number; columns: number; frames: number; cell: number; drop: number;
-}) {
-  const [width, height] = [SHEET.width * cell, SHEET.height * cell];
-  return (
-    <View style={{ position: "absolute", left: -SHEET.x * cell, top: (drop - SHEET.y) * cell, width, height, overflow: "hidden" }}>
-      <Image source={source} resizeMode="stretch" accessibilityIgnoresInvertColors
-        style={[{ width: width * columns, height: height * Math.ceil(frames / columns), transform: [{ translateX: -(frame % columns) * width }, { translateY: -Math.floor(frame / columns) * height }] }, pixelated]} />
-    </View>
-  );
-});
-
 export type CharacterProps = {
   look: unknown;
   /** Points of one drawn pixel: the character is 21 x 26 of them. */
@@ -56,14 +45,14 @@ export type CharacterProps = {
   still?: boolean;
   bareHead?: boolean;
   /** People in a scene breathe and blink (places/Standing.tsx). Both poses stay mounted while `alive`. */
-  pose?: "breath" | "blink" | null;
+  pose?: "still" | "breath" | "blink";
   alive?: boolean;
   label?: string;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-export function Character({ look, cell, left, top, still = false, bareHead = false, pose = null, alive = false, label, testID, style }: CharacterProps) {
+export function Character({ look, cell, left, top, still = false, bareHead = false, pose = "still", alive = false, label, testID, style }: CharacterProps) {
   const [focused, reduce, recording] = [useIsFocused(), useReduceMotion(), useRecording()];
   const worn = normalizeAvatar(look);
   const avatar = bareHead ? { ...worn, head: BARE_HEAD } : worn;
@@ -77,8 +66,8 @@ export function Character({ look, cell, left, top, still = false, bareHead = fal
   const sunk = breathes && pose === "breath";
   const whole = { position: "absolute" as const, left: 0, top: 0, width: 21 * cell, height: 26 * cell };
   const side = (which: "back" | "front") => pieces.filter((piece) => piece[which]).map((piece) => (
-    <Sheet key={`${piece.id}-${which}`} source={MOTION_SHEETS[`${piece.id}-${which}`]} frame={frames[piece.slot]} columns={piece.columns} frames={piece.frames} cell={cell}
-      drop={sunk && piece.slot === "head" ? 1 : 0} />
+    <Sheet key={`${piece.id}-${which}`} source={MOTION_SHEETS[`${piece.id}-${which}`]} frame={frames[piece.slot]} columns={piece.columns} frames={piece.frames} size={SHEET} cell={cell}
+      left={-SHEET.x * cell} top={((sunk && piece.slot === "head" ? 1 : 0) - SHEET.y) * cell} />
   ));
   return (
     <View testID={testID} accessible={!!label} accessibilityRole={label ? "image" : undefined} accessibilityLabel={label}
@@ -115,4 +104,17 @@ export function MiniCharacter({ look, width, style }: { look: unknown; width: nu
   );
 }
 
-const styles = StyleSheet.create({ gone: { opacity: 0 } });
+/** "On the map": the small picture of a look on its grass. Wings and flames make the character a little smaller, so they fit. */
+export function MapTile({ look }: { look: unknown }) {
+  return (
+    <View style={styles.tile}>
+      <MiniCharacter look={look} width={movingPieces(normalizeAvatar(look)).length ? 28.6 : 36} style={styles.standing} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  gone: { opacity: 0 },
+  tile: { width: 48, height: 48, borderRadius: 12, overflow: "hidden", alignItems: "center", justifyContent: "flex-end", backgroundColor: places.mapGrass },
+  standing: { marginBottom: 3 },
+});

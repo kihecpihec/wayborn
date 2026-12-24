@@ -77,7 +77,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
     catalog: CATALOG.map((entry) => ({ ...entry, price: world.prices[entry.id] ?? entry.price })),
     inventory: ["gold_cap", "trail_jacket", "daypack", ...world.owned].map((itemId) => ({ itemId, source: "shop", acquiredAt: Date.now() - DAY })),
   }));
-  await rpc("progression_view", () => ({ status: "inactive" }));
+  await rpc("wardrobe_view", () => ({ status: "inactive" }));
   await rpc("pet_view", () => ({ status: "inactive" }));
   await rpc("purchase_item", (body) => {
     if (world.sale) return world.sale;

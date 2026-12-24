@@ -2,10 +2,10 @@
 // The 100 shipped looks with the default character keep their shipped PNGs, so existing players see no change.
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
 import {equippedGrid} from "../competition/art.ts";
-import { PACKS, HEADS, OUTFITS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
+import { BARE_HEAD, PACKS, HEADS, OUTFITS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
 import { MOTION, characterPalette, isDefaultCharacter, movingPieces, type Avatar, type Runs } from "./character.ts";
-import { mapFrames } from "./mapFrames.ts";
+import { MAP_FRAME, mapFrames } from "./mapFrames.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
 import { pngDataUri } from "./png.ts";
 
@@ -45,6 +45,9 @@ export const composedLargeUri = (value: unknown) => {
   return remember(`l:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar), characterPalette(avatar), 16));
 };
 
+/** The same picture with what moves held still, as far as it fits in the 21 x 26 cells. */
+export const stillUri = (avatar: Avatar) => remember(`f:${avatarKey(avatar)}`, () => pngDataUri(stillGrid(avatar), characterPalette(avatar), 8));
+
 /** Map-scale character, 130 x 150 px. */
 export function miniUri(value: unknown): string {
   const avatar = normalizeAvatar(value);
@@ -59,14 +62,15 @@ export function wideMiniUri(value: unknown): string | null {
   return remember(`w:${avatarKey(avatar)}`, () => pngDataUri(mapFrames(avatar, undefined, true).frames[0], characterPalette(avatar), 10));
 }
 
-/** What the map document plays: every frame beside the next one, one pixel a cell. One frame when `still`, null when nothing moves. */
-export function mapSheet(value: unknown, still: boolean): { uri: string; frames: number; ms: number } | null {
+/** What the map document plays: every frame beside the next one with a clear column between, one pixel a cell. `pitch`: from
+ * one frame to the next, in frames. One frame when `still`, null when nothing moves. */
+export function mapSheet(value: unknown, still: boolean): { uri: string; frames: number; ms: number; pitch: number } | null {
   const avatar = normalizeAvatar(value);
   if (!movingPieces(avatar).length) return null;
   const { frames, ms } = mapFrames(avatar, undefined, still);
   return {
-    uri: remember(`s${still ? 0 : 1}:${avatarKey(avatar)}`, () => pngDataUri(frames[0].map((_, y) => frames.flatMap((frame) => frame[y])), characterPalette(avatar), 1)),
-    frames: frames.length, ms,
+    uri: remember(`s${still ? 0 : 1}:${avatarKey(avatar)}`, () => pngDataUri(frames[0].map((_, y) => frames.flatMap((frame) => [...frame[y], "."])), characterPalette(avatar), 1)),
+    frames: frames.length, ms, pitch: (MAP_FRAME.width + 1) / MAP_FRAME.width,
   };
 }
 
@@ -95,6 +99,12 @@ export function clothUri(value: unknown): string | null {
 export const portraitUri = (value: unknown, scale = 4) => {
   const avatar = normalizeAvatar(value);
   return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(stillGrid(avatar).slice(0,17).map(row=>row.slice(2,19)), characterPalette(avatar), scale));
+};
+
+/** The bare head and shoulders, all 21 cells wide so big hair isn't cut, 17 tall. Nothing that hangs beside them. */
+export const hairUri = (value: unknown, scale = 3) => {
+  const avatar: Avatar = { ...normalizeAvatar(value), head: BARE_HEAD };
+  return remember(`h${scale}:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar).slice(0, 17), characterPalette(avatar), scale));
 };
 
 /** The face of the circular chips (Friends, Find, Inbox, feed, territory tags, Profile): 13 x 13 cells centred on the eyes. */

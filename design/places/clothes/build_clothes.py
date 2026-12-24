@@ -306,7 +306,7 @@ def frame(piece, k, size="large", **override):
     return out
 
 
-MW, MH, MX, MY = 25, 23, 5, 7
+MW, MH, MX, MY = 27, 23, 6, 7
 
 
 def map_layers(piece, k, **override):

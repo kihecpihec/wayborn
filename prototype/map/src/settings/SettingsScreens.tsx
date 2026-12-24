@@ -1,7 +1,7 @@
 // Profile settings (design/places profile 24) and its pages (design/journeys 38, 40, K02, K03, K05).
 import React, { useCallback } from "react";
 import { useStandingsSummary } from "../scoreboard/StandingsScreens";
-import { Image, Linking, Platform, StyleSheet, View } from "react-native";
+import { Linking, Platform, StyleSheet, View } from "react-native";
 import Constants from "expo-constants";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSocial } from "../social/SocialProvider";
@@ -22,7 +22,7 @@ import {
   haptics,
 } from "../ui";
 import { useEconomy } from "../economy/EconomyProvider";
-import { largeSprite } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { TRAVEL_CHOICES } from "../specialization/choices";
 import { describeLocationAccess } from "./accountIdentity";
@@ -175,7 +175,7 @@ export function SpecializationScreen() {
   return (
     <PushedScreen place="camp" title="Specialization" testID="specialization-screen" onBack={back}>
       <LandscapeHero source={BACKDROP_STILLS.harvest} height={178} fadeTop={67.6} fadeBottom={89} style={styles.specHero}>
-        <Image source={largeSprite(look)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.specMe, pixelated]} />
+        <Character look={look} cell={98 / 26} style={styles.specMe} />
       </LandscapeHero>
       <View style={styles.specHead}>
         <BlockHead title="How you like to move" />
@@ -258,7 +258,6 @@ export function AboutScreen() {
   );
 }
 
-const pixelated = { imageRendering: "pixelated" } as object;
 
 // Positions from design/journeys 38, 40, K02, K03 and K05 (screen y; the body starts at 111, 10 apart).
 const styles = StyleSheet.create({
@@ -280,7 +279,7 @@ const styles = StyleSheet.create({
   foot: { marginTop: "auto", paddingTop: 24 },
   browserNote: { lineHeight: 20, minHeight: 54, textAlignVertical: "center" },
   specHero: { marginTop: -5 },
-  specMe: { position: "absolute", top: 50, alignSelf: "center", width: 79.4, height: 98 },
+  specMe: { position: "absolute", top: 50, alignSelf: "center" },
   specHead: { marginTop: 6, marginLeft: 2 },
   specLine: { marginTop: 1, minHeight: 68, justifyContent: "center" },
   specRows: { marginTop: 35 },

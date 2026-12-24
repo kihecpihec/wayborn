@@ -962,7 +962,7 @@ test("Page 09: Level, offline, roadmap, level gear (17, 64, 18, P01)", async ({ 
   expect((await admin.from("progress").upsert({ user_id: me, xp: 18_360 }, { onConflict: "user_id" })).error).toBeNull();
   expect((await admin.rpc("progression_activate")).error).toBeNull();
   try {
-    const view = "**/rest/v1/rpc/progression_view";
+    const view = "**/rest/v1/rpc/wardrobe_view";
     await page.route(view, (route) => route.abort());
     await page.goto("/profile/level");
     await expect(page.getByTestId("progress-offline").filter({ visible: true })).toBeVisible({ timeout: 30_000 });

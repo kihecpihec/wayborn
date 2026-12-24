@@ -18,7 +18,6 @@ import { useWalkSession } from "../WalkSession";
 import { AppText, Button, InfoNotice, TextField, Tap, color } from "../ui";
 import { PushedScreen } from "../navigation/TabScreen";
 import { useEconomy } from "../economy/EconomyProvider";
-import { largeSprite } from "../avatar/sprites";
 import { outingLabel } from "../activityMode";
 import { signOutModel } from "./signOutModel";
 import { AdventureFirst } from "./SignOutSheet";
@@ -73,7 +72,7 @@ export function DeleteAccountSheet() {
   if (model.kind === "adventure")
     return (
       <PushedScreen place="camp" title="Adventure in progress" testID="delete-account-sheet" onBack={close}>
-        <AdventureFirst sprite={largeSprite(look)} outing={outingLabel(session.mode ?? "walk")} onCancel={close}
+        <AdventureFirst look={look} outing={outingLabel(session.mode ?? "walk")} onCancel={close}
           onGoToMap={() => openTab("/")} />
       </PushedScreen>
     );

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   Image,
   StyleSheet,
@@ -85,9 +86,12 @@ export function AvatarWorldPresence({
   source = art.worldPresence,
   scale = 1,
   decorative = false,
+  children,
 }: {
   /** The equipped look's map sprite. */
   source?: ImageSourcePropType;
+  /** Draws them instead of `source`, on the same 33 x 38 points. */
+  children?: ReactNode;
   scale?: number;
   /** Illustration only (onboarding art): hidden from screen readers. */
   decorative?: boolean;
@@ -121,17 +125,9 @@ export function AvatarWorldPresence({
           borderColor: color.avatarGroundStroke,
         }}
       />
-      <Image
-        source={source}
-        resizeMode="stretch"
-        style={{
-          position: "absolute",
-          left: s(8),
-          top: s(14),
-          width: s(33),
-          height: s(38),
-        }}
-      />
+      <View style={{ position: "absolute", left: s(8), top: s(14), width: s(33), height: s(38) }}>
+        {children ?? <Image source={source} resizeMode="stretch" style={{ width: s(33), height: s(38) }} />}
+      </View>
     </View>
   );
 }

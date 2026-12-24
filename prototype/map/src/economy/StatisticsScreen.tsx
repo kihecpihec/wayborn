@@ -3,8 +3,11 @@
 import { useState } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { cellFor } from "../avatar/itemCells";
 import { itemIcon } from "../avatar/sprites";
 import { campGround } from "../places/Camp";
+import { GearArt, PixelArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
 import { TROPHY_ART } from "../places/ShelfArt";
 import type { AchievementId } from "../progression/shelf";
@@ -12,8 +15,9 @@ import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt, 
 import { formatCells, summaryDistance } from "../progressDisplay";
 import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, placeThemes, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
+import { LanternArt, StatisticsLantern } from "./Fireflies";
 import { goalIcon } from "./goalIcons";
-import { achievementLine, grouped } from "./model";
+import { FIREFLY_KEEPER, achievementLine, grouped } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import type { Achievement } from "./types";
 
@@ -37,15 +41,23 @@ export function StatisticsScreen() {
   const [section, setSection] = useState<Section>(params.section === "achievements" ? "achievements" : "records");
   const [boards, setBoards] = useState(0);
   const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
+  const insets = useSafeAreaInsets();
+  const keeper = useEconomy().achievements?.achievements.find((a) => a.id === FIREFLY_KEEPER);
   const header = (
-    <PlaceNavHeader title="Statistics" onBack={back} tight={section === "achievements"}>
-      <Segmented
-        label="Statistics section"
-        value={section}
-        onChange={setSection}
-        options={[{ value: "records", label: "Records" }, { value: "achievements", label: "Achievements" }]}
-      />
-    </PlaceNavHeader>
+    <View>
+      {section === "achievements" && keeper ? (
+        // It hangs from the top of the screen, behind the title and the switch.
+        <View style={[styles.hanging, { top: -insets.top }]} pointerEvents="none"><StatisticsLantern caught={keeper.progress} inset={insets.top} /></View>
+      ) : null}
+      <PlaceNavHeader title="Statistics" onBack={back} tight={section === "achievements"}>
+        <Segmented
+          label="Statistics section"
+          value={section}
+          onChange={setSection}
+          options={[{ value: "records", label: "Records" }, { value: "achievements", label: "Achievements" }]}
+        />
+      </PlaceNavHeader>
+    </View>
   );
   const records = section === "records";
   return (
@@ -194,14 +206,19 @@ function Achievements({ bottom }: { bottom: PlaceBottom }) {
         {open.length ? <BlockHead large title="In progress" note={count} noteTone="textSuccess" /> : null}
         {open.map((a) => (
           <View key={a.id} style={styles.openRow} testID={`achievement-${a.id}`} accessible accessibilityLabel={label(a)}>
-            <View style={styles.openText}>
-              <View style={styles.grow}>
-                <AppText variant="noteTitle">{a.title}</AppText>
+            <View style={styles.prize}>
+              {a.id === FIREFLY_KEEPER ? <LanternArt caught={a.progress} /> : a.unlockItem ? <GearArt id={a.unlockItem} cell={cellFor(a.unlockItem, 3, PRIZE)} /> : <PixelArt source={goalIcon(a.icon)} size={36} />}
+            </View>
+            <View style={styles.openWords}>
+              <View style={styles.openText}>
+                <View style={styles.openTitle}>
+                  <AppText variant="noteTitle" style={styles.grow}>{a.title}</AppText>
+                  {note(a) ? <AppText variant="noteValue" tone="textAccent">{note(a)}</AppText> : null}
+                </View>
                 <AppText variant="stripLine" tone="textSecondary" style={styles.openDetail}>{parts(a).join("  ·  ")}</AppText>
               </View>
-              {note(a) ? <AppText variant="noteValue" tone="textAccent">{note(a)}</AppText> : null}
+              <ProgressTrack height={7} value={Math.min(a.progress, a.target)} max={a.target} label={`${a.title}: ${achievementLine(a)}`} />
             </View>
-            <ProgressTrack height={7} value={Math.min(a.progress, a.target)} max={a.target} label={`${a.title}: ${achievementLine(a)}`} />
           </View>
         ))}
         {done.length ? <View style={open.length ? styles.doneHead : undefined}><BlockHead large title="Unlocked" note={open.length ? undefined : count} noteTone="textSuccess" /></View> : null}
@@ -216,8 +233,10 @@ function Achievements({ bottom }: { bottom: PlaceBottom }) {
   );
 }
 
+const PRIZE = 46;
 const styles = StyleSheet.create({
   grow: { flex: 1 },
+  hanging: { position: "absolute", left: 0, right: 0, bottom: 0 },
   recordLabel: { marginTop: 3 },
   lines: { marginTop: 13, gap: 0 },
   line: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 46, paddingTop: 4 },
@@ -227,8 +246,12 @@ const styles = StyleSheet.create({
   mode: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54, marginLeft: -3 },
   plate: { width: 40, height: 40, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.camp.surface },
   // 14: the head at 458, an achievement every 78 from 496 with its track at 546.
-  openRow: { marginTop: 6, minHeight: 72, justifyContent: "flex-end", gap: 8, paddingBottom: 15 },
-  openText: { flexDirection: "row", gap: 12, minHeight: 42 },
+  openRow: { marginTop: 6, minHeight: 72, flexDirection: "row", alignItems: "flex-end", gap: 58 - PRIZE },
+  openWords: { flex: 1, gap: 8, paddingBottom: 15 },
+  /** What it gives, as wide as in the list of what is unlocked. */
+  prize: { width: PRIZE, alignSelf: "stretch", alignItems: "center", justifyContent: "center", paddingBottom: 9 },
+  openText: { minHeight: 42 },
+  openTitle: { flexDirection: "row", gap: 12 },
   openDetail: { marginTop: 1 },
   doneHead: { marginTop: 14 },
 });

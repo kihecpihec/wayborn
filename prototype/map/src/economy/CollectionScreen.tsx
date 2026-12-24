@@ -1,13 +1,14 @@
 // Collection (design/places profile 21, 22): your chest with the level rewards around your level, then the ways into the
 // rest. "More equipment" (design/journeys P11) opens this screen again with that part. Ownership is the server's.
 import { useState } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { BARE_HEAD } from "../avatar/appearance";
 import { itemCells } from "../avatar/itemCells";
-import { itemIcon, largeSprite } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
+import { itemIcon } from "../avatar/sprites";
 import { PlaceRow, campGround } from "../places/Camp";
 import { GearArt, GearRow, type Note } from "../places/Gear";
-import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { HonorsSection } from "../progression/Honors";
 import { shelfScene } from "../progression/ShelfScreen";
@@ -48,7 +49,8 @@ export function CollectionScreen() {
   const { view, section: opened } = useLocalSearchParams<{ view?: string; section?: string }>();
   // A path's honors (design/journeys 15) open the Honors section directly.
   const [section, setSection] = useState<"equipment" | "honors">(opened === "honors" ? "honors" : "equipment");
-  const catalog = economy.state?.catalog ?? [];
+  // "No hat" is a choice in the wardrobe, not a thing to have.
+  const catalog = (economy.state?.catalog ?? []).filter((item) => item.id !== BARE_HEAD);
   const levelOf = (id: string) => LEVEL_ITEMS.find((entry) => entry.id === id)?.level;
   const levelItems = catalog
     .filter((item) => item.source === "level" || item.id === "ranger_coat" && !!economy.progression)
@@ -102,8 +104,7 @@ export function CollectionScreen() {
         {economy.state ? (
           <>
             <LandscapeHero source={BACKDROP_STILLS.sunward} height={164} fadeTop={62.3} fadeBottom={82} style={styles.moreScene}>
-              <Image source={largeSprite(economy.look)} resizeMode="stretch" style={[styles.me, pixelated]}
-                accessibilityRole="image" accessibilityLabel="Your equipped look" />
+              <Character look={economy.look} cell={ME} label="Your equipped look" style={styles.me} />
             </LandscapeHero>
             <View style={styles.moreRows}>
               {others.map((item) => (
@@ -154,10 +155,13 @@ export function CollectionScreen() {
 
 // design/places profile 21: "Level rewards" at 336, rows of 53 from 368, the rule 580, the ways on from 586 every 51.
 // design/journeys P11: the sunward landscape 111 to 275, the explorer 19 into it, rows 284 (87 tall), Shop 10 under them.
+/** 124 pt tall on the landscape. */
+const ME = 124 / 26;
+
 const styles = StyleSheet.create({
   window: { marginTop: 7 },
   links: { marginBottom: 5 },
   moreScene: { marginTop: 0 },
-  me: { position: "absolute", top: 19, alignSelf: "center", width: 100.4, height: 124 },
+  me: { position: "absolute", top: 19, alignSelf: "center" },
   moreRows: { marginTop: -3 },
 });

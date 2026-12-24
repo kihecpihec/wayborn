@@ -2,12 +2,13 @@
 // submits local work: adventures not synced yet stay on this device for this account and sync when
 // it signs in again (ISOLATION-03). Not offered while an adventure is under way (ISOLATION-04).
 import React, { useState } from "react";
-import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useOpenTab } from "../navigation/useOpenTab";
 import { signOutOnRequest } from "../auth/auth";
 import { revokePushOnSignOut } from "../social/pushRoute";
-import { largeSprite } from "../avatar/sprites";
+import { Character } from "../avatar/Character";
+import type { Wearing } from "../avatar/sprites";
 import { outingLabel } from "../activityMode";
 import { PushedScreen } from "../navigation/TabScreen";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
@@ -86,7 +87,7 @@ export function SignOutSheet() {
     <SignOutSheetView
       model={model}
       email={identity?.email ?? null}
-      sprite={largeSprite(look)}
+      look={look}
       outing={outingLabel(session.mode ?? "walk")}
       busy={busy}
       error={error}
@@ -112,7 +113,7 @@ export type SignOutSheetViewProps = {
   /** Showcase: draw the content inline instead of filling the route. */
   inline?: boolean;
   /** The equipped look, standing in the scene while an adventure is under way (K07). */
-  sprite?: ImageSourcePropType;
+  look?: Wearing;
   /** The adventure in copy: "walk", "run", "ride". */
   outing?: string;
 };
@@ -120,8 +121,8 @@ export type SignOutSheetViewProps = {
 const count = (n: number) => (n === 1 ? "One" : String(n));
 
 /** The "Finish your walk first" screen (design/journeys K07), shared by Sign out and Delete account. */
-export function AdventureFirst({ sprite, outing = "walk", onGoToMap, onCancel }: {
-  sprite?: ImageSourcePropType;
+export function AdventureFirst({ look, outing = "walk", onGoToMap, onCancel }: {
+  look?: Wearing;
   outing?: string;
   onGoToMap: () => void;
   onCancel: () => void;
@@ -129,7 +130,7 @@ export function AdventureFirst({ sprite, outing = "walk", onGoToMap, onCancel }:
   return (
     <>
       <LandscapeHero source={BACKDROP_STILLS.beacon} height={267} fadeTop={101.5} fadeBottom={133.5}>
-        {sprite ? <Image source={sprite} resizeMode="stretch" style={[styles.sprite, pixelated]} accessibilityIgnoresInvertColors /> : null}
+        {look ? <Character look={look} cell={109 / 26} style={styles.me} /> : null}
       </LandscapeHero>
       <AppText variant="leaveTitle" align="center" accessibilityRole="header" style={styles.adventureTitle}>{`Finish your ${outing} first`}</AppText>
       <View style={styles.adventureBody}>
@@ -165,11 +166,11 @@ export function SignOutSheetView({
   onSync,
   onSignOut,
   inline = false,
-  sprite,
+  look,
   outing = "walk",
 }: SignOutSheetViewProps) {
   let content: React.ReactNode;
-  if (model.kind === "adventure") content = <AdventureFirst sprite={sprite} outing={outing} onGoToMap={onGoToMap} onCancel={close} />;
+  if (model.kind === "adventure") content = <AdventureFirst look={look} outing={outing} onGoToMap={onGoToMap} onCancel={close} />;
   else {
     let icon: IconName = "signOut";
     let title = model.title;
@@ -252,7 +253,6 @@ export function SignOutSheetView({
   );
 }
 
-const pixelated = { imageRendering: "pixelated" } as object;
 
 // design/journeys K06 and K07 (screen y; the body starts at 111, 10 apart; the home indicator's 34 pt below).
 const styles = StyleSheet.create({
@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   adventureActions: { marginTop: "auto", paddingTop: 24, marginBottom: -8 },
   buttons: { gap: 18 },
   cancel: { minHeight: 44, justifyContent: "center" },
-  sprite: { position: "absolute", top: 109, alignSelf: "center", width: 88.3, height: 109 },
+  me: { position: "absolute", top: 109, alignSelf: "center" },
   adventureTitle: { marginTop: 25, marginHorizontal: -4 },
   adventureBody: { marginTop: 25, minHeight: 94, justifyContent: "center" },
 });

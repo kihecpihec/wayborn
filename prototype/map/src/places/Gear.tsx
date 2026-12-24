@@ -2,14 +2,15 @@
 // size, whatever the size of its own image.
 import type { ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType, type ImageStyle, type StyleProp } from "react-native";
-import { itemCells } from "../avatar/itemCells";
+import { cellFor, itemCells } from "../avatar/itemCells";
 import { itemIcon } from "../avatar/sprites";
 import { AppText, FlatRow, Icon, Tap, color, haptics, usePlaceTheme, type FlatRowProps } from "../ui";
 import { pixelated } from "./Paper";
 
 export type Note = { label: string; tone: "textSecondary" | "textSuccess" | "textAccent" };
 
-export function GearArt({ id, cell = 3, style }: { id: string; cell?: number; style?: StyleProp<ImageStyle> }) {
+/** `cell`: points of a drawn pixel. In a list wings and a cape are drawn smaller, so they fit beside their name. */
+export function GearArt({ id, cell = cellFor(id, 3, 63), style }: { id: string; cell?: number; style?: StyleProp<ImageStyle> }) {
   const size = itemCells(id) * cell;
   return <Image source={itemIcon(id)} resizeMode="contain" accessibilityIgnoresInvertColors style={[{ width: size, height: size }, pixelated, style]} />;
 }
