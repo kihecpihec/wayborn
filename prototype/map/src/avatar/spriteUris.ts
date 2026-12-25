@@ -133,6 +133,16 @@ export const portraitUri = (value: unknown, scale = 4) => {
   });
 };
 
+/** Their whole upper body as they are dressed, for the two bodies of Customize. */
+export const BODY_TILE = { x: 0, y: 0, width: 21, height: 24 } as const;
+export const bodyTileUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`d:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar);
+    return pngDataUri(cut(grid, BODY_TILE), palette, 4);
+  });
+};
+
 /** The bare head and shoulders, all 21 cells wide so big hair isn't cut, 17 tall. Nothing that hangs beside them. */
 export const hairUri = (value: unknown, scale = 3) => {
   const avatar: Avatar = { ...normalizeAvatar(value), head: BARE_HEAD };

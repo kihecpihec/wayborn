@@ -400,6 +400,17 @@ Open: no phone has shown any of this. Check the smoothness of the cape, wings an
 | What a tap puts on | `putOn` in `avatar/appearance.ts`. An outfit brings its own pants and shoes, and pants put a shirt back on in place of a dress. In Customize a shirt changes only the shirt. |
 | The tent and the mirror up close | `places/Tent.tsx`, with pictures from `tools/buildCustomizeArt.py` |
 | The twelve faces | `FACES` in `avatar/character.ts`, drawn by `avatar/person.ts` |
+
+### The feminine body
+
+[The approved drawings](../design/places/characters/feminine/README.md), with [change 0066](specifications/changes/0066-feminine-body.json). [Evidence](evidence/feminine-body/README.md).
+
+| What | Where |
+| --- | --- |
+| Brows, lashes, chin, shoulders, arms and waist | `soften`, `fitted`, `closed` and `slim` in `avatar/person.ts`, from `design/places/characters/polish.py` and `wear.py` |
+| The Map's marker | `feminineMini` in `avatar/character.ts` |
+| Long hair with Feminine | `withChanges` in `avatar/appearance.ts` |
+| The Body page | `BodyTile` in `economy/CustomizeScreen.tsx`, with the character from `places/Tent.tsx` |
 | The server | `202701080001_pieces.sql`: 12 items, pants, shoes and face in the saved look, a trigger that gives every outfit's pieces, and `pieces_view` |
 
 - **Release order.** The migration has to be on the hosted server before the app update, because the app asks `pieces_view`.

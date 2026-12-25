@@ -112,6 +112,8 @@ const palette = (character: Character): Record<string, Rgb> => {
     ...(E.palette as unknown as Record<string, Rgb>),
     ...(C.palette as unknown as Record<string, Rgb>),
     s: skin.s as unknown as Rgb, k: skin.k as unknown as Rgb, r: skin.r as unknown as Rgb,
+    frame: [24, 20, 28], lens: [176, 214, 236], // glasses
+    lip: (skin.s as unknown as Rgb).map((value, i) => Math.round(value + ([196, 44, 70][i] - value) * 0.75)) as unknown as Rgb,
     h: hair.h as unknown as Rgb, H: hair.H as unknown as Rgb, e: D.eyeColours[character.eyes].e as unknown as Rgb,
   };
 };
@@ -303,13 +305,16 @@ export function miniGrid(avatar: Avatar, frame?: number): Grid {
 /**
  * Face details on the map sprite's three face rows (inner rows 4 to 6 of the 11 x 13 sprite, eyes at row 5, columns 3
  * and 7). Each is a few whole pixels in the same palette keys as the large sprite, so nothing is smoothed or enlarged:
- * glasses are two dark rings round the eyes joined by a bridge, a beard fills the chin row and hangs onto the collar,
+ * glasses are two black frames above pale lenses, a beard fills the chin row and hangs onto the collar,
  * a moustache is two dashes, stubble alternates the darker skin shade (coordinates only; the colour is chosen below), freckles and blush mark the cheeks.
  */
-export const MINI_DETAILS: Record<"glasses" | "freckles" | "blush", readonly (readonly [number, number])[]> = {
-  glasses: [[4, 3], [4, 7], [5, 2], [5, 4], [5, 5], [5, 6], [5, 8], [6, 3], [6, 7]],
+export const MINI_DETAILS: Record<"freckles" | "blush", readonly (readonly [number, number])[]> = {
   freckles: [[6, 3], [6, 5], [6, 7]],
   blush: [[6, 2], [6, 3], [6, 7], [6, 8]],
+};
+const MINI_GLASSES: Record<"frame" | "lens", readonly (readonly [number, number])[]> = {
+  frame: [[4, 2], [4, 3], [4, 4], [4, 6], [4, 7], [4, 8], [5, 5]],
+  lens: [[5, 2], [5, 4], [5, 6], [5, 8]],
 };
 export const MINI_FACIAL_HAIR: Record<"stubble" | "moustache" | "beard", readonly (readonly [number, number])[]> = {
   stubble: [[6, 2], [6, 4], [6, 6], [6, 8], [5, 2], [5, 8]],
@@ -337,8 +342,7 @@ function legible(colours: Record<string, Rgb>, keys: readonly string[], skin: Rg
 
 /**
  * The map sprite with the saved face details: what the World Map draws for the player. `miniGrid` is the bare design
- * sprite. A detail whose design colour would vanish against the chosen skin or hair (dark frames on deep skin, an
- * auburn beard on a brown face) takes the next legible shade of the same palette instead.
+ * sprite. A detail whose design colour would vanish against the chosen skin or hair (an auburn beard on a brown face) takes the next legible shade of the same palette instead.
  */
 export function mapGrid(avatar: Avatar, frame?: number): Grid {
   const character = normalizeCharacter(avatar);
@@ -346,17 +350,41 @@ export function mapGrid(avatar: Avatar, frame?: number): Grid {
   const colours = palette(character);
   const skin = colours.s;
   const put = (list: readonly (readonly [number, number])[], key: string) => {
-    for (const [j, i] of list) if (grid[j + 1][i + 1] !== "." && grid[j + 1][i + 1] !== "O") grid[j + 1][i + 1] = key;
+    // A beard grows round the glasses.
+    for (const [j, i] of list) if (![".", "O", "lens"].includes(grid[j + 1][i + 1])) grid[j + 1][i + 1] = key;
   };
   const choose = {
-    glasses: () => legible(colours, ["d", "z", "w"], skin, 3),
     freckles: () => legible(colours, ["r", "O"], skin, 1.6),
     blush: () => legible(colours, ["P", "x", "w"], skin, 1.5),
     stubble: () => "k",
     moustache: () => legible(colours, ["h", "H", "O", "z"], skin, 1.5),
     beard: () => legible(colours, ["h", "H", "O", "z"], skin, 1.5),
   };
-  if (character.detail !== "none") put(MINI_DETAILS[character.detail], choose[character.detail]());
+  if (character.detail === "glasses") for (const key of ["frame", "lens"] as const) put(MINI_GLASSES[key], key);
+  if (character.detail === "freckles" || character.detail === "blush") put(MINI_DETAILS[character.detail], choose[character.detail]());
   if (character.facialHair !== "none") put(MINI_FACIAL_HAIR[character.facialHair], choose[character.facialHair]());
+  if (character.base === "feminine") feminineMini(grid, character.facialHair === "beard");
   return grid;
+}
+/** The feminine body at the marker's size: taller eyes, red lips, and one pixel less on each arm that hair leaves free. */
+function feminineMini(grid: Grid, bearded: boolean) {
+  for (const i of [4, 8]) if (grid[5][i] === "s" && grid[6][i] === "e") grid[5][i] = "e";
+  if (!bearded) grid[7][6] = "lip";
+  for (const j of [8, 9, 10]) {
+    const row = grid[j];
+    const first = row.findIndex((key) => key !== ".");
+    const last = row.findLastIndex((key) => key !== ".");
+    if ([row[first + 1], row[last - 1]].some((key) => key === "h" || key === "H")) continue;
+    const gone = j === 8 ? 1 : 2; // on the shoulders the strap of the pack stays
+    const kept = row.slice(first, last + 1).filter((_, i) => i !== gone && i !== last - first - gone);
+    grid[j] = row.map((_, i) => kept[i - first - 1] ?? ".");
+  }
+  // Hair that ended on the wider shoulders and the hands keep their outline, and none is left where the arms were.
+  const beside = (j: number, i: number) => [grid[j - 1][i], grid[j + 1][i], grid[j][i - 1], grid[j][i + 1]].some((key) => key !== undefined && !"O.".includes(key));
+  for (const j of [8, 9, 10, 11]) {
+    grid[j].forEach((key, i) => {
+      if (key === "." && beside(j, i)) grid[j][i] = "O";
+      else if (key === "O" && (i < 3 || i > 9) && !beside(j, i)) grid[j][i] = ".";
+    });
+  }
 }

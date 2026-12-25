@@ -53,9 +53,10 @@ How the drawings got here, from Ismar's answers on 25 December:
 - "this is really really creepy": a wide dark smile, sad and angry mouths like moustaches, freckles like scratches, glasses one could hardly see.
 - "i liked it when they had normal eyes": eyes keep the white beside the color.
 - "this just looks creepy", about freckles and blush: they joined the mouth into one wide grin. Now **nothing on the cheeks touches the mouth**, and the smile is small and open. In a beard it shows teeth.
-- "this is a lot better, for the last change make the glasses less ugly and thick": round glasses of thin gold wire. The gold is deeper on light skin and brighter on dark skin, so it always shows.
+- "this is a lot better, for the last change make the glasses less ugly and thick": round glasses of thin gold wire. The gold was deeper on light skin and brighter on dark skin.
+- "please also change the glasses, make them black or something, because they look horrible": [round black glasses](../../../docs/evidence/feminine-body/glasses.png) with a pale strip of lens beside each eye. The pictures on this page still show the gold ones.
 
-The feminine body has red lips; without them the two bodies would look the same. Where hair covers the outer cheeks, blush moves one cell in.
+The feminine body has red lips. Since [change 0066](feminine/README.md) it also has its own brows, lashes, chin, shoulders, arms and waist. Where hair covers the outer cheeks, blush moves one cell in.
 
 All twelve faces are in the app, and Customize lets every player choose one.
 

@@ -2,7 +2,7 @@
 // shows. One row more in the face, two in the clothes and one in the legs; a smile, brows, brighter eyes, and beards,
 // glasses and freckles that stand out from every skin. Clothes get a darker edge where they touch skin of nearly the same
 // colour. Since change 0064 the shirt, the pants and the shoes are separate pieces, there are twelve faces, and the
-// character can turn around. The rules are those of design/places/characters/polish.py and wear.py;
+// character can turn around. Since change 0065 the feminine body has its own chin, lashes, brows, arms and waist. The rules are those of design/places/characters/polish.py and wear.py;
 // personGolden.generated.json holds those scripts' own drawings and person.test.ts compares them. The small character on
 // the Map is character.ts's mapGrid.
 import { equippedGrid } from "../competition/art.ts";
@@ -48,22 +48,20 @@ function colours(avatar: Avatar): Palette {
   const eye = EYES[avatar.eyes];
   const beard = until(hair, skin, 1.75);
   const stubble = mix(skin, beard, 0.38);
-  // Gold wire that shows on every skin.
   const around = avatar.facialHair === "beard" ? beard : avatar.facialHair === "stubble" ? stubble : skin;
   const full = avatar.facialHair === "beard" ? mix(skin, [214, 84, 84], 0.5) : avatar.base === "feminine" ? mix(skin, [196, 44, 70], 0.85) : mix(skin, [150, 42, 48], 0.74);
   const line: Rgb = bright > 0.12 ? mix(hair, palette.O, 0.55) : [16, 8, 12];
-  const wire: Rgb = bright > 0.4 ? [178, 114, 26] : bright > 0.2 ? [246, 202, 98] : [218, 166, 70];
   return {
     ...palette,
     e: eye, eyeTop: mix(eye, [18, 10, 14], 0.72),
     hairEdge: mix(hair, [16, 10, 18], 0.3),
-    beard, beardLight: mix(beard, light, 0.45), brow: mix(beard, skin, 0.3), stubble,
-    mouth: mix(around, full, 0.85), corner: mix(around, full, 0.45), line, lineEnd: mix(skin, line, 0.55), tear: [64, 150, 240], tearLight: [132, 204, 255],
+    beard, beardLight: mix(beard, light, 0.45), brow: mix(beard, skin, avatar.base === "feminine" ? 0.55 : 0.3), stubble,
+    mouth: mix(around, full, 0.85), corner: mix(around, full, 0.45), line, lineEnd: mix(skin, line, 0.55), lash: mix(skin, [18, 10, 14], 0.5), tear: [64, 150, 240], tearLight: [132, 204, 255],
     open: mix(skin, [60, 10, 20], 0.88), lips: mix(skin, [190, 34, 62], 0.9), tongue: [230, 96, 108], teeth: [255, 250, 242],
     freckle: bright > 0.2 ? mix(skin, [150, 70, 40], 0.4) : mix(skin, [20, 8, 8], 0.55),
     blush: mix(skin, [236, 92, 100], 0.45),
     r: mix(skin, palette.r, 0.4), // the shadow beside the ear, soft enough not to join the cheeks
-    wire, wireSoft: mix(skin, wire, 0.5), lens: mix(skin, [208, 236, 255], 0.4),
+    lens: mix(skin, [150, 206, 240], 0.62),
   };
 }
 
@@ -83,12 +81,12 @@ const FRECKLES: Cells = { 13: [[5, "freckle"], [7, "freckle"], [13, "freckle"], 
 const blush = (grid: Grid): Cells => ({
   13: [[5, 6, 7], [15, 14, 13]].flatMap((side) => side.filter((i) => grid[13][i] === "s").slice(0, 2).map((i): [number, string] => [i, "blush"])),
 });
-/** Round wire glasses, softer beside the nose so that the wire looks thin. */
+/** Round black glasses. A pale strip of lens beside each eye keeps the frame apart from the eye, also on dark skin and hair. */
 const GLASSES: Cells = {
-  10: [...span(7, 8, "wire"), ...span(12, 13, "wire")],
-  11: [[6, "wire"], [9, "wireSoft"], [10, "wire"], [11, "wireSoft"], [14, "wire"]],
-  12: [[6, "wire"], [9, "wireSoft"], [11, "wireSoft"], [14, "wire"]],
-  13: [...span(7, 8, "wire"), ...span(12, 13, "wire")],
+  10: [...span(6, 8, "frame"), ...span(12, 14, "frame")],
+  11: [[5, "frame"], [6, "lens"], ...span(9, 11, "frame"), [14, "lens"], [15, "frame"]],
+  12: [[5, "frame"], [6, "lens"], [9, "frame"], [11, "frame"], [14, "lens"], [15, "frame"]],
+  13: [...span(6, 8, "frame"), ...span(12, 14, "frame")],
 };
 /** The mouth of every face. "lips" is an open mouth, with red lips on the feminine body. */
 const SMILE: Cells = { 14: span(9, 11, "lips"), 15: [[10, "tongue"]] };
@@ -179,10 +177,35 @@ function face(grid: Grid, avatar: Avatar) {
   if (avatar.detail === "glasses") {
     each(GLASSES, (j, i, key) => (grid[j][i] = key));
     for (const row of [11, 12]) for (const i of [7, 8, 12, 13]) if (grid[row][i] === "s") grid[row][i] = "lens";
+    // The dark top of the eye would melt into the frame.
+    for (const i of [8, 12]) if (grid[11][i] === "eyeTop") grid[11][i] = "e";
   }
   if (mood === "angry") each(ANGRY, (j, i, key) => (grid[j][i] = key));
+  if (feminine) soften(grid, avatar);
   // A darker lower edge, so the shape of the hair reads.
   for (let j = 0; j < 26; j++) grid[j].forEach((key, i) => { if (key === "h" && grid[j + 1][i] === "O") grid[j][i] = "hairEdge"; });
+}
+
+const JAW = new Set(["s", "k", "r", "stubble", "freckle", "blush"]);
+/** The feminine face: a lash beside each open eye and a narrower chin. */
+function soften(grid: Grid, avatar: Avatar) {
+  for (const at of [(i: number) => i, (i: number) => BODY.width - 1 - i]) {
+    if (avatar.face !== "angry" && ["w", "e", "eyeTop"].includes(grid[11][at(7)]) && grid[11][at(6)] === "s") {
+      // Beside a bare ear a full lash would run into the outline of the face.
+      grid[11][at(6)] = ["s", "r"].includes(grid[11][at(4)]) ? "lash" : "line";
+    }
+    if (avatar.facialHair === "beard") continue;
+    for (const [j, i] of [[14, 6], [15, 7]]) if (JAW.has(grid[j][at(i)])) grid[j][at(i)] = "O";
+    // The outline that nothing is left beside.
+    for (const j of [14, 15]) {
+      for (let i = 0; i < 10; i++) {
+        if (grid[j][at(i)] === ".") continue;
+        const beside = [grid[j][at(i - 1)], grid[j][at(i + 1)], grid[j - 1][at(i)], grid[j + 1][at(i)]];
+        if (grid[j][at(i)] !== "O" || beside.some((key) => key !== undefined && key !== "O" && key !== ".")) break;
+        grid[j][at(i)] = ".";
+      }
+    }
+  }
 }
 
 /** Colours closer than this (CIE76 in Lab) read as one shape. */
@@ -226,6 +249,38 @@ const lay = (grid: Grid, rows: Readonly<Record<string, string>> = {}) => {
 /** The drawn colour of a signature piece shares the shape and the rules of the piece itself. */
 const drawnAs = (avatar: Avatar, id: string) => (avatar.palettes?.[id] === PALETTES[id] && PALETTES[id]) || id;
 
+/** The clothes on the feminine body: one column less on each arm, and a waist. From the front and from behind. */
+function fitted(grid: Grid, { base }: Avatar): Grid {
+  if (base !== "feminine") return grid;
+  for (let j = NECK; j < 24; j++) {
+    const row = grid[j];
+    const first = row.findIndex((key) => key !== ".");
+    if (first < 0 || first > 6) continue;
+    let last = row.findLastIndex((key) => key !== ".");
+    if (row[first] === "O" && last === BODY.width - 2 - first) row[++last] = "O"; // the Trail jacket's open right sleeve
+    const gone = j < 18 ? 1 : 2; // above the arms the strap of the pack stays
+    const kept = row.slice(first, last + 1).filter((_, i) => i !== gone && i !== last - first - gone);
+    grid[j] = row.map((_, i) => kept[i - first - 1] ?? ".");
+  }
+  for (const j of [20, 21, 22]) {
+    const row = grid[j];
+    if (row[4] === "." && row[6] !== "." && ![row[7], row[8], row[12], row[13]].includes("O")) row[7] = row[13] = "O";
+  }
+  // A hem that is wider than the row above it stays outlined.
+  for (let j = NECK; j < 24; j++) grid[j].forEach((key, i) => { if (key === "." && !"O.".includes(grid[j + 1][i])) grid[j][i] = "O"; });
+  return grid;
+}
+
+/** What lay beside the wider arms, such as hair, gets an outline where they were. */
+function closed(grid: Grid, { base }: Avatar) {
+  if (base !== "feminine") return;
+  const drawn = (j: number, i: number) => grid[j][i] !== undefined && !"O.".includes(grid[j][i]);
+  const open: [number, number][] = [];
+  for (let j = NECK; j < 24; j++) for (let i = 0; i < BODY.width; i++)
+    if (grid[j][i] === "." && (drawn(j - 1, i) || drawn(j + 1, i) || drawn(j, i - 1) || drawn(j, i + 1))) open.push([j, i]);
+  for (const [j, i] of open) grid[j][i] = "O";
+}
+
 /** The shirt alone, sleeves and hands included. `frame`: of cloth that moves. */
 function shirt(avatar: Avatar, frame?: number): Grid {
   const layers = tall(equippedGrid({ ...avatar, ...SMOOTH, hair: "buzz", head: "none" }, false, frame, { back: false }));
@@ -263,13 +318,14 @@ function front(avatar: Avatar, frame?: number): Grid {
   const bare = { ...avatar, ...SMOOTH };
   const grid = tall(equippedGrid(bare, false, undefined, { cloth: ".", straps: false }));
   const over = tall(equippedGrid(bare, false, undefined, { cloth: "#", straps: false }));
-  const clothes = dressed(avatar, shirt(avatar, frame), frame);
+  const clothes = fitted(dressed(avatar, shirt(avatar, frame), frame), avatar);
   for (let j = NECK; j < BODY.height; j++) {
     for (let i = 0; i < BODY.width; i++) {
       if (over[j][i] !== "#") { if (over[j][i] !== ".") grid[j][i] = over[j][i]; }
       else if (clothes[j][i] !== ".") grid[j][i] = clothes[j][i];
     }
   }
+  closed(grid, avatar);
   return grid;
 }
 
@@ -315,16 +371,31 @@ function headBehind(avatar: Avatar): Grid {
   return grid;
 }
 
+/** A pack as wide as the shoulders would hide the feminine arms, so it loses the column beside each edge.
+ *  What is wider, like a bedroll, keeps its width, and the pack below it keeps its rails and loses the column after them. */
+function slim(rows: readonly string[], column: number): readonly string[] {
+  const [a, b] = [5 - column, 15 - column];
+  if (a < 0 || b >= rows[0].length) return rows;
+  const whole = a === 0 && rows[0].length === 11;
+  const k = whole ? 1 : 2;
+  return rows.map((text) => {
+    const drawn = [...text].flatMap((key, i) => (key === "." ? [] : [i]));
+    if (!whole && !(drawn[0] === a && drawn[drawn.length - 1] === b)) return text;
+    return `${text.slice(0, a)}.${text.slice(a, a + k)}${text.slice(a + k + 1, b - k)}${text.slice(b - k + 1, b + 1)}.${text.slice(b + 1)}`;
+  });
+}
+
 /** The whole character from behind, with the pack on their back. */
 function back(avatar: Avatar): Grid {
   const grid = headBehind(avatar);
   const top = empty();
   lay(top, PIECES.backs[drawnAs(avatar, avatar.outfit)]);
-  const clothes = dressed(avatar, top);
+  const clothes = fitted(dressed(avatar, top), avatar);
   for (let j = NECK; j < BODY.height; j++) for (let i = 0; i < BODY.width; i++) if (clothes[j][i] !== "." && ".O".includes(grid[j][i])) grid[j][i] = clothes[j][i];
+  closed(grid, avatar);
   if (!grid[15].slice(8, 13).some((key) => key === "h" || key === "hairEdge")) grid[15] = grid[15].map((key, i) => ("sk".includes(key) && i > 5 && i < 15 ? "s" : key));
   const { row, column, rows } = PIECES.onBack[drawnAs(avatar, avatar.pack)] ?? PIECES.onBack.daypack!;
-  rows.forEach((text, y) => {
+  (avatar.base === "feminine" ? slim(rows, column) : rows).forEach((text, y) => {
     const drawn = [...text].flatMap((key, i) => (key === "." ? [] : [i]));
     for (const i of drawn) {
       const [j, x] = [row + y, column + i];
@@ -363,7 +434,7 @@ export function person(avatar: Avatar, { frame, held = false, behind = false }: 
 /** One piece for a tile of Customize: the shirt with the player's own hands. Pants and shoes are pictures of their own. */
 export function shirtAlone(avatar: Avatar): Person {
   const palette = colours(avatar);
-  const grid = shirt(avatar);
+  const grid = fitted(shirt(avatar), avatar);
   seam(grid, palette);
   return { grid, palette };
 }

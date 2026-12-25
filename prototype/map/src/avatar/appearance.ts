@@ -2,7 +2,7 @@
 // Cosmetic slots (head, outfit, pants, shoes, pack) are here; the personal character options are in character.ts.
 // The ids match tools/buildAvatarSprites.py; avatarSprites.test.ts checks every combination.
 
-import { FOUNDERS_CROWN, PALETTES, PIECES, characterKey, isDefaultCharacter, normalizeCharacter, ownPants, ownShoes, type Avatar, type Wearing } from "./character.ts";
+import { DEFAULT_CHARACTER, FOUNDERS_CROWN, PALETTES, PIECES, characterKey, isDefaultCharacter, normalizeCharacter, ownPants, ownShoes, type Avatar, type Wearing } from "./character.ts";
 
 export type Slot = "head" | "outfit" | "pants" | "shoes" | "pack";
 export type Look = Wearing;
@@ -66,6 +66,15 @@ export function putOn<T extends Look>(look: T, { slot, itemId }: { slot: Slot; i
 /** Whether this is what they are seen in: the pants of a saved look wait under a dress. */
 export const wears = (look: Look, { slot, itemId }: { slot: Slot; itemId: string }) =>
   look[slot] === itemId && !(slot === "pants" && isOnePiece(look.outfit));
+
+/**
+ * A saved look with choices on top. Feminine also brings long hair, but only in place of the hair everyone starts with: hair
+ * picked in this visit, any other saved hair and the crop of a saved feminine look stay.
+ */
+export function withChanges(saved: Avatar, changes: Partial<Avatar>): Avatar {
+  const starting = saved.base === "masculine" && saved.hair === DEFAULT_CHARACTER.hair;
+  return { ...saved, ...(starting && changes.base === "feminine" ? { hair: "long" } : {}), ...changes };
+}
 
 /** Unknown or missing ids fall back to the default, slot by slot. */
 export function normalizeLook(value: unknown): Look {

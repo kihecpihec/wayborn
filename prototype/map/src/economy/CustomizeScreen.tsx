@@ -1,10 +1,11 @@
 // Customize: Appearance (body, hair, face, details; free) in front of the mirror, Equipment (things you own) in the player's
-// tent, both up close (design/places/characters 07 to 14), and Backdrops at their camp (design/places profile 18, 19). A
-// choice only previews; Profile and the Map change after the server saves. One Save and one Reset cover all three.
+// tent, both up close (design/places/characters 07 to 14), and Backdrops at their camp (design/places profile 18, 19). The
+// body is chosen in the tent too, where all of it shows (design/places/characters/feminine/body-page.png). A choice only
+// previews; Profile and the Map change after the server saves. One Save and one Reset cover all three.
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { BARE_HEAD, DEFAULT_LOOK, coversPants, coversShoes, isOnePiece, putOn, wears, type Look } from "../avatar/appearance";
+import { BARE_HEAD, DEFAULT_LOOK, coversPants, coversShoes, isOnePiece, putOn, wears, withChanges, type Look } from "../avatar/appearance";
 import {
   CHARACTER_OPTIONS,
   FACES,
@@ -16,7 +17,7 @@ import {
 } from "../avatar/character";
 import { cellFor } from "../avatar/itemCells";
 import { EYES } from "../avatar/person";
-import { PACK_TILE, faceTileUri, hairUri, packUri, shirtTile, shirtUri } from "../avatar/spriteUris";
+import { BODY_TILE, PACK_TILE, bodyTileUri, faceTileUri, hairUri, packUri, shirtTile, shirtUri } from "../avatar/spriteUris";
 import { PlaceRow, ShelfLabel, at, campArt, campGround } from "../places/Camp";
 import { GearArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
@@ -65,7 +66,7 @@ export function CustomizeScreen() {
   const [slot, setSlot] = useState<CosmeticSlot | "pet">(params.section === "pet" ? "pet" : "head");
   /** The shirt that came off for a dress: picking pants puts it back on. */
   const [shirt, setShirt] = useState<string | null>(null);
-  /** Turned around. Packs are chosen from behind. */
+  /** Turned around, in the tent. Packs are chosen from behind. */
   const [behind, setBehind] = useState(false);
   const scale = useSceneScale();
   /** The previewed pet; undefined shows the saved one, null is "No pet". */
@@ -79,7 +80,7 @@ export function CustomizeScreen() {
     const timer = setTimeout(() => setJustSaved(false), 2500);
     return () => clearTimeout(timer);
   }, [justSaved]);
-  const preview: Avatar = { ...saved, ...changes };
+  const preview = withChanges(saved, changes);
   const savedScene = knownBackdrop(economy.backdrop);
   const shownScene = scene ?? savedScene;
   const sceneOwned = ownsBackdrop(economy.progression, shownScene);
@@ -121,6 +122,12 @@ export function CustomizeScreen() {
   const openSlot = (next: CosmeticSlot | "pet") => {
     setSlot(next);
     setBehind(next === "pack");
+  };
+
+  /** A body or a face is chosen from the front. */
+  const openPart = (next: Part) => {
+    setPart(next);
+    setBehind(false);
   };
 
   const reset = () => {
@@ -192,17 +199,14 @@ export function CustomizeScreen() {
             key={id}
             testID={`${testPrefix}-${id}`}
             colour={rgb(swatch(key, id))}
-            label={(OPTION_NAMES[key] as Record<string, string>)[id]}
+            // The colours of the skin have no heading.
+            label={key === "skin" ? `Skin tone, ${OPTION_NAMES.skin[id as Avatar["skin"]]}` : (OPTION_NAMES[key] as Record<string, string>)[id]}
             selected={preview[key] === id}
             onPress={() => choose(key, id as never)}
           />
         ))}
       </ScrollView>
     </Appear>
-  );
-  /** After a switch the head sits 30 below it (21), after tiles or a switch row 13 (P02, P03). */
-  const heading = (title: string, afterTiles = false) => (
-    <AppText variant="rewardValue" accessibilityRole="header" style={[styles.heading, afterTiles && styles.headingAfterTiles]}>{title}</AppText>
   );
   /** Changing tabs or leaving drops a locked preview: it can never be saved. */
   const dropLocked = () => {
@@ -211,8 +215,10 @@ export function CustomizeScreen() {
 
   const atCamp = section === "backdrops" || (section === "equipment" && slot === "pet");
   const art = (anchor: number) => atCamp ? campArt({ look: preview, backdrop: shownScene, shelf: economy.shelf, pet: shownPet }, anchor)
-    : section === "appearance" ? mirrorCloseArt(preview, anchor) : tentCloseArt(preview, behind, anchor);
-  const choosingHair = section === "appearance" && part === "hair";
+    : section === "appearance" && part !== "body" ? mirrorCloseArt(preview, anchor) : tentCloseArt(preview, behind, anchor);
+  /** The character on the rug, who can turn around. */
+  const inTent = !atCamp && (section === "equipment" || part === "body");
+  const fullPart = section === "appearance" && (part === "hair" || part === "body");
   const covered = COVERS[preview.outfit];
   // 11: what a dress does to pants, in place of the row under the tiles.
   const note = !covered || section !== "equipment" ? null
@@ -251,6 +257,7 @@ export function CustomizeScreen() {
           onChange={(value) => {
             dropLocked();
             setSection(value);
+            setBehind(value === "equipment" && slot === "pack");
           }}
           options={[
             // A dot marks a section with an unsaved choice.
@@ -287,22 +294,23 @@ export function CustomizeScreen() {
               <Segmented
                 label="Appearance part"
                 value={part}
-                onChange={setPart}
+                onChange={openPart}
                 options={parts}
               />
               {part === "body" ? (
                 <>
-                  <View style={styles.base}>
-                    <Segmented label="Body" value={preview.base} onChange={(id) => choose("base", id)}
-                      options={CHARACTER_OPTIONS.base.map((id) => ({ value: id, label: OPTION_NAMES.base[id], testID: `base-${id}` }))} />
+                  <View style={styles.bodies}>
+                    {CHARACTER_OPTIONS.base.map((id) => (
+                      <BodyTile key={id} testID={`base-${id}`} label={OPTION_NAMES.base[id]} chosen={preview.base === id}
+                        source={bodyTileUri(withChanges(saved, { ...changes, base: id }))} onPress={() => choose("base", id)} />
+                    ))}
                   </View>
-                  {heading("Skin tone")}
-                  {swatches("skin", CHARACTER_OPTIONS.skin, "skin")}
+                  <View style={styles.skins}>{swatches("skin", CHARACTER_OPTIONS.skin, "skin")}</View>
                 </>
               ) : part === "hair" ? (
                 <>
                   <HairRow look={preview} onChoose={(id) => choose("hair", id)} />
-                  {heading("Hair color", true)}
+                  <AppText variant="rewardValue" accessibilityRole="header" style={styles.heading}>Hair color</AppText>
                   {swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}
                 </>
               ) : part === "face" ? (
@@ -393,7 +401,7 @@ export function CustomizeScreen() {
               ) : null}
             </>
           )}
-          {section === "equipment" && !atCamp && economy.state ? (
+          {inTent && economy.state ? (
             <Tap testID="turn-around" press="control" accessibilityRole="button" accessibilityLabel="Turn around"
               onPress={() => {
                 haptics.selection();
@@ -403,7 +411,7 @@ export function CustomizeScreen() {
             </Tap>
           ) : null}
           {lockedScene || !economy.state ? null : (
-            <View style={[styles.actions, choosingHair && styles.actionsClose]}>
+            <View style={[styles.actions, fullPart && styles.actionsClose]}>
               <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={[styles.action, styles.grow]} />
               <Button variant="secondary" label="Reset" disabled={(!changed && !scene) || saving} onPress={reset} style={[styles.action, styles.quiet, styles.reset]} />
             </View>
@@ -452,6 +460,25 @@ function FaceTile({ testID, source, label, chosen, big, onPress }: { testID: str
   );
 }
 
+/** The player in one of the two bodies, on tiles of 170 × 104 at 480 with the names at 588. */
+function BodyTile({ testID, source, label, chosen, onPress }: { testID: string; source: string; label: string; chosen: boolean; onPress: () => void }) {
+  return (
+    <Tap press="control" testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} aria-selected={chosen}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }} style={styles.grow}>
+      <View>
+        <View style={[styles.bodyCard, chosen && styles.cardChosen]}>
+          <Image source={{ uri: source }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[{ width: BODY_TILE.width * 4, height: BODY_TILE.height * 4 }, pixelated]} />
+        </View>
+        <Ring show={chosen} radius={12} />
+      </View>
+      <AppText variant="noteExtra" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.bodyName} chrome>{label}</AppText>
+    </Tap>
+  );
+}
+
 function ItemTile({ testID, name, label, chosen, mark, onPress, children }: {
   testID: string; name: string; label: string; chosen: boolean; mark?: "confirmed" | "lock" | null; onPress: () => void; children: ReactNode;
 }) {
@@ -484,11 +511,13 @@ const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";
 const FACE_DETAILS = ["freckles", "blush", "glasses"] as const satisfies readonly (typeof CHARACTER_OPTIONS.detail)[number][];
 
 const styles = StyleSheet.create({
-  // design/places profile 16: the part switch at 422, Masculine / Feminine 476, "Skin tone" 540, its colours 572.
   chip: { position: "absolute", left: 20, top: 10 },
-  base: { marginTop: 10 },
-  heading: { marginTop: 20 },
-  headingAfterTiles: { marginTop: 12 },
+  bodies: { flexDirection: "row", gap: 10, marginTop: 14 },
+  bodyCard: { height: 104, borderRadius: 12, backgroundColor: placeThemes.camp.surface, alignItems: "center", justifyContent: "flex-end", overflow: "hidden" },
+  bodyName: { marginTop: 4 },
+  // The colours at 626.
+  skins: { marginTop: 6 },
+  heading: { marginTop: 12 },
   row: { marginHorizontal: -20, flexGrow: 0 },
   swatchRow: { marginTop: 6, paddingHorizontal: 9 },
   // 12: the faces at 480 and 552, 52 × 44; "Eyes" and its colors 631 to 667. 14: 79 × 66 at 480 and 578.
@@ -523,7 +552,7 @@ const styles = StyleSheet.create({
   tilesRule: { marginTop: 19, marginBottom: 5 },
   // Save 244 and Reset 96 at 684; 20: Try again at 564 and Discard preview at 626.
   actions: { flexDirection: "row", gap: 10, marginTop: "auto", paddingTop: 16 },
-  // The hair groups take the room above it.
+  // The hair groups and the two bodies take the room above it.
   actionsClose: { paddingTop: 8 },
   action: { minHeight: 50 },
   quiet: { backgroundColor: placeThemes.camp.surface },

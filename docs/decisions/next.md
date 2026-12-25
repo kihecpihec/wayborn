@@ -348,6 +348,18 @@ Ismar on the [character drawings](../../design/places/characters/README.md): "I 
 - **Order.** First the face, the body and the coat. Then the separate pieces with the new Customize screens. Another player up close comes last.
 - **Release.** "Giant and step one now, step two later". The face, the body and the coat go live together with [the stone giant](#25-december-2026--frontier-becomes-a-stone-giant). The separate pieces follow in their own update.
 
+### 25 December 2026 · The feminine body
+
+Ismar: "on the customization nothing much changes when you click on feminine for the character, create mockups what could change". The [mockups](../../design/places/characters/feminine/README.md) had three versions.
+
+- **Version B:** a new face, narrower shoulders, slimmer arms and a waist. "I like the new face in body just change how the eyebrows are positined becuase now by default the character looks sad". The new brows lie level.
+- **Long hair.** "yes": Feminine also gives long hair while the player still wears the starting hair. Hair they chose stays.
+- **Body page.** It shows the whole character and a picture of each body.
+- **Glasses.** "please also change the glasses, make them black or something, because they look horrible". They are black with pale lenses on every skin, also on the Map. This replaces the thin gold wire.
+- **Build and release to beta.** "I like it more, the news browsand body page are okay, and i like what you did in customize, build it, then pr and merge to dev".
+
+[Change 0066](../specifications/changes/0066-feminine-body.json) has the contract, with [pictures](../evidence/feminine-body/README.md).
+
 ### 24 December 2026 · Onboarding as one road
 
 Ismar: "Yeah i like the direction, and the two explanation pages can go at the end and become one, and i agree the Continue as Walker". This approves [frames 01 to 06](../../design/places/onboarding/README.md) of the road into the world.

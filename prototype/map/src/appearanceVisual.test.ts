@@ -57,6 +57,11 @@ test("the map sprite keeps the shipped size, outline and anchor; only the face r
       for (let j = 0; j < 15; j++) {
         for (let i = 0; i < 13; i++) {
           // Transparency and outline never move: the sprite is not enlarged and the map anchor is unchanged.
+          if (base === "feminine" && j > 7 && j < 12) {
+            // Her arms are narrower, down to the edge under the hands (COSMETIC-30), and nothing is wider.
+            assert.ok(drawn[j][i] === "." || bare[j][i] !== ".", `${head} ${j},${i} is wider`);
+            continue;
+          }
           assert.equal(drawn[j][i] === "." , bare[j][i] === ".", `${head} ${j},${i}`);
           assert.equal(drawn[j][i] === "O", bare[j][i] === "O", `${head} ${j},${i}`);
           if (j < 5 || j > 8) assert.equal(drawn[j][i], bare[j][i], `${head} ${j},${i} outside the face`);
@@ -90,8 +95,13 @@ test("glasses, beard and moustache stand out from every skin tone at the map spr
       const look = avatar({ skin, hairColour, detail: "glasses", facialHair: "beard" });
       const colours = characterPalette(look);
       const glassesOnly = mapGrid(avatar({ skin, hairColour, detail: "glasses" }));
-      const frame = glassesOnly[5 + 1][5 + 1]; // the bridge between the eyes
-      assert.ok(contrastRatio(colours[frame], colours.s) >= 3, `${skin}: glasses frame ${contrastRatio(colours[frame], colours.s)}`);
+      const [frame, lens] = [glassesOnly[5 + 1][5 + 1], glassesOnly[5 + 1][4 + 1]]; // the bridge between the eyes, and beside it
+      // Black on every skin. On dark skin the pale lenses show the glasses.
+      assert.ok(Math.max(...colours[frame]) < 40, `${skin}: black frame`);
+      assert.ok(Math.max(contrastRatio(colours[frame], colours.s), contrastRatio(colours[lens], colours.s)) >= 3, `${skin}: glasses`);
+      assert.ok(contrastRatio(colours[frame], colours[lens]) >= 7, `${skin}: frame against lens`);
+      const both = mapGrid(look);
+      assert.deepEqual([both[6][3], both[6][5], both[6][7], both[6][9]], ["lens", "lens", "lens", "lens"], "a beard leaves the lenses free");
       const beard = mapGrid(avatar({ skin, hairColour, facialHair: "beard" }))[8][6];
       assert.ok(contrastRatio(colours[beard], colours.s) >= 1.5, `${skin}/${hairColour}: beard ${contrastRatio(colours[beard], colours.s)}`);
     }

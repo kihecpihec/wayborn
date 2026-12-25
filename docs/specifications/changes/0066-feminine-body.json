@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "3f54de4efa273ba5a5618e2a4a1f0bb9f1725dde9e68f3a844b11c84b0ffce00",
+      "after": "36bdccaa9e92c5eb0a98959c1260dc5cd50d60b80c2d2f751f12763bdc68cb84",
+      "rationale": "Ismar, 25 December 2026: \"on the customization nothing much changes when you click on feminine for the character, create mockups what could change\". On version B: \"I like the new face in body just change how the eyebrows are positined becuase now by default the character looks sad\", and \"yes\" to long hair with Feminine while still wearing the starting hair. On the new brows and the Body page: \"I like it more, the news browsand body page are okay, and i like what you did in customize, build it\". On the glasses the same day: \"please also change the glasses, make them black or something, because they look horrible\".",
+      "impact": "Everyone who already has the feminine body gets the new face, narrower shoulders and arms and a waist with this update, everywhere they are drawn, for themselves and for others. Their hair, clothes and saved look stay. The masculine body keeps every pixel. The Body page in Customize shows the whole character and a picture of each body. Feminine brings long hair only in place of the Explorer crop of a masculine look. Case 10 no longer asks for the shipped outline on the feminine Map marker, whose arms are narrower; cases 30 and 31 are new and all others stay. No server change: the options and what is saved are the same. Glasses are black with pale lenses for everyone who wears them, in place of gold wire, and brown or white on the Map.",
+      "review": "On a phone, open Customize, Appearance, Body and pick Feminine: the brows are level, the character is slimmer and the hair is long. Turn them around. Look at them on the Map, in the guild and on the podium. Compare the page with design/places/characters/feminine/body-page.png. Put on glasses with light and dark skin, with a beard and on the Map."
+    }
+  ]
+}
