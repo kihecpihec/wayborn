@@ -30,6 +30,9 @@ Expo `production` environment when a production backend exists, so beta can neve
    starts one native build, and iOS is submitted to TestFlight (App Store Connect app 6844953743) when
    the build finishes. A build already underway is never started twice, and the job queue runs one
    distribution at a time.
+   Runs of merges close together can finish in any order, and testers get the update published last. So
+   nothing is published when they already have a newer commit with the same fingerprint, from an update
+   or a build; the job then ends with a notice. A revert is a newer commit and is published.
 5. Only iOS is distributed automatically. Android beta builds (`beta-android`, internal APK) are
    disabled for now; run `eas build -p android --profile beta-android` by hand or re-add Android to
    `PLATFORMS` in `scripts/beta_distribute.py` when needed.
