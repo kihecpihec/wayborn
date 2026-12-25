@@ -322,6 +322,20 @@ He then approved the 27 [Shop frames](../../design/places/shop/README.md), where
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
 
+### 25 December 2026 · Goals controls in wood, and the last pages of the older design
+
+Ismar asked whether all main screens share one theme, and got drawings of what did not. He chose two of the three groups: "I first want to change the 1. because it is the easiest, and 3. [...] we will leave 2. for later".
+
+- **Goals.** The round buttons and the switch are the notice board's wood, and the cave's dark blue on Trials. They were the only navy ones left over a scene.
+- **Unicorn.** Before level 5 it stands in its meadow as a dark outline with a lock.
+- **More equipment** lies in the chest of Collection.
+- **Activity sharing.** The example zone hangs in the friends' sky. A new line says "This is all others see of your route."
+- **Scoreboard settings** have white headings like the other settings.
+- **XP** you earned is gold in All adventures, as everywhere else.
+- **Later.** The five Frontier pages that still show the old mountain: your standing from the Map, a season starts, Season, Season change and Your contribution.
+
+Only the look changes: no rule, reward, setting or server contract. It is [built](../places-implementation.md#shared-by-every-place), with [screenshots](../evidence/theme-leftovers/README.md).
+
 ### 25 December 2026 · Frontier becomes a stone giant
 
 Ismar turned down four looks for Frontier and chose [the giant](../../design/places/frontier/giant/README.md): "i like the idea with the statue". On the hands: "the statues head is kinda like a gold platform, the left hand for the second place is kinda silver and the right is for the third place color, everything else i like". On the last round: "This is great, yes the new characters can go in together with it".
