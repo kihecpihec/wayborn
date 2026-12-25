@@ -411,8 +411,8 @@ test("Page 02: Discard adventure? (M09)", async ({ page }) => {
   await page.reload();
   const recovery = page.getByTestId("map-home").getByTestId("adventure-recovery");
   await expect(recovery).toBeVisible({ timeout: 30_000 });
-  await recovery.getByRole("button", { name: "Discard adventure…", exact: true }).click();
-  await expect(page.getByTestId("confirm-sheet")).toContainText("Discard adventure?");
+  await recovery.getByRole("button", { name: "Discard adventure", exact: true }).click();
+  await expect(page.getByTestId("confirm-sheet")).toContainText("Really throw it away?");
   await shot(page, "M09");
 });
 

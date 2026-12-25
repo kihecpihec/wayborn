@@ -13,6 +13,8 @@ export type AdventureSummary = {
   endedAt: number;
   meters: number;
   activeSeconds: number;
+  /** The track after the last reading, ready to go on with a new segment. */
+  track: typeof initial;
   /** The recorded stretches between pauses and gaps. */
   spans: Span[];
   /** Cells this adventure reveals per the walking evaluator, or null when it cannot be replayed. */
@@ -34,11 +36,13 @@ export function summarizeSamples(samples: readonly RecordedFix[], mode: Activity
     } else span.to = Math.max(span.to, s.timestamp);
     walk = walkReducer(walk, { type: "fix", fix: s }, rules);
   }
+  const activeSeconds = spans.reduce((sum, { from, to }) => sum + to - from, 0) / 1000;
   return {
     startedAt: samples[0].timestamp,
     endedAt: samples[samples.length - 1].timestamp,
     meters: walk.meters,
-    activeSeconds: spans.reduce((sum, { from, to }) => sum + to - from, 0) / 1000,
+    activeSeconds,
+    track: { ...walkReducer(walk, { type: "interrupt" }, rules), elapsed: activeSeconds },
     spans,
     cells: replayDiscovery([...samples], mode),
   };

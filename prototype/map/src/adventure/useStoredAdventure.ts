@@ -14,7 +14,7 @@ export type StoredAdventure = {
   capture: CaptureEvaluation | null;
 };
 
-// A finished or abandoned adventure's samples never change, so each is read once per store.
+// A finished or abandoned adventure's samples change only when it is continued, so each is read once per store.
 const cache = new WeakMap<Store, Map<string, Promise<StoredAdventure>>>();
 
 export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdventure> {
@@ -36,6 +36,11 @@ export function loadStoredAdventure(store: Store, id: string): Promise<StoredAdv
     loading.catch(() => byId!.delete(id));
   }
   return loading;
+}
+
+/** After an interrupted adventure was continued, its stored samples are read again. */
+export function forgetStoredAdventure(store: Store, id: string) {
+  cache.get(store)?.delete(id);
 }
 
 /** Stored adventures by id; an entry is undefined while loading and null when unreadable. */

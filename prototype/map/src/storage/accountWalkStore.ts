@@ -14,7 +14,8 @@ type Snapshot = {
   status: "loading" | "unavailable" | "failed" | "ready";
   canStart: boolean;
   store: ReturnType<typeof walkStorage> | null;
-  drafts: Entry[];
+  /** `endedAt`: its last reading, or null when this build cannot replay it (STORE-06). */
+  drafts: (Entry & { endedAt: number | null })[];
   pending: Entry[];
   /** Every finished walk with its sync state, oldest first. */
   entries: SyncEntry[];
@@ -116,6 +117,7 @@ export function createAccountWalkStore(
     // A commit may succeed while its progress page is lost. Keep the preview until
     // the corresponding confirmed cells have been durably reconciled.
     const draftIds = new Set(drafts.map((d) => d.id));
+    const endedAt = new Map<string, number>();
     for (const { id } of [
       ...drafts,
       ...pending.filter((w) => !settled.has(w.id)),
@@ -127,6 +129,7 @@ export function createAccountWalkStore(
           discoveryIncomplete = true;
           continue;
         }
+        if (samples.length) endedAt.set(id, samples[samples.length - 1].timestamp);
         if (await store.captures(id)) {
           for (const cell of replayCapture(samples, mode).cells) provisionalCaptures.add(cell);
         }
@@ -142,7 +145,7 @@ export function createAccountWalkStore(
       }
     }
     return {
-      drafts: drafts.map((w) => ({ id: w.id, at: w.startedAt })),
+      drafts: drafts.map((w) => ({ id: w.id, at: w.startedAt, endedAt: endedAt.get(w.id) ?? null })),
       pending: pending.map((w) => ({ id: w.id, at: w.finishedAt })),
       entries,
       results: Object.fromEntries(results.map((result) => [result.id, result])),

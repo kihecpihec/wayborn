@@ -239,6 +239,8 @@ not a prerequisite for implementing this visual direction. Source: `design/DESIG
    ("Keep this walk"), so this is a copy and placement change. STORE-01's wording
    ("recovery starts a fresh segment") still reads as resume; STORE is implemented, so
    its wording and handler are aligned in the implementation PR, not here.
+   **Amended 25 December 2026:** Continue is offered too, until three hours after the
+   last reading ([decision](next.md#25-december-2026--continuing-an-interrupted-adventure)).
 5. **Terminology.** "Adventure" is the player-facing activity; "Walk" is its type
    (later Run and Cycle). Contracts, storage and APIs keep *expedition*.
 6. **Fog reveal.** Revealed ground clears the fog to the unchanged basemap terrain. No

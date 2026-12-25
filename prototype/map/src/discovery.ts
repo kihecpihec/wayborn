@@ -61,6 +61,12 @@ export function previewFix(discovery: LiveDiscovery, fix: RecordedFix, mode: Act
   };
 }
 
+/** The live preview as it stood after these stored fixes, to go on from. */
+export function resumeDiscovery(fixes: readonly RecordedFix[], mode: ActivityMode): LiveDiscovery {
+  const result = evaluateChunk(RULES_VERSION_BY_MODE[mode], null, fixes.map(canonicalFix));
+  return "reason" in result ? { ...initialDiscovery, unavailable: true } : { state: result.state, cells: new Set(result.cells), unavailable: false };
+}
+
 export function discoveryBoundaries(cells: ReadonlySet<string>, exclude?: ReadonlySet<string>) {
   return [...cells].flatMap(cell => !exclude?.has(cell) && isValidCell(cell) && getResolution(cell) === 11
     ? [cellToBoundary(cell)] : []);

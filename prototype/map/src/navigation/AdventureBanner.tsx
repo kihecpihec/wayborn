@@ -2,6 +2,8 @@ import { Platform } from "react-native";
 import { useOpenTab } from "./useOpenTab";
 import { ActiveAdventureBanner, haptics } from "../ui";
 import { useWalkSession } from "../WalkSession";
+import { useClock } from "../useClock";
+import { canContinue } from "../adventure/interrupted";
 import { adventureBanner } from "./adventureBannerModel";
 import { iosMajorVersion, supportsTabBarAccessory } from "./tabs";
 
@@ -17,7 +19,9 @@ export function useAdventureBanner() {
     walks,
     activeWalkId,
   } = useWalkSession();
-  const draft = walks.drafts.find((d) => d.id !== activeWalkId);
+  // The one the Map asks about.
+  const draft = walks.drafts.filter((d) => d.id !== activeWalkId).at(-1);
+  const now = useClock(draft !== undefined);
   return adventureBanner({
     phase,
     mode,
@@ -27,6 +31,7 @@ export function useAdventureBanner() {
     hasFix: track.position !== null,
     signal: signal.state,
     recovery: draft !== undefined,
+    canContinue: canContinue(draft?.endedAt, now),
   });
 }
 

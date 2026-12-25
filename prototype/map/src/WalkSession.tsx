@@ -17,7 +17,10 @@ import { useAccountWalks } from "./adventure/useAccountWalks";
 import { useForegroundWalk } from "./adventure/useForegroundWalk";
 import { createWalkRecorder } from "./adventure/walkRecorder";
 import type { Timing } from "./adventure/timing";
-import { nextTrail, type Trail } from "./adventure/trail";
+import { nextTrail, segmentsFromSamples, type Trail } from "./adventure/trail";
+import { canContinue, restoreSession } from "./adventure/interrupted";
+import { forgetStoredAdventure } from "./adventure/useStoredAdventure";
+import { RULES_VERSION_BY_MODE } from "./contracts/expedition";
 import { audio } from "./audio/audio";
 import { loopSound, walkSound } from "./audio/walk";
 import { haptics } from "./ui/haptics";
@@ -31,6 +34,10 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   canStart: boolean;
   activeWalkId: string | null;
   finish: () => Promise<boolean>;
+  /** Goes on with an adventure left by an earlier app run (STORE-05). False when that is not possible. */
+  continueDraft: (id: string) => Promise<boolean>;
+  /** Throws the held adventure away, also from storage. The player has been asked. */
+  discard: () => Promise<boolean>;
   /** Earlier trail segments of the current adventure (display only; never joined). */
   trail: Trail;
   /** Loops closed so far in this adventure (provisional). */
@@ -51,6 +58,8 @@ function createGate() {
   return {
     update(value: boolean) { named = value; },
     start() { allowed = named; },
+    /** A continued adventure keeps what it was started with. */
+    restore(value: boolean) { allowed = value; },
     get: () => allowed,
   };
 }
@@ -120,7 +129,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const walks = useAccountWalks(accountId);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
-  const { store, refresh } = walks;
+  const { store, refresh, settle } = walks;
   const recorder = useMemo(
     () =>
       store &&
@@ -156,12 +165,15 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       return false;
     finishing.current = true;
     const id = recorder?.activeId ?? null;
+    // An interrupted adventure ends at its last reading, like one saved after the app was closed.
+    const stoppedAt = walk.session.phase === "interrupted" ? (walk.session.lastSample?.timestamp ?? null) : null;
     setSaving(true);
     setSaveError("");
     // Stop accepting fixes before waiting for outstanding disk operations.
     dispatch({ type: "pause" });
     try {
-      await recorder?.finish();
+      await recorder?.finish(stoppedAt !== null);
+      if (store && id) forgetStoredAdventure(store, id);
       dispatch({ type: "finish" });
       const number = walk.session.completed.length + 1;
       const at = Date.now();
@@ -169,7 +181,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       setLastFinished({ id, number, at, capture: captureGate.get() });
       const { elapsed } = walk.session.track;
       const rested = held.totalMs + (held.since === null ? 0 : at - held.since);
-      setTimings((all) => ({ ...all, [number]: { startedAt: at - elapsed * 1000 - rested, endedAt: at, activeSeconds: elapsed, pauseAt: null } }));
+      setTimings((all) => ({ ...all, [number]: { startedAt: at - elapsed * 1000 - rested, endedAt: stoppedAt ?? at, activeSeconds: elapsed, pauseAt: null } }));
       await refresh();
       sync.trigger("finished");
       return true;
@@ -183,6 +195,54 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       setSaving(false);
     }
   }
+
+  async function continueDraft(id: string) {
+    if (!store || !recorder || finishing.current || !walks.canStart || recorder.activeId) return false;
+    finishing.current = true;
+    try {
+      const [samples, meta, captures] = await Promise.all([store.samples(id), store.meta(id), store.captures(id)]);
+      const last = samples.at(-1);
+      const restored = meta.rulesVersion === RULES_VERSION_BY_MODE[meta.mode] ? restoreSession(samples, meta.mode) : null;
+      if (!last || !restored || !canContinue(last.timestamp, Date.now()) || !recorder.adopt(id, last.timestamp)) return false;
+      forgetStoredAdventure(store, id);
+      captureGate.restore(captures);
+      const preview = captures ? scanner.restore(samples, meta.mode) : noCapture;
+      seenLoops.current = preview.loops.length;
+      seenOversized.current = preview.oversized;
+      dispatch({ type: "restore", session: restored });
+      setTrail(segmentsFromSamples(samples));
+      setCapturePreview(preview);
+      setHeld({ since: last.timestamp, totalMs: Math.max(0, last.timestamp - samples[0].timestamp - restored.track.elapsed * 1000) });
+      walk.start();
+      return true;
+    } catch {
+      return false;
+    } finally {
+      finishing.current = false;
+    }
+  }
+
+  async function discard() {
+    if (finishing.current) return false;
+    finishing.current = true;
+    setSaving(true);
+    try {
+      const id = recorder?.activeId;
+      await recorder?.settled();
+      if (id && !(await settle("discard", id))) return false;
+      recorder?.release();
+      setSaveError("");
+      dispatch({ type: "discard" });
+      setTrail([]);
+      scanner.reset();
+      setCapturePreview(noCapture);
+      walk.dismissNotice();
+      return true;
+    } finally {
+      finishing.current = false;
+      setSaving(false);
+    }
+  }
   return (
     <WalkSession.Provider
       value={{
@@ -191,6 +251,8 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         saveError,
         saving,
         finish,
+        continueDraft,
+        discard,
         trail,
         capturePreview,
         held,

@@ -35,6 +35,23 @@ export function createPreviewScanner() {
   // Kept until the enclosed ground changes, so the Map is not redrawn on every fix.
   let closed: Pick<CapturePreview, "loops" | "cells"> = noCapture;
   let preview = noCapture;
+  function look(feed: ReturnType<typeof createCaptureFeed>): CapturePreview {
+    const { cells, rejected } = feed.snapshot();
+    if (cells.length !== closed.cells.size) {
+      closed = {
+        loops: cellsToMultiPolygon(cells).map((polygon) =>
+          polygon[0].map(([latitude, longitude]) => ({ latitude, longitude }))),
+        cells: new Set(cells),
+      };
+    }
+    const hint = feed.closable(CLOSE_HINT_M);
+    const hintTooLarge = hint !== null && hint.areaM2 > CAPTURE_RULES.maxAreaM2;
+    return (preview = {
+      ...closed,
+      open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM, cells: cellsIn(hint.areaM2, hint.start) } : null,
+      oversized: hintTooLarge || (rejected.too_large ?? 0) > 0,
+    });
+  }
   return {
     reset() {
       feed = null;
@@ -42,22 +59,14 @@ export function createPreviewScanner() {
     },
     add(fix: RecordedFix, mode: ActivityMode): CapturePreview {
       feed ??= createCaptureFeed(mode);
-      if (!feed.push(canonicalFix(fix))) return preview;
-      const { cells, rejected } = feed.snapshot();
-      if (cells.length !== closed.cells.size) {
-        closed = {
-          loops: cellsToMultiPolygon(cells).map((polygon) =>
-            polygon[0].map(([latitude, longitude]) => ({ latitude, longitude }))),
-          cells: new Set(cells),
-        };
-      }
-      const hint = feed.closable(CLOSE_HINT_M);
-      const hintTooLarge = hint !== null && hint.areaM2 > CAPTURE_RULES.maxAreaM2;
-      return (preview = {
-        ...closed,
-        open: hint && !hintTooLarge ? { start: hint.start, distanceM: hint.distanceM, cells: cellsIn(hint.areaM2, hint.start) } : null,
-        oversized: hintTooLarge || (rejected.too_large ?? 0) > 0,
-      });
+      return feed.push(canonicalFix(fix)) ? look(feed) : preview;
+    },
+    /** Starts over from an adventure's stored fixes, looking once at the end instead of after each. */
+    restore(fixes: readonly RecordedFix[], mode: ActivityMode): CapturePreview {
+      closed = preview = noCapture;
+      feed = createCaptureFeed(mode);
+      for (const fix of fixes) feed.push(canonicalFix(fix));
+      return look(feed);
     },
   };
 }

@@ -241,6 +241,10 @@ Rules:
 - Persist samples incrementally.
 - Finish and outbox insertion are atomic.
 - Migrations preserve existing drafts; define mobile and browser support separately.
+- An interrupted adventure can be continued, saved or discarded, whether the app was closed or recording stopped while it stayed open. Continue is offered until 3 hours after the last recorded reading; afterwards only saving and discarding remain.
+- Continuing keeps the same adventure with its identity, mode, capture choice, distance and active time. It waits for a valid fix and records on a new segment: the time away counts for nothing and no gap is bridged, except where the CAPTURE rules join a short signal interruption.
+- An interrupted adventure is saved up to its last recorded reading, so it belongs to the day it was recorded. Discarding always asks first and leaves nothing on the phone.
+- Continue is not offered for an adventure this build cannot replay: recorded under other rules, without readings, or last recorded later than the phone's clock.
 
 End result: Recoverable account-owned drafts and a durable completed expedition.
 
@@ -252,6 +256,9 @@ Acceptance scenarios:
 - **STORE-02** (integration): Given A draft during finish; when interrupt the local transaction; then recover either the draft or the complete queued expedition, never a half-finished record.
 - **STORE-03** (integration): Given An existing database with pending work; when upgrade the schema; then preserve samples, account ownership and queue contents.
 - **STORE-04** (integration): Given An account has a draft with a stored sample; when reopen SQLite, try a different account, then fail and retry finalization; then the owner retains the draft after the failed write and one pending result after retry, and the other account sees neither.
+- **STORE-05** (integration): Given A recorded run with territory capture whose app was closed; when reopen within 3 hours, continue it, receive a fix far away and walk on, then finish; then one adventure is queued with the earlier and the new samples in order, the new ones on a fresh segment; its mode and capture rules are unchanged and neither distance, active time nor discovery spans the time away.
+- **STORE-06** (domain): Given Adventures last recorded just now, 3 hours ago, a second longer ago, and later than the phone's clock; when open each interrupted adventure; then the first two can be continued; the others can only be saved or discarded, and saving one from yesterday finishes it yesterday.
+- **STORE-07** (ui): Given An adventure interrupted because the app was closed; when continue it and cancel the GPS search; continue again and record; then close the app again and discard; then the figures stay and grow on the same adventure, cancelling brings the three choices back, discarding asks first and leaves no adventure.
 
 ## ISOLATION: Local account isolation
 

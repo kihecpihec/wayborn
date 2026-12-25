@@ -51,10 +51,10 @@ export function createWalkRecorder(
     walk.jobs.push(job);
     return drain(walk);
   }
-  function finalize(walk: Recording) {
+  function finalize(walk: Recording, atLastSample = false) {
     if (!walk.finishing) {
       walk.finishing = true;
-      const finishedAt = Math.max(options.now(), lastTimestamp);
+      const finishedAt = atLastSample ? lastTimestamp : Math.max(options.now(), lastTimestamp);
       enqueue(walk, () => store.finish(walk.id, finishedAt));
     }
     return queue.then(() => {
@@ -95,14 +95,26 @@ export function createWalkRecorder(
         void finalize(walk).catch(() => undefined);
       }
     },
-    async finish() {
+    /** Records on into an adventure stored by an earlier app run. False while another one is being recorded. */
+    adopt(id: string, lastSampleAt: number) {
+      if (recording) return false;
+      recording = { id, jobs: [], next: 0, error: null, finishing: false };
+      lastTimestamp = lastSampleAt;
+      return true;
+    },
+    /** Lets go of an adventure whose stored rows are gone. */
+    release() {
+      recording = null;
+    },
+    /** `atLastSample`: an interrupted adventure ends where recording stopped, not when the player saves it. */
+    async finish(atLastSample = false) {
       const walk = recording;
       if (!walk) return;
       if (walk.error) {
         walk.error = null;
         drain(walk);
       }
-      await finalize(walk);
+      await finalize(walk, atLastSample);
       if (recording === walk) recording = null;
     },
     settled: () => queue,

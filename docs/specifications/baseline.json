@@ -109,13 +109,16 @@
       ]
     },
     "STORE": {
-      "digest": "f68cc1e10a4ed80ce6dc9a1726d594d30a66585f4e401aae7f58afccc7fb6073",
+      "digest": "bff9870a6c03eb4c84dfa70c848e1970305302d4adb43e5fe946b3050c57b37d",
       "status": "implemented",
       "scenarios": [
         "STORE-01",
         "STORE-02",
         "STORE-03",
-        "STORE-04"
+        "STORE-04",
+        "STORE-05",
+        "STORE-06",
+        "STORE-07"
       ]
     },
     "ISOLATION": {

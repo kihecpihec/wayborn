@@ -73,13 +73,15 @@
    "key": "12",
    "title": "Recording interrupted",
    "frameId": "1911897839:5705",
-   "export": "review/4c-problems.png"
+   "export": "review/4c-problems.png",
+   "replacedBy": "32"
   },
   {
    "key": "13",
    "title": "Closed during a walk",
    "frameId": "1911897839:5760",
-   "export": "review/4c-problems.png"
+   "export": "review/4c-problems.png",
+   "replacedBy": "32"
   },
   {
    "key": "14",
@@ -188,6 +190,30 @@
    "title": "It's back",
    "frameId": "1911897839:6822",
    "export": "review/4g-unicorn.png"
+  },
+  {
+   "key": "32",
+   "title": "Walk interrupted",
+   "approved": "25 December 2026",
+   "export": "review/4h-continue.png"
+  },
+  {
+   "key": "33",
+   "title": "After three hours",
+   "approved": "25 December 2026",
+   "export": "review/4h-continue.png"
+  },
+  {
+   "key": "34",
+   "title": "Really throw it away?",
+   "approved": "25 December 2026",
+   "export": "review/4h-continue.png"
+  },
+  {
+   "key": "35",
+   "title": "Finding GPS again",
+   "approved": "25 December 2026",
+   "export": "review/4h-continue.png"
   }
  ]
 }

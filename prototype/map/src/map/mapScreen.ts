@@ -16,8 +16,8 @@ export type MapMode =
   | "searching" // M2-11
   | "recording" // M2-03, M2-13
   | "paused" // M2-04
-  | "interrupted" // M2-12 pattern: stopped in this session, Resume or Finish
-  | "recovery" // M2-14: a draft left by an earlier app run
+  | "interrupted" // stopped in this session: continue, save or discard
+  | "recovery" // the same choice for a draft left by an earlier app run
   | "finished"; // M2-06 behind the completion sheet
 
 export type MapNoticeModel = {
@@ -83,13 +83,13 @@ const interruption: Record<WalkNotice, MapNoticeModel | null> = {
  * D18 reception notices while recording (M2-12) or searching (M2-11). Weak or lost GPS
  * never stops the adventure; tracking resumes by itself with the next valid fix.
  */
-function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boolean): MapNoticeModel | null {
+function signalNotice(mode: MapMode, signal: SignalState | undefined, alert: boolean, goesOn: string | null): MapNoticeModel | null {
   if (mode === "searching")
     return alert
       ? {
           kind: "gps-lost",
           title: "Still searching for GPS",
-          body: "Move to open sky. Recording will start once the signal is reliable.",
+          body: `Move to open sky. ${goesOn ?? "Recording will start"} once the signal is reliable.`,
           action: { label: "Cancel GPS search", id: "cancel-search" },
         }
       : null;
@@ -130,19 +130,27 @@ export function mapScreen(input: MapScreenInput): MapScreenModel {
               : input.recoveryDraft
                 ? "recovery"
                 : "idle";
-  const underway = mode === "recording" || mode === "paused" || mode === "interrupted" || mode === "recovery";
+  // A search for GPS inside an adventure keeps its figures; before the first fix there are none.
+  const goesOn = mode === "searching" && input.hasFix ? `Your ${input.outing ?? "walk"} goes on` : null;
+  const underway = goesOn !== null || mode === "recording" || mode === "paused" || mode === "interrupted" || mode === "recovery";
   return {
     mode,
     top: underway ? "hud" : "player",
     hudStatus: mode === "paused" ? "paused" : mode === "interrupted" || mode === "recovery" ? "stopped" : "walk",
-    gps: gpsChip(mode, input.signal),
-    notice: notice(mode, input),
+    gps: gpsChip(mode, input.signal, goesOn),
+    notice: notice(mode, input, goesOn),
   };
 }
 
-function gpsChip(mode: MapMode, signal: SignalState | undefined): MapScreenModel["gps"] {
+function gpsChip(mode: MapMode, signal: SignalState | undefined, goesOn: string | null): MapScreenModel["gps"] {
   switch (mode) {
     case "searching":
+      if (goesOn)
+        return signal === "weak"
+          ? { state: "weak", label: `Weak GPS. ${goesOn} once it is better.` }
+          : signal === "lost"
+            ? { state: "lost", label: `No GPS fix yet. ${goesOn} once GPS is ready.` }
+            : { state: "acquiring", label: `${goesOn} once GPS is ready.` };
       return signal === "weak"
         ? { state: "weak", label: "Weak GPS. Recording hasn’t started." }
         : signal === "lost"
@@ -159,7 +167,7 @@ function gpsChip(mode: MapMode, signal: SignalState | undefined): MapScreenModel
   }
 }
 
-function notice(mode: MapMode, input: MapScreenInput): MapNoticeModel | null {
+function notice(mode: MapMode, input: MapScreenInput, goesOn: string | null): MapNoticeModel | null {
   if (input.saveError)
     return {
       kind: "storage",
@@ -185,11 +193,13 @@ function notice(mode: MapMode, input: MapScreenInput): MapNoticeModel | null {
     };
   if ((mode === "idle" || mode === "interrupted") && input.notice) {
     const message = interruption[input.notice];
+    if (message && mode === "interrupted") return { ...message, body: `Allow precise location to go on, or save your ${input.outing ?? "walk"}.` };
     if (message) return message;
   }
-  const reception = signalNotice(mode, input.signal, input.signalAlert ?? false);
+  const reception = signalNotice(mode, input.signal, input.signalAlert ?? false, goesOn);
   if (reception) return reception;
-  if (!input.online)
+  // An interrupted adventure asks its own question; it needs no network.
+  if (!input.online && mode !== "interrupted")
     return {
       kind: "offline",
       title: "You're offline",

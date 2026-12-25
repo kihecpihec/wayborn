@@ -109,6 +109,19 @@ def bell(d,z):
 save(sticker(bevel(shape(30,30,bell),*GOLD,d=2)),"bell-big",4)
 save(sticker(bevel(shape(34,28,check),*GOLD,d=3)),"check-big",4); save(sticker(bevel(shape(26,26,cross),*CREAM,d=3)),"cross-big",4)
 save(sticker(bevel(shape(30,30,gear),*GOLD,d=2)),"gear-big",4); save(sticker(bevel(shape(30,32,retry),*GOLD,d=2)),"retry-big",4); save(sticker(bevel(shape(28,28,pencil),*CREAM,d=2)),"pencil-big",4); save(sticker(bevel(shape(34,28,check),*CREAM,d=3)),"check-cream",4)
+RED=("#e2574c","#ff9a80","#a83a34")
+def trash():
+    """a red can with its lid: throwing an interrupted adventure away"""
+    lid=np.zeros((7,24),bool); lid[0,8:16]=True; lid[1,7:17]=True; lid[2,7:9]=lid[2,15:17]=True; lid[3:7]=True; lid[3,0]=lid[3,-1]=False
+    can=np.zeros((21,24),bool)
+    for y in range(21): k=2+y//9; can[y,k:24-k]=True
+    can[-1,4]=can[-1,19]=False
+    im=Image.new("RGBA",(24,29),(0,0,0,0)); im.paste(bevel(can,*RED,d=2),(0,8)); im.paste(bevel(lid,*RED,d=1),(0,0)); p=im.load()
+    for x in range(2,22): p[x,7]=(*hx("#33191f"),255)
+    for x in(7,11,15):
+        for y in range(12,25): p[x,y]=(*hx("#8f2c2b"),255); p[x+1,y]=(*hx("#ff9a80"),255)
+    return im
+save(sticker(trash()),"trash-big",4)
 # the three figures, to pick from
 for n in("walk","run","cycle"):
     f=Image.open(D+f"assets/activity-icons/{n}.png").convert("RGBA"); b=f.getbbox(); print(n,f.size,b); k=f.width//24 if f.width%24==0 else f.width//16

@@ -333,7 +333,7 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 
 ## Map
 
-[Approved frames](../design/places/map/README.md) 01 to 31, with [change 0058](specifications/changes/0058-cells-and-times.json).
+[Approved frames](../design/places/map/README.md) 01 to 35, with [change 0058](specifications/changes/0058-cells-and-times.json) and, for 32 to 35, [change 0069](specifications/changes/0069-continue-interrupted-adventure.json) ([evidence](evidence/continue-adventure/README.md)).
 
 | Frames | Where |
 | --- | --- |
@@ -343,6 +343,7 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | The line from start to flag | `adventure/Timeline.tsx`, `adventure/timing.ts` |
 | 27, 28 | `activity/Journal.tsx` |
 | 29 to 31 | `pets/PetTripSheet.tsx` |
+| 32 to 35 | `continueDraft` and `discard` in `WalkSession.tsx`, the rules and words in `adventure/interrupted.ts`, the symbols in `map/MapHome.tsx` |
 
 **Cells.** `progressDisplay.ts` turns the server's areas into cells: always 2,150 m² each, so the count is exact. The server and its answers did not change.
 
@@ -351,7 +352,7 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | All | The map providers' names have a faint plate behind them | They could not be read over streets and trees |
 | 05 | The boxes grow with the text only a little | Larger text would push the figures off the screen |
 | 07 | "Your average pace" and "Your average speed", as soon as 10 seconds are recorded | The app knows the average, not the pace of the moment |
-| 09, 12 | No GPS bars while paused or interrupted | Nothing is measured then |
+| 09, 32 to 34 | No GPS bars while paused or interrupted | Nothing is measured then |
 | 09 | The bubble no longer says that movement doesn't count | One line fits. The evening and the tent say it. |
 | 17 | The map style and the compass stay | They are still useful there |
 | 15, 17 | Play stands in the middle on its own, Try again to its right and the pencil to its left | They arrive later. Play used to move under the finger ([change 0061](specifications/changes/0061-default-municipality-and-play.json)). |

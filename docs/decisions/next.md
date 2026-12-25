@@ -436,6 +436,15 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 25 December 2026 · Continuing an interrupted adventure
+
+Ismar: "when an adventure gets interrupted the screen just says to discard the adventure, that is not good, it should also have an option to continue it". It replaces "No Continue in M2" (D17 item 4). [Frames 32 to 35](../../design/places/map/README.md), [change 0069](../specifications/changes/0069-continue-interrupted-adventure.json), [built](../places-implementation.md#map).
+
+- **Three choices, only symbols.** Play goes on, the tick saves, a red pixel trash can throws away. Your character asks "Really throw it away?" first.
+- **The same adventure goes on.** Distance, active time and new places stay. The time away and the way covered in it are not counted. The one exception is the short signal loss CAPTURE already joins.
+- **Three hours.** Play is offered until three hours after the last recorded reading. After that only the tick and the trash can are left. The limit is provisional.
+- **Saving ends at the last reading**, also when recording stopped while the app stayed open.
+
 ### 25 December 2026 · Music and sounds picked
 
 Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0065](../specifications/changes/0065-audio.json). **The rules are approved and the build has started.**
