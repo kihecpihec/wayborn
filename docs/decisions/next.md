@@ -333,7 +333,7 @@ Ismar turned down four looks for Frontier and chose [the giant](../../design/pla
 - **The info sheet** replaces Season history and Rules and rewards. "i would also remove the season history because we don't have any season history right now, or maybe display it in a different way, the rules and rewards too."
 - **Open: coins for the podium.** Coins go to the first three in walk, run and cycle and to the first three guilds, not to the first three of a municipality or of Slovenia. Ismar: "For the top three we will decide separately". Nothing about coins changes until then.
 
-[Change 0063](../specifications/changes/0063-stone-giant.json) has the contract. Release waits for Ismar's yes.
+[Change 0063](../specifications/changes/0063-stone-giant.json) has the contract. Ismar approved the release the same day: "Giant and step one now, step two later".
 
 ### 25 December 2026 · A new face, a taller body and separate clothes
 
@@ -345,7 +345,7 @@ Ismar on the [character drawings](../../design/places/characters/README.md): "I 
 - **New pants and shoes** are sold in the Shop for fewer coins than a jacket. The exact prices are not set.
 - **Choosing an expression.** Ismar: "or that you can choose also the face of the characters if its smiling or angry or what". [Twelve faces](../../design/places/characters/twelve-faces.png) and [the screens](../../design/places/characters/choose-a-face.png) are drawn. After three rounds: "this is a lot better, for the last change make the glasses less ugly and thick". Eyes keep their white, nothing on the cheeks touches the mouth, and glasses are thin gold wire. All twelve stay, Happy too ("no i want to keep it"). Decided: faces are free, and the choice is built in step 2 with the separate pieces, because it needs a saved option.
 - **Order.** First the face, the body and the coat. Then the separate pieces with the new Customize screens. Another player up close comes last.
-- **Release.** "save them but don't release them separately": the first part is saved on its branch and goes live together with the separate pieces.
+- **Release.** "Giant and step one now, step two later". The face, the body and the coat go live together with [the stone giant](#25-december-2026--frontier-becomes-a-stone-giant). The separate pieces follow in their own update.
 
 ### 24 December 2026 · Onboarding as one road
 
