@@ -3,6 +3,8 @@
 For each distributed platform (iOS only): compute the native fingerprint, look for a beta build with that fingerprint
 (finished or still being built), then either publish an over-the-air update to the `beta` channel
 (a compatible build exists) or start one native build (iOS also submits to TestFlight).
+Nothing is published when testers already have a newer commit: runs of merges close together can
+finish in any order, and the last update published is the one testers get.
 EXPO_TOKEN must be in the environment. The beta environment values come from the `beta-base`
 profile in prototype/map/eas.json, the single source of truth shared with the builds, so build
 fingerprints and published updates always agree. Nothing secret is read or printed here.
@@ -21,6 +23,7 @@ MAP = Path(__file__).resolve().parents[1] / 'prototype/map'
 PLATFORMS = {'ios': 'beta'}
 USABLE = {'NEW', 'IN_QUEUE', 'IN_PROGRESS', 'FINISHED'}  # a build exists or will exist: no new build
 FINGERPRINT = re.compile(r'Fingerprint generated: ([0-9a-f]{40})')
+PUBLISHED = re.compile(r'\bbeta ([0-9a-f]{12,40})\b')  # the message main() gives every update
 
 
 def beta_env():
@@ -29,6 +32,22 @@ def beta_env():
 
 def has_usable_build(builds):
     return any(build.get('status') in USABLE for build in builds)
+
+
+def testers_have(builds, updates, runtime):
+    """The commits testers with this runtime can have: those of its builds and of its latest update."""
+    commits = [build.get('gitCommitHash') for build in builds if build.get('status') in USABLE]
+    latest = next((update for update in updates if update.get('runtimeVersion') == runtime), {})
+    match = PUBLISHED.search(latest.get('message') or '')
+    return [commit for commit in (*commits, match and match.group(1)) if commit]
+
+
+def is_newer(commit, than):
+    """Whether `commit` contains `than` and more. A commit git doesn't know is not newer."""
+    def git(*args):
+        return subprocess.run(['git', *args], cwd=MAP, text=True, capture_output=True)
+    full = [git('rev-parse', '--verify', '--quiet', f'{name}^{{commit}}').stdout.strip() for name in (commit, than)]
+    return all(full) and full[0] != full[1] and git('merge-base', '--is-ancestor', full[1], full[0]).returncode == 0
 
 
 def eas(*args, env, capture=False):
@@ -56,6 +75,14 @@ def main(dry_run):
         else:
             action = 'build'
         print(f'{platform}: fingerprint {fingerprint[:12]}, {len(builds)} matching build(s) -> {action}')
+        if action == 'update':
+            listing = eas('update:list', '--branch', 'beta', '--limit', '20', '--json', env=env, capture=True)
+            updates = json.loads(listing or '{}').get('currentPage', [])
+            this = os.environ.get('GITHUB_SHA', 'HEAD')
+            newer = next((commit for commit in testers_have(builds, updates, fingerprint) if is_newer(commit, this)), None)
+            if newer:
+                print(f'::notice::{platform}: testers already have the newer {newer[:12]}, so {this[:12]} is not published.')
+                continue
         if dry_run:
             continue
         if action == 'update':
