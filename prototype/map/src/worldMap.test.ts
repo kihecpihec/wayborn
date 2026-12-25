@@ -22,7 +22,9 @@ const base: MapScreenInput = {
 
 test("the Map shows the player chip when idle and the HUD while an adventure is under way", () => {
   assert.equal(mapScreen(base).top, "player");
-  assert.equal(mapScreen({ ...base, phase: "waiting" }).top, "player");
+  // A first search has no figures yet; one inside an adventure keeps them (STORE-05).
+  assert.equal(mapScreen({ ...base, phase: "waiting", hasFix: false }).top, "player");
+  assert.equal(mapScreen({ ...base, phase: "waiting" }).top, "hud");
   for (const phase of ["active", "paused", "interrupted"] as const) assert.equal(mapScreen({ ...base, phase }).top, "hud");
   assert.equal(mapScreen({ ...base, recoveryDraft: true }).mode, "recovery");
   assert.equal(mapScreen({ ...base, recoveryDraft: true }).hudStatus, "stopped");
@@ -41,10 +43,10 @@ test("a search interrupted before any fix offers a new start, not Resume or Fini
 });
 
 test("GPS status lines follow design/journeys 10, 11, M01 and 45; permission is not a fix", () => {
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting" }).gps, { state: "acquiring", label: "Recording hasn’t started." });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", hasFix: false }).gps, { state: "acquiring", label: "Recording hasn’t started." });
   assert.deepEqual(mapScreen({ ...base, phase: "active" }).gps, { state: "good", label: "Recording with good GPS" });
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "weak" }).gps, { state: "weak", label: "Weak GPS. Recording hasn’t started." });
-  assert.deepEqual(mapScreen({ ...base, phase: "waiting", signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet. Recording hasn’t started." });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", hasFix: false, signal: "weak" }).gps, { state: "weak", label: "Weak GPS. Recording hasn’t started." });
+  assert.deepEqual(mapScreen({ ...base, phase: "waiting", hasFix: false, signal: "lost" }).gps, { state: "lost", label: "No GPS fix yet. Recording hasn’t started." });
   assert.equal(mapScreen(base).gps, null);
 });
 
@@ -80,7 +82,7 @@ test("D18: weak or lost GPS keeps recording with the M2-12 notice; 60 s adds the
   assert.equal(alert.kind, "gps-lost");
   assert.equal(alert.title, "Still no reliable GPS");
   assert.equal(alert.body, "Nothing counts until it returns. You can pause or finish.");
-  const search = mapScreen({ ...base, phase: "waiting", signal: "lost", signalAlert: true }).notice!;
+  const search = mapScreen({ ...base, phase: "waiting", hasFix: false, signal: "lost", signalAlert: true }).notice!;
   assert.equal(search.title, "Still searching for GPS");
   // design/journeys E02
   assert.equal(search.body, "Move to open sky. Recording will start once the signal is reliable.");
@@ -193,6 +195,8 @@ test("the fog bands step out from revealed ground and pending ground gets an out
 test("the active-adventure banner points to an interrupted adventure awaiting recovery", () => {
   const banner = adventureBanner({ phase: "idle", elapsed: 0, meters: 0, hasFix: false, recovery: true });
   assert.equal(banner?.title, "Interrupted · Walk");
+  assert.equal(banner?.detail, "Save or discard it on the Map");
+  assert.equal(adventureBanner({ phase: "idle", elapsed: 0, meters: 0, hasFix: false, recovery: true, canContinue: true })?.detail, "Continue it on the Map");
   assert.equal(adventureBanner({ phase: "idle", elapsed: 0, meters: 0, hasFix: false }), null);
 });
 

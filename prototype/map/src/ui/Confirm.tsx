@@ -1,7 +1,7 @@
 // Confirmations (design/journeys 70 "Finish adventure?", M09 "Discard adventure?"): a centred alert.
 // iOS and Android show the system alert; the web build used in development and browser tests has
-// none, so ConfirmHost draws the frame there. The Map's own question, "Finish adventure?", is asked by the player's character
-// with the Map's symbols on every platform (design/places map 10).
+// none, so ConfirmHost draws the frame there. The Map's own questions, "Finish adventure?" and "Really throw it away?", are
+// asked by the player's character with the Map's symbols on every platform (design/places map 10, 34).
 // While a confirmation is open nothing behind it can be used, including the tabs (D17).
 import { useEffect, useRef, useState } from "react";
 import { Alert, Modal, Platform, StyleSheet, View, type ImageSourcePropType } from "react-native";
@@ -90,7 +90,7 @@ export function ConfirmHost() {
           <MapTalk big alert face={pending.onMap.face} title={pending.title} body={pending.message} />
           <SymbolRow style={styles.symbols}>
             <MapSymbol symbol="cross" label={pending.cancelLabel} onPress={() => close(false)} />
-            <MapSymbol symbol="check" label={pending.confirmLabel} onPress={() => close(true)} />
+            <MapSymbol symbol={pending.destructive ? "trash" : "check"} label={pending.confirmLabel} onPress={() => close(true)} />
           </SymbolRow>
         </View>
       </Modal>

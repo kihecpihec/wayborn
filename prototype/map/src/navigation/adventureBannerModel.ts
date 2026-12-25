@@ -41,7 +41,7 @@ export function formatDistance(meters: number): string {
 /**
  * The banner for the current adventure, or null when there is none to return to.
  * Shown while the adventure waits for a fix, records, is paused or was interrupted
- * and awaits Resume or Finish; hidden when idle or finished.
+ * and awaits the player's choice; hidden when idle or finished.
  */
 export function adventureBanner(session: {
   phase: AdventurePhase;
@@ -54,8 +54,10 @@ export function adventureBanner(session: {
   hasFix: boolean;
   /** GPS reception while recording (D18): weak or lost shows the attention variant. */
   signal?: "searching" | "good" | "weak" | "lost";
-  /** An adventure left by an earlier app run waits for Finish and save or Discard (M2-14). */
+  /** An adventure left by an earlier app run waits for the player's choice (M2-14). */
   recovery?: boolean;
+  /** It can still be continued (STORE-06). */
+  canContinue?: boolean;
 }): AdventureBannerModel | null {
   const ACTIVITY_TYPE = modeLabel(session.mode ?? "walk");
   // design/journeys 58: distance, then active time ("2.10 km | 24:08").
@@ -85,7 +87,7 @@ export function adventureBanner(session: {
         : null;
     default:
       return session.recovery
-        ? { state: "attention", icon: "stopped", title: `Interrupted · ${modeLabel(session.recoveryMode ?? "walk")}`, detail: "Finish or discard it on the Map" }
+        ? { state: "attention", icon: "stopped", title: `Interrupted · ${modeLabel(session.recoveryMode ?? "walk")}`, detail: `${session.canContinue ? "Continue" : "Save or discard"} it on the Map` }
         : null;
   }
 }

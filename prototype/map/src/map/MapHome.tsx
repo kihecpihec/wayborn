@@ -46,9 +46,12 @@ import { shownPosition } from "../location/idlePosition";
 import { useIdlePosition } from "../location/useIdlePosition";
 import { useOnline } from "../useOnline";
 import { useStoredAdventures } from "../adventure/useStoredAdventure";
+import { discardWords, interruptedWords } from "../adventure/interrupted";
+import { newPlaces } from "../adventure/adventureSummary";
+import { dayTime } from "../adventure/Timeline";
+import { useClock } from "../useClock";
 import { formatActiveTime, formatDistance, summaryDistance, summaryDuration } from "../progressDisplay";
 import {
-  AppText,
   Appear,
   Breathe,
   MapCountdownBox,
@@ -61,7 +64,6 @@ import {
   MapSymbol,
   MapTalk,
   ModeChoices,
-  PixelBox,
   SymbolRow,
   Tap,
   color,
@@ -70,6 +72,7 @@ import {
   places,
   startLabel,
   useReduceMotion,
+  type ConfirmRequest,
   type MapSymbolName,
 } from "../ui";
 import { portraitSprite } from "../avatar/sprites";
@@ -136,18 +139,22 @@ export default function MapHome() {
   // The basemap's state from the map document; "unavailable" is said in the bubble (design/journeys M05).
   const [tiles, setTiles] = useState<TilesState>("loading");
   const [retryTiles, setRetryTiles] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"continue" | "save" | null>(null);
+  /** The interrupted adventure that could not be opened to go on. */
+  const [unopened, setUnopened] = useState<string | null>(null);
   // Mode selection (M2-02): open before an adventure starts; the choice lasts for that adventure only.
   const { defaultMode } = useSpecialization();
   const [choosing, setChoosing] = useState(false);
   const [chosen, setChosen] = useState<ActivityMode | null>(null);
 
   const {
-    session: { phase, track, discovery, completed, signal, mode: sessionMode },
+    session: { phase, track, discovery, completed, signal, mode: sessionMode, lastSample },
     notice,
     dispatch,
     start,
     finish,
+    continueDraft,
+    discard,
     saving,
     canStart,
     saveError,
@@ -324,7 +331,17 @@ export default function MapHome() {
     (c) => !walks.confirmed.has(c),
   ).length;
 
-  const now = useNow(model.mode === "paused" || model.mode === "interrupted");
+  const now = useNow(model.mode === "paused");
+  // An adventure that was interrupted: the player goes on with it, saves it or throws it away (design/places map 32 to 34).
+  const interrupted = recovering || model.mode === "interrupted";
+  const clock = useClock(interrupted);
+  const words = interruptedWords({
+    outing: outingLabel(shownMode),
+    endedAt: recovering ? (draft?.endedAt ?? null) : (lastSample?.timestamp ?? null),
+    now: clock,
+    closed: recovering,
+    clock: dayTime,
+  });
   const heldMs =
     held.totalMs + (held.since === null ? 0 : Math.max(0, now - held.since));
 
@@ -332,18 +349,24 @@ export default function MapHome() {
   const bottomPad = Math.max(insets.bottom, 4) + 1;
   /** "Finish adventure?" is on the Map: its own symbols wait. */
   const [asking, setAsking] = useState(false);
+  /** The player's character asks, over the Map in the evening. */
+  function ask(question: Omit<ConfirmRequest, "onMap">) {
+    setAsking(true);
+    return confirmAction({
+      ...question,
+      onMap: { face: portraitSprite(look), evening: model.mode !== "paused", bottom: Math.max(0, windowHeight - (homeHeight || windowHeight)) + bottomPad + CREDITS },
+    }).finally(() => setAsking(false));
+  }
+  const askToFinish = () => ask({
+    title: "Finish adventure?",
+    message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${seconds < 60 ? activeTime : summaryDuration(seconds * 1000)}. ${walks.status === "unavailable" ? "It stays in this browser session only. " : ""}You can’t resume after this.`,
+    confirmLabel: "Finish adventure",
+    cancelLabel: "Cancel",
+  });
   async function finishAdventure() {
     const id = activeWalkId ?? `session-${completed.length + 1}`;
     if (!saveError) {
-      setAsking(true);
-      const confirmed = await confirmAction({
-        title: "Finish adventure?",
-        message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${seconds < 60 ? activeTime : summaryDuration(seconds * 1000)}. ${walks.status === "unavailable" ? "It stays in this browser session only. " : ""}You can’t resume after this.`,
-        onMap: { face: portraitSprite(look), evening: model.mode !== "paused", bottom: Math.max(0, windowHeight - (homeHeight || windowHeight)) + bottomPad + CREDITS },
-        confirmLabel: "Finish adventure",
-        cancelLabel: "Cancel",
-      }).finally(() => setAsking(false));
-      if (!confirmed) return;
+      if (!(await askToFinish())) return;
       haptics.primaryAction();
     }
     // Only an adventure with an accepted fix is stored; never show a result for nothing.
@@ -352,27 +375,35 @@ export default function MapHome() {
       router.push({ pathname: "/adventure/[id]", params: { id } });
   }
 
-  async function settleDraft(action: "recover" | "discard") {
-    if (!draft) return;
-    if (action === "discard") {
-      const confirmed = await confirmAction({
-        // design/journeys M09
-        title: "Discard adventure?",
-        message: `Your unsaved ${outingLabel(shownMode)} and its progress will be permanently removed from this device.`,
-        confirmLabel: "Discard adventure",
-        cancelLabel: `Keep ${outingLabel(shownMode)}`,
-        destructive: true,
-      });
-      if (!confirmed) return;
-    }
-    setBusy(true);
-    const done = await walks
-      .settle(action, draft.id)
-      .finally(() => setBusy(false));
-    if (done && action === "recover") {
+  async function goOn() {
+    if (!draft) return start();
+    setBusy("continue");
+    const opened = await continueDraft(draft.id).finally(() => setBusy(null));
+    setUnopened(opened ? null : draft.id);
+  }
+  async function saveInterrupted() {
+    if (!draft) return finishAdventure();
+    if (!(await askToFinish())) return;
+    haptics.primaryAction();
+    setBusy("save");
+    if (await walks.settle("recover", draft.id).finally(() => setBusy(null))) {
       sync.trigger("finished");
       router.push({ pathname: "/adventure/[id]", params: { id: draft.id } });
     }
+  }
+  async function throwAway() {
+    const outing = outingLabel(shownMode);
+    const places = recovering ? (newPlaces(recovery?.summary?.cells ?? null, walks.confirmed) ?? 0) : sessionPlaces;
+    const confirmed = await ask({
+      ...discardWords(outing, meters > 0 ? summaryDistance(meters) : null, places),
+      confirmLabel: "Discard adventure",
+      cancelLabel: `Keep ${outing}`,
+      destructive: true,
+    });
+    if (!confirmed) return;
+    haptics.attention();
+    if (draft) await walks.settle("discard", draft.id);
+    else await discard();
   }
 
   function openChooser() {
@@ -413,6 +444,17 @@ export default function MapHome() {
   const playButton = <MapSymbol symbol="play" label="Play" disabled={!canStart} onPress={openChooser} />;
   const recordingButtons = <><MapSymbol symbol="pause" label="Pause" onPress={() => dispatch({ type: "pause" })} />{finishButton}</>;
   const heldButtons = <>{resumeButton}{finishButton}</>;
+  /** `first` goes before Save and the trash can: Continue, or what makes it possible. */
+  const interruptedButtons = (first: ReactNode) => (
+    <>
+      {first}
+      <MapSymbol symbol={first ? "checkQuiet" : "check"} label="Finish and save" loading={busy === "save" || saving} disabled={busy !== null || walks.busy} onPress={() => void saveInterrupted()} />
+      <MapSymbol symbol="trash" label="Discard adventure" disabled={busy !== null || saving || walks.busy} onPress={() => void throwAway()} />
+    </>
+  );
+  const continueButton = words.goOn ? (
+    <MapSymbol symbol="play" label="Continue" loading={busy === "continue"} disabled={busy !== null || !canStart || walks.busy} onPress={() => void goOn()} />
+  ) : null;
 
   const guidance = recordingGuidance({
     openLoop: loopStart,
@@ -433,35 +475,23 @@ export default function MapHome() {
     const actions =
       action?.id === "retry-save" || action?.id === "cancel-search" || idleControls ? offered
         : model.mode === "recording" ? recordingButtons
-          : model.mode === "interrupted" ? (action?.id === "settings" ? <>{offered}{finishButton}</> : heldButtons)
+          : model.mode === "interrupted" ? interruptedButtons(action?.id === "settings" && words.goOn ? offered : continueButton)
             : offered;
     return { testID: "map-notice", title: n.title, body: n.body, big: n.kind === "permission" || n.kind === "storage", actions };
   };
   const moment = ((): Moment => {
     const n = model.notice;
-    if (model.mode === "recovery")
-      // The restored draft, saved or discarded (design/places map 13).
-      return {
-        testID: "adventure-recovery",
-        big: true,
-        title: `${modeLabel(shownMode)} interrupted`,
-        body: `Wayborn closed during your ${outingLabel(shownMode)}. Save ${meters > 0 ? `the ${summaryDistance(meters)}` : "what"} you recorded?`,
-        actions: (
-          <View style={styles.recovery}>
-            <MapSymbol symbol="check" label="Finish and save" loading={busy} disabled={walks.busy} onPress={() => void settleDraft("recover")} />
-            <Tap accessibilityRole="button" disabled={busy || walks.busy} hitSlop={6} style={(busy || walks.busy) && styles.disabled}
-              onPress={() => {
-                haptics.selection();
-                void settleDraft("discard");
-              }}>
-              <PixelBox style={styles.discard}>
-                <AppText variant="noteTitle" tone="textDanger" align="center" chrome>Discard adventure…</AppText>
-              </PixelBox>
-            </Tap>
-          </View>
-        ),
-      };
-    if (n && (model.mode !== "paused" || n.action?.id === "retry-save")) return noticeMoment(n);
+    const stopped: Moment = {
+      testID: recovering ? "adventure-recovery" : "adventure-interrupted",
+      big: true,
+      title: `${modeLabel(shownMode)} interrupted`,
+      body: draft && unopened === draft.id ? `Couldn’t open this ${outingLabel(shownMode)}. Try again, save it, or throw it away?` : words.body,
+      actions: interruptedButtons(continueButton),
+    };
+    if (recovering) return stopped;
+    // Once location is allowed again in Settings, the player can go on.
+    const allowedAgain = model.mode === "interrupted" && n?.kind === "permission" && idle.granted;
+    if (n && !allowedAgain && (model.mode !== "paused" || n.action?.id === "retry-save")) return noticeMoment(n);
     switch (model.mode) {
       case "paused": {
         const time = formatActiveTime(heldMs / 1000).padStart(5, "0");
@@ -476,13 +506,7 @@ export default function MapHome() {
         };
       }
       case "interrupted":
-        return {
-          testID: "adventure-interrupted",
-          big: true,
-          title: "Recording interrupted",
-          body: notice === "background" ? "Wayborn went into the background. Time away never counts." : "Recording stopped at your last accepted point. Time away never counts.",
-          actions: heldButtons,
-        };
+        return stopped;
       case "searching":
         return {
           testID: "gps-search",
@@ -526,8 +550,8 @@ export default function MapHome() {
     }
   })();
 
-  // The HUD stays over a live, paused or interrupted adventure; a restored draft names its own distance.
-  const showHud = model.top === "hud" && model.mode !== "recovery" && !petOpen;
+  // The HUD stays over a live, paused or interrupted adventure, also one that is still to be continued.
+  const showHud = model.top === "hud" && (!recovering || !!recovery?.summary) && !petOpen;
   const boxTop = insets.top + 10;
   const chromeTop = boxTop + (showHud ? 54 : 38) + 8;
   const calm = !petOpen && !asking && !choosing;
@@ -536,7 +560,7 @@ export default function MapHome() {
   const showChip = calm && model.mode === "idle";
   const showReset = showChip && !!season?.endsAt;
   // Goals stays through the adventure (design/places map 05 to 09), under its figures.
-  const showGoals = calm && (model.mode !== "recovery" && model.mode !== "finished");
+  const showGoals = calm && !interrupted && model.mode !== "finished";
   const showPet = !!petTrip && !!displayName && !moment.big && (idleControls || model.mode === "recording");
   // The unicorn is back: its result opens by itself on the calm idle Map, a moment after anything else that is waiting. A
   // tapped notification opens it at once, also during an adventure.
@@ -670,7 +694,7 @@ export default function MapHome() {
                     face={moment.looking ? <Breathe><MapImage source={portraitSprite(look)} width={42} height={42} /></Breathe> : portraitSprite(look)} />
                 </Appear>
               ) : null}
-              {model.mode === "recovery" ? moment.actions : <SymbolRow style={styles.controls} before={moment.before} after={moment.after}>{moment.actions}</SymbolRow>}
+              <SymbolRow style={styles.controls} before={moment.before} after={moment.after}>{moment.actions}</SymbolRow>
             </View>
           )}
           {/* The unicorn's button stays mounted: focus returns to it when its question closes. */}
@@ -740,7 +764,4 @@ const styles = StyleSheet.create({
   sideButtons: { position: "absolute", right: 0, bottom: 2, alignItems: "center", gap: 8 },
   credits: { paddingTop: CREDITS - 16 },
   hidden: { display: "none" },
-  disabled: { opacity: 0.45 },
-  recovery: { alignItems: "center", gap: 14, marginTop: 14 },
-  discard: { minHeight: 38, justifyContent: "center", paddingHorizontal: 20 },
 });

@@ -20,6 +20,7 @@ const symbols = {
   check: { source: require("../../assets/places/map/check-big.png"), width: 80, height: 72 },
   /** The same mark in cream, beside a gold one that matters more. */
   checkQuiet: { source: require("../../assets/places/map/check-cream.png"), width: 80, height: 72 },
+  trash: { source: require("../../assets/places/map/trash-big.png"), width: 60, height: 74 },
   cross: { source: require("../../assets/places/map/cross-big.png"), width: 64, height: 68 },
   retry: { source: require("../../assets/places/map/retry-big.png"), width: 72, height: 80 },
   gear: { source: require("../../assets/places/map/gear-big.png"), width: 72, height: 76 },

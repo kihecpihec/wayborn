@@ -30,7 +30,7 @@ export type Signal = {
 export const SIGNAL_ALERT_SECONDS = 60;
 const searching: Signal = { state: "searching", alert: false, sinceFix: 0, sinceValid: 0 };
 
-type Session = {
+export type Session = {
   phase: Phase;
   /** Fixed at the start of an adventure and kept through pause, interruption and resume (D13, MODE-05). */
   mode: ActivityMode;
@@ -44,6 +44,10 @@ type Session = {
 };
 type Action = WalkAction |
   { type: "pause" | "finish" | "cancel" } |
+  /** Throws the held adventure away. The caller has removed what was stored of it. */
+  { type: "discard" } |
+  /** An adventure left by an earlier app run, to be resumed like any interrupted one (STORE-05). */
+  { type: "restore"; session: Session } |
   /** `mode` chooses the activity of a new adventure only; resuming never changes it. */
   { type: "start"; mode?: ActivityMode };
 
@@ -67,6 +71,10 @@ export function foregroundWalk(state: Session, action: Action): Session {
       const fresh = !track.position;
       return { ...state, mode: fresh && isActivityMode(action.mode) ? action.mode : state.mode, phase: "waiting", signal: searching };
     }
+    case "restore":
+      return phase === "idle" || phase === "finished" ? { ...action.session, phase: "interrupted", completed } : state;
+    case "discard":
+      return phase === "paused" || phase === "interrupted" ? { ...idleWalk, completed } : state;
     case "cancel":
       if (phase !== "waiting") return state;
       return { ...state, phase: track.position ? "interrupted" : "idle" };

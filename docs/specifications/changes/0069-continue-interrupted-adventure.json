@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "STORE",
+      "before": "f68cc1e10a4ed80ce6dc9a1726d594d30a66585f4e401aae7f58afccc7fb6073",
+      "after": "bff9870a6c03eb4c84dfa70c848e1970305302d4adb43e5fe946b3050c57b37d",
+      "rationale": "Ismar, 25 December 2026: when an adventure is interrupted the screen seems to offer only Discard; it should also let the player continue. Approved the same day with a 3-hour limit and a red trash can whose question the player's character asks. Replaces \"No Continue in M2\" (D17 item 4); STORE-01 already says that recovery starts a fresh segment.",
+      "impact": "Four STORE rules and STORE-05 to STORE-07 added; STORE-01 to STORE-04 are unchanged. App only: no migration, no server change and no new storage column. A continued adventure keeps its id and is submitted once, like one that was paused. The 3 hours are provisional. An adventure interrupted while the app stayed open is now saved up to its last reading instead of to the moment of saving.",
+      "review": "Hanan: check that a continued adventure never bridges the time away outside the CAPTURE signal rule, and that the limit is measured from the last recorded reading."
+    }
+  ]
+}
