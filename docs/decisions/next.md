@@ -355,6 +355,7 @@ Ismar: "on the customization nothing much changes when you click on feminine for
 - **Version B:** a new face, narrower shoulders, slimmer arms and a waist. "I like the new face in body just change how the eyebrows are positined becuase now by default the character looks sad". The new brows lie level.
 - **Long hair.** "yes": Feminine also gives long hair while the player still wears the starting hair. Hair they chose stays.
 - **Body page.** It shows the whole character and a picture of each body.
+- **Glasses.** "please also change the glasses, make them black or something, because they look horrible". They are black with pale lenses on every skin, also on the Map. This replaces the thin gold wire.
 - **Build and release to beta.** "I like it more, the news browsand body page are okay, and i like what you did in customize, build it, then pr and merge to dev".
 
 [Change 0066](../specifications/changes/0066-feminine-body.json) has the contract, with [pictures](../evidence/feminine-body/README.md).

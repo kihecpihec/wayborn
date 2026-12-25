@@ -95,8 +95,13 @@ test("glasses, beard and moustache stand out from every skin tone at the map spr
       const look = avatar({ skin, hairColour, detail: "glasses", facialHair: "beard" });
       const colours = characterPalette(look);
       const glassesOnly = mapGrid(avatar({ skin, hairColour, detail: "glasses" }));
-      const frame = glassesOnly[5 + 1][5 + 1]; // the bridge between the eyes
-      assert.ok(contrastRatio(colours[frame], colours.s) >= 3, `${skin}: glasses frame ${contrastRatio(colours[frame], colours.s)}`);
+      const [frame, lens] = [glassesOnly[5 + 1][5 + 1], glassesOnly[5 + 1][4 + 1]]; // the bridge between the eyes, and beside it
+      // Black on every skin. On dark skin the pale lenses show the glasses.
+      assert.ok(Math.max(...colours[frame]) < 40, `${skin}: black frame`);
+      assert.ok(Math.max(contrastRatio(colours[frame], colours.s), contrastRatio(colours[lens], colours.s)) >= 3, `${skin}: glasses`);
+      assert.ok(contrastRatio(colours[frame], colours[lens]) >= 7, `${skin}: frame against lens`);
+      const both = mapGrid(look);
+      assert.deepEqual([both[6][3], both[6][5], both[6][7], both[6][9]], ["lens", "lens", "lens", "lens"], "a beard leaves the lenses free");
       const beard = mapGrid(avatar({ skin, hairColour, facialHair: "beard" }))[8][6];
       assert.ok(contrastRatio(colours[beard], colours.s) >= 1.5, `${skin}/${hairColour}: beard ${contrastRatio(colours[beard], colours.s)}`);
     }

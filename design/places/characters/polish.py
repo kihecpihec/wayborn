@@ -66,9 +66,8 @@ def colours(entry):
     p["Fr"] = mix(skin, (150, 70, 40), .4) if lum(skin) > .2 else mix(skin, (20, 8, 8), .55)
     p["Bl"] = mix(skin, (236, 92, 100), .45)
     p["r"] = mix(skin, p["r"], .4)                               # the shadow beside the ear, soft enough not to join the cheeks
-    p["Gl"] = (178, 114, 26) if lum(skin) > .4 else (246, 202, 98) if lum(skin) > .2 else (218, 166, 70)   # gold wire that shows on every skin
-    p["Gb"] = mix(skin, p["Gl"], .5)                             # its softer parts beside the nose, so the wire looks thin
-    p["Gs"] = mix(skin, (208, 236, 255), .4)                     # skin through the glass
+    p["Gl"] = (24, 20, 28)                                       # the black frame of the glasses
+    p["Gs"] = mix(skin, (150, 206, 240), .62)                    # skin through the glass
     p["Tr"], p["Tl"] = (64, 150, 240), (132, 204, 255)          # tears
     return p
 
@@ -116,9 +115,9 @@ LINE = {"happy": clear(7, 8, 12, 13) | ARC_L | ARC_R, "wink": clear(12, 13) | {(
         "sleepy": clear(7, 8, 12, 13) | {(12, i): "d" for i in (7, 8, 9, 11, 12, 13)},
         "shy": {(j, i): k for j, k in ((11, "Ed"), (12, "e")) for i in (7, 12)} | {(j, i): "w" for j in (11, 12) for i in (8, 13)},
         "smirk": {(11, i): "d" for i in (7, 8, 12, 13)}}
-#: Round wire glasses: a cell of the thin frame, or a softer one (b) beside the nose.
-GLASSES = {10: {i: "Gl" for i in (7, 8, 12, 13)}, 11: {6: "Gl", 9: "Gb", 10: "Gl", 11: "Gb", 14: "Gl"},
-           12: {6: "Gl", 9: "Gb", 11: "Gb", 14: "Gl"}, 13: {i: "Gl" for i in (7, 8, 12, 13)}}
+#: Round black glasses. A pale strip of lens beside each eye keeps the frame apart from the eye, also on dark skin and hair.
+GLASSES = {10: {i: "Gl" for i in (6, 7, 8, 12, 13, 14)}, 11: {i: "Gs" if i in (6, 14) else "Gl" for i in (5, 6, 9, 10, 11, 14, 15)},
+           12: {i: "Gs" if i in (6, 14) else "Gl" for i in (5, 6, 9, 11, 14, 15)}, 13: {i: "Gl" for i in (6, 7, 8, 12, 13, 14)}}
 #: Angry brows lie over the hair too; tears run from both eyes.
 ANGRY = ((10, 6), (10, 7), (11, 8), (11, 9), (11, 11), (11, 12), (10, 13), (10, 14))
 TEARS = {(13, 7): "Tl", (14, 7): "Tr", (13, 13): "Tl", (14, 13): "Tr"}
@@ -184,6 +183,8 @@ def faced(grid, look, p, mood="smile"):
             for i, k in cells.items(): grid[j][i] = k
         for j in (11, 12):
             for i in (7, 8, 12, 13): grid[j][i] = "Gs" if grid[j][i] == "s" else grid[j][i]
+        for i in (8, 12):                                        # the dark top of the eye would melt into the frame
+            if grid[11][i] == "Ed": grid[11][i] = "e"
     if mood == "angry":
         for j, i in ANGRY: grid[j][i] = "Bw"
     if look["base"] == "feminine": soften(grid, look, mood)

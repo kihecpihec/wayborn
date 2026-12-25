@@ -48,11 +48,9 @@ function colours(avatar: Avatar): Palette {
   const eye = EYES[avatar.eyes];
   const beard = until(hair, skin, 1.75);
   const stubble = mix(skin, beard, 0.38);
-  // Gold wire that shows on every skin.
   const around = avatar.facialHair === "beard" ? beard : avatar.facialHair === "stubble" ? stubble : skin;
   const full = avatar.facialHair === "beard" ? mix(skin, [214, 84, 84], 0.5) : avatar.base === "feminine" ? mix(skin, [196, 44, 70], 0.85) : mix(skin, [150, 42, 48], 0.74);
   const line: Rgb = bright > 0.12 ? mix(hair, palette.O, 0.55) : [16, 8, 12];
-  const wire: Rgb = bright > 0.4 ? [178, 114, 26] : bright > 0.2 ? [246, 202, 98] : [218, 166, 70];
   return {
     ...palette,
     e: eye, eyeTop: mix(eye, [18, 10, 14], 0.72),
@@ -63,7 +61,7 @@ function colours(avatar: Avatar): Palette {
     freckle: bright > 0.2 ? mix(skin, [150, 70, 40], 0.4) : mix(skin, [20, 8, 8], 0.55),
     blush: mix(skin, [236, 92, 100], 0.45),
     r: mix(skin, palette.r, 0.4), // the shadow beside the ear, soft enough not to join the cheeks
-    wire, wireSoft: mix(skin, wire, 0.5), lens: mix(skin, [208, 236, 255], 0.4),
+    lens: mix(skin, [150, 206, 240], 0.62),
   };
 }
 
@@ -83,12 +81,12 @@ const FRECKLES: Cells = { 13: [[5, "freckle"], [7, "freckle"], [13, "freckle"], 
 const blush = (grid: Grid): Cells => ({
   13: [[5, 6, 7], [15, 14, 13]].flatMap((side) => side.filter((i) => grid[13][i] === "s").slice(0, 2).map((i): [number, string] => [i, "blush"])),
 });
-/** Round wire glasses, softer beside the nose so that the wire looks thin. */
+/** Round black glasses. A pale strip of lens beside each eye keeps the frame apart from the eye, also on dark skin and hair. */
 const GLASSES: Cells = {
-  10: [...span(7, 8, "wire"), ...span(12, 13, "wire")],
-  11: [[6, "wire"], [9, "wireSoft"], [10, "wire"], [11, "wireSoft"], [14, "wire"]],
-  12: [[6, "wire"], [9, "wireSoft"], [11, "wireSoft"], [14, "wire"]],
-  13: [...span(7, 8, "wire"), ...span(12, 13, "wire")],
+  10: [...span(6, 8, "frame"), ...span(12, 14, "frame")],
+  11: [[5, "frame"], [6, "lens"], ...span(9, 11, "frame"), [14, "lens"], [15, "frame"]],
+  12: [[5, "frame"], [6, "lens"], [9, "frame"], [11, "frame"], [14, "lens"], [15, "frame"]],
+  13: [...span(6, 8, "frame"), ...span(12, 14, "frame")],
 };
 /** The mouth of every face. "lips" is an open mouth, with red lips on the feminine body. */
 const SMILE: Cells = { 14: span(9, 11, "lips"), 15: [[10, "tongue"]] };
@@ -179,6 +177,8 @@ function face(grid: Grid, avatar: Avatar) {
   if (avatar.detail === "glasses") {
     each(GLASSES, (j, i, key) => (grid[j][i] = key));
     for (const row of [11, 12]) for (const i of [7, 8, 12, 13]) if (grid[row][i] === "s") grid[row][i] = "lens";
+    // The dark top of the eye would melt into the frame.
+    for (const i of [8, 12]) if (grid[11][i] === "eyeTop") grid[11][i] = "e";
   }
   if (mood === "angry") each(ANGRY, (j, i, key) => (grid[j][i] = key));
   if (feminine) soften(grid, avatar);

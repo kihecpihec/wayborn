@@ -25,6 +25,14 @@ Drawn by the app's own code, masculine above and feminine below.
 
 ![The Map's marker in every outfit and hairstyle](map.png)
 
+## Black glasses
+
+Ismar asked for black ones in place of the gold wire. A plain black frame melted into the eyes, so a pale strip of lens lies beside each eye. On the Map the glasses were brown on light skin and white on dark skin; now they are black with pale lenses for everyone.
+
+![Glasses on several people, with all twelve faces and on the Map](glasses.png)
+
+## Good to know
+
 - **Packs.** From behind, packs as wide as the shoulders are one pixel narrower on each side for the feminine body. Otherwise they would hide the arms.
 - **Outlines.** Where the narrower arms left a gap in the outline, under cloaks, long hair and at the hands, the outline is closed.
 - **Fringes.** Under hair that reaches the eyes, the brows and lashes hardly show.

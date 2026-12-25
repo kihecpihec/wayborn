@@ -192,6 +192,17 @@ function assertOutlined(grid: readonly (readonly string[])[], where: string) {
   }));
 }
 
+test("COSMETIC-18: glasses are black with a pale lens on every skin, hair and face", () => {
+  for (const base of CHARACTER_OPTIONS.base) for (const skin of CHARACTER_OPTIONS.skin) for (const hairColour of CHARACTER_OPTIONS.hairColour) for (const face of FACES) for (const facialHair of ["none", "beard"] as const) {
+    const { grid, palette } = person(avatar({ base, skin, hairColour, face, facialHair, hair: "buzz", detail: "glasses" }));
+    const where = `${base}, ${skin}, ${hairColour}, ${face}, ${facialHair}`;
+    // Around both eyes and over the nose.
+    for (const [j, i] of [[10, 8], [11, 5], [12, 5], [13, 6], [13, 7], [13, 8], [12, 9], [11, 10], [12, 11], [13, 12], [13, 13], [13, 14], [11, 15], [12, 15]]) assert.ok(Math.max(...palette[grid[j][i]]) < 40, `${where}: ${j},${i}`);
+    // The outer lenses stay free beside open and closed eyes.
+    for (const i of [6, 14]) assert.ok(contrastRatio(palette[grid[12][i]], palette[grid[13][i]]) >= 4, `${where}: lens ${i}`);
+  }
+});
+
 test("COSMETIC-30: the feminine body is narrower at the shoulders and arms, from the front, from behind and in moving clothes", () => {
   for (const outfit of ALL_OUTFITS) for (const [behind, frame] of [[false, undefined], [true, undefined], [false, 1]] as const) {
     // A buzz cut leaves the shoulders free, and the climbing shoes show under every coat.
