@@ -4,7 +4,7 @@ import { inflateSync } from "node:zlib";
 import { test } from "node:test";
 import {
   CHARACTER_OPTIONS, DEFAULT_CHARACTER, OPTION_NAMES, characterPalette, composeGrid, isCharacter, isDefaultCharacter,
-  miniGrid, normalizeCharacter, portraitGrid, type Avatar,
+  miniGrid, normalizeCharacter, type Avatar,
 } from "./avatar/character.ts";
 import { CHARACTER_DATA } from "./avatar/characterData.generated.ts";
 import { CLOTHES } from "./avatar/clothes.generated.ts";
@@ -78,12 +78,6 @@ test("facial hair and details are drawn on both bases; options never change the 
     assert.equal(bare.length, 26);
     assert.ok(bare.every((row) => row.length === 21));
   }
-});
-
-test("the portrait is the head and shoulders of the full sprite", () => {
-  const avatar: Avatar = { ...DEFAULT_CHARACTER, head: "founders_crown", outfit: "trail_jacket", pack: "daypack" };
-  const full = composeGrid(avatar);
-  assert.deepEqual(portraitGrid(avatar), full.slice(0, 17).map((row) => row.slice(2, 19)));
 });
 
 function decode(png: Uint8Array) {

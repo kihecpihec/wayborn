@@ -5,14 +5,15 @@ import { StyleSheet, View } from "react-native";
 import type { Palettes } from "../avatar/character";
 import type { Wearing } from "../avatar/sprites";
 import { MiniCharacter } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { AppText, AvatarWorldPresence, Capsule, color, type IconName } from "../ui";
 
 // Geometry of the COS-01 stage (VNqMN), the COS-04 try-on stage (X9BuA) and the B01 picker stage.
 const stages = {
-  wardrobe: { height: 290, inset: 46, cell: 186 / 26 },
-  detail: { height: 218, inset: 27, cell: 171 / 26 },
-  picker: { height: 214, inset: 29, cell: 6 },
+  wardrobe: { height: 290, inset: 46, cell: 186 / BODY.height },
+  detail: { height: 218, inset: 27, cell: 171 / BODY.height },
+  picker: { height: 214, inset: 29, cell: 162 / BODY.height },
 };
 
 export function AvatarStage({

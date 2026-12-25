@@ -1,0 +1,20 @@
+const g=(n,x,y,s)=>{const p={name:n,w:s[2]/2,h:s[3]/2,fills:[{type:"IMAGE",visible:true,opacity:1,color:{r:0,g:0,b:0,a:1},imageScaleMode:"CROP",imageHash:"cd5adfa14cd58f629c319e1354c3307049db4dd4",imageTransform:[[s[2]/3316,0,s[0]/3316],[0,s[3]/1970,s[1]/1970]]}]};return x===null?<Rectangle {...p} />:<Rectangle x={x} y={y} {...p} />}
+const nth=(s,k)=>[s[0]+k*(s[2]+4),s[1],s[2],s[3]]
+const t=(s,z,c,l,k,p)=><Text font="Signika" size={z} color={c} lineHeight={l} weight={k||"bold"} {...(p||{})}>{s}</Text>
+const f=(n,p,...k)=><Frame name={n} {...p}>{k}</Frame>
+const c=(n,s,k)=><Icon name={n.includes(':')?n:'lucide:'+n} size={s} color={k} />
+const W="#F9FAFF",G="#FFCE51",K="#141821",mid={flex:"row",justify:"center",items:"center"}
+const M=["Smile","Laugh","Happy","Wink","Cheeky","Smirk","Calm","Shy","Surprised","Sleepy","Sad","Angry"]
+const b=(n,x,y,w,h,k,r)=><Rectangle name={n} x={x} y={y} w={w} h={h} bg={k} rounded={r||0} />
+const pic=(n,x,y,w,h,k)=><Rectangle name={n} x={x} y={y} w={w} h={h} fills={[{type:"IMAGE",visible:true,opacity:1,color:{r:0,g:0,b:0,a:1},imageScaleMode:"FILL",imageHash:k}]} />
+const end=on=>[f("Status bar",{w:390,h:54},t("9:41",16,W,21,0,{x:40,y:17}),b("Island",132,11,126,36,"#000000",18),f("Signals",{x:294,y:19,flex:"row",gap:5,items:"center"},c("ph:cell-signal-full-bold",17,W),c("ph:wifi-high-bold",17,W),c("ph:battery-full-fill",21,W))),f("Tab bar",{x:12,y:752,flex:"row",w:366,h:64,justify:"between",items:"center",py:0,px:6,bg:"#1D304D",rounded:32},...[["Map","map"],["Activity","footprints"],["Frontier","mountain"],["Guild","shield"],["Profile","user"]].map(([n,i])=>{const k=n==on?"#88EDC0":"#B8C9DD";return f(n,{flex:"col",h:56,w:70,gap:3,justify:"center",items:"center"},c(i,22,k),t(n,12,k,16))})),b("Home indicator",128,830,134,5,W,3)]
+const S="#E3C4C0",B="#33202E",C="#472D3E",O="#6A4258"
+const seg=(name,y,opts,on,bg,dots)=>f(name,{x:20,y,flex:"row",w:350,h:44,items:"center",p:3,bg,rounded:14},...opts.map(o=>f(o,{...mid,w:344/opts.length,h:38,gap:5,bg:o==on?O:bg,rounded:11},t(o,15,o==on?W:S,20),...(dots.includes(o)?[<Rectangle name="Unsaved" w={6} h={6} bg={G} rounded={3} />]:[]))))
+const tile=(n,s,on,x,y,w,h,z)=>f(n,{x,y,w,h:h+20},f("Tile",{...mid,w,h,bg:on?O:C,rounded:10,overflow:"hidden",...(on?{stroke:G,strokeWidth:2,strokeAlign:"outside"}:{})},g("Face",null,0,s)),f("Name",{y:h+3,flex:"row",w,h:16,justify:"center"},t(n,z,on?G:W,16)))
+const faces=(s,on,eye)=>[...M.map((m,k)=>tile(m,nth(s,k),m==on,20+k%6*59.6,480+Math.floor(k/6)*72,52,44,12)),t("Eyes",14,S,18,600,{x:20,y:640}),...[["Umber","#5C3422"],["Hazel","#BE8028"],["Green","#369C5C"],["Blue","#3A7AE2"],["Grey","#7C8EA8"]].map(([n,k],i)=><Rectangle name={n} x={82+i*58} y={631} w={36} h={36} bg={k} rounded={18} {...(n==eye?{stroke:G,strokeWidth:3,strokeAlign:"outside"}:{})} />)]
+const row=(s,y,names,on)=>names.map((n,k)=>tile(n,nth(s,k),n==on,20+k*90.33,y,79,66,13))
+const phone=(n,who,part,dots,...body)=>f(n,{w:390,h:844,bg:B,rounded:44,overflow:"hidden"},g("Mirror",-3,-8,[4,4,792,864]),g("Your face",69,196,who),b("Panel",0,424,390,420,B),f("Header",{x:12,y:52,flex:"row",w:358,h:44,items:"center",gap:2},f("Back",{...mid,w:44,h:44},c("chevron-left",26,W)),t("Customize",24,W,31)),seg("Sections",100,["Appearance","Equipment","Backdrops"],"Appearance",B,["Appearance"]),seg("Appearance part",422,["Body","Hair","Face","Details"],part,C,dots),...body,f("Save appearance",{x:20,y:684,...mid,w:244,h:50,gap:10,bg:G,rounded:14},c("check",20,K),t("Save appearance",16,K,21)),f("Reset",{x:274,y:684,...mid,w:96,h:50,bg:C,rounded:14},t("Reset",16,W,21)),...end("Profile"))
+return f("D · Choose a face",{flex:"row",gap:60},
+phone("12 · Face",[800,4,504,456],"Face",["Face"],...faces([4,1786,104,88],"Smile","Umber")),
+phone("13 · Another face",[1308,4,504,456],"Face",["Face"],...faces([4,1878,104,88],"Angry","Green")),
+phone("14 · Details",[1816,4,504,456],"Details",["Face","Details"],...row([4,1332,156,132],480,["No beard","Stubble","Moustache","Beard"],"Beard"),...row([644,1332,156,132],578,["Freckles","Blush","Glasses"],"Glasses")))

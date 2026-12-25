@@ -3,8 +3,9 @@
 Run from anywhere: python3 -I prototype/map/tools/buildAvatarSprites.py  (needs Pillow)
 
 Draws no new art: art.py, mini2.py and grid.json in design/assets/cosmetics/source are
-the only sprite definitions. Before writing anything it checks that this pipeline
-reproduces the existing design exports pixel for pixel. Item icons, the shop and goal
+the only sprite definitions, and design/places/characters/polish.py puts the large ones on
+the taller body with the new face. Before writing anything it checks that this pipeline
+reproduces the existing design exports pixel for pixel, before that last step. Item icons, the shop and goal
 art are copied unchanged.
 """
 
@@ -72,10 +73,21 @@ def load(name, replacements=()):
 # art.py reads its base grid from a temporary path; point it at the checked-in file.
 art = load("art", [("'/tmp/cos/grid.json'", repr(str(SOURCE / "grid.json")))])
 mini2 = load("mini2")
+sys.dont_write_bytecode = True
+sys.path.append(str(DESIGN.parent / "places" / "characters"))
+import polish  # noqa: E402
 
 
 def large(head, outfit, pack):
     return art.render(art.compose(head, outfit, pack), 16)
+
+
+def person(head, outfit, pack):
+    """The same look on the taller body, with the default character's face."""
+    look = {"base": "masculine", "hair": "crop", "eyes": "umber", "facialHair": "none", "detail": "none"}
+    palette = {key: value[:3] for key, value in art.PAL.items() if value}
+    grid, colours = polish.polished({"look": look, "plain": art.compose(head, outfit, pack), "palette": palette})
+    return polish.picture(*polish.seam(grid, colours), 16)
 
 
 def mini(head, outfit, pack):
@@ -138,7 +150,7 @@ def main():
     for look in product(HEADS, OUTFITS, PACKS):
         key = "__".join(map(server_id, look))
         keys.append(key)
-        (UI / "avatar" / "large" / f"{key}.png").write_bytes(png_bytes(large(*look)))
+        (UI / "avatar" / "large" / f"{key}.png").write_bytes(png_bytes(person(*look)))
         # The default map sprite keeps the approved file's bytes (worldPresenceSprite).
         data = (COSMETICS / "mini-default.png").read_bytes() if look == DEFAULT else png_bytes(mini(*look))
         (UI / "avatar" / "mini" / f"{key}.png").write_bytes(data)

@@ -93,7 +93,7 @@ function Climber({ on, feet, children }: { on: boolean; feet: number; children: 
   const scale = useSceneScale();
   return (
     <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: feet * scale, overflow: "hidden" }}>
-      <Climb on={on} by={104 * scale}><View style={{ height: feet * scale }}>{children}</View></Climb>
+      <Climb on={on} by={120 * scale}><View style={{ height: feet * scale }}>{children}</View></Climb>
     </View>
   );
 }
@@ -116,7 +116,7 @@ function Podium({ players, climbed }: { players: readonly PodiumPlace[]; climbed
   const beat = useBeat(moving);
   return (
     <>
-      <View style={[at(scale, 180, 237, 30, 30), { alignItems: "center", justifyContent: "center" }]}><Icon name="crown" size={30 * scale} color={color.accent} /></View>
+      <View style={[at(scale, 180, 221, 30, 30), { alignItems: "center", justifyContent: "center" }]}><Icon name="crown" size={30 * scale} color={color.accent} /></View>
       {players.slice(0, STEPS.length).map((player, place) => {
         const { x, feet } = STEPS[place];
         return (

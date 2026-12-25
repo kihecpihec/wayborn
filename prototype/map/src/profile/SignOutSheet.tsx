@@ -8,6 +8,7 @@ import { useOpenTab } from "../navigation/useOpenTab";
 import { signOutOnRequest } from "../auth/auth";
 import { revokePushOnSignOut } from "../social/pushRoute";
 import { Character } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import type { Wearing } from "../avatar/sprites";
 import { outingLabel } from "../activityMode";
 import { PushedScreen } from "../navigation/TabScreen";
@@ -130,7 +131,7 @@ export function AdventureFirst({ look, outing = "walk", onGoToMap, onCancel }: {
   return (
     <>
       <LandscapeHero source={BACKDROP_STILLS.beacon} height={267} fadeTop={101.5} fadeBottom={133.5}>
-        {look ? <Character look={look} cell={109 / 26} style={styles.me} /> : null}
+        {look ? <Character look={look} cell={109 / BODY.height} style={styles.me} /> : null}
       </LandscapeHero>
       <AppText variant="leaveTitle" align="center" accessibilityRole="header" style={styles.adventureTitle}>{`Finish your ${outing} first`}</AppText>
       <View style={styles.adventureBody}>

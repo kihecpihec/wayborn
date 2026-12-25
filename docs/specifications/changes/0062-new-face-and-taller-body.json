@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "fd72a00f7e76d8879cce59e4d9f4f5b3a6a38fec35361462b41fb5664fbc77c7",
+      "after": "261fca9e3c60efbb154a5e8c51df852303c11e4ae21a3a2a3e720dcf869dc192",
+      "rationale": "Ismar, 24 December 2026: \"make it more clear what they are wearing, the appearance, the beard and everything\". On 25 December he approved the drawings (\"we can add new face and taller body\"), saw that the coat \"blends in with the skin color\", chose its new color (\"deep teal is perfect\") asked to \"make the characters smile\", and after three rounds of faces said \"this is a lot better, for the last change make the glasses less ugly and thick\".",
+      "impact": "Characters get four more rows of pixels, a smile, brows, brighter eyes, and beards, glasses and freckles that can be seen. The Duster coat is deep teal instead of brown, also for players who already own it. Nothing saved changes and the server does not change. The Map's marker stays as it is, apart from the coat. Cases 18 to 20 are new and all others stay.",
+      "review": "Compare the scenes with the evidence pictures: feet on the ground, hats clear of what is above them, and moving clothes in place."
+    }
+  ]
+}

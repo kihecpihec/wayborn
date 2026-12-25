@@ -23,6 +23,7 @@ import {
 } from "../ui";
 import { useEconomy } from "../economy/EconomyProvider";
 import { Character } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { TRAVEL_CHOICES } from "../specialization/choices";
 import { describeLocationAccess } from "./accountIdentity";
@@ -184,7 +185,7 @@ export function SpecializationScreen() {
   return (
     <PushedScreen place="camp" title="Specialization" testID="specialization-screen" onBack={back}>
       <LandscapeHero source={BACKDROP_STILLS.harvest} height={178} fadeTop={67.6} fadeBottom={89} style={styles.specHero}>
-        <Character look={look} cell={98 / 26} style={styles.specMe} />
+        <Character look={look} cell={98 / BODY.height} style={styles.specMe} />
       </LandscapeHero>
       <View style={styles.specHead}>
         <BlockHead title="How you like to move" />

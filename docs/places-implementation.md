@@ -383,3 +383,18 @@ Open: no phone has shown these screens yet. Check the symbols in sunlight and wi
 | Map | The canvas is two pixels wider | The left wing was cut |
 
 Open: no phone has shown any of this. Check the smoothness of the cape, wings and rain, the battery with the map open, Reduce Motion, VoiceOver and TalkBack on the lantern and the wardrobe, and an update from an app that wears an older look.
+
+## Characters
+
+[The approved drawings](../design/places/characters/README.md), with [change 0062](specifications/changes/0062-new-face-and-taller-body.json). [Evidence](evidence/new-characters/README.md).
+
+| What | Where |
+| --- | --- |
+| The new face and the taller body | `avatar/person.ts` puts the layers of `avatar/character.ts` on a body of 21 × 30 pixels. `avatar/spriteUris.ts` makes every picture from it. |
+| The rules, and the drawings the tests compare | `design/places/characters/polish.py`, through `tools/buildClothesArt.py` and `tools/buildAvatarSprites.py` |
+| Clothes that move | The sheets in `assets/clothes/motion` are 4 rows taller. Wings hang from the shoulders, flames burn at the feet. |
+| The Map's marker | `mapGrid` in `avatar/character.ts`, unchanged |
+
+Feet stand where they stood. In scenes, one drawn pixel keeps its size, so people are 4 pixels taller. On stages with little room (Customize previews, sign-out, Settings) they keep their height, so their pixels are a little smaller.
+
+Open: no phone has shown the new characters yet.

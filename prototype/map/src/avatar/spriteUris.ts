@@ -4,9 +4,10 @@
 import {equippedGrid} from "../competition/art.ts";
 import { BARE_HEAD, PACKS, HEADS, OUTFITS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
-import { MOTION, characterPalette, isDefaultCharacter, movingPieces, type Avatar, type Runs } from "./character.ts";
+import { MOTION, characterPalette, isDefaultCharacter, movingPieces, type Avatar } from "./character.ts";
 import { MAP_FRAME, mapFrames } from "./mapFrames.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
+import { faceGrid, person, portraitGrid } from "./person.ts";
 import { pngDataUri } from "./png.ts";
 
 const cache = new Map<string, string>();
@@ -24,29 +25,20 @@ function remember(key: string, make: () => string): string {
 export const isShipped = (avatar: Avatar) =>
   isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && OUTFITS.includes(avatar.outfit) && PACKS.includes(avatar.pack);
 
-/**
- * The character with what moves held still, for pictures that are cut from the 21 x 26 cells: portraits and faces. The
- * whole character is drawn by avatar/Character.tsx, where wings and capes have room.
- */
-export function stillGrid(avatar: Avatar): string[][] {
-  const grid = equippedGrid(avatar);
-  const paint = (runs: Runs = [], behind = false) => {
-    for (const [x, y, keys] of runs) [...keys].forEach((key, i) => { if (!behind || grid[y][x + i] === ".") grid[y][x + i] = key; });
-  };
-  const pieces = movingPieces(avatar);
-  [...pieces].reverse().forEach((piece) => paint(piece.backStill, true));
-  pieces.forEach((piece) => paint(piece.frontStill));
-  return grid;
-}
-
-/** Full character without the parts that move beside it, 336 x 416 px. */
+/** Full character without the parts that move beside it, 336 x 480 px. */
 export const composedLargeUri = (value: unknown) => {
   const avatar = normalizeAvatar(value);
-  return remember(`l:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar), characterPalette(avatar), 16));
+  return remember(`l:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar);
+    return pngDataUri(grid, palette, 16);
+  });
 };
 
-/** The same picture with what moves held still, as far as it fits in the 21 x 26 cells. */
-export const stillUri = (avatar: Avatar) => remember(`f:${avatarKey(avatar)}`, () => pngDataUri(stillGrid(avatar), characterPalette(avatar), 8));
+/** The same picture with what moves held still, as far as it fits in the 21 x 30 cells. */
+export const stillUri = (avatar: Avatar) => remember(`f:${avatarKey(avatar)}`, () => {
+  const { grid, palette } = person(avatar, { held: true });
+  return pngDataUri(grid, palette, 8);
+});
 
 /** Map-scale character, 130 x 150 px. */
 export function miniUri(value: unknown): string {
@@ -75,7 +67,7 @@ export function mapSheet(value: unknown, still: boolean): { uri: string; frames:
 }
 
 /** The rows an outfit moves on: from the shoulders to the boots. */
-export const CLOTH = { from: 15, rows: 11, gutter: 1 } as const;
+export const CLOTH = { from: 16, rows: 14, gutter: 1 } as const;
 /**
  * What changes on the cloth itself, over the still character: one frame under the other, with a clear row round each. Hair
  * and straps that lie over the outfit stay as they are. null when the cloth never changes.
@@ -85,40 +77,54 @@ export function clothUri(value: unknown): string | null {
   const motion = MOTION[avatar.outfit];
   if (!motion?.body) return null;
   return remember(`c:${avatarKey(avatar)}`, () => {
-    const still = equippedGrid(avatar);
-    const clear = still[0].map(() => ".");
-    return pngDataUri(motion.body!.flatMap((_, frame) => {
-      const grid = equippedGrid(avatar, false, frame);
-      const cloth = grid.slice(CLOTH.from, CLOTH.from + CLOTH.rows).map((row, y) => row.map((key, x) => (key === still[CLOTH.from + y][x] ? "." : key)));
+    const still = person(avatar);
+    const clear = still.grid[0].map(() => ".");
+    const palette = { ...still.palette };
+    const rows = motion.body!.flatMap((_, frame) => {
+      const moved = person(avatar, { frame });
+      Object.assign(palette, moved.palette);
+      const cloth = moved.grid.slice(CLOTH.from, CLOTH.from + CLOTH.rows).map((row, y) => row.map((key, x) => (key === still.grid[CLOTH.from + y][x] ? "." : key)));
       return [clear, ...cloth, clear];
-    }), characterPalette(avatar), 8);
+    });
+    return pngDataUri(rows, palette, 8);
   });
 }
 
-/** Head and shoulders, 17 x 17 cells, for option tiles and territory owner labels. */
+/** Head and shoulders, 17 x 17 cells, for option tiles and the player on the Map's own screens. */
 export const portraitUri = (value: unknown, scale = 4) => {
   const avatar = normalizeAvatar(value);
-  return remember(`p${scale}:${avatarKey(avatar)}`, () => pngDataUri(stillGrid(avatar).slice(0,17).map(row=>row.slice(2,19)), characterPalette(avatar), scale));
+  return remember(`p${scale}:${avatarKey(avatar)}`, () => {
+    const drawn = person(avatar, { held: true });
+    return pngDataUri(portraitGrid(drawn), drawn.palette, scale);
+  });
 };
 
 /** The bare head and shoulders, all 21 cells wide so big hair isn't cut, 17 tall. Nothing that hangs beside them. */
 export const hairUri = (value: unknown, scale = 3) => {
   const avatar: Avatar = { ...normalizeAvatar(value), head: BARE_HEAD };
-  return remember(`h${scale}:${avatarKey(avatar)}`, () => pngDataUri(equippedGrid(avatar).slice(0, 17), characterPalette(avatar), scale));
+  return remember(`h${scale}:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar);
+    return pngDataUri(grid.slice(0, 17), palette, scale);
+  });
 };
 
 /** The face of the circular chips (Friends, Find, Inbox, feed, territory tags, Profile): 13 x 13 cells centred on the eyes. */
 export const faceUri = (value: unknown, scale = 12) => {
   const avatar = normalizeAvatar(value);
-  return remember(`f${scale}:${avatarKey(avatar)}`, () => pngDataUri(stillGrid(avatar).slice(5,18).map(row=>row.slice(4,17)), characterPalette(avatar), scale));
+  return remember(`f${scale}:${avatarKey(avatar)}`, () => {
+    const drawn = person(avatar, { held: true });
+    return pngDataUri(faceGrid(drawn), drawn.palette, scale);
+  });
 };
 
-/** Breathing in: everything above the belt stands one art pixel lower. The whole character, 21 x 26 cells. */
+/** The second of two equal rows at the hips: without it, everything above stands one drawn pixel lower. */
+const BREATH_ROW = 22;
+/** Breathing in. The whole character, 21 x 30 cells. */
 export const breathUri = (value: unknown) => {
   const avatar = normalizeAvatar(value);
   return remember(`b:${avatarKey(avatar)}`, () => {
-    const grid = equippedGrid(avatar);
-    return pngDataUri([grid[0].map(() => "."), ...grid.slice(0, 21), ...grid.slice(22)], characterPalette(avatar), 12);
+    const { grid, palette } = person(avatar);
+    return pngDataUri([grid[0].map(() => "."), ...grid.slice(0, BREATH_ROW), ...grid.slice(BREATH_ROW + 1)], palette, 12);
   });
 };
 
@@ -127,9 +133,9 @@ export const BLINK = { x: 6, y: 11, width: 9, height: 2 } as const;
 export const blinkUri = (value: unknown) => {
   const avatar = normalizeAvatar(value);
   return remember(`e:${avatarKey(avatar)}`, () => {
-    const face = equippedGrid(avatar).slice(BLINK.y, BLINK.y + BLINK.height).map((row) => row.slice(BLINK.x, BLINK.x + BLINK.width));
-    const eye = (cell: string) => cell === "e" || cell === "w";
-    return pngDataUri(face.map((row, y) => row.map((cell) => (!eye(cell) ? "." : y ? "e" : "s"))), characterPalette(avatar), 12);
+    const { grid, palette } = person(avatar);
+    const eyes = grid.slice(BLINK.y, BLINK.y + BLINK.height).map((row) => row.slice(BLINK.x, BLINK.x + BLINK.width));
+    return pngDataUri(eyes.map((row, y) => row.map((key) => (!["e", "eyeTop", "w"].includes(key) ? "." : y ? "eyeTop" : "s"))), palette, 12);
   });
 };
 

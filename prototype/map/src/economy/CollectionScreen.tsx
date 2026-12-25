@@ -6,6 +6,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { BARE_HEAD } from "../avatar/appearance";
 import { itemCells } from "../avatar/itemCells";
 import { Character } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import { itemIcon } from "../avatar/sprites";
 import { PlaceRow, campGround } from "../places/Camp";
 import { GearArt, GearRow, type Note } from "../places/Gear";
@@ -156,7 +157,7 @@ export function CollectionScreen() {
 // design/places profile 21: "Level rewards" at 336, rows of 53 from 368, the rule 580, the ways on from 586 every 51.
 // design/journeys P11: the sunward landscape 111 to 275, the explorer 19 into it, rows 284 (87 tall), Shop 10 under them.
 /** 124 pt tall on the landscape. */
-const ME = 124 / 26;
+const ME = 124 / BODY.height;
 
 const styles = StyleSheet.create({
   window: { marginTop: 7 },

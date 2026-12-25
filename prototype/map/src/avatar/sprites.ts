@@ -12,13 +12,13 @@ import { EARNED_ICONS } from "../showcase/sources.generated";
 /** A look, with the personal character when it is not the shipped one. */
 export type Wearing = Look & Partial<Character>;
 
-/** Full character, 336 x 416 px, without what moves beside it. Screens draw it with avatar/Character.tsx. */
+/** Full character, 336 x 480 px, without what moves beside it. Screens draw it with avatar/Character.tsx. */
 export const largeSprite = (look: Wearing): ImageSourcePropType => {
   const avatar = normalizeAvatar(look);
   return isShipped(avatar) ? largeSources[lookKey(normalizeLook(avatar))] : { uri: composedLargeUri(avatar) };
 };
 
-/** The character held still and cut to their 21 x 26 cells, for the round portraits. */
+/** The character held still and cut to their 21 x 30 cells, for the round portraits. */
 export const stillSprite = (look: Wearing): ImageSourcePropType => {
   const avatar = normalizeAvatar(look);
   return movingPieces(avatar).length ? { uri: stillUri(avatar) } : largeSprite(avatar);
