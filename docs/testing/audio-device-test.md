@@ -19,7 +19,7 @@ Before you start: sign in, turn on Music and Sounds in Settings → Sound, turn 
 | 11 | Turn off Music, then Sounds, in Settings → Sound. Close the app completely and open it again. | Each stops at once and stays off. |
 | 12 | In the phone's own settings, look at Wayborn's permissions. | No microphone. |
 
-On 25 December 2026 rows 1 to 6 and 11 were tried in an Android emulator, without listening: the system's list of active players matched, with a test tone in place of the podcast. That is no evidence for a phone.
+On 25 December 2026 an Android emulator was tried without listening, by reading the system's list of active players. Onboarding, the music of all six places, a short walk from start to result, leaving the app, locking, vibrate and silent, the Music switch, and other audio (a test tone) behaved as in this table. Not tried there: a purchase, the giant, vibrations, a closed loop, calls, headphones, screen readers and the Sounds switch. None of it is evidence for a phone.
 
 ## The recording comparison (AUDIO-12)
 
