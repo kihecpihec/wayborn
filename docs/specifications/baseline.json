@@ -767,6 +767,34 @@
         "PET_GROWTH-04"
       ]
     },
+    "AUDIO": {
+      "digest": "f2c95c9f0a713fead2336a5f1a2972d3dd0cee4b40af8d6f09927eee357e4694",
+      "status": "planned",
+      "scenarios": [
+        "AUDIO-01",
+        "AUDIO-02",
+        "AUDIO-03",
+        "AUDIO-04",
+        "AUDIO-05",
+        "AUDIO-06",
+        "AUDIO-07",
+        "AUDIO-08",
+        "AUDIO-09",
+        "AUDIO-10",
+        "AUDIO-11",
+        "AUDIO-12",
+        "AUDIO-13",
+        "AUDIO-14",
+        "AUDIO-15",
+        "AUDIO-16",
+        "AUDIO-17",
+        "AUDIO-18",
+        "AUDIO-19",
+        "AUDIO-20",
+        "AUDIO-21",
+        "AUDIO-22"
+      ]
+    },
     "GEMS": {
       "digest": "00814b2281557e1f8bf65ff235bf23ca8e57d104767a44ad8456c18df691d5c3",
       "status": "planned",
