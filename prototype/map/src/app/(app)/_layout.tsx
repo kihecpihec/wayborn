@@ -84,7 +84,6 @@ export default function SignedInLayout() {
                 <Stack.Screen name="username" />
                 {/* M6: friends, find players, inbox and its deep link, player profiles. Pushed above the tabs. */}
                 <Stack.Screen name="friends" />
-                <Stack.Screen name="find" />
                 <Stack.Screen name="inbox/index" />
                 <Stack.Screen name="inbox/[id]" />
                 <Stack.Screen name="players/[name]" />

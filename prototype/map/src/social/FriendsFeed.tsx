@@ -14,6 +14,7 @@ import { useSceneScale, type PlaceBottom } from "../places/PlaceScreen";
 import { AppText, Appear, Button, Icon, LoadingText, color, layout, places } from "../ui";
 import { cardStats, decodeSilhouette, mergeFeed } from "./model";
 import { FriendCard, GoneCard } from "./parts";
+import { AddFriends, useAsk } from "./Players";
 import { useCardSession, useLoad, useSocial } from "./SocialProvider";
 import type { Card } from "./types";
 
@@ -68,6 +69,39 @@ function StoryPage({ story, seen, remember, onClose }: { story: string; seen: Ke
   return <FeedPage seen={seen} remember={remember} pinned={read.data.card} />;
 }
 
+/**
+ * Without a story: someone without friends sees players to add (design/places/players 01), the only time they stand on
+ * this tab. With friends, adding is behind the button at the top right alone (03).
+ */
+function NothingShared() {
+  const { api } = useSocial();
+  const { status, data } = useLoad(async () => {
+    const view = await api.friends();
+    return view && { players: view.friends.length ? null : await api.playersToAdd() };
+  }, "nothing-shared");
+  const asking = useAsk(data);
+  if (status === "loading") return <Waiting>Loading friends’ activity…</Waiting>;
+  if (data?.players?.length)
+    return (
+      <>
+        <Campfire fire="solo" lift={108}><You withPet={false} /></Campfire>
+        <Appear style={styles.list}>
+          <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.promise}>Friends’ shared adventures appear here.</AppText>
+          <AddFriends players={data.players} {...asking} />
+          <Private />
+        </Appear>
+      </>
+    );
+  return (
+    <>
+      <Campfire fire="solo"><You withPet={false} /></Campfire>
+      <FireMessage title="No shared stories yet" line="When friends share an adventure it appears here.">
+        <Private />
+      </FireMessage>
+    </>
+  );
+}
+
 type Keys = Pick<Card, "id" | "sharedAt">[];
 function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Keys) => void; pinned?: Card }) {
   const router = useRouter();
@@ -116,24 +150,17 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
   const zone = React.useMemo(() => (newest?.silhouette ? zoneInStars(decodeSilhouette(newest.silhouette), 58, 38) : null), [newest]);
   const atTheFire = cards.filter((card, i) => cards.findIndex((c) => c.author === card.author) === i).slice(0, SEATS.length);
   const scale = useSceneScale();
+  const visit = (name: string) => router.push({ pathname: "/players/[name]", params: { name } });
 
   if (status === "loading" && !data) return <Waiting>Loading friends’ activity…</Waiting>;
   if (status === "offline" && !data) return <Unreachable what="your friends’ activity" retry={() => void reload()} />;
-  if (!items.length)
-    return (
-      <>
-        <Campfire fire="solo"><You withPet={false} /></Campfire>
-        <FireMessage title="No shared stories yet" line="When friends share an adventure it appears here."
-          action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />}>
-          <Private />
-        </FireMessage>
-      </>
-    );
+  if (!items.length) return <NothingShared />;
   return (
     <View>
       <Campfire fire="friends">
         <You withPet={false} name="You" />
-        {atTheFire.map((card, i) => <Sitting key={card.author} seat={SEATS[i]} look={normalizeAvatar(card.look)} name={card.author} marked={!!zone && card.author === newest?.author} />)}
+        {atTheFire.map((card, i) => <Sitting key={card.author} seat={SEATS[i]} look={normalizeAvatar(card.look)} name={card.author} marked={!!zone && card.author === newest?.author}
+          onPress={() => visit(card.author)} />)}
         {zone && newest ? (
           <Appear rise={0} style={[styles.sky, { top: 160 * scale, height: 178 * scale }]}>
             <View style={styles.zone}><ZoneInSky zone={zone} owner="friend" px={3 * scale} testID="friend-zone" /></View>
@@ -158,7 +185,7 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
                 <FriendCard
                   key={item.card.id}
                   card={item.card}
-                  onOpen={() => router.push({ pathname: "/players/[name]", params: { name: item.card.author } })}
+                  onOpen={() => visit(item.card.author)}
                 />
               ) : (
                 <GoneCard key={`gone-${item.id}`} />
@@ -196,6 +223,8 @@ const Private = () => (
 const styles = StyleSheet.create({
   list: { paddingHorizontal: layout.screenMargin },
   firstBlock: { marginTop: 2 },
+  // design/places/players 01: the line at 443 under a scene that ends at 408, "Add friends" at 497.
+  promise: { marginTop: 12, marginBottom: 20 },
   laterBlock: { marginTop: 18 },
   head: { minHeight: 28, justifyContent: "center" },
   loading: { paddingTop: 20, alignItems: "center" },

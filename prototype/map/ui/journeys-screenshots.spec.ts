@@ -641,17 +641,17 @@ const pending = (from: string, to: string) => {
   sql(`insert into friendships(user_low,user_high,requester,status) values ('${low}','${high}','${from}','pending')`);
 };
 
-test("Page 06: Find players (J01)", async ({ page }) => {
+test("Page 06: Friends search (J01)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(180_000);
   const me = await newPlayer(page, "Trailkeeper");
   await other("Nika", "sunward", "feminine");
   pending(me, await other("Nika_7", "bloom", "feminine"));
-  await page.goto("/find");
-  await page.getByLabel("Search by display name").filter({ visible: true }).fill("Nika");
+  await page.goto("/friends");
+  await page.getByLabel("Search by username").filter({ visible: true }).fill("Nika");
   await expect(page.getByTestId("hit-Nika_7")).toContainText("Requested");
   await expect(page.getByTestId("hit-Nika")).toContainText("Add");
-  await page.getByLabel("Search by display name").filter({ visible: true }).blur();
+  await page.getByLabel("Search by username").filter({ visible: true }).blur();
   await page.waitForTimeout(1_000);
   await shot(page, "J01");
 });
@@ -673,7 +673,7 @@ test("Page 06: Report and block (J03, J04)", async ({ page }) => {
   await emulateSafeArea(page, iPhones["iPhone 14"]);
   const me = await newPlayer(page, "Trailkeeper");
   befriend(me, await other("Maja", "bloom", "feminine"));
-  await page.goto("/friends");
+  await page.goto("/players/Maja");
   await page.getByRole("button", { name: "More for Maja" }).click();
   await page.getByRole("menuitem", { name: "Report" }).click();
   await expect(page.getByTestId("report-screen")).toBeVisible();
@@ -1611,7 +1611,9 @@ test("Page 15: Empty friends and inbox, failed code, confirmations and menus (E0
   await stubGps(page, "forbid");
   const me = await newPlayer(page, "Trailkeeper");
   await goals(page, "/friends", "friends-screen");
-  await expect(page.getByText("No friends yet", { exact: true })).toBeVisible();
+  // Without friends the page starts with the search and players to add.
+  await expect(page.getByTestId("friend-strip")).toHaveCount(0);
+  await expect(page.getByLabel("Search by username").filter({ visible: true })).toBeVisible();
   await shot(page, "E06");
   await goals(page, "/inbox", "inbox-screen");
   await expect(page.getByText("All quiet", { exact: true })).toBeVisible();

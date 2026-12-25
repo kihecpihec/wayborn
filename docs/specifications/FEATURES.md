@@ -981,6 +981,8 @@ Rules:
 - Explicit request/accept/remove/block lifecycle with server authorization.
 - Blocked users lose social access and notifications; anonymous public territory remains public.
 - Provide reporting and reviewable moderation; no chat required.
+- Players can be found without a search: at most ten others with a username, members of the player's own guild first, then the newest players. Yourself, friends, open or declined requests, blocks in either direction and accounts that are not players are never listed. The list shows only username, character, level and whether they are in the player's own guild, never a place, a distance, an account id or who is online.
+- Players to add stand on the Friends page, and on the Friends tab only while the player has no friends. The same page has the search, the requests and the friends.
 
 End result: A controlled friend graph usable by feed and notifications.
 
@@ -993,6 +995,8 @@ Acceptance scenarios:
 - **FRIENDS-03** (integration): Given A player has blocked another player; when the blocked player searches, requests friendship, fetches cards or the blocker's profile; then the blocker is not found, no request or card is available, and nothing tells the blocked player why.
 - **FRIENDS-04** (integration): Given Two players have each sent the other a request, or one declined, cancelled or exceeded a limit; when the lifecycle runs; then crossed requests become one friendship, decline and cancel leave no friendship, and limits refuse without side effects.
 - **FRIENDS-05** (integration): Given A player reports another player; when the report is stored; then it records reporter, subject and reason for review, is rate limited, and is readable only by the operator.
+- **FRIENDS-06** (integration): Given Players with and without a username, in the same guild, befriended, asked, declined, blocked and classified as not a player; when a player opens the list of players to add; then at most ten others who can be added are listed, the player's own guild first and then the newest, each with only username, character, level and whether they share the guild.
+- **FRIENDS-07** (ui): Given A player without friends, and one whose friends shared nothing or something; when they open the Friends tab and the Friends page, add a player, search or tap a character; then players to add stand on the tab only without friends, the page has search, requests, friends and at most six players to add, Add becomes Requested in place, and a tap on a character opens the profile.
 
 ## FEED: Friends activity feed and sharing
 

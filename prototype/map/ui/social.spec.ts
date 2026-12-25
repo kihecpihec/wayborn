@@ -41,7 +41,7 @@ test('NOTIFY-03: opening a loss alert during recording keeps the recording', asy
 });
 
 // Not a specification scenario: every M6 screen opens, loads from the real backend and reports no runtime error.
-test('M6 screens: friends, find, feed, notifications and blocked players render', async ({ page }) => {
+test('M6 screens: friends, search, feed, notifications and blocked players render', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await stubGps(page, 'forbid');
@@ -50,9 +50,7 @@ test('M6 screens: friends, find, feed, notifications and blocked players render'
   await page.getByRole('tab', { name: 'Friends', exact: true }).click();
   await expect(page.getByText('No shared stories yet')).toBeVisible();
   await page.getByTestId('open-friends').filter({ visible: true }).click();
-  await expect(page.getByText('No friends yet')).toBeVisible();
-  await page.getByRole('button', { name: 'Find players', exact: true }).click();
-  await page.getByLabel('Search by display name').filter({ visible: true }).fill('zz_nobody');
+  await page.getByLabel('Search by username').filter({ visible: true }).fill('zz_nobody');
   await expect(page.getByText('No players found.')).toBeVisible();
   await page.goBack();
   await page.goBack();
@@ -209,15 +207,15 @@ test('FEED-11: a failed refresh hides expired cards and search retry sends a sec
   await page.route('**/rpc/social_search', (route) =>
     ++searches === 1 ? route.fulfill({ status: 400, json: { message: 'unavailable' } }) : route.fulfill({ json: [] }),
   );
-  await page.goto('/find');
-  await page.getByLabel('Search by display name').fill('Fo');
+  await page.goto('/friends');
+  await page.getByLabel('Search by username').fill('Fo');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText('No players found.')).toBeVisible();
   expect(searches).toBe(2);
   await page.route('**/rpc/social_search', (route) =>
     route.fulfill({ status: 400, json: { message: 'rate_limited' } }),
   );
-  await page.getByLabel('Search by display name').fill('Fox');
+  await page.getByLabel('Search by username').fill('Fox');
   await expect(page.getByText('Search limit reached. Try again in an hour.')).toBeVisible();
 });
 

@@ -136,6 +136,70 @@ describe("friendship lifecycle", () => {
     assert.ok((await rpc(blocked.client, "social_search", { p_query: blocker.name.slice(0, 8) })).length === 1);
   });
 
+  test("players who can be added are listed without a search, and nobody else", async () => {
+    const me = await player();
+    const list = async (p = me): Promise<Result[]> => (await rpc(p.client, "players_to_add")) as Result[];
+    const names = async (p = me) => (await list(p)).map((x) => x.name);
+    const guild = await rpc(me.client, "guild_create", { p_name: `G${me.name}`, p_description: "", p_emblem: "heron", p_policy: "open" });
+    assert.equal(guild.status, "ok");
+
+    // One account after another, so the order of joining is known. The guild member is the oldest of them.
+    const mate = await player();
+    assert.equal((await rpc(mate.client, "guild_request", { p_guild: guild.guildId })).status, "joined");
+    const friend = await player();
+    const asked = await player();
+    const declined = await player();
+    const asking = await player();
+    const blocked = await player();
+    const blocker = await player();
+    const nameless = await player(false);
+    const reviewer = await player();
+    const strangers: Player[] = [];
+    for (let i = 0; i < 3; i++) strangers.push(await player());
+    assert.ifError((await admin.from("progress").upsert({ user_id: strangers[2].id, xp: 100 }, { onConflict: "user_id" })).error);
+
+    await befriend(me, friend);
+    await rpc(me.client, "friend_request", { p_name: asked.name });
+    const no = await rpc(me.client, "friend_request", { p_name: declined.name });
+    await rpc(declined.client, "friend_respond", { p_friendship: no.friendshipId, p_accept: false });
+    await rpc(asking.client, "friend_request", { p_name: me.name });
+    await rpc(me.client, "player_block", { p_name: blocked.name });
+    await rpc(blocker.client, "player_block", { p_name: me.name });
+    assert.ifError((await admin.from("account_classes").upsert({ user_id: reviewer.id, class: "reviewer" })).error);
+
+    // Other suites may add players of their own meanwhile, so the order is checked among these.
+    const shown = await list();
+    const known = shown.filter((x) => [mate, ...strangers].some((p) => p.name === x.name));
+    assert.equal(shown[0].name, mate.name);
+    assert.deepEqual(known.map((x) => x.name), [mate, strangers[2], strangers[1], strangers[0]].map((p) => p.name));
+    assert.deepEqual(known.map((x) => x.guild), [true, false, false, false]);
+    // Level 2 starts at 100 XP (50 x 2 x 1); a player without progress is level 1.
+    assert.deepEqual(known.map((x) => x.level), [1, 2, 1, 1]);
+    for (const x of shown) assert.deepEqual(Object.keys(x).sort(), ["guild", "level", "look", "name"]);
+    assert.ok(!JSON.stringify(shown).includes(mate.id), "no account id");
+    for (const p of [me, friend, asked, declined, asking, blocked, blocker, reviewer]) assert.ok(!shown.some((x) => x.name === p.name));
+    assert.ok(shown.every((x) => typeof x.name === "string"), "nobody without a username");
+    assert.ok(nameless.id);
+
+    // It says the same to both sides: a decline or a block is never told by the list.
+    for (const p of [declined, asked, asking, blocked, blocker]) assert.ok(!(await names(p)).includes(me.name));
+    assert.ok(!(await list(strangers[0])).some((x) => x.guild), "a guild is told only to its members");
+
+    // Removing a friend lets both be found again, and friends_view carries the level.
+    const view = await rpc(me.client, "friends_view");
+    assert.deepEqual(view.friends.map((f: Result) => [f.name, f.level]), [[friend.name, 1]]);
+    await rpc(me.client, "friend_remove", { p_friendship: view.friends[0].friendshipId });
+    assert.ok((await names()).includes(friend.name));
+
+    // Never more than ten, and never without signing in.
+    for (let i = 0; i < 8; i++) await player();
+    const full = await list();
+    assert.equal(full.length, 10);
+    assert.equal(full[0].name, mate.name);
+    const anonymous = createClient(url, status.PUBLISHABLE_KEY, options);
+    assert.ok((await anonymous.rpc("players_to_add")).error);
+  });
+
   test("request lifecycle: crossed requests, decline, cancel and limits", async () => {
     const a = await player();
     const b = await player();

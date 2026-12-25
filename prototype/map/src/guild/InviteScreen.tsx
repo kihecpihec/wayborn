@@ -71,10 +71,10 @@ export function InviteScreen() {
       {note ? <AppText accessibilityLiveRegion="polite" tone="textSecondary" align="center">{note}</AppText> : null}
       {state && !guild ? <FireMessage title="No guild" line="Join or start a guild first." style={styles.message} /> : null}
       {guild && data && !data.friends.length ? (
-        <FireMessage title="No friends yet" line="Invitations go to friends. Find players by their display name first." style={styles.message} action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />} />
+        <FireMessage title="No friends yet" line="Invitations go to friends. Add someone first." style={styles.message} action={<Button icon="personAdd" label="Add friends" onPress={() => router.push("/friends")} />} />
       ) : null}
       {guild && data?.friends.length && open && !open.length ? (
-        <FireMessage title="No one to invite" line="All your friends are in a guild already." style={styles.message} action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />} />
+        <FireMessage title="No one to invite" line="All your friends are in a guild already." style={styles.message} action={<Button icon="personAdd" label="Add friends" onPress={() => router.push("/friends")} />} />
       ) : null}
       {open && open.length > 0 ? (
         <View style={styles.friends}>
