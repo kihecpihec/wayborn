@@ -1,57 +1,50 @@
-// Inside the player's tent (design/places profile 16, 17, 20 and shop 25 to 27): a mirror or a rail with the pieces they
-// are not wearing, and the character on the rug.
-import { Image, type ImageSourcePropType } from "react-native";
-import { hangingCell, isClothes, itemCells, itemHeight } from "../avatar/itemCells";
+// Inside the player's tent: the whole tent with its mirror (design/places shop 25 to 27), and for Customize two scenes up close
+// (design/places/characters 07 to 14): the character on the rug, from the front or from behind, and their face in the mirror.
+import { View, type ImageSourcePropType } from "react-native";
 import { Character } from "../avatar/Character";
-import { itemIcon } from "../avatar/sprites";
 import { places } from "../ui";
 import { Figure, type CampLife } from "./Camp";
-import { pixelated } from "./Paper";
 import { useSceneScale, type PlaceArt } from "./PlaceScreen";
 
 const scenes = {
   mirror: require("../../assets/places/profile/tent-mirror.png"),
-  rail: require("../../assets/places/profile/tent.png"),
+  tentClose: require("../../assets/places/profile/tent-close.png"),
+  mirrorClose: require("../../assets/places/profile/mirror-close.png"),
 } satisfies Record<string, ImageSourcePropType>;
+type Look = CampLife["look"];
 
-/** Where the two hangers are: the middle of each piece. A single one hangs in the middle of the rail. */
-const HANGERS = [51, 107] as const;
-/** The lower edge of the hooks, and the lid of the chest with the middle of what lies on it. */
-const HOOK = 236;
-const LID = { x: 322, y: 304 } as const;
-
-/**
- * `rail`: the items that hang there, two at most; without it the mirror stands in its place and shows what you wear.
- * `chest`: a hat that is set aside for a moment.
- */
-export function tentArt({ look, rail, chest = null, entrance = null, anchor = 144 }: {
-  look: CampLife["look"]; rail?: readonly string[]; chest?: string | null; entrance?: string | null; anchor?: number;
-}): PlaceArt {
-  return {
-    source: rail ? scenes.rail : scenes.mirror, above: places.tentTop, width: 392, height: 424, anchor, scrolls: true,
-    children: () => <Inside look={look} rail={rail} chest={chest} entrance={entrance} />,
-  };
+/** The mirror shows what you wear. */
+export function tentArt({ look, entrance = null, anchor = 144 }: { look: Look; entrance?: string | null; anchor?: number }): PlaceArt {
+  return { source: scenes.mirror, above: places.tentTop, width: 392, height: 424, anchor, scrolls: true, children: () => <Inside look={look} entrance={entrance} /> };
 }
 
-function Inside({ look, rail, chest, entrance }: { look: CampLife["look"]; rail?: readonly string[]; chest: string | null; entrance: string | null }) {
+function Inside({ look, entrance }: { look: Look; entrance: string | null }) {
   const scale = useSceneScale();
-  const thing = (id: string, testID: string, x: number, y: number, cell: number) => {
-    const size = itemCells(id) * cell;
-    return (
-      <Image key={id} testID={testID} source={itemIcon(id)} resizeMode="contain" accessibilityIgnoresInvertColors
-        style={[{ position: "absolute", left: (x - size / 2) * scale, top: (y - size / 2) * scale, width: size * scale, height: size * scale }, pixelated]} />
-    );
-  };
   return (
     <>
-      {rail ? rail.slice(0, HANGERS.length).map((id, i) => {
-        const cell = hangingCell(id);
-        return thing(id, `rail-${id}`, rail.length > 1 ? HANGERS[i] : (HANGERS[0] + HANGERS[1]) / 2, isClothes(id) ? HOOK + (itemHeight(id) * cell) / 2 : 260, cell);
-      }) : (
-        <Character testID="mirror" look={look} cell={3 * scale} left={48 * scale} top={240 * scale} style={{ opacity: 0.55 }} />
-      )}
-      {chest ? thing(chest, "on-the-chest", LID.x, LID.y - itemHeight(chest) * 2, 4) : null}
+      <Character testID="mirror" look={look} cell={3 * scale} left={48 * scale} top={240 * scale} style={{ opacity: 0.55 }} />
       <Figure look={look} x={199} feet={388} entrance={entrance} />
     </>
   );
 }
+
+/** Both pictures go on 24 pt above the frame, for a phone with a taller status bar. */
+const MORE = 24;
+
+/** 07 to 11: eight points a drawn pixel. */
+export const tentCloseArt = (look: Look, behind: boolean, anchor: number): PlaceArt => ({
+  source: scenes.tentClose, above: places.tentTop, width: 392, height: 424 + MORE, anchor: anchor + MORE, scrolls: true,
+  children: (scale) => behind
+    ? <Character testID="from-behind" behind look={look} cell={8 * scale} left={111 * scale} top={(168 + MORE) * scale} />
+    : <Figure look={look} x={195} feet={408 + MORE} px={8} />,
+});
+
+/** 12 to 14: twelve points a drawn pixel, the head bare, as far as the glass reaches. */
+export const mirrorCloseArt = (look: Look, anchor: number): PlaceArt => ({
+  source: scenes.mirrorClose, above: places.tentTop, width: 396, height: 432 + MORE, anchor: anchor + 8 + MORE, scrolls: true,
+  children: (scale) => (
+    <View testID="face-in-the-mirror" style={{ position: "absolute", left: 69 * scale, top: (196 + 8 + MORE) * scale, width: 252 * scale, height: 228 * scale, overflow: "hidden" }}>
+      <Character bareHead look={look} cell={12 * scale} left={0} top={0} />
+    </View>
+  ),
+});

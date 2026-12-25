@@ -202,6 +202,7 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   await shot(page, 'appearance-hair');
   await customize.getByRole('tab', { name: 'Face' }).click();
   await customize.getByTestId('eyes-green').click();
+  await customize.getByRole('tab', { name: 'Details' }).click();
   await customize.getByTestId('facial-beard').click(); // facial hair is open to both bases
   await customize.getByTestId('detail-glasses').click();
   await shot(page, 'appearance-face');

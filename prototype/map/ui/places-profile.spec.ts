@@ -118,7 +118,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
     version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: CATALOG,
     inventory: inventory(["gold_cap", "trail_jacket", "daypack", ...world.owned.filter((id) => id === "ranger_coat")]),
   }));
-  await rpc("wardrobe_view", () => ({
+  await rpc("pieces_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: world.xp, level: levelFor(world.xp), items: [...LEVEL_GEAR, ...PATH_GEAR], inventory: inventory(earned()),
     days: { loopkeeper: 19, pathfinder: 12, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: ["backdrop:beacon", ...SHELF], shelf: world.shelf?.filter((key) => key && !/^(league|achievement|patch):/.test(key)) as string[] | undefined,
@@ -325,7 +325,7 @@ test("The trail: your level, the road ahead and no invented progress", async ({ 
 
   await open(page, "/profile/past-rewards", "past-rewards-screen");
   await shot(page, "past-rewards");
-  await page.route("**/rest/v1/rpc/wardrobe_view", (route) => route.abort("internetdisconnected"));
+  await page.route("**/rest/v1/rpc/pieces_view", (route) => route.abort("internetdisconnected"));
   await open(page, "/profile/level", "progress-offline");
   await expect(page.getByText("No saved progress")).toBeVisible();
   await expect(page.getByText(/XP to level/)).toHaveCount(0);
@@ -357,7 +357,7 @@ test("Inside the tent: a preview changes nothing until it is saved", async ({ pa
   await expect(save).toBeDisabled();
   await shot(page, "16");
   await page.getByRole("tab", { name: "Equipment", exact: true }).click();
-  await page.getByRole("tab", { name: "Outfit", exact: true }).click();
+  await page.getByRole("tab", { name: "Shirt", exact: true }).click();
   await page.getByRole("button", { name: /^Ranger coat/ }).filter({ visible: true }).click();
   await expect(save).toBeEnabled();
   await shot(page, "17");

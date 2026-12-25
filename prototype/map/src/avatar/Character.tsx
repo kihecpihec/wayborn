@@ -14,7 +14,7 @@ import { MAP_FRAME } from "./mapFrames";
 import { BODY } from "./person";
 import { Sheet } from "./Sheet";
 import { largeSprite, miniSprite } from "./sprites";
-import { BLINK, CLOTH, blinkUri, breathUri, clothUri, wideMiniUri } from "./spriteUris";
+import { BLINK, CLOTH, behindUri, blinkUri, breathUri, clothUri, wideMiniUri } from "./spriteUris";
 
 const pixelated = { imageRendering: "pixelated" } as object;
 /** A frame of a sheet: 41 x 40 cells and a clear one on every side, with the character at 11, 10. */
@@ -45,6 +45,8 @@ export type CharacterProps = {
   /** Never moves: lists, portraits and small previews. */
   still?: boolean;
   bareHead?: boolean;
+  /** Turned around, with the pack on their back. */
+  behind?: boolean;
   /** People in a scene breathe and blink (places/Standing.tsx). Both poses stay mounted while `alive`. */
   pose?: "still" | "breath" | "blink";
   alive?: boolean;
@@ -53,20 +55,23 @@ export type CharacterProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-export function Character({ look, cell, left, top, still = false, bareHead = false, pose = "still", alive = false, label, testID, style }: CharacterProps) {
+export function Character({ look, cell, left, top, still = false, bareHead = false, behind = false, pose = "still", alive = false, label, testID, style }: CharacterProps) {
   const [focused, reduce, recording] = [useIsFocused(), useReduceMotion(), useRecording()];
   const worn = normalizeAvatar(look);
   const avatar = bareHead ? { ...worn, head: BARE_HEAD } : worn;
   const pieces = movingPieces(avatar);
   const moving = !still && focused && !reduce && !recording;
   const of = (slot: Motion["slot"]) => pieces.find((piece) => piece.slot === slot);
-  const frames = { pack: useFrame(of("pack"), moving), outfit: useFrame(of("outfit"), moving), head: useFrame(of("head"), moving) };
-  const cloth = of("outfit")?.body ? clothUri(avatar) : null;
+  const frames = { pack: useFrame(of("pack"), moving), shoes: useFrame(of("shoes"), moving), outfit: useFrame(of("outfit"), moving), head: useFrame(of("head"), moving) };
+  // The shirt and the shoes that move by themselves keep the same time: one strip holds both.
+  const own = of("outfit")?.body ? of("outfit") : of("shoes")?.body ? of("shoes") : undefined;
+  const cloth = own && !behind ? clothUri(avatar) : null;
   // Cloth that moves by itself doesn't also sink with a breath.
-  const breathes = alive && !cloth;
+  const breathes = alive && !cloth && !behind;
   const sunk = breathes && pose === "breath";
   const whole = { position: "absolute" as const, left: 0, top: 0, width: BODY.width * cell, height: BODY.height * cell };
-  const side = (which: "back" | "front") => pieces.filter((piece) => piece[which]).map((piece) => (
+  // From behind, wings, a lantern and a cape are part of the drawing; what floats over the head and burns at the feet stays.
+  const side = (which: "back" | "front") => pieces.filter((piece) => piece[which] && (!behind || piece.slot === "head" || piece.slot === "shoes")).map((piece) => (
     <Sheet key={`${piece.id}-${which}`} source={MOTION_SHEETS[`${piece.id}-${which}`]} frame={frames[piece.slot]} columns={piece.columns} frames={piece.frames} size={SHEET} cell={cell}
       left={-SHEET.x * cell} top={((sunk && piece.slot === "head" ? 1 : 0) - SHEET.y) * cell} />
   ));
@@ -74,16 +79,16 @@ export function Character({ look, cell, left, top, still = false, bareHead = fal
     <View testID={testID} accessible={!!label} accessibilityRole={label ? "image" : undefined} accessibilityLabel={label}
       style={[{ width: BODY.width * cell, height: BODY.height * cell }, left !== undefined && { position: "absolute", left, top }, style]}>
       {side("back")}
-      <Image source={largeSprite(avatar)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, sunk && styles.gone]} />
+      <Image source={behind ? { uri: behindUri(avatar) } : largeSprite(avatar)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, sunk && styles.gone]} />
       {breathes ? <Image source={{ uri: breathUri(avatar) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, !sunk && styles.gone]} /> : null}
-      {alive ? (
+      {alive && !behind ? (
         <Image source={{ uri: blinkUri(avatar) }} resizeMode="stretch" accessibilityIgnoresInvertColors
           style={[{ position: "absolute", left: BLINK.x * cell, top: BLINK.y * cell, width: BLINK.width * cell, height: BLINK.height * cell }, pixelated, pose !== "blink" && styles.gone]} />
       ) : null}
       {cloth ? (
         <View style={{ position: "absolute", left: 0, top: (CLOTH.from - CLOTH.gutter) * cell, width: BODY.width * cell, height: CLOTH_ROWS * cell, overflow: "hidden" }}>
           <Image source={{ uri: cloth }} resizeMode="stretch" accessibilityIgnoresInvertColors
-            style={[{ width: BODY.width * cell, height: CLOTH_ROWS * of("outfit")!.frames * cell, transform: [{ translateY: -frames.outfit * CLOTH_ROWS * cell }] }, pixelated]} />
+            style={[{ width: BODY.width * cell, height: CLOTH_ROWS * own!.frames * cell, transform: [{ translateY: -frames[own!.slot] * CLOTH_ROWS * cell }] }, pixelated]} />
         </View>
       ) : null}
       {side("front")}

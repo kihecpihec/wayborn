@@ -2,12 +2,12 @@
 // The 100 shipped looks with the default character keep their shipped PNGs, so existing players see no change.
 // Everything else is composed from the layers (character.ts) and cached. Pure; no react-native.
 import {equippedGrid} from "../competition/art.ts";
-import { BARE_HEAD, PACKS, HEADS, OUTFITS, avatarKey, lookKey, normalizeAvatar } from "./appearance.ts";
+import { BARE_HEAD, PACKS, HEADS, OUTFITS, avatarKey, coversShoes, lookKey, normalizeAvatar } from "./appearance.ts";
 import { CHARACTER_DATA } from "./characterData.generated.ts";
-import { MOTION, characterPalette, isDefaultCharacter, movingPieces, type Avatar } from "./character.ts";
+import { MOTION, PIECES, characterPalette, isDefaultCharacter, movingPieces, ownPants, ownShoes, type Avatar } from "./character.ts";
 import { MAP_FRAME, mapFrames } from "./mapFrames.ts";
 import { miniDataUris } from "./miniDataUris.generated.ts";
-import { faceGrid, person, portraitGrid } from "./person.ts";
+import { faceGrid, person, portraitGrid, shirtAlone } from "./person.ts";
 import { pngDataUri } from "./png.ts";
 
 const cache = new Map<string, string>();
@@ -23,7 +23,7 @@ function remember(key: string, make: () => string): string {
 
 /** Looks that are exactly one of the shipped sprites. */
 export const isShipped = (avatar: Avatar) =>
-  isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && OUTFITS.includes(avatar.outfit) && PACKS.includes(avatar.pack);
+  isDefaultCharacter(avatar) && HEADS.includes(avatar.head) && OUTFITS.includes(avatar.outfit) && PACKS.includes(avatar.pack) && avatar.pants === ownPants(avatar.outfit) && avatar.shoes === ownShoes(avatar.outfit);
 
 /** Full character without the parts that move beside it, 336 x 480 px. */
 export const composedLargeUri = (value: unknown) => {
@@ -31,6 +31,39 @@ export const composedLargeUri = (value: unknown) => {
   return remember(`l:${avatarKey(avatar)}`, () => {
     const { grid, palette } = person(avatar);
     return pngDataUri(grid, palette, 16);
+  });
+};
+
+/** The character turned around, with the pack on their back. */
+export const behindUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`k:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar, { behind: true });
+    return pngDataUri(grid, palette, 8);
+  });
+};
+
+/** Which cells of the 21 x 30 a tile of Customize shows of a shirt and of a pack. Long tops need all of them. */
+export const SHIRT_TILE = { x: 3, y: 16, width: 15, height: 8 } as const;
+export const LONG_TILE = { x: 0, y: 16, width: 21, height: 14 } as const;
+export const PACK_TILE = { x: 0, y: 12, width: 21, height: 13 } as const;
+type Tile = { x: number; y: number; width: number; height: number };
+const cut = (grid: string[][], { x, y, width, height }: Tile) => grid.slice(y, y + height).map((row) => row.slice(x, x + width));
+export const shirtTile = (outfit: string): Tile => (PIECES.long[outfit] ? LONG_TILE : SHIRT_TILE);
+/** The shirt alone, with the player's own hands. */
+export const shirtUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`t:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = shirtAlone(avatar);
+    return pngDataUri(cut(grid, shirtTile(avatar.outfit)), palette, 4);
+  });
+};
+/** The pack on their back, from the neck to the hips. */
+export const packUri = (value: unknown) => {
+  const avatar = normalizeAvatar(value);
+  return remember(`q:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar, { behind: true });
+    return pngDataUri(cut(grid, PACK_TILE), palette, 4);
   });
 };
 
@@ -74,8 +107,9 @@ export const CLOTH = { from: 16, rows: 14, gutter: 1 } as const;
  */
 export function clothUri(value: unknown): string | null {
   const avatar = normalizeAvatar(value);
-  const motion = MOTION[avatar.outfit];
-  if (!motion?.body) return null;
+  // Shirt and shoes that move have the same number of frames.
+  const motion = [MOTION[avatar.outfit], coversShoes(avatar.outfit) ? undefined : MOTION[avatar.shoes]].find((piece) => piece?.body);
+  if (!motion) return null;
   return remember(`c:${avatarKey(avatar)}`, () => {
     const still = person(avatar);
     const clear = still.grid[0].map(() => ".");
@@ -105,6 +139,16 @@ export const hairUri = (value: unknown, scale = 3) => {
   return remember(`h${scale}:${avatarKey(avatar)}`, () => {
     const { grid, palette } = person(avatar);
     return pngDataUri(grid.slice(0, 17), palette, scale);
+  });
+};
+
+/** The bare face on a tile of Customize, from the fringe to the collar. */
+export const FACE_TILE = { x: 4, y: 7, width: 13, height: 11 } as const;
+export const faceTileUri = (value: unknown) => {
+  const avatar: Avatar = { ...normalizeAvatar(value), head: BARE_HEAD };
+  return remember(`i:${avatarKey(avatar)}`, () => {
+    const { grid, palette } = person(avatar);
+    return pngDataUri(cut(grid, FACE_TILE), palette, 6);
   });
 };
 
