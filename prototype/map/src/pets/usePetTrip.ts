@@ -6,6 +6,7 @@ import { useAccountId } from "../AccountContext";
 import type { TerritoryCell } from "../contracts/expedition";
 import { useEconomy } from "../economy/EconomyProvider";
 import { useSync } from "../SyncProvider";
+import { audio } from "../audio/audio";
 import { haptics } from "../ui/haptics";
 import { petApi } from "./api";
 import { minutesLeft, previewCapture, sheetState, tripShare, tripsLeft, type CapturePreview, type PetFix, type SheetState } from "./model";
@@ -76,6 +77,7 @@ export function usePetTrip({ online, territory, guildNames, revealed }: {
     if (!shown) return;
     seeTrip(shown);
     if (found) haptics.confirmed();
+    if (found) audio.playOnce(`trip ${shown}`, "unicorn-back");
   }, [shown, found, seeTrip]);
   // The new ground reaches this phone with the next page, like any capture.
   const waiting = back?.id ?? null;
@@ -111,6 +113,7 @@ export function usePetTrip({ online, territory, guildNames, revealed }: {
       if ("trip" in answer) noteTrip(answer.trip);
       if (answer.status === "ok") {
         haptics.confirmed();
+        audio.play("unicorn-goes");
         setSent(true);
         return;
       }
@@ -119,6 +122,7 @@ export function usePetTrip({ online, territory, guildNames, revealed }: {
       if (answer.status === "nothing") trigger("manual");
       if (answer.status !== "failed" && answer.status !== "not_equipped" && answer.status !== "no_username" && answer.status !== "inactive") return;
       haptics.failure();
+      audio.play("not-now");
       setFailed(true);
       void refresh();
     },
@@ -144,8 +148,10 @@ export function usePetTrip({ online, territory, guildNames, revealed }: {
     setSent(false);
     if (!pending.current) setAsked(null);
     setOpen(true);
+    audio.play("voice-unicorn");
   }, []);
   const close = useCallback(() => {
+    audio.silence("voice-unicorn");
     setOpen(false);
     setResult(null);
   }, []);

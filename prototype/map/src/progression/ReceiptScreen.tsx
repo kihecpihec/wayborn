@@ -11,6 +11,7 @@ import { SLOT_LABELS, grouped } from "../economy/model";
 import { CharacterShowcase } from "../showcase/CharacterShowcase";
 import { SceneShowcase } from "../showcase/SceneShowcase";
 import { BACKDROP_THUMBS, SYMBOL_ICONS } from "../showcase/sources.generated";
+import { audio } from "../audio/audio";
 import { AppText, Button, Capsule, FlatRow, HeaderIconButton, Icon, NavHeader, PlaceThemeProvider, ProgressTrack, TextAction, Tap, color, haptics, layout, placeThemes, type PlaceName } from "../ui";
 import { knownPet, petUri, type PetId } from "../pets/art";
 import { PetHero } from "../pets/PetArt";
@@ -36,6 +37,10 @@ export function ReceiptScreen() {
   const acknowledge = economy.acknowledge;
   const through = receipt?.through;
   const buzzed = useRef(false);
+  const reached = receipt && !receipt.past && receipt.levels.length ? Math.max(...receipt.levels) : null;
+  useEffect(() => {
+    if (reached) audio.playOnce(`level ${reached}`, "level-up");
+  }, [reached]);
   useEffect(() => {
     if (!buzzed.current && through) haptics.confirmed();
     buzzed.current = true;

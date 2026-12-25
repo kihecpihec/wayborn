@@ -24,6 +24,8 @@ export const ACCOUNT_KEY_PREFIXES = [
   "wayborn.capture-explained.",
   "wayborn.display-name.",
   "wayborn.league-shown.v1.",
+  "wayborn.sound.",
+  "wayborn.heard.",
   "wayborn.push.",
 ] as const;
 

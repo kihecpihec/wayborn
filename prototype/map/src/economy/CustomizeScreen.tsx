@@ -20,6 +20,8 @@ import { GearArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
 import { tentArt } from "../places/Tent";
+import { audio } from "../audio/audio";
+import type { SoundId } from "../audio/catalog";
 import { AppText, Button, Capsule, Icon, InfoNotice, OptionTile, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
@@ -79,7 +81,10 @@ export function CustomizeScreen() {
   const gear: CosmeticSlot = slot === "pet" ? "head" : slot;
   const owned = catalog.filter((item) => item.slot === gear && economy.owned.has(item.id));
 
+  // The tent opens with a sound of its own, and every new choice answers the tap (AUDIO).
+  useEffect(() => audio.play("tent-opens"), []);
   const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
+    if (key !== "palettes" && preview[key] !== value) audio.play(CHOICE_SOUNDS[key as keyof typeof CHOICE_SOUNDS]);
     setError(null);
     setJustSaved(false);
     setChanges((current) => ({ ...current, [key]: value }));
@@ -95,6 +100,7 @@ export function CustomizeScreen() {
   };
   const choosePet = (pet: PetId | null) => {
     haptics.selection();
+    if (pet && pet !== shownPet) audio.play("pet-joins");
     setError(null);
     setJustSaved(false);
     setPetChoice(pet);
@@ -114,15 +120,18 @@ export function CustomizeScreen() {
       setScene(null);
       if (petChanged && petResult?.status !== "ok") {
         haptics.failure();
+        audio.play("not-now");
         setError(petResult?.status === "conflict" ? PET_CONFLICT : PET_OFFLINE);
         return;
       }
       haptics.confirmed();
+      audio.play("wear-it");
       setPetChoice(undefined);
       setJustSaved(true);
       return;
     }
     haptics.failure();
+    audio.play("not-now");
     setError(
       result
         ? result.status === "invalid_character"
@@ -240,6 +249,7 @@ export function CustomizeScreen() {
               saved={savedScene}
               shown={shownScene}
               onShow={(id) => {
+                if (id !== shownScene) audio.play("new-backdrop");
                 setError(null);
                 setJustSaved(false);
                 setScene(id);
@@ -374,6 +384,11 @@ function ItemTile({ testID, name, label, chosen, mark, onPress, children }: {
   );
 }
 
+/** What each part of the character sounds like when another one is chosen. */
+const CHOICE_SOUNDS: Record<Exclude<keyof Avatar, "palettes">, SoundId> = {
+  head: "wear-hat", outfit: "wear-outfit", pack: "wear-pack", base: "new-body", hair: "new-hair", facialHair: "new-hair",
+  skin: "new-color", hairColour: "new-color", eyes: "new-color", detail: "new-color",
+};
 const PET_OFFLINE = "Your unicorn’s place hasn’t changed. Reconnect and try again.";
 const PET_CONFLICT = "Your pet was changed on another phone. Try again to use this choice.";
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";

@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SceneShowcase } from "../showcase/SceneShowcase";
+import { audio } from "../audio/audio";
 import { AppText, BlockHead, Button, InfoNotice, Segmented, color, haptics, useReduceMotion } from "../ui";
 import { SIGNATURES, signaturePath } from "./rules";
 import { CollectionStale, ProgressUnavailable } from "./states";
@@ -66,12 +67,14 @@ export function SignatureScreen() {
     setSaving(false);
     if (result?.status === "ok") {
       haptics.confirmed();
+      audio.play("wear-it");
       setPalette(null);
       setEntrance(null);
       setMessage("Saved");
     } else {
       if (result && ["not_owned", "wrong_slot", "unknown_item"].includes(result.status)) setStale(true);
       haptics.failure();
+      audio.play("not-now");
       setMessage("Couldn’t save. Your saved look hasn’t changed.");
     }
   };

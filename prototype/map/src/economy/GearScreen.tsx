@@ -12,6 +12,7 @@ import { tentArt } from "../places/Tent";
 import { entranceLead, levelStory, levelUnlock } from "../progression/model";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
 import { CollectionStale } from "../progression/states";
+import { audio } from "../audio/audio";
 import { AppText, Button, Rule, haptics, placeThemes } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS } from "./model";
@@ -45,8 +46,12 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
     setFailed(false);
     const result = await economy.equip(look);
     setSaving(false);
-    if (result?.status === "ok") return haptics.confirmed();
+    if (result?.status === "ok") {
+      audio.play("wear-it");
+      return haptics.confirmed();
+    }
     haptics.failure();
+    audio.play("not-now");
     if (outOfDate(result)) setStale(true);
     else setFailed(true);
   };

@@ -1,7 +1,7 @@
 // The Shop as a market stall (design/places shop 01 to 20): the goods hang on the trader's rail, his mirror shows you wearing
 // what you tap, and buying and wearing happen under it. Prices, coins, ownership and the saved look are the server's: trying
 // something on changes nothing, and buying never changes what you wear.
-import { useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View, type LayoutRectangle } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { hangingCell, isClothes, itemCells, itemHeight } from "../avatar/itemCells";
@@ -13,6 +13,7 @@ import { PlaceRow, at } from "../places/Camp";
 import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText, useSceneScale, type PlaceBottom } from "../places/PlaceScreen";
 import { CollectionStale } from "../progression/states";
+import { audio } from "../audio/audio";
 import { AppText, Button, Coin, CoinBalance, Icon, Segmented, Tap, color, haptics, placeThemes, places, useReduceMotion } from "../ui";
 import { FILTERS, type Filter } from "./CollectionScreen";
 import { useEconomy } from "./EconomyProvider";
@@ -69,6 +70,14 @@ export function ShopScreen({ opened }: { opened?: string }) {
     return x > RAIL[0] * scale && x < (RAIL[0] + RAIL[2]) * scale ? { x, y: (RAIL[1] + RAIL[3] - HEADER_END - 30) * scale - TAG } : null;
   };
   const back = () => (router.canGoBack() ? router.back() : router.replace("/profile"));
+  // The shutter goes up once per visit, and the trader greets the player after it.
+  const opens = !!economy.state;
+  useEffect(() => {
+    if (!opens) return;
+    audio.play("shutter-up");
+    audio.play("voice-trader-soft");
+    return () => audio.silence("voice-trader-soft");
+  }, [opens]);
 
   if (stale)
     return (
@@ -80,6 +89,7 @@ export function ShopScreen({ opened }: { opened?: string }) {
   const tryOn = (entry: CatalogItem) => {
     if (tried?.id === entry.id) return;
     haptics.primaryAction();
+    audio.play("try-on");
     const hook = hookOf(entry.id);
     if (hook && !reduce && economy.look[entry.slot] !== entry.id) setFlight({ item: entry, hook, back: false });
     setTried({ id: entry.id, trouble: null, busy: null });
@@ -98,8 +108,13 @@ export function ShopScreen({ opened }: { opened?: string }) {
     const result = await economy.purchase(entry.id, priceNow(entry, tried?.trouble ?? null));
     if (result?.status === "ok") {
       haptics.confirmed();
+      audio.play("buy");
+      audio.play("voice-trader-soft");
       setBought((now) => [...now, entry.id]);
-    } else if (result?.status !== "already_owned") haptics.failure();
+    } else if (result?.status !== "already_owned") {
+      haptics.failure();
+      audio.play("not-now");
+    }
     answered(entry.id, buyTrouble(result));
   };
   const wear = async (entry: CatalogItem) => {
@@ -109,10 +124,12 @@ export function ShopScreen({ opened }: { opened?: string }) {
     answered(entry.id, result?.status === "ok" || outOfDate(result) ? null : { kind: "unsaved" });
     if (result?.status === "ok") {
       haptics.confirmed();
+      audio.play("wear-it");
       setHops((now) => now + 1);
       return;
     }
     haptics.failure();
+    audio.play("not-now");
     if (outOfDate(result)) setStale(true);
   };
   const changeFilter = (next: Filter) => {

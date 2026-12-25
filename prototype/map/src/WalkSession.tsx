@@ -18,6 +18,8 @@ import { useForegroundWalk } from "./adventure/useForegroundWalk";
 import { createWalkRecorder } from "./adventure/walkRecorder";
 import type { Timing } from "./adventure/timing";
 import { nextTrail, type Trail } from "./adventure/trail";
+import { audio } from "./audio/audio";
+import { loopSound, walkSound } from "./audio/walk";
 import { haptics } from "./ui/haptics";
 import { useTerritoryProfile } from "./territory/TerritoryProfileProvider";
 import { createPreviewScanner, noCapture, type CapturePreview } from "./territory/preview";
@@ -69,6 +71,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   const [scanner] = useState(createPreviewScanner);
   const seenLoops = useRef(0);
   const seenOversized = useRef(false);
+  const finishing = useRef(false);
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
     // Display state for the Map; the domain session above stays the only source of totals.
     const fresh = next.phase === "waiting" && (previous.phase === "idle" || previous.phase === "finished");
@@ -84,10 +87,14 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       setTrail((trail) => nextTrail(trail, previous.track.path, next.track.path));
     }
     recorderRef.current?.observe(previous, next);
+    const moment = walkSound(previous, next, finishing.current);
+    if (moment) audio.play(moment);
     const sample = next.lastSample;
     if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
       const preview = scanner.add(sample, next.mode);
       if (preview.loops.length > seenLoops.current) haptics.primaryAction();
+      const loop = loopSound(seenLoops.current, preview.loops.length, sample.timestamp, Date.now());
+      if (loop) audio.play(loop);
       // The player is told while there is still time to plan smaller loops.
       if (preview.oversized && !seenOversized.current) haptics.attention();
       seenOversized.current = preview.oversized;
@@ -104,10 +111,15 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   }, [captureGate, scanner]);
   const walk = useForegroundWalk(observe);
   const { dispatch } = walk;
+  // No music from looking for GPS until the adventure is finished or discarded (AUDIO).
+  const underway = walk.session.phase !== "idle" && walk.session.phase !== "finished";
+  useEffect(() => {
+    audio.adventure(underway);
+    return () => audio.adventure(false);
+  }, [underway]);
   const walks = useAccountWalks(accountId);
   const [saveError, setSaveError] = useState("");
   const [saving, setSaving] = useState(false);
-  const finishing = useRef(false);
   const { store, refresh } = walks;
   const recorder = useMemo(
     () =>
@@ -153,6 +165,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "finish" });
       const number = walk.session.completed.length + 1;
       const at = Date.now();
+      audio.play("finish");
       setLastFinished({ id, number, at, capture: captureGate.get() });
       const { elapsed } = walk.session.track;
       const rested = held.totalMs + (held.since === null ? 0 : at - held.since);
