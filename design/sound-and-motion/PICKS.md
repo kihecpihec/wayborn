@@ -1,6 +1,6 @@
 # Sound picks
 
-**Picked and approved. Nothing is built.** The rules are in the [AUDIO spec](../../docs/specifications/audio.md). Ismar listened and sent these picks on 24 and 25 December 2026, from the [sound board](https://claude.ai/artifact/3RX5ruxTB8xWyrBqXNNqL7) (private). Part of [Sound, motion and shopkeeper](README.md). Of the audio files, only the giant's are in the repository.
+**Picked and approved.** The rules are in the [AUDIO spec](../../docs/specifications/audio.md). Ismar listened and sent these picks on 24 and 25 December 2026, from the [sound board](https://claude.ai/artifact/3RX5ruxTB8xWyrBqXNNqL7) (private). Part of [Sound, motion and shopkeeper](README.md). The finished sounds of the giant and the tent are in this folder. What the app plays is in `prototype/map/assets/audio`.
 
 ## Music
 
@@ -37,7 +37,7 @@ Ismar picked "Rough boulder". The finished files are in [giant](giant). [make_gi
 | `giant-wakes` | He wakes up | Only stone |
 | `giant-passes` | You pass somebody | Stone, then two happy hops |
 | `giant-breaks` | You move up a league | Breaking stone into `league-up` |
-| `giant-lifts`, `giant-first` | You gain a place on a board | Parts of the same stone, not heard by Ismar yet |
+| `giant-lifts`, `giant-first` | You gain a place on a board | Parts of the same stone |
 
 | Recording | Author | Licence |
 | --- | --- | --- |
@@ -51,6 +51,29 @@ Ismar picked "Rough boulder". The finished files are in [giant](giant). [make_gi
 | [75 breaking, falling and hit sounds](https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx) | rubberduck | CC0 |
 
 Licences are as listed on each page on 25 December 2026. The two Freesound recordings are the site's MP3 previews.
+
+## The tent (Customize)
+
+Approved by Ismar on 25 December 2026, with real cloth. The finished files are in [tent](tent). [make_tent_sounds.py](make_tent_sounds.py) builds them from these recordings.
+
+| File | Moment | What you hear |
+| --- | --- | --- |
+| `tent-opens` | Customize opens | A zipper, then the flap |
+| `wear-hat`, `wear-outfit`, `wear-pack` | Clothes go on | Light cloth, heavier cloth, leather and a buckle |
+| `new-body` | Another body | Cloth and four rising notes |
+| `new-hair` | Another hairstyle or beard | Two snips |
+| `new-color` | Another color or face detail | A dab of paint |
+| `new-backdrop` | Another view | Canvas pulled across |
+| `pet-joins` | The unicorn comes along | Three hoof steps and bells |
+
+| Recording | Author | Licence |
+| --- | --- | --- |
+| [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects): cloth, leather, belt, book | Kenney | CC0 |
+| [Canvas tent 4](https://freesound.org/s/66776/) | kevinkace | CC0 |
+| [Zipper for a tent or large bag](https://freesound.org/s/438985/) | vintage2005 | CC0 |
+| [scissors;snips](https://freesound.org/s/629513/) | Abir19 | CC0 |
+
+Licences are as listed on each page on 25 December 2026. The three Freesound recordings are the site's MP3 previews.
 
 ## Behavior, suggestions kept
 

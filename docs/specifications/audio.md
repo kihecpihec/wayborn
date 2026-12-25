@@ -1,8 +1,8 @@
 # Music and sounds
 
-Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules and [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) approved by Ismar on 25 December 2026. Nothing is built.** The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
+Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules and [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) approved by Ismar on 25 December 2026. Being built, not released.** On the same day he approved the sounds inside the tent and asked for the build. The tracks and sounds are his [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
 
-Every place has its own music. The walk is quiet. Small sounds mark the moments that matter. The stone giant needs the new Frontier first (PR #113, change 0063).
+Every place has its own music. The walk is quiet. Small sounds mark the moments that matter.
 
 ## Music
 
@@ -60,6 +60,11 @@ Each sound plays when the event really happens, never on a tap that is still wai
 | You buy it, you wear it | The server confirmed it | `buy`, `wear-it` |
 | That didn't work | A purchase, saved look, collected goal or trip failed | `not-now` |
 | You take a note off the board | A goal opens from the notice board | `note-unpinned` |
+| The tent opens | Customize opens, once per visit. It opens over Profile's own music, which carries on. | `tent-opens` |
+| You change clothes in the tent | Another hat, outfit or pack goes on. Your own hair instead of a hat counts as a hat. Shirts, pants and shoes count as outfit once they are separate (PR #114). | `wear-hat`, `wear-outfit`, `wear-pack` |
+| You change your character | Another body. Another hairstyle or beard. Another skin, hair or eye color, or face detail. | `new-body`, `new-hair`, `new-color` |
+| Another view | Another backdrop is shown behind your camp, also one you don't have yet | `new-backdrop` |
+| The unicorn comes along | You choose it in the tent. "No pet" is silent. | `pet-joins` |
 | A goal is done, you collect coins | The server confirmed the collected goal. Coins follow only if there are any. | `goal-stamped`, `coins-collected` |
 | You level up | The reward screen shows a new level | `level-up` |
 | The road moves on | In onboarding, the player walks to the next stop | `road-steps` |
@@ -75,9 +80,13 @@ The player's own character has no voice. A round result that says "Stayed in …
 
 **The giant's sounds belong to his pictures.** They start with the animation, at the times in `scoreboard/giant.ts`. If the player leaves, they fade out with it over 0.3 seconds. If a sound isn't ready when the animation starts, it is skipped. With Reduce Motion he doesn't move and makes no sound, and onboarding has no footsteps.
 
+**In the tent each tap answers at once.** These sounds follow the preview, so they play before anything is saved. A new choice cuts off the one before it. Tapping what is already chosen, Reset and switching between the sections are silent. Saving plays `wear-it`, and a failed save `not-now`.
+
+**Only real doors open with a sound:** the stall's shutter and the tent. Every other screen opens silently.
+
 **Silent on purpose.** Each discovered place, every estimate, tabs, switches and lists keep the vibration they have or stay as they are. So do rewards without a picked sound: mastery, achievements, new gear, the unicorn growing and a new season.
 
-**One at a time.** Two sounds never play over each other. If they arrive together, the first one in this order plays and the others are dropped: league, level-up, fog, goal and coins, the unicorn, the giant, everything else. The breaking shell counts as league. Goal and coins count as one. A voice waits for the sound before it and is dropped when its bubble has gone.
+**One at a time.** Two sounds never play over each other. Apart from the tent's choices, if they arrive together, the first one in this order plays and the others are dropped: league, level-up, fog, goal and coins, the unicorn, the giant, everything else. The breaking shell counts as league. Goal and coins count as one. A voice waits for the sound before it and is dropped when its bubble has gone.
 
 **Once.** A reward sound plays the first time its result is shown on this phone. Opening the result again, restarting, a second answer or a retry stays silent.
 
@@ -103,6 +112,7 @@ Start values, measured from the board at its default sliders. Check them on a ph
 | Dropping a league | -19.5 dB |
 | The breaking shell | -17.5 dB for the stone, without the bass under 250 Hz |
 | The giant's other sounds | -21 to -23 dB, measured the same way |
+| The tent | Opening -21 dB, clothes and the unicorn -24, body and backdrop -23, colors -27, scissors -29. Measured without the bass under 250 Hz, loudest 60 ms. |
 | Footsteps in onboarding | -27 dB |
 | Night and morning, at 100% | -31 and -30 LUFS |
 | The unicorn's voice | -20 dB |
@@ -116,7 +126,7 @@ Before a public release someone who knows Chrono Trigger listens to SNES RPG Ove
 
 ## Building it
 
-Targets under `prototype/map/src`: a new `audio/` folder with one provider above the tabs, `ui/haptics.ts` and its callers, `WalkSession.tsx` for the adventure's phase, `scoreboard/GiantScene.tsx`, `entry/Road.tsx` and the sign-in screens, and `settings/`. No server change, no migration and no new data about the player.
+Targets under `prototype/map/src`: a new `audio/` folder with one provider above the tabs, `ui/haptics.ts` and its callers, `WalkSession.tsx` for the adventure's phase, `scoreboard/GiantScene.tsx`, `entry/Road.tsx` and the sign-in screens, the Shop and Customize in `economy/`, and `settings/`. No server change, no migration and no new data about the player.
 
 - **`expo-audio` is a new native module.** It needs a new build for TestFlight. An over-the-air update can't deliver it, and builds without it keep working because updates only reach the same native runtime.
 - **Its defaults ask for too much.** Set `microphonePermission` and `recordAudioAndroid` to `false` and `enableBackgroundPlayback` to `false`. Wayborn must not ask for the microphone or play in the background.
@@ -124,6 +134,6 @@ Targets under `prototype/map/src`: a new `audio/` folder with one provider above
 - **Its mode:** `playsInSilentMode: false` and `interruptionMode: "mixWithOthers"`. "Do not mix" would stop the player's music.
 - **Recording comes first.** No audio work may run in the location task or delay a sample. The audio module is loaded after the Map can be used.
 
-## Before anyone builds
+## Before it is released
 
-The stone giant is on `dev`, and Hanan reviews the recording and battery test (AUDIO-12). Only the approved Settings frames change, no other screen.
+The two recordings with audio and without it (AUDIO-12) and the other phone checks pass, and Hanan reviews them. Merging to `dev` sends a build to the beta testers, so it waits for Ismar's yes. Only the approved Settings frames change, no other screen.

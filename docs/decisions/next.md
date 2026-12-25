@@ -399,7 +399,7 @@ Ismar: "In the guild screen where the members are add a plus button so you can a
 
 ### 25 December 2026 · Music and sounds picked
 
-Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0062](../specifications/changes/0062-audio.json). **The rules are approved. Nothing is built.**
+Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0065](../specifications/changes/0065-audio.json). **The rules are approved and the build has started.**
 
 Decided by Ismar:
 
@@ -423,7 +423,11 @@ Later that day he added the new Frontier and onboarding:
 - **Onboarding.** "i like the night turns into morning for the onboarding". Crickets at the gate, more birds with every stop, and the Map track on the last screen. This replaces silence at sign-in.
 - **The stone giant** has sounds from real stone. The first try was made of noise: "i think we could do better". He picked the rough boulder: only stone when the giant wakes up, stone and two happy hops when you pass somebody, and breaking stone that runs into the league sound when you move up.
 - **Music in Frontier.** Up and Right stays. After every sound there it should "slowly then fade in".
-- **Not heard by him yet:** gaining a place on a board, which uses a part of the same stone. How long the music waits and fades are trial values.
+- **Gaining a place on a board** uses a part of the same stone. How long the music waits and fades are trial values.
+
+Then he asked: "will there also be sound in the customization? and opnening screens there? and changing clothes and characters". The tent got its own sounds on the board: a zipper when it opens, real cloth for clothes, snips for hair, a dab for colors, and one each for the body, the view and the unicorn. Only real doors, the stall's shutter and the tent, open with a sound.
+
+**The go to build, 25 December 2026:** "i like it and would like to start implementing the sounds". This also accepts the two sounds for gaining a place. The recording and battery test now has to pass before the release instead of before the build.
 
 ### 24 December 2026 · Streaks become a climb to the moon
 
