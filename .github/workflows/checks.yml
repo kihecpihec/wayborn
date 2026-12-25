@@ -89,9 +89,14 @@ jobs:
       - run: npm ci
       - if: startsWith(matrix.part, 'browser')
         run: npx playwright install --with-deps chromium
+      # The backend's ports are in the range Linux gives to outgoing connections, so one could already be taken
+      # ("address already in use"). Reserve them, and start once more if a connection from before still holds one.
       - name: Start local account backend
         working-directory: .
-        run: npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
+        run: |
+          sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+          start() { npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor; }
+          start || { echo "::warning::The backend did not start; trying once more."; npx --yes supabase@2.122.1 stop --no-backup; sleep 15; start; }
       - name: Serve the real submission function
         working-directory: .
         run: |
