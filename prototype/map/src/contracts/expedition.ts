@@ -17,12 +17,13 @@ export const isActivityMode = (value: unknown): value is ActivityMode =>
   typeof value === "string" && (ACTIVITY_MODES as readonly string[]).includes(value);
 /**
  * Territory capture rules (D22). Named by the commit of an adventure that was started with capture.
- * v2 (D22 amendment 2) lets a poor first reading after a GPS break wait for a settled fix. The
- * server evaluates every capture with the current rules; v1 is still accepted so that walks recorded
- * (and queued offline) before the change keep the id they were started with and commit unchanged.
+ * v2 (D22 amendment 2) lets a poor first reading after a GPS break wait for a settled fix; v3 (amendment 3)
+ * joins a break after which the player went on up to 60 m walking or 100 m running and cycling. The
+ * server evaluates every capture with the current rules; earlier ids are still accepted so that walks recorded
+ * (and queued offline) before a change keep the id they were started with and commit unchanged.
  */
-export const CAPTURE_RULES_ID = "capture-rules-v2";
-export const CAPTURE_RULES_IDS = ["capture-rules-v1", CAPTURE_RULES_ID] as const;
+export const CAPTURE_RULES_ID = "capture-rules-v3";
+export const CAPTURE_RULES_IDS = ["capture-rules-v1", "capture-rules-v2", CAPTURE_RULES_ID] as const;
 export type CaptureRulesId = (typeof CAPTURE_RULES_IDS)[number];
 export const isCaptureRulesId = (value: unknown): value is CaptureRulesId =>
   typeof value === "string" && (CAPTURE_RULES_IDS as readonly string[]).includes(value);

@@ -229,11 +229,48 @@ export function exerciseWarmupResume() {
   assert.deepEqual([shortcut.capture.loops, shortcut.capture.cells.length], [0, 0]);
   assert.ok(shortcut.capture.rejected.interrupted);
   assert.ok(shortcut.distanceM < clean.distanceM - 45, "the 50 m during the pause are not counted");
-  // The same for an interruption: the player is 40 m away when reception settles.
-  const gone = block((walk) => walk.outage(18, SIDE, SIDE / 2 + 40).warm([35], [0, -40]));
+  // The same for an interruption: the player is 70 m away when reception settles.
+  const gone = block((walk) => walk.outage(18, SIDE, SIDE / 2 + 70).warm([35], [0, -70]));
   assert.deepEqual([gone.capture.loops, gone.capture.cells.length], [0, 0]);
   // Reception that never settles joins nothing, however close the readings claim to be.
   const never = block((walk) => walk.outage(18).warm(Array(30).fill(40)));
   assert.equal(never.capture.loops, 0);
   assert.ok(never.capture.rejected.interrupted);
+}
+
+/**
+ * CAPTURE-20: the player goes on under an overpass and reception returns further along (field report, 25 December 2026).
+ * The loop holds; the unseen stretch counts for nothing else.
+ */
+export function exerciseMovingDropout() {
+  const speeds = { walk: 1.4, run: 3, cycle: 6 } as const;
+  /** A 300 m block with `seconds` of silence halfway along the second side, `metres` walked meanwhile. */
+  const crossing = (mode: ActivityMode, seconds: number, metres: number, warm: number[] = []) => {
+    const speed = speeds[mode];
+    return adventure(mode).walkTo(300, 0, speed).walkTo(300, 100, speed).outage(seconds, 300, 100 + metres).warm(warm)
+      .walkTo(300, 300, speed).walkTo(0, 300, speed).walkTo(0, 0, speed).result();
+  };
+  for (const [mode, seconds, metres, warm] of [
+    ["walk", 25, 35, []], ["walk", 40, 55, []], ["walk", 25, 35, [38, 31]], ["run", 22, 66, []], ["cycle", 14, 84, []],
+  ] as const) {
+    const label = `${mode} ${metres} m`;
+    const clean = crossing(mode, 0, 0), crossed = crossing(mode, seconds, metres, [...warm]);
+    assert.deepEqual([crossed.segments, crossed.capture.loops], [2, 1], label);
+    const same = crossed.capture.cells.filter((cell) => clean.capture.cells.includes(cell)).length;
+    assert.ok(same >= clean.capture.cells.length - 2 && crossed.capture.cells.length <= clean.capture.cells.length + 2, `${label}: the same ground`);
+    assert.ok(crossed.distanceM < clean.distanceM - metres * 0.7, `${label}: the unseen stretch is no distance`);
+    assert.ok(crossed.cells.every((cell) => clean.cells.includes(cell)), `${label}: nor a discovery`);
+  }
+  // The middle of a long unseen stretch is not discovered.
+  assert.ok(!crossing("cycle", 14, 84).cells.includes(cellAt(300, 142)));
+  // Too far, too long, or faster than possible: nothing is joined.
+  for (const [mode, seconds, metres] of [["walk", 30, 75], ["run", 40, 115], ["cycle", 20, 115], ["walk", 130, 40], ["walk", 1, 55]] as const) {
+    const refused = crossing(mode, seconds, metres);
+    assert.deepEqual([refused.capture.loops, refused.capture.cells.length], [0, 0], `${mode} ${metres} m in ${seconds} s`);
+    assert.ok(refused.capture.rejected.interrupted);
+  }
+  // A long unseen step passes 20 m beside an earlier stretch without closing anything against it.
+  const beside = adventure("run").walkTo(100, 0, 3).walkTo(100, 200, 3).walkTo(200, 200, 3).walkTo(200, 95, 3).walkTo(160, 95, 3)
+    .walkTo(120, 60, 3).outage(20, 120, 0).walkTo(300, -60, 3).result();
+  assert.ok(!beside.capture.cells.includes(cellAt(110, 30)));
 }

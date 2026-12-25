@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "CAPTURE",
+      "before": "5efbd54465b694fdbba64ccb94bb9373f8a1c316e1a6dcf3b3a4fa9ea8582250",
+      "after": "147cc27a124f3b3e23e410828e2e055a6728ea95ced92f220e04f1f330afc99b",
+      "rationale": "Field report by Ismar, 25 December 2026: under a railway overpass the signal was lost and the route did not connect. In the GPS simulation one dropout while moving is the usual reason a loop fails; the 25 m limit can never join a run or a ride, which move about 50 and 60 m before a break exists. Approved by Ismar on 25 December 2026, explicitly without waiting for Hanan.",
+      "impact": "Capture joins a signal interruption resumed up to 60 m on when walking and 100 m when running or cycling (was 25 m), within the unchanged 120 s. Beyond 25 m the speed across the gap itself must be possible and the unseen stretch is drawn thin. CAPTURE-14 (30 m to 70 m) and CAPTURE-18 (interruption 40 m to 70 m) change their refused examples because the old ones are now joined; CAPTURE-19 covers v1 and v2; CAPTURE-20 is added. A manual pause (15 m), distance, discovery and XP rules are unchanged. The rules id becomes capture-rules-v3; the server and database accept v1, v2 and v3, and confirmed captures are not re-evaluated.",
+      "review": "Hanan: review the distances, the speed check over the silence, and the simulated rise of false captures on both pavements of one street in poor reception (13 % to 18 %). Provisional values; his review does not block the release (Ismar)."
+    }
+  ]
+}

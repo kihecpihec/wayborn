@@ -152,7 +152,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "5efbd54465b694fdbba64ccb94bb9373f8a1c316e1a6dcf3b3a4fa9ea8582250",
+      "digest": "147cc27a124f3b3e23e410828e2e055a6728ea95ced92f220e04f1f330afc99b",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
@@ -173,7 +173,8 @@
         "CAPTURE-16",
         "CAPTURE-17",
         "CAPTURE-18",
-        "CAPTURE-19"
+        "CAPTURE-19",
+        "CAPTURE-20"
       ]
     },
     "CLAIM": {
