@@ -772,7 +772,7 @@ describe("shirts, pants, shoes and faces", () => {
       update public.appearance set outfit = 'breeze_set' where user_id = '${p.id}';
       ${["insert into public.inventory(user_id, item_id, source, acquired_at)\n  select v.user_id", "update public.appearance a set pants"].map((start) => {
         // The statements of the migration itself, each run twice.
-        const migration = readFileSync(`${root}/supabase/migrations/202701070001_pieces.sql`, "utf8");
+        const migration = readFileSync(`${root}/supabase/migrations/202701080001_pieces.sql`, "utf8");
         const from = migration.indexOf(start);
         assert.ok(from > 0, start);
         const statement = migration.slice(from, migration.indexOf(";", from) + 1);

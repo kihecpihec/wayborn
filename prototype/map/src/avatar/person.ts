@@ -1,7 +1,7 @@
 // The character as people see them (change 0062): the 21 x 26 layers of character.ts on a body of 21 x 30, with a face that
 // shows. One row more in the face, two in the clothes and one in the legs; a smile, brows, brighter eyes, and beards,
 // glasses and freckles that stand out from every skin. Clothes get a darker edge where they touch skin of nearly the same
-// colour. Since change 0063 the shirt, the pants and the shoes are separate pieces, there are twelve faces, and the
+// colour. Since change 0064 the shirt, the pants and the shoes are separate pieces, there are twelve faces, and the
 // character can turn around. The rules are those of design/places/characters/polish.py and wear.py;
 // personGolden.generated.json holds those scripts' own drawings and person.test.ts compares them. The small character on
 // the Map is character.ts's mapGrid.

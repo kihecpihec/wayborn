@@ -1,0 +1,20 @@
+{
+  "changes": [
+    {
+      "feature": "SCOREBOARD",
+      "before": "66a9c69d9e54ea2c9edf8bfcb3190e40cc7350f128bd07089fa335c38d770d24",
+      "after": "ef54f3d82f1ef0a9e9eb7d5c49646ec7ab0ba7808761e6a58316f734d1e8a4a9",
+      "rationale": "Ismar, 25 December 2026, about the stone giant: \"I like this very much\", \"i would also remove the season history because we don't have any season history right now, or maybe display it in a different way, the rules and rewards too\", then \"This is great, yes the new characters can go in together with it\".",
+      "impact": "New look and navigation of the Frontier tab. Scoring, ranks, visibility, rounds and rewards stay. The rules and history pages become one sheet, which needs one new read of the player's own finished places (migration 202701070001). Case 34 is new and all others stay. An app without the read's answer shows finished rounds with a check.",
+      "review": "Check that the read returns the caller's own places only, that a failed board still shows no rival, and that the first three in walk, run and cycle are still the ones who are paid."
+    },
+    {
+      "feature": "LEAGUES",
+      "before": "f6b59df88e705bcac057f4d4ba974f918582f2899ae613dd101f4ee8606d4be6",
+      "after": "2718437a0ef2f67dcdaa34b269e2ec94eadecae6b78eb29b85cfda169a08d6c2",
+      "rationale": "Ismar, 25 December 2026: \"maybe in the leagues we could have a more focused look on who is infront of us or behind us if we are first\" and \"when you promote up a league, the statue shakes and crumbles and then it breaks into a new shell, which is the new league one\".",
+      "impact": "Presentation only. The phone keeps the round, league and place it last showed for each account, so that passing somebody and moving up play once. Tiers, groups, movement and privacy stay, and all cases stay.",
+      "review": "Check that a private or blocked peer keeps the row but is never drawn, and that the animation follows a league the server confirmed."
+    }
+  ]
+}

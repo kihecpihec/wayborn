@@ -78,6 +78,11 @@ export const placeThemes = {
   town: { ...road, background: places.road.pages[4], surface: "#2c5044", well: "#2c5044", plainFields: true },
   /** The first morning of a season (design/places frontier 41, 42). */
   morning: { background: places.road.pages[5], separator: "#3a5e50", textSecondary: "#cde8d8", surface: places.road.pages[5], button: "#2d5a4c", well: null, track: null, icon: "#ffe6a0" },
+  /** Under the stone giant, whose ground is another one in every place (design/places frontier/giant). */
+  giant: { background: places.summit, separator: "#ffffff21", textSecondary: "#c6d3ee", surface: "#ffffff21", button: "#ffffff21", well: null, track: null, icon: "#c6deff" },
+  giantHeader: { background: places.summit, separator: "#ffffff21", textSecondary: "#c6d3ee", surface: "#0a0c1e80", button: "#ffffff21", well: null, track: null, icon: "#c6deff" },
+  /** The round button over the tower of all leagues (design/places frontier/giant 6). */
+  tower: { background: places.tower, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#0f1838cc", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92", icon: "#c6deff" },
   /** The switch and the filter over the mountain. */
   summitHeader: { background: places.summit, separator: "#46548a", textSecondary: "#c6d3ee", surface: "#1a2036e6", button: "#4a5c92", well: "#4a5c92", track: "#4a5c92", icon: "#c6deff" },
 } as const satisfies Record<string, PlaceTheme>;

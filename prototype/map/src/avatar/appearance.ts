@@ -22,7 +22,7 @@ export const CLOTHES_OUTFITS: readonly string[] = [
   "trail_skirt", "breeze_set", "overalls", "climber", "meadow_dress", "puffer", "duster", "starlight_gown", "galaxy_coat", "spark_runner", "wind_cape", "map_poncho",
 ];
 export const CLOTHES_PACKS: readonly string[] = ["glider_wings", "firefly_lantern"];
-/** Change 0063. An outfit is the shirt; its own pants and shoes come with it, and each can be worn with every other. */
+/** Change 0064. An outfit is the shirt; its own pants and shoes come with it, and each can be worn with every other. */
 export const PANTS: readonly string[] = Object.keys(PIECES.pants);
 export const SHOES: readonly string[] = Object.keys(PIECES.shoes);
 /** No hat: the hair as it is. A choice like any hat, and what a picture of hair or a face is drawn with. */

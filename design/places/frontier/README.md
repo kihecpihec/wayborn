@@ -2,6 +2,8 @@
 
 **Approved by Ismar on 23 December 2026, [built](../../../docs/places-implementation.md#frontier) on 24 December.** [Overview](overview.png) · [Weather, camps and motion](review/M01.png) · [Frame index](screens.json)
 
+**Since 25 December 2026 the scoreboards, the leagues, the rules and the season's history are [the stone giant](giant/README.md).** The mountain stays for choosing a country, the season, its start and reset, contributions and results. Frames 01 to 32, 39 and 40 are history.
+
 Part of [Places](../README.md). Frontier is a mountain. The top three stand on a podium at the summit, everyone else climbs behind them, and the leagues are ledges on the way up. The 40 frames are 390 × 844 pt with 2× exports. Names, numbers and the season's name are illustrative.
 
 ## Flow

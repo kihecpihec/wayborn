@@ -39,9 +39,9 @@ describe("League tiers and badges (LEAGUES, design/journeys)", () => {
   });
 
   test("an unplaced player sees how many of ten national cells are still needed while the round runs", () => {
-    assert.deepEqual(leagueQualifying(0, null, "active"), { detail: "10 cells to qualify", progress: 0 });
-    assert.deepEqual(leagueQualifying(6, null, "active"), { detail: "4 cells to qualify", progress: 0.6 });
-    assert.deepEqual(leagueQualifying(9, null, "active"), { detail: "1 cell to qualify", progress: 0.9 });
+    assert.deepEqual(leagueQualifying(0, null, "active"), { needed: 10, detail: "10 cells to qualify" });
+    assert.deepEqual(leagueQualifying(6, null, "active"), { needed: 4, detail: "4 cells to qualify" });
+    assert.deepEqual(leagueQualifying(9, null, "active"), { needed: 1, detail: "1 cell to qualify" });
     // A placed row, ten or more cells, a round in review, or hidden points never show it.
     assert.equal(leagueQualifying(62, 1, "active"), null);
     assert.equal(leagueQualifying(10, null, "active"), null);

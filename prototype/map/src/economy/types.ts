@@ -3,7 +3,7 @@
 import type { Character } from "../avatar/character";
 
 export type CosmeticSlot = "head" | "outfit" | "pants" | "shoes" | "pack";
-/** Pants, shoes and a face are missing from a server older than change 0063: normalizeAvatar fills them in. */
+/** Pants, shoes and a face are missing from a server older than change 0064: normalizeAvatar fills them in. */
 export type Appearance = { head: string; outfit: string; pack: string; pants?: string; shoes?: string };
 /** The saved look as the server sends it: worn items, the personal character and when it was saved. */
 export type SavedAppearance = Appearance & Omit<Character, "face"> & Partial<Pick<Character, "face">> & { updatedAt: number };

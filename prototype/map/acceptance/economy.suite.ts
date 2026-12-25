@@ -105,7 +105,7 @@ async function fund(p: Player, coins: number) {
   assert.ifError(error);
 }
 
-/** What every player owns from the start; what came with the clothes (change 0060) and the pieces (0063) older apps are not told. */
+/** What every player owns from the start; what came with the clothes (change 0060) and the pieces (0064) older apps are not told. */
 const FREE = ["daypack", "gold_cap", "trail_jacket", "headscarf", "none", "trail_skirt", "khaki_pants", "swing_skirt", "trail_boots"];
 
 describe("economy_state and the catalog", () => {

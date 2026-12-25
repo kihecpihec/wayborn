@@ -39,6 +39,8 @@ export type PlaceArt = {
   above: string;
   /** The scene moves with the content; its upper part stays behind the header. */
   scrolls?: boolean;
+  /** Still layers over the picture that also lie behind the header (rays of light). */
+  layers?: ReactNode;
   /** Drawn in the scene at frame coordinates (the player's character). */
   children?: (scale: number) => ReactNode;
 };
@@ -76,6 +78,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
   const scene = (from: number, life = true) => (
     <View style={[styles.scene, { top: from }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Backdrop art={art} scale={scale} />
+      {art.layers}
       {life ? art.children?.(scale) : null}
     </View>
   );
@@ -95,7 +98,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", grou
           {children({ inset: insets.bottom, banner })}
         </ScrollView>
         <View style={[styles.banner, { bottom: insets.bottom }]} pointerEvents="box-none" onLayout={(event) => setBanner(event.nativeEvent.layout.height)}>
-          {inTabBar ? null : <BannerSlot />}
+          {inTabBar ? null : <View style={footer ? styles.overFooter : null}><BannerSlot /></View>}
           {footer}
         </View>
       </View>
@@ -192,6 +195,7 @@ const styles = StyleSheet.create({
   header: { overflow: "hidden" },
   scroll: { flex: 1 },
   content: { flexGrow: 1 },
+  overFooter: { marginBottom: -11 },
   banner: { position: "absolute", left: 0, right: 0 },
   actions: { flexDirection: "row", gap: 8 },
   // Round buttons end at the margin; the shared header leaves 7 pt less for a bare icon.

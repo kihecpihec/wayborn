@@ -666,6 +666,54 @@ test("SCOREBOARD-28 activity is assigned after deduplication and survives releas
   assert.equal((await view(p,c,"SI",{p_mode:"fly"})).status,"invalid");
 });
 
+test("SCOREBOARD-34 your season shows only your own places in finished rounds", async () => {
+  const [me, rival] = await many(2);
+  const [a, b] = [await round(), await round()];
+  const g = randomUUID();
+  const season = (p: Player, code?: string) => rpc(p.client, "frontier_season_places", { p_code: code ?? null });
+  const at = (v: Result, n: number) => v.places.filter((x: Result) => x.round === n);
+  assert.equal((await rpc(me.client, "scoreboard_select", { p_country: "SI", p_code: MARIBOR })).status, "ok");
+  await start(a);
+  try {
+    // Rounds 7 and 8 of the season, so that other fixtures' rounds stay out of the way.
+    sql(`update scoreboard_rounds set season_round = 7 where competition_id = '${a.id}';
+      update scoreboard_rounds set season_round = 8 where competition_id = '${b.id}';
+      insert into league_rounds (competition_id, locked_at) values ('${a.id}', now());
+      insert into guilds(id, name, name_key, emblem) values ('${g}', 'Stones', '${g}', 'heron');
+      insert into guild_members(user_id, guild_id, role) values ('${me.id}', '${g}', 'leader');
+      insert into competition_rosters(competition_id, guild_id, members) values ('${a.id}', '${g}', 1);
+      insert into competition_roster_members(competition_id, user_id, guild_id) values ('${a.id}', '${me.id}', '${g}');
+      insert into league_seats(competition_id, player, tier, pool) values ('${a.id}', '${me.id}', 2, 1), ('${a.id}', '${rival.id}', 2, 1);
+      insert into league_seats(competition_id, guild, tier, pool) values ('${a.id}', '${g}', 3, 1)`);
+    await capture(rival, cellsIn(14, MARIBOR));
+    await capture(me, [...cellsIn(12, MARIBOR), ...cellsIn(10, HOCE)]);
+    assert.deepEqual(at(await season(me), 7), [], "a round that is still being played has no place yet");
+    await freeze(a);
+    assert.deepEqual(at(await season(me), 7), [], "nor has a round in review");
+    await release_(a);
+    assert.equal(sql(`select league_settle('${a.id}')`), "settled");
+    sql(`delete from competition_rewards where competition_id = '${a.id}' and user_id = '${me.id}';
+      insert into competition_rewards(competition_id, user_id, kind, key, coins) values
+        ('${a.id}', '${me.id}', 'participation', 'x', 15), ('${a.id}', '${me.id}', 'board', 'walk', 40)`);
+    const mine = await season(me);
+    assert.deepEqual([mine.status, mine.rounds, mine.season.id], ["ok", 8, 1]);
+    // 14 beats 12 in Maribor; 22 beats 14 in Slovenia and in the league.
+    assert.deepEqual(at(mine, 7), [{ round: 7, local: 2, national: 1, league: 1, guild: 1, coins: 55 }]);
+    assert.equal(at(await season(me, HOCE), 7)[0].local, 1, "a municipality you look at has its own place");
+    const theirs = at(await season(rival), 7)[0];
+    assert.deepEqual([theirs.local, theirs.national, theirs.league, theirs.guild], [null, 2, 2, null], "no home and no guild: no place there");
+    assert.doesNotMatch(JSON.stringify(mine), new RegExp(`${rival.id}|${rival.name}|${me.name}`));
+    await rpc(me.client, "scoreboard_visibility_set", { p_local: false, p_national: false, p_revision: 1 });
+    assert.deepEqual(at(await season(me), 7), at(mine, 7), "a finished round stays as it was");
+    await start(b);
+    assert.equal((await season(me)).current, 8);
+    const anyone = createClient(url, status.PUBLISHABLE_KEY, options);
+    assert.ok((await anyone.rpc("frontier_season_places", {})).error, "only for a signed-in player");
+  } finally {
+    sql(`delete from guilds where id = '${g}'`);
+  }
+});
+
 test("SCOREBOARD-30 expedition standing is private and linked to scored ground", async () => {
   const [p, other] = await many(2);
   const c = await round();

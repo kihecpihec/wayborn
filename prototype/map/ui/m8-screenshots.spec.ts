@@ -229,9 +229,6 @@ test("Frontier production navigation and real local round", async ({
   await press("Reveal rewards");
   await expect(page.getByText("Guild reward")).toBeVisible();
   await shot(page, "reward");
-  await press("Season history");
-  await expect(page.getByText("View season standings").last()).toBeVisible();
-  await shot(page, "history");
   // Owned preview through the ordinary catalog, without launching an official season.
   expect(
     (

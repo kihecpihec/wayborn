@@ -1,6 +1,6 @@
 # Separate shirts, pants and shoes, and twelve faces
 
-[Change 0063](../../specifications/changes/0063-separate-pieces-and-faces.json) · Browser pictures at 390 × 844 with test data. No phone has shown this yet.
+[Change 0064](../../specifications/changes/0064-separate-pieces-and-faces.json) · Browser pictures at 390 × 844 with test data. No phone has shown this yet.
 
 The approved frames are above, the app is below.
 

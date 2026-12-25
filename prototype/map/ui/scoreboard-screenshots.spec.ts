@@ -133,7 +133,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
     if (label === "Run") await shot(page,"S04-filter");
     await page.getByRole("radio",{name:label,exact:true}).click();
     await expect(page.getByTestId("standings-own")).toHaveAccessibleName(new RegExp(`, ${expected}, `));
-    await expect(page.getByTestId("standings-filter")).toContainText(label);
+    await expect(page.getByTestId("standings-filter")).toHaveAccessibleName(new RegExp(label));
   }
   // Map level chip → standing peek: the rival to pass (19 − 17 + 1) and the lead over the next one (17 − 15).
   await page.goto("/");
@@ -145,33 +145,38 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByTestId("standing-peek-below")).toContainText("2 pts behind you");
   await shot(page, "map-standing-peek");
   await page.goto("/frontier");
-  await page.getByRole("tab", { name: "National", exact: true }).click();
-  await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
+  const place = (name: string) => page.getByTestId("frontier-overview").getByRole("tab", { name, exact: true });
+  await place("Slovenia").click();
+  await expect(page.getByTestId("standings-area")).toContainText("Slovenia");
   await shot(page, "S02-national");
   // S35: equal points go to whoever reached them first, and the board says so (D31 S4).
   await capture(viewer.id, cellsIn(2, "070"));
   await page.goto("/frontier?section=local");
-  await expect(page.getByTestId("standings-own")).toContainText("1 pt to take 3rd");
-  await expect(page.getByTestId("standings-tie")).toContainText(/reached 19 points first\./);
+  await expect(page.getByTestId("standings-own")).toContainText(/reached 19 points first/);
   await shot(page, "S35-tied");
-  // S33: on the podium as "You", still pinned with the way to the next place.
+  // S33: in his hand as "You", with a row that says the way to the next place.
   await capture(viewer.id, cellsIn(1, "070"));
   await page.goto("/frontier?section=local");
   await expect(page.getByTestId("standings-own")).toContainText("2 pts to take 2nd");
-  await expect(page.getByText("You", { exact: true })).toBeVisible();
+  await expect(page.getByTestId("frontier-overview").getByLabel(/^3, You, 20 points$/)).toHaveCount(1);
   await shot(page, "S33-podium");
-  // S34: in the lead, the pinned card has no bar.
+  // S34: in the lead, on his head and without a row of your own.
   await capture(viewer.id, cellsIn(5, "070"));
   await page.goto("/frontier?section=local");
-  await expect(page.getByTestId("standings-own")).toContainText("You lead");
+  await expect(page.getByTestId("frontier-overview").getByLabel(/^1, You, 25 points$/)).toHaveCount(1);
+  await expect(page.getByTestId("standings-own")).toHaveCount(0);
   await shot(page, "S34-leading");
-  // Review 01 to 04: Leagues holds the player and guild leagues under one switch.
-  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
-  await page.getByTestId("frontier-overview").getByRole("tab", { name: "Guild", exact: true }).click();
+  await place("Guilds").click();
   // S26: without a guild, the invitation to race as one.
   await expect(page.getByTestId("league-no-guild")).toContainText("Race as a guild");
   await shot(page,"S26-no-guild");
-  await page.getByRole("tab",{name:"Individual",exact:true}).click();
+  // No guild yet: the guild tower marks no rank and shows no badge.
+  await page.getByTestId("league-ranks").click();
+  await expect(page.getByTestId("frontier-leagues").getByText("Current", { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("league-tier-bronze")).toHaveAccessibleName("Bronze");
+  await shot(page,"S24-guild-leagues-no-guild");
+  await page.goBack();
+  await place("League").click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
   await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
   await shot(page,"S23-league");
@@ -182,17 +187,14 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   await expect(page.getByTestId("league-tier-gold")).toContainText("Move up");
   await expect(page.getByTestId("league-tier-bronze")).toContainText("Move down");
   await shot(page,"F15-player-leagues");
-  // No guild yet: the guild ladder marks no rank and shows no badge.
-  await page.getByTestId("frontier-leagues").getByRole("tab",{name:"Guild",exact:true}).click();
-  await expect(page.getByTestId("frontier-leagues").getByText("Current", { exact: true })).toHaveCount(0);
-  await expect(page.getByTestId("league-tier-bronze")).toHaveAccessibleName("Bronze");
-  await shot(page,"S24-guild-leagues-no-guild");
   await page.goBack();
-  await page.getByText("Rules and rewards", { exact: true }).click();
-  await expect(page.getByText("Claim 10 different territories")).toBeVisible();
-  await expect(page.getByText("Eight rounds per season")).toBeVisible();
-  await page.goBack();
-  await expect(page.getByTestId("league-ranks")).toBeVisible();
+  const rules = async (title: string) => {
+    await page.getByTestId("frontier-info").filter({ visible: true }).click();
+    await expect(page.getByTestId("frontier-info-sheet").getByText(title, { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Close", exact: true }).click({ position: { x: 20, y: 20 } });
+    await expect(page.getByTestId("frontier-info-sheet")).toHaveCount(0);
+  };
+  await rules("10 cells to compete");
   const players=[viewer.id,peers[0],peers[3],peers[4]];
   const script=players.map((user,i)=>{
     const guild=randomUUID(), name=["Heron","Northgate","Mossgate","Ember"][i]+randomBytes(2).toString("hex");
@@ -204,14 +206,9 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
   }).join("\n");
   sql(script);
   await page.goto("/frontier?section=guilds");
-  await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
+  await expect(page.getByTestId("league-ranks")).toContainText("Gold league");
   await shot(page,"S03-guilds");
-  await page.getByText("Rules and rewards", { exact: true }).click();
-  // The guild league rules (design/journeys page 14): the roster, one territory per guild, the 15 highest contributions.
-  await expect(page.getByText(/The 15 highest contributions make up the guild total/)).toBeVisible();
-  await expect(page.getByText("One territory per guild", { exact: true })).toBeVisible();
-  await page.goBack();
-  await expect(page.getByTestId("league-ranks")).toBeVisible();
+  await rules("The best 15 members count");
   await page.getByTestId("league-ranks").click();
   await expect(page.getByText("Legend",{exact:true})).toBeVisible();
   await expect(page.getByTestId("league-tier-gold")).toContainText("Current");
@@ -253,6 +250,7 @@ test("SCOREBOARD screens with a synthetic local round", async ({ page }) => {
     update competitions set status='released' where id='${cid}';
     select league_settle('${cid}')`);
   await page.goto("/frontier?section=guilds");
-  await expect(page.getByText("Next season",{exact:true})).toBeVisible();
+  // The guild moved up, so its new league breaks out of the old shell first.
+  await expect(page.getByLabel(/^Next season, /)).toBeVisible({ timeout: 20_000 });
   await shot(page,"S25-season");
 });
