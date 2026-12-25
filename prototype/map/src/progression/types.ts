@@ -58,8 +58,8 @@ export type ProgressionView = {
 };
 export type AdventureRewards = { status: "ok"; day: number; grants: Grant[]; paths: Path[]; trialMet: boolean };
 export type AppearancePatch = Partial<{
-  head: string; outfit: string; pack: string;
-  base: string; skin: string; hair: string; hairColour: string; eyes: string; facialHair: string; detail: string;
+  head: string; outfit: string; pants: string; shoes: string; pack: string;
+  base: string; skin: string; hair: string; hairColour: string; eyes: string; facialHair: string; detail: string; face: string;
   backdrop: BackdropId;
   styles: Record<string, { palette?: string | null; entrance?: boolean }>;
   title: string | null;

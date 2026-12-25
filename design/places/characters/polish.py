@@ -143,7 +143,11 @@ def tall(old, rows=ROWS):
 
 
 def polished(entry, rows=ROWS, mood="smile"):
-    look, grid, p = entry["look"], tall(entry["plain"], rows), colours(entry)
+    return faced(tall(entry["plain"], rows), entry["look"], colours(entry), mood)
+
+
+def faced(grid, look, p, mood="smile"):
+    """The face on a character without one."""
     if look["hair"] == "crop":                                   # a strand hung into the eye
         if grid[11][9] in "Oh": grid[11][9] = "s"
         if grid[11][8] == "O": grid[11][8] = "e"
@@ -166,6 +170,9 @@ def polished(entry, rows=ROWS, mood="smile"):
     if mood == "angry": pass                                     # drawn last, over glasses too
     elif mood == "sad" and all(grid[j][i] == "s" for j in (8, 9) for i, _ in brows): put({9: [(6, "Br"), (7, "Br"), (13, "Br"), (14, "Br")], 8: [(8, "Br"), (9, "Br"), (11, "Br"), (12, "Br")]})   # the inner ends go up
     elif all(grid[9][i] == "s" for i, _ in brows): put({8 if mood == "surprised" and all(grid[8][i] == "s" for i, _ in brows) else 9: brows})
+    if mood == "happy":                                          # a fringe that ends on the closed eyes would hide their shape
+        for i in (7, 8, 12, 13):
+            if grid[10][i] in "Oh" and grid[11][i] in ("w", "e", "Ed", "s"): grid[10][i] = "s"
     for (j, i), k in LINE.get(mood, {}).items():
         if grid[j][i] in ("w", "e", "Ed", "s"): grid[j][i] = "Bw" if k == "d" else k
     if mood == "shy" and look["facialHair"] != "beard": put(blush(grid))

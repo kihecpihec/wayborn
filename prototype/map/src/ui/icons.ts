@@ -109,6 +109,7 @@ export const icons = {
   layers: symbol("square.3.layers.3d", "layers"), // layers (map style, M2-01)
   stopped: symbol("clock.arrow.circlepath", "history"), // history (M2-14 "Stopped")
   archive: symbol("archivebox", "archive"), // archive (M2-08 "Keep on this device")
+  turn: symbol("arrow.counterclockwise", "rotate_left"), // rotate-ccw (Customize "Turn around")
   retry: symbol("arrow.clockwise", "refresh"), // refresh-cw (M2-10 "Try again now")
   personAdd: symbol("person.badge.plus", "person_add"), // user-plus (SOC-01 header, SOC-03 Find)
   personRemove: symbol("person.badge.minus", "person_remove"), // user-minus (SOC-03 menu)

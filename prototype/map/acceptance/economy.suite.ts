@@ -105,8 +105,8 @@ async function fund(p: Player, coins: number) {
   assert.ifError(error);
 }
 
-/** What every player owns from the start; the last three came with the clothes (change 0060) and older apps are not told. */
-const FREE = ["daypack", "gold_cap", "trail_jacket", "headscarf", "none", "trail_skirt"];
+/** What every player owns from the start; what came with the clothes (change 0060) and the pieces (0064) older apps are not told. */
+const FREE = ["daypack", "gold_cap", "trail_jacket", "headscarf", "none", "trail_skirt", "khaki_pants", "swing_skirt", "trail_boots"];
 
 describe("economy_state and the catalog", () => {
   test("a new player gets an empty wallet, the three starter items and the current look, once", async () => {
@@ -751,7 +751,7 @@ describe("the Founder's Crown (D24)", () => {
     await finalize(viewer, { cells });
     const seen = await view(viewer);
     assert.deepEqual(seen.cells.map((cell: unknown[]) => cell[1]), [name, name, name]);
-    assert.deepEqual(seen.owners, { [name]: { ...CHARACTER, head: "founders_crown", outfit: "trail_jacket", pack: "daypack" } });
+    assert.deepEqual(seen.owners, { [name]: { ...CHARACTER, face: "smile", head: "founders_crown", outfit: "trail_jacket", pants: "khaki_pants", shoes: "trail_boots", pack: "daypack" } });
     assert.ok(!JSON.stringify(seen).includes(owner.id), "no account id");
     // The current look: a later change shows on the next load.
     await saveLook(owner, { hair: "buzz" }, "gold_cap");
@@ -777,7 +777,7 @@ describe("what other players see of an owner (PRIVACY-03, D24)", () => {
     await finalize(viewer, { cells });
     const seen = await view();
     assert.deepEqual(Object.keys(seen.owners[name]).sort(),
-      ["base", "detail", "eyes", "facialHair", "hair", "hairColour", "head", "outfit", "pack", "skin"]);
+      ["base", "detail", "eyes", "face", "facialHair", "hair", "hairColour", "head", "outfit", "pack", "pants", "shoes", "skin"]);
     const text = JSON.stringify(seen);
     for (const secret of [owner.id, "updatedAt", "balance", "inventory", "entitlement", "ledger"]) assert.ok(!text.includes(secret), secret);
   });

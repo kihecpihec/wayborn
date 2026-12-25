@@ -94,7 +94,7 @@ test("unknown cosmetic ids fall back to the default slot by slot", () => {
   assert.deepEqual(normalizeLook(undefined), DEFAULT_LOOK);
   assert.deepEqual(normalizeLook("ranger_hat"), DEFAULT_LOOK);
   assert.deepEqual(normalizeLook({ head: "ranger_hat", outfit: "toString", pack: 3 }), {
-    head: "ranger_hat", outfit: "trail_jacket", pack: "daypack",
+    head: "ranger_hat", outfit: "trail_jacket", pants: "khaki_pants", shoes: "trail_boots", pack: "daypack",
   });
   assert.equal(isLook(DEFAULT_LOOK), true);
   assert.equal(isLook({ ...DEFAULT_LOOK, pack: "gold_cap" }), false);
@@ -103,7 +103,7 @@ test("unknown cosmetic ids fall back to the default slot by slot", () => {
 
 test("the location message carries the chosen look and only its sprite", () => {
   const base = { point: null, path: [], recenter: 0, pixel: true };
-  const look = { head: "straw_hat", outfit: "star_coat", pack: "lantern_pack" };
+  const look = { ...DEFAULT_LOOK, head: "straw_hat", outfit: "star_coat", pack: "lantern_pack" };
   const message = locationMessage({ ...base, look });
   assert.equal(message.look, "straw_hat__star_coat__lantern_pack");
   assert.equal(message.sprite, miniDataUris["straw_hat__star_coat__lantern_pack"]);

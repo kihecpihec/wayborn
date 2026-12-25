@@ -9,8 +9,8 @@ import { CLOTHES_ICONS } from "./clothesSources.generated";
 import { itemSources, largeSources, miniSources } from "./spriteSources.generated";
 import { EARNED_ICONS } from "../showcase/sources.generated";
 
-/** A look, with the personal character when it is not the shipped one. */
-export type Wearing = Look & Partial<Character>;
+/** A look, with the personal character when it is not the shipped one. Without pants and shoes: those of the outfit. */
+export type Wearing = Pick<Look, "head" | "outfit" | "pack"> & Partial<Look & Character>;
 
 /** Full character, 336 x 480 px, without what moves beside it. Screens draw it with avatar/Character.tsx. */
 export const largeSprite = (look: Wearing): ImageSourcePropType => {

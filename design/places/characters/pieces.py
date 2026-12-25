@@ -1,7 +1,9 @@
-"""PROPOSAL (not approved): one outfit becomes a top, pants and shoes, drawn on the taller character.
+"""For the approved pictures of 25 December 2026: one outfit becomes a top, pants and shoes, drawn on the taller character.
+The app's own rules are in wear.py, which also has the packs from behind.
 
 Tops keep the pixels of today's outfits. Pants are cut from them too; the jeans and all shoes but the Spark shoes are new.
 """
+import wear  # noqa: F401  the other packs from behind
 from polish import NEW, ON_BACK, W, behind, colours, key, load, mix, picture, polished, seam, tall
 
 D = load()
@@ -80,16 +82,6 @@ def dressed(look, top, pants, shoes, coat=None, sewn=True):
     return seam(grid, p) if sewn else (grid, p)
 
 
-#: The other packs from behind, after their item pictures.
-ON_BACK.update({
-    "field_satchel": (15, 5, [".OOOOOOOOO.", "OzczzczzczO", ".OOOOOOOOO.", "OHHHHHHHHHO", "OBHHHHHHHBO", "OBBBBgBBBBO", "OBBBBBBBBBO", ".OOOOOOOOO."]),
-    "ridgeline_pack": (14, 5, [".OOOOOOOOO.", "OxfffffffxO", "OxxxxxxxxxO", ".OOOOOOOOO.", "OVvvLLLvvVO", "OVvvvvvvvVO", "OVOOOOOOOVO", "OVOvvgvvOVO", "OVVVVVVVVVO", ".OOOOOOOOO."]),
-    "surveyor_frame_pack": (13, 4, [".Og.......gO.", ".OgOOOOOOOgO.", ".OgtyyyyytgO.", ".OgtttttttgO.", "OOOOOOOOOOOOO", "OaaaaAAAAAiiO", "OOOOOOOOOOOOO", ".OgTtttttTgO.", ".OgTTTTTTTgO.", ".OOOOOOOOOOO."]),
-    "nightfall_pack": (15, 5, [".OOOOOOOOO.", "OpppppppppO", "OpJJiiJJJpO", "OJJiiJJJJJO", "OJJiJJJJJJO", "OJJiiJJiJJO", "OJJJiiiJJJO", "OnnnnnnnnnO", ".OOOOOOOOO."]),
-    "northlight_pack": (15, 5, [".OOOOOOOOO.", "OmnnnlnnnmO", "OnnnnlnnnnO", "OnnnlwlnnnO", "OnllwwwllnO", "OnnnlwlnnnO", "ONnnnlnnnNO", "ONNNNlNNNNO", ".OOOOOOOOO."]),
-    "firefly_lantern": (14, 6, ["..OOOOO..", ".OgGGGgO.", "OOOOOOOOO", "OaqaaaqaO", "OaaaqaaaO", "OqaaaaqaO", "OaaqaaaaO", "OaaaaqaaO", "OgGGGGGgO", ".OOOOOOO."]),
-    "glider_wings": (14, 0, [".OOO.....OOO.....OOO.", "OwzzOOO..OgO..OOOzzwO", "OwwzzzzOOOgOOOzzzzwwO", "OawwzzzzzOgOzzzzzwwaO", ".OawwwzzzOgOzzzwwwaO.", ".OaaawwwzOgOzwwwaaaO.", "..OaOaawwOgOwwaaOaO..", "...O.OaaaOgOaaaO.O...", "......OOOOgOOOO......", ".........OOO........."]),
-})
 PACK_NAMES = {"daypack": "Daypack", "field_satchel": "Field satchel", "map_tube_pack": "Map tube pack", "bedroll": "Bedroll", "lantern_pack": "Lantern pack", "firefly_lantern": "Firefly lantern",
               "ridgeline_pack": "Ridgeline pack", "surveyor_frame_pack": "Frame pack", "nightfall_pack": "Nightfall pack", "northlight_pack": "Northlight pack", "glider_wings": "Glider wings"}
 

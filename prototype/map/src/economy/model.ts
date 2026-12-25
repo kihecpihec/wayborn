@@ -2,18 +2,19 @@
 // server's; nothing here computes an amount the server then trusts. Pure; no react-native.
 import { formatDistance } from "../navigation/adventureBannerModel";
 import { summaryDistance } from "../progressDisplay.ts";
-import { sameCharacter, type Avatar } from "../avatar/character";
+import { wears } from "../avatar/appearance";
+import { sameCharacter, type Avatar, type Wearing } from "../avatar/character";
 import type { Appearance, CatalogItem, ClaimResult, CosmeticSlot, Goal, GoalWindow, GoalsView, HistoryEntry } from "./types";
 
-export const SLOTS: readonly CosmeticSlot[] = ["head", "outfit", "pack"];
-export const SLOT_LABELS: Record<CosmeticSlot, string> = { head: "Head", outfit: "Outfit", pack: "Pack" };
+export const SLOTS: readonly CosmeticSlot[] = ["head", "outfit", "pants", "shoes", "pack"];
+export const SLOT_LABELS: Record<CosmeticSlot, string> = { head: "Head", outfit: "Outfit", pants: "Pants", shoes: "Shoes", pack: "Pack" };
 
 export const grouped = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 export type ItemState = "equipped" | "owned" | "for_sale" | "locked";
 
-export function itemState(item: CatalogItem, owned: ReadonlySet<string>, saved: Appearance): ItemState {
-  if (saved[item.slot] === item.id) return "equipped";
+export function itemState(item: CatalogItem, owned: ReadonlySet<string>, saved: Wearing): ItemState {
+  if (wears(saved, { slot: item.slot, itemId: item.id })) return "equipped";
   if (owned.has(item.id)) return "owned";
   return item.price === null ? "locked" : "for_sale";
 }
@@ -25,7 +26,7 @@ export const sameAvatar = (a: Avatar, b: Avatar) => sameLook(a, b) && sameCharac
 
 /** "Gold cap · Trail jacket · Daypack" */
 export function lookLabel(look: Appearance, catalog: readonly CatalogItem[]): string {
-  return SLOTS.map((slot) => catalog.find((item) => item.id === look[slot])?.name ?? look[slot]).join(" · ");
+  return SLOTS.map((slot) => catalog.find((item) => item.id === look[slot])?.name ?? look[slot]).filter(Boolean).join(" · ");
 }
 
 /** Coins still needed for an item, or 0 when affordable. */

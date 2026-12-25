@@ -1,6 +1,6 @@
 // Original Dawnwatch artwork. Indexed pixels use the same encoder as the equipped avatar.
 import { normalizeAvatar } from "../avatar/appearance.ts";
-import { characterPalette, composeGrid, mapGrid } from "../avatar/character.ts";
+import { characterPalette, composeGrid, mapGrid, type Parts } from "../avatar/character.ts";
 import { pngDataUri, type Rgb } from "../avatar/png.ts";
 
 function valley(night: boolean) {
@@ -185,11 +185,11 @@ export function seasonIcon(id: string) {
   const slot = /^s[1-9]\d*_(cap|pennant|laurel)$/.exec(id)?.[1];
   return slot ? relics[["cap", "pennant", "laurel"].indexOf(slot)] : null;
 }
-export function equippedGrid(a: ReturnType<typeof normalizeAvatar>, mini = false, frame?: number) {
+export function equippedGrid(a: ReturnType<typeof normalizeAvatar>, mini = false, frame?: number, parts?: Parts) {
   const item = a.head.endsWith("_cap") && a.head.startsWith("s") ? 0 : a.head.endsWith("_laurel") ? 2 : -1;
   const base = { ...a, head: item === 2 ? "none" : item === 0 ? "gold_cap" : a.head };
-  const grid = mini ? mapGrid(base, frame) : composeGrid(base, frame);
-  if (a.pack.endsWith("_pennant")) {
+  const grid = mini ? mapGrid(base, frame) : composeGrid(base, frame, parts);
+  if (a.pack.endsWith("_pennant") && parts?.back !== false) {
     const rows = mini ? ["OqOOO", "OaaAO", "OaqO.", "OAAAO", "OOOO.", "Ob...", "Ob...", "Ob...", "Ob..."] : flag;
     const x = mini ? 11 : 15;
     grid.forEach((row) => {

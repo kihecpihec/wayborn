@@ -418,7 +418,7 @@ test("AUDIO-21: in the tent every new choice has its sound", async ({ page }) =>
   await to(/^Equipment/);
   await choose("slot-straw_hat", "wear-hat");
   await choose("slot-straw_hat", null);
-  await to(/^Outfit/);
+  await to(/^Shirt/);
   await choose("slot-rain_slicker", "wear-outfit");
   await to(/^Appearance/);
   await to("Body");

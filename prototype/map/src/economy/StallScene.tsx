@@ -139,7 +139,7 @@ function Bubble({ says, share }: { says: string; share: number }) {
   );
 }
 
-const BODY: Record<CosmeticSlot, readonly [number, number]> = { head: [97, 426], outfit: [97, 472], pack: [97, 466] };
+const BODY: Record<CosmeticSlot, readonly [number, number]> = { head: [97, 426], outfit: [97, 472], pants: [97, 488], shoes: [97, 500], pack: [97, 466] };
 const FLY_MS = 200;
 /** A thing between its hook and you, over everything in the stall. `hook`: the middle of the thing on its hook, in points. */
 export function Flight({ id, slot, hook, back, onEnd }: { id: string; slot: CosmeticSlot; hook: { x: number; y: number }; back: boolean; onEnd: () => void }) {

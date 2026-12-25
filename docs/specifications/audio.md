@@ -61,8 +61,8 @@ Each sound plays when the event really happens, never on a tap that is still wai
 | That didn't work | A purchase, saved look, collected goal or trip failed | `not-now` |
 | You take a note off the board | A goal opens from the notice board | `note-unpinned` |
 | The tent opens | Customize opens, once per visit. It opens over Profile's own music, which carries on. | `tent-opens` |
-| You change clothes in the tent | Another hat, outfit or pack goes on. Your own hair instead of a hat counts as a hat. Shirts, pants and shoes count as outfit once they are separate (PR #114). | `wear-hat`, `wear-outfit`, `wear-pack` |
-| You change your character | Another body. Another hairstyle or beard. Another skin, hair or eye color, or face detail. | `new-body`, `new-hair`, `new-color` |
+| You change clothes in the tent | Another hat, shirt, pants, shoes or pack goes on. Your own hair instead of a hat counts as a hat; a shirt, pants and shoes count as outfit. | `wear-hat`, `wear-outfit`, `wear-pack` |
+| You change your character | Another body. Another hairstyle or beard. Another skin, hair or eye color, another face or face detail. | `new-body`, `new-hair`, `new-color` |
 | Another view | Another backdrop is shown behind your camp, also one you don't have yet | `new-backdrop` |
 | The unicorn comes along | You choose it in the tent. "No pet" is silent. | `pet-joins` |
 | A goal is done, you collect coins | The server confirmed the collected goal. Coins follow only if there are any. | `goal-stamped`, `coins-collected` |
@@ -80,7 +80,7 @@ The player's own character has no voice. A round result that says "Stayed in …
 
 **The giant's sounds belong to his pictures.** They start with the animation, at the times in `scoreboard/giant.ts`. If the player leaves, they fade out with it over 0.3 seconds. If a sound isn't ready when the animation starts, it is skipped. With Reduce Motion he doesn't move and makes no sound, and onboarding has no footsteps.
 
-**In the tent each tap answers at once.** These sounds follow the preview, so they play before anything is saved. A new choice cuts off the one before it. Tapping what is already chosen, Reset and switching between the sections are silent. Saving plays `wear-it`, and a failed save `not-now`.
+**In the tent each tap answers at once.** These sounds follow the preview, so they play before anything is saved. A new choice cuts off the one before it. Tapping what is already chosen, Reset, turning around and switching between the sections are silent. Saving plays `wear-it`, and a failed save `not-now`.
 
 **Only real doors open with a sound:** the stall's shutter and the tent. Every other screen opens silently.
 

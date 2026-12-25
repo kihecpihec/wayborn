@@ -1,28 +1,30 @@
-// Customize (design/places profile 16 to 20): Appearance (body, hair, face; free) and Equipment (items you own) in the
-// player's tent, Backdrops at their camp. A choice only previews; Profile and the Map change after the server saves. One
-// Save and one Reset cover all three.
+// Customize: Appearance (body, hair, face, details; free) in front of the mirror, Equipment (things you own) in the player's
+// tent, both up close (design/places/characters 07 to 14), and Backdrops at their camp (design/places profile 18, 19). A
+// choice only previews; Profile and the Map change after the server saves. One Save and one Reset cover all three.
 import { useEffect, useState, type ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { BARE_HEAD, type Look } from "../avatar/appearance";
+import { BARE_HEAD, DEFAULT_LOOK, coversPants, coversShoes, isOnePiece, putOn, wears, type Look } from "../avatar/appearance";
 import {
   CHARACTER_OPTIONS,
+  FACES,
   OPTION_NAMES,
-  sameCharacter,
+  PIECES,
   swatch,
   type Avatar,
   type Character,
 } from "../avatar/character";
-import { cellFor, onRail } from "../avatar/itemCells";
-import { hairUri } from "../avatar/spriteUris";
-import { PlaceRow, ShelfLabel, campArt, campGround } from "../places/Camp";
+import { cellFor } from "../avatar/itemCells";
+import { EYES } from "../avatar/person";
+import { PACK_TILE, faceTileUri, hairUri, packUri, shirtTile, shirtUri } from "../avatar/spriteUris";
+import { PlaceRow, ShelfLabel, at, campArt, campGround } from "../places/Camp";
 import { GearArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
-import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
-import { tentArt } from "../places/Tent";
+import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale } from "../places/PlaceScreen";
+import { mirrorCloseArt, tentCloseArt } from "../places/Tent";
 import { audio } from "../audio/audio";
 import type { SoundId } from "../audio/catalog";
-import { AppText, Button, Capsule, Icon, InfoNotice, OptionTile, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
+import { AppText, Button, Capsule, Icon, InfoNotice, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
 import { BACKDROPS, type BackdropId } from "../progression/rules";
@@ -32,10 +34,20 @@ import { useEconomy } from "./EconomyProvider";
 import { HairRow } from "./HairRow";
 import { SLOTS, SLOT_LABELS, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
-import type { CosmeticSlot } from "./types";
+import type { CatalogItem, CosmeticSlot } from "./types";
 
 type Section = "appearance" | "equipment" | "backdrops";
-type Part = "body" | "hair" | "face";
+type Part = "body" | "hair" | "face" | "details";
+const PARTS: Record<Part, { label: string; keys: readonly (keyof Character)[] }> = {
+  body: { label: "Body", keys: ["base", "skin"] }, hair: { label: "Hair", keys: ["hair", "hairColour"] },
+  face: { label: "Face", keys: ["face", "eyes"] }, details: { label: "Details", keys: ["facialHair", "detail"] },
+};
+/** What is under the pictures of frame 14. */
+const FACE_NAMES: Record<string, string> = { none: "No beard", beard: "Beard", blush: "Blush" };
+/** The top alone, where the outfit is named after all of it. */
+const SHIRT_NAMES: Record<string, string> = { climber: "Climbing top", breeze_set: "Breeze shirt", spark_runner: "Spark shirt" };
+/** What it is called while it hides something else. */
+const COVERS: Record<string, string> = { meadow_dress: "dress", starlight_gown: "gown", overalls: "overalls", galaxy_coat: "coat" };
 const rgb = ([r, g, b]: readonly number[]) => `rgb(${r}, ${g}, ${b})`;
 
 export function CustomizeScreen() {
@@ -51,8 +63,11 @@ export function CustomizeScreen() {
   const [scene, setScene] = useState<BackdropId | null>(() => BACKDROPS.find((id) => id === params.backdrop) ?? null);
   const [part, setPart] = useState<Part>("body");
   const [slot, setSlot] = useState<CosmeticSlot | "pet">(params.section === "pet" ? "pet" : "head");
-  /** The last thing taken off in each slot: it hangs on the rail before anything else. */
-  const [takenOff, setTakenOff] = useState<Partial<Look>>({});
+  /** The shirt that came off for a dress: picking pants puts it back on. */
+  const [shirt, setShirt] = useState<string | null>(null);
+  /** Turned around. Packs are chosen from behind. */
+  const [behind, setBehind] = useState(false);
+  const scale = useSceneScale();
   /** The previewed pet; undefined shows the saved one, null is "No pet". */
   const [petChoice, setPetChoice] = useState<PetId | null | undefined>(undefined);
   const [saving, setSaving] = useState(false);
@@ -77,23 +92,40 @@ export function CustomizeScreen() {
   const changed = lookChanged || petChanged;
   const lockedScene = section === "backdrops" && !!economy.progression && !sceneOwned;
   const itemsChanged = !sameLook(preview, saved);
-  const characterChanged = !sameCharacter(preview, saved);
+  const partChanged = (id: Part) => PARTS[id].keys.some((key) => preview[key] !== saved[key]);
+  const parts = (Object.keys(PARTS) as Part[]).map((id) => ({ value: id, label: PARTS[id].label, marked: partChanged(id) }));
+  const characterChanged = parts.some(({ marked }) => marked);
   const gear: CosmeticSlot = slot === "pet" ? "head" : slot;
   const owned = catalog.filter((item) => item.slot === gear && economy.owned.has(item.id));
+  // A server from before the separate pieces has no pants or shoes.
+  const slots = SLOTS.filter((value) => (value !== "pants" && value !== "shoes") || catalog.some((item) => item.slot === value));
 
   // The tent opens with a sound of its own, and every new choice answers the tap (AUDIO).
   useEffect(() => audio.play("tent-opens"), []);
-  const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
-    if (key !== "palettes" && preview[key] !== value) audio.play(CHOICE_SOUNDS[key as keyof typeof CHOICE_SOUNDS]);
+  const choose = <K extends keyof Character>(key: K, value: Avatar[K]) => {
+    if (preview[key] !== value) audio.play(CHOICE_SOUNDS[key]);
     setError(null);
     setJustSaved(false);
     setChanges((current) => ({ ...current, [key]: value }));
-    if ((key === "head" || key === "outfit" || key === "pack") && preview[key] !== value) setTakenOff((current) => ({ ...current, [key]: preview[key] }));
+  };
+  const wear = (itemId: string) => {
+    const back = [shirt, saved.outfit].find((id) => id && !isOnePiece(id)) ?? DEFAULT_LOOK.outfit;
+    // Here a shirt is only a shirt; the Shop puts on the whole outfit.
+    const { head, outfit, pants, shoes, pack } = gear === "outfit" ? { ...preview, outfit: itemId } : putOn(preview, { slot: gear, itemId }, back);
+    if (!sameLook({ ...preview, head, outfit, pants, shoes, pack }, preview)) audio.play(WEAR_SOUNDS[gear]);
+    if (outfit !== preview.outfit && !isOnePiece(preview.outfit)) setShirt(preview.outfit);
+    setError(null);
+    setJustSaved(false);
+    setChanges((current) => ({ ...current, head, outfit, pants, shoes, pack }));
+  };
+  const openSlot = (next: CosmeticSlot | "pet") => {
+    setSlot(next);
+    setBehind(next === "pack");
   };
 
   const reset = () => {
     setChanges({});
-    setTakenOff({});
+    setShirt(null);
     setScene(null);
     setPetChoice(undefined);
     setError(null);
@@ -108,9 +140,9 @@ export function CustomizeScreen() {
   const save = async () => {
     setSaving(true);
     setError(null);
-    const { head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail } = preview;
+    const { head, outfit, pants, shoes, pack, base, skin, hair, hairColour, eyes, facialHair, detail, face } = preview;
     const result = !lookChanged ? { status: "ok" as const } : sceneChanged
-      ? await economy.saveAppearance({ head, outfit, pack, base, skin, hair, hairColour, eyes, facialHair, detail, backdrop: shownScene })
+      ? await economy.saveAppearance({ head, outfit, pants, shoes, pack, base, skin, hair, hairColour, eyes, facialHair, detail, face, backdrop: shownScene })
       : await economy.equip(preview);
     // The pet is its own save. If only that fails, the look above is already saved and the pet stays a preview.
     const petResult = result?.status === "ok" && petChanged ? await economy.savePet(shownPet) : null;
@@ -141,25 +173,18 @@ export function CustomizeScreen() {
     );
   };
 
-  // design/journeys P02, P03: one row of 79 pt tiles, 10 apart; more options scroll sideways.
-  const tiles = (key: keyof Character, ids: readonly string[], testPrefix: string) => (
-    <Appear key={key}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.tiles}>
-        {ids.map((id) => (
-          <OptionTile
-            key={id}
-            testID={`${testPrefix}-${id}`}
-            source={{ uri: hairUri({ ...preview, [key]: id }) }}
-            label={(OPTION_NAMES[key] as Record<string, string>)[id]}
-            selected={preview[key] === id}
-            onPress={() => choose(key, id as never)}
-          />
-        ))}
-      </ScrollView>
-    </Appear>
-  );
+  /** 12, 14: their own face, tile by tile. */
+  const faces = (key: "face" | "facialHair" | "detail", ids: readonly string[], testPrefix: string, big = false) => ids.map((id) => {
+    const chosen = preview[key] === id;
+    return (
+      <FaceTile key={id} testID={`${testPrefix}-${id}`} source={faceTileUri({ ...preview, [key]: id })} big={big} chosen={chosen}
+        label={FACE_NAMES[id] ?? (OPTION_NAMES[key] as Record<string, string>)[id]}
+        // Freckles, blush and glasses come off with a second tap.
+        onPress={() => choose(key, (key === "detail" && chosen ? "none" : id) as never)} />
+    );
+  });
   // design/journeys 21, P02: 34 pt swatches every 57 pt; more colours scroll sideways.
-  const swatches = (key: "skin" | "hairColour" | "eyes", ids: readonly string[], testPrefix: string) => (
+  const swatches = (key: "skin" | "hairColour", ids: readonly string[], testPrefix: string) => (
     <Appear key={key}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={[styles.row, styles.swatchRow]}>
         {ids.map((id) => (
@@ -184,14 +209,16 @@ export function CustomizeScreen() {
     if (!sceneOwned) setScene(null);
   };
 
-  /** Owned pieces of the chosen kind that aren't worn hang on the rail: what just came off, the saved one, then the newest. */
-  const mine = owned.map((item) => item.id).reverse();
-  const rail = onRail([...new Set([takenOff[gear], saved[gear], ...mine])].filter((id): id is string => !!id && id !== BARE_HEAD && id !== preview[gear] && mine.includes(id)));
-  // Hair is chosen with the head bare. The hat that is worn waits on the chest.
-  const choosingHair = section === "appearance" && part === "hair";
   const atCamp = section === "backdrops" || (section === "equipment" && slot === "pet");
   const art = (anchor: number) => atCamp ? campArt({ look: preview, backdrop: shownScene, shelf: economy.shelf, pet: shownPet }, anchor)
-    : tentArt({ look: choosingHair ? { ...preview, head: BARE_HEAD } : preview, rail: section === "equipment" ? rail : undefined, chest: choosingHair && preview.head !== BARE_HEAD ? preview.head : null, anchor });
+    : section === "appearance" ? mirrorCloseArt(preview, anchor) : tentCloseArt(preview, behind, anchor);
+  const choosingHair = section === "appearance" && part === "hair";
+  const covered = COVERS[preview.outfit];
+  // 11: what a dress does to pants, in place of the row under the tiles.
+  const note = !covered || section !== "equipment" ? null
+    : slot === "pants" && isOnePiece(preview.outfit) ? [`The ${covered} ${covered === "overalls" ? "are" : "is"} worn without pants.`, "Pick pants to put your shirt back on."]
+    : slot === "pants" && coversPants(preview.outfit) || slot === "shoes" && coversShoes(preview.outfit) ? [`The ${covered} covers your ${slot}.`, "You’ll see them with another shirt."]
+    : null;
 
   // 20: a failed save keeps the preview in the scene and offers to retry or discard it.
   if (error && !lockedScene)
@@ -261,11 +288,7 @@ export function CustomizeScreen() {
                 label="Appearance part"
                 value={part}
                 onChange={setPart}
-                options={[
-                  { value: "body", label: "Body" },
-                  { value: "hair", label: "Hair" },
-                  { value: "face", label: "Face" },
-                ]}
+                options={parts}
               />
               {part === "body" ? (
                 <>
@@ -282,17 +305,25 @@ export function CustomizeScreen() {
                   {heading("Hair color", true)}
                   {swatches("hairColour", CHARACTER_OPTIONS.hairColour, "haircolour")}
                 </>
-              ) : (
-                <>
-                  {tiles("detail", FACE_DETAILS, "detail")}
-                  {heading("Facial hair", true)}
-                  <View style={styles.facial}>
-                    <Segmented label="Facial hair" value={preview.facialHair} onChange={(id) => choose("facialHair", id)}
-                      options={CHARACTER_OPTIONS.facialHair.map((id) => ({ value: id, label: OPTION_NAMES.facialHair[id], testID: `facial-${id}` }))} />
+              ) : part === "face" ? (
+                <Appear key="face">
+                  {/* A server from before the faces can't save one. */}
+                  {economy.progression ? [FACES.slice(0, 6), FACES.slice(6)].map((row, i) => <View key={i} style={[styles.faces, i > 0 && styles.facesNext]}>{faces("face", row, "face")}</View>) : null}
+                  <View style={styles.eyes}>
+                    <AppText variant="headNote" tone="textSecondary" accessibilityRole="header" chrome style={styles.eyesLabel}>Eyes</AppText>
+                    {CHARACTER_OPTIONS.eyes.map((id) => (
+                      <Swatch key={id} small testID={`eyes-${id}`} colour={rgb(EYES[id])} label={OPTION_NAMES.eyes[id]} selected={preview.eyes === id} onPress={() => choose("eyes", id)} />
+                    ))}
                   </View>
-                  {heading("Eyes", true)}
-                  {swatches("eyes", CHARACTER_OPTIONS.eyes, "eyes")}
-                </>
+                </Appear>
+              ) : (
+                <Appear key="details">
+                  <View style={styles.faces}>{faces("facialHair", CHARACTER_OPTIONS.facialHair, "facial", true)}</View>
+                  <View style={[styles.faces, styles.detailsNext]}>
+                    {faces("detail", FACE_DETAILS, "detail", true)}
+                    <View style={styles.noTile} />
+                  </View>
+                </Appear>
               )}
             </>
           ) : (
@@ -300,9 +331,9 @@ export function CustomizeScreen() {
               <Segmented
                 label="Item type"
                 value={slot}
-                onChange={setSlot}
+                onChange={openSlot}
                 options={[
-                  ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
+                  ...slots.map((value) => ({ value, label: value === "outfit" ? "Shirt" : SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
                   ...(unicorn ? [{ value: "pet" as const, label: "Pet", marked: petChanged }] : []),
                 ]}
               />
@@ -323,31 +354,38 @@ export function CustomizeScreen() {
                   </ItemTile>
                 </Appear>
               ) : (
-                // 17: tiles of 110 × 86, 10 apart, the name under each; the chosen one is raised and gold.
+                // 07 to 10: tiles of 110 × 86, 10 apart, the name under each; the chosen one is raised and gold. Shirts and packs as
+                // they are worn, everything else as it lies there.
                 <Appear key={slot}>
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.row} contentContainerStyle={styles.items}>
                     {owned.map((item) => {
-                      const equipped = saved[gear] === item.id;
-                      const chosen = preview[gear] === item.id;
+                      const equipped = wears(saved, { slot: gear, itemId: item.id });
+                      const chosen = wears(preview, { slot: gear, itemId: item.id });
+                      const name = (gear === "outfit" && SHIRT_NAMES[item.id]) || item.name;
                       const source = item.source === "founder" ? "Founder reward" : item.source === "season" ? "Season reward" : null;
                       return (
-                        <ItemTile key={item.id} testID={`slot-${item.id}`} name={item.name} chosen={chosen} mark={equipped ? "confirmed" : null}
-                          label={[item.name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
+                        <ItemTile key={item.id} testID={`slot-${item.id}`} name={name} chosen={chosen} mark={equipped ? "confirmed" : null}
+                          label={[name, source, chosen && !equipped ? "Preview" : equipped ? "Equipped" : "Owned"].filter(Boolean).join(", ")}
                           onPress={() => {
                             haptics.selection();
-                            choose(gear as keyof Look, item.id);
+                            wear(item.id);
                           }}>
-                          {item.id === BARE_HEAD
-                            // Their own hair says what they get back.
-                            ? <Image source={{ uri: hairUri(preview, 4) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.ownHair, pixelated]} />
-                            : <GearArt id={item.id} cell={cellFor(item.id, 4, 100)} />}
+                          <Piece item={item} look={preview} />
                         </ItemTile>
                       );
                     })}
                   </ScrollView>
                 </Appear>
               )}
-              {slot === "pet" ? (
+              {note ? (
+                <>
+                  <Rule style={styles.tilesRule} />
+                  <View testID="covered" accessible accessibilityLiveRegion="polite" accessibilityLabel={note.join(" ")} style={styles.note}>
+                    <AppText variant="rowTitle">{note[0]}</AppText>
+                    <AppText variant="sheetRow" tone="textSecondary">{note[1]}</AppText>
+                  </View>
+                </>
+              ) : slot === "pet" ? (
                 <>
                   <Rule style={styles.tilesRule} />
                   <PlaceRow testID="open-pet" icon="info" title="What your unicorn does" rule={false} onPress={() => router.push("/profile/pet")} />
@@ -355,6 +393,15 @@ export function CustomizeScreen() {
               ) : null}
             </>
           )}
+          {section === "equipment" && !atCamp && economy.state ? (
+            <Tap testID="turn-around" press="control" accessibilityRole="button" accessibilityLabel="Turn around"
+              onPress={() => {
+                haptics.selection();
+                setBehind((now) => !now);
+              }} style={[at(scale, 326, 366 - 144, 44, 44), styles.turn]}>
+              <Icon name="turn" size={22} color={color.textPrimary} />
+            </Tap>
+          ) : null}
           {lockedScene || !economy.state ? null : (
             <View style={[styles.actions, choosingHair && styles.actionsClose]}>
               <Button label={saving ? "Saving appearance…" : "Save appearance"} icon="check" disabled={!changed || saving} onPress={() => void save()} style={[styles.action, styles.grow]} />
@@ -367,33 +414,74 @@ export function CustomizeScreen() {
   );
 }
 
+/** A thing on its tile (frames 07 to 10): the shirt on their own arms, the pack on their own back. */
+function Piece({ item: { id, slot }, look }: { item: CatalogItem; look: Avatar }) {
+  const drawn = (uri: string, { width, height }: { width: number; height: number }, cell: number) =>
+    <Image source={{ uri }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[{ width: width * cell, height: height * cell }, pixelated]} />;
+  // Their own hair says what they get back.
+  if (id === BARE_HEAD) return <Image source={{ uri: hairUri(look, 4) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.ownHair, pixelated]} />;
+  const worn = putOn<Look & Avatar>(look, { slot, itemId: id });
+  if (slot === "outfit") {
+    const tile = shirtTile(id);
+    return drawn(shirtUri(worn), tile, Math.floor(105 / tile.width));
+  }
+  if (slot === "pack" && PIECES.onBack[id]) return drawn(packUri({ ...worn, head: BARE_HEAD }), PACK_TILE, 5);
+  return <GearArt id={id} cell={cellFor(id, slot === "pants" ? 7 : slot === "shoes" ? 8 : 4, 100)} />;
+}
+
+/** The gold line round what is chosen. */
+const Ring = ({ show, radius }: { show: boolean; radius: number }) => show ? <View style={[styles.ring, { borderRadius: radius + 2 }]} /> : null;
+
+function FaceTile({ testID, source, label, chosen, big, onPress }: { testID: string; source: string; label: string; chosen: boolean; big: boolean; onPress: () => void }) {
+  return (
+    <Tap press="control" testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} aria-selected={chosen}
+      onPress={() => {
+        haptics.selection();
+        onPress();
+      }} style={big ? styles.faceBig : styles.face}>
+      <View>
+        <View style={[styles.faceCard, big && styles.faceCardBig]}>
+          <Image source={{ uri: source }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[big ? styles.portraitBig : styles.portrait, pixelated]} />
+        </View>
+        <Ring show={chosen} radius={10} />
+      </View>
+      <View style={[styles.faceName, !big && styles.faceNameWide]}>
+        <AppText variant={big ? "noteExtra" : "captionStrong"} align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} chrome>{label}</AppText>
+      </View>
+    </Tap>
+  );
+}
+
 function ItemTile({ testID, name, label, chosen, mark, onPress, children }: {
   testID: string; name: string; label: string; chosen: boolean; mark?: "confirmed" | "lock" | null; onPress: () => void; children: ReactNode;
 }) {
   return (
     <Tap press="control" testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: chosen }} aria-selected={chosen}
       onPress={onPress} style={styles.item}>
-      <View style={[styles.card, chosen && styles.cardChosen]}>
-        {children}
-        <Pop show={!!mark} style={styles.equipped}>
-          <Icon name={mark ?? "confirmed"} size={20} color={mark === "lock" ? placeThemes.camp.textSecondary : color.accent} />
-        </Pop>
+      <View>
+        <View style={[styles.card, chosen && styles.cardChosen]}>
+          {children}
+          <Pop show={!!mark} style={styles.equipped}>
+            <Icon name={mark ?? "confirmed"} size={20} color={mark === "lock" ? placeThemes.camp.textSecondary : color.accent} />
+          </Pop>
+        </View>
+        <Ring show={chosen} radius={12} />
       </View>
       <AppText variant="noteExtra" align="center" tone={chosen ? "textAccent" : "textPrimary"} numberOfLines={1} style={styles.itemName} chrome>{name}</AppText>
     </Tap>
   );
 }
 
-/** What each part of the character sounds like when another one is chosen. */
-const CHOICE_SOUNDS: Record<Exclude<keyof Avatar, "palettes">, SoundId> = {
-  head: "wear-hat", outfit: "wear-outfit", pack: "wear-pack", base: "new-body", hair: "new-hair", facialHair: "new-hair",
-  skin: "new-color", hairColour: "new-color", eyes: "new-color", detail: "new-color",
+/** What another one of each sounds like. */
+const WEAR_SOUNDS: Record<CosmeticSlot, SoundId> = { head: "wear-hat", outfit: "wear-outfit", pants: "wear-outfit", shoes: "wear-outfit", pack: "wear-pack" };
+const CHOICE_SOUNDS: Record<keyof Character, SoundId> = {
+  base: "new-body", hair: "new-hair", facialHair: "new-hair",
+  skin: "new-color", hairColour: "new-color", eyes: "new-color", face: "new-color", detail: "new-color",
 };
 const PET_OFFLINE = "Your unicorn’s place hasn’t changed. Reconnect and try again.";
 const PET_CONFLICT = "Your pet was changed on another phone. Try again to use this choice.";
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";
-/** The face details in the order design/journeys P03 shows them. */
-const FACE_DETAILS = ["none", "freckles", "blush", "glasses"] as const satisfies readonly (typeof CHARACTER_OPTIONS.detail)[number][];
+const FACE_DETAILS = ["freckles", "blush", "glasses"] as const satisfies readonly (typeof CHARACTER_OPTIONS.detail)[number][];
 
 const styles = StyleSheet.create({
   // design/places profile 16: the part switch at 422, Masculine / Feminine 476, "Skin tone" 540, its colours 572.
@@ -402,10 +490,27 @@ const styles = StyleSheet.create({
   heading: { marginTop: 20 },
   headingAfterTiles: { marginTop: 12 },
   row: { marginHorizontal: -20, flexGrow: 0 },
-  tiles: { gap: 10, paddingHorizontal: 20, marginTop: 14 },
   swatchRow: { marginTop: 6, paddingHorizontal: 9 },
-  facial: { marginTop: 8 },
-  // 17: the tiles at 480, their names 572, the rule 608, Shop 614.
+  // 12: the faces at 480 and 552, 52 × 44; "Eyes" and its colors 631 to 667. 14: 79 × 66 at 480 and 578.
+  faces: { flexDirection: "row", justifyContent: "space-between", marginTop: 14 },
+  facesNext: { marginTop: 9 },
+  detailsNext: { marginTop: 12 },
+  noTile: { width: 79 },
+  face: { width: 52 },
+  faceBig: { width: 79 },
+  faceCard: { height: 44, borderRadius: 10, backgroundColor: placeThemes.camp.button, alignItems: "center", overflow: "hidden" },
+  faceCardBig: { height: 66 },
+  portrait: { width: 52, height: 44 },
+  portraitBig: { width: 79, height: 66 },
+  faceName: { marginTop: 3 },
+  // "Surprised" is a little wider than its tile.
+  faceNameWide: { width: 64, marginLeft: -6 },
+  ring: { position: "absolute", left: -2, right: -2, top: -2, bottom: -2, borderWidth: 2, borderColor: color.accent, pointerEvents: "none" },
+  eyes: { flexDirection: "row", alignItems: "center", marginTop: 7 },
+  eyesLabel: { width: 51 },
+  turn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: placeThemes.camp.background },
+  note: { marginTop: 1, gap: 2 },
+  // 07: the tiles at 480, their names 572. 11: the rule 608, the note 620.
   items: { gap: 10, paddingHorizontal: 20, paddingTop: 14 },
   petRow: { flexDirection: "row", paddingHorizontal: 0 },
   item: { width: 110 },

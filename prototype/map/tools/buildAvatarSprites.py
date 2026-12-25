@@ -76,6 +76,7 @@ mini2 = load("mini2")
 sys.dont_write_bytecode = True
 sys.path.append(str(DESIGN.parent / "places" / "characters"))
 import polish  # noqa: E402
+import wear  # noqa: E402
 
 
 def large(head, outfit, pack):
@@ -83,10 +84,13 @@ def large(head, outfit, pack):
 
 
 def person(head, outfit, pack):
-    """The same look on the taller body, with the default character's face."""
+    """The same look on the taller body, with the default character's face, Khaki pants and Trail boots."""
     look = {"base": "masculine", "hair": "crop", "eyes": "umber", "facialHair": "none", "detail": "none"}
-    palette = {key: value[:3] for key, value in art.PAL.items() if value}
-    grid, colours = polish.polished({"look": look, "plain": art.compose(head, outfit, pack), "palette": palette})
+    palette = {**{key: value[:3] for key, value in art.PAL.items() if value}, **wear.INKS}
+    grid = polish.tall(art.compose(head, outfit, pack))
+    for piece in (wear.PANTS["khaki_pants"], wear.SHOES["trail_boots"]):
+        wear.lay(grid, piece)
+    grid, colours = polish.faced(grid, look, polish.colours({"look": look, "palette": palette}))
     return polish.picture(*polish.seam(grid, colours), 16)
 
 
