@@ -1649,6 +1649,57 @@ Acceptance scenarios:
 - **PET_GROWTH-03** (integration): Given a unicorn grown to 23 m and a request that names another reach or cells; when send it from a position that touches more places at 23 m than at 20 m; then the server uses 23 m and its own cells, and the request is refused when it names others.
 - **PET_GROWTH-04** (integration): Given a unicorn whose reach grew by two metres on another device; when open the app on both devices; then one screen shows the new reach once, and closing it never marks a reach that was not shown.
 
+## AUDIO: Music for each place and sounds for the moments that matter
+
+Owner: Ismar. Milestone: M15. Status: **planned**.
+
+Goal: Give every place its own music and mark confirmed moments with small sounds, without disturbing a walk, a recording or the player's own audio.
+
+Rules:
+
+- Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and approved there by Ismar on 25 December 2026, with the Settings frames. He asked for the build the same day. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx, scoreboard/GiantScene.tsx, entry/Road.tsx, the sign-in screens, the Shop and Customize in economy/, and settings/. No server change, migration or new player data.
+- Six places have one approved track each: Map, campfire, market stall, Frontier's stone giant, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.
+- A track plays twice, rests for 15 seconds and slowly comes back. Trial values: it comes back over 4 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.
+- In Frontier the music comes after the sound: Up and Right is silent while the giant or a league result sounds and slowly comes in afterwards, also when Frontier opens and he wakes up first. Trial value: 4 seconds.
+- Onboarding goes from night to morning. Welcome and sign-in have only quiet crickets and an owl, birds take over stop by stop, and the Map track fades in on the last screen and carries on into the Map.
+- The giant sounds only with his animation (SCOREBOARD, change 0063): waking up once for each board after the app opens, gaining a place, passing somebody, and breaking his shell, which ends in the promotion sound. A promotion sounds once, with the shell or without it. With Reduce Motion he and the onboarding road are silent, and a promotion plays only its league sound.
+- In the tent, opening Customize, clothes, body, hair, colors, backdrops and the unicorn each have their own sound. They answer the tap on a preview, a new choice cuts off the one before it, and what is already chosen, No pet and Reset are silent. Only the stall's shutter and the tent open with a sound.
+- Reward sounds wait for the server's confirmation and play the first time that result is shown on this phone. Estimates, retries, repeated answers, reopened results and restarts are silent. Closing a loop is the one local moment on a walk with its own sound, together with today's vibration, and it promises no reward.
+- One sound at a time, by the order in audio.md. The trader speaks only when he greets the player and after a purchase, at -30 dB. The player's character has no voice. Discovered places, tabs, switches and lists have no sound.
+- Two switches in Settings, Music and Sounds, both on at first, kept on the phone for each account. They sit on a Sound page, as in the approved frames A1 to A5 in design/sound-and-motion. Vibrations do not depend on them.
+- The player's own audio is never stopped or made quieter, and Wayborn's music waits for it. The silent switch, and silent and vibrate on Android, silence everything. Nothing plays while the phone is locked or the app is off screen, and nothing missed is played later.
+- No microphone or background audio permission. Audio never delays a sample, a save or an action, and its failure is silent. No sound carries information that is not also written on the screen, and voices stay off with a screen reader.
+- Audio ships inside the app, 10 MB at most. A manifest names source, author, licence, changes and checksum for each file. Only the team's own audio, CC0 or CC BY. The first release needs a new native build.
+
+End result: Each place is recognizable by its music, walks stay quiet, and every confirmed moment sounds exactly once.
+
+Dependencies: BACKGROUND, WALLET, GOALS, PROGRESSION, LEAGUES, PET_CAPTURE, SCOREBOARD.
+
+Acceptance scenarios:
+
+- **AUDIO-01** (ui): Given the Map track playing on the idle Map; when an adventure starts, records, pauses, continues and finishes while the player visits all five tabs; then the music fades out at the start, no place plays music until the finish and the place on screen then plays its own track.
+- **AUDIO-02** (domain): Given one place open for ten minutes with a track of 64 seconds; when it plays through; then two plays and 15 seconds of rest alternate, each rest ends in a 4-second fade-in, and a return to the place after four minutes continues the track while a return after six starts it again.
+- **AUDIO-03** (ui): Given both switches on and a second account on the phone; when the first account turns Music off and the app restarts; then its music stays off, its sounds and vibrations stay on and the second account keeps both.
+- **AUDIO-04** (device): Given a podcast playing in another app; when the player opens Wayborn, visits every place and buys an item; then the podcast never stops or gets quieter, no Wayborn music plays and the purchase sounds.
+- **AUDIO-05** (device): Given an iPhone on silent and an Android phone on vibrate; when music and sounds would play; then both phones stay silent and the vibrations still work.
+- **AUDIO-06** (device): Given an adventure recording in a pocket with the phone locked; when the player closes a loop and unlocks the phone a minute later; then no sound plays at the loop or after unlocking and the loop is on the Map.
+- **AUDIO-07** (integration): Given a collected goal whose answer is lost; when the retry is confirmed, then the result is reopened and the app restarts; then one stamp and one coin sound play at the confirmation and none before or after it.
+- **AUDIO-08** (domain): Given four released league results, moved from Gold to Silver, from Silver to Gold, stayed and not placed; when each is opened twice; then the first opening plays the soft step down, then the promotion, and the other two and every second opening are silent.
+- **AUDIO-09** (domain): Given a recording with one closed loop; when a second loop closes, then the adventure is paused, interrupted and restored; then exactly one loop sound plays, for the second loop.
+- **AUDIO-10** (ui): Given the stall with three items and enough coins for one; when the player enters, tries on three items, buys one, wears it and fails to buy another; then the shutter, three try-on sounds, the purchase, the wearing and the failure sound once each and the trader speaks exactly twice.
+- **AUDIO-11** (domain): Given a confirmed adventure that lifts fog, completes a goal with coins and reaches a new level; when all three are shown at the same time; then only the level-up plays and the music dips under it.
+- **AUDIO-12** (device): Given two identical phones on the same walk, one with music and sounds on and one without audio in the build; when both record for an hour with screen use, pauses and a lost signal; then no accepted sample is lost or late because of audio, the battery budget of D10 holds and neither phone asks for the microphone or background audio.
+- **AUDIO-13** (domain): Given an audio file without an author, licence or matching checksum, or files above 10 MB together; when the checks run; then they fail and name the file or the total.
+- **AUDIO-14** (ui): Given a missing audio file and an audio system that refuses to start; when the player starts, finishes and submits an adventure and buys an item; then every action completes in silence without a delay or a message.
+- **AUDIO-15** (device): Given music playing on headphones; when a call arrives and ends, then the headphones are unplugged; then the music pauses for the call and does not play from the speaker after unplugging.
+- **AUDIO-16** (device): Given VoiceOver on in the stall and on the unicorn's sheet; when the trader greets the player and the unicorn returns; then no voice sounds play and the same words are read from the screen.
+- **AUDIO-17** (ui): Given Frontier opened for the first time since the app started, with three players on the board; when the giant wakes up, the player visits the Shop and comes back; then his stone sounds once and together with the animation, Up and Right starts only after it and fades in over 4 seconds, and the return plays the music without his sound.
+- **AUDIO-18** (domain): Given a league in which the player passes somebody and later moves from Silver to Gold; when Frontier shows both, then the same result is opened again from the inbox; then passing sounds once, the breaking shell ends in one promotion sound, the music is silent during each and fades in after it, and the second opening is silent.
+- **AUDIO-19** (ui): Given Reduce Motion on, a new player and a promotion; when the player goes through onboarding and later opens the promotion in Frontier; then no footsteps and no stone sound, the promotion plays its league sound once and night still turns into morning.
+- **AUDIO-20** (ui): Given a new player on Welcome; when they sign in with email, walk all stops and enter the world; then only the night loop plays until the first stop, each of the five walks has footsteps, the birds get louder at every stop, and the Map track starts on the morning screen and continues on the Map without starting again.
+- **AUDIO-21** (ui): Given Customize with two hats, two outfits and an owned unicorn; when the player opens it, tries another hat, taps it again, tries an outfit, another body, a hairstyle, a hair color, a backdrop, No pet and the unicorn, then saves; then the tent, the hat, the outfit, the body, the snips, the dab, the backdrop, the unicorn and the saved look sound once each in that order, and the second tap and No pet are silent.
+- **AUDIO-22** (domain): Given a tent sound still playing and then a confirmed level-up; when the player taps another choice, and taps one more while the level-up plays; then the first choice stops and the second plays, and the third is silent under the level-up.
+
 ## GEMS: Gem balances and ledger
 
 Owner: Ismar. Milestone: M16. Status: **planned**.

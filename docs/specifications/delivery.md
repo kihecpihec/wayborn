@@ -30,6 +30,7 @@ Use only approved entries of [Simplicity.fig](../../design/simplicity/Simplicity
 | PARTIES, PARTY_LAND, SWITCHBACK, DUO_HONORS, PORTRAIT, PARTY_SCHEDULE, GUILD_PARTY | Friends 33/34, inbox 35, recording 10, private result, D19, D22 and D25–29 | two phones, retained bindings, deletion, capture and competition suites |
 | SERIES, LEGACY, EDITIONS | Friends 34, Guild 07 and Frontier season/rewards, D25–27 | released history, deactivation and roster churn |
 | PETS, PET_CAPTURE, PET_USES | [Unicorn frames](../../design/pets/README.md), Collection 23/24, Customize 21/25/22, Map 05 and Profile, D15, D22, D24, D27 and D30 | sprite parity, capture and competition suites, scoring parity against a control, wallet and field fixes |
+| AUDIO | [Contract](audio.md) and [picks](../../design/sound-and-motion/PICKS.md), D31. Settings frames A1 to A5 approved | recording and battery comparison, permissions in the built app, haptics unchanged |
 | GEMS, SEASON_GEMS, PREMIUM, EARNED_SHOP, BILLING | Profile → wallet or Customize → shop, receipt and Account, D23–24 and D27–30 | ledger reconciliation, erasure, upgrade, refund and store sandbox where applicable |
 | TERRITORY_STYLE, MAP_EVENTS | Map 05/09, recording 10, map display, D15, D22, D24 and D26–27 | renderer, accessibility, low power, fog and dense capture |
 | BETA_ACCESS, EXPANDED_BETA, PUBLIC_READY | Existing auth, Account and all enabled journeys, D28–29 | distribution, store review, abuse isolation and recovery drills |

@@ -409,6 +409,38 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 25 December 2026 · Music and sounds picked
+
+Ismar listened on the sound board on 24 and 25 December and picked a track or sound for every place and moment ([picks](../../design/sound-and-motion/PICKS.md)). He then asked for the spec: [AUDIO](../specifications/audio.md), [change 0065](../specifications/changes/0065-audio.json). **The rules are approved and the build has started.**
+
+Decided by Ismar:
+
+- **Six tracks.** Map, campfire, market stall, peak, guild hall and tent each have their own.
+- **Closing a loop** gets a sound during a walk: "Yes we could add a sound to closing a loop."
+- **The trader** may mumble, but "I don't want it to be too loud". He is good at "Very quiet".
+- **Dropping a league** has its own sound, "just a soft step down".
+- **Kept from the suggestions:** no music while an adventure is paused, the player's own music or podcast keeps playing and ours waits, and the silent switch silences Wayborn. This closes the open questions of 21 December.
+
+Then he answered the six open points and approved the rules:
+
+1. **Repeating.** "it doesnt rest for a minute but maybe 15 or 10 seconds then it slowly starts again". A track plays twice, rests for 15 seconds and slowly comes back.
+2. **Adventures.** Music stays off in every place, the Shop too. Short sounds there still play.
+3. **The player's own music.** Short sounds still play over it.
+4. **One sound at a time.** If a goal, coins and a level-up arrive together, only the level-up is heard. "i think that is okay"
+5. **Guild leagues** use the same two sounds as a player's own.
+6. **Settings** gets a Music and a Sounds switch, both on at first, on their own Sound page. He approved the [frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) the same day.
+
+Later that day he added the new Frontier and onboarding:
+
+- **Onboarding.** "i like the night turns into morning for the onboarding". Crickets at the gate, more birds with every stop, and the Map track on the last screen. This replaces silence at sign-in.
+- **The stone giant** has sounds from real stone. The first try was made of noise: "i think we could do better". He picked the rough boulder: only stone when the giant wakes up, stone and two happy hops when you pass somebody, and breaking stone that runs into the league sound when you move up.
+- **Music in Frontier.** Up and Right stays. After every sound there it should "slowly then fade in".
+- **Gaining a place on a board** uses a part of the same stone. How long the music waits and fades are trial values.
+
+Then he asked: "will there also be sound in the customization? and opnening screens there? and changing clothes and characters". The tent got its own sounds on the board: a zipper when it opens, real cloth for clothes, snips for hair, a dab for colors, and one each for the body, the view and the unicorn. Only real doors, the stall's shutter and the tent, open with a sound.
+
+**The go to build, 25 December 2026:** "i like it and would like to start implementing the sounds". This also accepts the two sounds for gaining a place. The recording and battery test now has to pass before the release instead of before the build.
+
 ### 24 December 2026 · Streaks become a climb to the moon
 
 Ismar's idea: "by day 30 you are up on space or on the moon and you get a cool reward". He approved [the climb](../../design/places/streaks/climb/README.md) and that it replaces the cairn, before anything was built.
