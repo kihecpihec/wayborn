@@ -62,3 +62,8 @@ test("beta gives compatible updates a short launch window while production stays
   assert.equal(buildConfig(base, "beta").updates?.fallbackToCacheTimeout, 500);
   assert.equal(buildConfig(base, "production").updates?.fallbackToCacheTimeout, 0);
 });
+
+test("sound never asks for the microphone and never plays in the background (AUDIO-12)", () => {
+  const options = base.plugins.find((p: unknown) => Array.isArray(p) && p[0] === "expo-audio")[1];
+  assert.deepEqual(options, { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false });
+});

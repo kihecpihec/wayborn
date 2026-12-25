@@ -20,6 +20,7 @@ import { pieces } from "../scoreboard/giantArt";
 import { countryName } from "../scoreboard/model";
 import { roundCoins, type Board } from "../scoreboard/season";
 import type { StandingsSettings } from "../scoreboard/types";
+import { audio } from "../audio/audio";
 import { Icon, LeagueBadge, color, haptics, places } from "../ui";
 import { GuildRace, NextSeason, useSeasonState } from "./Frontier";
 import { useRead } from "./useRead";
@@ -86,6 +87,9 @@ export function FrontierScreen() {
   const guilds = useLeague(account, true, guildRead, section === "guilds" && available === true);
   const league = section === "guilds" ? guilds : player;
   const race = available === false || (!standings && league.data?.status === "disabled");
+  // The giant may have something to say once the board is here, so the music waits for it (AUDIO).
+  const loads = available === undefined || (!race && (standings ? board.kind === "loading" : league.data === undefined || league.moment === undefined));
+  useEffect(() => audio.boardLoads(loads), [loads]);
   const sheet = useSeasonSheet();
   const seasonPlaces = useRead(useCallback(() => scoreboardApi(account).seasonPlaces(section === "local" ? area : undefined), [account, area, section]));
 

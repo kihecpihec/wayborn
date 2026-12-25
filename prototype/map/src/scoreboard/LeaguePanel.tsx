@@ -9,6 +9,9 @@ import { points, type Entry } from "../competition/pieces";
 import { Emblem } from "../guild/parts";
 import type { EmblemId } from "../guild/types";
 import { PlaceNavHeader, PlaceScreen, UnderScene, type PlaceArt } from "../places/PlaceScreen";
+import { audio } from "../audio/audio";
+import { leagueSound } from "../audio/results";
+import { useSceneMoves } from "../places/Standing";
 import { AppText as T, Appear, Button, Fill, LeagueBadge, color, places, usePlaceTheme } from "../ui";
 import { aloneArt, duelArt, promotionArt, restArt } from "./GiantScene";
 import { CrownFigure, DuelWords, GiantHeader, GiantMessage, InfoButton, LoadingRows, QuietLine, RaceRow, Under, placeWords } from "./GiantPieces";
@@ -79,7 +82,25 @@ export function useLeague(account: string, guild: boolean, { value: data, reload
   }, [account, guild, data, shown]);
   const momentDone = useCallback(() => setFound((now) => now && { ...now, moment: NOTHING }), []);
   const needs = data?.status === "ok" || released;
-  return { data, guild, tier: confirmed ?? last, moment: !needs || !confirmed ? NOTHING : found?.data === data ? found.moment : undefined, momentDone, reload };
+  const moment = !needs || !confirmed ? NOTHING : found?.data === data ? found.moment : undefined;
+  useLeagueSound(shown ? data : null, guild, moment);
+  return { data, guild, tier: confirmed ?? last, moment, momentDone, reload };
+}
+
+/**
+ * A result sounds once on this phone. When the giant breaks his shell the league sound is part of that; without his movement
+ * it is heard alone.
+ */
+function useLeagueSound(data: League | null | undefined, guild: boolean, moment: Moment | undefined) {
+  const moves = useSceneMoves();
+  const shell = moment?.kind === "promoted";
+  const change = !data || !moment ? null : data.status === "released" ? leagueSound(data.tier, data.settledTier) : shell ? "league-up" : null;
+  const result = data && change ? `league ${ladderOf(guild)} ${data.status} ${data.endsAt}` : null;
+  const sound = shell && moves ? null : change;
+  useEffect(() => {
+    // Marked as heard with the shell, so its end doesn't sound again.
+    if (result) audio.playOnce(result, sound);
+  }, [result, sound]);
 }
 
 const qualifying = (data: League, guild: boolean) => {

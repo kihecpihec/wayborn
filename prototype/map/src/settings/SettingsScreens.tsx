@@ -27,6 +27,10 @@ import { BODY } from "../avatar/person";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { TRAVEL_CHOICES } from "../specialization/choices";
 import { describeLocationAccess } from "./accountIdentity";
+import audioFiles from "../../assets/audio/manifest.json";
+import { useSound } from "../audio/AudioProvider";
+import { audioCredits } from "../audio/manifest";
+import { switchesLabel } from "../audio/switches";
 import { useMapStyle } from "./MapStyle";
 import { useAccountIdentity } from "./useAccountIdentity";
 import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
@@ -50,6 +54,7 @@ export function SettingsScreen() {
   const { displayName } = useTerritoryProfile();
   const [sharing, setSharing] = React.useState<string>();
   const standings = useStandingsSummary();
+  const sound = useSound();
   useFocusEffect(useCallback(() => {
     let live = true;
     void api.sharingPrefs().then(prefs => {
@@ -60,15 +65,16 @@ export function SettingsScreen() {
       setSharing(undefined);
     };
   }, [api]));
-  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing" | "/profile/standings") => () =>
+  const open = (path: "/profile/account" | "/profile/specialization" | "/profile/location" | "/profile/map-display" | "/profile/sound" | "/profile/about" | "/profile/notifications" | "/profile/blocked" | "/profile/sharing" | "/profile/standings") => () =>
     router.push(path);
   return (
     <PushedScreen place="camp" title="Settings" testID="settings-screen" onBack={back}>
-      {/* design/places profile 24: nine rows of 68 pt from 112, on the camp's ground alone. */}
+      {/* design/places profile 24: rows of 68 pt from 112, on the camp's ground alone. Sound is design/sound-and-motion A1. */}
       <View style={styles.list}>
         <PlaceRow testID="settings-account" icon="person" title="Account" value={displayName ?? undefined} height={68} onPress={open("/profile/account")} />
         <PlaceRow testID="settings-specialization" icon="compass" title="Specialization" value={specializationLabel(specialization)} height={68} onPress={open("/profile/specialization")} />
         <PlaceRow icon="map" title="Map & display" height={68} onPress={open("/profile/map-display")} />
+        <PlaceRow testID="settings-sound" icon="sound" title="Sound" value={switchesLabel(sound)} height={68} onPress={open("/profile/sound")} />
         <PlaceRow testID="settings-sharing" icon="friends" title="Activity sharing" value={sharing} height={68} onPress={open("/profile/sharing")} />
         <PlaceRow testID="settings-standings" icon="trophy" title="Scoreboard" value={standings} height={68} onPress={open("/profile/standings")} />
         <PlaceRow testID="settings-notifications" icon="bell" title="Notifications" height={68} onPress={open("/profile/notifications")} />
@@ -228,6 +234,23 @@ export function MapDisplayScreen() {
   );
 }
 
+/** The two switches (design/sound-and-motion A2 to A5). They count at once and stay on this phone. */
+export function SoundScreen() {
+  const back = useBack();
+  const { music, sounds, change } = useSound();
+  return (
+    <PushedScreen place="camp" title="Sound" testID="sound-screen" onBack={back}>
+      <View style={styles.music}>
+        <SwitchRow testID="pref-music" title="Music" detail="Stops during adventures" value={music} onChange={(on) => change({ music: on })} />
+      </View>
+      <View style={styles.sounds}>
+        <SwitchRow level testID="pref-sounds" title="Sounds" value={sounds} onChange={(on) => change({ sounds: on })} />
+      </View>
+      <AppText variant="introNote" tone="textSecondary" style={styles.silent}>Silent mode mutes both.</AppText>
+    </PushedScreen>
+  );
+}
+
 const links = {
   osm: "https://www.openstreetmap.org/copyright",
   openFreeMap: "https://openfreemap.org/",
@@ -243,6 +266,9 @@ const LICENCES = [
   ["React Native and Expo", "MIT"],
   ["Supabase client", "MIT"],
 ] as const;
+
+const TRACKS = audioFiles.filter(({ kind, licence }) => kind === "music" && licence !== "Own work");
+const RECORDINGS = audioCredits(audioFiles.filter(({ kind }) => kind !== "music")).map(({ author }) => author);
 
 export function AboutScreen() {
   const back = useBack();
@@ -263,6 +289,18 @@ export function AboutScreen() {
       <View style={styles.licences}>
         {LICENCES.map(([name, licence]) => <FactRow key={name} height={50} label={name} value={licence} valueTone="textSecondary" />)}
       </View>
+      <View style={styles.licenceHead}>
+        <BlockHead title="Music" />
+      </View>
+      <View style={styles.licences} testID="music-credits">
+        {TRACKS.map(({ title, author }) => <FactRow key={title} height={50} label={title} value={author} valueTone="textSecondary" />)}
+      </View>
+      <View style={styles.licenceHead}>
+        <BlockHead title="Sounds" />
+      </View>
+      <AppText variant="introNote" tone="textSecondary" style={styles.recordings} testID="sound-credits">
+        {`With recordings by ${RECORDINGS.slice(0, -1).join(", ")} and ${RECORDINGS.at(-1)}. All music and recordings are CC0.`}
+      </AppText>
       {version && <AppText variant="caption" tone="textTertiary" align="center" style={styles.version}>{`Wayborn version ${version}`}</AppText>}
     </PushedScreen>
   );
@@ -300,6 +338,10 @@ const styles = StyleSheet.create({
   styles: { flexDirection: "row", gap: 10, marginTop: 16 },
   territoryHead: { marginTop: 42, marginLeft: 2 },
   guildLayer: { marginTop: 23 },
+  music: { marginTop: 10 },
+  sounds: { marginTop: 14 },
+  silent: { marginTop: 17, marginLeft: 3, lineHeight: 24 },
+  recordings: { marginTop: 9, marginLeft: 2, lineHeight: 20 },
   dataHead: { marginTop: 15, marginLeft: 2 },
   dataRows: { marginTop: 3, gap: 1 },
   licenceHead: { marginTop: 14, marginLeft: 2 },

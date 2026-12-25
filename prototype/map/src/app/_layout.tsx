@@ -5,6 +5,7 @@ import { StartupScreen } from "../entry/StartupScreen";
 import { OpeningWayborn } from "../entry/EntryScreens";
 import { TestSafeArea, testHoldsStartup } from "../entry/TestSafeArea";
 import { AppFonts } from "../ui/AppFonts";
+import { AudioProvider } from "../audio/AudioProvider";
 // Conditional entry points keep the review tools out of ordinary builds.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const ComponentShowcase = __DEV__ && process.env.EXPO_PUBLIC_UI_SHOWCASE === "1" ? require("../ui/ComponentShowcase").default : null;
@@ -43,6 +44,14 @@ export default function Layout() {
  */
 function RootNavigator() {
   const auth = useAuthSession();
+  return (
+    <AudioProvider accountId={auth.accountId} entry={auth.status === "loading" ? "opening" : auth.status === "signedOut" ? "gate" : auth.onboardingStep === null ? "world" : "road"}>
+      <Screens auth={auth} />
+    </AudioProvider>
+  );
+}
+
+function Screens({ auth }: { auth: ReturnType<typeof useAuthSession> }) {
   // Only at startup: the saved session and its onboarding progress are being read.
   if (auth.status === "loading" || testHoldsStartup()) return <StartupScreen />;
   // A07 on the web, until the session from Google's return arrives (or the error notice).

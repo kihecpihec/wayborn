@@ -10,6 +10,8 @@ import { at } from "../places/Camp";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { Standing, useBeat, useSceneMoves } from "../places/Standing";
+import { audio } from "../audio/audio";
+import type { SoundId } from "../audio/catalog";
 import { haptics, places } from "../ui";
 import {
   FALL_FRAMES, FALL_FRAME_MS, GAIN_MS, GIANT_HEADER, HANDS, MIDDLE, PALMS, PASS_MS, PERSON_CELL, PROMOTION, ROWS, WAKE,
@@ -44,6 +46,15 @@ function useTimeline(total: number, moves: boolean): number {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a scene plays once, when it appears
   }, []);
   return ms;
+}
+
+/** His sound belongs to the movement: it starts with it, and goes when the picture does. Without movement there is none. */
+function useGiantSound(id: SoundId | null, moving: boolean) {
+  const [sound] = useState(moving ? id : null);
+  useEffect(() => {
+    if (sound) audio.play(sound);
+  }, [sound]);
+  useEffect(() => (sound && moving ? () => audio.silence(sound) : undefined), [sound, moving]);
 }
 
 /** A layer at drawn pixels. */
@@ -115,6 +126,7 @@ function Board({ giant, players, arrival, asleep }: { giant: GiantId; players: r
   const beat = useBeat(moving);
   const ms = useTimeline(players ? lasts(arrival) : 0, moving);
   const place = (players?.findIndex(({ mine }) => mine) ?? -1) + 1;
+  useGiantSound(!players ? null : arrival === "wakes" ? "giant-wakes" : arrival !== "gained" ? null : place === 1 ? "giant-first" : "giant-lifts", moving);
   const pose: Pose = !players ? { face: asleep ? "asleep" : "awake", left: null, right: null, first: null, crown: null }
     : arrival === "wakes" ? wakeAt(ms) : arrival === "gained" ? gainAt(place, ms) : { face: "up", ...still };
   const settled = ms >= lasts(arrival);
@@ -189,6 +201,7 @@ function DuelScene({ tier, me, other, ahead, passed }: { tier: LeagueTierId; me:
   const beat = useBeat(moving);
   const ms = useTimeline(passed ? PASS_MS : 0, moving);
   const pass = passed ? passAt(ms) : null;
+  useGiantSound(passed ? "giant-passes" : null, moving);
   const settled = !passed || ms >= PASS_MS;
   const { high, low } = PALMS;
   // While you pass, both hands still start where they were.
@@ -252,6 +265,8 @@ function Promoted({ from, to, held, onDone }: { from: LeagueTierId; to: LeagueTi
   const { shell, cracks, shakes, face, hop } = promotionAt(ms);
   const broken = !shell;
   const over = ms >= PROMOTION.done;
+  // The breaking shell ends in the league sound. Without the movement only that is heard (LeaguePanel).
+  useGiantSound("giant-breaks", moving);
   useEffect(() => {
     if (broken) haptics.confirmed();
   }, [broken]);

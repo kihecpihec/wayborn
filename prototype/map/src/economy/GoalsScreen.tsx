@@ -8,6 +8,7 @@ import { LivingPet } from "../pets/PetArt";
 import { EDGE_WIDTH, pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, useLargeText, useSceneScale, type HeaderAction, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { outingLabel } from "../activityMode";
+import { audio } from "../audio/audio";
 import { AppText, Icon, ModeArt, Segmented, Appear, color, places } from "../ui";
 import { MasterySection, TrialsSection, crossroads, objectiveRoute, trialsCave } from "../progression/MasteryScreens";
 import { objective } from "../progression/model";
@@ -135,7 +136,10 @@ function Notes() {
   const held = current && !ready.some((card) => goalKey(card) === goalKey(current.card)) ? current : null;
   const finished = held ? [...ready, held.card].sort((a, b) => a.window.claimUntil - b.window.claimUntil) : ready;
   const stubs = collected.filter((card) => !held || goalKey(card) !== goalKey(held.card));
-  const open = ({ goal, window }: GoalCard) => router.push(`/goals/${goal.id}?window=${window.start}`);
+  const open = ({ goal, window }: GoalCard) => {
+    audio.play("note-unpinned");
+    router.push(`/goals/${goal.id}?window=${window.start}`);
+  };
   const stale = economy.status === "offline";
   const first = stale ? undefined : finished.length ? styles.firstReady : rows[0]?.length === 2 ? styles.firstNotes : undefined;
   return (
@@ -152,7 +156,10 @@ function Notes() {
         <NoteRow key={row.map((note) => (note.type === "goal" ? goalKey(note.card) : "pinned")).join()}>
           {row.map((note) => note.type === "goal"
             ? <GoalNote key={goalKey(note.card)} card={note.card} now={now} wide={row.length === 1} onOpen={() => open(note.card)} />
-            : pinned ? <PinnedNote key="pinned" item={pinned} wide={row.length === 1} onOpen={() => router.push(objectiveRoute(pinned))} /> : null)}
+            : pinned ? <PinnedNote key="pinned" item={pinned} wide={row.length === 1} onOpen={() => {
+                audio.play("note-unpinned");
+                router.push(objectiveRoute(pinned));
+              }} /> : null)}
         </NoteRow>
       ))}
       {stubs.length ? (

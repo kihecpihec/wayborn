@@ -6,6 +6,7 @@ import { guildScenarios, exerciseGuild } from "./exerciseGuild.ts";
 import { competitionScenarios, exerciseCompetition } from "./exerciseCompetition.ts";
 import { exerciseScoreboard, scoreboardScenarios } from "./exerciseScoreboard.ts";
 import { exercisePets, petScenarios } from "./exercisePets.ts";
+import { audioScenarios } from "./exerciseAudio.ts";
 import { exerciseRetention, retentionScenarios } from "./exerciseRetention.ts";
 import { exerciseProgression, progressionScenarios } from "./exerciseProgression.ts";
 import * as continuity from "./exerciseContinuity.ts";
@@ -283,6 +284,9 @@ for (const id of progressionScenarios) executable[id] = exerciseProgression;
 // PETS, PET_CAPTURE and PET_GROWTH: pets.suite.ts switches them on and off itself. PETS-03 and PET_CAPTURE-10 await phones.
 for (const id of petScenarios) executable[id] = exercisePets;
 for (const id of ["PET_CAPTURE-09", "PET_CAPTURE-17"]) executable[id] = browserCase(id);
+// AUDIO: the rules of who is heard, and what the running app plays. The phone scenarios (04 to 06, 12, 15, 16) await phones.
+for (const [id, run] of Object.entries(audioScenarios)) executable[id] = run;
+for (const id of ["AUDIO-01", "AUDIO-03", "AUDIO-07", "AUDIO-10", "AUDIO-14", "AUDIO-17", "AUDIO-19", "AUDIO-20", "AUDIO-21"]) executable[id] = browserCase(id);
 for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "COSMETIC-13", "COSMETIC-14", "COSMETIC-15", "COSMETIC-27", "COSMETIC-28", "COSMETIC-29", "COSMETIC-31", "GOALS-05", "GOALS-09"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 item 7 as amended on 24 December 2026).
 executable["PROGRESS-03"] = () => {
@@ -383,7 +387,7 @@ for (const id of [
 }
 
 // These scenarios need both the model or backend and the rendered behavior.
-for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17", "TEAM-19"]) {
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17", "TEAM-19", "AUDIO-18"]) {
   const browser = browserCase(id);
   const model = executable[id];
   executable[id] = async (scenario) => {

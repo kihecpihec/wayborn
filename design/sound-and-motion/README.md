@@ -20,6 +20,10 @@ Approved by Ismar on 25 December 2026. Editable in [Sound.fig](Sound.fig). Drawn
 
 The Sound row says "On", "Sounds only", "Music only" or "Off". The page needs no loading, error or offline state, because the switches live on the phone.
 
+Built on `t3/audio`. Each frame beside the app in an Android emulator, with Android's own switches, arrow and tab bar:
+
+![A1, A2, A3 and A5, each next to the built page](review/built-android.png)
+
 ## 1 · Shopkeeper (SK)
 
 A pixel character who runs the existing Shop (`/profile/customize` → shop). The keeper is part of the shop, not a banner. The shop keeps one obvious action per item, fixed prices and the existing try-on, purchase confirmation and Owned states. No spins, wheels, mystery items or timers.

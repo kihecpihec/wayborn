@@ -23,6 +23,8 @@ import { GearArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale } from "../places/PlaceScreen";
 import { mirrorCloseArt, tentCloseArt } from "../places/Tent";
+import { audio } from "../audio/audio";
+import type { SoundId } from "../audio/catalog";
 import { AppText, Button, Capsule, Icon, InfoNotice, Segmented, Swatch, Appear, Pop, Rule, Tap, color, haptics, placeThemes } from "../ui";
 import { BackdropSection, ownsBackdrop } from "./BackdropSection";
 import { knownBackdrop } from "../showcase/CharacterShowcase";
@@ -99,7 +101,10 @@ export function CustomizeScreen() {
   // A server from before the separate pieces has no pants or shoes.
   const slots = SLOTS.filter((value) => (value !== "pants" && value !== "shoes") || catalog.some((item) => item.slot === value));
 
-  const choose = <K extends keyof Avatar>(key: K, value: Avatar[K]) => {
+  // The tent opens with a sound of its own, and every new choice answers the tap (AUDIO).
+  useEffect(() => audio.play("tent-opens"), []);
+  const choose = <K extends keyof Character>(key: K, value: Avatar[K]) => {
+    if (preview[key] !== value) audio.play(CHOICE_SOUNDS[key]);
     setError(null);
     setJustSaved(false);
     setChanges((current) => ({ ...current, [key]: value }));
@@ -108,6 +113,7 @@ export function CustomizeScreen() {
     const back = [shirt, saved.outfit].find((id) => id && !isOnePiece(id)) ?? DEFAULT_LOOK.outfit;
     // Here a shirt is only a shirt; the Shop puts on the whole outfit.
     const { head, outfit, pants, shoes, pack } = gear === "outfit" ? { ...preview, outfit: itemId } : putOn(preview, { slot: gear, itemId }, back);
+    if (!sameLook({ ...preview, head, outfit, pants, shoes, pack }, preview)) audio.play(WEAR_SOUNDS[gear]);
     if (outfit !== preview.outfit && !isOnePiece(preview.outfit)) setShirt(preview.outfit);
     setError(null);
     setJustSaved(false);
@@ -133,6 +139,7 @@ export function CustomizeScreen() {
   };
   const choosePet = (pet: PetId | null) => {
     haptics.selection();
+    if (pet && pet !== shownPet) audio.play("pet-joins");
     setError(null);
     setJustSaved(false);
     setPetChoice(pet);
@@ -152,15 +159,18 @@ export function CustomizeScreen() {
       setScene(null);
       if (petChanged && petResult?.status !== "ok") {
         haptics.failure();
+        audio.play("not-now");
         setError(petResult?.status === "conflict" ? PET_CONFLICT : PET_OFFLINE);
         return;
       }
       haptics.confirmed();
+      audio.play("wear-it");
       setPetChoice(undefined);
       setJustSaved(true);
       return;
     }
     haptics.failure();
+    audio.play("not-now");
     setError(
       result
         ? result.status === "invalid_character"
@@ -273,6 +283,7 @@ export function CustomizeScreen() {
               saved={savedScene}
               shown={shownScene}
               onShow={(id) => {
+                if (id !== shownScene) audio.play("new-backdrop");
                 setError(null);
                 setJustSaved(false);
                 setScene(id);
@@ -488,6 +499,12 @@ function ItemTile({ testID, name, label, chosen, mark, onPress, children }: {
   );
 }
 
+/** What another one of each sounds like. */
+const WEAR_SOUNDS: Record<CosmeticSlot, SoundId> = { head: "wear-hat", outfit: "wear-outfit", pants: "wear-outfit", shoes: "wear-outfit", pack: "wear-pack" };
+const CHOICE_SOUNDS: Record<keyof Character, SoundId> = {
+  base: "new-body", hair: "new-hair", facialHair: "new-hair",
+  skin: "new-color", hairColour: "new-color", eyes: "new-color", face: "new-color", detail: "new-color",
+};
 const PET_OFFLINE = "Your unicorn’s place hasn’t changed. Reconnect and try again.";
 const PET_CONFLICT = "Your pet was changed on another phone. Try again to use this choice.";
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";

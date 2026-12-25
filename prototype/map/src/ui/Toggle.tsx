@@ -33,21 +33,23 @@ export function Toggle({ value, onChange, label, testID, disabled }: {
 }
 
 /** A titled switch (design/journeys 62, K03): Signika Bold 16 in a 28 pt line, an optional note under it. */
-export function SwitchRow({ title, detail, value, onChange, testID, disabled }: {
+/** `level`: a row without a detail has its title and switch on one line (design/sound-and-motion A2). */
+export function SwitchRow({ title, detail, value, onChange, testID, disabled, level = false }: {
   title: string;
   detail?: string;
   value: boolean;
   onChange: (on: boolean) => void;
   testID?: string;
   disabled?: boolean;
+  level?: boolean;
 }) {
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, level && styles.level]}>
       <View style={styles.text}>
         <AppText variant="rowLabel" style={styles.title}>{title}</AppText>
         {detail ? <AppText variant="introNote" tone="textSecondary" style={styles.detail}>{detail}</AppText> : null}
       </View>
-      <View style={styles.switch}>
+      <View style={level ? null : styles.switch}>
         <Toggle value={value} onChange={onChange} label={title} testID={testID} disabled={disabled} />
       </View>
     </View>
@@ -64,6 +66,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   // design/journeys 62: the title at the row's top, its switch 8 pt lower; 3 pt in from the column.
   row: { flexDirection: "row", alignItems: "flex-start", paddingLeft: 3, paddingRight: 4 },
+  level: { alignItems: "center" },
   text: { flex: 1 },
   title: { lineHeight: 28 },
   detail: { lineHeight: 24 },
