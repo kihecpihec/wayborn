@@ -2,25 +2,43 @@
 
 Contract `audio-v1` for [AUDIO](FEATURES.md). **Rules and [Settings frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) approved by Ismar on 25 December 2026. Nothing is built.** The tracks and sounds are Ismar's [picks](../../design/sound-and-motion/PICKS.md) of 24 and 25 December 2026. The [decision entry](../decisions/next.md) has his answers.
 
-Every place has its own music. The walk is quiet. Small sounds mark the moments that matter.
+Every place has its own music. The walk is quiet. Small sounds mark the moments that matter. The stone giant needs the new Frontier first (PR #113, change 0063).
 
 ## Music
 
 | Place | Screens | Track |
 | --- | --- | --- |
-| Map | Idle Map, Goals, onboarding after sign-in | SNES RPG Overworld |
+| Map | Idle Map, Goals, the last onboarding screen | SNES RPG Overworld |
 | Campfire | Activity, and an adventure's result | Hush Hamlet, over a crackling fire |
 | Market stall | Shop, Coins | Welcome to the Item Shop |
-| Peak | Frontier | Up and Right |
+| The stone giant | Frontier | Up and Right |
 | Guild hall | Guild | Home Town |
 | Tent | Profile, Customize, Collection, the unicorn's page | Childhood Friends |
 
-Sign-in is silent. Sheets, Settings, the inbox and any screen not listed keep the music of the place they were opened from.
+Sheets, Settings, the inbox and any screen not listed keep the music of the place they were opened from.
 
 - **During an adventure there is no music anywhere in the app.** It fades out over 1.6 seconds when the player taps Play and stays off while Wayborn looks for GPS, records, is paused or was interrupted. It comes back when the adventure is finished or discarded.
 - **Repeating.** A track plays twice, rests for 15 seconds, then slowly comes back over 4 seconds and plays twice again. The campfire keeps crackling during the rest. *The 4 seconds are a trial value.*
+- **In Frontier the music comes after the sound.** While the giant or a league result sounds, Up and Right is silent. When the sound has ended, it slowly comes in over 4 seconds. Opening Frontier works the same way: the giant wakes up first, then the music starts. While a board loads, the music waits for up to 3 seconds, so it doesn't start just to stop again. If nothing sounds, it starts as in any other place. If it was already playing, it fades out over 0.3 seconds and later continues where it stopped. *The seconds are trial values.*
 - **Changing places.** The old track fades out and the new one fades in over 0.7 seconds, once the player has stayed for one second. Back within five minutes, a track continues where it stopped. *Trial values.*
-- **Big moments.** The music drops to a quarter of its volume while a level-up or a league result sounds.
+- **Big moments.** The music drops to a quarter of its volume while a level-up sounds, or a league result opened outside Frontier.
+
+### Onboarding: night turns into morning
+
+Two quiet loops change places along the road. There is no music until the last screen.
+
+| Screen | Night: crickets, a distant owl | Morning: birds |
+| --- | --- | --- |
+| Welcome and every sign-in screen | 100% | 0% |
+| Your name | 85% | 5% |
+| How you travel | 60% | 25% |
+| Find yourself | 32% | 55% |
+| Where you play | 12% | 85% |
+| Morning | 0% | 100% |
+
+- They cross over in 1.4 seconds, while the road moves. *Trial values.*
+- **On the morning screen the Map track fades in** over 4 seconds and carries on into the Map without starting again. The birds fade out when the player enters the world.
+- **The Music switch controls these loops**, and they follow the same rules for the phone as the music. While nobody is signed in, the switches as last used on this phone apply. On a new phone both are on.
 
 ## Sounds
 
@@ -44,15 +62,22 @@ Each sound plays when the event really happens, never on a tap that is still wai
 | You take a note off the board | A goal opens from the notice board | `note-unpinned` |
 | A goal is done, you collect coins | The server confirmed the collected goal. Coins follow only if there are any. | `goal-stamped`, `coins-collected` |
 | You level up | The reward screen shows a new level | `level-up` |
-| Your league goes up | The player first opens a round result that says "Promoted to …" | `league-up` |
+| The road moves on | In onboarding, the player walks to the next stop | `road-steps` |
+| The giant wakes up | He lifts the first three on a scoreboard. Once for each board after the app opens, as his animation. | `giant-wakes` |
+| You gain a place on a board | The arm that lifts you to second or third place comes up again, or you land on his head as first | `giant-lifts`, `giant-first` |
+| You pass somebody in your league | His hands change height and you hop twice | `giant-passes` |
+| You move up a league | The giant's old shell cracks and breaks. The league sound is part of it and ends as he opens his eyes. | `giant-breaks` |
+| Your league goes up, without the breaking shell | The player first opens a round result that says "Promoted to …" somewhere else, or with Reduce Motion | `league-up` |
 | You drop a league | The player first opens a round result that says "Moved down to …" | `league-down` |
 | The unicorn speaks | Its bubble opens and no other sound is playing | `voice-unicorn` |
 
-The player's own character has no voice. A round result that says "Stayed in …" or "weren't placed" is silent. Guild league results use the same two sounds.
+The player's own character has no voice. A round result that says "Stayed in …" or "weren't placed" is silent. Guild leagues use the same sounds. A promotion sounds once, with the breaking shell or without it, never both.
+
+**The giant's sounds belong to his pictures.** They start with the animation, at the times in `scoreboard/giant.ts`. If the player leaves, they fade out with it over 0.3 seconds. If a sound isn't ready when the animation starts, it is skipped. With Reduce Motion he doesn't move and makes no sound, and onboarding has no footsteps.
 
 **Silent on purpose.** Each discovered place, every estimate, tabs, switches and lists keep the vibration they have or stay as they are. So do rewards without a picked sound: mastery, achievements, new gear, the unicorn growing and a new season.
 
-**One at a time.** Two sounds never play over each other. If they arrive together, the first one in this order plays and the others are dropped: league, level-up, fog, goal and coins, the unicorn, everything else. Goal and coins count as one. A voice waits for the sound before it and is dropped when its bubble has gone.
+**One at a time.** Two sounds never play over each other. If they arrive together, the first one in this order plays and the others are dropped: league, level-up, fog, goal and coins, the unicorn, the giant, everything else. The breaking shell counts as league. Goal and coins count as one. A voice waits for the sound before it and is dropped when its bubble has gone.
 
 **Once.** A reward sound plays the first time its result is shown on this phone. Opening the result again, restarting, a second answer or a retry stays silent.
 
@@ -76,18 +101,22 @@ Start values, measured from the board at its default sliders. Check them on a ph
 | Music | -23 LUFS, campfire -25 |
 | Sounds | -16.5 dB, loudest 120 ms |
 | Dropping a league | -19.5 dB |
+| The breaking shell | -17.5 dB for the stone, without the bass under 250 Hz |
+| The giant's other sounds | -21 to -23 dB, measured the same way |
+| Footsteps in onboarding | -27 dB |
+| Night and morning, at 100% | -31 and -30 LUFS |
 | The unicorn's voice | -20 dB |
 | The trader's voice | -30 dB |
 
 ## Files
 
-All audio ships inside the app, at most 10 MB together. A manifest beside the files names each one's source page, author, licence, changes and checksum. A file without a complete row fails the checks. Only the team's own audio, CC0 or CC BY is allowed. "Map data and licences" in Settings credits the authors, also where CC0 does not ask for it.
+All audio ships inside the app, at most 10 MB together. The picks take 10.9 MB as they are on the board, so the music is stored at 96 instead of 128 kbit/s, about 8 MB in all. A manifest beside the files names each one's source page, author, licence, changes and checksum. A file without a complete row fails the checks. Only the team's own audio, CC0 or CC BY is allowed. "Map data and licences" in Settings credits the authors, also where CC0 does not ask for it.
 
 Before a public release someone who knows Chrono Trigger listens to SNES RPG Overworld once. If they recognize a melody, Grasslands (Juhani Junkala, CC0) takes its place.
 
 ## Building it
 
-Targets under `prototype/map/src`: a new `audio/` folder with one provider above the tabs, `ui/haptics.ts` and its callers, `WalkSession.tsx` for the adventure's phase, and `settings/`. No server change, no migration and no new data about the player.
+Targets under `prototype/map/src`: a new `audio/` folder with one provider above the tabs, `ui/haptics.ts` and its callers, `WalkSession.tsx` for the adventure's phase, `scoreboard/GiantScene.tsx`, `entry/Road.tsx` and the sign-in screens, and `settings/`. No server change, no migration and no new data about the player.
 
 - **`expo-audio` is a new native module.** It needs a new build for TestFlight. An over-the-air update can't deliver it, and builds without it keep working because updates only reach the same native runtime.
 - **Its defaults ask for too much.** Set `microphonePermission` and `recordAudioAndroid` to `false` and `enableBackgroundPlayback` to `false`. Wayborn must not ask for the microphone or play in the background.
@@ -97,4 +126,4 @@ Targets under `prototype/map/src`: a new `audio/` folder with one provider above
 
 ## Before anyone builds
 
-Hanan reviews the recording and battery test (AUDIO-12). Only the approved Settings frames change, no other screen.
+The stone giant is on `dev`, and Hanan reviews the recording and battery test (AUDIO-12). Only the approved Settings frames change, no other screen.

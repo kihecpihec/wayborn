@@ -393,6 +393,13 @@ Then he answered the six open points and approved the rules:
 5. **Guild leagues** use the same two sounds as a player's own.
 6. **Settings** gets a Music and a Sounds switch, both on at first, on their own Sound page. He approved the [frames](../../design/sound-and-motion/README.md#sound-in-settings--approved) the same day.
 
+Later that day he added the new Frontier and onboarding:
+
+- **Onboarding.** "i like the night turns into morning for the onboarding". Crickets at the gate, more birds with every stop, and the Map track on the last screen. This replaces silence at sign-in.
+- **The stone giant** has sounds from real stone. The first try was made of noise: "i think we could do better". He picked the rough boulder: only stone when the giant wakes up, stone and two happy hops when you pass somebody, and breaking stone that runs into the league sound when you move up.
+- **Music in Frontier.** Up and Right stays. After every sound there it should "slowly then fade in".
+- **Not heard by him yet:** gaining a place on a board, which uses a part of the same stone. How long the music waits and fades are trial values.
+
 ### 24 December 2026 · Streaks become a climb to the moon
 
 Ismar's idea: "by day 30 you are up on space or on the moon and you get a cool reward". He approved [the climb](../../design/places/streaks/climb/README.md) and that it replaces the cairn, before anything was built.

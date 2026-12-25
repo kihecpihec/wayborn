@@ -1633,9 +1633,12 @@ Goal: Give every place its own music and mark confirmed moments with small sound
 
 Rules:
 
-- Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and approved there by Ismar on 25 December 2026, with the Settings frames. Not implemented. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx and settings/. No server change, migration or new player data.
-- Six places have one approved track each: Map, campfire, market stall, peak, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.
+- Written from the picks of 24 and 25 December 2026 in [D31](../decisions/next.md) and approved there by Ismar on 25 December 2026, with the Settings frames. Not implemented. Apply the [delivery contract](delivery.md) and [audio-v1](audio.md), which owns the tables of tracks, moments and levels. Targets under prototype/map/src unless qualified — a new audio/ folder, ui/haptics.ts and its callers, WalkSession.tsx, scoreboard/GiantScene.tsx, entry/Road.tsx, the sign-in screens and settings/. No server change, migration or new player data.
+- Six places have one approved track each: Map, campfire, market stall, Frontier's stone giant, guild hall and tent. No music plays in any place from the moment an adventure starts to look for GPS until it is finished or discarded, also while it is paused or interrupted.
 - A track plays twice, rests for 15 seconds and slowly comes back. Trial values: it comes back over 4 seconds. A new place starts after one second there. Back within five minutes a track continues where it stopped.
+- In Frontier the music comes after the sound: Up and Right is silent while the giant or a league result sounds and slowly comes in afterwards, also when Frontier opens and he wakes up first. Trial value: 4 seconds.
+- Onboarding goes from night to morning. Welcome and sign-in have only quiet crickets and an owl, birds take over stop by stop, and the Map track fades in on the last screen and carries on into the Map.
+- The giant sounds only with his animation (SCOREBOARD, change 0063): waking up once for each board after the app opens, gaining a place, passing somebody, and breaking his shell, which ends in the promotion sound. A promotion sounds once, with the shell or without it. With Reduce Motion he and the onboarding road are silent, and a promotion plays only its league sound.
 - Reward sounds wait for the server's confirmation and play the first time that result is shown on this phone. Estimates, retries, repeated answers, reopened results and restarts are silent. Closing a loop is the one local moment on a walk with its own sound, together with today's vibration, and it promises no reward.
 - One sound at a time, by the order in audio.md. The trader speaks only when he greets the player and after a purchase, at -30 dB. The player's character has no voice. Discovered places, tabs, switches and lists have no sound.
 - Two switches in Settings, Music and Sounds, both on at first, kept on the phone for each account. They sit on a Sound page, as in the approved frames A1 to A5 in design/sound-and-motion. Vibrations do not depend on them.
@@ -1645,7 +1648,7 @@ Rules:
 
 End result: Each place is recognizable by its music, walks stay quiet, and every confirmed moment sounds exactly once.
 
-Dependencies: BACKGROUND, WALLET, GOALS, PROGRESSION, LEAGUES, PET_CAPTURE.
+Dependencies: BACKGROUND, WALLET, GOALS, PROGRESSION, LEAGUES, PET_CAPTURE, SCOREBOARD.
 
 Acceptance scenarios:
 
@@ -1665,6 +1668,10 @@ Acceptance scenarios:
 - **AUDIO-14** (ui): Given a missing audio file and an audio system that refuses to start; when the player starts, finishes and submits an adventure and buys an item; then every action completes in silence without a delay or a message.
 - **AUDIO-15** (device): Given music playing on headphones; when a call arrives and ends, then the headphones are unplugged; then the music pauses for the call and does not play from the speaker after unplugging.
 - **AUDIO-16** (device): Given VoiceOver on in the stall and on the unicorn's sheet; when the trader greets the player and the unicorn returns; then no voice sounds play and the same words are read from the screen.
+- **AUDIO-17** (ui): Given Frontier opened for the first time since the app started, with three players on the board; when the giant wakes up, the player visits the Shop and comes back; then his stone sounds once and together with the animation, Up and Right starts only after it and fades in over 4 seconds, and the return plays the music without his sound.
+- **AUDIO-18** (domain): Given a league in which the player passes somebody and later moves from Silver to Gold; when Frontier shows both, then the same result is opened again from the inbox; then passing sounds once, the breaking shell ends in one promotion sound, the music is silent during each and fades in after it, and the second opening is silent.
+- **AUDIO-19** (ui): Given Reduce Motion on, a new player and a promotion; when the player goes through onboarding and later opens the promotion in Frontier; then no footsteps and no stone sound, the promotion plays its league sound once and night still turns into morning.
+- **AUDIO-20** (ui): Given a new player on Welcome; when they sign in with email, walk all stops and enter the world; then only the night loop plays until the first stop, each of the five walks has footsteps, the birds get louder at every stop, and the Map track starts on the morning screen and continues on the Map without starting again.
 
 ## GEMS: Gem balances and ledger
 

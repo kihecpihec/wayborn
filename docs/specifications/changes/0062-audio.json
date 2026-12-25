@@ -3,9 +3,9 @@
     {
       "feature": "AUDIO",
       "before": null,
-      "after": "5a2504c8025347d6e94481e66fb57a5397b9058a0af4d731ac8ef2c4ebacb7d5",
-      "rationale": "Ismar, 24 and 25 December 2026: picked the music and sounds on the sound board, added a sound for closing a loop and for dropping a league, asked for this spec and approved its rules with a 15-second rest instead of a minute.",
-      "impact": "New ID with 16 cases, planned only. No existing feature, expectation or status changes. Nothing is built and no dependency is added.",
+      "after": "215821a9ffea5075c98c76178c86806c7f54f589c8ab808e2fd741ed98467ec6",
+      "rationale": "Ismar, 24 and 25 December 2026: picked the music and sounds on the sound board, added a sound for closing a loop and for dropping a league, asked for this spec and approved its rules with a 15-second rest instead of a minute. On 25 December he added onboarding from night to morning and the sounds of Frontier's stone giant, with the music fading in after them.",
+      "impact": "New ID with 20 cases, planned only. No existing feature, expectation or status changes. Nothing is built and no dependency is added.",
       "review": "Ismar approved the Settings frames on 25 December 2026. Check that a walk stays free of music in every state, that reward sounds wait for the server and that the player's own audio is never touched."
     }
   ]

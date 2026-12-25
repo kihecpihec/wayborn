@@ -755,7 +755,7 @@
       ]
     },
     "AUDIO": {
-      "digest": "5a2504c8025347d6e94481e66fb57a5397b9058a0af4d731ac8ef2c4ebacb7d5",
+      "digest": "215821a9ffea5075c98c76178c86806c7f54f589c8ab808e2fd741ed98467ec6",
       "status": "planned",
       "scenarios": [
         "AUDIO-01",
@@ -773,7 +773,11 @@
         "AUDIO-13",
         "AUDIO-14",
         "AUDIO-15",
-        "AUDIO-16"
+        "AUDIO-16",
+        "AUDIO-17",
+        "AUDIO-18",
+        "AUDIO-19",
+        "AUDIO-20"
       ]
     },
     "GEMS": {

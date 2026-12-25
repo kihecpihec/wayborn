@@ -97,3 +97,27 @@ pebbles=[(.05+i*.09+rng.uniform(0,.03),.16-.012*i,noise(.05,700,3200-180*i,.014)
 steps=[(0,'G4'),(.24,'E4'),(.48,'D4')]
 save('league-down',mix(*pebbles,*[(s,.5,tone(hz(n),.34,'tri',.2,a=.008)) for s,n in steps],*chord(['C4','E4'],.76,1.1,'tri',.34,.5),(.76,.45,tone(hz('C3'),1.0,'tri',.5,a=.01)),verb=.25))
 save('league-down-hopeful',mix(*pebbles,*[(s,.5,tone(hz(n),.34,'tri',.2,a=.008)) for s,n in steps],(.76,.5,tone(hz('C4'),.6,'tri',.35,a=.008)),(.76,.4,tone(hz('C3'),1.6,'tri',.7,a=.01)),(1.30,.42,tone(hz('G4'),.3,'tri',.18)),(1.50,.42,tone(hz('C5'),1.0,'tri',.4)),(1.50,.22,tone(hz('E5'),1.0,'bell',.35)),verb=.28,tail=.5))
+# Onboarding: night turns into morning. The state below is only where the random numbers stood when Ismar heard these.
+rng=np.random.default_rng(); rng.bit_generator.state={"bit_generator": "PCG64", "state": {"state": 215455076802347572539511242201381922450, "inc": 18438579778062455872196599375400725907}, "has_uint32": 0, "uinteger": 0}
+# The road: six steps in the 1.2 seconds between two stops
+save('road-steps',mix(*[(.08+i*.19,.75 if i%2 else .6,noise(.075,260,1900 if i%2 else 1500,.018,a=.004)) for i in range(6)],*[(.08+i*.19,.4,tone(105,.07,'sin',.02,slide=70)) for i in range(6)],verb=.06,tail=.1))
+# Night and morning loop over 16 seconds; what crosses the end comes back at the start
+L=SR*16; x=np.arange(L)/L
+air=lambda c,w,a:shaped(L,lambda F:np.exp(-((np.log2(np.maximum(F,1)/c))**2)/w))*a
+night=air(240,1.2,.028)*(.7+.3*np.sin(2*np.pi*2*x))+air(700,.5,.006)
+for f,every,g,off in((4150,1.0,.050,.1),(4620,1.6,.028,.55),(3680,2.0,.022,1.2)):      # three crickets, each with its own beat
+    for j in range(int(16/every)):
+        if rng.random()<.12: continue
+        s=off+j*every+rng.uniform(-.03,.03)
+        for q in range(4): wrap(L,s%16+q*.047,tone(f*rng.uniform(.995,1.005),.034,'sin',.016,a=.006)*g,night)
+for s in(5.2,12.9): # an owl, far away
+    for q,(o,d) in enumerate(((0,.2),(.36,.12),(.55,.42))): wrap(L,s+o,tone(392,d,'sin',None,a=.05,slide=360)*np.minimum(1,np.linspace(6,0,len(t(d))))*.030,night)
+save('road-night',night,.45)
+day=air(420,1.4,.016)*(.7+.3*np.sin(2*np.pi*x+1))+air(2600,1.,.003)
+def bird(s,kind,f,g):
+    if kind=='tit':   ev=[(i*.17,tone(f*(1.26 if i%2==0 else 1),.12,'sin',.07,a=.012)) for i in range(6)]
+    elif kind=='trill': ev=[(i*.052,tone(f*rng.uniform(.97,1.05),.045,'sin',.025,a=.006,slide=f*1.22)) for i in range(11)]
+    else:             ev=[(i*.24,tone(f*r,.19,'sin',.12,a=.02,slide=f*q)) for i,(r,q) in enumerate(((1,1.18),(1.3,1.12),(.92,1.3)))]
+    for o,y in ev: wrap(L,(s+o)%16,y*g,day); wrap(L,(s+o+.09)%16,y*g*.25,day)
+for s,kind,f,g in((.6,'call',2300,.055),(2.7,'tit',3300,.040),(4.9,'trill',3900,.028),(6.4,'call',2650,.035),(8.6,'tit',3500,.030),(10.1,'call',2300,.050),(12.2,'trill',4300,.022),(13.4,'tit',3300,.040),(15.1,'call',2900,.025)): bird(s,kind,f,g)
+save('road-morning',day,.5)
