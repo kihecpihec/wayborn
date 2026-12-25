@@ -24,6 +24,7 @@ import { ShareRow } from "../social/ShareRow";
 import { AdventureRewards, TrialComparisonRow, useAdventureRewards } from "../progression/AdventureRewards";
 import { summaryDistance } from "../progressDisplay";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
+import { audio } from "../audio/audio";
 import {
   AppText,
   Button,
@@ -115,6 +116,12 @@ export function AdventureResult({ id }: { id: string }) {
       previous.current = model.kind;
     }
   }, [model.kind]);
+
+  // The fog lifts once: the first time this phone shows the confirmed adventure.
+  const lifted = model.kind === "confirmed" && (walks.results[id]?.newCellCount ?? 0) > 0;
+  useEffect(() => {
+    if (lifted) audio.playOnce(`fog ${id}`, "fog-lifts");
+  }, [lifted, id]);
 
   const added = useAdventureRewards(id, model.kind === "confirmed");
   const trail = useOwnTrail(id);

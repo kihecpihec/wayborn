@@ -12,6 +12,7 @@ import { PaperRule, Sheet, onWood, woodArt } from "../places/wood";
 import { buildReceipt } from "../progression/model";
 import { LEVEL_ITEMS, levelCoins, levelXp } from "../progression/rules";
 import { levelBounds } from "../progressDisplay";
+import { audio } from "../audio/audio";
 import { AppText, Button, Coin, Icon, Land, Tap, color, haptics, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { FireflyCaught } from "./Fireflies";
@@ -50,6 +51,9 @@ export function CollectedScreen() {
   useEffect(() => setCollecting(false), [setCollecting]);
   const done = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
   const levelled = crossed.length > 0;
+  useEffect(() => {
+    if (levelled) audio.playOnce(`level ${level}`, "level-up");
+  }, [levelled, level]);
   const light = levelled ? 200 : 240;
   const coin = levelled ? 60 : 72;
   // A daily goal sends a firefly to the lantern until it is full. The collect already asked the server for the new count.

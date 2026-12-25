@@ -1,6 +1,8 @@
 // Collecting a goal in one tap (design/places goals 03, 10, M01). Success is shown and felt only after the server confirms.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useIsFocused, useRouter } from "expo-router";
+import { audio } from "../audio/audio";
+import { levelXp } from "../progression/rules";
 import { haptics } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { collectProblem, goalHeading, goalKey, type CollectProblem, type GoalCard } from "./model";
@@ -39,11 +41,16 @@ export function useCollect() {
       const result = await claim(card.goal.id, card.window.start);
       if (result?.status === "ok") {
         haptics.confirmed();
+        // A goal that crosses a level is heard as the level, on the screen that shows it (CollectedScreen).
+        const { xp, level } = result.totals;
+        const levels = level > 1 && levelXp(level) > xp - result.xp && seen.current;
+        audio.playOnce(`goal ${key}`, levels ? null : "goal-stamped", result.coins > 0 ? "coins-collected" : undefined);
         paid.current = result;
         setCurrent({ card, stage: "paid" });
         return;
       }
       haptics.failure();
+      audio.play("not-now");
       busy.current = false;
       setCurrent(null);
       setCollecting(false);

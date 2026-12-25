@@ -10,6 +10,7 @@ import { restAt } from "../guild/hall";
 import { pixelated } from "../places/Paper";
 import { useSceneScale } from "../places/PlaceScreen";
 import { Standing, useBeat, useSceneMoves } from "../places/Standing";
+import { audio } from "../audio/audio";
 import { AppText, color, places, useReduceMotion } from "../ui";
 import { SCENE, signSize } from "./roadLayout";
 
@@ -120,6 +121,8 @@ export function RoadStage({ stop, children }: { stop: number; children: ReactNod
     // Someone in a hurry goes on from where they are.
     setWay({ from: !walks ? stop : way.walking ? way.from : way.to, to: stop, walking: walks });
   }
+  // Night turns into morning as the player walks (AUDIO).
+  useEffect(() => audio.road(stop), [stop]);
   const [at] = useState(() => new Animated.Value(way.from));
   const [scroll] = useState(() => new Animated.Value(0));
   const [raised] = useState(() => new Animated.Value(0));
@@ -129,6 +132,7 @@ export function RoadStage({ stop, children }: { stop: number; children: ReactNod
       at.setValue(way.to);
       return;
     }
+    audio.play("road-steps");
     const walk = Animated.timing(at, { toValue: way.to, duration: WALK_MS, easing: Easing.inOut(Easing.quad), useNativeDriver: native });
     walk.start(({ finished }) => finished && setWay((now) => ({ ...now, from: now.to, walking: false })));
     return () => walk.stop();

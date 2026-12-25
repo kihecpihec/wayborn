@@ -97,6 +97,7 @@ export const icons = {
   star: symbol("star", "star"), // star
   trash: symbol("trash", "delete"), // trash-2
   signOut: symbol("rectangle.portrait.and.arrow.right", "logout"), // log-out
+  sound: symbol("speaker.wave.2", "volume_up"), // volume-2 (design/sound-and-motion A1)
   bell: symbol("bell", "notifications"), // bell
   person: symbol("person", "person"), // user
   shield: symbol("shield", "shield"), // shield (Guild tab)

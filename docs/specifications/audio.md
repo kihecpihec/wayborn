@@ -136,4 +136,4 @@ Targets under `prototype/map/src`: a new `audio/` folder with one provider above
 
 ## Before it is released
 
-The two recordings with audio and without it (AUDIO-12) and the other phone checks pass, and Hanan reviews them. Merging to `dev` sends a build to the beta testers, so it waits for Ismar's yes. Only the approved Settings frames change, no other screen.
+The two recordings with audio and without it (AUDIO-12) and the other [phone checks](../testing/audio-device-test.md) pass, and Hanan reviews them. Merging to `dev` sends a build to the beta testers, so it waits for Ismar's yes. Only the approved Settings frames change, no other screen.
