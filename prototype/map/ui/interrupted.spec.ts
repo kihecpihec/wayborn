@@ -10,7 +10,8 @@ import { LOOP, day, record, uuid } from "./phoneRecords";
 import { bridgeWalkDatabase } from "./sqliteBridge";
 
 const out = process.env.CONTINUE_SHOTS;
-test.use({ deviceScaleFactor: 2, locale: "en-GB", timezoneId: "Europe/Ljubljana" });
+// day() counts in this computer's time zone, so the browser uses the same one.
+test.use({ deviceScaleFactor: 2, locale: "en-GB", timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone });
 
 const button = (page: Page, name: string) => home(page).getByRole("button", { name, exact: true });
 const sheet = (page: Page) => page.getByTestId("confirm-sheet");
