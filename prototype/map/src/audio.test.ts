@@ -58,6 +58,12 @@ test("an adventure is without music in every place, and the place on screen has 
   pass(3);
   assert.equal(music().at(-1), "camp-hush");
   assert.equal(lines("begin", "amb-campfire").length, 1);
+  assert.deepEqual(music(), ["camp-hush"], "the Map track doesn't start for the moment before the result");
+  director.adventure(true);
+  pass(5);
+  director.adventure(false);
+  pass(2);
+  assert.deepEqual(music(), ["camp-hush", "camp-hush"], "whoever stays has the place's music again");
 });
 
 test("the campfire crackles through the rest", () => {

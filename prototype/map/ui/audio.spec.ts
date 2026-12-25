@@ -89,7 +89,7 @@ async function wardrobe(page: Page, { coins, owned }: { coins: number; owned: st
     return { status: "ok", appearance: appearance() };
   };
   await rpc("economy_state", () => ({ version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: CATALOG, inventory: inventory() }));
-  await rpc("wardrobe_view", () => ({
+  await rpc("pieces_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, items: [], inventory: [], appearance: appearance(),
     days: { loopkeeper: 0, pathfinder: 0, wayfarer: 0 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: ["backdrop:beacon"], pin: null, receipts: [], history: [], unlocks: [], crest: null, unknownLoops: false,

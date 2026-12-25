@@ -37,6 +37,8 @@ function open(id: TrackId | LoopId | SoundId): AudioPlayer | null {
 function close(player: AudioPlayer) {
   attempt(() => player.pause());
   attempt(() => player.remove());
+  // On Android `remove` only forgets the player; without this it keeps its decoder until the next garbage collection.
+  attempt(() => player.release());
 }
 
 const STEP = 50;

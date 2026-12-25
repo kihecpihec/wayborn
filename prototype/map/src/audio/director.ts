@@ -307,6 +307,14 @@ export function createDirector({ clock, speaker, phone }: { clock: Clock; speake
     adventure(yes: boolean) {
       if (on.adventure === yes) return;
       on.adventure = yes;
+      // The result opens right after a walk, so the place it ended in has its music only if the player stays.
+      if (!yes && here && !going) {
+        const settles = () => {
+          going = null;
+          update(TIMES.change);
+        };
+        going = { place: here, stop: after(TIMES.stay, settles) };
+      }
       update(yes ? TIMES.adventure : TIMES.change);
     },
     /** The app is on screen. What was missed is not played later. */
