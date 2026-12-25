@@ -7,10 +7,10 @@ const chip = (state: SyncChip["state"]): SyncChip => ({ state, label: "label" })
 
 test("a confirmed adventure shows its XP and nothing else is called earned", () => {
   const earned = journalStatus("confirmed", 0, chip("confirmed"), true);
-  assert.deepEqual([earned.label, earned.tone], ["+0 XP", "textSuccess"]);
+  assert.deepEqual([earned.label, earned.tone], ["+0 XP", "textAccent"]);
   for (const state of ["waiting", "offline", "retrying", "uploading", "clock", "signin"] as const) {
     const status = journalStatus("pending", null, chip(state), false);
-    assert.notEqual(status.tone, "textSuccess");
+    assert.notEqual(status.state, "confirmed");
     assert.doesNotMatch(status.label, /XP/);
   }
 });

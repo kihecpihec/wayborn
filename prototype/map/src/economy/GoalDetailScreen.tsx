@@ -28,7 +28,7 @@ export function GoalDetailScreen() {
       : state === "complete" ? "Goal complete"
         : card.window.cadence === "daily" ? "Daily goal" : "Weekly goal";
   return (
-    <PlaceScreen testID="goal-screen" ground={places.wood} art={woodArt} header={<PlaceNavHeader title={title} onBack={back} />}>
+    <PlaceScreen testID="goal-screen" headerPlace="boardHeader" ground={places.wood} art={woodArt} header={<PlaceNavHeader title={title} onBack={back} />}>
       {({ inset, banner }) => (
         <View style={[styles.body, { paddingBottom: inset + banner + 22 }]}>
           {card ? <Detail {...card} now={now} /> : <OfflineNotice what="this goal" />}

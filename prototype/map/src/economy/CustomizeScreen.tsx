@@ -358,7 +358,7 @@ export function CustomizeScreen() {
                       ? `${unicorn.givenName ?? "Unicorn"}, ${economy.pet === "unicorn" ? "Equipped" : shownPet === "unicorn" ? "Preview" : "Owned"}`
                       : `Unicorn, locked until level ${unicorn.unlockLevel}`}
                     onPress={() => (unicorn.owned ? choosePet(knownPet(unicorn.id)) : router.push("/profile/pet"))}>
-                    <PetImage art="mini" cell={4} off={!unicorn.owned} />
+                    <PetImage art="mini" cell={4} off={unicorn.owned ? false : "navy"} />
                   </ItemTile>
                 </Appear>
               ) : (

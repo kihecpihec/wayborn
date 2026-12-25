@@ -1,23 +1,18 @@
 // Collection (design/places profile 21, 22): your chest with the level rewards around your level, then the ways into the
-// rest. "More equipment" (design/journeys P11) opens this screen again with that part. Ownership is the server's.
+// rest. "More equipment" opens this screen again with that part. Ownership is the server's.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { BARE_HEAD } from "../avatar/appearance";
 import { itemCells } from "../avatar/itemCells";
-import { Character } from "../avatar/Character";
-import { BODY } from "../avatar/person";
-import { itemIcon } from "../avatar/sprites";
 import { PlaceRow, campGround } from "../places/Camp";
 import { GearArt, GearRow, type Note } from "../places/Gear";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { HonorsSection } from "../progression/Honors";
 import { shelfScene } from "../progression/ShelfScreen";
 import { LEVEL_ITEMS, PATH_NAMES, signaturePath } from "../progression/rules";
-import { PushedScreen } from "../navigation/TabScreen";
 import { useStackLink } from "../navigation/useStackLink";
-import { BACKDROP_STILLS } from "../showcase/sources.generated";
-import { AppText, ArtRow, LandscapeHero, Rule, Segmented, places } from "../ui";
+import { AppText, Rule, Segmented, places } from "../ui";
 import { useEconomy } from "./EconomyProvider";
 import { SLOT_LABELS, SLOTS, grouped, itemState } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -30,17 +25,20 @@ export const filtersOf = (items: readonly CatalogItem[]): { value: Filter; label
   ...SLOTS.filter((slot) => (slot !== "pants" && slot !== "shoes") || items.some((item) => item.slot === slot)).map((value) => ({ value, label: SLOT_LABELS[value] })),
 ];
 
-/** The open chest with the newest three of your level rewards in it. */
-const chest = (inside: readonly string[]): PlaceArt => ({
+/** The open chest with three of your things in it. */
+const chest = (inside: readonly string[], cell = 4, spots = REWARD_SPOTS): PlaceArt => ({
   source: require("../../assets/places/profile/chest.png"), above: places.chestTop, width: 392, height: 328, anchor: 144, scrolls: true,
-  children: () => <Inside ids={inside} />,
+  children: () => <Inside ids={inside} cell={cell} spots={spots} />,
 });
-const spots = [[100, 200], [178, 212], [264, 218]] as const;
-function Inside({ ids }: { ids: readonly string[] }) {
+type Spots = readonly (readonly [number, number])[];
+const REWARD_SPOTS: Spots = [[100, 200], [178, 212], [264, 218]];
+/** Starter gear is drawn smaller, so a backpack stands inside the chest and not in front of it. */
+const GEAR_SPOTS: Spots = [[114, 210], [196, 214], [278, 208]];
+function Inside({ ids, cell, spots }: { ids: readonly string[]; cell: number; spots: Spots }) {
   const scale = useSceneScale();
   return ids.map((id, i) => {
-    const size = itemCells(id) * 4 * scale;
-    return <GearArt key={id} id={id} cell={4 * scale} style={{ position: "absolute", left: spots[i][0] * scale - size / 2, top: spots[i][1] * scale - size / 2 }} />;
+    const size = itemCells(id) * cell * scale;
+    return <GearArt key={id} id={id} cell={cell * scale} style={{ position: "absolute", left: spots[i][0] * scale - size / 2, top: spots[i][1] * scale - size / 2 }} />;
   });
 }
 
@@ -92,31 +90,30 @@ export function CollectionScreen() {
   // Without progression there are no level or mastery groups: the first screen lists the whole catalog.
   if (view === "more" || (economy.state && !progress))
     return (
-      <PushedScreen
-        place="camp"
-        title={view === "more" ? "More equipment" : "Collection"}
-        testID={view ? `collection-${view}-screen` : "collection-screen"}
-        onBack={back}
-        accessory={
-          // No frame lists the whole catalog before progression; it keeps its count (COSMETIC-03).
-          economy.state && !progress ? (
-            <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText>
-          ) : undefined
-        }
-      >
-        {economy.state ? (
-          <>
-            <LandscapeHero source={BACKDROP_STILLS.sunward} height={164} fadeTop={62.3} fadeBottom={82} style={styles.moreScene}>
-              <Character look={economy.look} cell={ME} label="Your equipped look" style={styles.me} />
-            </LandscapeHero>
-            <View style={styles.moreRows}>
-              {others.map((item) => (
-                <ArtRow key={item.id} testID={`item-${item.id}`} art={itemIcon(item.id)} title={item.name} note={note(item)} height={87} onPress={open(item)} />
-              ))}
-            </View>
-          </>
-        ) : <OfflineNotice />}
-      </PushedScreen>
+      <PlaceScreen testID={view ? `collection-${view}-screen` : "collection-screen"} place="camp" headerPlace="campHeader" ground={campGround}
+        art={{ ...chest(others.filter((item) => economy.owned.has(item.id)).slice(0, 3).map((item) => item.id), 3, GEAR_SPOTS), anchor: 100 }}
+        header={
+          <PlaceNavHeader title={view === "more" ? "More equipment" : "Collection"} onBack={back} accessory={
+            // No frame lists the whole catalog before progression; it keeps its count (COSMETIC-03).
+            economy.state && !progress ? <AppText variant="profileLevel" tone="textAccent" testID="collection-count">{`${have} / ${catalog.length}`}</AppText> : undefined
+          } />
+        }>
+        {(bottom) => (
+          <UnderScene from={336} headerEnd={100} bottom={bottom}>
+            {economy.state ? (
+              <>
+                <AppText variant="gearTitle" accessibilityRole="header">{progress ? "Starter and shop gear" : "Equipment"}</AppText>
+                <View style={styles.window}>
+                  {others.map((item, i) => (
+                    <GearRow key={item.id} testID={`item-${item.id}`} art={<GearArt id={item.id} />} title={item.name} note={note(item)}
+                      rule={i < others.length - 1} onPress={open(item)} />
+                  ))}
+                </View>
+              </>
+            ) : <OfflineNotice />}
+          </UnderScene>
+        )}
+      </PlaceScreen>
     );
 
   const honors = section === "honors" && !!progress;
@@ -157,14 +154,9 @@ export function CollectionScreen() {
 }
 
 // design/places profile 21: "Level rewards" at 336, rows of 53 from 368, the rule 580, the ways on from 586 every 51.
-// design/journeys P11: the sunward landscape 111 to 275, the explorer 19 into it, rows 284 (87 tall), Shop 10 under them.
-/** 124 pt tall on the landscape. */
-const ME = 124 / BODY.height;
+// More equipment keeps the chest, with your first three pieces in it: its heading at 336 and every row from 368.
 
 const styles = StyleSheet.create({
   window: { marginTop: 7 },
   links: { marginBottom: 5 },
-  moreScene: { marginTop: 0 },
-  me: { position: "absolute", top: 19, alignSelf: "center" },
-  moreRows: { marginTop: -3 },
 });

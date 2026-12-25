@@ -136,10 +136,10 @@ export function StandingsSettingsScreen() {
           <Button variant="secondary" label="Try again" onPress={reload} />
         </View>
       ) : (
-        // design/journeys S16: the kicker at 117, the switches at 151 and 222, the note at 286, the rule at 358, your
+        // design/journeys S16: the heading at 114, the switches at 151 and 222, the note at 286, the rule at 358, your
         // league from 378, the default area from 610.
         <View>
-          <T variant="sectionLabel" tone="textSuccess" style={styles.kicker}>Show my score in</T>
+          <T variant="blockHeading" accessibilityRole="header" style={styles.firstHead}>Show my score in</T>
           <View style={styles.switchFirstPage}>
             <SwitchRow title="Local scoreboard" detail="Shows where you play when you qualify" value={settings.agreed && settings.local} disabled={busy}
               onChange={(v) => change(v, settings.national)} />
@@ -154,7 +154,7 @@ export function StandingsSettingsScreen() {
           {audience ? (
             <>
               <Rule style={styles.pageRule} />
-              <T variant="sectionLabel" tone="textSuccess" style={styles.sectionKicker}>On my profile</T>
+              <T variant="blockHeading" accessibilityRole="header" style={styles.sectionHead}>On my profile</T>
               <View style={styles.league} accessible accessibilityLabel={league ? `Current player league, ${league.name}` : "Current player league, none this round"}>
                 {league ? <LeagueBadge ladder="player" tier={league.rank} size={52} label={false} /> : <View style={styles.noBadge} />}
                 <View style={styles.leagueText}>
@@ -184,7 +184,7 @@ export function StandingsSettingsScreen() {
             </>
           ) : null}
           <Rule style={audience ? styles.areaRule : styles.pageRule} />
-          <T variant="sectionLabel" tone="textSuccess" style={styles.areaKicker}>Default area</T>
+          <T variant="blockHeading" accessibilityRole="header" style={styles.areaHead}>Default area</T>
           <View style={styles.areaRows}>
             <FlatRow ruled height={47} icon="globe" title="Country" value={countryName(settings.country)} onPress={() => router.push({ pathname: "/standings-area", params: { mode: "home" } })} />
             <FlatRow ruled height={47} icon="location" title="Municipality" value={settings.municipalityLabel ?? "Not chosen"} onPress={() => router.push({ pathname: "/standings-area", params: { mode: "home", country: settings.country ?? "" } })} />
@@ -404,19 +404,19 @@ const styles = StyleSheet.create({
   save: { marginTop: 21, minHeight: 55 },
   notNow: { marginTop: 10, height: 52, alignItems: "center", justifyContent: "center" },
   // S16.
-  kicker: { marginTop: 4, height: 18, marginLeft: 2 },
-  switchFirstPage: { marginTop: 16, height: 52 },
+  firstHead: { marginTop: 1, height: 24, lineHeight: 24, marginLeft: 2 },
+  switchFirstPage: { marginTop: 13, height: 52 },
   switchNextPage: { marginTop: 19, height: 52 },
   pageNote: { marginTop: 12, minHeight: 56, marginHorizontal: 2, justifyContent: "center" },
   pageRule: { marginTop: 16 },
-  sectionKicker: { marginTop: 19, height: 18, marginLeft: 2 },
-  league: { marginTop: 8, height: 54, marginLeft: -5, flexDirection: "row", alignItems: "center" },
+  sectionHead: { marginTop: 16, height: 24, lineHeight: 24, marginLeft: 2 },
+  league: { marginTop: 5, height: 54, marginLeft: -5, flexDirection: "row", alignItems: "center" },
   leagueText: { marginLeft: 11 },
   noBadge: { width: 52, height: 52 },
   // S16: the choice at 470 (354 wide from x 18), the note at 520 (63 pt box), the rule at 594.
   audience: { marginTop: 13, marginHorizontal: -2 },
   leagueNote: { marginTop: 6, minHeight: 63, marginHorizontal: 2, justifyContent: "center" },
   areaRule: { marginTop: 11 },
-  areaKicker: { marginTop: 15, height: 18, marginLeft: 2 },
-  areaRows: { marginTop: 6 },
+  areaHead: { marginTop: 12, height: 24, lineHeight: 24, marginLeft: 2 },
+  areaRows: { marginTop: 3 },
 });

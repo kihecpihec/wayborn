@@ -109,6 +109,9 @@ async function open(page: Page, path: string, ready: string) {
   await page.goto(path);
   await expect(visible(page, ready).first()).toBeVisible({ timeout: 30_000 });
 }
+/** The ground of a control: the board's wood, the same as the app's `places.wood`, or the cave's own dark. */
+const WOOD = "rgb(58, 32, 24)", CAVE = "rgb(14, 16, 36)";
+const ground = (page: Page, id: string, expected: string) => expect(visible(page, id).first()).toHaveCSS("background-color", expected);
 /** The notes from top to bottom and left to right, by where they are drawn. */
 const order = (page: Page) =>
   expect.poll(() => visible(page, "goals-now").locator('[data-testid^="goal-"], [data-testid="goals-pinned"]').evaluateAll((notes) =>
@@ -289,6 +292,7 @@ test("GOALS-05 notes and history: daily, weekly, ended, collected this week, not
   world.history = [entry("daily_places", "Discover 20 new places", week + DAY, 60, 18), entry("daily_distance", "Daily distance", week, 40, 10)];
   await open(page, "/goals/history", "history-screen");
   await expect(visible(page, "history-xp")).toContainText("+100");
+  await expect(visible(page, "history-screen").getByRole("tablist")).toHaveCSS("background-color", WOOD);
   await expect(visible(page, "history-daily_places-claimed")).toHaveAccessibleName(/, Collected, 60 XP and 18 coins$/);
   await shot(page, "18");
 });
@@ -297,12 +301,15 @@ test("GOALS mastery and trials: signs, a path, the crest", async ({ page }) => {
   test.setTimeout(180_000);
   const world = await start(page);
   await open(page, "/goals", "goals-now");
+  await ground(page, "goal-history", WOOD);
   await page.getByRole("tab", { name: "Mastery", exact: true }).click();
+  for (const id of ["goal-history", "mastery-help", "open-mastery-how"]) await ground(page, id, WOOD);
   await expect(visible(page, "path-loopkeeper")).toHaveAccessibleName("Loopkeeper. Close a valid loop. 19 / 20 days, next Meridian mantle, pinned");
   await expect(visible(page, "path-pathfinder")).toContainText("36 / 50 days");
   await shot(page, "20");
   await visible(page, "path-loopkeeper").click();
   await expect(visible(page, "path-today")).toContainText("Today: close a valid loop");
+  await ground(page, "path-help", WOOD);
   await expect(page.getByRole("button", { name: "Remove pin" })).toBeVisible();
   await shot(page, "22");
   for (const [path, ready, name] of [["/goals/rewards/loopkeeper", "path-rewards-screen", "r15"], ["/goals/mastery-how", "mastery-how-screen", "r49"], ["/goals/mastery/pathfinder", "path-screen", "r65"],
@@ -321,6 +328,7 @@ test("GOALS mastery and trials: signs, a path, the crest", async ({ page }) => {
   await open(page, "/goals", "goals-now");
   await page.getByRole("tab", { name: "Trials", exact: true }).click();
   await expect(visible(page, "trial-requirements")).toContainText("Walk 3 km, run 4 km or cycle 10 km");
+  for (const id of ["goal-history", "trial-help"]) await ground(page, id, CAVE);
   await shot(page, "23");
   await visible(page, "open-trial-result").click();
   await expect(visible(page, "trial-walks")).toBeVisible();

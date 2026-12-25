@@ -153,12 +153,17 @@ test('FEED-11: Activity sharing defaults to Everyone for a new player and a chan
   await page.getByTestId('settings-sharing').click();
   const screen = page.getByTestId('sharing-screen');
   await expect(screen.getByTestId('sharing-everyone')).toBeChecked();
+  // An example of the zone others see. With Private there is nothing for others to see.
+  await expect(screen.getByRole('img', { name: 'A shared zone shape' })).toBeVisible();
+  await expect(screen.getByText('This is all others see of your route.', { exact: true })).toBeVisible();
   await expect(screen.getByText('Anyone who opens your profile can see summaries of new adventures', { exact: false })).toBeVisible();
   // design/journeys 63: routes stay private and earlier adventures keep their own settings.
   await expect(screen.getByText('Routes and live locations stay private. Earlier adventures keep their settings.', { exact: true })).toBeVisible();
   await screen.getByTestId('sharing-private').click();
   await expect(screen.getByTestId('sharing-private')).toBeChecked();
   await expect(screen.getByText('New adventures are visible only to you.', { exact: false })).toBeVisible();
+  await expect(screen.getByRole('img', { name: 'A shared zone shape' })).toHaveCount(0);
+  await expect(screen.getByText('This is all others see of your route.', { exact: true })).toHaveCount(0);
   await page.goBack();
   await expect(page.getByTestId('settings-sharing')).toContainText('Private');
   await page.getByTestId('settings-sharing').click();

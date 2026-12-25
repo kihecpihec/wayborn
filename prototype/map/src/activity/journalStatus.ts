@@ -5,12 +5,13 @@ export type JournalStatus = {
   state: "confirmed" | "rejected" | "browser" | SyncChip["state"];
   /** "+240 XP", "Pending", "Capture pending". */
   label: string;
-  tone: "textSuccess" | "textAccent" | "textDanger" | "textSecondary";
+  /** XP is gold here as everywhere; a pending result is told apart by its words. */
+  tone: "textAccent" | "textDanger" | "textSecondary";
 };
 
 /** The confirmed XP, or why there is none yet. Never an estimate. */
 export function journalStatus(state: string, xp: number | null, sync: SyncChip, captured: boolean): JournalStatus {
-  if (xp !== null) return { state: "confirmed", label: `+${xp} XP`, tone: "textSuccess" };
+  if (xp !== null) return { state: "confirmed", label: `+${xp} XP`, tone: "textAccent" };
   if (state === "rejected") return { state: "rejected", label: "Not accepted", tone: "textDanger" };
   const pending = { state: sync.state, tone: "textAccent" as const };
   switch (sync.state) {

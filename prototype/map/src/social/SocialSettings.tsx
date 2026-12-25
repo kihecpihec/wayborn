@@ -1,9 +1,14 @@
 // Alert preferences control delivery on this phone. The inbox retains all events (design/simplicity 62 and 63).
 import { useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PushedScreen } from "../navigation/TabScreen";
-import { AppText, BlockHead, FlatRow, Icon, InfoNotice, LandscapeHero, Rule, Segmented, SwitchRow, TextAction, LoadingText, color, haptics, journeys } from "../ui";
+import { AppText, BlockHead, FlatRow, Icon, InfoNotice, LandscapeHero, Rule, Segmented, SwitchRow, TextAction, LoadingText, color, haptics, journeys, layout, places } from "../ui";
+import { friendsSky } from "../activity/Campfire";
+import { ZoneInSky } from "../activity/PixelSky";
+import { zoneInStars } from "../activity/constellation";
+import { pixelated } from "../places/Paper";
+import { useSceneScale } from "../places/PlaceScreen";
 import { BACKDROP_STILLS } from "../showcase/sources.generated";
 import { deviceUtcOffset } from "./model";
 import { Notice, OfflineNotice, PlayerPortrait, confirmUnblock } from "./parts";
@@ -176,11 +181,20 @@ const OPTIONS: { value: Audience; label: string; testID: string }[] = [
   { value: "private", label: "Private", testID: "sharing-private" },
 ];
 
-// design/journeys 63 "Shared silhouette": an illustration of the zone shape others see (no player's data).
-const SILHOUETTE: readonly [number, number, number][] = [
-  [80.6, 12, 165.2], [57, 23.8, 224.2], [92.4, 35.6, 188.8], [68.8, 47.4, 236], [45.2, 59.2, 259.6],
-  [80.6, 71, 200.6], [57, 82.8, 188.8], [80.6, 94.6, 141.6], [57, 106.4, 106.2], [80.6, 118.2, 82.6],
-];
+/** The example others would see: an illustration, no player's data. Columns taken in each row. */
+const EXAMPLE = [[5, 11], [3, 13], [2, 14], [3, 15], [1, 15], [2, 14], [2, 13], [4, 12], [5, 9]].map(([from, to]) => Array.from({ length: 16 }, (_, x) => x >= from && x < to));
+const EXAMPLE_ZONE = zoneInStars(EXAMPLE, 58, 38)!;
+
+/** The shape of a zone in the friends' sky, drawn as Activity draws it. */
+function SharedZone() {
+  const scale = useSceneScale();
+  return (
+    <View style={[styles.sky, { height: 132 * scale }]}>
+      <Image source={friendsSky} resizeMode="stretch" accessibilityIgnoresInvertColors style={[styles.stars, { width: 390 * scale, height: 360 * scale }, pixelated]} />
+      <ZoneInSky zone={EXAMPLE_ZONE} owner="friend" px={3 * scale} label="A shared zone shape" testID="shared-zone" />
+    </View>
+  );
+}
 
 const SEEN: Record<Audience, string> = {
   everyone: "Anyone who opens your profile can see summaries of new adventures, including time, distance, the number of new places and the zone’s shape. Blocked players can’t.",
@@ -218,23 +232,24 @@ export function ActivitySharingScreen() {
       {current ? (
         <>
           <View style={styles.heading}>
-            <BlockHead title="New adventures" />
+            <BlockHead large title="New adventures" />
           </View>
           <View style={styles.choices}>
             <Segmented role="radio" label="New adventures" options={OPTIONS} value={current} onChange={(next) => void choose(next)} />
           </View>
           {current !== "private" ? (
-            <View style={styles.silhouette} accessible accessibilityRole="image" accessibilityLabel="A shared zone shape">
-              {SILHOUETTE.map(([left, top, width]) => <View key={top} style={[styles.band, { left, top, width }]} />)}
-            </View>
+            <>
+              <SharedZone />
+              <AppText variant="rowDetail" tone="textSecondary" style={styles.shapeNote}>This is all others see of your route.</AppText>
+            </>
           ) : null}
-          <View style={current !== "private" ? styles.explain : styles.explainAlone}>
+          <View style={styles.explain}>
             <AppText variant="explanation" tone="textSecondary" style={styles.lines}>
               {SEEN[current]}
             </AppText>
           </View>
           <View style={styles.privateNote}>
-            <InfoNotice icon="lock" iconColor={color.textPrimary} minHeight={90} text="Routes and live locations stay private. Earlier adventures keep their settings." />
+            <InfoNotice icon="lock" iconColor={color.textPrimary} minHeight={66} text="Routes and live locations stay private. Earlier adventures keep their settings." />
           </View>
           {error ? <AppText accessibilityLiveRegion="polite" tone="textDanger">{error}</AppText> : null}
         </>
@@ -265,11 +280,12 @@ const styles = StyleSheet.create({
   unblock: { marginRight: 1 },
   blockedNote: { marginTop: 9, minHeight: 94, justifyContent: "center" },
   lines: { lineHeight: 18, marginLeft: 2 },
-  heading: { marginTop: 33, marginLeft: 2 },
-  choices: { marginTop: 11, marginHorizontal: -2 },
-  silhouette: { marginTop: 26, height: 142, borderRadius: 17, overflow: "hidden", backgroundColor: journeys.deep },
-  band: { position: "absolute", height: 12.1, backgroundColor: color.success },
-  explain: { marginTop: 18, minHeight: 104, justifyContent: "center" },
-  explainAlone: { marginTop: 18, minHeight: 104, justifyContent: "center" },
-  privateNote: { marginTop: 15 },
+  // Activity sharing: the heading at 120, the choice 155, the sky 215 to 347, its line 357, what others see 392, the note 490.
+  heading: { marginTop: 5 },
+  choices: { marginTop: -7 },
+  sky: { marginTop: 6, borderRadius: 17, overflow: "hidden", alignItems: "center", justifyContent: "center", backgroundColor: places.nightTop },
+  stars: { position: "absolute", left: -layout.screenMargin, top: 0 },
+  shapeNote: { marginLeft: 2 },
+  explain: { marginTop: 4 },
+  privateNote: { marginTop: 8 },
 });

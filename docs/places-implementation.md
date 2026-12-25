@@ -18,7 +18,7 @@
 - **`src/places/PlaceScreen.tsx`** is the shell of a place: the scene, the title and section switch fixed on top, scrolling content and the active-adventure banner. A scene has an anchor under the header, so it fits any status bar and scales with the phone's width. It stays still or scrolls with its content.
 - **`src/places/Paper.tsx`** draws papers, pins, progress bars and sign arms. A paper is two drawn edges with its own color between them, so it grows with its text.
 - **Fonts.** `src/ui/typography.ts` holds every size, `tools/buildFonts.py` makes the font files. The map page can't use the app's fonts, so it carries its own copy in `src/map/mapFont.ts`.
-- **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy.
+- **`src/ui/placeTheme.tsx`** gives shared rows, rules, notices and quiet text the colors of their place. Screens outside a place keep navy. Every `PlaceScreen` names the colors of its header (`headerPlace`), so none falls back to navy unnoticed.
 - **`tools/buildPlaceArt.py`**, **`tools/buildActivityArt.py`**, **`tools/buildProfileArt.py`**, **`tools/buildGuildArt.py`**, **`tools/buildFrontierArt.py`**, **`tools/buildShopArt.py`**, **`tools/buildOnboardingArt.py`** and **`tools/buildMapArt.py`** cut the app's art from the approved drawing scripts. Nothing is redrawn.
 
 ## Goals
@@ -36,6 +36,7 @@
 - **Receipts** wait until "Goal collected" is on screen, so a new level never opens over it.
 - **Large text**, from 1.25 times the normal size, uses one column.
 - **Reduce Motion** shows finished notes already tilted and fades them out.
+- **Buttons and switch** are the board's wood (`boardHeader`), also over the signpost, the path pages, a note and Completed goals. On Trials they are the cave's dark blue (`caveHeader`). Frames 01 to 24 still draw them navy: [decided later](decisions/next.md#25-december-2026--goals-controls-in-wood-and-the-last-pages-of-the-older-design), [evidence](evidence/theme-leftovers/README.md).
 - Rules, rewards, deadlines, the server and the frozen scenarios did not change. `NAV-04` now looks for a daily goal instead of the old "Daily" heading.
 
 ### Differences from the frames
@@ -69,6 +70,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 - **The route in the stars** is made by `activity/constellation.ts` from the readings this phone stored. It is scaled to fill the sky, so it carries no place and no size. Nothing is sent or requested for it. A pause stays a gap, a waiting or refused route is dashed, and only confirmed ground is filled.
 - **An adventure from another phone** shows its captured ground, or plain stars.
 - **Friends** never get a route. Their sky and rows use the shared 32 × 12 shape that the feed already returned.
+- **XP** in All adventures is gold, as in the Journal. Frame 06 drew it mint ([evidence](evidence/theme-leftovers/README.md)).
 - **Campfire colors only:** the adventure result, Report player, Block and Remove friend.
 - Sync, rewards, sharing, blocking, the server and the frozen scenarios did not change.
 
@@ -121,7 +123,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 - **The unicorn moves** at the camp, in the meadow, by the campfire, at the Goals board and on the map: it blinks, flicks an ear, looks down and swishes its tail. It hops only in the meadow. During an adventure and with Reduce Motion it is the still.
 - **Name.** `pet_rename` checks the length, the characters and the words blocked in usernames. Visitors get the name, never the trip.
 - **An older server** sends neither. The app then shows an empty shelf, calls the pet Unicorn and offers no pencil. The migration can go out before or after the app.
-- **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Colors and entrance, More equipment, Sign out, Delete account and the level receipts. The new pet, "Reach level 5" and "Your unicorn grew!" take the meadow's colors.
+- **Camp colors only:** the pages under Settings, Past rewards, Titles, Frames, Colors and entrance, Sign out, Delete account and the level receipts. The new pet and "Your unicorn grew!" take the meadow's colors.
+- **The last older pages** ([evidence](evidence/theme-leftovers/README.md)). More equipment is the chest again, with your first three pieces in it. Before level 5 the unicorn is an outline in its meadow. Activity sharing draws its example zone in the friends' sky (`SharedZone` in `social/SocialSettings.tsx`).
 - Levels, rewards, prices and unlocks did not change. Server contract: [change 0051](specifications/changes/0051-camp-shelf-and-pet-name.json).
 
 ### Screens that are gone

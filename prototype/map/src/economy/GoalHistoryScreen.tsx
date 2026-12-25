@@ -36,7 +36,7 @@ export function GoalHistoryScreen() {
   const icon = (entry: HistoryEntry) => goalIcon(goals[entry.goalId]?.icon ?? "xp");
 
   return (
-    <PlaceScreen testID="history-screen" ground={places.wood} art={woodArt} contentKey={week}
+    <PlaceScreen testID="history-screen" headerPlace="boardHeader" ground={places.wood} art={woodArt} contentKey={week}
       header={
         <PlaceNavHeader title="Completed goals" onBack={() => (router.canGoBack() ? router.back() : router.navigate("/goals"))}>
           <Segmented label="Week" value={week} onChange={setWeek} options={[{ value: "0", label: "This week" }, { value: "1", label: "Last week" }]} />

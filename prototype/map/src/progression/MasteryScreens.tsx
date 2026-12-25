@@ -97,8 +97,9 @@ export const objectiveRoute = (item: Objective): `/goals/mastery/${Path}` | "/go
 export const objectiveIcon = (item: Objective) => (item.path ? stepIcon(item.path, item.max === 20 ? "item" : item.max === 50 ? "palette" : "emblem") : SYMBOL_ICONS.triple_compass);
 
 /** The crossroads (design/places goals 20): it moves with the signs, which hang on its post, and the player stands below them, unless out on an adventure. */
-export const crossroads = (look: Wearing, away: boolean): { art: PlaceArt; ground: string; place: PlaceName } => ({
+export const crossroads = (look: Wearing, away: boolean): { art: PlaceArt; ground: string; place: PlaceName; headerPlace: PlaceName } => ({
   place: "crossroads",
+  headerPlace: "boardHeader",
   ground: places.grass,
   art: {
     source: require("../../assets/places/goals/crossroads.png"), width: 390, height: 846, anchor: 153, above: places.skyTop, scrolls: true,
@@ -168,6 +169,7 @@ export function MasterySection({ bottom }: { bottom: PlaceBottom }) {
 /** The Trials cave (design/places goals 23, 24). Pushed, it sits higher: the crest keeps its place on the altar. */
 export const trialsCave = {
   place: "cave" as const,
+  headerPlace: "caveHeader" as const,
   ground: places.caveTop,
   art: { source: require("../../assets/places/goals/cave.png"), width: 390, height: 448, anchor: 152, above: places.caveTop, scrolls: true } satisfies PlaceArt,
 };
@@ -291,7 +293,7 @@ export function PathScreen() {
   // design/places goals 22: the player wears the prize at the end of the trail, then its days, today's task, All rewards
   // and the pin. Tapping the character plays the prize's entrance again.
   return (
-    <PlaceScreen testID="path-screen" place="crossroads" ground={placeThemes.crossroads.background} art={trail}
+    <PlaceScreen testID="path-screen" place="crossroads" headerPlace="boardHeader" ground={placeThemes.crossroads.background} art={trail}
       header={<PlaceNavHeader title={PATH_NAMES[path]} onBack={back} actions={[{ icon: "help", label: "How mastery works", testID: "path-help", onPress: () => router.push("/goals/mastery-how") }]} />}>
       {(bottom) => !view || !today ? (
         <View style={styles.unavailable}><ProgressUnavailable what="this path" /></View>
@@ -534,7 +536,7 @@ const styles = StyleSheet.create({
   // The player stands here: on a short phone the button comes under them instead of over them.
   playerSpace: { height: 104 },
   how: { marginTop: "auto", minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", alignSelf: "center", gap: 9 },
-  howPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 24, backgroundColor: color.surfaceRaised, minWidth: 200 },
+  howPill: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 24, backgroundColor: places.wood, minWidth: 200 },
   // 23, 24: the crest 120 pt on the altar, its light 240; the title at 436, its line 482, the feats 516, the action 678.
   unavailable: { paddingHorizontal: 24, paddingTop: 12 },
   trial: { flexGrow: 1, paddingHorizontal: 24 },

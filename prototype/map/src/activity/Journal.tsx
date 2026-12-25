@@ -101,7 +101,7 @@ function Adventure({ entry, large, position: { at, of }, older, newer }: {
   const sync = useSync();
   const { status, title } = entry;
   const when = entry.pending ? "Saved on this device" : journalWhen(entry.at);
-  const state = <AppText variant="adventureWhen" tone={status.tone === "textSuccess" ? "textAccent" : status.tone}>{status.state === "browser" ? "Not synced" : status.label}</AppText>;
+  const state = <AppText variant="adventureWhen" tone={status.tone}>{status.state === "browser" ? "Not synced" : status.label}</AppText>;
   const clock = entry.timing && timingWords(entry.timing);
   const totals = [
     { value: entry.distance ?? "–", label: "Distance" },
