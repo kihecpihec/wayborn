@@ -40,6 +40,7 @@ const cases: Record<string, string> = {
   // Season start (design/journeys FS01-FS04): the activation fixtures live with the other Frontier activation cases.
   "SCOREBOARD-31": "SCOREBOARD-31 the season start shows once",
   "SCOREBOARD-32": "SCOREBOARD-32 a returning player",
+  "SCOREBOARD-34": "SCOREBOARD-34 your season shows",
   "NOTIFY-13": "NOTIFY-13 a season start reaches every player once",
 };
 // Pure attribution rules run in the unit file.

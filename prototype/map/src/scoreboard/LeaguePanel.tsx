@@ -1,5 +1,6 @@
-// The leagues on the mountain (design/places frontier 21 to 32): your ledge with the one above and the one below, players at
-// night and guilds at sunset, and one result on its own peak.
+// The leagues (design/places frontier/giant 1 to 6): the giant is made of your league's metal and holds you and the player just
+// ahead, or just behind if you are first. Guilds stand there with their emblem.
+import { useCallback, useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useOpenTab } from "../navigation/useOpenTab";
@@ -7,14 +8,16 @@ import { accountRpc } from "../auth/accountRpc";
 import { points, type Entry } from "../competition/pieces";
 import { Emblem } from "../guild/parts";
 import type { EmblemId } from "../guild/types";
-import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt } from "../places/PlaceScreen";
-import { AppText as T, Appear, Button, Fill, Icon, LeagueBadge, Tap, color, haptics, places, usePlaceTheme, type IconName } from "../ui";
-import { firstTime, ledgeRows } from "./ledge";
-import { leagueQualifying, leagueTier, leagueTitle, movement, outlook, type Movement } from "./leagueTier";
+import { PlaceNavHeader, PlaceScreen, UnderScene, type PlaceArt } from "../places/PlaceScreen";
+import { AppText as T, Appear, Button, Fill, LeagueBadge, color, places, usePlaceTheme } from "../ui";
+import { aloneArt, duelArt, promotionArt, restArt } from "./GiantScene";
+import { CrownFigure, DuelWords, GiantHeader, GiantMessage, InfoButton, LoadingRows, QuietLine, RaceRow, Under, placeWords } from "./GiantPieces";
+import { PASS_MS, PROMOTION, duelOf, leagueMoment, type Moment, type Shown } from "./giant";
+import { confirmedTier, leagueQualifying, leagueTier, leagueTitle, movement, type LeagueTier } from "./leagueTier";
 import { compactLeft, ordinal } from "./model";
-import { PinnedPlace, StandingRow, SummitMessage, SummitRow } from "./StandingsPieces";
-import { Stage } from "./StandingsPanel";
-import { HEADER, campsArt, peakArt, podiumArt, summitGround, trailArt } from "./summit";
+import { replaceShown } from "./shownLeague";
+import { SummitMessage, SummitRow } from "./StandingsPieces";
+import { HEADER, cloudsArt, peakArt, summitGround } from "./summit";
 
 type Peer = Omit<Entry, "score" | "name"> & { name: string | null; points: number | null; toTier: number | null };
 export type League = {
@@ -37,244 +40,222 @@ export function leagueRead(account: string, guild: boolean) {
   return accountRpc<League>(account, "league_view", { p_guild: guild });
 }
 
-
 const ladderOf = (guild: boolean) => (guild ? "guild" : "player");
 const emblemOf = (data: League) => data.rows?.find((p) => p.mine)?.emblem ?? null;
+const NOTHING: Moment = { kind: "none" };
 
-/** The result that has already been celebrated on this phone since the app opened. */
-const celebrated = new WeakMap<League, boolean>();
-const isNews = (data: League, guild: boolean) => {
-  if (!celebrated.has(data)) celebrated.set(data, firstTime(`league ${guild} ${data.round} ${data.settledTier} ${data.place} ${data.points}`));
-  return celebrated.get(data);
+export type LeagueView = {
+  data: League | null | undefined;
+  guild: boolean;
+  /** The league he is made of: the confirmed one, or the last one known while it is read again. */
+  tier: LeagueTier | null;
+  /** What is shown once: you moved up, or you passed somebody. Undefined while this phone looks up what it showed before. */
+  moment: Moment | undefined;
+  momentDone: () => void;
+  reload: () => void;
 };
 
-/**
- * The scene behind a league. `look`: you, and `emblem`: your guild's, for results whose list isn't sent. Undefined: still
- * loading; null: the read failed.
- */
-export function leagueArt(data: League | null | undefined, guild: boolean, header: number, look: unknown, emblem: EmblemId | null): PlaceArt {
-  if (data === undefined) return podiumArt(guild ? "sunset" : "night", header);
-  if (data === null) return podiumArt("clouds", header);
-  if (data.status === "pending") return peakArt("dusk", header);
-  if (data.status === "no_guild") return trailArt("meadow", header, { emblems: ["northgate", "heron", "mossgate"] });
-  if (data.status === "unseated") return trailArt("meadow", header, guild ? { emblems: emblem ? [emblem] : [] } : { look });
-  if (data.status === "released") {
-    const settled = leagueTier(data.settledTier);
-    const badge = settled ? { ladder: ladderOf(guild), tier: settled.rank, size: guild ? 88 : 72, y: guild ? 256 : 269 } as const : undefined;
-    return guild ? peakArt("plain", header, { emblem, badge }) : peakArt("night", header, { look, badge, fresh: isNews(data, guild) });
-  }
-  const standing = ledgeRows(data.rows ?? [], (p) => !!(guild ? p.emblem : p.look));
-  return campsArt(ladderOf(guild), leagueTier(data.tier), header, standing.map((p, i) => ({ key: p.name ?? String(i), look: p.look ?? look, emblem: p.emblem })));
+/** One of your leagues with what changed since this phone last showed it. */
+export function useLeague(account: string, guild: boolean, { value: data, reload }: { value: League | null | undefined; reload: () => void }, shown: boolean): LeagueView {
+  const [found, setFound] = useState<{ data: League; moment: Moment } | null>(null);
+  const [last, setLast] = useState<LeagueTier | null>(null);
+  const confirmed = confirmedTier(data);
+  if (confirmed && confirmed.rank !== last?.rank) setLast(confirmed);
+  const released = data?.status === "released";
+  useEffect(() => {
+    const tier = confirmedTier(data)?.rank;
+    if (!shown || !data || !tier) return;
+    let live = true;
+    const now: Shown = { round: data.round, tier, place: data.status === "ok" ? (data.rows?.find((row) => row.mine)?.rank ?? null) : null };
+    void replaceShown(account, ladderOf(guild), now).then((before) => {
+      if (!live) return;
+      // A result says itself which league you leave.
+      const up = data.status === "released" && tier > data.tier && (!before || before.tier < tier);
+      setFound({ data, moment: up ? { kind: "promoted", from: data.tier } : leagueMoment(before, now) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [account, guild, data, shown]);
+  const momentDone = useCallback(() => setFound((now) => now && { ...now, moment: NOTHING }), []);
+  const needs = data?.status === "ok" || released;
+  return { data, guild, tier: confirmed ?? last, moment: !needs || !confirmed ? NOTHING : found?.data === data ? found.moment : undefined, momentDone, reload };
+}
+
+const qualifying = (data: League, guild: boolean) => {
+  const mine = data.rows?.find((p) => p.mine);
+  return guild || !mine ? null : leagueQualifying(mine.points, mine.rank, data.phase);
+};
+const duel = ({ data, guild, moment }: LeagueView) =>
+  data?.status === "ok" ? duelOf(data.rows ?? [], qualifying(data, guild)?.needed ?? null, moment?.kind === "passed") : null;
+const leaving = ({ moment }: LeagueView) => (moment?.kind === "promoted" ? leagueTier(moment.from) : null);
+
+/** The league whose colours the screen has. */
+export function giantOfLeague(view: LeagueView) {
+  return (leaving(view) ?? view.tier)?.id ?? (view.guild ? "gold" : "silver");
+}
+
+/** The scene behind a league. `look`: you, and `emblem`: your guild's, for results whose list isn't sent. */
+export function leagueArt(view: LeagueView, look: unknown, emblem: EmblemId | null): PlaceArt {
+  const { data, guild, tier, moment } = view;
+  const giant = giantOfLeague(view);
+  const own = guild ? { emblem } : { look };
+  const from = leaving(view);
+  if (from && tier) return promotionArt(from.id, tier.id, own, view.momentDone);
+  // While the league is read again he stays awake in the metal he has.
+  if (data === undefined || moment === undefined) return restArt(giant, !tier);
+  if (data?.status === "released") return aloneArt(giant, own, data.place ?? null);
+  const race = duel(view);
+  if (!race || !tier) return restArt(giant);
+  const held = (row: Peer | null) => row && { look: row.look ?? (row.mine ? look : null), emblem: guild ? row.emblem : null };
+  return duelArt(tier.id, held(race.me)!, held(race.other), race.ahead, moment.kind === "passed" && race.ahead);
+}
+
+/** "Silver league ›" and its round. The name opens all leagues. */
+export function LeagueHeader({ view, onInfo }: { view: LeagueView; onInfo: () => void }) {
+  const router = useRouter();
+  const { data, guild } = view;
+  const ladder = ladderOf(guild);
+  // A result belongs to the league you played in.
+  const tier = leaving(view) ?? (data?.status === "released" ? leagueTier(data.tier) : null) ?? view.tier;
+  const seated = data?.status === "ok" || data?.status === "released";
+  const left = !data ? (data === null ? "Offline" : null) : data.status === "released" ? "Results" : data.status === "pending" ? "In review"
+    : data.status !== "ok" ? null : data.phase === "active" ? compactLeft(data.endsAt - data.serverNow) + " left" : data.phase === "final" ? "In review" : "Final";
+  const named = tier && (seated || data === undefined);
+  return (
+    <GiantHeader title={named ? leagueTitle(tier, "player") : guild ? "Guild leagues" : "League"} testID="league-ranks"
+      mark={named ? <LeagueBadge ladder={ladder} tier={tier.rank} size={32} label={false} /> : undefined}
+      opens="on" hint="Shows every league"
+      onTitle={() => router.push({ pathname: "/frontier/[page]", params: { page: "leagues", section: guild ? "guilds" : "league" } })}
+      loading={data === undefined} round={seated || data?.status === "pending" ? `Round ${data.round} of ${data.rounds}` : ""} left={left}
+      actions={<InfoButton onPress={onInfo} />} />
+  );
 }
 
 /** The words under a league's scene. */
-export function LeagueBody({ data, guild, header, reload }: { data: League | null | undefined; guild: boolean; header: number; reload: () => void }) {
+export function LeagueBody({ view }: { view: LeagueView }) {
   const router = useRouter();
   const openTab = useOpenTab();
-  const place = usePlaceTheme()!;
-  const scale = useSceneScale();
-  const section = guild ? "guilds" : "league";
-  const openRules = () => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section } });
-  const openHistory = () => router.push({ pathname: "/frontier/[page]", params: { page: "history" } });
-  const rulesLink = (rule = false) => <SummitRow icon="gift" title="Rules and rewards" rule={rule} onPress={openRules} />;
-  const historyLink = <SummitRow icon="history" title="Season history" onPress={openHistory} />;
+  const { data, guild, tier, moment, reload } = view;
+  const giant = giantOfLeague(view);
 
-  if (!data)
+  if (data === null)
     return (
       <>
-        <Stage to={566} header={header} />
-        {data === undefined ? (
-          <Appear delay={180} rise={0}><T variant="placeLine" tone="textSecondary" align="center">Loading leagues…</T></Appear>
-        ) : (
-          <SummitMessage testID="league-offline" title="Can’t refresh leagues" line="Check your connection and try again.">
-            <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
-          </SummitMessage>
-        )}
+        <Under to="rest" />
+        <GiantMessage giant={giant} testID="league-offline" title="Can’t refresh leagues" line="Check your connection and try again.">
+          <Button variant="secondary" icon="retry" label="Try again" onPress={reload} />
+        </GiantMessage>
       </>
     );
-  const tier = leagueTier(data.tier);
-  const ladder = ladderOf(guild);
-  const round = `Round ${data.round} of ${data.rounds}`;
+  if (data === undefined || moment === undefined) return <><Under to="rest" /><LoadingRows giant={giant} label="Loading leagues" testID="league-loading" /></>;
 
+  if (moment.kind === "promoted" && tier)
+    return (
+      <View testID="league-promoted" accessible accessibilityLiveRegion="polite" accessibilityLabel={`${guild ? "Your guild" : "You"} moved up to ${tier.name}`}>
+        <Under to="rest" />
+        <Appear delay={PROMOTION.break}>
+          <T variant="giantResult" align="center" numberOfLines={1} adjustsFontSizeToFit style={{ color: tier.tone }}>{`Promoted to ${tier.name}`}</T>
+        </Appear>
+      </View>
+    );
   if (data.status === "pending")
     return (
       <>
-        <Stage to={470} header={header} />
-        <SummitMessage testID="league-pending" title="Results in review" line={"Places will appear after review\nand grouping."}>
-          <Button variant="secondary" icon="retry" label="Refresh" onPress={reload} style={styles.action} />
-        </SummitMessage>
+        <Under to="rest" />
+        <GiantMessage giant={giant} testID="league-pending" title="Results in review" line="Places will appear after review and grouping.">
+          <Button variant="secondary" icon="retry" label="Refresh" onPress={reload} />
+        </GiantMessage>
       </>
     );
   if (data.status === "no_guild")
     return (
-      <View testID="league-no-guild">
-        <Stage to={450} header={header} />
-        <T variant="campHeading" align="center" accessibilityRole="header">Race as a guild</T>
-        <T variant="placeLine" tone="textSecondary" align="center" style={styles.raceLine}>Join a guild to compete together. Your guild rank is separate from your player rank.</T>
-        <T variant="placeLine" tone="textSecondary" align="center" style={styles.raceRule}>Each territory counts once per guild per round. Your top 15 contributors set the guild score.</T>
-        <Button icon="shield" label="Find a guild" onPress={() => openTab("/guild")} style={styles.findGuild} />
-        <View style={styles.afterButton}>{rulesLink()}</View>
-      </View>
+      <>
+        <Under to="rest" />
+        <GiantMessage giant={giant} testID="league-no-guild" title="Race as a guild" line="Join a guild to compete together. Your guild rank is separate from your player rank.">
+          <Button icon="shield" label="Find a guild" onPress={() => openTab("/guild")} />
+        </GiantMessage>
+      </>
     );
   // The round has started without a seat for the viewer.
   if (data.status === "unseated")
     return (
       <>
-        <Stage to={470} header={header} />
-        <SummitMessage testID="league-unseated" title={guild ? "No guild seat this round" : "League unavailable"}
-          line={guild ? "The roster was locked at the start\nof this round." : "Players enter automatically. We couldn’t load your league."}>
-          {guild ? null : <Button variant="secondary" icon="retry" label="Refresh league" onPress={reload} style={styles.action} />}
-          <View style={guild ? styles.links : styles.afterButton}>{rulesLink(true)}{historyLink}</View>
-        </SummitMessage>
+        <Under to="rest" />
+        <GiantMessage giant={giant} testID="league-unseated" title={guild ? "No guild seat this round" : "League unavailable"}
+          line={guild ? "The roster was locked at the start of this round." : "Players enter automatically. We couldn’t load your league."}>
+          {guild ? null : <Button variant="secondary" icon="retry" label="Refresh league" onPress={reload} />}
+        </GiantMessage>
       </>
     );
   if (data.status === "released") {
+    const played = leagueTier(data.tier);
     const settled = leagueTier(data.settledTier);
-    const last = data.round === data.rounds;
-    const next = last ? leagueTier(data.nextTier) : null;
+    const next = data.round === data.rounds ? leagueTier(data.nextTier) : null;
     const who = guild ? (data.name ?? "Your guild") : "You";
-    const change = settled && tier ? (settled.rank > tier.rank ? `Promoted to ${settled.name}` : settled.rank < tier.rank ? `Moved down to ${settled.name}` : `Stayed in ${settled.name}`) : null;
+    const change = settled && played ? (settled.rank > played.rank ? `Promoted to ${settled.name}` : settled.rank < played.rank ? `Moved down to ${settled.name}` : `Stayed in ${settled.name}`) : null;
+    const place = data.place ? `${who} finished ${ordinal(data.place)}` : `${who} ${guild ? "wasn’t" : "weren’t"} placed`;
     return (
       <View testID="league-released">
-        <Stage to={guild ? 446 : 452} header={header} />
-        <T variant="peakKicker" tone="textAccent" align="center">{`${round}  ·  ${last ? "Final" : "Results"}`}</T>
-        <T variant={guild ? "campHeading" : "resultHeading"} align="center" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header" style={styles.releasedTitle}>
-          {data.place ? `${who} finished ${ordinal(data.place)}` : `${who} ${guild ? "wasn’t" : "weren’t"} placed`}
-        </T>
-        <T variant="resultLine" tone="textSuccess" align="center" style={styles.releasedLine}>{[points(data.points ?? 0), change].filter(Boolean).join("  ·  ")}</T>
+        <Under to="rest">{data.place ? <CrownFigure>{ordinal(data.place)}</CrownFigure> : null}</Under>
+        <T variant="giantResult" align="center" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header" style={settled ? { color: settled.tone } : null}>{change ?? place}</T>
+        <T variant="giantLine" align="center">{`${change ? `${place} with ` : ""}${points(data.points ?? 0)}`}</T>
         {next ? (
-          <View style={[styles.next, { backgroundColor: place.surface }]} accessible
+          <View style={[styles.next, { backgroundColor: places.giant[giant].line }]} accessible
             accessibilityLabel={`Next season, ${next.name}. ${guild ? "Guilds" : "Players"} start two tiers below their final league. Bronze is the lowest tier.`}>
-            <LeagueBadge ladder={ladder} tier={next.rank} size={72} label={false} />
-            <View style={styles.nextText}>
-              <T variant="hiddenLine" tone="textSecondary">Next season</T>
-              <T variant="stateHeading" style={{ color: next.tone }}>{next.name}</T>
-              <T variant="roundMeta" tone="textSecondary">{`${guild ? "Guilds" : "Players"} start two tiers below their final league. Bronze is the lowest tier.`}</T>
+            <LeagueBadge ladder={ladderOf(guild)} tier={next.rank} size={56} label={false} />
+            <View style={styles.grow}>
+              <T variant="ruleHead">{`Next season starts in ${next.name}`}</T>
+              <T variant="ruleText" style={{ color: places.giant[giant].words }}>{`${guild ? "Guilds" : "Players"} start two leagues lower. Bronze is the lowest.`}</T>
             </View>
           </View>
         ) : null}
-        <View style={next ? styles.afterNext : styles.links}>{next ? null : rulesLink(true)}{historyLink}</View>
       </View>
     );
   }
-  const mine = data.rows?.find((p) => p.mine);
-  if (!mine) return <><Stage to={498} header={header} /><T variant="placeLine" tone="textSecondary" align="center">No result for this round.</T></>;
-  const ahead = data.rows?.find((p) => p.rank && p.rank === (mine.rank ?? 0) - 1);
-  const gap = ahead?.points != null && mine.points != null ? ahead.points - mine.points + 1 : null;
-  const toNext = mine.rank && gap ? `${gap} ${gap === 1 ? "pt" : "pts"} to take ${ordinal(mine.rank - 1)}` : null;
-  // Below ten national cells the player has no place yet: show the way to qualifying instead of "Not placed".
-  const qualifying = guild ? null : leagueQualifying(mine.points, mine.rank, data.phase);
-  const look = outlook(mine.rank, mine.toTier, data.tier);
-  const left = data.phase === "active" ? compactLeft(data.endsAt - data.serverNow) + " left" : data.phase === "final" ? "In review" : "Final";
-  const title = tier ? leagueTitle(tier, ladder) : guild ? "Guild league" : "Player league";
-  const tint = outlookColor(look, true, place.textSecondary);
+  const race = duel(view);
+  if (!race) return <><Under to="rest" /><GiantMessage giant={giant} title="No result for this round" line="Your league opens again with the next one." /></>;
+  const named = (row: Peer) => ({ name: row.mine && !guild ? "You" : (row.name ?? "Private player"), points: row.points ?? null });
+  const passed = moment.kind === "passed" && race.ahead;
+  const rows = data.rows ?? [];
   return (
-    <Appear>
-      <Stage to={guild ? 494 : 498} header={header}>
-        {/* The league's name opens the whole mountain. */}
-        <Tap testID="league-ranks" accessibilityRole="button" accessibilityLabel={`${title}, ${round}, ${left}`} accessibilityHint="Shows every league rank" style={styles.heading}
-          onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "leagues", section } })}>
-          <LeagueBadge ladder={ladder} tier={data.tier} size={60} label={false} />
-          <View style={styles.headingText}>
-            <T variant="leagueTitle" chrome numberOfLines={1} style={tier && { color: tier.tone }}>{title}</T>
-            <View style={styles.headingMeta}>
-              <T variant="roundMeta" chrome numberOfLines={1}>{round}</T>
-              <T variant="roundLeft" chrome tone="textAccent" numberOfLines={1}>{left}</T>
-            </View>
-          </View>
-          <Icon name="chevronRight" size={20} color={color.textPrimary} />
-        </Tap>
-        <View style={[styles.outlookAt, { top: (455 - header) * scale }]} pointerEvents="none">
-          <View testID="league-outlook" style={styles.outlook} accessible accessibilityLabel={[mine.rank ? ordinal(mine.rank) : null, look.label].filter(Boolean).join(", ")}>
-            <Icon name={outlookIcon[look.tone]} size={17} color={tint} />
-            <T variant="outlook" chrome numberOfLines={1} style={{ color: tint }}>{[mine.rank ? ordinal(mine.rank) : null, look.label].filter(Boolean).join("  ·  ")}</T>
-          </View>
-        </View>
-      </Stage>
-      {data.rows?.map((p, i) => {
-        const m = movement(p.rank, p.toTier, data.tier);
-        const crest = guild && p.emblem ? <Emblem id={p.emblem} width={32} /> : undefined;
-        if (p.mine) {
-          const line = toNext ?? qualifying?.detail ?? m.label;
+    <>
+      <Under to="rest">
+        <DuelWords figure={race.figure} unit={race.unit} ahead={race.ahead} left={named(race.me)} right={race.other && named(race.other)} after={passed ? PASS_MS - 300 : 0} />
+      </Under>
+      <Appear>
+        {rows.map((p, i) => {
+          const m = movement(p.rank, p.toTier, data.tier);
+          const { name } = named(p);
+          const note = p.mine ? (qualifying(data, guild)?.detail ?? m.label) : m.label;
+          const tint = m.tone === "down" ? places.sinking : p.mine ? places.own : undefined;
           return (
-            <PinnedPlace
-              key={p.rank ?? "own"}
-              tight
-              testID="league-own"
-              rank={p.rank ? String(p.rank) : "–"}
-              name={guild ? `${p.name ?? "Your guild"}  ·  Your guild` : (p.name ?? "You")}
-              look={p.look}
-              crest={crest}
-              line={line}
-              points={p.points ?? 0}
-              progress={qualifying?.progress ?? null}
-              accessibilityLabel={[p.rank ? ordinal(p.rank) : "Not placed", p.name ?? "You", guild ? "Your guild" : "You", line, p.points != null ? points(p.points) : null].filter(Boolean).join(", ")}
-              style={i ? styles.pinned : styles.pinnedFirst}
-            />
+            <RaceRow key={p.rank ?? "row" + i} league giant={giant} testID={p.mine ? "league-own" : undefined} mine={p.mine} rank={p.rank ? String(p.rank) : "–"} name={name} look={p.look ?? (p.mine && !guild ? {} : null)}
+              crest={guild && p.emblem ? <Emblem id={p.emblem} width={29} /> : undefined} points={p.points ?? null} note={note} noteColor={tint} line={i < rows.length - 1 && !rows[i + 1].mine}
+              label={placeWords(p.rank ?? null, p.mine && guild ? `${name}, your guild` : name, p.points ?? null, note)} />
           );
-        }
-        return (
-          <StandingRow
-            key={p.rank ?? "row" + i}
-            tight
-            rank={p.rank ?? "–"}
-            name={p.name ?? "Private player"}
-            look={p.look}
-            crest={crest}
-            points={p.points ?? 0}
-            detail={m.label}
-            detailColor={outlookColor(m, false, place.textSecondary)}
-            style={guild ? undefined : styles.rowGap}
-          />
-        );
-      })}
-      {guild ? (
-        <Tap testID="league-contribution" accessibilityRole="button" accessibilityLabel={`Your contribution, ${points(data.contribution?.points ?? 0)}`} style={[styles.contribution, { backgroundColor: place.button }]}
-          onPress={() => {
-            haptics.selection();
-            router.push({ pathname: "/frontier/[page]", params: { page: "contribution", section: "guilds" } });
-          }}>
-          <Icon name="shieldCheck" size={20} color={color.textPrimary} />
-          <T variant="stubTitle" numberOfLines={1} style={styles.grow}>Your contribution</T>
-          <T variant="sheetRowStrong" numberOfLines={1}>{points(data.contribution?.points ?? 0)}</T>
-          <Icon name="chevronRight" size={18} color={color.textPrimary} />
-        </Tap>
-      ) : null}
-      <View style={guild ? styles.halvesGuild : styles.halves}>
-        <Half label="Rules and rewards" onPress={openRules} />
-        <Half label="Season history" onPress={openHistory} />
-      </View>
-    </Appear>
-  );
-}
-
-/** One of two quiet buttons side by side. */
-function Half({ label, onPress }: { label: string; onPress: () => void }) {
-  const place = usePlaceTheme()!;
-  return (
-    <Tap accessibilityRole="button" accessibilityLabel={label} hitSlop={{ top: 1, bottom: 1 }} style={[styles.half, { backgroundColor: place.surface }]}
-      onPress={() => {
-        haptics.selection();
-        onPress();
-      }}>
-      <T variant="outlook" align="center">{label}</T>
-    </Tap>
+        })}
+        {guild ? (
+          <QuietLine giant={giant} testID="league-contribution" icon="shieldCheck" text="Your contribution" action={points(data.contribution?.points ?? 0)} label={`Your contribution, ${points(data.contribution?.points ?? 0)}`}
+            onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "contribution", section: "guilds" } })} />
+        ) : null}
+      </Appear>
+    </>
   );
 }
 
 /** Your share of the guild total this round (27), on a peak of its own. */
 export function GuildContribution({ data, onBack, reload }: { data: League | null | undefined; onBack: () => void; reload: () => void }) {
-  const router = useRouter();
   const ok = data?.status === "ok" ? data : null;
   const tier = leagueTier(ok?.tier);
   const emblem = ok ? emblemOf(ok) : null;
   return (
     <PlaceScreen testID="frontier-contribution" place="summit" headerPlace="summitHeader" ground={summitGround} contentKey={ok ? "share" : "none"}
-      art={ok ? peakArt("plain", HEADER.pushed, { emblem, badge: tier ? { ladder: "guild", tier: tier.rank, size: 66, y: 276 } : undefined }) : data === null ? podiumArt("clouds", HEADER.pushed) : peakArt("dusk", HEADER.pushed)}
+      art={ok ? peakArt("plain", HEADER.pushed, { emblem, badge: tier ? { ladder: "guild", tier: tier.rank, size: 66, y: 276 } : undefined }) : data === null ? cloudsArt(HEADER.pushed) : peakArt("dusk", HEADER.pushed)}
       header={<PlaceNavHeader title="Your contribution" onBack={onBack} />}>
       {(bottom) => (
         <UnderScene from={ok ? 428 : 470} headerEnd={HEADER.pushed} bottom={bottom}>
-          {ok ? <Share data={ok} openRules={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: "guilds" } })} />
+          {ok ? <Share data={ok} />
             : data === null ? (
               <SummitMessage title="Can’t refresh leagues" line="Check your connection and try again.">
                 <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
@@ -286,7 +267,7 @@ export function GuildContribution({ data, onBack, reload }: { data: League | nul
   );
 }
 
-function Share({ data, openRules }: { data: League; openRules: () => void }) {
+function Share({ data }: { data: League }) {
   const place = usePlaceTheme()!;
   const mine = data.rows?.find((p) => p.mine);
   const tier = leagueTier(data.tier);
@@ -313,50 +294,14 @@ function Share({ data, openRules }: { data: League; openRules: () => void }) {
       <SummitRow icon="flag" title="New territories" rule trailing={figure(total - renewals)} />
       <SummitRow icon="retry" title="Renewals" rule trailing={figure(renewals)} />
       <T variant="pinnedLine" tone="textSecondary" align="center" style={styles.shareNote}>{`Each territory counts once for ${name}. Only the top 15 contributions count toward the total.`}</T>
-      <SummitRow icon="gift" title="Rules and rewards" onPress={openRules} />
     </View>
   );
 }
 
-const outlookIcon: Record<Movement["tone"], IconName> = {
-  up: "promote",
-  down: "demote",
-  hold: "hold",
-  review: "timer",
-  unplaced: "flag",
-};
-function outlookColor(m: Movement, strong: boolean, quiet: string) {
-  if (m.tone === "up") return color.success;
-  if (m.tone === "down") return places.fall;
-  return m.tone === "hold" && strong ? color.accent : quiet;
-}
-
 const styles = StyleSheet.create({
-  grow: { flex: 1 },
+  grow: { flex: 1, minWidth: 0 },
   action: { marginTop: 31 },
-  afterButton: { marginTop: 14 },
-  links: { marginTop: 43 },
-  raceLine: { marginTop: 15 },
-  raceRule: { marginTop: 14, marginHorizontal: -10 },
-  findGuild: { marginTop: 26 },
-  // The heading at 194 from x 16 to 370, 60 tall.
-  heading: { marginTop: 4, marginLeft: 16, marginRight: 20, height: 60, flexDirection: "row", alignItems: "center", gap: 10 },
-  headingText: { flex: 1, minWidth: 0, gap: 1 },
-  headingMeta: { flexDirection: "row", alignItems: "center", gap: 8 },
-  outlookAt: { position: "absolute", left: 16, right: 16, alignItems: "center" },
-  outlook: { minHeight: 32, minWidth: 180, borderRadius: 16, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, backgroundColor: "#1a2036f2" },
-  rowGap: { marginBottom: 2 },
-  pinned: { marginTop: 3, marginBottom: 5 },
-  pinnedFirst: { marginTop: 2, marginBottom: 6 },
-  contribution: { marginTop: 4, marginHorizontal: -4, minHeight: 48, borderRadius: 14, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 12 },
-  halves: { marginTop: 18, flexDirection: "row", gap: 8 },
-  halvesGuild: { marginTop: 8, flexDirection: "row", gap: 8 },
-  half: { flex: 1, minHeight: 46, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-  releasedTitle: { marginTop: 6 },
-  releasedLine: { marginTop: 11 },
-  next: { marginTop: 25, minHeight: 118, borderRadius: 14, padding: 14, flexDirection: "row", alignItems: "center", gap: 14 },
-  nextText: { flex: 1, gap: 2 },
-  afterNext: { marginTop: 16 },
+  next: { marginTop: 24, minHeight: 84, borderRadius: 14, padding: 14, flexDirection: "row", alignItems: "center", gap: 14 },
   shareFigure: { marginTop: 4 },
   shareLine: { marginTop: 8 },
   shareTrack: { marginTop: 18, height: 10, borderRadius: 5, overflow: "hidden" },

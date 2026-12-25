@@ -4,7 +4,8 @@ Data only. Every row is centred on column 10. Keys are the approved sprite palet
 design/m10-1/atelier.py) plus DYES below. "h" and "H" are the player's hair colour, "s" and "k" their skin, "O" the outline.
 """
 W = 21
-DYES = {"1": (232, 104, 128), "2": (170, 58, 90), "3": (255, 178, 186), "7": (74, 72, 98), "8": (50, 47, 70), "9": (206, 188, 162)}
+DYES = {"1": (232, 104, 128), "2": (170, 58, 90), "3": (255, 178, 186), "7": (74, 72, 98), "8": (50, 47, 70), "9": (206, 188, 162),
+        "C": (38, 92, 96)}  # the Duster coat, brown until 25 December 2026: it looked like bare skin (characters/README.md)
 
 
 def rows(start, *lines, width=W):
@@ -361,18 +362,18 @@ OUTFITS = {
         "O77O.O77O", "OxxO.OxxO", "OOOO.OOOO"),
         mini=[".suusssuus.", "ss.uuuuu.ss", "s..gBgBg..s", "...77777...", "...77.77...", "..xx...xx.."]),
     "duster": dict(name="Duster coat", kind="long coat", rows=rows(15,
-        "OBtBsssBtBO",
-        "OBBtzkztBBO",
-        "OBBBtzzztBBBO",
-        "OBBBtzzztBBBO",
-        "OskBtdgdtBksO",
-        "OskBt777tBksO",
-        "OBBBt777tBBBO",
-        "OBBBt7O7tBBBO",
-        "OBBBtO7O7OtBBBO",
-        "OBBtOObO.ObOOtBBO",
+        "OCtCsssCtCO",
+        "OCCtzkztCCO",
+        "OCCCtzzztCCCO",
+        "OCCCtzzztCCCO",
+        "OskCtdgdtCksO",
+        "OskCt777tCksO",
+        "OCCCt777tCCCO",
+        "OCCCt7O7tCCCO",
+        "OCCCtO7O7OtCCCO",
+        "OCCtOObO.ObOOtCCO",
         "OOOOOOO...OOOOOOO"),
-        mini=[".BBtssstBB.", "BBBtzzztBBB", "sBBtdgdtBBs", ".BBt777tBB.", ".BBt7.7tBB.", "BBBbb.bbBBB"]),
+        mini=[".CCtssstCC.", "CCCtzzztCCC", "sCCtdgdtCCs", ".CCt777tCC.", ".CCt7.7tCC.", "CCCbb.bbCCC"]),
     "puffer": dict(name="Puffer jacket", kind="puffer", rows=rows(15,
         "OpjjjjjjjjjpO",
         "OpjOpppJpppOjpO",

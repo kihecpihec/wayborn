@@ -8,7 +8,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 | [Your camp](profile/README.md) | Profile | Approved 23 December 2026, [built](../../docs/places-implementation.md#profile) |
 | [The campfire](activity/README.md) | Activity | Approved 23 December 2026, [built](../../docs/places-implementation.md#activity) |
 | [The guild hall](guild/README.md) | Guild | Approved 23 December 2026, [built](../../docs/places-implementation.md#guild) |
-| [The summit](frontier/README.md) | Frontier | Approved 23 December 2026, [built](../../docs/places-implementation.md#frontier) |
+| [The stone giant](frontier/giant/README.md) | Frontier | Approved 25 December 2026, [built](../../docs/places-implementation.md#frontier). Before that it was [the summit](frontier/README.md). |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026, [built](../../docs/places-implementation.md#shop) |
 | [The road into the world](onboarding/README.md) | Onboarding | Approved 24 December 2026, [built](../../docs/places-implementation.md#onboarding) |
 | [Just the symbols](map/README.md) | Map, sending an adventure and the unicorn's trip | Approved 24 December 2026, [built](../../docs/places-implementation.md#map) |

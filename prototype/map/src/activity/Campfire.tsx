@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
 import { useIsFocused } from "expo-router";
 import { Character } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import type { Wearing } from "../avatar/sprites";
 import { LivingPet } from "../pets/PetArt";
 import { pixelated } from "../places/Paper";
@@ -79,9 +80,9 @@ export function Sitting({ seat, look, name, marked = false, cold }: { seat: Seat
   return (
     <>
       <Shadow at={shadow} cold={cold} />
-      <Character look={look} cell={3 * scale} left={x * scale} top={411 * scale} />
+      <Character look={look} cell={3 * scale} left={x * scale} top={(489 - BODY.height * 3) * scale} />
       {name ? (
-        <View style={[styles.tagRow, { left: (x - 2) * scale, top: 384 * scale, width: 67 * scale }]} pointerEvents="none">
+        <View style={[styles.tagRow, { left: (x - 2) * scale, top: 372 * scale, width: 67 * scale }]} pointerEvents="none">
           <View style={[styles.tag, marked && styles.tagMarked]}>
             <AppText variant="nameTag" tone={marked ? "textOnGold" : "textPrimary"} chrome numberOfLines={1}>{name}</AppText>
           </View>

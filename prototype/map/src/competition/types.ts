@@ -31,10 +31,6 @@ export type MyRound = {
   guild: { id: string; name: string; rank: number | null; points: number | null; cells: number | null; contributions: Contribution[] } | null;
   rewards: { kind: string; coins: number; item: string | null; beta: boolean }[];
 };
-export type HistoryRound = Round & {
-  guild: { name: string; emblem: EmblemId; rank: number; points: number } | null;
-  boards: { board: Board; rank: number; points: number }[]; coins: number; beta: boolean; items: string[]; flagged: boolean;
-};
 export type CompetitionRules = {
   version: string;
   scoring: { fullPointCells: number; cellsPerExtraPoint: number; minimumCells: number; countedMembers: number; minimumRoster: number; unit: string };

@@ -143,14 +143,14 @@ test("Your hall: who you are together, your ground, your league and one tap to t
   await expect(page).toHaveURL(/\/frontier$/);
   await expect(page.getByRole("tab", { name: "Frontier", exact: true })).toHaveAttribute("aria-selected", "true");
   const overview = visible(page, "frontier-overview");
-  await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(overview.getByRole("tab", { name: "Guilds", exact: true })).toHaveAttribute("aria-selected", "true");
   await shot(page, "frontier");
   // The player can move on, and the card leads back to the guild league.
-  await overview.getByRole("tab", { name: "Scoreboard", exact: true }).click();
-  await expect(overview.getByRole("tab", { name: "Scoreboard", exact: true })).toHaveAttribute("aria-selected", "true");
+  await overview.getByRole("tab", { name: "League", exact: true }).click();
+  await expect(overview.getByRole("tab", { name: "League", exact: true })).toHaveAttribute("aria-selected", "true");
   await page.getByRole("tab", { name: "Guild", exact: true }).click();
   await visible(page, "guild-league").click();
-  await expect(overview.getByRole("tab", { name: "Leagues", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(overview.getByRole("tab", { name: "Guilds", exact: true })).toHaveAttribute("aria-selected", "true");
 
   // 02: a member sees neither requests nor invitations.
   world.state = { ...world.state, guild: EMBER, role: "member", requests: 0 };

@@ -1448,11 +1448,18 @@ test("Page 14: Seasons and legacy rounds (52, F05, F06, F08, F10, F11, F12, F13,
   await shot(page, "F08");
   await goals(page, "/frontier-visibility", "frontier-visibility");
   await shot(page, "F10");
-  await frontier("/rules?section=league", "frontier-rules");
-  await shot(page, "F11");
-  await frontier("/rules?section=local", "frontier-rules");
-  await shot(page, "F12");
-  await frontier("/rules?section=guilds", "frontier-rules");
+  // F11 to F13: the rules and rewards are one sheet over each board (design/places/frontier/giant 8).
+  for (const [section, frame] of [["league", "F11"], ["local", "F12"]]) {
+    await frontier(`?section=${section}`, "frontier-info");
+    await page.getByTestId("frontier-info").click();
+    await expect(page.getByTestId("frontier-info-sheet")).toBeVisible();
+    await shot(page, frame);
+  }
+  // Without guild leagues on the server the older guild race keeps its own rules.
+  await frontier("?section=guilds", "frontier-overview");
+  await expect(page.getByText("Guild race", { exact: true })).toBeVisible();
+  await page.getByTestId("frontier-info").click();
+  await expect(page.getByText("Competition rules", { exact: true })).toBeVisible();
   await shot(page, "F13");
   await frontier("/reset", "frontier-reset");
   await shot(page, "F02");
@@ -1465,8 +1472,6 @@ test("Page 14: Seasons and legacy rounds (52, F05, F06, F08, F10, F11, F12, F13,
   await shot(page, "F07");
   await frontier(`/reward?id=${id}`, "frontier-reward");
   await shot(page, "F09");
-  await frontier("/history", "frontier-history");
-  await shot(page, "F04");
   // F01: an official season (synthetic, one week) whose ownership resets in 2 d 6 h; removed afterwards.
   const ends = Date.now() + (2 * 24 + 6) * 3_600_000 + 120_000;
   const first = new Date(ends - 7 * 86_400_000).toISOString();
@@ -1490,7 +1495,7 @@ test("Page 14: Player league without a seat (F14)", async ({ page }) => {
   const me = await newPlayer(page, "Trailkeeper");
   const round = await seat(me, null);
   await goals(page, "/frontier/leagues?section=league", "frontier-leagues");
-  await expect(page.getByText("Players enter automatically. Your rank isn’t available yet.")).toBeVisible();
+  // Without a league all seven heads sleep and none is marked.
   await expect(page.getByTestId("frontier-leagues").getByText("Current", { exact: true })).toHaveCount(0);
   await shot(page, "F15-unavailable");
   await goals(page, "/frontier?section=league", "frontier-overview");
@@ -2018,36 +2023,30 @@ test("Frontier review: Standings and Leagues (R01, R02, R03, R04)", async ({ pag
         ] } });
   });
 
-  // R01: Standings, Local.
+  // R01: your municipality.
   await page.goto("/frontier");
-  await expect(page.getByRole("tab", { name: "Scoreboard", exact: true })).toHaveAttribute("aria-selected", "true");
+  const place = (name: string) => page.getByTestId("frontier-overview").getByRole("tab", { name, exact: true });
+  await expect(place("Maribor")).toHaveAttribute("aria-selected", "true");
   await expect(page.getByTestId("standings-own")).toContainText("5 pts to take 3rd");
   await shot(page, "R01");
-  // R02: National in place, under the same Standings.
-  await page.getByRole("tab", { name: "National", exact: true }).click();
-  await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
+  // R02: your country, one stone further.
+  await place("Slovenia").click();
+  await expect(page.getByTestId("standings-area")).toContainText("Slovenia");
   await expect(page.getByTestId("standings-own")).toContainText("2 pts to take 26th");
   await shot(page, "R02");
-  // R03: Leagues opens the individual race; the heading still opens the seven-tier guide.
-  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
+  // R03: your own league; the heading still opens the seven-tier guide.
+  await place("League").click();
   await expect(page.getByTestId("league-ranks")).toContainText("Silver league");
   await expect(page.getByText(/Join next round|Leave after this round/)).toHaveCount(0);
-  await expect(page.getByTestId("league-own-progress")).toHaveCount(0);
   await shot(page, "R03");
   // R04: the guild race in place.
-  await page.getByTestId("frontier-overview").getByRole("tab", { name: "Guild", exact: true }).click();
-  await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
+  await place("Guilds").click();
+  await expect(page.getByTestId("league-ranks")).toContainText("Gold league");
   await shot(page, "R04");
-  // Each group keeps its scope: back on Standings, National is still chosen.
-  await page.getByRole("tab", { name: "Scoreboard", exact: true }).click();
-  await expect(page.getByText("Slovenia", { exact: true })).toBeVisible();
-  await page.getByRole("tab", { name: "Leagues", exact: true }).click();
-  await expect(page.getByTestId("league-ranks")).toContainText("Gold guild league");
-  // R03, before qualifying: below ten national cells the own row counts down to a place, with the bar.
+  // R03, before qualifying: below ten national cells the own row counts down to a place.
   unplaced = true;
   await page.goto("/frontier?section=league");
   await expect(page.getByTestId("league-own")).toContainText("4 cells to qualify");
-  await expect(page.getByTestId("league-own-progress")).toBeVisible();
   await shot(page, "R03-qualifying");
 });
 
@@ -2109,7 +2108,6 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
     own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
   await open("standings-own");
   await expect(page.getByTestId("standings-own")).toContainText("4 cells to qualify");
-  await expect(page.getByTestId("standings-own-progress")).toBeVisible();
   await shot(page, "S05");
 
   // S07: published elsewhere, hidden from Local.
@@ -2132,14 +2130,12 @@ test("Frontier F3: standings states (S04, S05, S07, S10, S06, S08, S09, S12, S28
   await answer(board({ total: 1, scope: hoce, podium: [{ ...row(1, "Trailkeeper", 14), mine: true, profile: false }], rows: [], own: own({ points: 14, rank: 1, gap: null }) }));
   await open("standings-own");
   await expect(page.getByTestId("standings-own")).toContainText("You lead");
-  await expect(page.getByTestId("standings-own-progress")).toHaveCount(0);
   await shot(page, "S06");
 
-  // S06, before anyone has ten cells: the empty steps, and the own row still fills toward ten.
+  // S06, before anyone has ten cells: his empty hands, and the own row still counts toward ten.
   await answer(board({ total: 0, scope: hoce, podium: [], rows: [], own: own({ points: 6, qualified: false, neededCells: 4, rank: null, gap: null }) }));
   await open("standings-empty");
   await expect(page.getByTestId("standings-own")).toContainText("4 cells to qualify");
-  await expect(page.getByTestId("standings-own-progress")).toBeVisible();
   await shot(page, "S06-qualifying");
 
   // S08: the read fails; nothing is guessed.

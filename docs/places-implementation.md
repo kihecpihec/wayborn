@@ -202,44 +202,39 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 
 ## Frontier
 
-| Frames | Where |
+[The approved giant](../design/places/frontier/giant/README.md), with [change 0063](specifications/changes/0063-stone-giant.json). [Evidence](evidence/places-frontier-giant/README.md). It replaces the mountain, both switches, the weather and the pages with the rules and the season's history.
+
+| What | Where |
 | --- | --- |
-| The tab, its title and both switches | `competition/FrontierTab.tsx`, `BoardSwitch` in `scoreboard/StandingsPieces.tsx` |
-| 01 to 05, 07 to 20 Standings and the round's weather | `scoreboard/StandingsPanel.tsx`, `scoreboard/StandingsPieces.tsx` |
-| 06 Choosing an activity | `scoreboard/ActivityFilter.tsx` |
-| 21 to 23, 25, 27 to 32 Leagues | `scoreboard/LeaguePanel.tsx` |
-| 24, 26 All leagues | `scoreboard/LeagueLadder.tsx`, route `/frontier/leagues` |
-| 41, 42 Season start (replace 33, 34) | `scoreboard/SeasonStartScreen.tsx` |
-| 35 Your standing, from the Map | `scoreboard/StandingPeek.tsx` |
-| 36 Choosing a municipality | `scoreboard/StandingsScreens.tsx` |
-| 37 to 40 Season, reset, history and rules | `competition/Frontier.tsx`, routes `/frontier/[page]` |
-| M01 Weather, camps and motion | `scoreboard/summit.tsx`. Who stands where comes from `scoreboard/ledge.ts`. |
+| The tab and its four stones | `competition/FrontierTab.tsx`, `Stones` in `scoreboard/GiantPieces.tsx` |
+| Your municipality and your country | `scoreboard/StandingsPanel.tsx`, `scoreboard/StandingsPieces.tsx` |
+| League and Guilds | `scoreboard/LeaguePanel.tsx` |
+| All leagues, as a tower | `scoreboard/LeagueLadder.tsx`, route `/frontier/leagues` |
+| The info sheet: your season, the rules, the coins | `scoreboard/SeasonSheet.tsx`, `scoreboard/season.ts` |
+| The giant, and when he moves | `scoreboard/GiantScene.tsx`. Every moment is computed in `scoreboard/giant.ts`, which has no React in it and is tested. |
+| His pictures | `assets/places/giant`, made by `tools/buildGiantArt.py` from the design's own scripts |
+| The country, a season, its start, its reset, contributions and results | The mountain, as before: `competition/Frontier.tsx`, `scoreboard/SeasonStartScreen.tsx`, `scoreboard/StandingPeek.tsx` |
 
-- **Ten cells and you are on the board** ([decision](decisions/next.md), [change 0054](specifications/changes/0054-no-minimum-players.json)). The five-player minimum is gone, on the server too (`202701030001_scoreboard_everyone_qualified.sql`, on the hosted server since 24 December 2026). Everyone sees the players who qualified, also before qualifying themselves.
-- **One mountain.** Standings and Leagues share one screen. The header stays where it is, and the scene behind it fades over in 300 ms.
-- **A league ledge** draws you and the players nearest to you by place, up to four. A private player stays in the list and is not drawn.
-- **Motion.** Players breathe and blink, never two at once. Mist, clouds and snow drift. If you gained a place since this phone last showed the board, you climb to it once. A new final result does the same and opens the flag. During an adventure and with Reduce Motion everything stands still.
-- **The switch above the tab bar** ([A1, A2](../design/places/frontier/switch/README.md), [evidence](evidence/frontier-switch-and-fonts/README.md)) shows your own league's badge, or a plain rosette while you have no league. It stands under the adventure banner. The scene and its words are 44 pt higher than in frames 01 to 40, which had the tabs on top.
-- **Without an answer from the server** both switches stay and the board says it can't refresh. Before, Frontier fell back to the older guild race. That race now appears only where no country has standings.
-- Scoring, places, leagues, seasons and visibility did not change, apart from the minimum above.
+- **Your season** needs one new read, `frontier_season_places` in `202701070001_season_places.sql`. It returns only the asking player's own places in finished rounds. If it fails, finished rounds show a check.
+- **He is never quite still.** `scoreboard/Idle.tsx` holds a part of him with everything on it, also the engraved words, which lie in another layer. All parts read one native clock of 12 seconds, so nothing drifts apart and React doesn't draw again. It stops with Reduce Motion, during an adventure and off screen.
+- **He wakes up** once per place each time the app starts. While he waits for the answer he is already there, without hands.
+- **Passing somebody and moving up a league** play once. The phone keeps the round, the league and the place it showed last for each account (`scoreboard/shownLeague.ts`), so the first visit after this update plays neither.
+- **Coins, scoring, places, leagues, seasons and who may see whom** did not change. The coins still go to the first three in walk, run and cycle and the first three guilds.
+- The server read of finished rounds (`competition_history`) stays for apps that haven't updated. This app no longer calls it.
 
-### Differences from the frames
+### Differences from the drawings
 
-| Frame | Difference | Reason |
+| Board | Difference | Reason |
 | --- | --- | --- |
-| All | A tab bar, no back button and the larger title of a tab | [Navigation](../design/places/navigation/README.md), decided later |
-| All | Title sizes on pushed screens, icons, 54 pt buttons and the browser's tab bar | As in Goals |
-| 09 | The banner sits above the tab bar and covers part of the list, which scrolls | The tab bar |
-| 12 | "Nobody on the board yet. Capture 10 cells here to get a place." replaces "Waiting for more players" | The minimum is gone |
-| 17 | No round under the area's name | The app doesn't know it without an answer |
-| 21 to 23, 25 | Your contribution, Rules and rewards and Season history start under the tab bar and scroll up | The tab bar |
-| 41 | The three pictures and their words sit a few points lower | The app's line heights |
-| 28 | The bar ends just under Rules and rewards | The tab bar |
-| 39 | Coins stand beside the round's name, not in the middle of the row | The app's usual row |
-| Standings rules, guild league rules, competition rules, results, contributions, rewards, gear, visibility, the older guild race | The mountain's colors only | As decided in the design |
-| No supported country, a league that can't refresh, loading a league | The trail, the clouds and the empty podium | Not drawn |
+| Slovenia | Far down the list you come first and the list follows from 4th | The server sends places from the top, not the ones around you |
+| Maribor, Slovenia | In 2nd or 3rd place you also have your row under the giant | It holds what you need for the next place |
+| Loading | He stands there without hands instead of sleeping | He would wake up at every visit |
+| League, Guilds | The note that places can still change and your contribution to the guild stay | They were there and nobody asked to remove them |
+| A country without a scoreboard | The older guild race with the sleeping giant. Its (i) opens the older rules. | Not drawn |
+| Small phones | The bronze hand or the first rows start behind the stones and scroll up | The stones and the tab bar |
+| All | In a browser the tab bar is navy under the stones | The browser's own bar. On phones it is the system's. |
 
-Open: no phone has shown these screens yet. Check text size, Reduce Motion, VoiceOver and TalkBack, the activity menu, scrolling behind the header and the time a scene takes to appear on an iPhone and an Android phone.
+Open: no phone has shown these screens yet. Check the breaking shell and the swipe between places on an older phone, the stones above the iPhone's tab bar, Reduce Motion, VoiceOver and TalkBack, and large text.
 
 ## Shop
 
@@ -383,3 +378,18 @@ Open: no phone has shown these screens yet. Check the symbols in sunlight and wi
 | Map | The canvas is two pixels wider | The left wing was cut |
 
 Open: no phone has shown any of this. Check the smoothness of the cape, wings and rain, the battery with the map open, Reduce Motion, VoiceOver and TalkBack on the lantern and the wardrobe, and an update from an app that wears an older look.
+
+## Characters
+
+[The approved drawings](../design/places/characters/README.md), with [change 0062](specifications/changes/0062-new-face-and-taller-body.json). [Evidence](evidence/new-characters/README.md).
+
+| What | Where |
+| --- | --- |
+| The new face and the taller body | `avatar/person.ts` puts the layers of `avatar/character.ts` on a body of 21 × 30 pixels. `avatar/spriteUris.ts` makes every picture from it. |
+| The rules, and the drawings the tests compare | `design/places/characters/polish.py`, through `tools/buildClothesArt.py` and `tools/buildAvatarSprites.py` |
+| Clothes that move | The sheets in `assets/clothes/motion` are 4 rows taller. Wings hang from the shoulders, flames burn at the feet. |
+| The Map's marker | `mapGrid` in `avatar/character.ts`, unchanged |
+
+Feet stand where they stood. In scenes, one drawn pixel keeps its size, so people are 4 pixels taller. On stages with little room (Customize previews, sign-out, Settings) they keep their height, so their pixels are a little smaller.
+
+Open: no phone has shown the new characters yet.

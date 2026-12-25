@@ -38,6 +38,10 @@ const cases: Record<string, string> = {
 const unitCases: Record<string, [string, string]> = {
   "COSMETIC-11": ["src/clothes.test.ts", "COSMETIC-11: every hairstyle"],
   "COSMETIC-12": ["src/clothes.test.ts", "COSMETIC-12: every frame"],
+  // The new face and the taller body (change 0062).
+  "COSMETIC-18": ["src/person.test.ts", "COSMETIC-18:"],
+  "COSMETIC-19": ["src/person.test.ts", "COSMETIC-19:"],
+  "COSMETIC-20": ["src/person.test.ts", "COSMETIC-20:"],
   "MASTERY-09": ["src/progressionModel.test.ts", "two walks are compared only when"],
   "SHOWCASE-06": ["src/showcaseMotion.test.ts", "strips and ambient loops show whole frames"],
   "SHOWCASE-07": ["src/progressionModel.test.ts", "the most recently equipped eligible entrance leads"],
