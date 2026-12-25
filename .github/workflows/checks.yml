@@ -1,10 +1,16 @@
 name: Baseline checks
+# A branch is checked through its pull request. A push runs only where commits land, so nothing is checked twice.
 on:
   push:
+    branches: [dev, main]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+# A newer commit of a pull request replaces the run of the older one. Runs on dev and main always finish.
+concurrency:
+  group: checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   documentation:
     runs-on: ubuntu-latest
@@ -27,8 +33,10 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: python scripts/check_baseline.py --base-ref "$BASE_SHA"
-  map-prototype:
+  # No backend needed: the fastest answer about a change.
+  app:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: prototype/map
@@ -42,7 +50,45 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
-      - run: npx playwright install --with-deps chromium
+      - run: npm run test:unit
+      - name: Check Deno imports and types
+        working-directory: .
+        run: |
+          npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
+          npx --yes deno@2.1.4 check --config supabase/functions/pets/deno.json supabase/functions/pets/index.ts
+      - run: npm run build:web
+  # The acceptance scenarios, split over jobs with a backend each (prototype/map/acceptance/parts.ts).
+  # src/acceptanceParts.test.ts checks that these parts leave nothing out.
+  acceptance:
+    name: acceptance (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - browser 1/5
+          - browser 2/5
+          - browser 3/5
+          - browser 4/5
+          - browser 5/5
+          - backend 1/2
+          - backend 2/2
+    env:
+      ACCEPTANCE_PART: ${{ matrix.part }}
+    defaults:
+      run:
+        working-directory: prototype/map
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: prototype/map/package-lock.json
+      - run: npm ci
+      - if: startsWith(matrix.part, 'browser')
+        run: npx playwright install --with-deps chromium
       - name: Start local account backend
         working-directory: .
         run: npx --yes supabase@2.122.1 start -x studio,storage-api,imgproxy,realtime,logflare,vector,supavisor
@@ -58,28 +104,26 @@ jobs:
           done
           cat /tmp/wayborn-functions.log
           exit 1
-      - name: Check Deno imports and types
-        working-directory: .
-        run: |
-          npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
-          npx --yes deno@2.1.4 check --config supabase/functions/pets/deno.json supabase/functions/pets/index.ts
-      - run: npm test
+      - name: Run the acceptance scenarios of this part
+        run: npx tsx --test acceptance/specifications.test.ts
+      - name: Run the database and submission cases
+        if: matrix.part == 'backend 1/2'
+        run: npx tsx --test acceptance/finalization.test.ts acceptance/staging.test.ts acceptance/submission.test.ts
       - name: Keep browser traces and function logs of a failed run
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: failure-evidence
+          name: failure-evidence-${{ strategy.job-index }}
           path: |
             prototype/map/test-results/
             /tmp/wayborn-functions.log
           retention-days: 7
           if-no-files-found: ignore
-      - run: npm run build:web
   # Starts only after every check above passed on a push to dev. Expo decides whether the tested
   # commit needs new native builds (fingerprint changed) or only an over-the-air update.
   beta-distribution:
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/dev'
-    needs: [documentation, map-prototype]
+    needs: [documentation, app, acceptance]
     runs-on: ubuntu-latest
     concurrency:
       group: beta-distribution

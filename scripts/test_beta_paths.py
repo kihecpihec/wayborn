@@ -7,7 +7,7 @@ class BetaPaths(unittest.TestCase):
         for paths in (['docs/x.md'], ['README.md', 'design/a.png'], ['supabase/migrations/1.sql'],
                       ['.github/workflows/checks.yml'], ['scripts/a.py'],
                       ['prototype/map/ui/entry.spec.ts'], ['prototype/map/m8/Frontier.tsx'], ['prototype/map/README.md'], ['prototype/map/src/a.test.ts'],
-                      ['prototype/map/acceptance/a.test.ts'], ['docs/y.md', 'prototype/map/src/b.test.ts']):
+                      ['prototype/map/acceptance/a.test.ts'], ['prototype/map/benchmarks/gpsField.ts'], ['docs/y.md', 'prototype/map/src/b.test.ts']):
             self.assertFalse(distribute(paths), paths)
 
     def test_distributes_anything_that_can_change_the_bundle_or_runtime(self):

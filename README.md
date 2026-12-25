@@ -56,7 +56,8 @@ npm run build:web
 
 `npm test` includes specification acceptance tests. Planned scenarios are reported
 as TODO, never as working functionality. CI fails for missing coverage of a feature
-marked implemented. Existing renderer/unit tests remain useful secondary checks.
+marked implemented. CI runs the same checks for every pull request and every push to `dev`, with the acceptance scenarios
+split over jobs that run at the same time (`ACCEPTANCE_PART`, see `prototype/map/acceptance/parts.ts`). Existing renderer/unit tests remain useful secondary checks.
 
 After sign-in, start a walking, running or cycling adventure on the Map.
 Native SQLite keeps drafts and pending work per account. The submission service

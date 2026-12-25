@@ -2,14 +2,14 @@
 
 Usage: beta_paths.py <base-sha> <head-sha>   (prints distribute=true|false)
 Allow-list: only files that can alter the shipped bundle or native runtime count.
-Tests, markdown and Playwright/acceptance suites inside prototype/map do not."""
+Tests, markdown and Playwright/acceptance suites and benchmarks inside prototype/map do not."""
 import re
 import subprocess
 import sys
 
 SHIPPED = re.compile(r'^prototype/map/')
 IGNORED = re.compile(
-    r'^prototype/map/(acceptance/|ui/|m8/|e2e/|tests?/|\.eas/workflows/.*\.md$)'
+    r'^prototype/map/(acceptance/|benchmarks/|ui/|m8/|e2e/|tests?/|\.eas/workflows/.*\.md$)'
     r'|\.test\.tsx?$|\.md$|^prototype/map/playwright\.config\.')
 
 
