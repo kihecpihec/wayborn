@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { AppState } from "react-native";
-import { createWalkDispatcher, idleWalk } from "./foregroundWalk";
+import { createWalkClock, createWalkDispatcher, idleWalk } from "./foregroundWalk";
 import type { ActivityMode } from "../contracts/expedition.ts";
 import {
   backgroundTracking,
   discardStaleTracking,
   ensureLocationAccess,
+  resumeTracking,
   startTracking,
   stopTracking,
 } from "../location/locationTracker";
@@ -21,15 +22,15 @@ export type WalkNotice =
   | "permission-blocked" // location is off for Wayborn; only Settings can change it
   | "background"; // the browser page was hidden; native builds keep recording (D19)
 
-/** Delay before the location watcher is started again after an error (D18). */
+/** Delay before location is checked again after an error (D18). */
 const WATCH_RETRY_MS = 3000;
 
 export function useForegroundWalk(observe: Parameters<typeof createWalkDispatcher>[1]) {
   const [session, setSession] = useState(idleWalk);
   const [dispatch] = useState(() => createWalkDispatcher(setSession, observe));
+  const [clock] = useState(() => createWalkClock(dispatch, () => performance.now()));
   const [notice, setNotice] = useState<WalkNotice | null>(null);
   const watching = session.phase === "waiting" || session.phase === "active";
-  const recording = session.phase === "active";
 
   // A tracking task left by an earlier process (force-quit, crash) must not outlive its
   // adventure: stop it before this session can record anything (D19). The unfinished draft
@@ -41,6 +42,7 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
   useEffect(() => {
     if (!watching) return;
     let stopped = false;
+    let started = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
     function stop() {
       stopped = true;
@@ -58,13 +60,15 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
           dispatch({ type: "interrupt" });
         });
 
-    // D18: weak or temporarily unavailable GPS never stops tracking. An error or a failed
-    // start only restarts it; the session shows weak or lost reception meanwhile.
-    function restartSoon() {
-      if (stopped) return;
-      void stopTracking().catch(() => undefined);
-      clearTimeout(retry);
-      retry = setTimeout(() => void watch(), WATCH_RETRY_MS);
+    // D18: weak or temporarily unavailable GPS never stops tracking. After an error the access is
+    // checked, and tracking begins again only if the platform ended it; a failed start is tried again.
+    // The session shows weak or lost reception meanwhile. A check already waiting is not put off.
+    function checkSoon() {
+      if (stopped || retry) return;
+      retry = setTimeout(() => {
+        retry = undefined;
+        void watch();
+      }, WATCH_RETRY_MS);
     }
 
     async function watch() {
@@ -82,16 +86,17 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
           dispatch({ type: "interrupt" });
           return;
         }
+        if (started) return await resumeTracking();
         await startTracking(
           (fixes) => {
-            if (stopped) return;
             // The walking rules decide whether a fix counts; a rejected one is weak GPS.
-            for (const fix of fixes) dispatch({ type: "fix", fix });
+            if (!stopped) clock.readings(fixes);
           },
-          () => restartSoon(),
+          checkSoon,
         );
+        started = true;
       } catch {
-        restartSoon();
+        checkSoon();
       }
     }
     void watch();
@@ -99,21 +104,17 @@ export function useForegroundWalk(observe: Parameters<typeof createWalkDispatche
       stop();
       listener?.remove();
     };
-  }, [dispatch, watching]);
+  }, [dispatch, clock, watching]);
 
   // Ticks drive active time and the signal-lost and alert timers (D18), so they also run
   // during the GPS search; the reducer counts active time only while recording.
   useEffect(() => {
     if (!watching) return;
-    let last = performance.now();
-    const timer = setInterval(() => {
-      const now = performance.now();
-      dispatch({ type: "tick", seconds: (now - last) / 1000 });
-      last = now;
-    }, 1000);
+    // The first reading also ticks, so no search time reaches the first active second.
+    clock.reset();
+    const timer = setInterval(clock.tick, 1000);
     return () => clearInterval(timer);
-    // Restarted when recording begins, so no search time reaches the first active tick.
-  }, [dispatch, watching, recording]);
+  }, [clock, watching]);
 
   return {
     session,

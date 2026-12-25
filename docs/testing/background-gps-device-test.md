@@ -20,6 +20,7 @@ Before you start: update Wayborn Beta from TestFlight, open it once, sign in, ke
 | 8 | Set Location back to While Using, start a new adventure. | Starts normally. After Finish, no indicator remains and nothing is recorded while browsing. |
 | 9 | Finish an adventure and let it sync. | Places are confirmed by the server; the adventure appears in the activity list. |
 | 10 | Note battery level at start and end of a 30 minute walk. | Record the drop for the battery measurement. |
+| 11 | Lock the phone, walk, go underground or into a large building for 2 minutes, come out and walk 5 more minutes. Only then unlock. | The 5 minutes after coming out are recorded. Before 25 December 2026 recording could stay off until the unlock. |
 
 ## Evidence
 
@@ -39,3 +40,4 @@ Before you start: update Wayborn Beta from TestFlight, open it once, sign in, ke
 | 8 | Not yet reported |
 | 9 | Not yet reported |
 | 10 battery | Not yet reported |
+| 11 (dropout while locked) | Not yet reported |

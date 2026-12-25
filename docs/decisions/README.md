@@ -614,6 +614,24 @@ refused: a manual pause of 58 minutes resumed about 50 m from where it began (it
    `202612210001_capture_rules_v2.sql` widens the database check and must be applied before the function is deployed.
 6. Stored adventures were re-evaluated: no capture verdict changes, so no recovery run is needed.
 
+#### D22 amendment 3: signal lost while moving (25 December 2026)
+
+Status: **accepted on 25 December 2026 by Ismar**, who asked not to wait for Hanan's review (still welcome). Provisional
+values. Contract change record: `docs/specifications/changes/0067-capture-moving-dropout.json`. Measurements:
+[GPS audit](../testing/gps-audit-2026-12-25.md).
+
+Evidence: Ismar lost the signal under a railway overpass and the route did not connect. In simulated walks one dropout while
+moving is the usual reason a loop fails, and the 25 m of the first amendment can never join a run or a ride.
+
+1. **Distance:** for capture only, a signal interruption is joined when the track resumes at most **60 m on when walking and
+   100 m when running or cycling** (was 25 m). This replaces "25 m" in item 5 of the first amendment and item 3 of amendment 2.
+2. **Safeguards:** still at most 120 s and an accurate reading decides. Beyond 25 m the player must have been able to cover the
+   distance during the silence itself, and the unseen stretch is drawn thin: it connects its two ends and closes nothing nearby.
+3. A manual pause keeps its 15 m. Distance, discovery and XP still never join a break, and the map still shows the gap.
+4. **The rules id becomes `capture-rules-v3`** under the compatibility terms of amendment 2 item 5: v1 and v2 stay accepted, a
+   queued walk keeps its id, every capture is evaluated with the current rules, and confirmed captures are not re-evaluated.
+   Migration `202701090001_capture_rules_v3.sql` first, then the function, then the app.
+
 ### D23 accepted: M5 economy `economy-v1`
 
 Status: **accepted on 12 December 2026 by Ismar**, with the adjustments below. First proposed on 10 December 2026. The

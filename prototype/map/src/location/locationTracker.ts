@@ -27,6 +27,7 @@ publish = tracker.deliver;
 fail = tracker.fail;
 
 export const startTracking = tracker.start;
+export const resumeTracking = tracker.resume;
 export const stopTracking = tracker.stop;
 export const discardStaleTracking = tracker.discardStale;
 

@@ -1,6 +1,6 @@
-// Territory capture geometry (D22, capture-rules-v1, trial). Shared by the server (authoritative) and
+// Territory capture geometry (D22, capture-rules-v3, trial). Shared by the server (authoritative) and
 // the phone (provisional preview), so the two can never disagree about what is enclosed. The same rules
-// apply to Walk, Run and Cycle.
+// apply to Walk, Run and Cycle, except how far a player may have moved during a signal interruption.
 //
 // Capture is every area the adventure's track encloses, anywhere along it, not only loops back to the
 // start. Each continuous accepted segment is drawn as a stroke half the closing tolerance wide on each
@@ -10,8 +10,8 @@
 // are that close; otherwise the track must actually cross or nearly touch itself.
 //
 // Standing still and single bad readings do not break the track (see `follows`). A genuine signal
-// interruption does, and is joined for capture only (D22 amendment) when the track resumes where it
-// stopped: see `resumesInPlace`. A manual pause is joined the same way, but only when resumed on
+// interruption does, and is joined for capture only (D22 amendments) when the track resumes near where it
+// stopped: see `resumesNearby`. A manual pause is joined the same way, but only when resumed on
 // essentially the same spot. Distance and discovery never join.
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../contracts/expedition.ts";
@@ -35,11 +35,11 @@ export const CAPTURE_RULES = {
   /** Server protection: the most cells one adventure captures. Roughly 20 km². */
   maxCells: 10_000,
   /**
-   * A signal interruption is joined only if the track resumes this close (never more than the closing tolerance, so a
-   * join adds no boundary that two passes could not already have), within this time, with both fixes
-   * accurate, and without the recent movement being faster than the mode allows.
+   * A signal interruption is joined only if the track resumes this close, within this time, judged on an accurate
+   * fix, and without the recent movement being faster than the mode allows. A player keeps moving under an overpass:
+   * a break takes 15 s on foot and 10 s cycling, which is 20 m walking, 50 m running and 60 m riding (amendment 3).
    */
-  resumeM: 25,
+  resumeM: { walk: 60, run: 100, cycle: 100 } satisfies Record<ActivityMode, number>,
   resumeMaxMs: 120_000,
   resumeSpeedWindowMs: 10_000,
   /**
@@ -241,11 +241,15 @@ function createSegment(origin: Coordinate) {
   };
 
   return {
-    add(fix: Fix) {
+    /** `unseen`: nothing was received on the way here from the last fix. */
+    add(fix: Fix, unseen = false) {
       const point = { ...project(fix), accurate: fix.accuracy <= CAPTURE_RULES.closureAccuracyM };
       const last = track.at(-1) ?? point;
-      stroke.line(last, point, point.accurate && last.accurate ? CAPTURE_RULES.closureM / 2 : THIN_M);
-      travelled.push((travelled.at(-1) ?? 0) + Math.hypot(point.x - last.x, point.y - last.y));
+      const step = Math.hypot(point.x - last.x, point.y - last.y);
+      // A long unseen step only connects its ends: nobody knows what it passed close to.
+      const wide = point.accurate && last.accurate && !(unseen && step > CAPTURE_RULES.closureM);
+      stroke.line(last, point, wide ? CAPTURE_RULES.closureM / 2 : THIN_M);
+      travelled.push((travelled.at(-1) ?? 0) + step);
       twice.push((twice.at(-1) ?? 0) + last.x * point.y - point.x * last.y);
       track.push(point);
     },
@@ -325,12 +329,14 @@ function createSegment(origin: Coordinate) {
 }
 
 /**
- * Whether a break is only a hiccup: `next` is essentially where the track stopped. The speed check
+ * Whether a break is only a hiccup: `next` is near where the track stopped. The speed check
  * looks back over several seconds, so a vehicle reported as a chain of short "jumps" is never joined.
+ * Further away than two passes may join, the player must also have been able to move there during the
+ * silence itself, so a position that jumps is not taken for movement.
  * Accuracy is not judged here: the scanner never lets a poor reading decide alone (see `settleMs`), and a
  * step to or from a poor fix is drawn thin, so it cannot enclose ground by width.
  */
-function resumesInPlace(
+function resumesNearby(
   recent: readonly Fix[], next: Fix, seenAt: number, paused: boolean, mode: ActivityMode, extraM = 0,
 ): boolean {
   const last = recent.at(-1);
@@ -338,9 +344,12 @@ function resumesInPlace(
   // The interruption is timed from the last confirmed reception, not from the last step walked.
   const waited = next.timestamp - seenAt;
   if (waited <= 0 || (!paused && waited > CAPTURE_RULES.resumeMaxMs)) return false;
-  if (distance(last, next) > (paused ? CAPTURE_RULES.pausedResumeM : CAPTURE_RULES.resumeM) + extraM) return false;
+  const metres = distance(last, next);
+  const reach = (ms: number) => (rulesForMode(mode).maxSpeedMps * ms) / 1000;
+  if (metres > (paused ? CAPTURE_RULES.pausedResumeM : CAPTURE_RULES.resumeM[mode]) + extraM) return false;
+  if (metres > CAPTURE_RULES.closureM && metres > reach(waited)) return false;
   const since = recent[0];
-  return distance(since, next) <= (rulesForMode(mode).maxSpeedMps * (next.timestamp - since.timestamp)) / 1000;
+  return distance(since, next) <= reach(next.timestamp - since.timestamp);
 }
 
 /** Collects what one adventure's accepted fixes enclose, segment by segment. */
@@ -357,8 +366,8 @@ export function createLoopScanner(mode: ActivityMode) {
   let held: { fixes: Fix[]; gap: { seenAt: number; paused: boolean } } | null = null;
 
   /** Draws a fix on the open segment. */
-  function take(fix: Fix) {
-    segment!.add(fix);
+  function take(fix: Fix, unseen = false) {
+    segment!.add(fix, unseen);
     recent.push(fix);
     while (recent.length > 2 && recent[1].timestamp <= fix.timestamp - CAPTURE_RULES.resumeSpeedWindowMs) recent.shift();
   }
@@ -425,11 +434,11 @@ export function createLoopScanner(mode: ActivityMode) {
         if (inTime && settled) {
           const { seenAt: since, paused: wasPaused } = gap;
           const drift = (rulesForMode(mode).maxSpeedMps * CAPTURE_RULES.settleDriftShare * (fix.timestamp - fixes[0].timestamp)) / 1000;
-          if (resumesInPlace(recent, fix, since, wasPaused, mode)) take(fix);
-          // The first reading was in place and the settled one confirms the track went on from it.
-          else if (continues && resumesInPlace(recent, fixes[0], since, wasPaused, mode) &&
-            resumesInPlace(recent, fix, since, wasPaused, mode, drift)) {
-            for (const reading of fixes) take(reading);
+          if (resumesNearby(recent, fix, since, wasPaused, mode)) take(fix, true);
+          // The first reading was nearby and the settled one confirms the track went on from it.
+          else if (continues && resumesNearby(recent, fixes[0], since, wasPaused, mode) &&
+            resumesNearby(recent, fix, since, wasPaused, mode, drift)) {
+            fixes.forEach((reading, i) => take(reading, i === 0));
             take(fix);
           }
           // Poor readings that agree with the settled one are part of the new track; ones it
@@ -442,7 +451,7 @@ export function createLoopScanner(mode: ActivityMode) {
       if (!segment) begin([fix]);
       else if (!continues) {
         if (!settled) held = { fixes: [fix], gap: { seenAt, paused } };
-        else if (resumesInPlace(recent, fix, seenAt, paused, mode)) take(fix);
+        else if (resumesNearby(recent, fix, seenAt, paused, mode)) take(fix, true);
         else begin([fix]);
       } else take(fix);
     },

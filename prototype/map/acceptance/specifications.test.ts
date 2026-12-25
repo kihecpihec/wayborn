@@ -1,3 +1,4 @@
+import { scenariosOfPart } from "./parts.ts";
 import { exerciseSubmission } from "./exerciseSubmission.ts";
 import * as capture from "./exerciseCapture.ts";
 import { economyScenarios, exerciseEconomy } from "./exerciseEconomy.ts";
@@ -315,6 +316,7 @@ executable["CAPTURE-15"] = capture.exerciseCaptureRecovery;
 executable["CAPTURE-16"] = continuity.exerciseManualPause;
 executable["CAPTURE-18"] = continuity.exerciseWarmupResume;
 executable["CAPTURE-19"] = capture.exerciseRulesBump;
+executable["CAPTURE-20"] = continuity.exerciseMovingDropout;
 executable["GPS-18"] = continuity.exerciseLongStops;
 executable["GPS-19"] = continuity.exerciseNoisyReadings;
 executable["GPS-20"] = continuity.exerciseSignalLoss;
@@ -353,7 +355,7 @@ function browserCase(id: string) {
   };
 }
 async function runBrowser() {
-  const args = ["node_modules/@playwright/test/cli.js", "test", "--grep", [...browserIds].join("|"), "--reporter=json"];
+  const args = ["node_modules/@playwright/test/cli.js", "test", "--grep", [...browserIds].filter((id) => inThisPart.has(id)).join("|"), "--reporter=json"];
   let exitedWithError = false;
   const { stdout } = await promisify(execFile)(process.execPath, args, {
     cwd: new URL("..", import.meta.url), timeout: 900000, maxBuffer: 16 * 1024 * 1024,
@@ -424,6 +426,12 @@ executable["AUTH-06"] = async (scenario) => {
   requireDeviceEvidence("AUTH-06");
 };
 
+const inThisPart = scenariosOfPart(
+  process.env.ACCEPTANCE_PART,
+  catalog.features.flatMap((feature) => feature.scenarios.filter(({ id }) => executable[id]).map(({ id }) => ({ id, feature: feature.id }))),
+  browserIds,
+);
+
 test("specification baseline has complete implemented coverage and no orphan tests", () => {
   const ids = new Set<string>();
   for (const feature of catalog.features) {
@@ -467,6 +475,7 @@ for (const feature of catalog.features) {
   for (const scenario of feature.scenarios) {
     const title = `${scenario.id}: Given ${scenario.given}; when ${scenario.when}; then ${scenario.then}`;
     const execute = executable[scenario.id];
+    if (scenario.id in executable && !inThisPart.has(scenario.id)) continue; // another CI job runs it
     if (execute) test(title, () => execute(scenario));
     else if (feature.status === "planned") test.todo(title);
     else

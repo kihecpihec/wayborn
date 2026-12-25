@@ -10,12 +10,17 @@ export const backgroundTracking = true;
 const TASK = "wayborn-adventure-location-v1";
 
 const tracker = createTracker({
+  now: Date.now,
   isRunning: () => Location.hasStartedLocationUpdatesAsync(TASK),
   end: () => Location.stopLocationUpdatesAsync(TASK),
   begin: () =>
     Location.startLocationUpdatesAsync(TASK, {
-      accuracy: Location.Accuracy.High,
+      // `High` asks iOS for "nearest ten metres"; capture joins passes 25 m apart, so it needs the best fix.
+      accuracy: Location.Accuracy.Highest,
       timeInterval: 2000,
+      // Every reading, moving or not. Android otherwise waits for 25 to 50 m of movement, which at walking
+      // speed is longer than the 15 s gap: every reading would start a new segment and nothing would count.
+      distanceInterval: 0,
       activityType: Location.ActivityType.Fitness,
       pausesUpdatesAutomatically: false,
       // iOS: the blue status-bar pill tells the player that Wayborn is recording.
@@ -32,6 +37,7 @@ TaskManager.defineTask<{ locations: PlatformLocation[] }>(TASK, async ({ data, e
 });
 
 export const startTracking = tracker.start;
+export const resumeTracking = tracker.resume;
 export const stopTracking = tracker.stop;
 export const discardStaleTracking = tracker.discardStale;
 
