@@ -232,7 +232,6 @@ test("display styles use Jersey 20 and functional styles use Signika (design/jou
     "aboutLine",
     "leaveTitle",
     "peakTitle",
-    "resultHeading",
     "campHeading",
     "contributionFigure",
     "seasonTitle",
@@ -248,6 +247,18 @@ test("display styles use Jersey 20 and functional styles use Signika (design/jou
     "choiceHeading",
     "promptTitle",
     "introTitle",
+    "giantTitle",
+    "crownName",
+    "crownNameLong",
+    "metalNumber",
+    "duelNumber",
+    "rowRank",
+    "gapLine",
+    "giantResult",
+    "towerTier",
+    "seasonPlace",
+    "ruleNumber",
+    "payCoins",
   ];
   for (const name of display) assert.ok(name in typography, `${name} is not a typography variant`);
   for (const [name, style] of Object.entries(typography)) {

@@ -3766,7 +3766,8 @@
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
         "Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward.",
         "Players read Scoreboard for the Local and National boards, never Standings (change 0057). Leagues keep their name. Paths, identifiers and server names keep standings.",
-        "Settings › Location shows the default country and municipality. The municipality can be changed there; the country can't yet. It is the same choice as in Settings › Scoreboard and decides which Local board opens first. Browsing another board never changes it, and it never moves points (change 0061)."
+        "Settings › Location shows the default country and municipality. The municipality can be changed there; the country can't yet. It is the same choice as in Settings › Scoreboard and decides which Local board opens first. Browsing another board never changes it, and it never moves points (change 0061).",
+        "Frontier has four places, chosen with four stones above the tab bar or by swiping: the player's municipality, the country, League and Guilds (change 0063). A stone giant holds the first three of a board on gold, silver and bronze. The title says which place is shown, and tapping the municipality changes it. An (i) opens the running season, three short rules and the rewards the server pays; it replaces the pages with the rules and the season's history. The season shows the player's own place in every finished round and never anyone else's."
       ],
       "endResult": "One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.",
       "dependencies": [
@@ -4008,6 +4009,13 @@
           "when": "they choose Ljubljana in Settings › Location, first refused and then saved, open Frontier, browse a third board and lose the connection",
           "then": "a refusal is explained and changes nothing, the saved choice shows on Location and Scoreboard, Frontier opens Ljubljana, browsing leaves the default alone, and a lost connection offers another try",
           "level": "ui"
+        },
+        {
+          "id": "SCOREBOARD-34",
+          "given": "a finished and settled round, a running round and a rival, with a guild that was on the finished round's roster",
+          "when": "the player reads their season for their own municipality and for another one, and the rival and a signed-out client ask too",
+          "then": "only finished rounds have places, each person gets their own local, national, league and guild place and coins, nobody else is named, a signed-out client is refused, and hiding from the boards later changes nothing",
+          "level": "integration"
         }
       ]
     },
@@ -4019,7 +4027,7 @@
       "status": "planned",
       "goal": "Give consenting players a fair national peer group even in small towns.",
       "rules": [
-        "Frontier is its own tab (NAV); the guild hall shows the guild's place in its league and opens that league. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.",
+        "Frontier is its own tab (NAV); the guild hall shows the guild's place in its league and opens that league. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Since change 0063 the league's own giant holds the player and the one just ahead of them, or just behind them when they lead; guild leagues use emblems. The rows, the projected movement and the league's name stay. Moving up a league breaks the old shell once; moving down is only shown. Reuse S08–10 for unavailable, pending and review.",
         "Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.",
         "Every player automatically enters each active league round, including the round in progress and mid-round sign-ups. No join or leave choice. Keep existing seats and guild rosters fixed. Group after previous review, count from the start, seed by tier with target 30 and add later players without moving peers. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.",
         "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.",

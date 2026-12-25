@@ -22,12 +22,11 @@ import {
   Tap,
   color,
   useReduceMotion,
-  usePlaceTheme,
   placeThemes,
 } from "../ui";
 import { competitionApi } from "./api";
 import { countdownText, raceGap, roundPhase } from "./model";
-import type { Board, CompetitionState, Round, HistoryRound, BoardView, MyRound } from "./types";
+import type { Board, CompetitionState, Round, BoardView, MyRound } from "./types";
 import { Countdown, Glints, Rise, RankRow, ContributionRow, SeasonHero, center, points, type Entry } from "./pieces";
 import { Emblem } from "../guild/parts";
 import { items } from "./art";
@@ -36,8 +35,11 @@ import { useGuild } from "../guild/GuildProvider";
 import { PlaceNavHeader, PlaceScreen, UnderScene } from "../places/PlaceScreen";
 import { GuildContribution, leagueRead } from "../scoreboard/LeaguePanel";
 import { LeagueLadder } from "../scoreboard/LeagueLadder";
+import { SeasonSheet, useSeasonSheet } from "../scoreboard/SeasonSheet";
+import { scoreboardApi } from "../scoreboard/api";
+import { confirmedTier } from "../scoreboard/leagueTier";
 import { SummitRow } from "../scoreboard/StandingsPieces";
-import { HEADER, peakArt, podiumArt, summitGround } from "../scoreboard/summit";
+import { HEADER, cloudsArt, peakArt, summitGround } from "../scoreboard/summit";
 import { useRead } from "./useRead";
 import { ordinal } from "../scoreboard/model";
 
@@ -55,7 +57,6 @@ const names = {
   board: "Frontier",
   members: "Contributions",
   rules: "Competition rules",
-  history: "Season history",
   season: "Season",
   results: "Round results",
   reward: "Your rewards",
@@ -213,8 +214,7 @@ export function GuildRace({ season: { api, data, reload } }: { season: SeasonSta
         <SummitRow rule icon="star" title={latest.status === "final" ? "Under review" : latest.status === "cancelled" ? "Round cancelled" : "Round results"} onPress={() => go("results", latest.id)} />
       )}
       {active ? <SummitRow rule icon="flag" title={active.name} onPress={() => go("season")} /> : null}
-      <SummitRow rule icon="gift" title="Rules and rewards" onPress={() => go("rules")} />
-      <SummitRow rule={active?.kind === "official"} icon="history" title="Season history" onPress={() => go("history")} />
+      <SummitRow rule={active?.kind === "official"} icon="gift" title="Rules and rewards" onPress={() => go("rules")} />
       {active?.kind === "official" && <SummitRow icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, active.number!)} />}
     </>
   );
@@ -246,7 +246,7 @@ export function GuildRace({ season: { api, data, reload } }: { season: SeasonSta
   );
 }
 
-/** Everything behind the tab: rules, history, a season, results. Pushed above the tabs. */
+/** Everything behind the tab: a season, its results and rewards. Pushed above the tabs. */
 export function FrontierPage() {
   const { page } = useLocalSearchParams<{ page?: string }>();
   if (!page || !Object.hasOwn(names, page)) return <Redirect href="/frontier" />;
@@ -259,18 +259,25 @@ function LeaguePage({ page }: { page: "leagues" | "contribution" }) {
   const { look } = useEconomy();
   const { state } = useGuild();
   const { section } = useLocalSearchParams<{ section?: string }>();
-  const player = useRead(useCallback(() => leagueRead(account, false), [account]));
-  const guild = useRead(useCallback(() => leagueRead(account, true), [account]));
+  const inGuild = page === "contribution" || section === "guilds";
+  const { value, reload } = useRead(useCallback(() => leagueRead(account, inGuild), [account, inGuild]));
   const back = useBack();
-  if (page === "contribution") return <GuildContribution data={guild.value} reload={guild.reload} onBack={back} />;
-  return <LeagueLadder player={player.value} guild={guild.value} initial={section === "guilds" ? "guild" : "player"} look={look} emblem={state?.guild?.emblem ?? null} onBack={back} />;
+  const sheet = useSeasonSheet();
+  const season = useRead(useCallback(() => scoreboardApi(account).seasonPlaces(), [account]));
+  if (page === "contribution") return <GuildContribution data={value} reload={reload} onBack={back} />;
+  return (
+    <>
+      <LeagueLadder data={value} ladder={inGuild ? "guild" : "player"} look={look} emblem={state?.guild?.emblem ?? null} onBack={back} onInfo={sheet.show} />
+      <SeasonSheet open={sheet.open} onClose={sheet.onClose} board={inGuild ? "guilds" : "league"} giant={confirmedTier(value)?.id ?? (inGuild ? "gold" : "silver")} season={season.value} running={null} />
+    </>
+  );
 }
 function useBack() {
   const router = useRouter();
   return () => (router.canGoBack() ? router.back() : router.replace("/frontier"));
 }
 function SeasonPage({ view }: { view: Page }) {
-  const { id, season, mode, section } = useLocalSearchParams<{ id?: string; season?: string; mode?: Board; section?: string }>();
+  const { id, season, mode } = useLocalSearchParams<{ id?: string; season?: string; mode?: Board }>();
   const go = useGo();
   const back = useBack();
   const { look } = useEconomy();
@@ -291,17 +298,10 @@ function SeasonPage({ view }: { view: Page }) {
         )}
       </PlaceScreen>
     );
-  const rulesTitle = section === "guilds" ? "Guild league rules" : section === "league" ? "League rules" : section === "local" || section === "national" ? "Scoreboard rules" : names.rules;
-  // These rules are the app's own words, so they never wait for the server.
-  const fixed = view === "rules" && rulesTitle !== names.rules;
-  const body = fixed ? (
-    section === "local" || section === "national" ? <StandingsRules /> : <LeagueRules guild={section === "guilds"} />
-  ) : !data ? (
+  const body = !data ? (
     <Waiting failed={data === null} reload={reload} />
   ) : view === "rules" ? (
     <Rules api={api} round={data.current} />
-  ) : view === "history" ? (
-    <History api={api} go={go} gear={active?.kind === "official" ? (active.number ?? undefined) : undefined} />
   ) : view === "gear" ? (
     <Gear number={Number(season) || active?.number || 1} name={active?.kind === "official" && (!season || Number(season) === active.number) ? active.name : undefined} />
   ) : id ? (
@@ -310,7 +310,7 @@ function SeasonPage({ view }: { view: Page }) {
     <T>Round unavailable</T>
   );
   return (
-    <PushedScreen place="summit" title={view === "rules" ? rulesTitle : view === "board" ? (boardMode === "guild" ? "Guild scoreboard" : "Individual scoreboard") : names[view]}
+    <PushedScreen place="summit" title={view === "board" ? (boardMode === "guild" ? "Guild scoreboard" : "Individual scoreboard") : names[view]}
       testID={"frontier-" + view} onBack={back}>
       {body}
     </PushedScreen>
@@ -446,7 +446,7 @@ function RoundPanel({
   }
   if (page === "reward")
     return released ? (
-      <Rewards mine={mine} go={go} />
+      <Rewards mine={mine} />
     ) : (
       <T variant="explanation" tone="textSecondary">Rewards have not been released.</T>
     );
@@ -519,77 +519,6 @@ function RoundPanel({
     </>
   );
 }
-function History({ api, go, gear }: { api: Api; go: Go; gear?: number }) {
-  const place = usePlaceTheme()!;
-  const [offset, set] = useState(0);
-  const { value, reload } = useRead(
-    useCallback(() => api.history(offset), [api, offset]),
-  );
-  if (!value) return <Waiting failed={value === null} reload={reload} />;
-  return (
-    <>
-      {!value.rounds.length && (
-        <Note
-          heading={offset ? "End of history" : "No results yet"}
-          body="Your released rounds appear here after review."
-        />
-      )}
-      <View style={styles.historyRows}>
-        {value.rounds.map((r: HistoryRound, index) => {
-          const head = !r.beta && value.rounds[index - 1]?.seasonId !== r.seasonId;
-          const last = !!r.rounds && r.round === r.rounds;
-          return (
-            <View key={r.id}>
-              {head && (
-                // The season's name opens its standings.
-                <Tap
-                  accessibilityRole="button"
-                  accessibilityLabel={`${r.season}, season scoreboard`}
-                  onPress={() => go("season", undefined, r.seasonId)}
-                  style={[styles.seasonHead, index > 0 && styles.seasonHeadNext]}
-                >
-                  <T variant="prizeTitle" accessibilityRole="header" numberOfLines={1} style={styles.grow}>{r.season}</T>
-                  {r.seasonNumber ? <T variant="peakKicker" tone="textAccent">{"Season " + r.seasonNumber}</T> : null}
-                </Tap>
-              )}
-              <FlatRow
-                ruled
-                small
-                height={65}
-                ruleInset={38}
-                rule={index < value.rounds.length - 1}
-                leading={<Icon name={last ? "flag" : "award"} size={22} color={place.icon} />}
-                title={r.beta ? r.season : "Round " + r.round}
-                detail={[
-                  r.beta ? "Beta" : "Official",
-                  r.beta ? "Round " + r.round : r.guild?.name,
-                  r.flagged ? "Under moderation" : null,
-                ].filter(Boolean).join("  ·  ")}
-                status={
-                  r.coins
-                    ? { label: r.coins.toLocaleString("en") + " coins", tone: "textSecondary" }
-                    : last
-                      ? { label: "Final", tone: "textAccent" }
-                      : undefined
-                }
-                onPress={() => go("results", r.id)}
-              />
-            </View>
-          );
-        })}
-      </View>
-      {gear ? (
-        <View style={styles.historyGear}>
-          <SummitRow icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, gear)} />
-        </View>
-      ) : null}
-      {offset > 0 && <Button variant="secondary" label="Newer" onPress={() => set(offset - 20)} />}
-      {value.rounds.length === 20 && (
-        <Button variant="secondary" label="Older" onPress={() => set(offset + 20)} />
-      )}
-    </>
-  );
-}
 /** The season (design/places frontier 37): you on the peak, when ownership resets and what stays yours. */
 function Season({ api, season, state, reload: again, go, onBack }: { api: Api; season?: number; state: CompetitionState | null | undefined; reload: () => void; go: Go; onBack: () => void }) {
   const { look } = useEconomy();
@@ -601,7 +530,7 @@ function Season({ api, season, state, reload: again, go, onBack }: { api: Api; s
   const scored = entries.some((e) => e.score > 0);
   return (
     <PlaceScreen testID="frontier-season" place="summit" headerPlace="summitHeader" ground={summitGround} contentKey={s ? "season" : "none"}
-      art={s ? peakArt(value?.final ? "night" : "sunset", HEADER.pushed, { look }) : failed ? podiumArt("clouds", HEADER.pushed) : peakArt("plain", HEADER.pushed)}
+      art={s ? peakArt(value?.final ? "night" : "sunset", HEADER.pushed, { look }) : failed ? cloudsArt(HEADER.pushed) : peakArt("plain", HEADER.pushed)}
       header={<PlaceNavHeader title={names.season} onBack={onBack} />}>
       {(bottom) => (
         <UnderScene from={s || !failed ? 446 : 566} headerEnd={HEADER.pushed} bottom={bottom}>
@@ -625,10 +554,7 @@ function Season({ api, season, state, reload: again, go, onBack }: { api: Api; s
               {scored ? <View style={styles.seasonRows}><Standings entries={entries} /></View> : null}
               {value?.flagged && <T variant="explanation" tone="textSecondary" style={styles.seasonNote}>Results include a moderation decision.</T>}
               {value?.rewards?.length ? <View style={styles.seasonRows}><RewardRows rewards={value.rewards} /></View> : null}
-              <View style={styles.seasonLinks}>
-                {s.kind === "official" && <SummitRow rule icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, s.number!)} />}
-                <SummitRow icon="history" title="Season history" onPress={() => go("history")} />
-              </View>
+              {s.kind === "official" ? <View style={styles.seasonLinks}><SummitRow icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, s.number!)} /></View> : null}
             </>
           )}
         </UnderScene>
@@ -689,7 +615,8 @@ function RewardRows({
     </>
   );
 }
-function Rewards({ mine, go }: { mine: MyRound; go: Go }) {
+function Rewards({ mine }: { mine: MyRound }) {
+  const router = useRouter();
   const { look, refresh } = useEconomy();
   const still = useReduceMotion();
   useFocusEffect(
@@ -715,7 +642,7 @@ function Rewards({ mine, go }: { mine: MyRound; go: Go }) {
         <RewardRows rewards={mine.rewards} guild={mine.guild} />
       </View>
       <View style={styles.rewardsAction}>
-        <Button label="Season history" icon="history" onPress={() => go("history")} />
+        <Button label="Done" onPress={() => (router.canGoBack() ? router.back() : router.replace("/frontier"))} />
       </View>
     </>
   );
@@ -778,76 +705,6 @@ function Gear({ number, name }: { number: number; name?: string }) {
     </>
   );
 }
-/** One rule under another (design/places frontier 40): 144 pt each at the usual text size, with a line between them. */
-function RuleBlocks({ blocks }: { blocks: readonly { title: string; body: string }[] }) {
-  const place = usePlaceTheme()!;
-  return (
-    <View style={styles.rules}>
-      {blocks.map(({ title, body }, i) => (
-        <View key={title} style={[styles.rule, i > 0 ? { borderTopWidth: 1, borderTopColor: place.separator } : styles.ruleFirst]}>
-          <T variant="stripTitle" accessibilityRole="header">{title}</T>
-          <T variant="ruleLine" tone="textSecondary" style={styles.ruleLine}>{body}</T>
-        </View>
-      ))}
-    </View>
-  );
-}
-function LeagueRules({ guild }: { guild: boolean }) {
-  return (
-    <RuleBlocks
-        blocks={
-          guild
-            ? [
-                { title: "Your roster", body: "The roster locks when the round begins. Player and guild ranks move independently." },
-                {
-                  title: "One territory per guild",
-                  body: "The first guildmate to claim or renew each territory earns its point. The 15 highest contributions make up the guild total.",
-                },
-                { title: "After review", body: "Qualifying guilds at the top and bottom can move one tier. Other guilds stay put." },
-                { title: "Next season", body: "After eight rounds, guilds start two ranks below their final rank. Bronze is the lowest rank." },
-              ]
-            : [
-                { title: "How to qualify", body: "Claim 10 different territories in the country. Finish below 10 and you keep your rank." },
-                {
-                  title: "One territory, one point",
-                  body: "Captures and confirmed renewals count once across all activities. The first to reach a tied score wins.",
-                },
-                { title: "Eight rounds per season", body: "Each round lasts 14 days. The top and bottom groups can move one rank after review." },
-                {
-                  title: "Next season",
-                  body: "Start two ranks below your final rank, down to Bronze. Your best rank stays on record. There are no league rewards yet.",
-                },
-              ]
-        }
-    />
-  );
-}
-/** How Local and National standings count. */
-function StandingsRules() {
-  return (
-    <RuleBlocks
-        blocks={[
-          {
-            title: "Where points count",
-            body: "Each territory counts where you capture it. A first capture or renewal scores once per round across all activities.",
-          },
-          {
-            title: "When you place",
-            body: "Capture 10 cells in an area to get a place there. You can see everyone on the board before that.",
-          },
-          {
-            title: "Passing a rival",
-            body: "First to reach a tied score stays ahead. At 62 points, you need 5 more to pass a player on 66.",
-          },
-          {
-            title: "After the round",
-            body: "Rounds last 14 days. Places stay provisional for 24 hours of review. Only your own final result appears here.",
-          },
-        ]}
-    />
-  );
-}
-
 const DAY_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 const dayWord = (days: number) => DAY_WORDS[days] ?? String(days);
 
@@ -1097,11 +954,6 @@ const styles = StyleSheet.create({
   guildTotal: { marginTop: 4 },
   countNotice: { marginTop: 25 },
   contributions: { marginTop: 24 },
-  // design/journeys F04.
-  seasonHeadNext: { marginTop: 24 },
-  historyRows: { marginTop: -1 },
-  historyGear: { marginTop: 13 },
-  seasonHead: { minHeight: 28, flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8 },
   // design/journeys F01.
   seasonState: { marginTop: 8 },
   discovery: { marginTop: 20 },
@@ -1125,10 +977,6 @@ const styles = StyleSheet.create({
   payouts: { marginTop: 23 },
   payout: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingHorizontal: 2, borderBottomWidth: 1, borderBottomColor: placeThemes.summit.separator },
   rewardsAction: { marginTop: "auto", marginBottom: 19 },
-  rules: { marginTop: 0 },
-  rule: { minHeight: 144, paddingTop: 20, paddingBottom: 16 },
-  ruleFirst: { minHeight: 127, paddingTop: 3 },
-  ruleLine: { marginTop: 11 },
   nextSeason: { marginTop: 22 },
   // design/journeys F10.
   visibilityKicker: { marginTop: 33, paddingHorizontal: 2 },

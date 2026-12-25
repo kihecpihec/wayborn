@@ -158,13 +158,35 @@ export const places = {
   /** The mountain (design/places frontier), and above its scenes on a phone with a taller status bar. */
   summit: "#202745",
   summitTop: { sunset: "#1c2440", night: "#0e1630", dawn: "#24386b", dusk: "#141b36", storm: "#2a3350" },
+  /**
+   * The stone giant of Frontier (design/places frontier/giant), one for your municipality, your country and each league: the
+   * screen under him, the plate behind your own row and the lines, quiet numbers, quiet words, the round buttons, the info
+   * sheet, and the sky above his picture on a phone with a taller status bar.
+   */
+  giant: {
+    maribor: { ground: "#10282a", line: "#1f4546", dim: "#8fb5ae", words: "#c4dcd6", bar: "#091e22cc", sheet: "#17363a", sky: "#0c2530" },
+    slovenia: { ground: "#1d1c3c", line: "#35346a", dim: "#a9a8d8", words: "#cccbec", bar: "#1a183acc", sheet: "#2b2a58", sky: "#1a1a42" },
+    bronze: { ground: "#1f1c28", line: "#403844", dim: "#c9a98f", words: "#dccabb", bar: "#0a0c1e99", sheet: "#2f2a3a", sky: "#1d2030" },
+    silver: { ground: "#131d40", line: "#26356a", dim: "#93a6d4", words: "#c6d2ec", bar: "#0f1838cc", sheet: "#1c2a58", sky: "#111a40" },
+    gold: { ground: "#2a1626", line: "#4a2a3c", dim: "#d3a79c", words: "#e8cfc8", bar: "#2e1428cc", sheet: "#3b1f36", sky: "#2a1430" },
+    platinum: { ground: "#0d2230", line: "#1c4452", dim: "#8cc4be", words: "#c4e4de", bar: "#0a0c1e99", sheet: "#143344", sky: "#0b1c33" },
+    diamond: { ground: "#17133a", line: "#34306a", dim: "#a8a2e0", words: "#d0ccf2", bar: "#0a0c1e99", sheet: "#25205a", sky: "#120f3a" },
+    master: { ground: "#101a38", line: "#28376a", dim: "#a9b4e0", words: "#ccd5f0", bar: "#0a0c1e99", sheet: "#1b2a56", sky: "#0c1430" },
+    legend: { ground: "#220f22", line: "#4c2440", dim: "#dda08e", words: "#efcdc0", bar: "#0a0c1e99", sheet: "#381b36", sky: "#160c24" },
+  },
+  /** Names cut into the gold, the silver and the bronze he holds the first three on, and the light on their lower edge. */
+  metalInk: { gold: "#3b1a08", silver: "#1b2333", bronze: "#33150a", light: "#ffffff73" },
+  /** All leagues in one tower: the ground under it, and the stones that switch the place (chosen, others). */
+  tower: "#456394",
+  stoneInk: { chosen: "#17131f", other: "#dce6f2" },
+  /** A line under your name, the round's news in a list, and a place that goes down. */
+  own: "#bff7dd",
+  sinking: "#ffa590",
   /** What stands on the mountain: a snowy ledge, the ground of a row still loading, and the empty part of your progress. */
   ledge: "#eef4ff",
-  unloaded: "#35406b",
   climbTrack: "#5fbf94",
   /** Your place while it is hidden for now or in review, and a place going down. */
   ice: "#c6deff",
-  fall: "#ffb3a7",
   /** The market stall (design/places shop), and above its scenes on a phone with a taller status bar. */
   market: "#123238",
   marketTop: "#154f5c",

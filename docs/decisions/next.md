@@ -322,6 +322,18 @@ He then approved the 27 [Shop frames](../../design/places/shop/README.md), where
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
 
+### 25 December 2026 · Frontier becomes a stone giant
+
+Ismar turned down four looks for Frontier and chose [the giant](../../design/places/frontier/giant/README.md): "i like the idea with the statue". On the hands: "the statues head is kinda like a gold platform, the left hand for the second place is kinda silver and the right is for the third place color, everything else i like". On the last round: "This is great, yes the new characters can go in together with it".
+
+- **Four places at the bottom.** "the Navigatoins for maribor, slovenia, leagues and guilds to be different and on the bottom, so it fits the users natural flow". Four stones replace both switches.
+- **Leagues** show you and the player just ahead, or just behind if you lead.
+- **Moving up a league.** "the statue shakes and crumbles and then it breaks into a new shell, which is the new league one".
+- **The info sheet** replaces Season history and Rules and rewards. "i would also remove the season history because we don't have any season history right now, or maybe display it in a different way, the rules and rewards too."
+- **Open: coins for the podium.** Coins go to the first three in walk, run and cycle and to the first three guilds, not to the first three of a municipality or of Slovenia. Ismar: "For the top three we will decide separately". Nothing about coins changes until then.
+
+[Change 0063](../specifications/changes/0063-stone-giant.json) has the contract. Release waits for Ismar's yes.
+
 ### 24 December 2026 · Onboarding as one road
 
 Ismar: "Yeah i like the direction, and the two explanation pages can go at the end and become one, and i agree the Continue as Walker". This approves [frames 01 to 06](../../design/places/onboarding/README.md) of the road into the world.

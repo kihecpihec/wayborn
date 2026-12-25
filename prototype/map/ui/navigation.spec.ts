@@ -26,11 +26,11 @@ test('NAV-04: browse all destinations without starting GPS or a walk', async ({ 
   page.on('pageerror', (e) => errors.push(e.message));
   await register(page);
   // M7: a player without a guild lands on guild discovery, so the Guild tab's heading is "Guilds".
-  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Frontier', '', 'Frontier'], ['Guild', 'Create', 'Guilds'], ['Profile', "Progress isn't available here", 'Profile']]) {
+  for (const [title, text, heading] of [['Activity', 'No adventures yet', 'Activity'], ['Frontier', '', ''], ['Guild', 'Create', 'Guilds'], ['Profile', "Progress isn't available here", 'Profile']]) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
-    // What Frontier shows depends on the player's area; its rules are always one tap away.
-    await expect(text ? page.getByText(text).first() : page.getByTestId('frontier-overview').getByRole('button', { name: /^Rules/ }).first()).toBeVisible();
+    // Frontier's title is the place it shows, which depends on the player's area; its rules are always one tap away.
+    if (heading) await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(text ? page.getByText(text).first() : page.getByTestId('frontier-overview').getByRole('button', { name: 'Rules and rewards', exact: true })).toBeVisible();
   }
   // Five tabs, Frontier in the middle; Goals opens from the Map and leads back to it.
   await expect(page.getByTestId('tab-bar').getByRole('tab')).toHaveText([/Map$/, /Activity$/, /Frontier$/, /Guild$/, /Profile$/]);
@@ -67,6 +67,9 @@ test('the idle Map shows the level chip; tapping it opens the standing peek, and
 
 test('a tab opened from a screen above the tabs is the same tab, never a second copy', async ({ page }) => {
   await stubGps(page, 'forbid');
+  // A country with a scoreboard and a league round, whatever this backend has.
+  await page.route('**/rest/v1/rpc/scoreboard_settings', (route) => route.fulfill({ json: { status: 'ok', agreement: 'scoreboard-disclosure-v1', agreed: true, local: true, national: true, revision: 1, country: 'SI', municipality: '070', municipalityLabel: 'Maribor', homes: {}, supported: ['SI'] } }));
+  await page.route('**/rest/v1/rpc/league_view', (route) => route.fulfill({ json: { status: 'pending', round: 3, rounds: 8, endsAt: Date.now() + 86_400_000, serverNow: Date.now(), phase: 'active', tier: 2 } }));
   await register(page);
   const one = async () => {
     await expect(page.getByTestId('tab-bar')).toHaveCount(1);
@@ -78,9 +81,10 @@ test('a tab opened from a screen above the tabs is the same tab, never a second 
   await expect(page.getByRole('tab', { name: 'Frontier', exact: true })).toHaveAttribute('aria-selected', 'true');
   await one();
   // Frontier's own pages stand above the tabs and lead back to it.
-  await page.getByTestId('frontier-overview').getByRole('button', { name: /^Rules/ }).first().click();
-  await expect(page.getByTestId('frontier-rules')).toBeVisible();
-  await page.getByTestId('frontier-rules').getByRole('button', { name: 'Back', exact: true }).click();
+  await page.getByTestId('frontier-overview').getByRole('tab', { name: 'League', exact: true }).click();
+  await page.getByTestId('league-ranks').click();
+  await expect(page.getByTestId('frontier-leagues')).toBeVisible();
+  await page.getByTestId('frontier-leagues').getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page.getByTestId('frontier-overview')).toBeVisible();
   await one();
   // Goals stands above the tabs too, and a goal sends the player back to the same Map.
@@ -190,7 +194,7 @@ test('NAV-06: switching tabs never interrupts a recording adventure; other tabs 
   let previous = 0;
   for (const title of nonMapTabs) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
+    await expect(title === 'Frontier' ? screen(page, title) : page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
     await expect(banner(page, title)).toBeVisible();
     await expect(banner(page, title).getByLabel(/^Recording · Walk, /)).toBeVisible();
     // While this tab is open the clock keeps running and new samples keep being
@@ -227,7 +231,7 @@ test('NAV-07: a paused adventure stays paused with unchanged totals across tabs 
   let paused = '';
   for (const title of nonMapTabs) {
     await page.getByRole('tab', { name: title, exact: true }).click();
-    await expect(page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
+    await expect(title === 'Frontier' ? screen(page, title) : page.getByRole('heading', { name: heading(title), exact: true })).toBeVisible();
     await expect(banner(page, title).getByLabel(/^Paused · Walk, /)).toBeVisible();
     const detail = await bannerDetail(page, title);
     expect(detail).toMatch(/^\d+:\d\d · 0\.01 km$/);

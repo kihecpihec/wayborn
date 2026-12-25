@@ -1,6 +1,6 @@
 import { accountRpc as call } from "../auth/accountRpc";
 import { isSeasonIntro, type SeasonIntro } from "./seasonStart";
-import { AGREEMENT, type RegionPage, type StandingsSettings, type StandingsView } from "./types";
+import { AGREEMENT, type RegionPage, type SeasonPlaces, type StandingsSettings, type StandingsView } from "./types";
 
 export type LeagueAudience = "private" | "friends" | "everyone";
 
@@ -27,6 +27,8 @@ export function scoreboardApi(accountId: string) {
     /** design/journeys FS01, FS02: the season start screen, once per account and season. */
     seasonIntro: () => call<SeasonIntro>(accountId, "frontier_season_intro", undefined, isSeasonIntro),
     seasonSeen: (season: number) => call<"ok" | "invalid">(accountId, "frontier_season_seen", { p_season: season }),
+    /** Your own places so far this season. `code`: the municipality whose places you want; yours without it. */
+    seasonPlaces: (code?: string) => call<SeasonPlaces>(accountId, "frontier_season_places", { p_code: code ?? null }, (v) => v.status === "no_season" || Array.isArray(v.places)),
     outcome: (id: string) => call<StandingsView>(accountId, "scoreboard_outcome", {p_expedition:id}, v=>v.status==="ok"),
     view: (scope?: string, cursor?: string, competition?: string, mode: "all" | "walk" | "run" | "cycle" = "all") =>
       call<StandingsView>(accountId, "scoreboard_view", {

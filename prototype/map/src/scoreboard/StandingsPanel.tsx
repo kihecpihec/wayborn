@@ -1,29 +1,35 @@
-// Local and National standings on the mountain (design/places frontier 01 to 20): your town at sunset, your country at night.
-// Every board is read fresh: a failed read shows no rival and no predicted place (SCOREBOARD-09).
-import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+// The boards of your municipality and your country (design/places frontier/giant 1, 2, 4 and 5): the giant holds the first
+// three, and he sleeps when there is nothing to show. Every board is read fresh: a failed read shows no rival and no
+// predicted place (SCOREBOARD-09).
+import { useCallback, useMemo, useState } from "react";
+import { Image, StyleSheet, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useAccountId } from "../AccountContext";
 import { outingLabel } from "../activityMode";
-import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
-import { AppText as T, Appear, Button, Icon, places, usePlaceTheme } from "../ui";
+import type { PlaceArt } from "../places/PlaceScreen";
+import { AppText as T, Appear, Button, color, places } from "../ui";
 import { useWalkSession } from "../WalkSession";
 import { ActivityFilter, type Filter } from "./ActivityFilter";
 import { scoreboardApi } from "./api";
-import { climbed, firstTime } from "./ledge";
-import { countryName, finalLine, ordinal, ownLine, panelState, qualifyProgress, roundParts, scheduledCopy, type PanelState, type Scope } from "./model";
-import { AreaHeader, HiddenLine, PinnedPlace, PodiumPlates, RankBadge, StandingRow, StandingsLoading, SummitMessage, SummitRow } from "./StandingsPieces";
-import { Climb, peakArt, podiumArt, trailArt, type Weather } from "./summit";
+import { aloneArt, boardArt, restArt, type Arrival } from "./GiantScene";
+import { CrownFigure, EmptyMetal, GiantHeader, GiantMessage, InfoButton, LoadingRows, MetalNames, QuietLine, RaceRow, Under, placeWords } from "./GiantPieces";
+import type { GiantId } from "./giant";
+import { climbed, firstTime, shownBefore } from "./once";
+import { countryName, finalLine, ordinal, ownLine, panelState, roundParts, scheduledCopy, type PanelState, type Scope } from "./model";
 import type { StandingRow as Row, StandingsSettings, StandingsView } from "./types";
 import { useAreaHint } from "./useAreaHint";
 
 type Loaded = {
   settings: StandingsSettings | null; view: StandingsView | null; rows: Row[]; readAt: number;
-  /** You gained a place since this phone last showed the board, or your result is new: shown once. */
-  news: boolean;
+  /** The first board of a visit wakes him up; later only a place you gained is shown, once. */
+  arrival: Arrival;
 };
-/** What the mountain shows: a state of the board, or what is missing before there is one. */
+/** What he shows: a state of the board, or what is missing before there is one. */
 type Kind = PanelState | "abroad" | "country" | "municipality";
+
+/** Your municipality has a mossy giant with a tree, your country a snowy one in front of the Alps. */
+export const giantOf = (scope: Scope): GiantId => (scope === "national" ? "slovenia" : "maribor");
+const wakeOf = (giant: GiantId) => "wake " + giant;
 
 export type Standings = ReturnType<typeof useStandings>;
 
@@ -62,8 +68,10 @@ export function useStandings(scope: Scope, area: string | undefined, active: boo
         if (!live) return;
         const round = [account, view?.scope?.code ?? view?.scope?.country ?? target, view?.competition?.id, mode].join(" ");
         const state = panelState(view);
-        const news = state === "board" ? climbed(round, view?.own?.rank) : state === "released" ? firstTime("result " + round) : false;
-        set({ settings, view, rows: view?.status === "ok" ? (view.rows ?? []) : [], readAt: Date.now(), news });
+        const gained = state === "board" && climbed(round, view?.own?.rank);
+        const wakes = state === "board" && !!view?.podium?.length && firstTime(wakeOf(giantOf(scope)));
+        const arrival = wakes ? "wakes" : gained && (view?.own?.rank ?? 9) <= 3 ? "gained" : null;
+        set({ settings, view, rows: view?.status === "ok" ? (view.rows ?? []) : [], readAt: Date.now(), arrival });
       })();
       return () => {
         live = false;
@@ -94,243 +102,209 @@ export function useStandings(scope: Scope, area: string | undefined, active: boo
   return { kind, scope, area, data, hint, mode, select, more, loadMore, reload, browse: () => setBrowsing(true) };
 }
 
-const podiumOf = (view: StandingsView | null | undefined) => (view?.podium ?? []).map((r) => ({ name: r.name, points: r.points, look: r.look, mine: r.mine }));
-
-/** The scene behind a board. `look`: you, where nobody else may stand. */
-export function standingsArt({ kind, scope, data }: Standings, header: number, look: unknown): PlaceArt {
-  const usual: Weather = scope === "national" ? "night" : "sunset";
-  switch (kind) {
-    case "abroad": return trailArt("away", header, { look });
-    case "country":
-    case "municipality": return trailArt("sign", header, { look, x: 172 });
-    case "released": return peakArt(usual === "night" ? "night" : "sunset", header, { look: data?.view?.own?.look ?? look, fresh: data?.news });
-    case "offline": return podiumArt("clouds", header);
-    case "unavailable": return podiumArt("mist", header);
-    case "cancelled": return podiumArt("storm", header);
-    case "scheduled":
-    case "no_round": return podiumArt("dawn", header);
-    case "board": return podiumArt(usual, header, podiumOf(data?.view), data?.news);
-    case "loading": return podiumArt(usual, header);
-  }
+/** The giant behind a board. `look`: you, for your own result. */
+export function standingsArt({ kind, scope, data }: Standings, look: unknown): PlaceArt {
+  const giant = giantOf(scope);
+  const view = data?.view;
+  if (kind === "loading") return boardArt(giant, undefined, null, !shownBefore(wakeOf(giant)));
+  if (kind === "released") return aloneArt(giant, { look: view?.own?.look ?? look }, view?.own?.rank ?? view?.own?.place ?? null);
+  if (kind !== "board") return restArt(giant);
+  if (!view?.podium?.length) return restArt(giant, false);
+  return boardArt(giant, view.podium.map((row) => ({ key: row.name, look: row.look, mine: row.mine })), data!.arrival);
 }
 
-/** The part of a scene above the first words: from the header down to `to` in the frame. */
-export function Stage({ to, header, children }: { to: number; header: number; children?: ReactNode }) {
-  return <View style={[styles.stage, { height: (to - header) * useSceneScale() }]} pointerEvents="box-none">{children}</View>;
+/** "Maribor ⌄", its round, the activities and the info sheet. `known`: the name while the board loads. */
+export function StandingsHeader({ board, known, onInfo }: { board: Standings; known: string; onInfo: () => void }) {
+  const { kind, scope, area, data, hint, mode, select } = board;
+  const router = useRouter();
+  const tint = places.giant[giantOf(scope)];
+  const view = data?.view;
+  const away = kind === "abroad" && hint;
+  const unset = kind === "country" || kind === "municipality" || (kind === "offline" && !data?.settings);
+  const title = away ? countryName(hint.country) : unset ? "Scoreboard"
+    : scope === "national" ? (data?.settings?.country ? countryName(data.settings.country) : known)
+      : (view?.scope?.label ?? (area || !data ? known : data.settings?.municipalityLabel) ?? known);
+  const timing = view && kind !== "offline" && !away ? roundParts(view) : null;
+  // The gold words say why he sleeps.
+  const left = kind === "offline" ? "Offline" : kind === "unavailable" ? "Updating" : timing?.left;
+  const named = !away && !unset;
+  return (
+    <GiantHeader testID="standings-area" title={title} loading={kind === "loading"} round={timing?.round || (kind === "no_round" ? "No round yet" : "")} left={left}
+      {...(named && scope === "local" ? { opens: "down" as const, hint: "Changes the municipality", onTitle: () => router.push({ pathname: "/standings-area", params: { mode: "browse" } }) } : null)}
+      actions={
+        <>
+          {named ? <ActivityFilter value={mode} select={select} ground={tint.bar} /> : null}
+          <InfoButton onPress={onInfo} />
+        </>
+      } />
+  );
 }
 
-export function StandingsBody({ board, header, onScope }: { board: Standings; header: number; onScope: (scope: Scope) => void }) {
-  const { kind, scope, area, data, hint, mode, select, more, loadMore, reload } = board;
+export function StandingsBody({ board, coins, onScope }: {
+  board: Standings;
+  /** What a finished round paid you, when the server said so. */
+  coins: number | null;
+  onScope: (scope: Scope) => void;
+}) {
+  const { kind, scope, data, hint, more, loadMore, reload } = board;
   // Name the adventure that keeps recording while the board can't refresh.
   const { session } = useWalkSession();
   const recording = session.phase === "active" || session.phase === "waiting" ? outingLabel(session.mode) : null;
   const router = useRouter();
-  const place = usePlaceTheme()!;
-  const scale = useSceneScale();
+  const giant = giantOf(scope);
+  // Without a board there are no places to number.
+  const bare = <Under to="rest" />;
+  const empty = <Under to="rest"><EmptyMetal /></Under>;
 
-  if (kind === "loading" || !data) return <><Stage to={560} header={header} /><StandingsLoading /></>;
-  const { settings, view, rows, readAt, news } = data;
-  const offline = (
-    <SummitMessage testID="standings-offline" title="Can’t refresh the scoreboard"
-      line={recording ? `Your ${recording} is still recording. Check your connection and try again.` : "Check your connection and try again."}>
-      <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
-    </SummitMessage>
-  );
-  if (!settings) return <><Stage to={566} header={header} />{offline}</>;
+  if (kind === "loading" || !data) return <><Under to="board" /><LoadingRows giant={giant} label="Loading the scoreboard" testID="standings-loading" /></>;
+  const { settings, view, rows, readAt, arrival } = data;
+  if (!settings || kind === "offline")
+    return (
+      <>
+        {empty}
+        <GiantMessage giant={giant} testID="standings-offline" title="Can’t refresh the scoreboard"
+          line={recording ? `Your ${recording} is still recording. Check your connection and try again.` : "Check your connection and try again."}>
+          <Button variant="secondary" icon="retry" label="Try again" onPress={reload} />
+        </GiantMessage>
+      </>
+    );
   const home = () => router.push({ pathname: "/standings-area", params: { mode: "home" } });
-
   if (kind === "abroad" && hint)
     return (
-      <View testID="standings-travel">
-        <Stage to={470} header={header}>
-          <View style={[styles.travel, { backgroundColor: place.surface }]} accessible accessibilityRole="summary">
-            <Icon name="location" size={22} color={place.icon} />
-            <View style={styles.travelText}>
-              <T variant="stubTitle">{`You’re in ${countryName(hint.country)} now`}</T>
-              <T variant="roundMeta" tone="textSecondary">{`${settings.municipalityLabel ?? countryName(settings.country)} stays saved for ${countryName(settings.country)}.`}</T>
-            </View>
-          </View>
-        </Stage>
-        <T variant="resultHeading" align="center" accessibilityRole="header">{countryName(hint.country)}</T>
-        <T variant="placeLine" tone="textSecondary" align="center" style={styles.travelLine}>{"The scoreboard isn’t available here yet.\nYour captures still count on your map."}</T>
-        <Button variant="secondary" label={"Browse " + countryName(settings.country)} onPress={board.browse} style={styles.action} />
-      </View>
+      <>
+        {bare}
+        <GiantMessage giant={giant} testID="standings-travel" title={`You’re in ${countryName(hint.country)} now`}
+          line={`The scoreboard isn’t here yet, but your captures count on your map. ${settings.municipalityLabel ?? countryName(settings.country)} stays saved for ${countryName(settings.country)}.`}>
+          <Button variant="secondary" label={"Browse " + countryName(settings.country)} onPress={board.browse} />
+        </GiantMessage>
+      </>
     );
   if (kind === "country")
     return (
       <>
-        <Stage to={474} header={header} />
-        <SummitMessage title="Choose where you play" line="Pick your country and municipality to open your boards. Points always count where you capture.">
-          <Button icon="location" label="Choose area" onPress={home} style={styles.action} />
-        </SummitMessage>
+        {bare}
+        <GiantMessage giant={giant} title="Choose where you play" line="Pick your country and municipality to open your boards. Points always count where you capture.">
+          <Button icon="location" label="Choose area" onPress={home} />
+        </GiantMessage>
       </>
     );
   if (kind === "municipality")
     return (
       <>
-        <Stage to={474} header={header} />
-        <SummitMessage title="Choose your municipality" line={"Your Local board opens there.\nBrowsing never moves your points."}>
-          <Button icon="location" label="Choose municipality" onPress={home} style={styles.action} />
-        </SummitMessage>
+        {bare}
+        <GiantMessage giant={giant} title="Choose your municipality" line="Your local board opens there. Browsing never moves your points.">
+          <Button icon="location" label="Choose municipality" onPress={home} />
+        </GiantMessage>
       </>
     );
 
-  const label = scope === "national" ? countryName(settings.country) : (view?.scope?.label ?? (area ? null : settings.municipalityLabel) ?? "Your municipality");
-  const timing = view && kind !== "offline" ? roundParts(view) : null;
-  // The gold words say what the weather shows.
-  const left = kind === "offline" ? "Offline" : kind === "unavailable" ? "Updating" : timing?.left;
-  const areaHeader = (
-    <View style={styles.area}>
-      <AreaHeader label={label} onArea={() => router.push({ pathname: "/standings-area", params: { mode: "browse" } })}
-        round={timing?.round || (kind === "no_round" ? "No round yet" : "")} left={left} filter={<ActivityFilter value={mode} select={select} />} />
-    </View>
+  const label = scope === "national" ? countryName(settings.country) : (view?.scope?.label ?? settings.municipalityLabel ?? "your municipality");
+  const join = settings.agreed ? null : (
+    <>
+      <QuietLine giant={giant} testID="standings-join" icon="friends" text="Join the scoreboard" action="Join" onPress={() => router.push("/standings-agreement")} />
+      <QuietLine giant={giant} testID="standings-visibility" icon="hide" text="Who sees your points" action="Settings" onPress={() => router.push("/profile/standings")} />
+    </>
   );
-  const joins = !settings.agreed && kind !== "offline";
-  const join = joins ? <SummitRow testID="standings-join" icon="friends" title="Join the scoreboard" onPress={() => router.push("/standings-agreement")} /> : null;
-  const rulesLink = (rule = false) => (
-    <SummitRow icon="gift" title="Rules and rewards" rule={rule} onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: scope } })} />
-  );
-  const historyLink = <SummitRow icon="history" title="Season history" onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "history" } })} />;
-
-  if (kind === "offline") return <><Stage to={566} header={header}>{areaHeader}</Stage>{offline}</>;
   if (kind === "no_round" || kind === "scheduled") {
     const c = view?.competition;
     const copy = kind === "scheduled" && c ? scheduledCopy(c, view?.serverNow ?? readAt) : { title: "No round yet", line: "Rounds start on Mondays. Each season has eight rounds of 14 days." };
-    return (
-      <>
-        <Stage to={566} header={header}>{areaHeader}<PodiumPlates players={[]} headerEnd={header} /></Stage>
-        <SummitMessage testID="standings-scheduled" title={copy.title} line={copy.line}>
-          <View style={styles.links}>{rulesLink(joins)}{join}</View>
-        </SummitMessage>
-      </>
-    );
+    return <>{empty}<GiantMessage giant={giant} testID="standings-scheduled" title={copy.title} line={copy.line}>{join}</GiantMessage></>;
   }
-  if (kind === "cancelled")
-    return (
-      <>
-        <Stage to={566} header={header}>{areaHeader}</Stage>
-        <SummitMessage testID="standings-cancelled" title="Round cancelled" line="This round has no final places or rewards. You can still see earlier seasons.">
-          <View style={styles.links}>{historyLink}</View>
-        </SummitMessage>
-      </>
-    );
+  if (kind === "cancelled") return <>{empty}<GiantMessage giant={giant} testID="standings-cancelled" title="Round cancelled" line="This round has no final places or rewards." /></>;
   if (kind === "unavailable")
     return (
       <>
-        <Stage to={566} header={header}>{areaHeader}</Stage>
-        <SummitMessage testID="standings-updating" title="Updating the scoreboard" line={"We’re counting this round’s points.\nYour captures are saved."}>
-          <Button variant="secondary" icon="retry" label="Try again" onPress={reload} style={styles.action} />
-        </SummitMessage>
+        {empty}
+        <GiantMessage giant={giant} testID="standings-updating" title="Updating the scoreboard" line="We’re counting this round’s points. Your captures are saved.">
+          <Button variant="secondary" icon="retry" label="Try again" onPress={reload} />
+        </GiantMessage>
       </>
     );
 
   const own = view!.own!;
-  // Your own final result alone on the peak; no other player's place.
+  // Your own final result alone on his head; no other player's place.
   if (kind === "released") {
     const finished = own.rank ?? own.place;
+    const ink = finished ? [places.metalInk.gold, places.metalInk.silver, places.metalInk.bronze][finished - 1] : undefined;
     return (
       <View testID="standings-released">
-        <Stage to={452} header={header}>
-          {areaHeader}
-          {finished ? <View style={[styles.finalRank, { top: (358 - header) * scale }]}><RankBadge rank={finished} /></View> : null}
-        </Stage>
-        <T variant="peakKicker" tone="textAccent" align="center">{`Round ${view!.competition?.round ?? ""}  ·  Final result`}</T>
-        <T variant="peakTitle" align="center" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header" style={styles.finalTitle}
+        <Under to="rest">{finished ? <CrownFigure ink={ink}>{finished > 3 ? ordinal(finished) : String(finished)}</CrownFigure> : null}</Under>
+        <T variant="giantResult" align="center" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header"
           accessibilityLabel={finished ? `You finished ${ordinal(finished)} in ${label} with ${own.points} points` : `Not placed in ${label}, ${own.points} points`}>
           {finished ? `${ordinal(finished)} in ${label}` : `Not placed in ${label}`}
         </T>
-        <T variant="finalPoints" tone="textSuccess" align="center" style={styles.finalPoints}>{`${own.points.toLocaleString("en")} points`}</T>
-        <View style={styles.finalLinks}>{rulesLink(true)}{historyLink}</View>
+        <T variant="finalPoints" tone="textSuccess" align="center">{`${own.points.toLocaleString("en")} points`}</T>
+        {coins ? (
+          <View style={styles.coins} accessible accessibilityLabel={`${coins} coins`} testID="standings-coins">
+            <Image source={COIN} style={styles.coin} accessibilityIgnoresInvertColors />
+            <T variant="finalPoints">{`+${coins.toLocaleString("en")}`}</T>
+          </View>
+        ) : null}
       </View>
     );
   }
 
   const review = view!.phase === "review";
   const line = ownLine(own, scope);
-  // The bar fills toward the next place, or toward qualifying. None for the leader or a private place.
-  const toQualify = qualifyProgress(own);
-  const progress =
-    toQualify != null
-      ? toQualify
-      : own.rank != null && own.rank > 1 && own.gap != null && own.points + own.gap > 0 && !review
-        ? own.points / (own.points + own.gap)
-        : null;
+  const podium = view!.podium ?? [];
+  // Equal points go to whoever reached them first (D31 S4), so say why the place above is theirs.
+  const above = own.rank != null ? [...podium, ...rows].find((r) => r.rank === own.rank! - 1 && !r.mine) : undefined;
+  const tie = above && above.points === own.points ? `${above.name} reached ${above.points} points first` : null;
+  const note = review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : (tie ?? line.detail);
   const ownRow = (
-    <Climb on={news && (own.rank ?? 0) > 3} by={56}>
-      <PinnedPlace
-        testID="standings-own"
-        rank={line.place}
-        name={own.name ?? "You"}
-        look={own.look}
-        line={review ? finalLine(view!.competition?.releaseAt, view!.serverNow ?? readAt) : line.detail}
-        points={own.points}
-        progress={progress}
-        tone={review ? "ice" : "mint"}
-        accessibilityLabel={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${line.detail}`}
-      />
-    </Climb>
+    <RaceRow key="own" giant={giant} testID="standings-own" mine ice={review} rank={line.place} name="You" look={own.look ?? {}} points={own.points} note={note}
+      noteColor={review ? places.ice : tie ? TIE : places.own} label={`Your place ${line.place === "–" ? "not shown" : line.place}, ${own.points} points, ${note}`} />
   );
-  const visibility = !settings.agreed && <SummitRow testID="standings-visibility" icon="hide" title="Visibility settings" onPress={() => router.push("/profile/standings")} />;
-  const hidden = settings.agreed && own.private ? <HiddenLine scope={scope === "local" ? "Local" : "National"} onPress={() => router.push("/profile/standings")} /> : null;
-  const under = join || visibility ? <View style={styles.under}>{join}{visibility}</View> : hidden ? <View style={styles.under}>{hidden}</View> : null;
-  const podium = podiumOf(view);
-  // Nobody has ten cells here yet (or everyone who does is hidden): the empty steps and your own way to a place.
+  const hidden = settings.agreed && own.private ? (
+    <QuietLine giant={giant} testID="standings-hidden" icon="hide" text={`Hidden from ${scope === "local" ? "Local" : "National"}`} action="Change in Settings" onPress={() => router.push("/profile/standings")} />
+  ) : null;
+  // Nobody has ten cells here yet (or everyone who does is hidden): his empty hands and your own way to a place.
   if (!podium.length)
     return (
       <>
-        <Stage to={546} header={header}>{areaHeader}<PodiumPlates players={[]} headerEnd={header} /></Stage>
-        {ownRow}
-        {under}
-        <SummitMessage testID="standings-empty" title="Nobody on the board yet" line="Capture 10 cells here to get a place." style={styles.empty} />
-        {scope === "local" ? (
-          <View style={styles.links}><SummitRow icon="globe" title="View the national scoreboard" onPress={() => onScope("national")} testID="standings-view-national" /></View>
-        ) : null}
+        {empty}
+        <View style={styles.first}>{ownRow}</View>
+        {join ?? hidden}
+        <GiantMessage giant={giant} testID="standings-empty" title="Nobody on the board yet" line="Capture 10 cells here to get a place." style={styles.nobody}>
+          {scope === "local" ? <Button variant="secondary" icon="globe" label="View the national scoreboard" onPress={() => onScope("national")} testID="standings-view-national" /> : null}
+        </GiantMessage>
       </>
     );
-  // Your card stands in for your own entry, so the list never repeats it.
-  const list = rows.filter((r) => !r.mine && r.rank > 3);
-  // Equal points go to whoever reached them first (D31 S4), so say why the place above is theirs.
-  const above = own.rank != null ? [...view!.podium!, ...rows].find((r) => r.rank === own.rank! - 1 && !r.mine) : undefined;
-  const tie = above && above.points === own.points ? above : undefined;
+  const others = rows.filter((r) => !r.mine && r.rank > 3);
+  const leads = own.rank === 1 && !review;
+  // On his head or in his hands you don't need a row as well, unless it says how to get higher in a full list.
+  const onHim = own.rank != null && own.rank <= 3;
+  const alone = onHim && !others.length;
+  const row = (r: Row, i: number, all: readonly Row[]) => (
+    <RaceRow key={r.rank} giant={giant} rank={String(r.rank)} name={r.name} look={r.look} points={r.points} line={i < all.length - 1} label={placeWords(r.rank, r.name, r.points)}
+      onOpen={r.profile ? () => router.push({ pathname: "/players/[name]", params: { name: r.name } }) : undefined} />
+  );
+  // Near the top the list keeps its order; further down you come first, so that you always see yourself.
+  const before = own.rank != null && own.rank <= 6 ? others.filter((r) => r.rank < own.rank!) : [];
+  const after = others.filter((r) => !before.includes(r));
   return (
-    <Appear>
-      <Stage to={546} header={header}>{areaHeader}<PodiumPlates players={podium} headerEnd={header} /></Stage>
-      {ownRow}
-      {under}
-      {tie ? <T variant="outlook" tone="textAccent" testID="standings-tie" style={styles.tie}>{`${tie.name} reached ${tie.points} points first.`}</T> : null}
-      <View style={under ? styles.listAfter : tie ? null : styles.list}>
-        {list.map((r) => (
-          <StandingRow key={r.rank} rank={r.rank} name={r.name} look={r.look} points={r.points}
-            onOpen={r.profile ? () => router.push({ pathname: "/players/[name]", params: { name: r.name } }) : undefined} />
-        ))}
-      </View>
-      {view!.next && <Button variant="secondary" label="Show more" loading={more} onPress={loadMore} style={styles.more} />}
-      <View style={styles.after}>{rulesLink(true)}{historyLink}</View>
-      {view!.provisional && !review && <T variant="captionStrong" tone="textSecondary" align="center" style={styles.more}>Places are provisional until the round is reviewed.</T>}
-    </Appear>
+    <>
+      <Under to="board"><MetalNames players={podium} arrival={arrival} /></Under>
+      {alone ? <T testID="standings-own" variant="gapLine" tone={review ? undefined : "textSuccess"} align="center" style={[styles.gap, review && { color: places.ice }]} accessibilityLabel={`Your place ${own.rank}, ${own.points} points, ${note}`}>{note}</T> : null}
+      <Appear key={String(arrival)}>
+        {before.map((r, i) => row(r, i, before))}
+        {alone || leads ? null : ownRow}
+        {join ?? hidden}
+        {after.map((r, i) => row(r, i, after))}
+        {view!.next && <Button variant="secondary" label="Show more" loading={more} onPress={loadMore} style={styles.more} />}
+        {view!.provisional && !review && <T variant="captionStrong" align="center" style={[styles.more, { color: places.giant[giant].words }]}>Places are provisional until the round is reviewed.</T>}
+      </Appear>
+    </>
   );
 }
+const COIN = require("../../assets/ui/coin.png");
+const TIE = color.accent;
 
 const styles = StyleSheet.create({
-  // The scene is as wide as the phone; the words keep the margins.
-  stage: { marginHorizontal: -20 },
-  area: { paddingHorizontal: 20, zIndex: 3 },
-  // Under a state's line: a button after 31 pt, a row after 41.
-  action: { marginTop: 31 },
-  links: { marginTop: 38 },
-  empty: { marginTop: 14 },
-  // Under your card: a line or links after 4, the tie at 10; then the rows.
-  under: { marginTop: 4 },
-  list: { marginTop: 4 },
-  listAfter: { marginTop: 2 },
-  tie: { marginTop: 10, marginBottom: 8, marginLeft: 10 },
+  first: { marginTop: 8 },
+  nobody: { paddingTop: 14 },
+  gap: { marginTop: 30 },
   more: { marginTop: 14 },
-  after: { marginTop: 14 },
-  finalRank: { position: "absolute", left: 0, right: 0, alignItems: "center" },
-  finalTitle: { marginTop: 6 },
-  finalPoints: { marginTop: 10 },
-  finalLinks: { marginTop: 46 },
-  travel: { marginTop: 12, marginHorizontal: 20, minHeight: 66, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: places.summit },
-  travelText: { flex: 1, gap: 2 },
-  travelLine: { marginTop: 13 },
+  coins: { marginTop: 22, alignSelf: "center", minWidth: 120, height: 44, borderRadius: 22, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#00000047" },
+  coin: { width: 24, height: 24 },
 });
