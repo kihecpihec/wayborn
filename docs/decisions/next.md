@@ -322,6 +322,18 @@ He then approved the 27 [Shop frames](../../design/places/shop/README.md), where
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
 
+### 25 December 2026 · Players to add without a search
+
+Ismar wanted players to show up on the Friends tab without knowing a username. After three rounds of [mockups](../../design/places/players/README.md): "Yes that is great, you can build it like this".
+
+- **Whole characters.** "if we could figure out a way to show and add friends in that way that their characters are shown and you can click on them and check their profiles too it would be cool".
+- **Everyone, with a maximum.** "yes all players can be listed but lets put a max of how many are shown so the player doesn't scroll for ages". Ten in the row, six on the page, the own guild first and then the newest. This amends D25 point 1, which had no suggestions.
+- **One place to add.** "it makes no sense because we already have a separate button up on the right to add people". Players to add stand on the tab only while someone has no friends. The Find players page is gone, and its search is on the Friends page.
+- **Who stays out.** Anyone with an open or declined request, so a decline is still never told. Blocks in either direction and accounts that are not players too.
+- **Update reminder.** Build 8 got a sheet that points to TestFlight. "dont add the discord invite button yet".
+
+[Change 0068](../specifications/changes/0068-players-to-add.json) has the contract. It is [built](../places-implementation.md#activity), with [pictures](../evidence/players-to-add/README.md). Ismar asked for the merge to `dev` the same day.
+
 ### 25 December 2026 · Goals controls in wood, and the last pages of the older design
 
 Ismar asked whether all main screens share one theme, and got drawings of what did not. He chose two of the three groups: "I first want to change the 1. because it is the easiest, and 3. [...] we will leave 2. for later".

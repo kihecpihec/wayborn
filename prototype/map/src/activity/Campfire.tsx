@@ -10,7 +10,7 @@ import { LivingPet } from "../pets/PetArt";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { useEconomy } from "../economy/EconomyProvider";
-import { AppText, color, places, useReduceMotion } from "../ui";
+import { AppText, Tap, color, places, useReduceMotion } from "../ui";
 
 /** Behind the header; the fire's own picture continues it. */
 export const nightSky: PlaceArt = { source: require("../../assets/places/activity/sky.png"), width: 390, height: 156, anchor: 152, above: places.nightTop, scrolls: true };
@@ -76,7 +76,11 @@ function Shadow({ at, cold }: { at: number; cold?: boolean }) {
 }
 
 /** Someone at the fire, with a name over them when others sit there too. `marked`: the zone in the sky is theirs. */
-export function Sitting({ seat, look, name, marked = false, cold }: { seat: Seat; look: Wearing; name?: string; marked?: boolean; cold?: boolean }) {
+export function Sitting({ seat, look, name, marked = false, cold, onPress }: {
+  seat: Seat; look: Wearing; name?: string; marked?: boolean; cold?: boolean;
+  /** Opens their profile. */
+  onPress?: () => void;
+}) {
   const scale = useSceneScale();
   const { x, shadow } = seats[seat];
   return (
@@ -89,6 +93,11 @@ export function Sitting({ seat, look, name, marked = false, cold }: { seat: Seat
             <AppText variant="nameTag" tone={marked ? "textOnGold" : "textPrimary"} chrome numberOfLines={1}>{name}</AppText>
           </View>
         </View>
+      ) : null}
+      {/* Over the character and the name, as wide as the seat. The scene itself stays still. */}
+      {onPress ? (
+        <Tap dim={false} accessibilityRole="link" accessibilityLabel={`${name}’s profile`} onPress={onPress}
+          style={{ position: "absolute", left: (x - 2) * scale, top: 368 * scale, width: 67 * scale, height: 134 * scale }} />
       ) : null}
     </>
   );

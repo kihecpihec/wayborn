@@ -62,7 +62,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 01 to 05, 07 to 10 Journal | `activity/Journal.tsx`, `activity/AdventureSky.tsx` |
 | 06 All adventures | `activity/AllAdventures.tsx`, route `/activity/all` |
 | 11 to 14 Friends at the fire | `social/FriendsFeed.tsx` |
-| 15 to 18 Friends, requests and search | `social/FriendsScreens.tsx` |
+| 15 to 17 Requests and search, [players 04 and 05](../design/places/players/README.md) Friends | `social/FriendsScreens.tsx`, `social/Players.tsx` |
+| [Players 01 and 03](../design/places/players/README.md) Friends tab without a story | `social/FriendsFeed.tsx`, `social/Players.tsx` |
 | 19 to 22 Mailbox | `social/InboxScreens.tsx` |
 | 23 to 26 Camps | `social/PlayerProfile.tsx` |
 | M01 Motion | `RouteInStars` in `activity/PixelSky.tsx`, `activity/Campfire.tsx` |
@@ -70,6 +71,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 - **The route in the stars** is made by `activity/constellation.ts` from the readings this phone stored. It is scaled to fill the sky, so it carries no place and no size. Nothing is sent or requested for it. A pause stays a gap, a waiting or refused route is dashed, and only confirmed ground is filled.
 - **An adventure from another phone** shows its captured ground, or plain stars.
 - **Friends** never get a route. Their sky and rows use the shared 32 × 12 shape that the feed already returned.
+- **Players to add** come from `players_to_add` ([change 0068](specifications/changes/0068-players-to-add.json)). An older server leaves them out, and the search still works. Add becomes Requested in place. Both lists are read again after a visit to a profile.
+- **Someone at the fire** opens their profile.
 - **XP** in All adventures is gold, as in the Journal. Frame 06 drew it mint ([evidence](evidence/theme-leftovers/README.md)).
 - **Campfire colors only:** the adventure result, Report player, Block and Remove friend.
 - Sync, rewards, sharing, blocking, the server and the frozen scenarios did not change.
@@ -81,6 +84,9 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | Friend requests, frame 17 | Friends lists received and sent requests together. They were two screens for the same people. |
 | "An adventure was interrupted" on the Journal, frame 08 | The banner over the tab bar says the same with the same button, on every tab |
 | "Back to map" and "Back to search" under a profile | The back button |
+| Find players, frame 16 | Its search is at the top of Friends |
+| No friends yet, frame 18 | Friends opens with the search and players to add |
+| The menu beside each friend, frame 15 | The same menu on their profile, one tap away |
 
 ### Differences from the frames
 
@@ -94,6 +100,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 19 | "Your unicorn is back" | Alerts and news never show the unicorn's name |
 | 21 | No shape when none of the lost ground is on the player's map, and a line says so | Fog is never uncovered |
 | 26 | Opened from anywhere but the map: "This player can't be shown." without a button | The frame's text is about ground |
+| 15 | A friend's chosen frame is not shown on Friends | Whole characters have no portrait. Requests and search results still show it. |
+| Players 01 to 05 | None ([pictures](evidence/players-to-add/README.md)) | |
 | M01 | The flame flickers in three frames | The frames draw one. The other two lean it, made by the same script. |
 
 The shelf of honors and the unicorn's name (23 to 25) were added with Profile.

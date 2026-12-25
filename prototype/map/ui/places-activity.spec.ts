@@ -5,7 +5,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { test, expect, type Page } from "@playwright/test";
 import { gridDisk, latLngToCell } from "h3-js";
-import type { Card, FriendsView, InboxPage, LossDetail, Profile, SearchHit } from "../src/social/types";
+import type { Card, FriendsView, InboxPage, LossDetail, PlayerToAdd, Profile, SearchHit } from "../src/social/types";
 import { register } from "./accountFixture";
 import { startAdventure } from "./adventure";
 import { emulateSafeArea } from "./device";
@@ -51,11 +51,14 @@ type World = {
   feed: Card[];
   story: { status: "ok" | "unavailable"; card?: Card };
   friends: FriendsView;
+  /** null: a server without the list. */
+  players: PlayerToAdd[] | null;
   hits: SearchHit[];
   inbox: InboxPage;
   loss: LossDetail;
   profile: Profile;
   league: { status: "ok" | "hidden"; tier?: number };
+  answer: "requested" | "request_limit";
   calls: { name: string; body: unknown }[];
 };
 
@@ -67,8 +70,8 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; bridge?: 
   await stubGps(page, options.gps ?? "forbid");
   const sqlite = options.bridge === false ? null : await bridgeWalkDatabase(page);
   const world: World = {
-    offline: false, feed: CARDS, story: { status: "unavailable" }, friends: { friends: [], incoming: [], outgoing: [] }, hits: [],
-    inbox: { events: [], hasMore: false, unread: 0 }, loss: { status: "not_found" }, profile: { status: "not_found" }, league: { status: "hidden" }, calls: [],
+    offline: false, feed: CARDS, story: { status: "unavailable" }, friends: { friends: [], incoming: [], outgoing: [] }, players: [], hits: [],
+    inbox: { events: [], hasMore: false, unread: 0 }, loss: { status: "not_found" }, profile: { status: "not_found" }, league: { status: "hidden" }, answer: "requested", calls: [],
   };
   const rpc = (name: string, answer: () => unknown) =>
     page.route(`**/rest/v1/rpc/${name}`, async (route) => {
@@ -86,7 +89,8 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; bridge?: 
   await rpc("friends_feed", () => ({ cards: world.feed, hasMore: false }));
   await rpc("friend_story", () => world.story);
   await rpc("friends_view", () => world.friends);
-  await rpc("friend_request", () => ({ status: "requested", friendshipId: "f9" }));
+  await rpc("friend_request", () => ({ status: world.answer, friendshipId: "f9" }));
+  await page.route("**/rest/v1/rpc/players_to_add", (route) => (world.players && !world.offline ? route.fulfill({ json: world.players }) : route.fulfill({ status: 404, json: { message: "missing" } })));
   await rpc("friend_respond", () => ({ status: "friends" }));
   await rpc("friend_cancel", () => ({ status: "ok" }));
   await rpc("social_search", () => world.hits);
@@ -99,6 +103,8 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; bridge?: 
   // An adventure that waits keeps waiting.
   await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
   const { email } = await register(page);
+  // The app makes the phone's tables a moment after it opens; adventures are written into them.
+  if (sqlite) await expect.poll(() => sqlite.prepare("SELECT count(*) AS n FROM sqlite_master WHERE name IN ('walk', 'walk_meta', 'walk_sample', 'walk_outbox', 'walk_sync', 'confirmed_result', 'confirmed_capture')").get()).toMatchObject({ n: 7 });
   const admin = createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
   const account = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((user) => user.email === email)!.id;
   return { world, phone: { sqlite: sqlite!, account } satisfies Phone };
@@ -221,37 +227,140 @@ test("SOC-01 friends at the fire: the newest zone, never a route", async ({ page
   await shot(page, "14");
 });
 
-test("SOC-03 friends and every request on one screen, and finding players", async ({ page }) => {
+const ADD: PlayerToAdd[] = [
+  { name: "Nika", look: look("ranger_hat", "star_coat", "daypack", { base: "feminine", hair: "long", hairColour: "ginger" }), level: 14, guild: true },
+  { name: "Jure", look: look("goggle_cap", "rust_poncho", "map_tube_pack", { skin: "tan", facialHair: "beard" }), level: 8, guild: false },
+  { name: "Eva", look: look("star_beanie", "ranger_coat", "daypack", { base: "feminine", skin: "brown", hair: "curls", hairColour: "ink" }), level: 21, guild: false },
+  { name: "Rok", look: look("straw_hat", "rain_slicker", "bedroll", { skin: "porcelain", hairColour: "blond" }), level: 5, guild: false },
+  { name: "Zala", look: look("gold_cap", "field_shirt", "daypack", { base: "feminine", skin: "honey", hair: "braids" }), level: 17, guild: false },
+  { name: "Nik_07", look: look("ranger_hat", "trail_jacket", "bedroll", { skin: "deep" }), level: 3, guild: false },
+  ...["Ana", "Miha", "Sara", "Lea"].map((name, i) => ({ name, look: LOOKS.jure, level: i + 2, guild: false })),
+];
+const friend = (name: string, i: number, shown: unknown = LOOKS.jure, level: number | undefined = 12 + i) => ({ friendshipId: `f${i}`, name, look: shown, level, lastShared: null });
+const FRIENDS = [friend("Maja", 0, LOOKS.maja), friend("Luka", 1, LOOKS.luka), friend("Tine", 2, LOOKS.tine), ...["Ana", "Miha", "Sara", "Tomaz", "Lea"].map((name, i) => friend(name, i + 3))];
+const request = (friendshipId: string, name: string, hours = 0) => ({ friendshipId, name, look: LOOKS.nika, at: Date.now() - hours * HOUR });
+
+test("FRIENDS-07 players to add stand on the tab only without friends, and on the Friends page as characters", async ({ page }) => {
+  test.setTimeout(150_000);
+  const { world } = await start(page);
+  const friendsTab = async () => {
+    await open(page, "/activity", "journal");
+    await page.getByRole("tab", { name: "Friends", exact: true }).click();
+  };
+  const asked = () => world.calls.filter(({ name }) => name === "friend_request").map(({ body }) => body);
+  const back = async () => visible(page, "player-screen").getByRole("button", { name: "Back", exact: true }).click();
+  world.feed = [];
+  world.players = ADD;
+  world.profile = { status: "ok", name: "Jure", look: ADD[1].look, backdrop: "sunward", pet: null, relation: "none", friendshipId: null, level: 8, since: 2026, sharedCount: 0, cards: [] };
+
+  // Nobody yet: ten characters to swipe, each with its own Add.
+  await friendsTab();
+  const strip = visible(page, "player-strip");
+  await expect(strip.getByRole("button", { name: /^Add / }).first()).toBeVisible();
+  await expect(page.getByText("Friends’ shared adventures appear here.")).toBeVisible();
+  await shot(page, "p01");
+  await strip.getByRole("button", { name: "Add Jure", exact: true }).click();
+  await expect(visible(page, "player-Jure")).toContainText("Requested");
+  expect(asked()).toEqual([{ p_name: "Jure" }]);
+  await expect(strip.getByRole("button", { name: "Jure, requested" })).toBeDisabled();
+  // A refusal says why and leaves Add as it was.
+  world.answer = "request_limit";
+  await strip.getByRole("button", { name: "Add Nika", exact: true }).click();
+  await expect(visible(page, "add-friends")).toContainText("You have 20 requests waiting.");
+  await expect(strip.getByRole("button", { name: "Add Nika", exact: true })).toBeEnabled();
+  world.answer = "requested";
+
+  // Friends who shared nothing: adding is only behind the button at the top right.
+  world.friends = { friends: FRIENDS, incoming: [], outgoing: [] };
+  await friendsTab();
+  await expect(page.getByText("No shared stories yet")).toBeVisible();
+  await expect(visible(page, "add-friends")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Find players|^Add / })).toHaveCount(0);
+  await shot(page, "p03");
+
+  // Someone at the fire opens their profile.
+  world.feed = CARDS;
+  await friendsTab();
+  await expect(visible(page, "add-friends")).toHaveCount(0);
+  await shot(page, "p02");
+  await page.getByRole("link", { name: "Luka’s profile" }).click();
+  await expect(visible(page, "player-screen")).toBeVisible();
+  expect(world.calls.filter(({ name }) => name === "player_profile").at(-1)?.body).toEqual({ p_name: "Luka" });
+  await back();
+
+  // The Friends page: all friends in one row, then six players to add.
+  await visible(page, "open-friends").click();
+  const screen = visible(page, "friends-screen");
+  await expect(visible(page, "friend-Maja")).toContainText("Level 12");
+  await expect(screen.getByRole("button", { name: /^Add / })).toHaveCount(6);
+  await expect(visible(page, "player-Nika")).toContainText("Your guild");
+  await expect(visible(page, "player-Jure")).toContainText("Level 8");
+  await expect(visible(page, "friend-Maja").getByRole("button")).toHaveCount(0);
+  await shot(page, "p04");
+  await screen.getByText("Search to find anyone else.").scrollIntoViewIfNeeded();
+  await shot(page, "p05", 400);
+
+  // Coming back from a profile reads the lists again: whoever was removed there is gone.
+  world.friends = { ...world.friends, friends: FRIENDS.slice(1) };
+  world.players = ADD.slice(1);
+  await visible(page, "player-Jure").getByRole("link", { name: "Jure, Level 8" }).click();
+  await expect(visible(page, "player-screen").getByRole("heading", { name: "Jure" })).toBeVisible();
+  await back();
+  await expect(visible(page, "friend-Maja")).toHaveCount(0);
+  await expect(visible(page, "player-Nika")).toHaveCount(0);
+
+  // The search takes the page's place while someone types, and gives it back.
+  world.hits = [{ name: "Nika", look: LOOKS.nika, relation: "none", friendshipId: null }, { name: "Nika_7", look: LOOKS.jure, relation: "requested", friendshipId: "f7" }];
+  const search = screen.getByLabel("Search by username");
+  await search.fill("Nika");
+  await expect(visible(page, "hit-Nika_7")).toContainText("Requested");
+  await expect(visible(page, "add-friends")).toHaveCount(0);
+  await shot(page, "p-search");
+  await visible(page, "hit-Nika").getByRole("button", { name: "Add Nika" }).click();
+  await expect(visible(page, "hit-Nika")).toContainText("Requested");
+  const searches = () => world.calls.filter(({ name }) => name === "social_search").length;
+  const before = searches();
+  await search.fill("Žiga");
+  await expect(screen).toContainText("No players found.");
+  await page.waitForTimeout(600);
+  expect(searches()).toBe(before);
+  await search.fill("");
+  await expect(visible(page, "add-friends")).toBeVisible();
+
+  // A server without the list leaves the page and the tab usable.
+  world.players = null;
+  await open(page, "/friends", "friend-Luka");
+  await expect(visible(page, "add-friends")).toHaveCount(0);
+  world.friends = { friends: [], incoming: [], outgoing: [] };
+  await open(page, "/friends", "friends-screen");
+  await expect(page.getByText("No friends yet.")).toBeVisible();
+  world.feed = [];
+  await friendsTab();
+  await expect(page.getByText("No shared stories yet")).toBeVisible();
+});
+
+test("SOC-03 friends and every request on one screen", async ({ page }) => {
   test.setTimeout(120_000);
   const { world } = await start(page);
-  await open(page, "/friends", "friends-screen");
-  await expect(page.getByText("No friends yet")).toBeVisible();
-  await shot(page, "18");
-  world.friends = {
-    friends: [["f1", "Maja"], ["f2", "Luka"], ["f3", "Tine"]].map(([friendshipId, name]) => ({ friendshipId, name, look: LOOKS[name.toLowerCase() as "maja"], lastShared: null })),
-    incoming: [{ friendshipId: "f4", name: "Nika", look: LOOKS.nika, at: Date.now() }], outgoing: [],
-  };
+  world.players = ADD;
+  world.friends = { friends: FRIENDS.slice(0, 3), incoming: [request("f4", "Nika")], outgoing: [] };
   await open(page, "/friends", "friend-requests");
+  await expect(visible(page, "add-friends")).toBeVisible();
   await shot(page, "15");
-  // The frame a player chose stands around their portrait (change 0052).
-  const { friends } = world.friends;
-  world.friends = { ...world.friends, friends: friends.map((friend, i) => ({ ...friend, look: { ...(friend.look as object), frame: ["loopkeeper:365", "pathfinder:365", "wayfarer:730"][i] } })) };
-  await open(page, "/friends", "friend-requests");
-  await shot(page, "frames");
   // What waits for others is here too, not on a screen of its own.
-  world.friends = { ...world.friends, incoming: [], outgoing: [{ friendshipId: "f5", name: "Eva", look: LOOKS.nika, at: Date.now() - 30 * HOUR }] };
+  world.friends = { ...world.friends, incoming: [], outgoing: [request("f5", "Eva", 30)] };
   await open(page, "/friends", "sent-requests");
   await shot(page, "17");
   await visible(page, "sent-Eva").getByRole("button", { name: /Cancel/ }).click();
   await expect.poll(() => world.calls.filter(({ name }) => name === "friend_cancel").map(({ body }) => body)).toEqual([{ p_friendship: "f5" }]);
-  world.hits = [
-    { name: "Nika", look: LOOKS.nika, relation: "none", friendshipId: null }, { name: "Nika_7", look: LOOKS.jure, relation: "requested", friendshipId: "f7" },
-  ];
-  await page.getByTestId("find-players").filter({ visible: true }).click();
-  await page.getByLabel("Search by display name").filter({ visible: true }).fill("Nika");
-  await expect(page.getByText("Nika_7")).toBeVisible();
-  await page.getByText("Players", { exact: true }).click();
-  await shot(page, "16");
+});
+
+test("Friends with large text", async ({ page }) => {
+  const { world } = await start(page, { largeText: true });
+  world.players = ADD;
+  world.friends = { friends: FRIENDS, incoming: [], outgoing: [] };
+  await open(page, "/friends", "add-friends");
+  await shot(page, "p-large");
 });
 
 test("SOC-13 the mailbox and the hill with another flag", async ({ page }) => {

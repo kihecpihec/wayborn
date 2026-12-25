@@ -7,6 +7,7 @@ Every tab is a place in the Wayborn world, with its own colors and its own perso
 | [The village notice board](goals/README.md) | Goals, from the Map | Approved 23 December 2026, [built](../../docs/places-implementation.md) |
 | [Your camp](profile/README.md) | Profile | Approved 23 December 2026, [built](../../docs/places-implementation.md#profile) |
 | [The campfire](activity/README.md) | Activity | Approved 23 December 2026, [built](../../docs/places-implementation.md#activity) |
+| [Friends as characters](players/README.md) | Activity, Friends | Approved 25 December 2026, [built](../../docs/places-implementation.md#activity) |
 | [The guild hall](guild/README.md) | Guild | Approved 23 December 2026, [built](../../docs/places-implementation.md#guild) |
 | [The stone giant](frontier/giant/README.md) | Frontier | Approved 25 December 2026, [built](../../docs/places-implementation.md#frontier). Before that it was [the summit](frontier/README.md). |
 | [The market stall](shop/README.md) | Shop | Approved 23 December 2026, [built](../../docs/places-implementation.md#shop) |

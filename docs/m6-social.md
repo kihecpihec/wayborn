@@ -12,10 +12,11 @@ Tables have row-level security enabled and no client grants.
 | RPC | Purpose |
 | --- | --- |
 | `social_search(p_query)` | Prefix search by display name, 2+ characters, 20 results, rate limited. Returns name, look and relationship. |
+| `players_to_add()` | At most ten players who can be added, own guild first, then the newest: name, look, level and whether they share the guild. See [change 0068](specifications/changes/0068-players-to-add.json). |
 | `friend_request(p_name)` | Send a request. Crossed requests accept. Silent for blocked/declined. |
 | `friend_respond(p_friendship, p_accept)` | Accept or decline an incoming request. |
 | `friend_cancel(p_friendship)` / `friend_remove(p_friendship)` | Cancel an outgoing request / remove a friend. |
-| `friends_view()` | Friends, incoming and outgoing requests. |
+| `friends_view()` | Friends with their level, incoming and outgoing requests. |
 | `player_block(p_name)` / `player_unblock(p_name)` / `blocks_view()` | Block management. |
 | `player_report(p_name, p_reason, p_note)` | File a report. |
 | `player_profile(p_name)` | Profile with look, title, backdrop, the shelf the player filled, the pet with its name, level, year and the cards shared with everyone. Friends also get the cards shared with friends, and the hour of each instead of the day. |

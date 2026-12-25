@@ -9,6 +9,7 @@ import type {
   InboxPage,
   LossDetail,
   NotificationPrefs,
+  PlayerToAdd,
   Profile,
   ReportReason,
   RequestStatus,
@@ -23,6 +24,8 @@ export function socialApi(accountId: string) {
   return {
     search: (query: string) => call<SearchHit[] | "rate_limited">(accountId, "social_search", { p_query: query }, Array.isArray, "rate_limited"),
     friends: () => call<FriendsView>(accountId, "friends_view", undefined, v => Array.isArray(v.friends) && Array.isArray(v.incoming) && Array.isArray(v.outgoing)),
+    /** FRIENDS-06: at most ten. A server without it answers null, and the lists stay away. */
+    playersToAdd: () => call<PlayerToAdd[]>(accountId, "players_to_add", undefined, Array.isArray),
     request: (name: string) => call<{ status: RequestStatus; friendshipId?: string }>(accountId, "friend_request", { p_name: name }),
     respond: (friendshipId: string, accept: boolean) =>
       call<{ status: "friends" | "declined" | "not_found" | "friend_limit" }>(accountId, "friend_respond", { p_friendship: friendshipId, p_accept: accept }),

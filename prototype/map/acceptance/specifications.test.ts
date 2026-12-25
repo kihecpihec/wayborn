@@ -383,7 +383,7 @@ async function runBrowser() {
 
 for (const id of [
   "AUTH-01", "AUTH-02", "AUTH-03", "AUTH-04", "AUTH-06", "AUTH-08", "AUTH-09", "AUTH-10", "AUTH-11", "NAV-01", "NAV-03", "NAV-04", "NAV-05", "NAV-06", "NAV-07",
-  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "MAP-11", "SCOREBOARD-33", "TEAM-20", "TEAM-21", "TEAM-22", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01", "NOTIFY-03", "NOTIFY-10", "FEED-11",
+  "ACCESS-04", "MAP-01", "MAP-02", "MAP-03", "MAP-06", "MAP-11", "SCOREBOARD-33", "TEAM-20", "TEAM-21", "TEAM-22", "NAV-08", "PROGRESS-06", "ISOLATION-04", "FOG-04", "LIFE-01", "LIFE-03", "LIFE-10", "ACCESS-03", "STARTUP-01", "NOTIFY-03", "NOTIFY-10", "FEED-11", "FRIENDS-07",
 ]) {
   executable[id] = browserCase(id);
 }

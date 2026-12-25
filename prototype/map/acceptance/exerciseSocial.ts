@@ -6,6 +6,7 @@ const cases: Record<string, string> = {
   "FRIENDS-03": "a blocked player cannot find, request or see the blocker",
   "FRIENDS-04": "request lifecycle|outgoing requests are limited to 20",
   "FRIENDS-05": "reports are stored for review",
+  "FRIENDS-06": "players who can be added are listed without a search",
   "FEED-01": "friends sharing reaches friends and not strangers",
   "FEED-02": "unsharing revokes access at once",
   "FEED-03": "feed pagination is stable",

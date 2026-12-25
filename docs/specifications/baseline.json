@@ -437,14 +437,16 @@
       ]
     },
     "FRIENDS": {
-      "digest": "304bf61b5b575f84045b989c4d0e0532c88d08934532752c35a2b0ef259185f2",
+      "digest": "648caaebf7e3814dfc7ea3614fd7181d25f42ee7468f0ca1ce37e12965a32767",
       "status": "planned",
       "scenarios": [
         "FRIENDS-01",
         "FRIENDS-02",
         "FRIENDS-03",
         "FRIENDS-04",
-        "FRIENDS-05"
+        "FRIENDS-05",
+        "FRIENDS-06",
+        "FRIENDS-07"
       ]
     },
     "FEED": {

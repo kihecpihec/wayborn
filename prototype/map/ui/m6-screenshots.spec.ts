@@ -84,6 +84,8 @@ test('M6 screenshots', async ({ page }) => {
   await page.getByTestId('open-friends').filter({ visible: true }).click();
   await expect(page.getByText(maja.name).filter({ visible: true }).first()).toBeVisible();
   await shot(page, '04-friends-list');
+  // Remove, Block and Report are on the friend's profile.
+  await page.getByTestId(`friend-${maja.name}`).getByRole('link').click();
   await page.getByRole('button', { name: `More for ${maja.name}` }).click();
   await shot(page, '05-friend-action-menu');
   await page.getByRole('menuitem', { name: 'Report' }).filter({ visible: true }).first().click();
@@ -93,9 +95,8 @@ test('M6 screenshots', async ({ page }) => {
   await page.getByRole('menuitem', { name: 'Block' }).filter({ visible: true }).first().click();
   await shot(page, '05c-block-confirmation');
   await page.getByRole('button', { name: 'Cancel' }).filter({ visible: true }).first().click();
-  await page.reload();
-  await page.getByRole('button', { name: 'Find players', exact: true }).click();
-  await page.getByLabel('Search by display name').filter({ visible: true }).fill('Ma');
+  await page.goto('/friends');
+  await page.getByLabel('Search by username').filter({ visible: true }).fill('Ma');
   await expect(page.getByText(maja.name).filter({ visible: true }).first()).toBeVisible();
   await shot(page, '06-find-players');
   await page.goto('/inbox');

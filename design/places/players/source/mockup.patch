@@ -1,0 +1,410 @@
+diff --git a/prototype/map/src/app/(app)/_layout.tsx b/prototype/map/src/app/(app)/_layout.tsx
+index dd5c609..1d2d3f4 100644
+--- a/prototype/map/src/app/(app)/_layout.tsx
++++ b/prototype/map/src/app/(app)/_layout.tsx
+@@ -17,6 +17,7 @@ import { SpecializationProvider } from "../../specialization/SpecializationProvi
+ import { GuildProvider } from "../../guild/GuildProvider";
+ import { TerritoryProfileProvider } from "../../territory/TerritoryProfileProvider";
+ import { ConfirmHost, color } from "../../ui";
++import { UpdateSheet } from "../../social/PlayersMock";
+ 
+ const sheetOptions =
+   Platform.OS === "web"
+@@ -106,7 +107,8 @@ export default function SignedInLayout() {
+                 <Stack.Screen name="guild/edit" />
+                 <Stack.Screen name="guild/invite" />
+               </Stack>
+-              <ConfirmHost />
++              <UpdateSheet />
++<ConfirmHost />
+               </GuildProvider>
+               </SpecializationProvider>
+             </MapStyleProvider>
+diff --git a/prototype/map/src/social/FriendsFeed.tsx b/prototype/map/src/social/FriendsFeed.tsx
+index 90a51a3..d1dabc0 100644
+--- a/prototype/map/src/social/FriendsFeed.tsx
++++ b/prototype/map/src/social/FriendsFeed.tsx
+@@ -16,6 +16,7 @@ import { cardStats, decodeSilhouette, mergeFeed } from "./model";
+ import { FriendCard, GoneCard } from "./parts";
+ import { useCardSession, useLoad, useSocial } from "./SocialProvider";
+ import type { Card } from "./types";
++import { PlayersBlock, mock } from "./PlayersMock";
+ 
+ export function FriendsFeed({ bottom, story, onCloseStory }: { bottom: PlaceBottom; story?: string; onCloseStory?: () => void }) {
+   const session = useCardSession();
+@@ -119,12 +120,23 @@ function FeedPage({ seen, remember, pinned }: { seen: Keys; remember: (keys: Key
+ 
+   if (status === "loading" && !data) return <Waiting>Loading friends’ activity…</Waiting>;
+   if (status === "offline" && !data) return <Unreachable what="your friends’ activity" retry={() => void reload()} />;
++  if (!items.length && mock() && !(globalThis as { __hasFriends?: boolean }).__hasFriends)
++    return (
++      <>
++        <Campfire fire="solo" lift={108}><You withPet={false} /></Campfire>
++        <View style={styles.list}>
++          <AppText variant="placeLine" tone="textSecondary" align="center" style={{ marginTop: 12, marginBottom: 12 }}>Friends’ shared adventures appear here.</AppText>
++          <PlayersBlock />
++          <Private />
++        </View>
++      </>
++    );
+   if (!items.length)
+     return (
+       <>
+         <Campfire fire="solo"><You withPet={false} /></Campfire>
+         <FireMessage title="No shared stories yet" line="When friends share an adventure it appears here."
+-          action={<Button icon="search" label="Find players" onPress={() => router.push("/find")} />}>
++          action={mock() ? undefined : <Button icon="search" label="Find players" onPress={() => router.push("/find")} />}>
+           <Private />
+         </FireMessage>
+       </>
+diff --git a/prototype/map/src/social/FriendsScreens.tsx b/prototype/map/src/social/FriendsScreens.tsx
+index 22220aa..7a6235d 100644
+--- a/prototype/map/src/social/FriendsScreens.tsx
++++ b/prototype/map/src/social/FriendsScreens.tsx
+@@ -13,6 +13,7 @@ import { ActionMenu, OfflineNotice, PlayerPortrait, confirmRemoveFriend } from "
+ import { useLoad, useSocial } from "./SocialProvider";
+ import { useSafety } from "./useSafety";
+ import type { SearchHit } from "./types";
++import { FriendStrip, PlayerGrid, PlayerRows, mock } from "./PlayersMock";
+ 
+ export function FriendsScreen() {
+   const router = useRouter();
+@@ -20,6 +21,8 @@ export function FriendsScreen() {
+   const view = useLoad(() => api.friends(), "friends");
+   const safety = useSafety(() => void view.reset());
+   const [note, setNote] = useState("");
++  const [find, setFind] = useState("");
++  const m = mock();
+   const data = view.data;
+   const respond = async (id: string, accept: boolean) => {
+     const result = await api.respond(id, accept);
+@@ -40,7 +43,7 @@ export function FriendsScreen() {
+   const back = () => (router.canGoBack() ? router.back() : router.navigate("/activity"));
+   const profile = (name: string) => router.push({ pathname: "/players/[name]", params: { name } });
+   // design/places activity 18: nobody yet, no requests either.
+-  if (data && !data.friends.length && !data.incoming.length && !data.outgoing.length)
++  if (!m && data && !data.friends.length && !data.incoming.length && !data.outgoing.length)
+     return (
+       <PlaceScreen testID="friends-screen" place="campfire" headerPlace="campfire" ground={places.night} art={{ ...nightSky, anchor: 100 }} header={<PlaceNavHeader title="Friends" onBack={back} />}>
+         {({ inset, banner }) => (
+@@ -59,16 +62,24 @@ export function FriendsScreen() {
+       testID="friends-screen"
+       place="campfire"
+       onBack={back}
+-      accessory={
++      accessory={m ? undefined :
+         <View style={styles.headerAction}>
+           <TextAction testID="find-players" label="Find players" onPress={() => router.push("/find")} />
+         </View>
+       }
+     >
++      {m ? (
++        <View style={{ marginBottom: find ? 24 : 17 }}>
++          <TextField testID="find-input" label="Search by username" hideLabel leadingIcon="search" placeholder="Search by username" value={find} onChangeText={setFind} autoCapitalize="none" autoCorrect={false} maxLength={20} returnKeyType="search" />
++        </View>
++      ) : null}
++      {m && find ? (
++        <View><BlockHead large title="Players" /><View style={styles.people}><PlayerRows players={[...(data?.friends ?? []).map((f, i) => ({ name: f.name, look: f.look, level: [12, 23, 9][i], relation: "friend" as const })), ...m.players].filter((p) => p.name.toLowerCase().startsWith(find.toLowerCase()))} /></View></View>
++      ) : null}
+       {view.status === "offline" && !data ? <OfflineNotice what="your friends" retry={() => void view.reload()} /> : null}
+       {view.status === "loading" ? <LoadingText /> : null}
+       {message ? <AppText accessibilityLiveRegion="polite" tone="textSecondary">{message}</AppText> : null}
+-      {data ? (
++      {data && !(m && find) ? (
+         // design/places activity 15 and 17: requests to answer, requests the player sent, then the friends. One screen.
+         <Appear style={styles.page}>
+           {data.incoming.length > 0 ? (
+@@ -107,8 +118,9 @@ export function FriendsScreen() {
+           {data.friends.length > 0 ? (
+             <View style={data.incoming.length || data.outgoing.length ? styles.nextGroup : undefined}>
+               <BlockHead large title="Friends" note={String(data.friends.length)} />
++              {m ? <FriendStrip players={data.friends.map((f, i) => ({ name: f.name, look: f.look, level: [12, 23, 9, 16, 7, 11, 4, 19][i] }))} /> : null}
+               <View style={styles.people}>
+-                {data.friends.map((friend) => (
++                {(m ? [] : data.friends).map((friend) => (
+                   <View key={friend.friendshipId} testID={`friend-${friend.name}`}>
+                     <FlatRow ruled small height={68} chevron={false} leading={<PlayerPortrait look={friend.look} />} title={friend.name} onPress={() => profile(friend.name)} />
+                     <View style={styles.relation}>
+@@ -127,6 +139,13 @@ export function FriendsScreen() {
+               </View>
+             </View>
+           ) : null}
++          {m ? (
++            <View style={data.incoming.length || data.outgoing.length || data.friends.length ? { marginTop: 30 } : undefined}>
++              <BlockHead large title="Add friends" />
++              <PlayerGrid players={m.players} />
++              <AppText variant="rowDetail" tone="textSecondary" align="center" style={{ marginTop: 16 }}>Search to find anyone else.</AppText>
++            </View>
++          ) : null}
+         </Appear>
+       ) : null}
+       {safety.picker}
+diff --git a/prototype/map/src/social/PlayersMock.tsx b/prototype/map/src/social/PlayersMock.tsx
+new file mode 100644
+index 0000000..2830246
+--- /dev/null
++++ b/prototype/map/src/social/PlayersMock.tsx
+@@ -0,0 +1,115 @@
++// MOCKUP ONLY (design/places/players): players who can be added, shown without a search. Not approved, not shipped.
++import { Image, ScrollView, StyleSheet, View } from "react-native";
++import { useRouter } from "expo-router";
++import { Character } from "../avatar/Character";
++import { AppText, BlockHead, Button, FlatRow, SheetModal, Tap, TextAction, layout, places, usePlaceTheme } from "../ui";
++import { PlayerPortrait } from "./parts";
++import type { Look, Relation } from "./types";
++
++export type MockPlayer = { name: string; look: Look; level: number; guild?: boolean; relation?: Relation };
++type Mock = { style: "rows" | "camp"; players: MockPlayer[]; update?: boolean };
++export const mock = (): Mock | undefined => (globalThis as { __players?: Mock }).__players;
++const about = (p: MockPlayer) => (p.guild ? `Your guild  ·  Level ${p.level}` : `Level ${p.level}`);
++const shadow = require("../../assets/places/activity/shadow-cold.png");
++
++export function PlayerRows({ players, last = true }: { players: MockPlayer[]; last?: boolean }) {
++  const router = useRouter();
++  return players.map((p, i) => (
++    <View key={p.name}>
++      <FlatRow ruled small height={64} chevron={false} rule={last || i < players.length - 1} leading={<PlayerPortrait look={p.look} />} title={p.name} detail={about(p)}
++        onPress={() => router.push({ pathname: "/players/[name]", params: { name: p.name } })} />
++      <View style={styles.relation}>
++        {p.relation === "friend" ? <AppText variant="textAction" tone="textSecondary">Friends</AppText>
++          : p.relation === "requested" ? <AppText variant="textAction" tone="textSecondary">Requested</AppText>
++          : <TextAction label="Add" accessibilityLabel={`Add ${p.name}`} onPress={() => {}} />}
++      </View>
++    </View>
++  ));
++}
++
++type Card = { player: MockPlayer; width: number; level?: boolean; add?: boolean };
++/** A whole character on a card. A tap opens their profile; Add is its own button. */
++function PlayerCard({ player: p, width, level = false, add = true }: Card) {
++  const router = useRouter();
++  const place = usePlaceTheme();
++  const asked = p.relation === "requested";
++  return (
++    <View style={[styles.card, { width, backgroundColor: place?.surface }]}>
++      <Tap accessibilityRole="link" accessibilityLabel={`${p.name}, level ${p.level}`} testID={`card-${p.name}`} onPress={() => router.push({ pathname: "/players/[name]", params: { name: p.name } })} style={styles.who}>
++        <View style={styles.person}>
++          <Image source={shadow} resizeMode="stretch" style={[styles.shadow, { left: 0 }, { imageRendering: "pixelated" } as object]} />
++          <Character look={p.look} cell={3} left={0} top={0} still />
++        </View>
++        <AppText variant="rowLabel" align="center" numberOfLines={1}>{p.name}</AppText>
++        {level ? <AppText variant="rowDetail" tone="textSecondary" align="center" numberOfLines={1}>{p.guild ? "Your guild" : `Level ${p.level}`}</AppText> : null}
++      </Tap>
++      {add ? (
++        <Tap accessibilityRole="button" accessibilityLabel={`Add ${p.name}`} onPress={() => {}} style={[styles.add, { backgroundColor: asked ? "transparent" : place?.button }]}>
++          <AppText variant="textAction" tone={asked ? "textSecondary" : "textAccent"}>{asked ? "Requested" : "Add"}</AppText>
++        </Tap>
++      ) : null}
++    </View>
++  );
++}
++
++const STRIP = 10, GRID = 6;
++/** Right under the fire, above the stories: it keeps its place however much friends share. */
++export function PlayersBlock() {
++  const m = mock();
++  if (!m) return null;
++  return (
++    <View style={styles.block}>
++      <BlockHead large title="Add friends" />
++      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent}>
++        {m.players.slice(0, STRIP).map((p) => <PlayerCard key={p.name} player={p} width={105} />)}
++      </ScrollView>
++    </View>
++  );
++}
++/** All friends in one row to swipe, so the players to add stay on the first screen. */
++export function FriendStrip({ players }: { players: MockPlayer[] }) {
++  return (
++    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.strip} contentContainerStyle={styles.stripContent}>
++      {players.map((p) => <PlayerCard key={p.name} player={p} width={105} level add={false} />)}
++    </ScrollView>
++  );
++}
++export function PlayerGrid({ players, add }: { players: MockPlayer[]; add?: boolean }) {
++  return <View style={styles.grid}>{players.slice(0, GRID).map((p) => <PlayerCard key={p.name} player={p} width={110} level add={add} />)}</View>;
++}
++
++export function UpdateSheet() {
++  if (!mock()?.update) return null;
++  return (
++    <SheetModal open scrim="#0a1020a8" onRequestClose={() => {}}>
++      {({ style }) => (
++        <View style={[styles.sheet, style as object]}>
++          <View style={styles.handle} />
++          <AppText variant="placeTitle" align="center">A new version is ready</AppText>
++          <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.line}>This one no longer gets updates. Install the new one in TestFlight. You keep your progress.</AppText>
++          <Button label="Open TestFlight" onPress={() => {}} style={styles.go} />
++          <View style={styles.later}><TextAction large tone="textPrimary" label="Later" onPress={() => {}} /></View>
++        </View>
++      )}
++    </SheetModal>
++  );
++}
++
++const styles = StyleSheet.create({
++  block: { marginTop: 8 },
++  rows: { marginTop: 4 },
++  relation: { position: "absolute", right: 0, top: 0, bottom: 0, justifyContent: "center" },
++  strip: { marginTop: 8, marginHorizontal: -layout.screenMargin },
++  stripContent: { gap: 10, paddingHorizontal: layout.screenMargin },
++  card: { borderRadius: 14, overflow: "hidden" },
++  who: { paddingTop: 10, paddingHorizontal: 6, paddingBottom: 8 },
++  person: { height: 101, width: 63, alignSelf: "center" },
++  shadow: { position: "absolute", top: 80, width: 63, height: 18 },
++  add: { minHeight: 44, alignItems: "center", justifyContent: "center" },
++  grid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
++  sheet: { backgroundColor: places.dusk, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingTop: 10, paddingBottom: 40 },
++  handle: { alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "#ffffff40", marginBottom: 22 },
++  line: { marginTop: 10, alignSelf: "center", maxWidth: 310 },
++  go: { marginTop: 24 },
++  later: { marginTop: 18, alignItems: "center" },
++});
+diff --git a/prototype/map/ui/players-mock.spec.ts b/prototype/map/ui/players-mock.spec.ts
+new file mode 100644
+index 0000000..6a000d2
+--- /dev/null
++++ b/prototype/map/ui/players-mock.spec.ts
+@@ -0,0 +1,142 @@
++// The Activity tab as the campfire at night (design/places/activity): its rules and every frame at 390 × 844. The account
++// is real and its adventures lie in the phone's own database; what friends and other players send is answered by the test,
++// so each state is exact. PLACES_SHOTS=<folder> also saves one screenshot per frame:
++//   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/activity npx playwright test ui/places-activity.spec.ts
++import { createClient } from "@supabase/supabase-js";
++import { test, expect, type Page } from "@playwright/test";
++import type { Card, FriendsView, InboxPage, LossDetail, Profile, SearchHit } from "../src/social/types";
++import { register } from "./accountFixture";
++import { emulateSafeArea } from "./device";
++import { stubGps } from "./gps";
++import { type Phone } from "./phoneRecords";
++import { bridgeWalkDatabase } from "./sqliteBridge";
++
++const out = process.env.PLACES_SHOTS;
++// PLACES_SIZE=375x667 checks another phone.
++const [width, height] = (process.env.PLACES_SIZE ?? "390x844").split("x").map(Number);
++test.use({ viewport: { width, height }, deviceScaleFactor: 2, timezoneId: "Europe/Ljubljana", locale: "en-GB" });
++
++const HOUR = 3_600_000;
++const look = (head: string, outfit: string, pack: string, more: object = {}) => ({
++  head, outfit, pack, base: "masculine", skin: "sand", hair: "short", hairColour: "umber", eyes: "brown", facialHair: "none", detail: "none", ...more,
++});
++const LOOKS = {
++  maja: look("star_beanie", "rain_slicker", "bedroll", { base: "feminine" }), luka: look("straw_hat", "field_shirt", "daypack"),
++  tine: look("ranger_hat", "trail_jacket", "daypack"), nika: look("ranger_hat", "star_coat", "daypack", { base: "feminine" }),
++  jure: look("straw_hat", "rain_slicker", "bedroll"),
++};
++/** Columns taken in each row of a 32 × 12 shape. */
++const shape = (rows: readonly (readonly [number, number])[]) =>
++  Array.from({ length: 12 }, (_, y) => Array.from({ length: 32 }, (_, x) => (rows[y] && x >= rows[y][0] + 8 && x < rows[y][1] + 8 ? "1" : "0")).join("")).join("");
++const MAJA = shape([[5, 11], [3, 13], [2, 14], [3, 15], [1, 15], [2, 14], [2, 13], [4, 12], [5, 9]]);
++const TINE = shape([[2, 7], [1, 10], [1, 13], [3, 15], [5, 15], [6, 14], [8, 12]]);
++const card = (id: string, author: string, mode: Card["mode"], more: Partial<Card> = {}): Card => ({
++  id, author, look: LOOKS[author.toLowerCase() as "maja"], mode, areaM2: null, minutes: 38, distanceM: 6400, newCells: 0, sharedAt: Date.now() - HOUR, silhouette: null, ...more,
++});
++const CARDS = [
++  card("c1", "Maja", "walk", { areaM2: 30_000, silhouette: MAJA }), card("c2", "Luka", "run"),
++  card("c3", "Tine", "cycle", { areaM2: 12_000, minutes: 46, silhouette: TINE }),
++];
++
++
++type World = {
++  offline: boolean;
++  feed: Card[];
++  story: { status: "ok" | "unavailable"; card?: Card };
++  friends: FriendsView;
++  hits: SearchHit[];
++  inbox: InboxPage;
++  loss: LossDetail;
++  profile: Profile;
++  league: { status: "ok" | "hidden"; tier?: number };
++  calls: { name: string; body: unknown }[];
++};
++
++async function start(page: Page, options: { gps?: "forbid" | "stream" | "still"; bridge?: boolean; largeText?: boolean; reduceMotion?: boolean } = {}) {
++  page.setDefaultTimeout(20_000);
++  await emulateSafeArea(page, { top: 52, bottom: 0 });
++  if (options.reduceMotion) await page.emulateMedia({ reducedMotion: "reduce" });
++  if (options.largeText) await page.addInitScript(() => { (globalThis as Record<string, unknown>).__waybornTestLargeText = true; });
++  await stubGps(page, options.gps ?? "forbid");
++  const sqlite = options.bridge === false ? null : await bridgeWalkDatabase(page);
++  const world: World = {
++    offline: false, feed: CARDS, story: { status: "unavailable" }, friends: { friends: [], incoming: [], outgoing: [] }, hits: [],
++    inbox: { events: [], hasMore: false, unread: 0 }, loss: { status: "not_found" }, profile: { status: "not_found" }, league: { status: "hidden" }, calls: [],
++  };
++  const rpc = (name: string, answer: () => unknown) =>
++    page.route(`**/rest/v1/rpc/${name}`, async (route) => {
++      if (world.offline) return route.abort("internetdisconnected");
++      world.calls.push({ name, body: route.request().postDataJSON() });
++      return route.fulfill({ json: answer() });
++    });
++  const wearing = { ...look("gold_cap", "trail_jacket", "daypack"), updatedAt: Date.now(), backdrop: "sunward", styles: {}, title: null, frame: null, headAt: null, outfitAt: null, packAt: null };
++  await rpc("pieces_view", () => ({
++    status: "ok", version: "test", serverNow: Date.now(), xp: 17_705, level: 19, items: [], inventory: [], appearance: wearing,
++    days: { loopkeeper: 19, pathfinder: 36, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
++    honors: [], pin: null, receipts: [], history: [], unlocks: [], crest: null, unknownLoops: false,
++  }));
++  await rpc("pet_view", () => ({ status: "ok", version: "test", serverNow: Date.now(), xp: 17_705, level: 19, pets: [{ id: "unicorn", unlockLevel: 5, ownedAt: 1 }], equipped: "unicorn", revision: 1, receipts: [], trip: null }));
++  await rpc("friends_feed", () => ({ cards: world.feed, hasMore: false }));
++  await rpc("friend_story", () => world.story);
++  await rpc("friends_view", () => world.friends);
++  await rpc("friend_request", () => ({ status: "requested", friendshipId: "f9" }));
++  await rpc("friend_respond", () => ({ status: "friends" }));
++  await rpc("friend_cancel", () => ({ status: "ok" }));
++  await rpc("social_search", () => world.hits);
++  await rpc("inbox_view", () => world.inbox);
++  await rpc("inbox_unread", () => world.inbox.unread);
++  await rpc("inbox_read", () => 0);
++  await rpc("territory_loss_detail", () => world.loss);
++  await rpc("player_profile", () => world.profile);
++  await rpc("profile_league", () => world.league);
++  // An adventure that waits keeps waiting.
++  await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
++  await page.addInitScript(() => { const v = localStorage.getItem("__players"); if (v) (globalThis as Record<string, unknown>).__players = JSON.parse(v); });
++  const { email } = await register(page);
++  const admin = createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
++  const account = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((user) => user.email === email)!.id;
++  return { world, phone: { sqlite: sqlite!, account } satisfies Phone };
++}
++
++const visible = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
++async function shot(page: Page, name: string, wait = 1500) {
++  if (!out) return;
++  await page.waitForTimeout(wait);
++  await page.screenshot({ path: `${out}/${name}.png` });
++}
++async function open(page: Page, path: string, ready: string) {
++  await page.goto(path);
++  await expect(visible(page, ready).first()).toBeVisible({ timeout: 30_000 });
++}
++
++
++const P = {
++  nika: { name: "Nika", look: look("ranger_hat", "star_coat", "daypack", { base: "feminine", hair: "long", hairColour: "ginger" }), level: 14, guild: true },
++  jure: { name: "Jure", look: look("goggle_cap", "rust_poncho", "map_tube_pack", { skin: "tan", facialHair: "beard" }), level: 8 },
++  eva: { name: "Eva", look: look("star_beanie", "ranger_coat", "daypack", { base: "feminine", skin: "brown", hair: "curls", hairColour: "ink" }), level: 21 },
++  rok: { name: "Rok", look: look("straw_hat", "rain_slicker", "bedroll", { skin: "porcelain", hairColour: "blond" }), level: 5 },
++  zala: { name: "Zala", look: look("gold_cap", "field_shirt", "daypack", { base: "feminine", skin: "honey", hair: "braids" }), level: 17 },
++  nik: { name: "Nik_07", look: look("ranger_hat", "trail_jacket", "bedroll", { skin: "deep" }), level: 3 },
++};
++const all = [P.nika, P.jure, P.eva, P.rok, P.zala, P.nik];
++test("mock", async ({ page }) => {
++  test.setTimeout(110_000);
++  page.on("pageerror", (e) => console.log("PAGEERROR", e.message));
++  const { world } = await start(page, { gps: "still" });
++  const set = (value: object) => page.evaluate((v) => localStorage.setItem("__players", JSON.stringify(v)), value);
++  const friendsTab = async () => { await open(page, "/activity", "activity-screen"); await page.getByRole("tab", { name: "Friends", exact: true }).or(page.getByRole("radio", { name: "Friends", exact: true })).or(page.getByRole("button", { name: "Friends", exact: true })).last().click(); };
++  await set({ style: "camp", players: all });
++  const stories = [...CARDS, card("c4", "Nika", "run", { minutes: 24, distanceM: 4100 }), card("c5", "Jure", "walk", { minutes: 51, distanceM: 3900 }), card("c6", "Maja", "cycle", { minutes: 75, distanceM: 21000 })];
++  world.feed = [];
++  await friendsTab(); await shot(page, "v3-empty");
++  world.feed = stories;
++  await friendsTab(); await shot(page, "v3-tab");
++  world.profile = { status: "ok", name: "Nika", look: P.nika.look, backdrop: "sunward", pet: "unicorn", petName: "Luna", relation: "none", friendshipId: null, level: 14, since: 2026, sharedCount: 6, cards: [card("p1", "Maja", "walk", { areaM2: 30_000, silhouette: MAJA }), card("p2", "Maja", "run")] };
++  const f = (id: string, l: unknown, n: string) => ({ friendshipId: id, name: n, look: l, lastShared: null });
++  world.friends = { friends: [f("a", LOOKS.maja, "Maja"), f("b", LOOKS.luka, "Luka"), f("c", LOOKS.tine, "Tine"), f("d", look("gold_cap", "rust_poncho", "daypack", { skin: "brown" }), "Ana"), f("e", look("straw_hat", "ranger_coat", "daypack", { skin: "tan", facialHair: "beard" }), "Miha"), f("g", look("goggle_cap", "star_coat", "bedroll", { base: "feminine", hair: "braids", hairColour: "blond" }), "Sara"), f("h", LOOKS.jure, "Tomaz"), f("i", LOOKS.nika, "Lea")], incoming: [], outgoing: [] };
++  await visible(page, "open-friends").click(); await expect(visible(page, "friends-screen")).toBeVisible(); await shot(page, "v3-friends");
++  await page.getByText("Search to find anyone else.").scrollIntoViewIfNeeded(); await shot(page, "v3-friends-end", 400);
++  await visible(page, "card-Nika").click(); await expect(visible(page, "player-screen")).toBeVisible(); await shot(page, "v3-profile");
++  await page.addInitScript(() => Object.assign(globalThis, { __hasFriends: true }));
++  world.feed = []; await friendsTab(); await shot(page, "v3-quiet");
++});

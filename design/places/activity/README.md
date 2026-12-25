@@ -2,6 +2,8 @@
 
 **Approved by Ismar on 23 December 2026. [Built](../../../docs/places-implementation.md#activity), except the shelf and the unicorn's name.** [Overview](overview.png) · [The sky and the shelf](review/M01.png) · [Frame index](screens.json)
 
+[Friends as characters](../players/README.md) replaces frames 16 and 18 and the list in 15.
+
 Part of [Places](../README.md). At the end of the day you sit by the fire and look back. Your adventures are drawn in the stars, friends who shared one sit beside you, and news waits in the mailbox. The 26 frames are 390 × 844 pt with 2× exports. Names and numbers are illustrative.
 
 ## Flow

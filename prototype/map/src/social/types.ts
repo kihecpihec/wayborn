@@ -3,7 +3,10 @@ export type Relation = "none" | "friend" | "requested" | "incoming";
 export type Look = unknown; // normalised by avatar/appearance before it is drawn
 
 export type SearchHit = { name: string; look: Look; relation: Relation; friendshipId: string | null };
-export type Friend = { friendshipId: string; name: string; look: Look; lastShared: number | null };
+/** `level` is missing from a server before change 0068. */
+export type Friend = { friendshipId: string; name: string; look: Look; level?: number; lastShared: number | null };
+/** Someone the player could ask, listed without a search. `guild`: they share the player's own guild. */
+export type PlayerToAdd = { name: string; look: Look; level: number; guild: boolean };
 export type Request = { friendshipId: string; name: string; look: Look; at: number };
 export type FriendsView = { friends: Friend[]; incoming: Request[]; outgoing: Request[] };
 export type Blocked = { name: string; look: Look; at: number };

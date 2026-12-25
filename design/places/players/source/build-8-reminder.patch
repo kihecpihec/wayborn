@@ -1,0 +1,128 @@
+diff --git a/prototype/map/src/app/(app)/_layout.tsx b/prototype/map/src/app/(app)/_layout.tsx
+index dd5c609..cd3e769 100644
+--- a/prototype/map/src/app/(app)/_layout.tsx
++++ b/prototype/map/src/app/(app)/_layout.tsx
+@@ -11,6 +11,7 @@ import { ShareShapeSync } from "../../social/ShareShapeSync";
+ import { ReceiptHost } from "../../progression/ReceiptHost";
+ import { SeasonStartGate } from "../../scoreboard/SeasonStartScreen";
+ import { AutomaticPushPrompt, PushProvider } from "../../social/PushProvider";
++import { NewVersionSheet } from "../../entry/NewVersionSheet";
+ import { WalkSessionProvider } from "../../WalkSession";
+ import { MapStyleProvider } from "../../settings/MapStyle";
+ import { SpecializationProvider } from "../../specialization/SpecializationProvider";
+@@ -66,6 +67,7 @@ export default function SignedInLayout() {
+               <ReceiptHost />
+               <SeasonStartGate />
+               <AutomaticPushPrompt />
++              <NewVersionSheet />
+               <Stack screenOptions={{ headerShown: false }}>
+                 <Stack.Screen name="(tabs)" />
+                 {/* Adventure results (design/journeys 29, 47, 48, M12): a full screen over the Map. */}
+diff --git a/prototype/map/src/entry/NewVersionSheet.tsx b/prototype/map/src/entry/NewVersionSheet.tsx
+new file mode 100644
+index 0000000..18335fc
+--- /dev/null
++++ b/prototype/map/src/entry/NewVersionSheet.tsx
+@@ -0,0 +1,63 @@
++// Only for build 8, whose native part gets no updates any more: it sends testers to the new build in TestFlight. Opens once
++// per app start, on a calm tab, and never while an adventure records, is paused or waits to be recovered.
++import { useEffect, useState } from "react";
++import { Animated, Linking, StyleSheet, View } from "react-native";
++import { usePathname } from "expo-router";
++import { idleForAlerts } from "../social/automaticPrompt";
++import { AppText, Button, SheetModal, TextAction, places } from "../ui";
++import { useWalkSession } from "../WalkSession";
++
++/** Wayborn Beta's own page in TestFlight, then the app itself, then its web page. */
++export const TESTFLIGHT = ["itms-beta://beta.itunes.apple.com/v1/app/6844953743", "itms-beta://", "https://testflight.apple.com/"] as const;
++export async function openTestFlight(open: (url: string) => Promise<unknown> = (url) => Linking.openURL(url)) {
++  for (const url of TESTFLIGHT) {
++    try {
++      await open(url);
++      return;
++    } catch {
++      // The next address.
++    }
++  }
++}
++
++/** The season start and the notification question come first. */
++const WAIT_MS = 1500;
++let shown = false;
++
++export function NewVersionSheet() {
++  const { session, walks, canStart } = useWalkSession();
++  const path = usePathname();
++  const [open, setOpen] = useState(false);
++  const idle = idleForAlerts(path, session.phase, canStart, walks.drafts.length);
++  useEffect(() => {
++    if (!idle || shown) return;
++    const timer = setTimeout(() => {
++      shown = true;
++      setOpen(true);
++    }, WAIT_MS);
++    return () => clearTimeout(timer);
++  }, [idle, path]);
++  const close = () => setOpen(false);
++  return (
++    <SheetModal open={open} scrim="#0a1020a8" onRequestClose={close} onDismiss={close}>
++      {({ style, handlers }) => (
++        <Animated.View testID="new-version" style={[styles.sheet, style]}>
++          <View {...handlers} style={styles.grab}><View style={styles.handle} /></View>
++          <AppText variant="placeTitle" align="center" accessibilityRole="header">A new version is ready</AppText>
++          <AppText variant="placeLine" tone="textSecondary" align="center" style={styles.line}>This one no longer gets updates. Install the new one in TestFlight. You keep your progress.</AppText>
++          <Button label="Open TestFlight" onPress={() => void openTestFlight()} style={styles.go} />
++          <View style={styles.later}><TextAction large tone="textPrimary" label="Later" onPress={close} /></View>
++        </Animated.View>
++      )}
++    </SheetModal>
++  );
++}
++
++const styles = StyleSheet.create({
++  sheet: { backgroundColor: places.dusk, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 24, paddingBottom: 40 },
++  grab: { paddingTop: 10, paddingBottom: 22, alignItems: "center" },
++  handle: { width: 40, height: 5, borderRadius: 3, backgroundColor: "#ffffff40" },
++  line: { marginTop: 10, alignSelf: "center", maxWidth: 310 },
++  go: { marginTop: 24 },
++  later: { marginTop: 18, alignItems: "center" },
++});
+diff --git a/prototype/map/ui/new-version.spec.ts b/prototype/map/ui/new-version.spec.ts
+new file mode 100644
+index 0000000..8e5e1a5
+--- /dev/null
++++ b/prototype/map/ui/new-version.spec.ts
+@@ -0,0 +1,33 @@
++import { test, expect } from "@playwright/test";
++import { register } from "./accountFixture";
++import { startAdventure } from "./adventure";
++import { stubGps } from "./gps";
++import { bridgeWalkDatabase } from "./sqliteBridge";
++
++test("the new version sheet: once per start, Later closes it, never during an adventure", async ({ page }) => {
++  test.setTimeout(100_000);
++  await stubGps(page, "stream");
++  await bridgeWalkDatabase(page);
++  await register(page);
++  const sheet = page.getByTestId("new-version");
++  await expect(sheet).toBeVisible();
++  await page.screenshot({ path: process.env.PLACES_SHOTS + "/build8.png" });
++  await sheet.getByRole("button", { name: "Later" }).click();
++  await expect(sheet).toBeHidden();
++  await page.getByRole("tab", { name: "Activity", exact: true }).click();
++  await page.waitForTimeout(2500);
++  await expect(sheet).toBeHidden();
++  await page.getByRole("tab", { name: "Map", exact: true }).click();
++  await startAdventure(page);
++  // Started again with an unfinished adventure: it stays away.
++  await page.reload();
++  const recovery = page.getByTestId("map-home").getByTestId("adventure-recovery");
++  await expect(recovery).toBeVisible({ timeout: 30_000 });
++  await page.waitForTimeout(3500);
++  await expect(sheet).toBeHidden();
++  // Once that adventure is gone, it may come.
++  await recovery.getByRole("button", { name: "Discard adventure…", exact: true }).click();
++  await page.getByTestId("confirm-sheet").getByRole("button", { name: /^Discard/ }).click();
++  await expect(recovery).toBeHidden();
++  await expect(sheet).toBeVisible();
++});

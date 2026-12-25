@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "FRIENDS",
+      "before": "304bf61b5b575f84045b989c4d0e0532c88d08934532752c35a2b0ef259185f2",
+      "after": "648caaebf7e3814dfc7ea3614fd7181d25f42ee7468f0ca1ce37e12965a32767",
+      "rationale": "Ismar, 25 December 2026: new players should not have to know a username before they see anyone. He chose whole characters over a list, agreed that all players can be listed with a maximum, and approved the third round of design/places/players: \"Yes that is great, you can build it like this\".",
+      "impact": "Amends D25 point 1, which had no suggestions. Two rules and FRIENDS-06 and FRIENDS-07 are added; FRIENDS-01 to 05 are unchanged. A new call, players_to_add, returns at most ten players, and friends_view also returns each friend's level. Everything shown is already on the open profile. Older apps ignore both. The Find players page is gone; its search is on the Friends page.",
+      "review": "Hanan: review that the list is acceptable for players who never chose to be listed (every username was already searchable and every profile is open), and who is left out: declined requests, blocks and accounts that are not players."
+    }
+  ]
+}
