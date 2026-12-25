@@ -5,9 +5,10 @@ import { ordinal } from "../scoreboard/model.ts";
 import type { League } from "../scoreboard/LeaguePanel";
 import type { GuildRole, RosterEntry } from "./types.ts";
 
-/** Middle and feet of each place on the carpet, in frame points: you in front, the Leader behind you, then the others. */
+/** Middle and feet of each place on the carpet, in frame points: you in front, the Leader behind you, then the others.
+ * The rows are 91 points apart, so the front row's hats stay below the faces behind them (change 0062). */
 export const HALL_PLACES = [
-  { x: 195.5, feet: 464 }, { x: 195.5, feet: 381 }, { x: 114.5, feet: 464 }, { x: 276.5, feet: 464 }, { x: 114.5, feet: 381 }, { x: 276.5, feet: 381 },
+  { x: 195.5, feet: 472 }, { x: 195.5, feet: 381 }, { x: 114.5, feet: 472 }, { x: 276.5, feet: 472 }, { x: 114.5, feet: 381 }, { x: 276.5, feet: 381 },
 ] as const;
 
 const RANK: Record<GuildRole, number> = { leader: 0, officer: 1, member: 2 };

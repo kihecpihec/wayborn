@@ -6,6 +6,7 @@ import { AppState, Image, StyleSheet, View, type LayoutChangeEvent, type StylePr
 import { useIsFocused } from "expo-router";
 import { normalizeAvatar } from "../avatar/appearance";
 import { Character } from "../avatar/Character";
+import { BODY } from "../avatar/person";
 import type { Wearing } from "../avatar/sprites";
 import type { Palettes } from "../avatar/character";
 import { idleEffects } from "../progression/model";
@@ -122,7 +123,7 @@ export function CharacterShowcase({
   const feetY = height - footInset;
   const placed = placeScene(width || 1, height, feetX, feetY);
   const charLeft = feetX - 10.5 * cell;
-  const charTop = feetY - 26 * cell;
+  const charTop = feetY - BODY.height * cell;
   const effectAt = { left: charLeft - 10 * cell, top: charTop - 4 * cell, cell };
   // Text sits on the open side of an off-centre character: fade to the card colour before the scene's edge.
   const textSide = !width ? null : feetX < width * 0.4 ? "right" : feetX > width * 0.6 ? "left" : null;

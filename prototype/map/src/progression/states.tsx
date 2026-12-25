@@ -25,7 +25,7 @@ export function ProgressState({
       {stage === "compass" ? (
         <ItemStage images={[goalIcon("compass")]} backdrop={economy.backdrop} height={188} label="Compass" />
       ) : (
-        <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={188} footInset={26} cell={5} still />
+        <CharacterShowcase look={economy.look} backdrop={economy.backdrop} height={188} footInset={26} cell={4.5} still />
       )}
       <View style={styles.mark}>
         {mark === "loading" ? <ActivityIndicator color={color.accent} accessibilityLabel="Loading" />

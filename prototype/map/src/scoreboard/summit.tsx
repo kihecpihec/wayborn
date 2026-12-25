@@ -59,7 +59,7 @@ function Climber({ on, feet, children }: { on: boolean; feet: number; children: 
   const scale = useSceneScale();
   return (
     <View style={{ position: "absolute", left: 0, right: 0, top: 0, height: feet * scale, overflow: "hidden" }}>
-      <Climb on={on} by={104 * scale}><View style={{ height: feet * scale }}>{children}</View></Climb>
+      <Climb on={on} by={120 * scale}><View style={{ height: feet * scale }}>{children}</View></Climb>
     </View>
   );
 }

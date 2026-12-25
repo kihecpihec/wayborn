@@ -82,7 +82,7 @@ function RoundPortrait({ look, size, well }: { look: Look; size: number; well?: 
     return (
       <View style={[styles.portrait, styles.placePortrait, { backgroundColor: place.well }]}>
         <Image source={stillSprite(normalizeAvatar(look))} resizeMode="stretch" accessibilityIgnoresInvertColors
-          style={[{ position: "absolute", left: 1, top: 8, width: 42, height: 52 }, { imageRendering: "pixelated" } as object]} />
+          style={[{ position: "absolute", left: 1, top: 8, width: 42, height: 60 }, { imageRendering: "pixelated" } as object]} />
       </View>
     );
   const k = size / 42;
@@ -91,7 +91,7 @@ function RoundPortrait({ look, size, well }: { look: Look; size: number; well?: 
       <Image
         source={stillSprite(normalizeAvatar(look))}
         resizeMode="stretch"
-        style={[{ position: "absolute", left: -1.3 * k, top: 1.7 * k, width: 44.6 * k, height: 55 * k }, { imageRendering: "pixelated" } as object]}
+        style={[{ position: "absolute", left: -1.3 * k, top: 1.7 * k, width: 44.6 * k, height: 63.4 * k }, { imageRendering: "pixelated" } as object]}
         accessibilityIgnoresInvertColors
       />
     </View>

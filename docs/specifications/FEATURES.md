@@ -635,6 +635,7 @@ Rules:
 - "No hat", the headscarf, the Trail skirt and all 21 hairstyles are free for everyone. The other new clothes are sold at the prices Ismar approved on 24 December 2026, or are given only by an achievement: Spark runner for the first loop, Wind cape for 50 adventures, Map poncho for 5,000 places and Firefly lantern for 30 collected daily goals. Players who already have the achievement receive the clothes with the update.
 - Animated clothes move wherever the character stands large, and on the player's own map character while nothing is being recorded. They stand still during an adventure and with Reduce Motion. They never change XP, distance or territory.
 - An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice.
+- Wherever a character is drawn larger than the Map's marker they are 21 by 30 cells and smile. A beard stands out from every skin in every hair colour (contrast at least 1.75), glasses, freckles and rosy cheeks can each be told apart, and no clothes read as skin where they touch it. All saved looks, free options and prices stay as they are, and the Map's marker keeps its size and face.
 
 End result: Authorized inventory and persistent selected appearance.
 
@@ -659,6 +660,9 @@ Acceptance scenarios:
 - **COSMETIC-15** (ui): Given A player wearing animated clothes; when open the Map, start an adventure, and open the Map again with Reduce Motion; then the clothes move while nothing is recorded, hold still during the adventure, and never move with Reduce Motion.
 - **COSMETIC-16** (integration): Given A player wearing new clothes and new hair, and an app from before the clothes; when read the state in the older app and save what it shows, then really change one thing there; then the older app sees only things it can draw, its save keeps the real clothes and hair, and only the real change is stored.
 - **COSMETIC-17** (integration): Given A new player, a player with coins, and a player who closed a loop before the update; when read the wardrobe, save free and unowned clothes, buy a piece twice, and run the update again; then the free things are owned and the rest has its approved price, an unowned piece changes nothing, a piece is paid once, others see what is worn, and earned clothes arrive once with their reward page.
+- **COSMETIC-18** (domain): Given Every hairstyle, hat, outfit and pack, with every beard, detail, eye colour and skin; when the app draws the character; then every pixel is that of the approved drawing, 21 by 30 cells with the feet on the ground, and moving clothes fit the same body.
+- **COSMETIC-19** (domain): Given Any skin and any hair colour; when the player has no beard, or picks a beard or a detail; then the face smiles, a beard stands out from the skin, and every choice looks different from the others in the round portrait.
+- **COSMETIC-20** (domain): Given Any outfit on any skin; when the app draws the character; then no cloth reads as bare skin where it touches skin, and the Duster coat is deep teal on the character and on the Map.
 
 ## CHEST: Exploration chests
 

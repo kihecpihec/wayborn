@@ -84,7 +84,7 @@ export function Gate({ look, end, empty = false }: { look: keyof typeof gates; e
       {empty ? null : (
         <>
           <Image source={shadow} resizeMode="stretch" accessibilityIgnoresInvertColors style={[cells(STANDS[0] + 2, 105, 17, 5), pixelated]} />
-          <Image source={largeSprite(STARTER)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[cells(STANDS[0], 82, 21, 26), pixelated]} />
+          <Image source={largeSprite(STARTER)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[cells(STANDS[0], 78, 21, 30), pixelated]} />
         </>
       )}
     </View>

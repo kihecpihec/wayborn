@@ -48,7 +48,7 @@ function Inside({ look, rail, chest, entrance }: { look: CampLife["look"]; rail?
         const cell = hangingCell(id);
         return thing(id, `rail-${id}`, rail.length > 1 ? HANGERS[i] : (HANGERS[0] + HANGERS[1]) / 2, isClothes(id) ? HOOK + (itemHeight(id) * cell) / 2 : 260, cell);
       }) : (
-        <Character testID="mirror" look={look} cell={3 * scale} left={48 * scale} top={252 * scale} style={{ opacity: 0.55 }} />
+        <Character testID="mirror" look={look} cell={3 * scale} left={48 * scale} top={240 * scale} style={{ opacity: 0.55 }} />
       )}
       {chest ? thing(chest, "on-the-chest", LID.x, LID.y - itemHeight(chest) * 2, 4) : null}
       <Figure look={look} x={199} feet={388} entrance={entrance} />

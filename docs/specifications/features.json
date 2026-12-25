@@ -1950,7 +1950,8 @@
         "The small avatar chips (Friends, Find players, Inbox, Activity feed, Profile and Settings identity, territory owner labels) show the player's face, with both eyes, glasses, beard and the lower hat or hair visible and the headwear never filling the chip, for both bases, every hairstyle and every headwear. The World Map character is drawn from the same layer data as the saved appearance: skin tone, hair style and colour, eye colour, glasses, freckles, blush, stubble, moustache, beard and worn items are recognisable at the existing sprite size, in whole pixels, with the shipped size, outline and map anchor unchanged. A detail never vanishes against the chosen skin or hair.",
         "\"No hat\", the headscarf, the Trail skirt and all 21 hairstyles are free for everyone. The other new clothes are sold at the prices Ismar approved on 24 December 2026, or are given only by an achievement: Spark runner for the first loop, Wind cape for 50 adventures, Map poncho for 5,000 places and Firefly lantern for 30 collected daily goals. Players who already have the achievement receive the clothes with the update.",
         "Animated clothes move wherever the character stands large, and on the player's own map character while nothing is being recorded. They stand still during an adventure and with Reduce Motion. They never change XP, distance or territory.",
-        "An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice."
+        "An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice.",
+        "Wherever a character is drawn larger than the Map's marker they are 21 by 30 cells and smile. A beard stands out from every skin in every hair colour (contrast at least 1.75), glasses, freckles and rosy cheeks can each be told apart, and no clothes read as skin where they touch it. All saved looks, free options and prices stay as they are, and the Map's marker keeps its size and face."
       ],
       "endResult": "Authorized inventory and persistent selected appearance.",
       "dependencies": [
@@ -2076,6 +2077,27 @@
           "when": "read the wardrobe, save free and unowned clothes, buy a piece twice, and run the update again",
           "then": "the free things are owned and the rest has its approved price, an unowned piece changes nothing, a piece is paid once, others see what is worn, and earned clothes arrive once with their reward page",
           "level": "integration"
+        },
+        {
+          "id": "COSMETIC-18",
+          "given": "Every hairstyle, hat, outfit and pack, with every beard, detail, eye colour and skin",
+          "when": "the app draws the character",
+          "then": "every pixel is that of the approved drawing, 21 by 30 cells with the feet on the ground, and moving clothes fit the same body",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-19",
+          "given": "Any skin and any hair colour",
+          "when": "the player has no beard, or picks a beard or a detail",
+          "then": "the face smiles, a beard stands out from the skin, and every choice looks different from the others in the round portrait",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-20",
+          "given": "Any outfit on any skin",
+          "when": "the app draws the character",
+          "then": "no cloth reads as bare skin where it touches skin, and the Duster coat is deep teal on the character and on the Map",
+          "level": "domain"
         }
       ]
     },

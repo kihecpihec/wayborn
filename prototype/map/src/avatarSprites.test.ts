@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { inflateSync } from "node:zlib";
 import { DEFAULT_LOOK, HEADS, isLook, LOOKS, lookKey, normalizeLook, OUTFITS, PACKS } from "./avatar/appearance.ts";
 import { DEFAULT_CHARACTER, characterPalette, composeGrid, miniGrid } from "./avatar/character.ts";
+import { person } from "./avatar/person.ts";
 import { encodePng } from "./avatar/png.ts";
 import { miniDataUris } from "./avatar/miniDataUris.generated.ts";
 import { locationMessage } from "./map/mapMessages.ts";
@@ -73,7 +74,7 @@ test("every one of the 100 looks has its large and mini PNG and a matching data 
     const large = file(`../assets/ui/avatar/large/${key}.png`);
     const mini = file(`../assets/ui/avatar/mini/${key}.png`);
     for (const png of [large, mini]) assert.equal(png.subarray(0, 8).toString("hex"), SIGNATURE, key);
-    assert.deepEqual([large.readUInt32BE(16), large.readUInt32BE(20)], [336, 416], key);
+    assert.deepEqual([large.readUInt32BE(16), large.readUInt32BE(20)], [336, 480], key);
     assert.deepEqual([mini.readUInt32BE(16), mini.readUInt32BE(20)], [130, 150], key);
     assert.equal(miniDataUris[key], `data:image/png;base64,${mini.toString("base64")}`, key);
   }
@@ -81,12 +82,11 @@ test("every one of the 100 looks has its large and mini PNG and a matching data 
 
 test("the default look is pixel-identical to the approved design exports", () => {
   const key = lookKey(DEFAULT_LOOK);
-  for (const [folder, approved] of [["large", "char-default"], ["mini", "mini-default"]])
-    assertSamePixels(
-      pixels(file(`../assets/ui/avatar/${folder}/${key}.png`)),
-      pixels(file(`../../../design/assets/cosmetics/${approved}.png`)),
-      approved,
-    );
+  const approved = (name: string) => pixels(file(`../../../design/assets/cosmetics/${name}.png`));
+  assertSamePixels(pixels(file(`../assets/ui/avatar/mini/${key}.png`)), approved("mini-default"), "mini-default");
+  // The large export is the layers the taller body starts from (change 0062).
+  const layers = encodePng(composeGrid({ ...DEFAULT_CHARACTER, ...DEFAULT_LOOK }), characterPalette(DEFAULT_CHARACTER), 16);
+  assertSamePixels(pixels(Buffer.from(layers)), approved("char-default"), "char-default");
   assert.equal(miniDataUris[key], worldPresenceSprite);
 });
 
@@ -112,11 +112,11 @@ test("the location message carries the chosen look and only its sprite", () => {
 });
 
 test("the run-time composer redraws all 100 shipped sprites pixel for pixel with the default character", () => {
-  const palette = characterPalette(DEFAULT_CHARACTER);
   for (const look of LOOKS) {
     const key = lookKey(look);
     const avatar = { ...DEFAULT_CHARACTER, ...look };
-    for (const [folder, grid, scale] of [["large", composeGrid(avatar), 16], ["mini", miniGrid(avatar), 10]] as const) {
+    const drawn = person(avatar);
+    for (const [folder, grid, palette, scale] of [["large", drawn.grid, drawn.palette, 16], ["mini", miniGrid(avatar), characterPalette(avatar), 10]] as const) {
       const made = pixels(Buffer.from(encodePng(grid, palette, scale)));
       assertSamePixels(made, pixels(file(`../assets/ui/avatar/${folder}/${key}.png`)), `${folder} ${key}`);
     }

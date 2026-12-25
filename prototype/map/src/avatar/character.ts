@@ -1,5 +1,5 @@
 // The layered character (design page 07b, D24): the base body, hair, face and the approved headwear, outfit and
-// pack layers, composed on the 21 x 26 sprite grid at run time. Pure TypeScript (no react-native).
+// pack layers, composed on the 21 x 26 sprite grid at run time. person.ts puts them on the taller body people see. Pure TypeScript (no react-native).
 // The layer data is generated from design/assets/cosmetics/source/character.py, and characterGolden.generated.json
 // holds that script's own output for 460 appearances: character.test.ts requires this module to match it exactly.
 import { CHARACTER_DATA as D } from "./characterData.generated.ts";
@@ -143,7 +143,7 @@ const MINI_STRAPS: Record<string, string> = { ...(D.mini.straps as Record<string
 /** What moves of a piece: whole frames behind and in front of the character, and rows of the outfit itself. */
 export type Motion = {
   slot: "head" | "outfit" | "pack"; frames: number; ms: number; still: number; columns: number; back: boolean; front: boolean;
-  /** The still frame in palette keys, as far as it lies on the 21 x 26 sprite: [x, y, keys]. */
+  /** The still frame in palette keys, as far as it lies on the 21 x 30 body: [x, y, keys]. */
   backStill?: Runs; frontStill?: Runs;
   /** The outfit's rows that differ from the still, by frame: on the sprite and on the map. */
   body?: readonly Rows[]; mini?: readonly Rows[];
@@ -200,19 +200,6 @@ export function composeGrid(avatar: Avatar, frame?: number): Grid {
   else paint(grid, pixels(HEADWEAR[avatar.head]?.front ?? {}));
   return grid;
 }
-
-/** Head and shoulders (rows 0 to 16, columns 2 to 18): option tiles and territory owner labels. */
-export const portraitGrid = (avatar: Avatar): Grid => composeGrid(avatar).slice(0, 17).map((row) => row.slice(2, 19));
-
-/**
- * The face portrait of the circular avatar chips: rows 5 to 17 and columns 4 to 16 (13 x 13), the lower hat or hair,
- * the whole face (rows 9 to 15, so glasses and beards are inside) and the collar, centred on the eyes. The head
- * and shoulders crop above is for the option tiles, where the top of the hair must show.
- */
-export const FACE_ROWS = [5, 18] as const;
-export const FACE_COLUMNS = [4, 17] as const;
-export const facePortraitGrid = (avatar: Avatar): Grid =>
-  composeGrid(avatar).slice(FACE_ROWS[0], FACE_ROWS[1]).map((row) => row.slice(FACE_COLUMNS[0], FACE_COLUMNS[1]));
 
 const BARE_FACE = ["..sssssss..", "..sessses..", "..sssssss.."];
 /** The 13 x 15 map sprite, outlined like the shipped one. */
@@ -277,7 +264,7 @@ export const MINI_FACIAL_HAIR: Record<"stubble" | "moustache" | "beard", readonl
   beard: [[5, 2], [5, 8], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 7], [6, 8], [7, 4], [7, 5], [7, 6]],
 };
 
-const luminance = ([r, g, b]: Rgb) => {
+export const luminance = ([r, g, b]: Rgb) => {
   const lin = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 };
