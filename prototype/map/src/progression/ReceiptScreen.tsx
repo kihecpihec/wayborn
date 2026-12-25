@@ -4,6 +4,8 @@ import { Image, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useOpenTab } from "../navigation/useOpenTab";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { putOn } from "../avatar/appearance";
+import type { Avatar } from "../avatar/character";
 import { itemIcon } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
 import { AllFireflies, Nightfall } from "../economy/Fireflies";
@@ -48,11 +50,12 @@ export function ReceiptScreen() {
 
   const name = (id: string) => economy.state?.catalog.find((item) => item.id === id)?.name ?? id;
   const slot = (id: string) => economy.state?.catalog.find((item) => item.id === id)?.slot ?? "outfit";
+  const put = (look: Avatar, id: string) => putOn(look, { slot: slot(id), itemId: id });
   const signaturesOnly = receipt.items.length > 0 && receipt.items.every((id) => signaturePath(id));
   // L02 one item from one level, R03 signature items, L07 several levels in one sync, R05 the first retroactive grant.
   const single = !receipt.past && receipt.levels.length <= 1 && receipt.items.length === 1 && !receipt.backdrops.length && !receipt.honors.length ? receipt.items[0] : null;
   const wearing = single ? [single] : !receipt.past && !receipt.levels.length && signaturesOnly ? receipt.items : null;
-  const preview = wearing ? wearing.reduce((look, id) => ({ ...look, [slot(id)]: id }), economy.look) : null;
+  const preview = wearing ? wearing.reduce(put, economy.look) : null;
   const climbed = !receipt.past && receipt.levels.length > 1;
   const icons = [...receipt.pets.filter(knownPet).map(() => ({ uri: petUri("mini", { scale: 12 }) })), ...receipt.items.map(itemIcon), ...receipt.honors.filter((g) => g.kind === "crest").map(grantIcon), ...receipt.backdrops.map((id) => BACKDROP_THUMBS[id])];
   const levelUp = single && receipt.levels.length === 1 && economy.progression ? levelProgress(economy.progression.xp, economy.progression.level) : null;
@@ -74,7 +77,7 @@ export function ReceiptScreen() {
     const day = dayName(receipt.late, utcDay(serverNow));
     const signature = receipt.items.find((id) => signaturePath(id));
     const piece = signature ? SIGNATURES[signaturePath(signature)!].name.split(" ").at(-1)!.toLowerCase() : null;
-    const worn = receipt.items.reduce((look, id) => ({ ...look, [slot(id)]: id }), economy.look);
+    const worn = receipt.items.reduce(put, economy.look);
     return (
       <ReceiptPage place="crossroads">
         <ScrollView contentContainerStyle={styles.content}>
@@ -130,7 +133,7 @@ export function ReceiptScreen() {
     const signature = receipt.items[0];
     const piece = SIGNATURES[paths[0]].name.split(" ").at(-1)!.toLowerCase();
     const scene = receipt.backdrops[0];
-    const worn = { ...economy.look, [slot(signature)]: signature };
+    const worn = put(economy.look, signature);
     return (
       <ReceiptPage place="crossroads">
         <ScrollView contentContainerStyle={styles.masteryContent}>

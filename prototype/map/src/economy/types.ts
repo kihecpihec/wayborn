@@ -2,10 +2,11 @@
 // only displays them and sends ids. Pure; no react-native.
 import type { Character } from "../avatar/character";
 
-export type CosmeticSlot = "head" | "outfit" | "pack";
-export type Appearance = { head: string; outfit: string; pack: string };
+export type CosmeticSlot = "head" | "outfit" | "pants" | "shoes" | "pack";
+/** Pants, shoes and a face are missing from a server older than change 0064: normalizeAvatar fills them in. */
+export type Appearance = { head: string; outfit: string; pack: string; pants?: string; shoes?: string };
 /** The saved look as the server sends it: worn items, the personal character and when it was saved. */
-export type SavedAppearance = Appearance & Character & { updatedAt: number };
+export type SavedAppearance = Appearance & Omit<Character, "face"> & Partial<Pick<Character, "face">> & { updatedAt: number };
 
 export type CatalogItem = {
   id: string;
@@ -13,7 +14,7 @@ export type CatalogItem = {
   name: string;
   description: string;
   price: number | null;
-  source: "starter" | "shop" | "achievement" | "founder" | "season" | "level" | "mastery";
+  source: "starter" | "shop" | "achievement" | "founder" | "season" | "level" | "mastery" | "set";
   unlockHint: string | null;
   sortOrder: number;
 };

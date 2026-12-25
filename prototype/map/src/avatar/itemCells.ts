@@ -29,16 +29,5 @@ export const cellFor = (id: string, cell: number, room: number) => Math.min(cell
 const HOOK_ROOM = 95;
 export const hangingCell = (id: string) => cellFor(id, 4, HOOK_ROOM);
 
-/** The tent's rail has two hooks, 56 points apart. */
-const HOOKS_APART = 56;
-/** What hangs there, the first of `ids` before all: a second thing only when it fits beside it. */
-export function onRail(ids: readonly string[]): string[] {
-  const [first, ...others] = ids;
-  if (!first) return [];
-  const half = (id: string) => (itemWidth(id) * hangingCell(id)) / 2;
-  // Two of the older things may touch, as they always have.
-  const second = others.find((id) => half(first) + half(id) <= HOOKS_APART + 8);
-  return second ? [first, second] : [first];
-}
 /** Clothes hang from the hook itself; the older things have a little string of their own under it. */
 export const isClothes = (id: string) => Object.hasOwn(CLOTHES_DRAWN, id);

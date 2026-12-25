@@ -151,7 +151,7 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
   };
   try {
     // S02, then S01: progression cannot be read, then is still on its way.
-    const view = "**/rest/v1/rpc/wardrobe_view";
+    const view = "**/rest/v1/rpc/pieces_view";
     await page.route(view, (route) => route.abort());
     await open("/profile/level", "progress-offline");
     await shot(page, "state-offline");

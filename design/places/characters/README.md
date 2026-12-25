@@ -1,6 +1,6 @@
 # Clearer characters
 
-**B (new face, taller body) approved by Ismar on 25 December 2026, and built in the app the same day** ([change 0062](../../../docs/specifications/changes/0062-new-face-and-taller-body.json)). The separate pieces, the deep teal coat and the build order are approved too: face, body and coat first, then separate pieces with the new Customize screens, then another player up close. Editable: page "Characters · for approval" in `Places-recovered.fig`.
+**B (new face, taller body) approved by Ismar on 25 December 2026, and built in the app the same day** ([change 0062](../../../docs/specifications/changes/0062-new-face-and-taller-body.json)). The separate pieces, the deep teal coat and the build order are approved too: face, body and coat first, then separate pieces with the new Customize screens ([built](../../../docs/evidence/separate-pieces/README.md) the same day), then another player up close. Editable: page "Characters · for approval" in `Places-recovered.fig`.
 
 Ismar asked for characters that show better what they wear, how they look and whether they have a beard.
 
@@ -37,11 +37,11 @@ Ismar asked for shirts, pants and shoes as separate pieces, and saw that the Dus
 - All 11 packs now have a back view.
 - `blend.py` measures the color distance between clothes and the skin they touch (under 20 reads as one shape). The brown Duster coat fails clearly on five of six skin tones. Deep teal is at least 38 from every skin and 28 from every hair color. Four other pieces get a darker edge where they touch the skin.
 
-Decided on 25 December: who owns an outfit gets all its pieces, and the new pants and shoes are sold in the Shop for fewer coins than a jacket. Open: the exact prices.
+Decided on 25 December: who owns an outfit gets all its pieces, and the new pants and shoes are sold in the Shop for fewer coins than a jacket: sneakers 80, jeans 90, rain boots 100, snow boots 120.
 
 ## Choose a face
 
-Ismar on 25 December: "make the characters smile please, or that you can choose also the face of the characters". Decided the same day: faces are free, and choosing one is built in step 2 together with the separate pieces. The glasses are the last change he asked for; he has not seen them yet.
+Ismar on 25 December: "make the characters smile please, or that you can choose also the face of the characters". Decided the same day: faces are free, and choosing one is built in step 2 together with the separate pieces.
 
 [Twelve faces](twelve-faces.png) · [The same faces on six people](expressions.png)
 
@@ -57,17 +57,17 @@ How the drawings got here, from Ismar's answers on 25 December:
 
 The feminine body has red lips; without them the two bodies would look the same. Where hair covers the outer cheeks, blush moves one cell in.
 
-The smile, beards and details are in the app. The other eleven faces and choosing one come in step 2; a saved face needs a new field on the server.
+All twelve faces are in the app, and Customize lets every player choose one.
 
 The pictures of screens 01 to 11 were made before the smile and show a straight mouth.
 
 ## Still to draw
 
-- From behind, a plain top is drawn in its main color. Patterned tops, capes, dresses and long hair still need a back view.
+- The Shop row in screens 07 to 10 comes from an older frame. Since 24 December the Shop opens from the Profile, so the app leaves it out.
 - The names, numbers and progress on the screens are examples. The two prices and "Cover 100 km" are the app's own.
 
 ## Rebuild
 
-`polish.py` is the source of the character in the app. After changing it, run `prototype/map/tools/buildClothesArt.py` and `buildAvatarSprites.py`, change `avatar/person.ts` to match, and run the tests.
+`polish.py` (the face and the body) and `wear.py` (shirts, pants, shoes and everything from behind) are the source of the character in the app. After changing it, run `prototype/map/tools/buildClothesArt.py` and `buildAvatarSprites.py`, change `avatar/person.ts` to match, and run the tests.
 
 `today.json` keeps the characters as the app drew them before this change, with the looks of `people.json`. `build_art.py`, `build_faces.py`, `build_screens.py`, `build_pieces.py` and `build_expressions.py` draw the pictures from it. `source/` has the frames and the picture sheets they use.

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CLOTHES_HEADS, CLOTHES_OUTFITS, CLOTHES_PACKS, normalizeAvatar } from "./avatar/appearance.ts";
+import { CLOTHES_HEADS, CLOTHES_OUTFITS, CLOTHES_PACKS, PANTS, SHOES, normalizeAvatar } from "./avatar/appearance.ts";
 import { HAIRS, HAIR_GROUPS, MOTION, characterPalette, composeGrid, miniGrid, type Avatar } from "./avatar/character.ts";
 import { CLOTHES_CELLS } from "./avatar/clothes.generated.ts";
 import { mapFrames } from "./avatar/mapFrames.ts";
@@ -44,7 +44,7 @@ test("COSMETIC-12: every frame of a moving piece is the approved one on the map"
 test("the wardrobe's groups hold every hairstyle once, and every new thing has its picture", () => {
   assert.deepEqual(Object.values(HAIR_GROUPS).flat(), [...HAIRS]);
   assert.equal(HAIRS.length, 21);
-  assert.deepEqual([...CLOTHES_HEADS, ...CLOTHES_OUTFITS, ...CLOTHES_PACKS].sort(), Object.keys(CLOTHES_CELLS).sort());
+  assert.deepEqual([...CLOTHES_HEADS, ...CLOTHES_OUTFITS, ...PANTS, ...SHOES, ...CLOTHES_PACKS].sort(), Object.keys(CLOTHES_CELLS).sort());
 });
 
 test("COSMETIC-14: the shopkeeper can say every new description in three short lines", () => {

@@ -2,12 +2,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CLOTHES_OUTFITS, EARNED_OUTFITS, OUTFITS, normalizeAvatar } from "./avatar/appearance.ts";
-import { CHARACTER_OPTIONS, MOTION, characterPalette, composeGrid, contrastRatio, miniGrid, type Avatar } from "./avatar/character.ts";
+import { CLOTHES_OUTFITS, EARNED_OUTFITS, OUTFITS, PANTS, SHOES, coversPants, coversShoes, isOnePiece, lookKey, normalizeAvatar, putOn, wears } from "./avatar/appearance.ts";
+import { CHARACTER_OPTIONS, FACES, MOTION, characterPalette, composeGrid, contrastRatio, mapGrid, miniGrid, ownPants, ownShoes, type Avatar } from "./avatar/character.ts";
 import { colourDistance, faceGrid, person, portraitGrid, type Person } from "./avatar/person.ts";
 import type { Rgb } from "./avatar/png.ts";
 
-const golden = JSON.parse(readFileSync(new URL("./avatar/personGolden.generated.json", import.meta.url), "utf8")) as { look: Avatar; drawn: string; rows?: string[] }[];
+const golden = JSON.parse(readFileSync(new URL("./avatar/personGolden.generated.json", import.meta.url), "utf8")) as { look: Avatar; drawn: string; behind?: boolean; rows?: string[] }[];
 const hex = (n: number) => n.toString(16).padStart(2, "0");
 const colours = ({ grid, palette }: Person) => grid.map((row) => row.map((key) => palette[key]?.map(hex).join("") ?? "------").join(""));
 function checksum(rows: readonly string[]): string {
@@ -20,14 +20,18 @@ const at = (drawn: Person, row: number, column: number): Rgb => drawn.palette[dr
 
 test("COSMETIC-18: the app draws every look exactly as the approved design script", () => {
   assert.ok(golden.length > 350);
-  for (const { look, drawn, rows } of golden) {
-    const made = colours(person(normalizeAvatar(look)));
+  for (const { look, drawn, behind, rows } of golden) {
+    const avatar = normalizeAvatar(look);
+    for (const [key, value] of Object.entries(look)) assert.equal(avatar[key as keyof Avatar], value);
+    const made = colours(person(avatar, { behind }));
     if (rows) assert.deepEqual(made, rows, JSON.stringify(look));
     assert.equal(checksum(made), drawn, JSON.stringify(look));
   }
   // The set covers every option of the face, both bases, every skin and every hair colour.
-  for (const key of ["base", "skin", "hair", "hairColour", "eyes", "facialHair", "detail"] as const)
+  for (const key of ["base", "skin", "hair", "hairColour", "eyes", "facialHair", "detail", "face"] as const)
     assert.deepEqual([...new Set(golden.map(({ look }) => look[key]))].sort(), [...CHARACTER_OPTIONS[key]].sort(), key);
+  for (const [key, all] of Object.entries({ pants: PANTS, shoes: SHOES })) for (const behind of [undefined, true])
+    assert.deepEqual([...new Set(golden.filter((entry) => entry.behind === behind).map(({ look }) => look[key as "pants" | "shoes"]))].sort(), [...all].sort(), key);
 });
 
 test("COSMETIC-19: every face smiles, and a beard stands out from every skin in every hair colour", () => {
@@ -116,7 +120,80 @@ test("COSMETIC-18: every sheet of moving clothes has room for the taller body, a
     assert.equal(png.readUInt32BE(20), Math.ceil(motion!.frames / motion!.columns) * 42 * cell, `${id} ${side}`);
     for (const [x, y, keys] of motion![`${side}Still`] ?? []) assert.ok(y >= 0 && y < 30 && x >= 0 && x + keys.length <= 21, `${id} ${side}`);
   }
-  // The flames of the Spark runners burn at the feet, and the lantern's pole stands on the ground.
-  assert.ok(MOTION.spark_runner!.frontStill!.some(([, y]) => y >= 28));
+  // The flames of the Spark shoes burn at the feet, and the lantern's pole stands on the ground.
+  assert.ok(MOTION.spark_shoes!.frontStill!.some(([, y]) => y >= 28));
   assert.ok(MOTION.firefly_lantern!.frontStill!.concat(MOTION.firefly_lantern!.backStill ?? []).some(([, y]) => y >= 28));
+});
+
+const ALL_OUTFITS = [...OUTFITS, ...EARNED_OUTFITS, ...CLOTHES_OUTFITS];
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+test("COSMETIC-21: a look from before the pieces wears its outfit's own pants and shoes, and others look different", () => {
+  for (const outfit of ALL_OUTFITS) {
+    const before = avatar({ outfit });
+    assert.deepEqual([before.pants, before.shoes], [ownPants(outfit), ownShoes(outfit)], outfit);
+    // The marker of a look with its own pieces is the design script's own (COSMETIC-11 compares its pixels).
+    assert.ok(same(mapGrid(before), mapGrid({ ...before })));
+    for (const [slot, all, covered] of [["pants", PANTS, coversPants(outfit)], ["shoes", SHOES, coversShoes(outfit)]] as const) {
+      for (const id of all) {
+        const other = { ...before, [slot]: id };
+        const where = `${outfit} with ${id}`;
+        const [large, small] = [colours(person(other)), mapGrid(other)];
+        assert.deepEqual([small.length, small[0].length], [15, 13], where);
+        const worn = covered || id === before[slot];
+        assert.equal(same(large, colours(person(before))), worn, where);
+        // At the marker's size the Map poncho reaches the shoes, so its pants don't show there.
+        const hidden = slot === "pants" && outfit === "map_poncho";
+        assert.equal(same(small, mapGrid(before)), worn || hidden, `${where} on the Map`);
+      }
+    }
+  }
+});
+
+test("COSMETIC-22: a one-piece looks the same with any pants, and what reaches the ground hides the shoes", () => {
+  assert.deepEqual(ALL_OUTFITS.filter(isOnePiece).sort(), ["meadow_dress", "overalls", "starlight_gown"]);
+  for (const behind of [false, true]) {
+    for (const outfit of ALL_OUTFITS.filter(isOnePiece)) for (const pants of PANTS)
+      assert.deepEqual(colours(person(avatar({ outfit, pants }), { behind })), colours(person(avatar({ outfit }), { behind })), `${outfit} over ${pants}`);
+    for (const outfit of ["starlight_gown", "galaxy_coat"]) for (const shoes of SHOES)
+      assert.deepEqual(colours(person(avatar({ outfit, shoes }), { behind: false })), colours(person(avatar({ outfit }), { behind: false })), `${outfit} over ${shoes}`);
+  }
+});
+
+test("COSMETIC-23: twelve faces differ in the round portrait, nothing touches the mouth, and the clothes stay", () => {
+  assert.equal(FACES.length, 12);
+  const MOUTH = ["open", "lips", "tongue", "teeth", "mouth", "corner"];
+  for (const base of CHARACTER_OPTIONS.base) for (const skin of CHARACTER_OPTIONS.skin) for (const facialHair of CHARACTER_OPTIONS.facialHair) for (const detail of CHARACTER_OPTIONS.detail) {
+    const seen = new Set<string>();
+    let clothes: string | undefined;
+    for (const face of FACES) {
+      const drawn = person(avatar({ base, skin, facialHair, detail, face, hair: "bob" }));
+      const where = `${base}, ${skin}, ${facialHair}, ${detail}, ${face}`;
+      seen.add(colours({ ...drawn, grid: faceGrid(drawn) }).join());
+      drawn.grid.slice(0, 16).forEach((row, j) => row.forEach((key, i) => {
+        if (key !== "freckle" && key !== "blush") return;
+        for (const y of [-1, 0, 1]) for (const x of [-1, 0, 1]) assert.ok(!MOUTH.includes(drawn.grid[j + y][i + x]), `${where}: ${key} at ${j}, ${i}`);
+      }));
+      const body = colours(drawn).slice(16).join();
+      assert.equal(clothes ??= body, body, where);
+    }
+    assert.equal(seen.size, 12, `${base}, ${skin}, ${facialHair}, ${detail}`);
+  }
+});
+
+test("COSMETIC-29: an outfit is put on with what was made for it, a single piece alone", () => {
+  const jeans = avatar({ outfit: "ranger_coat", pants: "jeans", shoes: "sneakers" });
+  const worn = (look: Avatar) => [look.outfit, look.pants, look.shoes];
+  assert.deepEqual(worn(putOn(jeans, { slot: "outfit", itemId: "climber" })), ["climber", "climbing_pants", "climbing_shoes"]);
+  assert.deepEqual(worn(putOn(jeans, { slot: "outfit", itemId: "meadow_dress" })), ["meadow_dress", "jeans", "sneakers"]);
+  assert.deepEqual(worn(putOn(jeans, { slot: "shoes", itemId: "rain_boots" })), ["ranger_coat", "jeans", "rain_boots"]);
+  // Pants wait under a dress, and picking any of them puts a shirt back on.
+  const dress = avatar({ outfit: "meadow_dress", pants: "jeans" });
+  assert.equal(wears(dress, { slot: "pants", itemId: "jeans" }), false);
+  assert.deepEqual(worn(putOn(dress, { slot: "pants", itemId: "jeans" }, "climber")), ["climber", "jeans", "trail_boots"]);
+  assert.deepEqual(worn(putOn(dress, { slot: "pants", itemId: "linen_pants" })), ["trail_jacket", "linen_pants", "trail_boots"]);
+  // Putting on what they already wear changes nothing.
+  const mixed = avatar({ outfit: "climber", pants: "jeans" });
+  assert.deepEqual(worn(putOn(mixed, { slot: "outfit", itemId: "climber" })), ["climber", "jeans", "climbing_shoes"]);
+  assert.notEqual(lookKey(jeans), lookKey(avatar({ outfit: "ranger_coat" })));
 });

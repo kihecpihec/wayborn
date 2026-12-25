@@ -19,6 +19,8 @@ export const HAIR_COLOURS = ["ink", "brown", "chestnut", "auburn", "ginger", "bl
 export const EYE_COLOURS = ["umber", "hazel", "green", "blue", "grey"] as const;
 export const FACIAL_HAIRS = ["none", "stubble", "moustache", "beard"] as const;
 export const DETAILS = ["none", "glasses", "freckles", "blush"] as const;
+/** How the player looks at the world, free for everyone. In the order of Customize; person.ts draws them. */
+export const FACES = ["smile", "laugh", "happy", "wink", "cheeky", "smirk", "calm", "shy", "surprised", "sleepy", "sad", "angry"] as const;
 
 export type Character = {
   base: (typeof BASES)[number];
@@ -28,6 +30,7 @@ export type Character = {
   eyes: (typeof EYE_COLOURS)[number];
   facialHair: (typeof FACIAL_HAIRS)[number];
   detail: (typeof DETAILS)[number];
+  face: (typeof FACES)[number];
 };
 type Rows = Readonly<Record<string, string>>;
 type Pixels = readonly (readonly (string | number)[])[];
@@ -40,12 +43,12 @@ const hairStates = (id: string): HairStates => NEW_HAIR[id] ?? (C.approved as Re
 
 /** What every existing player looks like: the shipped character. */
 export const DEFAULT_CHARACTER: Readonly<Character> = Object.freeze({
-  base: "masculine", skin: "peach", hair: "crop", hairColour: "ink", eyes: "umber", facialHair: "none", detail: "none",
+  base: "masculine", skin: "peach", hair: "crop", hairColour: "ink", eyes: "umber", facialHair: "none", detail: "none", face: "smile",
 });
 export const CHARACTER_KEYS = Object.keys(DEFAULT_CHARACTER) as (keyof Character)[];
 
 export const CHARACTER_OPTIONS = {
-  base: BASES, skin: SKINS, hair: HAIRS, hairColour: HAIR_COLOURS, eyes: EYE_COLOURS, facialHair: FACIAL_HAIRS, detail: DETAILS,
+  base: BASES, skin: SKINS, hair: HAIRS, hairColour: HAIR_COLOURS, eyes: EYE_COLOURS, facialHair: FACIAL_HAIRS, detail: DETAILS, face: FACES,
 } as const satisfies Record<keyof Character, readonly string[]>;
 
 /** Display names of the options, from the approved artwork. */
@@ -57,13 +60,13 @@ export const OPTION_NAMES = {
   eyes: Object.fromEntries(EYE_COLOURS.map((id) => [id, D.eyeColours[id].name])),
   facialHair: Object.fromEntries(FACIAL_HAIRS.map((id) => [id, D.facial[id].name])),
   detail: Object.fromEntries(DETAILS.map((id) => [id, D.details[id].name])),
+  face: Object.fromEntries(FACES.map((id) => [id, id[0].toUpperCase() + id.slice(1)])),
 } as const satisfies Record<keyof Character, Record<string, string>>;
 
 /** The swatch colour of a skin tone, hair colour or eye colour. */
-export function swatch(kind: "skin" | "hairColour" | "eyes", id: string): Rgb {
+export function swatch(kind: "skin" | "hairColour", id: string): Rgb {
   if (kind === "skin") return (D.skins as Record<string, { s: Rgb }>)[id].s;
-  if (kind === "hairColour") return (D.hairColours as Record<string, { h: Rgb }>)[id].h;
-  return (D.eyeColours as Record<string, { e: Rgb }>)[id].e;
+  return (D.hairColours as Record<string, { h: Rgb }>)[id].h;
 }
 
 const record = (value: unknown): Record<string, unknown> =>
@@ -90,7 +93,7 @@ export const isDefaultCharacter = (character: Character) => sameCharacter(charac
 export const characterKey = (character: Character) => CHARACTER_KEYS.map((key) => character[key]).join(".");
 
 export const FOUNDERS_CROWN = "founders_crown";
-type Wearing = { head: string; outfit: string; pack: string };
+export type Wearing = { head: string; outfit: string; pants: string; shoes: string; pack: string };
 /** M10.1 alternate colours of signature items: item id to the drawn style (see PALETTES). */
 export type Palettes = Readonly<Record<string, string>>;
 export type Avatar = Wearing & Character & { palettes?: Palettes };
@@ -142,34 +145,60 @@ const MINI_STRAPS: Record<string, string> = { ...(D.mini.straps as Record<string
 
 /** What moves of a piece: whole frames behind and in front of the character, and rows of the outfit itself. */
 export type Motion = {
-  slot: "head" | "outfit" | "pack"; frames: number; ms: number; still: number; columns: number; back: boolean; front: boolean;
+  slot: "head" | "outfit" | "shoes" | "pack"; frames: number; ms: number; still: number; columns: number; back: boolean; front: boolean;
   /** The still frame in palette keys, as far as it lies on the 21 x 30 body: [x, y, keys]. */
   backStill?: Runs; frontStill?: Runs;
-  /** The outfit's rows that differ from the still, by frame: on the sprite and on the map. */
+  /** The rows that differ from the still, by frame: of an outfit on the 26-row sprite, of shoes on the body; and on the map. */
   body?: readonly Rows[]; mini?: readonly Rows[];
   map: { back?: readonly Runs[]; front?: readonly Runs[] };
 };
 export type Runs = readonly (readonly [number, number, string])[];
 export const MOTION = CLOTHES_MOTION as unknown as Readonly<Record<string, Motion | undefined>>;
-const SLOTS = ["pack", "outfit", "head"] as const;
+const SLOTS = ["pack", "shoes", "outfit", "head"] as const;
+/** Pants, shoes and what the older outfits came with: design/places/characters/wear.py. */
+export const PIECES = C.pieces as unknown as {
+  readonly pants: Readonly<Record<string, Rows>>; readonly shoes: Readonly<Record<string, Rows>>; readonly bare: Rows;
+  readonly onePiece: readonly string[]; readonly coversPants: readonly string[]; readonly coversShoes: readonly string[];
+  /** The columns a long top keeps for itself, by row of the body. */
+  readonly long: Readonly<Record<string, Readonly<Record<string, number>> | undefined>>;
+  readonly redrawn: Readonly<Record<string, Rows | undefined>>;
+  readonly own: Readonly<Record<string, { readonly pants?: string; readonly shoes?: string } | undefined>>;
+  readonly backs: Readonly<Record<string, Rows | undefined>>;
+  readonly onBack: Readonly<Record<string, { readonly row: number; readonly column: number; readonly rows: readonly string[] } | undefined>>;
+  readonly hatBehind: Readonly<Record<string, Readonly<Record<string, string>> | undefined>>; readonly onHair: readonly string[]; readonly apart: readonly string[];
+  readonly mini: {
+    readonly pants: Readonly<Record<string, readonly string[]>>; readonly shoes: Readonly<Record<string, string>>;
+    readonly long: Readonly<Record<string, { readonly pants?: string; readonly shoes?: string } | undefined>>; readonly redrawn: Readonly<Record<string, Rows | undefined>>;
+  };
+};
+/** What an outfit came with before its pieces were separate, and what it is worn with until the player picks others. */
+export const ownPants = (outfit: string) => PIECES.own[outfit]?.pants ?? "khaki_pants";
+export const ownShoes = (outfit: string) => PIECES.own[outfit]?.shoes ?? "trail_boots";
 /** The worn pieces that move, from the back to the front of what lies in front of the character. */
 export const movingPieces = (avatar: Wearing): (Motion & { id: string })[] => SLOTS.flatMap((slot) => {
   const motion = MOTION[avatar[slot]];
-  return motion ? [{ ...motion, id: avatar[slot] }] : [];
+  // Under a coat to the ground the shoes aren't seen.
+  return motion && !(slot === "shoes" && PIECES.coversShoes.includes(avatar.outfit)) ? [{ ...motion, id: avatar[slot] }] : [];
 });
 
+/** For the separate pieces: `cloth` stands for the whole outfit ("." leaves it out), and a pack without its straps or its back. */
+export type Parts = { cloth?: "." | "#"; straps?: boolean; back?: boolean };
+
 /** The full 21 x 26 sprite: the same layer order as the design script. `frame`: of an outfit whose cloth itself moves. */
-export function composeGrid(avatar: Avatar, frame?: number): Grid {
+export function composeGrid(avatar: Avatar, frame?: number, { cloth, straps = true, back = true }: Parts = {}): Grid {
   const character = normalizeCharacter(avatar);
   const hair = hairLayers(character.hair);
   const grid: Grid = D.bases[character.base].map((row) => [...row]);
   const outfit: OutfitLayers = OUTFIT_LAYERS[drawn(avatar, avatar.outfit)] ?? (D.outfits.trail_jacket as unknown as OutfitLayers);
   const pack = PACK_LAYERS[drawn(avatar, avatar.pack)] ?? D.packs.daypack;
   const moved = frame === undefined ? undefined : MOTION[avatar.outfit]?.body?.[frame];
-  for (const [j, text] of Object.entries({ ...outfit.rows, ...moved })) grid[Number(j)] = [...text];
-  paint(grid, outfit.extra);
+  if (cloth) for (let j = 15; j < H; j++) grid[j] = Array<string>(W).fill(cloth);
+  else {
+    for (const [j, text] of Object.entries({ ...outfit.rows, ...moved })) grid[Number(j)] = [...text];
+    paint(grid, outfit.extra);
+  }
   // On the newer clothes a strap lies on cloth only, never on a bare arm or an outline.
-  if (!outfit.poncho) paint(grid, outfit.mini ? pack.front.filter(([j, i]) => !"Osk".includes(grid[j as number][i as number])) : pack.front);
+  if (straps && !outfit.poncho) paint(grid, outfit.mini ? pack.front.filter(([j, i]) => !"Osk".includes(grid[j as number][i as number])) : pack.front);
   paint(grid, pixels(D.details[character.detail].rows));
   paint(grid, pixels(D.facial[character.facialHair].rows));
   const hat = HAT_LAYERS[drawn(avatar, avatar.head)];
@@ -185,7 +214,7 @@ export function composeGrid(avatar: Avatar, frame?: number): Grid {
   const behind = scarf ? [] : pixels(under?.hatBack ?? hair.back);
   const hairBehind = behind.filter(([j, i]) => i >= 0 && i < W && j < H && grid[j][i] === ".");
   const packBehind = new Map<string, [number, number, string]>();
-  for (const [j, i, c] of pack.back as readonly (readonly [number, number, string])[]) {
+  for (const [j, i, c] of (back ? pack.back : []) as readonly (readonly [number, number, string])[]) {
     if (i >= 0 && i < W && j < H && grid[j][i] === "." && !packBehind.has(`${j},${i}`)) packBehind.set(`${j},${i}`, [j, i, c]);
   }
   paint(grid, hairBehind);
@@ -199,6 +228,29 @@ export function composeGrid(avatar: Avatar, frame?: number): Grid {
   else if (avatar.head === FOUNDERS_CROWN) paint(grid, pixels(D.crown));
   else paint(grid, pixels(HEADWEAR[avatar.head]?.front ?? {}));
   return grid;
+}
+
+/** Other pants or shoes than the outfit's own, on the marker's rows (11 wide, without the outline yet). */
+function dressMini(rows: Grid, { outfit, pants, shoes }: Wearing, frame?: number) {
+  const M = PIECES.mini;
+  const newPants = pants !== ownPants(outfit) && !PIECES.coversPants.includes(outfit);
+  const newShoes = shoes !== ownShoes(outfit) && !PIECES.coversShoes.includes(outfit);
+  const long = M.long[outfit];
+  if (long) {
+    const recolour = (from: string | undefined, to: string) => { if (from) for (const j of [10, 11, 12]) rows[j] = rows[j].map((key) => (key === from ? to : key)); };
+    if (newPants) recolour(long.pants, M.pants[pants][0].replaceAll(".", "")[0]);
+    if (newShoes) recolour(long.shoes, M.shoes[shoes].replaceAll(".", "").slice(-1));
+    return;
+  }
+  if (newPants) {
+    [rows[10], rows[11]] = M.pants[pants].map((text) => [...text]);
+    for (const [j, text] of Object.entries(M.redrawn[outfit] ?? {})) rows[Number(j)] = [...text];
+  }
+  const glow = frame === undefined || PIECES.coversShoes.includes(outfit) ? undefined : MOTION[shoes]?.mini?.[frame]?.[5];
+  if (newPants || newShoes || glow) {
+    rows[12] = [...(glow ?? M.shoes[shoes])];
+    if (pants === "linen_pants") rows[12][1] = rows[12][9] = "c";
+  }
 }
 
 const BARE_FACE = ["..sssssss..", "..sessses..", "..sssssss.."];
@@ -218,6 +270,7 @@ export function miniGrid(avatar: Avatar, frame?: number): Grid {
   own?.forEach((text, j) => (rows[7 + j] = [...(moved?.[j] ?? text)]));
   const strap = MINI_STRAPS[drawn(avatar, avatar.pack)] ?? D.mini.straps.daypack;
   if (!own || !outfit.poncho) for (const j of [7, 8]) for (const i of [2, 8]) if (!own || !".s".includes(rows[j][i])) rows[j][i] = strap;
+  dressMini(rows, avatar, frame);
   const states = hairStates(character.hair);
   const face = (D.mini.faces as unknown as Record<string, { rows: readonly string[]; extra: Pixels } | undefined>)[character.hair];
   if (hatted && face && !states.miniHat) {

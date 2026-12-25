@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Image, Pressable, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { putOn } from "../avatar/appearance";
 import { Character } from "../avatar/Character";
 import { itemIcon, type Wearing } from "../avatar/sprites";
 import { useEconomy } from "../economy/EconomyProvider";
@@ -280,7 +281,7 @@ export function PathScreen() {
   const scale = useSceneScale();
   const days = view?.days[path] ?? 0;
   const next = nextStep(path, days);
-  const preview = { ...economy.look, [signature.slot.toLowerCase()]: signature.item };
+  const preview = putOn(economy.look, { slot: signature.slot.toLowerCase() as "head" | "outfit" | "pack", itemId: signature.item });
   const today = view ? pathProgress(path, view.today) : null;
   const back = () => (router.canGoBack() ? router.back() : router.replace("/goals"));
   const todayNote = !today ? ""

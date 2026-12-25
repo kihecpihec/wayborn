@@ -88,6 +88,8 @@ export function Segmented<T extends string>({
   const [track, setTrack] = useState(0);
   // Divided here, so a switch that changes its options keeps the right pill.
   const width = track / options.length;
+  // Six kinds of things in Customize and the Shop (design/places/characters 07): 14 pt words.
+  const many = options.length > 5;
   const at = options.findIndex((option) => option.value === value);
   return (
     <View
@@ -113,12 +115,12 @@ export function Segmented<T extends string>({
               onChange(option.value);
             }}
             // Until the track is measured the chosen segment carries the pill itself.
-            style={[styles.segment, selected && !width && [styles.segmentSelected, chosen]]}
+            style={[styles.segment, many && styles.segmentMany, selected && !width && [styles.segmentSelected, chosen]]}
           >
-            <AppText variant="segmentLabel" tone={selected ? "textPrimary" : "textSecondary"} chrome>
+            <AppText variant={many ? "headNote" : "segmentLabel"} tone={selected ? "textPrimary" : "textSecondary"} chrome>
               {option.label}
             </AppText>
-            {option.marked ? <Pop><View style={styles.mark} /></Pop> : null}
+            {option.marked ? <Pop><View style={[styles.mark, many && styles.markMany]} /></Pop> : null}
           </Tap>
         );
       })}
@@ -341,6 +343,7 @@ export function Swatch({
   onPress,
   testID,
   checkColour,
+  small = false,
 }: {
   colour: string;
   label: string;
@@ -349,6 +352,8 @@ export function Swatch({
   testID?: string;
   /** Draws the small disc of the simplified screens, with this tick inside the chosen one. */
   checkColour?: string;
+  /** 36 pt discs every 58 pt, on one line with their name (design/places/characters 12). */
+  small?: boolean;
 }) {
   const place = usePlaceTheme();
   return (
@@ -363,7 +368,7 @@ export function Swatch({
         haptics.selection();
         onPress();
       }}
-      style={checkColour ? styles.swatchCompactTarget : place?.well ? styles.swatchPlaceTarget : styles.swatchTarget}
+      style={checkColour ? styles.swatchCompactTarget : small ? styles.swatchSmallTarget : place?.well ? styles.swatchPlaceTarget : styles.swatchTarget}
     >
       {checkColour ? (
         <View style={[styles.swatchCompact, { backgroundColor: colour }]}>
@@ -372,9 +377,9 @@ export function Swatch({
           </Pop>
         </View>
       ) : (
-        <View style={place?.well ? styles.swatchPlaceRing : styles.swatchRing}>
-          <Pop show={selected} style={place?.well ? styles.swatchPlaceSelected : styles.swatchRingSelected}><View /></Pop>
-          <View style={[place?.well ? styles.swatchPlace : styles.swatch, { backgroundColor: colour }]} />
+        <View style={small ? styles.swatchRing : place?.well ? styles.swatchPlaceRing : styles.swatchRing}>
+          <Pop show={selected} style={small ? styles.swatchSmallSelected : place?.well ? styles.swatchPlaceSelected : styles.swatchRingSelected}><View /></Pop>
+          <View style={[small ? styles.swatchSmall : place?.well ? styles.swatchPlace : styles.swatch, { backgroundColor: colour }]} />
         </View>
       )}
     </Tap>
@@ -402,6 +407,9 @@ const styles = StyleSheet.create({
   swatchPlaceRing: { width: 52, height: 52, alignItems: "center", justifyContent: "center" },
   swatchPlaceSelected: { position: "absolute", width: 52, height: 52, borderRadius: 26, borderWidth: 3, borderColor: color.accent },
   swatchPlace: { width: 38, height: 38, borderRadius: 19 },
+  swatchSmallTarget: { width: 58, height: 44, alignItems: "center", justifyContent: "center" },
+  swatchSmallSelected: { position: "absolute", width: 42, height: 42, borderRadius: 21, borderWidth: 3, borderColor: color.accent },
+  swatchSmall: { width: 36, height: 36, borderRadius: 18 },
   swatchCompactTarget: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   swatchCompact: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderColor: "#ffffff26", alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -422,9 +430,11 @@ const styles = StyleSheet.create({
   // design/journeys segmented controls: a 44 pt surface track (r16) with a raised 38 pt pill (r13) inset 3.
   segmented: { flexDirection: "row", padding: TRACK_INSET, borderRadius: 16, backgroundColor: color.surfaceRaised },
   segment: { flex: 1, minHeight: 38, borderRadius: 13, flexDirection: "row", gap: 6, alignItems: "center", justifyContent: "center" },
+  segmentMany: { gap: 4 },
   segmentSelected: { backgroundColor: color.surfaceSelectedPill },
   pill: { position: "absolute", left: TRACK_INSET, top: TRACK_INSET, bottom: TRACK_INSET, borderRadius: 13, backgroundColor: color.surfaceSelectedPill },
   mark: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.accent },
+  markMany: { width: 6, height: 6, borderRadius: 3 },
   capsule: {
     alignSelf: "flex-start",
     height: 32,

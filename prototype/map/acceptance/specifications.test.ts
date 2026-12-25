@@ -283,7 +283,7 @@ for (const id of progressionScenarios) executable[id] = exerciseProgression;
 // PETS, PET_CAPTURE and PET_GROWTH: pets.suite.ts switches them on and off itself. PETS-03 and PET_CAPTURE-10 await phones.
 for (const id of petScenarios) executable[id] = exercisePets;
 for (const id of ["PET_CAPTURE-09", "PET_CAPTURE-17"]) executable[id] = browserCase(id);
-for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "COSMETIC-13", "COSMETIC-14", "COSMETIC-15", "GOALS-05", "GOALS-09"]) executable[id] = browserCase(id);
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "COSMETIC-13", "COSMETIC-14", "COSMETIC-15", "COSMETIC-27", "COSMETIC-28", "COSMETIC-29", "GOALS-05", "GOALS-09"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 item 7 as amended on 24 December 2026).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(

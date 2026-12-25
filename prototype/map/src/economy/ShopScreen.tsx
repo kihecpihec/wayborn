@@ -7,6 +7,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { hangingCell, isClothes, itemCells, itemHeight } from "../avatar/itemCells";
 import { MapTile } from "../avatar/Character";
 import { itemIcon, type Wearing } from "../avatar/sprites";
+import { putOn, wears } from "../avatar/appearance";
 import { useStackLink } from "../navigation/useStackLink";
 import { PushedScreen } from "../navigation/TabScreen";
 import { PlaceRow, at } from "../places/Camp";
@@ -14,12 +15,15 @@ import { pixelated } from "../places/Paper";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText, useSceneScale, type PlaceBottom } from "../places/PlaceScreen";
 import { CollectionStale } from "../progression/states";
 import { AppText, Button, Coin, CoinBalance, Icon, Segmented, Tap, color, haptics, placeThemes, places, useReduceMotion } from "../ui";
-import { FILTERS, type Filter } from "./CollectionScreen";
+import { filtersOf, type Filter } from "./CollectionScreen";
 import { useEconomy } from "./EconomyProvider";
-import { SLOT_LABELS, grouped, shortfall } from "./model";
+import { SLOTS, SLOT_LABELS, grouped, shortfall } from "./model";
 import { CoinsIn, Flight, HEADER_END, PLAIN_HEADER_END, Shutter, stallArt } from "./StallScene";
 import { buyTrouble, coins, outOfDate, priceNow, stallView, type StallView, type Trouble } from "./stall";
 import type { CatalogItem } from "./types";
+
+/** A thing as it is put on. */
+const piece = (item: CatalogItem) => ({ slot: item.slot, itemId: item.id });
 
 type Tried = { id: string; trouble: Trouble | null; busy: "buying" | "saving" | null };
 
@@ -55,10 +59,10 @@ export function ShopScreen({ opened }: { opened?: string }) {
   const online = economy.status === "ready";
   const balance = economy.balance ?? 0;
   const view = stallView({
-    trying: item && tried ? { item, owned: isOwned(item), worn: economy.look[item.slot] === item.id, bought: bought.includes(item.id), busy: tried.busy, trouble: tried.trouble } : null,
+    trying: item && tried ? { item, owned: isOwned(item), worn: wears(economy.look, piece(item)), bought: bought.includes(item.id), busy: tried.busy, trouble: tried.trouble } : null,
     balance, online, everythingOwned: goods.length > 0 && goods.every(isOwned),
   });
-  const wearing = item ? { ...economy.look, [item.slot]: item.id } : economy.look;
+  const wearing = item ? putOn(economy.look, piece(item)) : economy.look;
   // On the rail: where each thing hangs, and how far the rail is scrolled.
   const rail = useRef<Rail>({ x: 0, boxes: new Map() });
   /** The middle of a thing on its hook, or null when it is scrolled away or on another rail. */
@@ -81,7 +85,7 @@ export function ShopScreen({ opened }: { opened?: string }) {
     if (tried?.id === entry.id) return;
     haptics.primaryAction();
     const hook = hookOf(entry.id);
-    if (hook && !reduce && economy.look[entry.slot] !== entry.id) setFlight({ item: entry, hook, back: false });
+    if (hook && !reduce && !wears(economy.look, piece(entry))) setFlight({ item: entry, hook, back: false });
     setTried({ id: entry.id, trouble: null, busy: null });
   };
   const takeOff = () => {
@@ -105,7 +109,7 @@ export function ShopScreen({ opened }: { opened?: string }) {
   const wear = async (entry: CatalogItem) => {
     if (tried?.busy) return;
     setTried({ id: entry.id, trouble: null, busy: "saving" });
-    const result = await economy.equip({ ...economy.look, [entry.slot]: entry.id });
+    const result = await economy.equip(putOn(economy.look, piece(entry)));
     answered(entry.id, result?.status === "ok" || outOfDate(result) ? null : { kind: "unsaved" });
     if (result?.status === "ok") {
       haptics.confirmed();
@@ -135,14 +139,14 @@ export function ShopScreen({ opened }: { opened?: string }) {
       })}
       header={
         <PlaceNavHeader title="Shop" onBack={back} tight accessory={<CoinBalance size="place" balance={economy.balance} onPress={() => link("wallet", "/profile/wallet")} />}>
-          {open ? <Segmented label="Item type" options={FILTERS} value={filter} onChange={changeFilter} /> : null}
+          {open ? <Segmented label="Item type" options={filtersOf(goods)} value={filter} onChange={changeFilter} /> : null}
         </PlaceNavHeader>
       }>
       {(bottom) => open ? (
         <>
           <Goods key={filter} boxes={() => rail.current.boxes} onScrolled={(x) => { rail.current.x = x; }} goods={goods.filter((entry) => filter === "all" || entry.slot === filter)} all={filter === "all"} isOwned={isOwned} balance={balance}
             chosen={item?.id ?? null} busy={!!tried?.busy} onTry={tryOn}
-            offHook={(id) => [wearing.head, wearing.outfit, wearing.pack, flight?.item.id].includes(id)} />
+            offHook={(id) => flight?.item.id === id || SLOTS.some((slot) => wears(wearing, { slot, itemId: id }))} />
           <Counter view={view} item={item} look={wearing} bottom={bottom} onTakeOff={takeOff} onBuy={() => item && void buy(item)} onWear={() => item && void wear(item)}
             onShort={() => setTried((now) => now && { ...now, trouble: { kind: "short" } })}
             onCollection={() => link("collection", "/profile/collection")} onCoins={() => link("wallet", "/profile/wallet")} onGoals={() => router.push("/goals")} />

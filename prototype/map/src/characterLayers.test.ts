@@ -9,7 +9,7 @@ import {
 import { CHARACTER_DATA } from "./avatar/characterData.generated.ts";
 import { CLOTHES } from "./avatar/clothes.generated.ts";
 import { crc32, encodePng } from "./avatar/png.ts";
-import { HEADS, LOOKS, OUTFITS, PACKS } from "./avatar/appearance.ts";
+import { DEFAULT_LOOK, HEADS, LOOKS, OUTFITS, PACKS, normalizeAvatar } from "./avatar/appearance.ts";
 
 type Golden = { look: Avatar & { facialHair: string }; grid: string[]; mini: string[] }[];
 // The design script's own output (design/assets/cosmetics/source/character.py): it also refuses to run unless its
@@ -24,7 +24,7 @@ test("the runtime composer reproduces the design script for every golden appeara
   assert.ok(golden.length >= 460);
   let compared = 0;
   for (const { look, grid, mini } of golden) {
-    const avatar = look as unknown as Avatar;
+    const avatar = normalizeAvatar(look);
     if (reshaped(avatar)) continue;
     compared++;
     assert.deepEqual(composeGrid(avatar).map((row) => row.join("")), grid, JSON.stringify(look));
@@ -34,7 +34,7 @@ test("the runtime composer reproduces the design script for every golden appeara
 });
 
 test("all 100 shipped looks are in the golden set with the default character, so existing players look the same", () => {
-  const defaults = golden.filter(({ look }) => isDefaultCharacter(look as never));
+  const defaults = golden.filter(({ look }) => isDefaultCharacter(normalizeAvatar(look)));
   const keys = new Set(defaults.map(({ look }) => `${look.head}__${look.outfit}__${look.pack}`));
   for (const look of LOOKS) assert.ok(keys.has(`${look.head}__${look.outfit}__${look.pack}`), JSON.stringify(look));
   assert.equal(LOOKS.length, 100);
@@ -55,11 +55,11 @@ test("every option list matches the artwork data, with a name for each option", 
   for (const key of Object.keys(CHARACTER_OPTIONS) as (keyof typeof CHARACTER_OPTIONS)[]) {
     for (const id of CHARACTER_OPTIONS[key]) assert.ok(OPTION_NAMES[key][id as never], `${key}/${id}`);
   }
-  // The approved counts of the design: 6 skin tones, 8 hairstyles and the 13 of change 0060, 8 hair colours, 5 eye colours, 4 and 4.
+  // The approved counts of the design: 6 skin tones, 8 hairstyles and the 13 of change 0060, 8 hair colours, 5 eye colours, 4 and 4, and the 12 faces of change 0063.
   assert.deepEqual(
     [CHARACTER_OPTIONS.skin.length, CHARACTER_OPTIONS.hair.length, CHARACTER_OPTIONS.hairColour.length,
-      CHARACTER_OPTIONS.eyes.length, CHARACTER_OPTIONS.facialHair.length, CHARACTER_OPTIONS.detail.length],
-    [6, 21, 8, 5, 4, 4],
+      CHARACTER_OPTIONS.eyes.length, CHARACTER_OPTIONS.facialHair.length, CHARACTER_OPTIONS.detail.length, CHARACTER_OPTIONS.face.length],
+    [6, 21, 8, 5, 4, 4, 12],
   );
 });
 
@@ -72,8 +72,8 @@ test("unknown character values fall back to the shipped character option by opti
 
 test("facial hair and details are drawn on both bases; options never change the footprint", () => {
   for (const base of ["masculine", "feminine"] as const) {
-    const bare = composeGrid({ ...DEFAULT_CHARACTER, base, head: "gold_cap", outfit: "trail_jacket", pack: "daypack" });
-    const bearded = composeGrid({ ...DEFAULT_CHARACTER, base, facialHair: "beard", head: "gold_cap", outfit: "trail_jacket", pack: "daypack" });
+    const bare = composeGrid({ ...DEFAULT_CHARACTER, base, ...DEFAULT_LOOK });
+    const bearded = composeGrid({ ...DEFAULT_CHARACTER, base, facialHair: "beard", ...DEFAULT_LOOK });
     assert.notDeepEqual(bare, bearded, base);
     assert.equal(bare.length, 26);
     assert.ok(bare.every((row) => row.length === 21));
@@ -111,7 +111,7 @@ test("the PNG writer produces a valid indexed image with a transparent backgroun
 });
 
 test("a full-size sprite spans several stored blocks and still round-trips", () => {
-  const avatar: Avatar = { ...DEFAULT_CHARACTER, head: "gold_cap", outfit: "trail_jacket", pack: "daypack" };
+  const avatar: Avatar = { ...DEFAULT_CHARACTER, ...DEFAULT_LOOK };
   const grid = composeGrid(avatar);
   const { width, height, raw } = decode(encodePng(grid, characterPalette(avatar), 16));
   assert.deepEqual([width, height], [336, 416]);

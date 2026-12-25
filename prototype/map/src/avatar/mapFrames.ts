@@ -19,8 +19,9 @@ export function mapFrames(avatar: Avatar, step = STEP_MS, still = false): { fram
       for (const [x, y, keys] of runs) [...keys].forEach((key, i) => (grid[y + MAP_FRAME.y + 1][x + MAP_FRAME.x + 1 + i] = key));
     };
     pieces.forEach((piece, i) => paint(piece.map.back?.[at[i]]));
-    const outfit = pieces.findIndex((piece) => piece.slot === "outfit");
-    equippedGrid(avatar, true, outfit < 0 ? undefined : at[outfit]).forEach((row, y) =>
+    // The shirt and the shoes keep the same time.
+    const cloth = pieces.findIndex((piece) => piece.mini || piece.body);
+    equippedGrid(avatar, true, cloth < 0 ? undefined : at[cloth]).forEach((row, y) =>
       row.forEach((key, x) => { if (key !== "." && x + MAP_FRAME.x < MAP_FRAME.width) grid[y + MAP_FRAME.y][x + MAP_FRAME.x] = key; }));
     pieces.forEach((piece, i) => paint(piece.map.front?.[at[i]]));
     return grid;

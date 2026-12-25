@@ -24,9 +24,10 @@ import { OfflineNotice } from "./OfflineNotice";
 import type { CatalogItem, CosmeticSlot } from "./types";
 
 export type Filter = "all" | CosmeticSlot;
-export const FILTERS: readonly { value: Filter; label: string }[] = [
+/** A server from before the separate pieces has no pants or shoes. */
+export const filtersOf = (items: readonly CatalogItem[]): { value: Filter; label: string }[] => [
   { value: "all", label: "All" },
-  ...SLOTS.map((value) => ({ value, label: SLOT_LABELS[value] })),
+  ...SLOTS.filter((slot) => (slot !== "pants" && slot !== "shoes") || items.some((item) => item.slot === slot)).map((value) => ({ value, label: SLOT_LABELS[value] })),
 ];
 
 /** The open chest with the newest three of your level rewards in it. */
@@ -79,6 +80,7 @@ export function CollectionScreen() {
     const path = signaturePath(item.id);
     if (economy.progression && level) return { label: `Level ${level}`, tone: "textAccent" };
     if (economy.progression && path) return { label: `${PATH_NAMES[path]} day 20`, tone: "textAccent" };
+    if (item.source === "set") return { label: "With its outfit", tone: "textSecondary" };
     return { label: item.source === "level" || item.source === "mastery" ? "Locked" : "Achievement", tone: "textSecondary" };
   };
   // What the Shop sells is tried on in the stall, with the tabs still there.
