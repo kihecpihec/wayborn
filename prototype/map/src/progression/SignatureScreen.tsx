@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { putOn } from "../avatar/appearance";
 import { useEconomy } from "../economy/EconomyProvider";
 import { PushedScreen } from "../navigation/TabScreen";
 import { SceneShowcase } from "../showcase/SceneShowcase";
@@ -46,7 +47,8 @@ export function SignatureScreen() {
   const palettes = { ...economy.look.palettes };
   if (shownPalette === "alternate") palettes[signature.item] = signature.palette;
   else delete palettes[signature.item];
-  const preview = { ...economy.look, [slot]: signature.item, palettes };
+  const worn = putOn(economy.look, { slot, itemId: signature.item });
+  const preview = { ...worn, palettes };
   const lockedChoice = (shownPalette === "alternate" && !hasPalette) || (shownEntrance === "on" && !hasEntrance);
   const variant = palettes[signature.item] ?? signature.item;
 
@@ -55,6 +57,9 @@ export function SignatureScreen() {
     setMessage(null);
     const result = await economy.saveAppearance({
       [slot]: signature.item,
+      // Another outfit brings its own pants and shoes.
+      pants: worn.pants,
+      shoes: worn.shoes,
       styles: {
         [signature.item]: {
           ...(hasPalette ? { palette: shownPalette === "alternate" ? signature.palette : null } : {}),

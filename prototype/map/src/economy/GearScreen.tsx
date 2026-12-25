@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { putOn, wears } from "../avatar/appearance";
 import { MapTile } from "../avatar/Character";
 import { PushedScreen } from "../navigation/TabScreen";
 import { PlaceRow, campGround } from "../places/Camp";
@@ -19,7 +20,7 @@ import { outOfDate } from "./stall";
 import type { CatalogItem } from "./types";
 
 const gearLevel = (id: string) => LEVEL_ITEMS.find((entry) => entry.id === id)?.level;
-const FROM: Partial<Record<CatalogItem["source"], string>> = { founder: "Founder reward", season: "Season reward", achievement: "Achievement" };
+const FROM: Partial<Record<CatalogItem["source"], string>> = { founder: "Founder reward", season: "Season reward", achievement: "Achievement", set: "Part of an outfit" };
 
 export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => void }) {
   const router = useRouter();
@@ -30,8 +31,9 @@ export function GearScreen({ item, onBack }: { item: CatalogItem; onBack: () => 
   const level = gearLevel(item.id);
   const path = signaturePath(item.id);
   const owned = economy.owned.has(item.id);
-  const worn = economy.look[item.slot] === item.id;
-  const look = { ...economy.look, [item.slot]: item.id };
+  const piece = { slot: item.slot, itemId: item.id };
+  const worn = wears(economy.look, piece);
+  const look = putOn(economy.look, piece);
 
   if (stale)
     return (

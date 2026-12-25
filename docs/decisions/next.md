@@ -329,8 +329,9 @@ Ismar on the [character drawings](../../design/places/characters/README.md): "I 
 - **Face and body.** Everywhere a character is drawn large, they get the new face and the taller body. The Map's marker stays as it is. "make the characters smile please": everyone smiles. [Change 0062](../specifications/changes/0062-new-face-and-taller-body.json), [pictures](../evidence/new-characters/README.md).
 - **Duster coat.** Deep teal instead of brown, because it blended in with the skin. This also holds for players who already own it.
 - **Separate pieces.** Shirts, pants and shoes become separate. Who owns an outfit gets all its pieces.
-- **New pants and shoes** are sold in the Shop for fewer coins than a jacket. The exact prices are not set.
+- **New pants and shoes** are sold in the Shop for fewer coins than a jacket: sneakers 80, jeans 90, rain boots 100 and snow boots 120 ("yes" to these prices on 25 December).
 - **Choosing an expression.** Ismar: "or that you can choose also the face of the characters if its smiling or angry or what". [Twelve faces](../../design/places/characters/twelve-faces.png) and [the screens](../../design/places/characters/choose-a-face.png) are drawn. After three rounds: "this is a lot better, for the last change make the glasses less ugly and thick". Eyes keep their white, nothing on the cheeks touches the mouth, and glasses are thin gold wire. All twelve stay, Happy too ("no i want to keep it"). Decided: faces are free, and the choice is built in step 2 with the separate pieces, because it needs a saved option.
+- **Prices and start.** "yes" to the four prices also started the second part. It is built on the same branch: [change 0063](../specifications/changes/0063-separate-pieces-and-faces.json), [pictures](../evidence/separate-pieces/README.md).
 - **Order.** First the face, the body and the coat. Then the separate pieces with the new Customize screens. Another player up close comes last.
 - **Release.** "save them but don't release them separately": the first part is saved on its branch and goes live together with the separate pieces.
 

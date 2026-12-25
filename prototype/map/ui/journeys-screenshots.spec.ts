@@ -964,7 +964,7 @@ test("Page 09: Level, offline, roadmap, level gear (17, 64, 18, P01)", async ({ 
   expect((await admin.from("progress").upsert({ user_id: me, xp: 18_360 }, { onConflict: "user_id" })).error).toBeNull();
   expect((await admin.rpc("progression_activate")).error).toBeNull();
   try {
-    const view = "**/rest/v1/rpc/wardrobe_view";
+    const view = "**/rest/v1/rpc/pieces_view";
     await page.route(view, (route) => route.abort());
     await page.goto("/profile/level");
     await expect(page.getByTestId("progress-offline").filter({ visible: true })).toBeVisible({ timeout: 30_000 });
@@ -1056,7 +1056,7 @@ test("Page 10: Customize (21, P02, P03, 25, 22, 72)", async ({ page }) => {
     await customize.getByRole("tab", { name: "Face", exact: true }).click();
     await shot(page, "P03");
     await customize.getByRole("tab", { name: /^Equipment/ }).click();
-    await customize.getByRole("tab", { name: /^Outfit/ }).click();
+    await customize.getByRole("tab", { name: /^Shirt/ }).click();
     await customize.getByTestId("slot-ridgeline_jacket").click();
     await customize.getByRole("button", { name: "Save appearance" }).click();
     await page.waitForTimeout(3000);

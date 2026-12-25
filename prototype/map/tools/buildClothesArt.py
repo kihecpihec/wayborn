@@ -7,8 +7,10 @@ Run: python3 prototype/map/tools/buildClothesArt.py  (needs Pillow and NumPy)
   design/places/clothes/build_clothes.py. What moves on the body itself is stored as rows of the outfit, one set a frame.
 - The lantern of "Firefly keeper" becomes one sheet for every number of fireflies: design/places/clothes/build_lanterns.py.
 - clothesGolden.generated.json holds a checksum of the design's own drawing of every look clothes.test.ts compares.
-- personGolden.generated.json holds the same for the whole character on the taller body with the new face, drawn by
-  design/places/characters/polish.py, for person.test.ts.
+- Pants, shoes and the backs of the tops are tables from design/places/characters/wear.py; the flames of the Spark shoes
+  move apart from the bolt of the Spark shirt.
+- personGolden.generated.json holds a checksum of the whole character on the taller body, from the front and from behind,
+  drawn by design/places/characters/polish.py and wear.py, for person.test.ts.
 """
 import json
 import shutil
@@ -26,6 +28,7 @@ import build_clothes as art  # noqa: E402
 import build_lanterns as lanterns  # noqa: E402
 sys.path.append(str(ROOT / "design/places/characters"))
 import polish  # noqa: E402
+import wear  # noqa: E402
 from build_art import APPROVED_BARE, APPROVED_HAT, GROUPS, HAIR, HEADWEAR, OUTFITS, c, compose, garment, headpiece, mini_grid  # noqa: E402
 
 avatar = art.avatar
@@ -152,11 +155,81 @@ for name, (piece, item) in ANIMATED.items():
     motion[name] = entry
 for item in art.PIECES.values():
     item["draw"](item["still"])
+# The bolt moves with the shirt; the light and the flames belong to the shoes.
+spark, shoes = motion["spark_runner"], {**motion["spark_runner"], "slot": "shoes"}
+lit = ["24" not in rows for rows in spark["body"]]
+SPARKS = wear.SHOES["spark_shoes"]
+shoes["body"] = [{} if on else {str(j): row for j, row in wear.GLOW.items()} for on in lit]
+shoes["mini"] = [{} if on else {"5": wear.MINI_GLOW} for on in lit]
+motion["spark_runner"] = {**{key: value for key, value in spark.items() if key not in ("mini", "frontStill")}, "front": False, "map": {},
+                          "body": [{j: row for j, row in rows.items() if int(j) < 21} for rows in spark["body"]]}
+motion["spark_shoes"] = shoes
+(OUT / "motion/spark_runner-front.png").rename(OUT / "motion/spark_shoes-front.png")
+sheets[sheets.index("spark_runner-front")] = "spark_shoes-front"
+
+# ------------------------------------------------------------------------------------------------ pants, shoes and backs
+INKS = {**art.PAL, **wear.INKS}
+assert not any(art.PAL.get(key) for key in wear.INKS), "a new colour took the letter of another"
+
+
+def without(pack, sides, **look):
+    kept = dict(avatar.a.PACKS[pack])
+    avatar.a.PACKS[pack].update({side: [] for side in sides})
+    try:
+        return compose(pack=pack, **look)
+    finally:
+        avatar.a.PACKS[pack].update(kept)
+
+
+OUTFITS["nothing"] = {"rows": {j: "." * 21 for j in range(15, 26)}, "mini": ["." * 11] * 6}
+OUTFITS["cloth"] = {"rows": {j: "#" * 21 for j in range(15, 26)}, "mini": ["." * 11] * 6}
+#: A top on a bare body, with the straps of a pack where it shows them.
+on_body = lambda top, pack=None: without(pack or "daypack", ["back"] if pack and top not in WORN else ["back", "front"], hair="buzz", head="none", outfit=top)
+NEW_OUTFITS = [name for name in OUTFITS if name not in ("nothing", "cloth")]
+TOPS = avatar.EVERYDAY + avatar.EARNED + ["solstice"] + NEW_OUTFITS
+cape = motion["wind_cape"]["backStill"]
+backs = {app_outfit(top): wear.back_cells(on_body(top), app_outfit(top), art.PAL, cape) for top in TOPS}
+
+
+def table_rows(tops_cells):
+    grid = {}
+    for (j, i), key in tops_cells.items():
+        grid.setdefault(j, ["."] * 21)[i] = key
+    return {str(j): "".join(row) for j, row in sorted(grid.items())}
+
+
+pieces = {
+    "pants": wear.PANTS, "shoes": wear.SHOES, "bare": wear.BARE, "onePiece": wear.ONE_PIECE, "coversPants": wear.COVERS_PANTS, "coversShoes": wear.COVERS_SHOES,
+    "long": wear.LONG, "redrawn": wear.REDRAWN, "own": wear.OWN, "backs": {top: table_rows(found) for top, found in backs.items()},
+    "onBack": {pack: {"row": row, "column": column, "rows": rows} for pack, (row, column, rows) in wear.ON_BACK.items()},
+    "hatBehind": wear.HAT_BEHIND, "onHair": wear.ON_HAIR, "apart": wear.APART,
+    "mini": {"pants": wear.MINI_PANTS, "shoes": wear.MINI_SHOES, "long": wear.MINI_LONG, "redrawn": wear.MINI_REDRAWN},
+}
 
 # ------------------------------------------------------------------------------------------------ the things on their own
 cells, drawn = {}, {}
-icons = {**{snake(n): headpiece(n) for n in HEADWEAR}, **{snake(n): garment(n) for n in OUTFITS if n not in WORN},
+icons = {**{snake(n): headpiece(n) for n in HEADWEAR}, **{snake(n): garment(n) for n in NEW_OUTFITS if n not in WORN},
          **{name: art.on_its_own(piece) for name, (piece, _) in ANIMATED.items()}}
+def item(rows):
+    """Pants or shoes on their own. Pants are four rows high on the body; as a thing they are longer."""
+    grid = [["." if key in "sk" else key for key in row] for row in rows]
+    solid = [[key not in "O." for key in row] for row in grid]
+    for y, row in enumerate(grid):
+        for x in range(21):
+            if row[x] == "." and any(0 <= y + d < len(grid) and solid[y + d][x] for d in (-1, 1)):
+                row[x] = "O"
+    image = polish.picture(grid, {key: value[:3] for key, value in INKS.items() if value})
+    return image.crop(image.getbbox())
+
+
+LONGER = {"swing_skirt": (23, 24, 24, 25), "running_shorts": (24, 25, 25)}
+for name, rows in wear.PANTS.items():
+    legs = [rows[j] for j in LONGER.get(name, (24, 24, 25, 26, 26, 27))]
+    # The waist is as wide as the legs.
+    legs = [row[:5] + "." + row[6:15] + "." + row[16:] if row[4:7] == ".OO" else row for row in legs]
+    icons[name] = item(["." * 21, *legs, "." * 21])
+for name, rows in wear.SHOES.items():
+    icons[name] = item(["." * 21, *(row for _, row in sorted(rows.items())), "." * 21])
 for name, image in icons.items():
     size = max(image.size)
     square = Image.new("RGBA", (size, size))
@@ -175,11 +248,11 @@ for n in range(lanterns.GOAL + 1):
 
 # ------------------------------------------------------------------------------------------------ files for the app
 dump = lambda value: json.dumps(value, separators=(",", ":"), ensure_ascii=False)
-used = set(json.dumps([hairs, approved, outfits, headwear, motion]))
-palette = {key: list(value[:3]) for key, value in art.PAL.items() if value and key in used and key not in "shHkre."}
+used = set(json.dumps([hairs, approved, outfits, headwear, motion, pieces], ensure_ascii=False))
+palette = {key: list(value[:3]) for key, value in {**INKS, **wear.shades}.items() if value and key in used and key not in "shHkre."}
 data = {"palette": palette, "groups": {group: [snake(n) for n in names] for group, names in GROUPS.items()}, "hairs": hairs, "approved": approved,
-        "outfits": outfits, "headwear": headwear}
-head = "// Generated by tools/buildClothesArt.py from design/places/avatar-options and design/places/clothes. Do not edit.\n"
+        "outfits": outfits, "headwear": headwear, "pieces": pieces}
+head = "// Generated by tools/buildClothesArt.py from design/places/avatar-options, design/places/clothes and design/places/characters/wear.py. Do not edit.\n"
 (APP / "src/avatar/clothes.generated.ts").write_text(
     head + f"export const CLOTHES = {dump(data)} as const;\nexport const CLOTHES_MOTION = {dump(motion)} as const;\nexport const CLOTHES_CELLS: Record<string, number> = {dump(cells)};\n"
     f"export const CLOTHES_DRAWN: Record<string, readonly [number, number]> = {dump(drawn)};\n")
@@ -237,10 +310,10 @@ def body(look):
 SKINS, COLOURS = list(c.SKIN), list(c.HAIR_COLOURS)
 heads = ["none", "gold-cap", "straw-hat", "star-beanie", "goggle-cap", "ranger-hat", "ridgeline-hat", "surveyor-visor", "nightfall-hood", "windrunner-hood", "founders-crown", "flower-crown", "headscarf"]
 packs = avatar.PACKS
-clothes = avatar.EVERYDAY + avatar.EARNED + list(OUTFITS)
+clothes = avatar.EVERYDAY + avatar.EARNED + NEW_OUTFITS
 looks = [dict(hair=hair, head=head, outfit=clothes[(n + m) % len(clothes)], pack=packs[(n * 2 + m) % len(packs)])
          for n, hair in enumerate(list(HAIR) + list(APPROVED_BARE)) for m, head in enumerate(heads)]
-looks += [dict(hair=list(HAIR)[(n + m) % len(HAIR)], head="none", outfit=outfit, pack=pack) for n, outfit in enumerate(OUTFITS) for m, pack in enumerate(packs)]
+looks += [dict(hair=list(HAIR)[(n + m) % len(HAIR)], head="none", outfit=outfit, pack=pack) for n, outfit in enumerate(NEW_OUTFITS) for m, pack in enumerate(packs)]
 golden = []
 for n, look in enumerate(looks):
     look.update(base=("masculine", "feminine")[n % 2], skin=SKINS[n % len(SKINS)], hair_colour=COLOURS[n % len(COLOURS)])
@@ -249,13 +322,27 @@ for n, look in enumerate(looks):
                    checksum(hexes(painted(grid, look))), checksum(hexes(painted(small, look)))])
 people = []
 FACES = [(beard, detail, eyes) for beard in polish.BEARDS for detail in (*polish.DETAILS, "glasses") for eyes in polish.EYES]
+MOODS = list(polish.MOUTHS)
 for n, look in enumerate(looks):
     beard, detail, eyes = FACES[n * 7 % len(FACES)]
-    grid, _ = body({**look, "base": "masculine"})  # the face is drawn on the bare layers
-    worn = {"hair": snake(look["hair"]), "head": snake(look["head"]), "outfit": app_outfit(look["outfit"]), "pack": snake(look["pack"]), "base": look["base"],
-            "skin": look["skin"], "hairColour": look["hair_colour"], "eyes": eyes, "facialHair": beard, "detail": detail}
-    drawn = polish.picture(*polish.seam(*polish.polished({"look": worn, "plain": grid, "palette": {key: value[:3] for key, value in colours_of(look).items() if value}})))
-    people.append({"look": worn, "drawn": checksum(hexes(drawn)), **({"rows": hexes(drawn)} if n < 3 else {})})
+    top, pack = app_outfit(look["outfit"]), snake(look["pack"])
+    worn = {"hair": snake(look["hair"]), "head": snake(look["head"]), "outfit": top, "pack": pack, "base": look["base"], "skin": look["skin"], "hairColour": look["hair_colour"],
+            "eyes": eyes, "facialHair": beard, "detail": detail, "face": MOODS[n // 2 % len(MOODS)],
+            # Every third look in what came with the outfit, the others mixed.
+            "pants": list(wear.PANTS)[(n - n // 3) % 6] if n % 3 else wear.own(top, "pants"), "shoes": list(wear.SHOES)[n // 6 % 6] if n % 3 else wear.own(top, "shoes")}
+    palette_of = {**{key: value[:3] for key, value in colours_of(look).items() if value}, **wear.INKS}
+    head = {"hair": look["hair"], "head": look["head"], "base": "masculine"}  # the face is drawn on the bare layers
+    behind = n % 5 == 4
+    if behind:
+        bare = without(look["pack"], ["back", "front"], outfit="nothing", **head)
+        grid = wear.from_behind(bare, worn["hair"], worn["head"], backs[top], top, worn["pants"], worn["shoes"], pack)
+        made = polish.seam(grid, {**polish.colours({"look": worn, "palette": palette_of}), **wear.shades})
+    else:
+        under, over = (without(look["pack"], ["front"], outfit=outfit, **head) for outfit in ("nothing", "cloth"))
+        clothes_on = wear.body(wear.top_cells(on_body(look["outfit"], look["pack"]), top), top, worn["pants"], worn["shoes"])
+        made = polish.seam(*polish.faced(wear.worn(under, over, clothes_on), worn, polish.colours({"look": worn, "palette": palette_of}), worn["face"]))
+    drawn = hexes(polish.picture(*made))
+    people.append({"look": worn, "drawn": checksum(drawn), **({"behind": True} if behind else {}), **({"rows": drawn} if n in (0, 1, 2, 4) else {})})
 (APP / "src/avatar/personGolden.generated.json").write_text(dump(people) + "\n")
 frames = []
 for name, (piece, item) in ANIMATED.items():

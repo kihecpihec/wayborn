@@ -393,8 +393,24 @@ Open: no phone has shown any of this. Check the smoothness of the cape, wings an
 | The new face and the taller body | `avatar/person.ts` puts the layers of `avatar/character.ts` on a body of 21 × 30 pixels. `avatar/spriteUris.ts` makes every picture from it. |
 | The rules, and the drawings the tests compare | `design/places/characters/polish.py`, through `tools/buildClothesArt.py` and `tools/buildAvatarSprites.py` |
 | Clothes that move | The sheets in `assets/clothes/motion` are 4 rows taller. Wings hang from the shoulders, flames burn at the feet. |
-| The Map's marker | `mapGrid` in `avatar/character.ts`, unchanged |
+| The Map's marker | `mapGrid` in `avatar/character.ts`. It shows the chosen pants and shoes in its own size. |
+
+### Separate pieces and faces
+
+[The approved drawings](../design/places/characters/README.md#separate-pieces), with [change 0063](specifications/changes/0063-separate-pieces-and-faces.json). [Evidence](evidence/separate-pieces/README.md).
+
+| What | Where |
+| --- | --- |
+| Shirts, pants, shoes, and everything from behind | `design/places/characters/wear.py` is the source. `tools/buildClothesArt.py` puts it into `avatar/clothes.generated.ts`, and `avatar/person.ts` draws it. |
+| What a tap puts on | `putOn` in `avatar/appearance.ts`. An outfit brings its own pants and shoes, and pants put a shirt back on in place of a dress. In Customize a shirt changes only the shirt. |
+| The tent and the mirror up close | `places/Tent.tsx`, with pictures from `tools/buildCustomizeArt.py` |
+| The twelve faces | `FACES` in `avatar/character.ts`, drawn by `avatar/person.ts` |
+| The server | `202701070001_pieces.sql`: 12 items, pants, shoes and face in the saved look, a trigger that gives every outfit's pieces, and `pieces_view` |
+
+- **Release order.** The migration has to be on the hosted server before the app update, because the app asks `pieces_view`.
+- **Older apps** keep `economy_state`, `progression_view` and `wardrobe_view` and never hear of pieces or faces. Another outfit saved there brings its own pants and shoes. Any other save keeps the pants, shoes and face.
+- **A server without `pieces_view` items** shows no Pants or Shoes tab.
 
 Feet stand where they stood. In scenes, one drawn pixel keeps its size, so people are 4 pixels taller. On stages with little room (Customize previews, sign-out, Settings) they keep their height, so their pixels are a little smaller.
 
-Open: no phone has shown the new characters yet.
+Open: no phone has shown the new characters or the new Customize screens yet. Check scrolling and drawing speed of the tiles, large text on six tabs, VoiceOver and TalkBack on the tiles, and an update from an app that wears an older look.

@@ -77,7 +77,7 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; bridge?: 
       return route.fulfill({ json: answer() });
     });
   const wearing = { ...look("gold_cap", "trail_jacket", "daypack"), updatedAt: Date.now(), backdrop: "sunward", styles: {}, title: null, frame: null, headAt: null, outfitAt: null, packAt: null };
-  await rpc("wardrobe_view", () => ({
+  await rpc("pieces_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: 17_705, level: 19, items: [], inventory: [], appearance: wearing,
     days: { loopkeeper: 19, pathfinder: 36, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: [], pin: null, receipts: [], history: [], unlocks: [], crest: null, unknownLoops: false,

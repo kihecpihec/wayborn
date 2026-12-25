@@ -23,7 +23,7 @@ export function economyApi(accountId: string) {
     wallet: (before?: number) => call<WalletPage>(accountId, "wallet_history", before ? { p_before: before } : {}, v => Array.isArray(v.entries)),
     purchase: (itemId: string, key: string, expectedPrice: number) =>
       call<PurchaseResult>(accountId, "purchase_item", { p_item: itemId, p_key: key, p_expected_price: expectedPrice }),
-    equip: (head: string, outfit: string, pack: string, character?: Character) =>
+    equip: (head: string, outfit: string, pack: string, character?: Omit<Character, "face">) =>
       call<EquipResult>(accountId, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack, p_character: character ?? null }),
     claim: (goalId: string, windowStart: number) =>
       call<ClaimResult>(accountId, "goal_claim", { p_goal: goalId, p_window_start: windowStart }),

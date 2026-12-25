@@ -1951,7 +1951,12 @@
         "\"No hat\", the headscarf, the Trail skirt and all 21 hairstyles are free for everyone. The other new clothes are sold at the prices Ismar approved on 24 December 2026, or are given only by an achievement: Spark runner for the first loop, Wind cape for 50 adventures, Map poncho for 5,000 places and Firefly lantern for 30 collected daily goals. Players who already have the achievement receive the clothes with the update.",
         "Animated clothes move wherever the character stands large, and on the player's own map character while nothing is being recorded. They stand still during an adventure and with Reduce Motion. They never change XP, distance or territory.",
         "An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice.",
-        "Wherever a character is drawn larger than the Map's marker they are 21 by 30 cells and smile. A beard stands out from every skin in every hair colour (contrast at least 1.75), glasses, freckles and rosy cheeks can each be told apart, and no clothes read as skin where they touch it. All saved looks, free options and prices stay as they are, and the Map's marker keeps its size and face."
+        "Wherever a character is drawn larger than the Map's marker they are 21 by 30 cells and smile, until their player picks another face. A beard stands out from every skin in every hair colour (contrast at least 1.75), glasses, freckles and rosy cheeks can each be told apart, and no clothes read as skin where they touch it. All saved looks, free options and prices stay as they are, and the Map's marker keeps its size and face.",
+        "Shirts, pants, shoes and packs are separate pieces and mix freely. A player who owns an outfit owns all of its pieces, however and whenever the outfit came to them; its pieces are never sold alone. The Shop tries an outfit on whole; in Customize a shirt is chosen by itself and the pants and shoes stay. Everyone owns the Khaki pants, the Trail skirt and the Trail boots. Four new pieces are sold in the Shop at the prices Ismar approved on 25 December 2026: Sneakers 80, Jeans 90, Rain boots 100 and Snow boots 120 coins.",
+        "The Meadow dress, the Starlight gown and the Overalls are worn without pants; the pants of the saved look are kept, and picking pants puts a shirt back on. Clothes that reach the ground cover pants or shoes, and Customize says so.",
+        "The update changes no saved look: every player wears the pants and shoes their outfit always had until they pick others. The Map's marker shows the chosen pants and shoes in its own size; under the Map poncho the pants don't show at that size.",
+        "Twelve faces are free for everyone, are saved with the look and are seen by everyone who sees the character large: Smile, Laugh, Happy, Wink, Cheeky, Smirk, Calm, Shy, Surprised, Sleepy, Sad and Angry. Smile is the face of everyone who never picked one. The eyes keep their white, and nothing on the cheeks touches the mouth.",
+        "An app from before the separate pieces is never told about them. A new outfit saved there brings its own pants and shoes; any other save there keeps the pants, shoes and face."
       ],
       "endResult": "Authorized inventory and persistent selected appearance.",
       "dependencies": [
@@ -2046,8 +2051,8 @@
         {
           "id": "COSMETIC-13",
           "given": "A player wearing a hat in Customize",
-          "when": "choose No hat, then another hat, then open Hair",
-          "then": "the player's own hair appears and is the first tile, the hat that came off waits first on the rail, and the hair page shows the head bare while the worn hat lies on the chest",
+          "when": "choose No hat, then open Appearance",
+          "then": "the player's own hair appears and is the first tile, and the mirror of Appearance shows the head bare while the saved hat stays in Equipment",
           "level": "ui"
         },
         {
@@ -2080,8 +2085,8 @@
         },
         {
           "id": "COSMETIC-18",
-          "given": "Every hairstyle, hat, outfit and pack, with every beard, detail, eye colour and skin",
-          "when": "the app draws the character",
+          "given": "Every hairstyle, hat, shirt, pair of pants, pair of shoes and pack, with every face, beard, detail, eye colour and skin",
+          "when": "the app draws the character from the front and from behind",
           "then": "every pixel is that of the approved drawing, 21 by 30 cells with the feet on the ground, and moving clothes fit the same body",
           "level": "domain"
         },
@@ -2098,6 +2103,69 @@
           "when": "the app draws the character",
           "then": "no cloth reads as bare skin where it touches skin, and the Duster coat is deep teal on the character and on the Map",
           "level": "domain"
+        },
+        {
+          "id": "COSMETIC-21",
+          "given": "A player in any outfit from before the separate pieces",
+          "when": "draw them large and on the Map",
+          "then": "they wear the pants and shoes of that outfit, the Map's marker is pixel for pixel the earlier one, and every other pair of pants or shoes looks different while the marker keeps its size, except pants under the Map poncho, which the marker is too small to show",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-22",
+          "given": "The dress, the gown and the overalls",
+          "when": "add any pants",
+          "then": "the character looks the same, and clothes that reach the ground cover the shoes too",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-23",
+          "given": "Any skin, body, beard and detail",
+          "when": "pick each of the twelve faces",
+          "then": "all twelve look different in the round portrait, nothing on the cheeks touches the mouth, and the clothes stay as they are",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-24",
+          "given": "Players who owned outfits before the update, a new player, and a player with coins",
+          "when": "read the pieces, buy an outfit and buy one new piece",
+          "then": "each outfit brings all of its pieces once, everyone has the three free ones, the four new ones cost 80, 90, 100 and 120 coins, a piece of an outfit is not for sale, and an unowned piece changes nothing",
+          "level": "integration"
+        },
+        {
+          "id": "COSMETIC-25",
+          "given": "A saved look with its own pants, shoes and face, and apps from before them",
+          "when": "read and save the look in each older app, first unchanged and then with another outfit",
+          "then": "the older apps see only what they can draw, an unchanged save keeps everything, and another outfit brings its own pants and shoes",
+          "level": "integration"
+        },
+        {
+          "id": "COSMETIC-26",
+          "given": "A player",
+          "when": "save a face, then an unknown one",
+          "then": "the face is saved for free and others see it with the pants and shoes, and an unknown one changes nothing",
+          "level": "integration"
+        },
+        {
+          "id": "COSMETIC-27",
+          "given": "A player with several shirts, pants and shoes in Customize",
+          "when": "pick a piece of each, turn the character around, put on a dress, pick pants again, save and reload",
+          "then": "each choice is only a preview until it is saved, the pack is shown from behind, the dress says it is worn without pants, the pants put the shirt back on, and the saved pieces stay",
+          "level": "ui"
+        },
+        {
+          "id": "COSMETIC-28",
+          "given": "A player in Customize",
+          "when": "open Face and Details, pick a face and glasses, tap the glasses again and save",
+          "then": "twelve faces and every beard are shown on their own face in the mirror, the second tap takes the glasses off, and the saved face stays",
+          "level": "ui"
+        },
+        {
+          "id": "COSMETIC-29",
+          "given": "A player with coins in the Shop",
+          "when": "try on an outfit, then the jeans, and buy the jeans",
+          "then": "an outfit is tried on with its own pants and shoes, the jeans go with everything else they wear, and wearing them after buying changes only the pants",
+          "level": "ui"
         }
       ]
     },

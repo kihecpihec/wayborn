@@ -1,4 +1,4 @@
-// Clothes, hair and no hat (change 0060): the wardrobe, the stall, the map and the firefly lantern at 390 × 844. The account
+// Clothes, hair, no hat (change 0060), separate pieces and faces (0063): the wardrobe, the stall, the map and the firefly lantern at 390 × 844. The account
 // is real; what it owns, wears and earned is answered by the test, so each state is exact. The server's own rules (older
 // apps, prices, who gets what) are in acceptance (progression). PLACES_SHOTS=<folder> also saves one screenshot per state:
 //   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/clothes npx playwright test ui/clothes.spec.ts
@@ -25,10 +25,14 @@ const OLD = [
 ];
 const NEW = [
   item("none", "head", "No hat", 5), item("headscarf", "head", "Headscarf", 12), item("flower_crown", "head", "Flower crown", 25, 100), item("rain_cloud", "head", "Rain cloud", 45, 450, "shop", "It follows you. It means well."),
-  item("ember_crown", "head", "Ember crown", 46, 550, "shop", "Careful, it’s hot!"), item("trail_skirt", "outfit", "Trail skirt", 115), item("breeze_set", "outfit", "Breeze set", 121, 160), item("overalls", "outfit", "Overalls", 122, 180),
+  item("ember_crown", "head", "Ember crown", 46, 550, "shop", "Careful, it’s hot!"), item("trail_skirt", "outfit", "Trail blouse", 115), item("breeze_set", "outfit", "Breeze set", 121, 160), item("overalls", "outfit", "Overalls", 122, 180),
   item("climber", "outfit", "Climber", 125, 200), item("meadow_dress", "outfit", "Meadow dress", 132, 240), item("puffer", "outfit", "Puffer jacket", 134, 260), item("duster", "outfit", "Duster coat", 142, 320),
   item("starlight_gown", "outfit", "Starlight gown", 144, 400), item("galaxy_coat", "outfit", "Galaxy coat", 146, 500, "shop", "Those stars are real."),
   item("spark_runner", "outfit", "Spark runner", 151, null, "achievement"), item("wind_cape", "outfit", "Wind cape", 152, null, "achievement", "The wind knows your name."), item("map_poncho", "outfit", "Map poncho", 153, null, "achievement"),
+  item("khaki_pants", "pants", "Khaki pants", 160), item("jeans", "pants", "Jeans", 161, 90), item("climbing_pants", "pants", "Climbing pants", 162, null, "set"), item("linen_pants", "pants", "Linen pants", 163, null, "set"),
+  item("running_shorts", "pants", "Running shorts", 164, null, "set"), item("swing_skirt", "pants", "Trail skirt", 165),
+  item("trail_boots", "shoes", "Trail boots", 180), item("rain_boots", "shoes", "Rain boots", 181, 100), item("sneakers", "shoes", "Sneakers", 182, 80), item("snow_boots", "shoes", "Snow boots", 183, 120),
+  item("climbing_shoes", "shoes", "Climbing shoes", 184, null, "set"), item("spark_shoes", "shoes", "Spark shoes", 185, null, "set"),
   item("glider_wings", "pack", "Glider wings", 235, 600, "shop", "Flap twice, friend."), item("firefly_lantern", "pack", "Firefly lantern", 241, null, "achievement"),
 ];
 const grant = (seq: number, ref: string): Grant => ({ seq, key: `item:${ref}`, kind: "item", ref, coins: 0, origin: "sync", grantedAt: Date.now() });
@@ -54,7 +58,7 @@ async function start(page: Page, options: { reduceMotion?: boolean; gps?: "forbi
   }) as unknown as ProgressionView["appearance"];
   const inventory = (list: CatalogItem[]) => list.filter(({ id, source }) => source === "starter" || world.owned.includes(id)).map(({ id }) => ({ itemId: id, source: "shop", acquiredAt: Date.now() - DAY }));
   await rpc("economy_state", () => ({ version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: OLD, inventory: inventory(OLD) }));
-  await rpc("wardrobe_view", () => ({
+  await rpc("pieces_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, items: NEW, inventory: inventory(NEW), appearance: appearance(),
     days: { loopkeeper: 19, pathfinder: 12, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: [], pin: null, receipts: world.receipts, history: [], unlocks: [], crest: null, unknownLoops: false,
@@ -94,7 +98,7 @@ async function open(page: Page, path: string, ready: string) {
   await expect(visible(page, ready).first()).toBeVisible({ timeout: 30_000 });
 }
 
-test("COSMETIC-13: the hat comes off, waits on the rail, and the hair is chosen with the head bare", async ({ page }) => {
+test("COSMETIC-13: the hat comes off, their own hair is on its tile, and the mirror shows the head bare", async ({ page }) => {
   const world = await start(page);
   await open(page, "/profile/customize", "customize-screen");
   const customize = visible(page, "customize-screen");
@@ -103,21 +107,20 @@ test("COSMETIC-13: the hat comes off, waits on the rail, and the hair is chosen 
   await shot(page, "head-hat");
   await customize.getByTestId("slot-none").click();
   await expect(customize.getByTestId("slot-none")).toHaveAccessibleName("No hat, Preview");
-  // What came off hangs first, with one more beside it.
-  await expect(customize.locator('[data-testid^="rail-"]').first()).toHaveAttribute("data-testid", "rail-gold_cap");
-  await expect(customize.locator('[data-testid^="rail-"]')).toHaveCount(2);
   await shot(page, "head-none");
   await customize.getByRole("button", { name: "Save appearance" }).click();
   await expect(customize.getByTestId("slot-none")).toHaveAccessibleName("No hat, Equipped");
-  expect(world.calls.findLast(({ name }) => name === "appearance_save")?.body).toMatchObject({ p_appearance: { head: "none", drawn: "clothes" } });
+  expect(world.calls.findLast(({ name }) => name === "appearance_save")?.body).toMatchObject({ p_appearance: { head: "none", drawn: "pieces" } });
 
-  // The straw hat needs the rail to itself.
   world.owned.push("straw_hat");
   world.look.head = "straw_hat";
   await open(page, "/profile/customize", "customize-screen");
   await customize.getByRole("tab", { name: "Appearance" }).click();
   await customize.getByRole("tab", { name: "Hair", exact: true }).click();
-  await expect(customize.getByTestId("on-the-chest")).toBeAttached();
+  // The mirror shows the hair, and the hat stays what they wear.
+  await expect(customize.getByTestId("face-in-the-mirror")).toBeAttached();
+  const mirror = () => customize.getByTestId("face-in-the-mirror").locator("img").first().getAttribute("src");
+  const bare = await mirror();
   await expect(customize.getByTestId("hair-group-textured")).toHaveAttribute("aria-selected", "true");
   await shot(page, "hair");
   await customize.getByTestId("hair-group-protective").click();
@@ -129,14 +132,153 @@ test("COSMETIC-13: the hat comes off, waits on the rail, and the hair is chosen 
   await customize.getByTestId("hair-bob").click();
   await shot(page, "hair-short");
   await customize.getByRole("tab", { name: /^Equipment/ }).click();
-  await expect(customize.getByTestId("on-the-chest")).toHaveCount(0);
+  await expect(customize.getByTestId("slot-straw_hat")).toHaveAccessibleName("Straw hat, Equipped");
   await customize.getByTestId("slot-gold_cap").click();
-  await expect(customize.locator('[data-testid^="rail-"]')).toHaveCount(1);
-  await expect(customize.getByTestId("rail-straw_hat")).toBeAttached();
   await shot(page, "straw-hat");
-  await customize.getByRole("tab", { name: "Outfit" }).click();
-  await customize.getByTestId("slot-trail_skirt").click();
-  await shot(page, "outfit");
+  await customize.getByRole("tab", { name: /^Appearance/ }).click();
+  await customize.getByRole("tab", { name: "Hair, unsaved change" }).click();
+  // Another hat changes nothing in the mirror; the bob does.
+  const bob = await mirror();
+  expect(bob).not.toBe(bare);
+  await customize.getByRole("button", { name: "Reset" }).click();
+  await expect.poll(mirror).toBe(bare);
+});
+
+const WARDROBE = ["ranger", "climber", "meadow_dress", "galaxy_coat", "climbing_pants", "climbing_shoes", "jeans", "rain_boots", "sneakers", "map_tube_pack"];
+test("COSMETIC-27: shirts, pants and shoes are chosen one by one, seen from behind, and a dress is worn without pants", async ({ page }) => {
+  const world = await start(page);
+  world.owned = WARDROBE;
+  Object.assign(world.look, { hair: "crop", facialHair: "beard", skin: "peach" });
+  await open(page, "/profile/customize", "customize-screen");
+  const customize = visible(page, "customize-screen");
+  const pick = (kind: string) => customize.getByRole("tab", { name: new RegExp(`^${kind}(, unsaved change)?$`) }).click();
+  const saves = () => world.calls.filter(({ name }) => name === "appearance_save");
+  await pick("Equipment");
+  await expect(customize.getByLabel("Item type").getByRole("tab")).toHaveText(["Head", "Shirt", "Pants", "Shoes", "Pack"]);
+  await pick("Shirt");
+  await expect(customize.getByTestId("slot-climber")).toHaveAccessibleName("Climbing top, Owned");
+  await customize.getByTestId("slot-climber").click();
+  // Only the shirt changed.
+  await expect(customize.getByRole("tab", { name: "Shirt, unsaved change" })).toBeVisible();
+  await expect(customize.getByRole("tab", { name: "Pants", exact: true })).toBeVisible();
+  await expect(customize.getByRole("tab", { name: "Shoes", exact: true })).toBeVisible();
+  await shot(page, "07-shirt");
+  await pick("Pants");
+  await expect(customize.getByTestId("slot-climbing_pants")).toHaveAccessibleName("Climbing pants, Owned");
+  await customize.getByTestId("slot-jeans").click();
+  await expect(customize.getByTestId("slot-jeans")).toHaveAccessibleName("Jeans, Preview");
+  await expect(customize.getByTestId("slot-khaki_pants")).toHaveAccessibleName("Khaki pants, Equipped");
+  await shot(page, "08-pants");
+  await pick("Shoes");
+  await customize.getByTestId("slot-rain_boots").click();
+  await shot(page, "09-shoes");
+  await expect(customize.getByTestId("from-behind")).toHaveCount(0);
+  await customize.getByTestId("turn-around").click();
+  await expect(customize.getByTestId("from-behind")).toBeAttached();
+  await customize.getByTestId("turn-around").click();
+  await expect(customize.getByTestId("from-behind")).toHaveCount(0);
+  await pick("Pack");
+  await expect(customize.getByTestId("from-behind")).toBeAttached();
+  await customize.getByTestId("slot-map_tube_pack").click();
+  await shot(page, "10-pack");
+  await pick("Shirt");
+  await expect(customize.getByTestId("from-behind")).toHaveCount(0);
+
+  await customize.getByTestId("slot-meadow_dress").click();
+  await pick("Pants");
+  await expect(customize.getByTestId("covered")).toContainText("The dress is worn without pants.");
+  await expect(customize.getByTestId("covered")).toContainText("Pick pants to put your shirt back on.");
+  await expect(customize.getByTestId("slot-jeans")).toHaveAccessibleName("Jeans, Owned");
+  await shot(page, "11-dress");
+  await customize.getByTestId("slot-jeans").click();
+  await expect(customize.getByTestId("covered")).toHaveCount(0);
+  await expect(customize.getByTestId("slot-jeans")).toHaveAccessibleName("Jeans, Preview");
+  await pick("Shirt");
+  await expect(customize.getByTestId("slot-climber")).toHaveAccessibleName("Climbing top, Preview");
+  await customize.getByTestId("slot-galaxy_coat").click();
+  await pick("Shoes");
+  await expect(customize.getByTestId("covered")).toContainText("The coat covers your shoes.");
+  await shot(page, "coat-shoes");
+  await pick("Shirt");
+  await customize.getByTestId("slot-climber").click();
+
+  expect(saves()).toHaveLength(0);
+  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
+  expect(saves()).toHaveLength(1);
+  expect(saves()[0].body).toMatchObject({ p_appearance: { head: "gold_cap", outfit: "climber", pants: "jeans", shoes: "rain_boots", pack: "map_tube_pack", face: "smile", drawn: "pieces" } });
+  await open(page, "/profile/customize", "customize-screen");
+  await pick("Equipment");
+  for (const [kind, piece] of [["Shirt", "climber"], ["Pants", "jeans"], ["Shoes", "rain_boots"], ["Pack", "map_tube_pack"]]) {
+    await pick(kind);
+    await expect(customize.getByTestId(`slot-${piece}`)).toHaveAccessibleName(/, Equipped$/);
+  }
+});
+
+test("COSMETIC-28: twelve faces and every beard on their own face, and a second tap takes the glasses off", async ({ page }) => {
+  const world = await start(page);
+  Object.assign(world.look, { hair: "crop", skin: "peach" });
+  await open(page, "/profile/customize", "customize-screen");
+  const customize = visible(page, "customize-screen");
+  const mirror = () => customize.getByTestId("face-in-the-mirror").locator("img").first().getAttribute("src");
+  await shot(page, "body");
+  await customize.getByRole("tab", { name: "Face", exact: true }).click();
+  const tiles = customize.locator('[data-testid^="face-"][role="button"]');
+  await expect(tiles).toHaveText(["Smile", "Laugh", "Happy", "Wink", "Cheeky", "Smirk", "Calm", "Shy", "Surprised", "Sleepy", "Sad", "Angry"]);
+  expect(new Set(await tiles.locator("img").evaluateAll((all) => all.map((image) => image.getAttribute("src")))).size).toBe(12);
+  await expect(customize.getByTestId("face-smile")).toHaveAttribute("aria-selected", "true");
+  await shot(page, "12-face");
+  const smile = await mirror();
+  await customize.getByTestId("face-angry").click();
+  await expect.poll(mirror).not.toBe(smile);
+  await customize.getByTestId("eyes-green").click();
+  await shot(page, "13-face");
+  await customize.getByRole("tab", { name: "Details", exact: true }).click();
+  await expect(customize.locator('[data-testid^="facial-"]')).toHaveText(["No beard", "Stubble", "Moustache", "Beard"]);
+  await expect(customize.locator('[data-testid^="detail-"]')).toHaveText(["Freckles", "Blush", "Glasses"]);
+  await customize.getByTestId("facial-beard").click();
+  await customize.getByTestId("detail-glasses").click();
+  await expect(customize.getByTestId("detail-glasses")).toHaveAttribute("aria-selected", "true");
+  await shot(page, "14-details");
+  await customize.getByTestId("detail-glasses").click();
+  await expect(customize.getByTestId("detail-glasses")).toHaveAttribute("aria-selected", "false");
+  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
+  expect(world.look).toMatchObject({ face: "angry", eyes: "green", facialHair: "beard", detail: "none" });
+  await open(page, "/profile/customize", "customize-screen");
+  await customize.getByRole("tab", { name: "Face", exact: true }).click();
+  await expect(customize.getByTestId("face-angry")).toHaveAttribute("aria-selected", "true");
+});
+
+test("COSMETIC-29: in the stall an outfit brings its pants and shoes, and jeans go with everything else", async ({ page }) => {
+  const world = await start(page);
+  Object.assign(world.look, { hair: "crop", skin: "peach", pants: "khaki_pants", shoes: "sneakers" });
+  world.owned = ["sneakers"];
+  await open(page, "/profile/shop", "shop-rail");
+  const shop = visible(page, "shop-screen");
+  const mirror = () => shop.getByTestId("in-the-mirror").locator("img").first().getAttribute("src");
+  await expect(shop.getByLabel("Item type").getByRole("tab")).toHaveText(["All", "Head", "Outfit", "Pants", "Shoes", "Pack"]);
+  // What only comes with an outfit is not for sale.
+  await expect(shop.getByTestId("shop-climbing_pants")).toHaveCount(0);
+  const before = await mirror();
+  await shop.getByRole("tab", { name: "Outfit" }).click();
+  await shop.getByTestId("shop-climber").click();
+  await expect.poll(mirror).not.toBe(before);
+  await shot(page, "shop-climber");
+  await shop.getByRole("tab", { name: "Pants" }).click();
+  await shop.getByTestId("shop-jeans").click();
+  await expect(visible(page, "buy-item")).toContainText("Buy for 90 coins");
+  await page.waitForTimeout(1_500);
+  await shot(page, "shop-jeans");
+  await visible(page, "buy-item").click();
+  await visible(page, "save-item").click();
+  await expect(visible(page, "trying-note")).toHaveText("You’re wearing it");
+  expect(world.look).toMatchObject({ outfit: "trail_jacket", pants: "jeans", shoes: "sneakers" });
+  await shop.getByRole("tab", { name: "Shoes" }).click();
+  await shot(page, "shop-shoes");
+  // Part of an outfit: its page says so.
+  await open(page, "/item/climbing_shoes", "item-sheet");
+  await shot(page, "item-piece");
 });
 
 test("COSMETIC-14: the stall sells the clothes among the old things, and they move in the mirror", async ({ page }) => {

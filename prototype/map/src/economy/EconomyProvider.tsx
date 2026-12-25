@@ -244,15 +244,16 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
   );
   const equip = useCallback(
     async (look: Avatar): Promise<EquipResult | null> => {
-      const { base, skin, hair, hairColour, eyes, facialHair, detail } = look;
+      const { base, skin, hair, hairColour, eyes, facialHair, detail, face } = look;
       const character = { base, skin, hair, hairColour, eyes, facialHair, detail };
       if (confirmed.current) {
-        const result = await saveAppearance({ head: look.head, outfit: look.outfit, pack: look.pack, ...character });
+        const result = await saveAppearance({ head: look.head, outfit: look.outfit, pants: look.pants, shoes: look.shoes, pack: look.pack, ...character, face });
         if (!result || result.status === "ok") return result;
         return result.status === "invalid_character" || result.status === "invalid_request"
           ? { status: "invalid_character" }
           : { status: result.status, itemId: result.itemId ?? "" };
       }
+      // A server without progression has no pieces and no faces.
       const result = await api.equip(look.head, look.outfit, look.pack, character);
       if (result) await refresh();
       return result;

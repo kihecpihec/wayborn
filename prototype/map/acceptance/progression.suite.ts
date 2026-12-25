@@ -719,6 +719,118 @@ describe("clothes", () => {
   });
 });
 
+describe("shirts, pants, shoes and faces", () => {
+  const pieces = (p: Player) => rpc(p.client, "pieces_view");
+  const save = (p: Player, appearance: Result) => rpc(p.client, "appearance_save", { p_appearance: { ...appearance, drawn: "pieces" } });
+  const buy = (p: Player, item: string, price: number) =>
+    rpc(p.client, "purchase_item", { p_item: item, p_key: randomUUID(), p_expected_price: price });
+  async function fund(p: Player, coins: number) {
+    await rpc(p.client, "economy_state");
+    assert.ifError((await admin.from("wallets").update({ balance: coins }).eq("user_id", p.id)).error);
+  }
+  const worn = (a: Result) => [a.outfit, a.pants, a.shoes, a.face];
+  const legs = async (p: Player) => (await pieces(p)).inventory.map((i: Result) => i.itemId).filter((id: string) => /_pants|jeans|shorts|swing|_boots|sneakers|_shoes/.test(id)).sort();
+  const FREE = ["khaki_pants", "swing_skirt", "trail_boots"];
+
+  test("everyone has three pieces, four are for sale at their approved prices, and an outfit brings the rest", async () => {
+    const p = await player();
+    const first = await pieces(p);
+    const listed = first.items.filter((i: Result) => ["pants", "shoes"].includes(i.slot));
+    assert.equal(listed.length, 12);
+    assert.deepEqual(Object.fromEntries(listed.filter((i: Result) => i.price !== null).map((i: Result) => [i.name, i.price])),
+      { "Sneakers": 80, "Jeans": 90, "Rain boots": 100, "Snow boots": 120 });
+    assert.deepEqual(await legs(p), FREE);
+    assert.deepEqual(worn(first.appearance), ["trail_jacket", "khaki_pants", "trail_boots", "smile"]);
+
+    await fund(p, 1_000);
+    const denied = await save(p, { pants: "climbing_pants" });
+    assert.deepEqual([denied.status, denied.itemId], ["not_owned", "climbing_pants"]);
+    assert.equal((await save(p, { pants: "trail_boots" })).status, "wrong_slot");
+    assert.equal((await save(p, { shoes: "clogs" })).status, "unknown_item");
+    assert.deepEqual(worn((await pieces(p)).appearance), ["trail_jacket", "khaki_pants", "trail_boots", "smile"]);
+    assert.equal((await buy(p, "climbing_pants", 0)).status, "not_for_sale");
+
+    assert.equal((await buy(p, "climber", 200)).status, "ok");
+    assert.deepEqual(await legs(p), [...FREE, "climbing_pants", "climbing_shoes"].sort());
+    // The Puffer jacket has the same pants: they are there once.
+    assert.equal((await buy(p, "puffer", 260)).status, "ok");
+    assert.equal((await pieces(p)).inventory.filter((i: Result) => i.itemId === "climbing_pants" && i.source === "set").length, 1);
+    assert.equal((await buy(p, "jeans", 90)).status, "ok");
+    assert.equal(await balance(p), 450);
+    assert.deepEqual(worn((await save(p, { outfit: "trail_jacket", pants: "jeans", shoes: "climbing_shoes" })).appearance), ["trail_jacket", "jeans", "climbing_shoes", "smile"]);
+  });
+
+  test("players who had an outfit before the pieces own all of it and look the same", async () => {
+    const p = await player(), other = await player();
+    await fund(p, 1_000);
+    await rpc(other.client, "economy_state");
+    assert.equal((await buy(p, "breeze_set", 160)).status, "ok");
+    // As it was before the migration: the outfit without its pieces.
+    const out = sql(`
+      begin;
+      delete from public.inventory where source = 'set' and user_id = '${p.id}';
+      update public.appearance set outfit = 'breeze_set' where user_id = '${p.id}';
+      ${["insert into public.inventory(user_id, item_id, source, acquired_at)\n  select v.user_id", "update public.appearance a set pants"].map((start) => {
+        // The statements of the migration itself, each run twice.
+        const migration = readFileSync(`${root}/supabase/migrations/202701070001_pieces.sql`, "utf8");
+        const from = migration.indexOf(start);
+        assert.ok(from > 0, start);
+        const statement = migration.slice(from, migration.indexOf(";", from) + 1);
+        return statement + statement;
+      }).join("\n")}
+      select 'owned=' || count(*) from public.inventory where user_id = '${p.id}' and item_id = 'linen_pants' and source = 'set';
+      select 'worn=' || pants || ',' || shoes || ',' || face from public.appearance where user_id = '${p.id}';
+      select 'other=' || pants || ',' || shoes || ',' || (select count(*) from public.inventory where user_id = '${other.id}' and source = 'set') from public.appearance where user_id = '${other.id}';
+      rollback;`);
+    assert.match(out, /owned=1\b/);
+    assert.match(out, /worn=linen_pants,trail_boots,smile/);
+    assert.match(out, /other=khaki_pants,trail_boots,0/);
+  });
+
+  test("an app from before the pieces sees none of them, and only another outfit there changes the pants", async () => {
+    const p = await player();
+    await fund(p, 1_000);
+    for (const [item, price] of [["climber", 200], ["jeans", 90], ["sneakers", 80]] as const) assert.equal((await buy(p, item, price)).status, "ok");
+    const mine = ["trail_jacket", "jeans", "sneakers", "wink"];
+    assert.deepEqual(worn((await save(p, { pants: "jeans", shoes: "sneakers", face: "wink" })).appearance), mine);
+    const state = await rpc(p.client, "economy_state"), old = await view(p), wardrobe = await rpc(p.client, "wardrobe_view");
+    for (const told of [state, old, wardrobe]) {
+      assert.ok(["pants", "shoes", "face"].every((key) => !(key in told.appearance)));
+      assert.ok(!/jeans|sneakers|climbing_|khaki/.test(JSON.stringify(told)), "nothing an older app can't draw");
+    }
+    // Each older app sends back all it knows.
+    const sent = { head: "gold_cap", outfit: "trail_jacket", pack: "daypack", hair: "crop", skin: "tan" };
+    const saves: ((outfit: string) => Promise<Result>)[] = [
+      (outfit) => rpc(p.client, "equip_appearance", { p_head: sent.head, p_outfit: outfit, p_pack: sent.pack, p_character: { hair: sent.hair, skin: sent.skin } }),
+      (outfit) => rpc(p.client, "appearance_save", { p_appearance: { ...sent, outfit } }),
+      (outfit) => rpc(p.client, "appearance_save", { p_appearance: { ...sent, outfit, drawn: "clothes" } }),
+    ];
+    for (const older of saves) {
+      const same = await older("trail_jacket");
+      assert.equal(same.status, "ok");
+      assert.ok(!("pants" in same.appearance));
+      assert.deepEqual(worn((await pieces(p)).appearance), mine);
+    }
+    assert.equal((await saves[2]("climber")).appearance.outfit, "climber");
+    assert.deepEqual(worn((await pieces(p)).appearance), ["climber", "climbing_pants", "climbing_shoes", "wink"]);
+    await saves[2]("trail_jacket");
+    assert.deepEqual(worn((await pieces(p)).appearance), ["trail_jacket", "khaki_pants", "trail_boots", "wink"]);
+  });
+
+  test("twelve faces are free and others see the whole look, and an unknown face changes nothing", async () => {
+    const p = await player(), stranger = await player();
+    for (const face of ["laugh", "happy", "wink", "cheeky", "smirk", "calm", "shy", "surprised", "sleepy", "sad", "angry", "smile", "shy"])
+      assert.equal((await save(p, { face })).appearance.face, face);
+    assert.equal((await save(p, { face: "furious", pants: "swing_skirt" })).status, "invalid_character");
+    assert.deepEqual(worn((await pieces(p)).appearance), ["trail_jacket", "khaki_pants", "trail_boots", "shy"]);
+    assert.equal((await save(p, { pants: "swing_skirt" })).status, "ok");
+    assert.deepEqual(worn((await rpc(stranger.client, "player_profile", { p_name: p.name })).look), ["trail_jacket", "swing_skirt", "trail_boots", "shy"]);
+    assert.equal(await balance(p), 0);
+    const anonymous = createClient(url, status.PUBLISHABLE_KEY, options);
+    assert.ok((await anonymous.rpc("pieces_view")).error);
+  });
+});
+
 describe("receipts, pin and access", () => {
   before(async () => { assert.ifError((await admin.rpc("progression_activate")).error); });
 
