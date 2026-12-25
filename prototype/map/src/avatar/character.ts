@@ -112,6 +112,7 @@ const palette = (character: Character): Record<string, Rgb> => {
     ...(E.palette as unknown as Record<string, Rgb>),
     ...(C.palette as unknown as Record<string, Rgb>),
     s: skin.s as unknown as Rgb, k: skin.k as unknown as Rgb, r: skin.r as unknown as Rgb,
+    lip: (skin.s as unknown as Rgb).map((value, i) => Math.round(value + ([196, 44, 70][i] - value) * 0.75)) as unknown as Rgb,
     h: hair.h as unknown as Rgb, H: hair.H as unknown as Rgb, e: D.eyeColours[character.eyes].e as unknown as Rgb,
   };
 };
@@ -358,5 +359,28 @@ export function mapGrid(avatar: Avatar, frame?: number): Grid {
   };
   if (character.detail !== "none") put(MINI_DETAILS[character.detail], choose[character.detail]());
   if (character.facialHair !== "none") put(MINI_FACIAL_HAIR[character.facialHair], choose[character.facialHair]());
+  if (character.base === "feminine") feminineMini(grid, character.facialHair === "beard");
   return grid;
+}
+/** The feminine body at the marker's size: taller eyes, red lips, and one pixel less on each arm that hair leaves free. */
+function feminineMini(grid: Grid, bearded: boolean) {
+  for (const i of [4, 8]) if (grid[5][i] === "s" && grid[6][i] === "e") grid[5][i] = "e";
+  if (!bearded) grid[7][6] = "lip";
+  for (const j of [8, 9, 10]) {
+    const row = grid[j];
+    const first = row.findIndex((key) => key !== ".");
+    const last = row.findLastIndex((key) => key !== ".");
+    if ([row[first + 1], row[last - 1]].some((key) => key === "h" || key === "H")) continue;
+    const gone = j === 8 ? 1 : 2; // on the shoulders the strap of the pack stays
+    const kept = row.slice(first, last + 1).filter((_, i) => i !== gone && i !== last - first - gone);
+    grid[j] = row.map((_, i) => kept[i - first - 1] ?? ".");
+  }
+  // Hair that ended on the wider shoulders and the hands keep their outline, and none is left where the arms were.
+  const beside = (j: number, i: number) => [grid[j - 1][i], grid[j + 1][i], grid[j][i - 1], grid[j][i + 1]].some((key) => key !== undefined && !"O.".includes(key));
+  for (const j of [8, 9, 10, 11]) {
+    grid[j].forEach((key, i) => {
+      if (key === "." && beside(j, i)) grid[j][i] = "O";
+      else if (key === "O" && (i < 3 || i > 9) && !beside(j, i)) grid[j][i] = ".";
+    });
+  }
 }

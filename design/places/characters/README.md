@@ -55,7 +55,7 @@ How the drawings got here, from Ismar's answers on 25 December:
 - "this just looks creepy", about freckles and blush: they joined the mouth into one wide grin. Now **nothing on the cheeks touches the mouth**, and the smile is small and open. In a beard it shows teeth.
 - "this is a lot better, for the last change make the glasses less ugly and thick": round glasses of thin gold wire. The gold is deeper on light skin and brighter on dark skin, so it always shows.
 
-The feminine body has red lips; without them the two bodies would look the same. Where hair covers the outer cheeks, blush moves one cell in.
+The feminine body has red lips. Since [change 0066](feminine/README.md) it also has its own brows, lashes, chin, shoulders, arms and waist. Where hair covers the outer cheeks, blush moves one cell in.
 
 All twelve faces are in the app, and Customize lets every player choose one.
 

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { CLOTHES_OUTFITS, EARNED_OUTFITS, OUTFITS, PANTS, SHOES, coversPants, coversShoes, isOnePiece, lookKey, normalizeAvatar, putOn, wears } from "./avatar/appearance.ts";
+import { CLOTHES_OUTFITS, EARNED_OUTFITS, EARNED_PACKS, OUTFITS, PACKS, PANTS, SHOES, coversPants, coversShoes, isOnePiece, lookKey, normalizeAvatar, putOn, wears, withChanges } from "./avatar/appearance.ts";
 import { CHARACTER_OPTIONS, FACES, MOTION, characterPalette, composeGrid, contrastRatio, mapGrid, miniGrid, ownPants, ownShoes, type Avatar } from "./avatar/character.ts";
 import { colourDistance, faceGrid, person, portraitGrid, type Person } from "./avatar/person.ts";
 import type { Rgb } from "./avatar/png.ts";
@@ -179,6 +179,110 @@ test("COSMETIC-23: twelve faces differ in the round portrait, nothing touches th
     }
     assert.equal(seen.size, 12, `${base}, ${skin}, ${facialHair}, ${detail}`);
   }
+});
+
+/** The first and the last column that is drawn in a row. */
+const ends = (row: readonly string[]) => { const used = row.flatMap((key, i) => (key === "." ? [] : [i])); return [used[0], used[used.length - 1]]; };
+const drawnAt = (grid: readonly (readonly string[])[], j: number, i: number) => (grid[j]?.[i] ?? ".") !== ".";
+/** Every cell but an outline has something beside it on all four sides, the ground included. */
+function assertOutlined(grid: readonly (readonly string[])[], where: string) {
+  grid.forEach((row, j) => row.forEach((key, i) => {
+    if (key === "." || key === "O") return;
+    for (const [y, x] of [[j, i - 1], [j, i + 1], [j - 1, i], [j + 1, i]]) if (y < grid.length) assert.ok(drawnAt(grid, y, x), `${where}: open at ${j}, ${i}`);
+  }));
+}
+
+test("COSMETIC-30: the feminine body is narrower at the shoulders and arms, from the front, from behind and in moving clothes", () => {
+  for (const outfit of ALL_OUTFITS) for (const [behind, frame] of [[false, undefined], [true, undefined], [false, 1]] as const) {
+    // A buzz cut leaves the shoulders free, and the climbing shoes show under every coat.
+    const [him, her] = (["masculine", "feminine"] as const).map((base) => person(avatar({ base, outfit, hair: "buzz", pants: "jeans", shoes: "climbing_shoes" }), { behind, frame }).grid);
+    const where = `${outfit}${behind ? " from behind" : ""}`;
+    let narrower = 0;
+    for (let j = 16; j < 30; j++) {
+      const [[a, b], [c, d]] = [ends(him[j]), ends(her[j])];
+      assert.ok(c >= a && d <= b, `${where}: wider in row ${j}`);
+      if (c > a && d < b) narrower++;
+    }
+    // Under a cloak or a gown the lower rows keep their width.
+    assert.ok(narrower >= 4, `${where}: ${narrower} rows are narrower`);
+    // The pocket of the Daypack hangs over the first row of the pants.
+    assert.deepEqual(her.slice(behind ? 25 : 24), him.slice(behind ? 25 : 24), `${where}: the legs change`);
+  }
+  // Both arms show beside every pack that leaves them free on the masculine body.
+  for (const pack of [...PACKS, ...EARNED_PACKS]) {
+    const hands = (base: Avatar["base"]) => person(avatar({ base, pack, outfit: "climber", hair: "buzz" }), { behind: true }).grid[21].filter((key) => key === "s").length;
+    if (hands("masculine") >= 2) assert.ok(hands("feminine") >= 2, `${pack} hides the arms`);
+  }
+});
+
+test("COSMETIC-30: the feminine face has level brows, a lash beside each open eye and a narrower chin", () => {
+  for (const skin of CHARACTER_OPTIONS.skin) for (const hairColour of CHARACTER_OPTIONS.hairColour) for (const hair of ["long", "bun"] as const) {
+    const [him, her] = (["masculine", "feminine"] as const).map((base) => person(avatar({ base, skin, hairColour, hair })));
+    const own = her.palette.s;
+    const where = `${hair}, ${skin}, ${hairColour}`;
+    for (const side of [(i: number) => i, (i: number) => 20 - i]) {
+      // Two cells of one colour in one row, right over the two cells of the eye, and nothing dark between them.
+      assert.deepEqual(at(her, 9, side(7)), at(her, 9, side(8)), where);
+      assert.notDeepEqual(at(her, 9, side(7)), own, where);
+      for (const i of [6, 7, 8, 9]) assert.deepEqual(at(her, 10, side(i)), own, `${where}: something slopes over the eye`);
+      assert.ok(contrastRatio(at(her, 9, side(7)), own) < contrastRatio(at(him, 9, side(7)), own), `${where}: the brows are not lighter`);
+      assert.ok(colourDistance(at(her, 11, side(6)), own) >= 12, `${where}: no lash`);
+      assert.deepEqual(at(him, 11, side(6)), own, where);
+      for (const [row, column] of [[14, 6], [15, 7]]) {
+        assert.deepEqual(at(him, row, side(column)), own, where);
+        assert.equal(her.grid[row][side(column)], "O", `${where}: the chin is as wide`);
+      }
+    }
+  }
+  // A beard keeps its shape, and a closed eye has its own line.
+  const jaw = (look: Partial<Avatar>) => person(avatar({ hair: "bun", ...look })).grid.slice(13, 16).map((row) => row.map((key) => (key === "." ? "." : key === "O" ? "O" : "s")).join(""));
+  assert.deepEqual(jaw({ base: "feminine", facialHair: "beard" }), jaw({ base: "masculine", facialHair: "beard" }));
+  for (const [face, left, right] of [["wink", true, false], ["cheeky", false, true], ["sleepy", false, false], ["happy", false, false]] as const) {
+    const drawn = person(avatar({ base: "feminine", hair: "long", face }));
+    assert.deepEqual([11, 11].map((row, n) => drawn.grid[row][n ? 14 : 6] !== "s"), [left, right], face);
+  }
+});
+
+test("COSMETIC-30: no part of the feminine character loses its outline, large and on the Map", () => {
+  for (const hair of CHARACTER_OPTIONS.hair) for (const [n, outfit] of ALL_OUTFITS.entries()) {
+    const look = avatar({ hair, outfit, pants: PANTS[n % PANTS.length], shoes: SHOES[n % SHOES.length] });
+    for (const [kind, draw] of [["front", (one: Avatar) => person(one).grid], ["behind", (one: Avatar) => person(one, { behind: true }).grid], ["Map", (one: Avatar) => mapGrid(one)]] as const) {
+      const open = (one: Avatar) => { try { assertOutlined(draw(one), kind); return ""; } catch (error) { return (error as Error).message; } };
+      // Some hair and gowns reach the edge of the picture on both bodies.
+      if (!open({ ...look, base: "masculine" })) assert.equal(open({ ...look, base: "feminine" }), "", `${hair}, ${outfit}`);
+    }
+  }
+});
+
+test("COSMETIC-30: on the Map the bodies differ in the eyes, the lips and the arms, on the same spot", () => {
+  for (const skin of CHARACTER_OPTIONS.skin) for (const outfit of ALL_OUTFITS) {
+    const [him, her] = (["masculine", "feminine"] as const).map((base) => avatar({ base, skin, outfit, hair: "buzz" }));
+    const [small, hers] = [mapGrid(him), mapGrid(her)];
+    const palette = characterPalette(her);
+    assert.deepEqual([hers.length, hers[0].length], [15, 13]);
+    assert.deepEqual(hers.slice(12), small.slice(12), `${outfit}: the feet stay where they are`);
+    assert.deepEqual([hers[5][4], hers[5][8], hers[6][4], hers[6][8]], ["e", "e", "e", "e"], outfit);
+    assert.equal(small[5][4], "s");
+    assert.ok(colourDistance(palette[hers[7][6]], palette.s) >= 20, `${skin}: the lips vanish`);
+    let narrower = 0;
+    for (const j of [8, 9, 10]) {
+      const [[a, b], [c, d]] = [ends(small[j]), ends(hers[j])];
+      assert.ok(c >= a && d <= b, `${outfit}: wider in row ${j}`);
+      if (c === a + 1 && d === b - 1) narrower++;
+    }
+    assert.ok(narrower >= 2, `${outfit}: ${narrower} rows are narrower`);
+  }
+});
+
+test("COSMETIC-31: Feminine brings long hair only in place of the hair everyone starts with", () => {
+  const saved = avatar({ hair: "crop" });
+  assert.equal(withChanges(saved, { base: "feminine" }).hair, "long");
+  assert.equal(withChanges(saved, { base: "masculine" }).hair, "crop");
+  assert.equal(withChanges(saved, {}).hair, "crop");
+  assert.equal(withChanges(saved, { base: "feminine", hair: "crop" }).hair, "crop", "picked in this visit");
+  assert.equal(withChanges(saved, { base: "feminine", hair: "locs" }).hair, "locs");
+  assert.equal(withChanges(avatar({ hair: "bob" }), { base: "feminine" }).hair, "bob");
+  assert.equal(withChanges(avatar({ base: "feminine", hair: "crop" }), { skin: "deep" }).hair, "crop", "a saved feminine look keeps its crop");
 });
 
 test("COSMETIC-29: an outfit is put on with what was made for it, a single piece alone", () => {

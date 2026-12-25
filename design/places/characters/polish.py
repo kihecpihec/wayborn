@@ -53,7 +53,7 @@ def colours(entry):
     p["Ha"] = mix(hair, (16, 10, 18), .30)                       # the lower edge of the hair
     p["Be"] = until(hair, skin, 1.75)                            # a beard: the hair, dark enough for this skin
     p["Bh"] = mix(p["Be"], p["H"], .45)                          # its light
-    p["Br"] = mix(p["Be"], skin, .3)                             # brows
+    p["Br"] = mix(p["Be"], skin, .55 if look["base"] == "feminine" else .3)   # brows
     p["St"] = mix(skin, p["Be"], .38)                            # stubble is one even shadow
     around = {"beard": p["Be"], "stubble": p["St"]}.get(look["facialHair"], skin)
     full = mix(skin, (214, 84, 84), .5) if look["facialHair"] == "beard" else mix(skin, (196, 44, 70), .85) if look["base"] == "feminine" else mix(skin, (150, 42, 48), .74)
@@ -62,6 +62,7 @@ def colours(entry):
     p["Li"] = mix(skin, (190, 34, 62), .9)                       # red lips
     p["Bw"] = mix(hair, p["O"], .55) if lum(skin) > .12 else (16, 8, 12)                             # angry brows and a closed eye
     p["Bc"] = mix(skin, p["Bw"], .55)                            # the soft ends of a closed eye
+    p["La"] = mix(skin, (18, 10, 14), .5)                        # a lash beside a bare ear
     p["Fr"] = mix(skin, (150, 70, 40), .4) if lum(skin) > .2 else mix(skin, (20, 8, 8), .55)
     p["Bl"] = mix(skin, (236, 92, 100), .45)
     p["r"] = mix(skin, p["r"], .4)                               # the shadow beside the ear, soft enough not to join the cheeks
@@ -185,11 +186,58 @@ def faced(grid, look, p, mood="smile"):
             for i in (7, 8, 12, 13): grid[j][i] = "Gs" if grid[j][i] == "s" else grid[j][i]
     if mood == "angry":
         for j, i in ANGRY: grid[j][i] = "Bw"
+    if look["base"] == "feminine": soften(grid, look, mood)
     # Hair gets a darker lower edge, so its shape reads.
     for j in range(0, len(grid) - 1):
         for i in range(W):
             if grid[j][i] == "h" and grid[j + 1][i] == "O" and j < 26: grid[j][i] = "Ha"
     return grid, p
+
+
+#: Skin, and what may lie on it at the jaw.
+JAW = ("s", "k", "r", "St", "Fr", "Bl")
+
+
+def soften(grid, look, mood):
+    """The feminine face, approved on 25 December 2026: a lash beside each open eye and a narrower chin."""
+    for side in (1, -1):
+        at = lambda i: i if side == 1 else W - 1 - i
+        if mood != "angry" and grid[11][at(7)] in ("w", "e", "Ed") and grid[11][at(6)] == "s":
+            # Beside a bare ear a full lash would run into the outline of the face.
+            grid[11][at(6)] = "La" if grid[11][at(4)] in ("s", "r") else "Bw"
+        if look["facialHair"] == "beard": continue
+        for j, i in ((14, 6), (15, 7)):
+            if grid[j][at(i)] in JAW: grid[j][at(i)] = "O"
+        for j in (14, 15):                                       # the outline that nothing is left beside
+            for i in range(W // 2):
+                if grid[j][at(i)] == ".": continue
+                beside = [grid[y][at(x)] for y, x in ((j, i - 1), (j, i + 1), (j - 1, i), (j + 1, i)) if x >= 0]
+                if grid[j][at(i)] != "O" or any(c not in "O." for c in beside): break
+                grid[j][at(i)] = "."
+
+
+def fitted(grid):
+    """The clothes on the feminine body: one column less on each arm, and a waist. From the front and from behind."""
+    for j in range(16, 24):
+        row = grid[j]; used = [i for i in range(W) if row[i] != "."]
+        if not used or used[0] > 6: continue
+        first, last, gone = used[0], used[-1], 1 if j < 18 else 2    # above the arms the strap of the pack stays
+        if row[first] == "O" and last == W - 2 - first: last += 1; row[last] = "O"   # the Trail jacket's open right sleeve
+        grid[j] = [*["."] * (first + 1), *row[first:first + gone], *row[first + gone + 1:last - gone], *row[last - gone + 1:last + 1], *["."] * (W - last)]
+    for j in (20, 21, 22):
+        row = grid[j]
+        if row[4] == "." and row[6] != "." and "O" not in (row[7], row[8], row[12], row[13]): row[7] = row[13] = "O"
+    for j in range(16, 24):                                      # a hem that is wider than the row above it stays outlined
+        for i in range(W):
+            if grid[j][i] == "." and grid[j + 1][i] not in "O.": grid[j][i] = "O"
+    return grid
+
+
+def closed(grid):
+    """What lay beside the wider arms, such as hair, gets an outline where they were."""
+    colour = lambda j, i: 0 <= i < W and grid[j][i] not in "O."
+    for j, i in [(j, i) for j in range(16, 24) for i in range(W) if grid[j][i] == "." and (colour(j - 1, i) or colour(j + 1, i) or colour(j, i - 1) or colour(j, i + 1))]: grid[j][i] = "O"
+    return grid
 
 
 def seam(grid, p):

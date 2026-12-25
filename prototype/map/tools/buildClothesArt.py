@@ -335,19 +335,20 @@ for n, look in enumerate(looks):
     behind = n % 5 == 4
     if behind:
         bare = without(look["pack"], ["back", "front"], outfit="nothing", **head)
-        grid = wear.from_behind(bare, worn["hair"], worn["head"], backs[top], top, worn["pants"], worn["shoes"], pack)
+        grid = wear.from_behind(bare, worn["hair"], worn["head"], backs[top], top, worn["pants"], worn["shoes"], pack, look["base"] == "feminine")
         made = polish.seam(grid, {**polish.colours({"look": worn, "palette": palette_of}), **wear.shades})
     else:
         under, over = (without(look["pack"], ["front"], outfit=outfit, **head) for outfit in ("nothing", "cloth"))
         clothes_on = wear.body(wear.top_cells(on_body(look["outfit"], look["pack"]), top), top, worn["pants"], worn["shoes"])
-        made = polish.seam(*polish.faced(wear.worn(under, over, clothes_on), worn, polish.colours({"look": worn, "palette": palette_of}), worn["face"]))
+        dressed = polish.closed(wear.worn(under, over, polish.fitted(clothes_on))) if look["base"] == "feminine" else wear.worn(under, over, clothes_on)
+        made = polish.seam(*polish.faced(dressed, worn, polish.colours({"look": worn, "palette": palette_of}), worn["face"]))
     drawn = hexes(polish.picture(*made))
     people.append({"look": worn, "drawn": checksum(drawn), **({"behind": True} if behind else {}), **({"rows": drawn} if n in (0, 1, 2, 4) else {})})
 (APP / "src/avatar/personGolden.generated.json").write_text(dump(people) + "\n")
 frames = []
 for name, (piece, item) in ANIMATED.items():
     look = item["look"]
-    worn = [snake(look["hair"]), "none", app_outfit(look.get("outfit", "trail-jacket")), look.get("base", "feminine"), look["skin"], look["hair_colour"]]
+    worn = [snake(look["hair"]), "none", app_outfit(look.get("outfit", "trail-jacket")), "masculine", look["skin"], look["hair_colour"]]
     for k in range(art.count(piece)):
         frames.append([name, k, *worn, checksum(hexes(art.map_frame(piece, k)))])
 (APP / "src/avatar/clothesGolden.generated.json").write_text(dump({"looks": golden, "map": frames}) + "\n")

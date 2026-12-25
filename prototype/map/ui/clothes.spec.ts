@@ -250,6 +250,76 @@ test("COSMETIC-28: twelve faces and every beard on their own face, and a second 
   await expect(customize.getByTestId("face-angry")).toHaveAttribute("aria-selected", "true");
 });
 
+test("COSMETIC-31: both bodies are pictures of the player, who stands in the tent, and Feminine brings long hair only over the starting hair", async ({ page }) => {
+  const world = await start(page);
+  Object.assign(world.look, { hair: "crop", skin: "peach" });
+  await open(page, "/profile/customize", "customize-screen");
+  const customize = visible(page, "customize-screen");
+  const part = (name: string) => customize.getByRole("tab", { name: new RegExp(`^${name}(, unsaved change)?$`) }).click();
+  const [masculine, feminine] = [customize.getByTestId("base-masculine"), customize.getByTestId("base-feminine")];
+  const picture = (tile: typeof masculine) => tile.locator("img").first().getAttribute("src");
+  await expect(masculine).toHaveAttribute("aria-selected", "true");
+  await expect(masculine).toHaveAccessibleName("Masculine");
+  await expect(feminine).toHaveAccessibleName("Feminine");
+  const before = [await picture(masculine), await picture(feminine)];
+  expect(before[0]).not.toBe(before[1]);
+  // The whole character, not the mirror, and they can turn around.
+  await expect(customize.getByTestId("face-in-the-mirror")).toHaveCount(0);
+  // Everything fits without scrolling.
+  expect(await customize.evaluate((root) => [...root.querySelectorAll("*")].some((node) => /auto|scroll/.test(getComputedStyle(node).overflowY) && node.scrollHeight > node.clientHeight))).toBe(false);
+  await shot(page, "body-masculine");
+  await customize.getByTestId("turn-around").click();
+  await expect(customize.getByTestId("from-behind")).toBeAttached();
+  await shot(page, "body-behind");
+  await part("Face");
+  await expect(customize.getByTestId("face-in-the-mirror")).toBeAttached();
+  await expect(customize.getByTestId("turn-around")).toHaveCount(0);
+  await part("Body");
+  await expect(customize.getByTestId("from-behind")).toHaveCount(0);
+  // The pictures follow the skin.
+  await customize.getByTestId("skin-brown").click();
+  await expect.poll(() => picture(feminine)).not.toBe(before[1]);
+  await customize.getByTestId("skin-peach").click();
+  await expect.poll(() => picture(feminine)).toBe(before[1]);
+
+  const hair = async (id: string) => {
+    await part("Hair");
+    await expect(customize.getByTestId(`hair-${id}`)).toHaveAttribute("aria-selected", "true");
+    await part("Body");
+  };
+  await feminine.click();
+  await expect(feminine).toHaveAttribute("aria-selected", "true");
+  await shot(page, "body-feminine");
+  await hair("long");
+  await masculine.click();
+  await hair("crop");
+  // Their own choice stays on either body.
+  await part("Hair");
+  await customize.getByTestId("hair-group-tied").click();
+  await customize.getByTestId("hair-bun").click();
+  await part("Body");
+  await feminine.click();
+  await hair("bun");
+  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
+  expect(world.look).toMatchObject({ base: "feminine", hair: "bun", skin: "peach" });
+  await open(page, "/profile/customize", "customize-screen");
+  await expect(feminine).toHaveAttribute("aria-selected", "true");
+  await hair("bun");
+
+  // Any other saved hair stays, and the long hair is saved with the body.
+  Object.assign(world.look, { base: "masculine", hair: "coils" });
+  await open(page, "/profile/customize", "customize-screen");
+  await feminine.click();
+  await hair("coils");
+  Object.assign(world.look, { base: "masculine", hair: "crop" });
+  await open(page, "/profile/customize", "customize-screen");
+  await feminine.click();
+  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
+  expect(world.look).toMatchObject({ base: "feminine", hair: "long" });
+});
+
 test("COSMETIC-29: in the stall an outfit brings its pants and shoes, and jeans go with everything else", async ({ page }) => {
   const world = await start(page);
   Object.assign(world.look, { hair: "crop", skin: "peach", pants: "khaki_pants", shoes: "sneakers" });

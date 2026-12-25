@@ -274,7 +274,7 @@
       ]
     },
     "COSMETIC": {
-      "digest": "3f54de4efa273ba5a5618e2a4a1f0bb9f1725dde9e68f3a844b11c84b0ffce00",
+      "digest": "b72a4534e32587476c9dd0e290d4a01c763d09cd62ac3dde9a23c3489725a397",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
@@ -305,7 +305,9 @@
         "COSMETIC-26",
         "COSMETIC-27",
         "COSMETIC-28",
-        "COSMETIC-29"
+        "COSMETIC-29",
+        "COSMETIC-30",
+        "COSMETIC-31"
       ]
     },
     "CHEST": {

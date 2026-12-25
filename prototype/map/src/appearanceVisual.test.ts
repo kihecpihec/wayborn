@@ -57,6 +57,11 @@ test("the map sprite keeps the shipped size, outline and anchor; only the face r
       for (let j = 0; j < 15; j++) {
         for (let i = 0; i < 13; i++) {
           // Transparency and outline never move: the sprite is not enlarged and the map anchor is unchanged.
+          if (base === "feminine" && j > 7 && j < 12) {
+            // Her arms are narrower, down to the edge under the hands (COSMETIC-30), and nothing is wider.
+            assert.ok(drawn[j][i] === "." || bare[j][i] !== ".", `${head} ${j},${i} is wider`);
+            continue;
+          }
           assert.equal(drawn[j][i] === "." , bare[j][i] === ".", `${head} ${j},${i}`);
           assert.equal(drawn[j][i] === "O", bare[j][i] === "O", `${head} ${j},${i}`);
           if (j < 5 || j > 8) assert.equal(drawn[j][i], bare[j][i], `${head} ${j},${i} outside the face`);

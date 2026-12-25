@@ -5,7 +5,7 @@ A top keeps the pixels of the outfit it comes from; its lowest rows give way to 
 The layers of the head, the hair and the packs come from polish.py's 21 x 26 sprite, in two parts: what lies behind the
 clothes and what lies in front of them.
 """
-from polish import NEW, ON_BACK, W, mix, tall
+from polish import NEW, ON_BACK, W, closed, fitted, mix, tall
 
 #: New colours: jeans, their shade, the sole and the leather of the Trail boots.
 INKS = {"E": (76, 108, 156), "I": (52, 76, 118), "Q": (52, 40, 44), "R": (112, 70, 50)}
@@ -186,13 +186,26 @@ def hair_behind(sprite, hair, head):
     return grid
 
 
-def from_behind(sprite, hair, head, cells, top, pants, shoes, pack):
+def slim(art, col):
+    """A pack as wide as the shoulders would hide the feminine arms, so it loses the column beside each edge. What is wider, like a bedroll, keeps its width, and the pack below it keeps its rails and loses the column after them."""
+    a, b = 5 - col, 15 - col
+    if a < 0 or b >= len(art[0]): return art
+    whole = a == 0 and len(art[0]) == 11
+    k = 1 if whole else 2
+    width = lambda r: [i for i, c in enumerate(r) if c != "."]
+    return [r[:a] + "." + r[a:a + k] + r[a + k + 1:b - k] + r[b - k + 1:b + 1] + "." + r[b + 1:] if whole or (width(r) and (width(r)[0], width(r)[-1]) == (a, b)) else r for r in art]
+
+
+def from_behind(sprite, hair, head, cells, top, pants, shoes, pack, feminine=False):
     grid = hair_behind(sprite, hair, head); clothes = body(cells, top, pants, shoes)
+    if feminine: clothes = fitted(clothes)
     for j in range(16, NEW):
         for i in range(W):
             if clothes[j][i] != "." and grid[j][i] in ".O" : grid[j][i] = clothes[j][i]
+    if feminine: closed(grid)
     if not any(grid[15][i] in ("h", "Ha") for i in range(8, 13)): grid[15] = [c if c not in "sk" or not 5 < i < 15 else "s" for i, c in enumerate(grid[15])]
     row, col, art = ON_BACK.get(pack, ON_BACK["daypack"])
+    if feminine: art = slim(art, col)
     for j, r in enumerate(art):
         drawn = [i for i, c in enumerate(r) if c != "."]
         for i in drawn:
