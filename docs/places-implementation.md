@@ -216,6 +216,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | The country, a season, its start, its reset, contributions and results | The mountain, as before: `competition/Frontier.tsx`, `scoreboard/SeasonStartScreen.tsx`, `scoreboard/StandingPeek.tsx` |
 
 - **Your season** needs one new read, `frontier_season_places` in `202701070001_season_places.sql`. It returns only the asking player's own places in finished rounds. If it fails, finished rounds show a check.
+- **He is never quite still.** `scoreboard/Idle.tsx` holds a part of him with everything on it, also the engraved words, which lie in another layer. All parts read one native clock of 12 seconds, so nothing drifts apart and React doesn't draw again. It stops with Reduce Motion, during an adventure and off screen.
 - **He wakes up** once per place each time the app starts. While he waits for the answer he is already there, without hands.
 - **Passing somebody and moving up a league** play once. The phone keeps the round, the league and the place it showed last for each account (`scoreboard/shownLeague.ts`), so the first visit after this update plays neither.
 - **Coins, scoring, places, leagues, seasons and who may see whom** did not change. The coins still go to the first three in walk, run and cycle and the first three guilds.

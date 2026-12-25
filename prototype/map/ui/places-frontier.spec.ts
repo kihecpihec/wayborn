@@ -541,39 +541,48 @@ test("Moving up a league breaks the old shell once; a lower league is just shown
   await expect(visible(page, "league-promoted")).toHaveCount(0);
 });
 
-test("He wakes up once and then only blinks; with Reduce Motion he stands still", async ({ browser }) => {
+test("He wakes up once and then always moves a little; with Reduce Motion he stands still", async ({ browser }) => {
   test.setTimeout(180_000);
-  const frames = async (reduceMotion: boolean) => {
+  const watch = async (reduceMotion: boolean) => {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
     try {
       const page = await context.newPage();
       await start(page, { reduceMotion });
       await open(page, "/frontier", "standings-own");
-      // His head and both hands.
-      const clip = { x: 0, y: 110, width, height: 440 };
-      const look = async () => {
-        const seen = new Set<string>();
-        for (let i = 0; i < 12; i += 1) {
-          seen.add((await page.screenshot({ clip })).toString("base64"));
-          await page.waitForTimeout(150);
+      // The names are cut into his forehead and his hands, so where they are is where he is. Hidden: he hasn't lifted them yet.
+      const look = (samples: number) => page.evaluate(async ({ names, samples }) => {
+        const seen: { x: number; y: number; shown: boolean }[][] = names.map(() => []);
+        for (let i = 0; i < samples; i += 1) {
+          names.forEach((name, part) => {
+            const words = [...document.querySelectorAll(`[aria-label="${name}"]`)].find((node) => node.getBoundingClientRect().width)!;
+            let shown = true;
+            for (let node: Element | null = words; node; node = node.parentElement) shown &&= Number(getComputedStyle(node).opacity) > 0.5;
+            const { x, y } = words.getBoundingClientRect();
+            seen[part].push({ x, y, shown });
+          });
+          await new Promise((resolve) => setTimeout(resolve, 100));
         }
-        return seen.size;
-      };
-      const first = await look();
-      await page.waitForTimeout(1_500);
+        return seen;
+      }, { names: ["1, Maja, 84 points", "2, Luka, 71 points", "3, Tine, 66 points"], samples });
+      const first = (await look(1)).map(([{ shown }]) => shown);
+      await page.waitForTimeout(3_000);
+      const [head, left, right] = await look(65);
+      const reach = (part: { x: number; y: number }[], axis: "x" | "y") => Math.max(...part.map((at) => at[axis])) - Math.min(...part.map((at) => at[axis]));
       await go(page, "Slovenia");
-      await expect(visible(page, "standings-own")).toBeVisible();
+      await expect(visible(page, "standings-area")).toContainText("Slovenia");
       await go(page, "Maribor");
-      await expect(visible(page, "standings-own")).toBeVisible();
-      await page.waitForTimeout(1_000);
-      return [first, await look()];
+      await expect(frontier(page).getByLabel("2, Luka, 71 points", { exact: true })).toHaveCount(1);
+      return { first, again: (await look(1)).map(([{ shown }]) => shown), sideways: [head, left, right].map((part) => reach(part, "x")), upright: [head, left, right].map((part) => reach(part, "y")) };
     } finally {
       await context.close();
     }
   };
-  const [still] = await frames(true);
-  expect(still).toBeLessThanOrEqual(2);
-  const [waking, awake] = await frames(false);
-  expect(waking).toBeGreaterThan(5);
-  expect(awake).toBeLessThan(waking);
+  const still = await watch(true);
+  expect(still).toEqual({ first: [true, true, true], again: [true, true, true], sideways: [0, 0, 0], upright: [0, 0, 0] });
+  const alive = await watch(false);
+  expect(alive.first).toContain(false);
+  expect(alive.again).toEqual([true, true, true]);
+  // His head goes from side to side, his hands up and down, and never far.
+  const small = (reach: number) => reach > 5 && reach <= 9.1;
+  expect([alive.sideways.map(small), alive.upright.map(small)]).toEqual([[true, false, false], [false, true, true]]);
 });

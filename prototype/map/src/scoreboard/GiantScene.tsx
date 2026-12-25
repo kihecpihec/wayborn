@@ -17,6 +17,7 @@ import {
 } from "./giant";
 import { giants, pieces, shells } from "./giantArt";
 import { SHARDS, SHELL } from "./giantArt.generated";
+import { Idle } from "./Idle";
 import { leagueTier, type LeagueTierId } from "./leagueTier";
 
 /** Points of a drawn pixel in the frame. */
@@ -123,12 +124,14 @@ function Board({ giant, players, arrival, asleep }: { giant: GiantId; players: r
   return (
     <>
       <Layer source={giants[giant].shoulders} x={0} y={154} width={WIDE} height={32} />
-      <Head giant={giant} metal="gold" top={102} face={settled && players && blinks(beat) ? "asleep" : pose.face} />
-      {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={86} width={18} height={20} /> : null}
-      {pose.left === null ? null : <Shift y={pose.left}><Arm giant={giant} side="left" x={HANDS.board.left} palm={left} />{person(second, HANDS.board.left, left, 1)}</Shift>}
-      {pose.right === null ? null : <Shift y={pose.right}><Arm giant={giant} side="right" x={HANDS.board.right} palm={right} />{person(third, HANDS.board.right, right, 2)}</Shift>}
-      {pose.first === null ? null : <Shift y={pose.first}>{person(first, MIDDLE, 102, 0)}</Shift>}
-      {pose.crown === null || !first ? null : <Shift y={pose.crown}><Layer source={pieces.crown} x={60} y={36} width={10} height={5} /></Shift>}
+      <Idle part="head">
+        <Head giant={giant} metal="gold" top={102} face={settled && players && blinks(beat) ? "asleep" : pose.face} />
+        {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={86} width={18} height={20} /> : null}
+      </Idle>
+      {pose.left === null ? null : <Idle part="left"><Shift y={pose.left}><Arm giant={giant} side="left" x={HANDS.board.left} palm={left} />{person(second, HANDS.board.left, left, 1)}</Shift></Idle>}
+      {pose.right === null ? null : <Idle part="right"><Shift y={pose.right}><Arm giant={giant} side="right" x={HANDS.board.right} palm={right} />{person(third, HANDS.board.right, right, 2)}</Shift></Idle>}
+      {pose.first === null ? null : <Idle part="head"><Shift y={pose.first}>{person(first, MIDDLE, 102, 0)}</Shift></Idle>}
+      {pose.crown === null || !first ? null : <Idle part="head"><Shift y={pose.crown}><Layer source={pieces.crown} x={60} y={36} width={10} height={5} /></Shift></Idle>}
       <Floor giant={giant} rows={ROWS.board} />
     </>
   );
@@ -143,10 +146,12 @@ function Rest({ giant, asleep }: { giant: GiantId; asleep: boolean }) {
   return (
     <>
       <Layer source={giants[giant].shoulders} x={0} y={126} width={WIDE} height={isLeague(giant) ? 38 : 32} />
-      <Head giant={giant} metal={isLeague(giant) ? null : "gold"} top={72} face={asleep || blinks(beat) ? "asleep" : "awake"} />
-      {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={56} width={18} height={20} /> : null}
-      <Arm giant={giant} side="left" x={HANDS.board.left} palm={PALMS.rest.left} />
-      <Arm giant={giant} side="right" x={HANDS.board.right} palm={PALMS.rest.right} />
+      <Idle part="head">
+        <Head giant={giant} metal={isLeague(giant) ? null : "gold"} top={72} face={asleep || blinks(beat) ? "asleep" : "awake"} />
+        {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={56} width={18} height={20} /> : null}
+      </Idle>
+      <Idle part="left"><Arm giant={giant} side="left" x={HANDS.board.left} palm={PALMS.rest.left} /></Idle>
+      <Idle part="right"><Arm giant={giant} side="right" x={HANDS.board.right} palm={PALMS.rest.right} /></Idle>
       <Floor giant={giant} rows={ROWS.rest} />
     </>
   );
@@ -163,10 +168,12 @@ function Alone({ giant, held, place }: { giant: GiantId; held: Held; place: numb
   return (
     <>
       <Layer source={giants[giant].shoulders} x={0} y={142} width={WIDE} height={isLeague(giant) ? 38 : 32} />
-      <Head giant={giant} metal={isLeague(giant) || !place ? null : METALS[place - 1]} top={96} face={moving && blinks(beat) ? "asleep" : "up"} />
-      {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={80} width={18} height={20} /> : null}
-      {drawn(held) ? <Person held={held} x={MIDDLE} palm={96} order={0} beat={beat} moving={moving} /> : null}
-      {place === 1 ? <Layer source={pieces.crown} x={60} y={30} width={10} height={5} /> : null}
+      <Idle part="head">
+        <Head giant={giant} metal={isLeague(giant) || !place ? null : METALS[place - 1]} top={96} face={moving && blinks(beat) ? "asleep" : "up"} />
+        {giant === "maribor" ? <Layer source={pieces.tree} x={80} y={80} width={18} height={20} /> : null}
+        {drawn(held) ? <Person held={held} x={MIDDLE} palm={96} order={0} beat={beat} moving={moving} /> : null}
+        {place === 1 ? <Layer source={pieces.crown} x={60} y={30} width={10} height={5} /> : null}
+      </Idle>
       <Floor giant={giant} rows={ROWS.rest} />
     </>
   );
@@ -190,15 +197,17 @@ function DuelScene({ tier, me, other, ahead, passed }: { tier: LeagueTierId; me:
   return (
     <>
       <Layer source={giants[tier].shoulders} x={0} y={120} width={WIDE} height={38} />
-      <Sheet source={giants[tier].duel!} frame={settled && blinks(beat) ? 0 : { ahead: 1, left: 2, right: 3 }[look]} columns={4} frames={4} size={DUEL} cell={cell} left={DUEL.left * cell} top={(50 - DUEL.above) * cell} />
-      <Shift y={left - low}>
+      <Idle part="head">
+        <Sheet source={giants[tier].duel!} frame={settled && blinks(beat) ? 0 : { ahead: 1, left: 2, right: 3 }[look]} columns={4} frames={4} size={DUEL} cell={cell} left={DUEL.left * cell} top={(50 - DUEL.above) * cell} />
+      </Idle>
+      <Idle part="left"><Shift y={left - low}>
         <Arm giant={tier} side="left" x={HANDS.duel.left} palm={low} />
         {drawn(me) ? <Shift y={-(pass?.hop ?? 0)}><Person held={me} x={HANDS.duel.left} palm={low} order={0} beat={beat} moving={moving} /></Shift> : null}
-      </Shift>
-      <Shift y={right - low}>
+      </Shift></Idle>
+      <Idle part="right"><Shift y={right - low}>
         <Arm giant={tier} side="right" x={HANDS.duel.right} palm={low} />
         {drawn(other) ? <Person held={other} x={HANDS.duel.right} palm={low} order={1} beat={beat} moving={moving} /> : null}
-      </Shift>
+      </Shift></Idle>
       <Floor giant={tier} rows={ROWS.rest} />
     </>
   );

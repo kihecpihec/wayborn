@@ -329,6 +329,7 @@ Ismar turned down four looks for Frontier and chose [the giant](../../design/pla
 - **Four places at the bottom.** "the Navigatoins for maribor, slovenia, leagues and guilds to be different and on the bottom, so it fits the users natural flow". Four stones replace both switches.
 - **Leagues** show you and the player just ahead, or just behind if you lead.
 - **Moving up a league.** "the statue shakes and crumbles and then it breaks into a new shell, which is the new league one".
+- **Always moving.** "Make it so the giants hands are always moving slightly up and down and his head too maybe side to side".
 - **The info sheet** replaces Season history and Rules and rewards. "i would also remove the season history because we don't have any season history right now, or maybe display it in a different way, the rules and rewards too."
 - **Open: coins for the podium.** Coins go to the first three in walk, run and cycle and to the first three guilds, not to the first three of a municipality or of Slovenia. Ismar: "For the top three we will decide separately". Nothing about coins changes until then.
 

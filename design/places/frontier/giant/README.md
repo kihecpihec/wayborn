@@ -37,7 +37,11 @@
 | --- | --- | --- |
 | ![He wakes up and lifts the first three](mockups/wake.gif) | ![He lifts you above the other player](mockups/pass.gif) | ![The silver shell cracks and falls off, gold is underneath](mockups/promoted.gif) |
 
-He wakes up fully once per visit. After that he only blinks. Passing and moving up play once per change. Moving down has no animation, he simply is in the other metal. With Reduce Motion every picture is there at once and he doesn't blink.
+![His hands rise and sink and his head goes from side to side](mockups/always-moving.gif)
+
+He is never quite still. Ismar, 25 December 2026: "Make it so the giants hands are always moving slightly up and down and his head too maybe side to side". Everything moves at most 4.5 pt to each side: the left hand every 3 seconds, the right hand every 4 and the head every 6. The people he holds, the crown and the names cut into him move with him. This recording is from the app.
+
+He wakes up fully once per visit. After that he also blinks. Passing and moving up play once per change. Moving down has no animation, he simply is in the other metal. With Reduce Motion every picture is there at once and he stands still.
 
 ## The info sheet
 
@@ -63,7 +67,7 @@ Scoring, rounds, leagues, rewards, who may see whom and the screen for contribut
 
 ## Characters
 
-The characters are the new ones with a face and a taller body, approved on 25 December 2026. They come into the app together with the giant.
+The characters are the new ones with a face and a taller body, approved on 25 December 2026. They come into the app together with the giant. [What changed](../../characters/README.md)
 
 Names and numbers are examples.
 

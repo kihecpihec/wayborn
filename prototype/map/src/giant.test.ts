@@ -1,11 +1,26 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { FALL_FRAMES, PALMS, PASS_MS, PROMOTION, WAKE, duelOf, fallen, gainAt, leagueMoment, passAt, promotionAt, wakeAt } from "./scoreboard/giant.ts";
+import { FALL_FRAMES, IDLE, PALMS, PASS_MS, PROMOTION, WAKE, duelOf, fallen, gainAt, idleAt, leagueMoment, passAt, promotionAt, wakeAt } from "./scoreboard/giant.ts";
 import { SHARDS } from "./scoreboard/giantArt.generated.ts";
 import { climbed, firstTime } from "./scoreboard/once.ts";
 import { roundCoins, seasonStones } from "./scoreboard/season.ts";
 
 const HELD = { face: "up", left: 0, right: 0, first: 0, crown: 0 };
+
+describe("The giant is never quite still", () => {
+  const loop = Array.from({ length: 241 }, (_, i) => i / 240);
+  for (const part of ["left", "right", "head"] as const) test(`${part}: goes both ways, never far, and the loop closes`, () => {
+    const way = loop.map((t) => idleAt(part, t));
+    assert.ok(Math.max(...way) > 1 && Math.min(...way) < -1);
+    assert.ok(way.every((at) => Math.abs(at) <= 1.5));
+    assert.ok(Math.abs(way[0]) < 1e-9 && Math.abs(way[240]) < 1e-9);
+    // Slow: never more than 4 drawn pixels a second.
+    assert.ok(way.every((at, i) => i === 0 || Math.abs(at - way[i - 1]) / (IDLE.ms / 240_000) < 4));
+  });
+  test("the hands don't move together", () => {
+    assert.ok(loop.some((t) => idleAt("left", t) * idleAt("right", t) < -1));
+  });
+});
 
 describe("The giant wakes up (design/places frontier/giant)", () => {
   test("asleep and alone at first, holding everyone at the end", () => {

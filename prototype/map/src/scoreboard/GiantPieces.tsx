@@ -9,6 +9,7 @@ import { AppText as T, Appear, Breathe, HeaderIconButton, Icon, Tap, color, hapt
 import { GAIN_MS, GIANT_HEADER, UNDER, WAKE, longName, type GiantId } from "./giant";
 import type { Arrival } from "./GiantScene";
 import { slabs } from "./giantArt";
+import { Idle } from "./Idle";
 import { ordinal } from "./model";
 
 const lit = { textShadowColor: places.metalInk.light, textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 0 } as const;
@@ -104,13 +105,13 @@ function Cut({ variant, ink, children }: { variant: TypographyVariant; ink: stri
 
 export type OnMetal = { name: string; points: number; mine: boolean };
 const PLACES = [
-  { x: 195, y: 310, ink: places.metalInk.gold, at: WAKE.first + 250 },
-  { x: 63, y: 437, ink: places.metalInk.silver, at: WAKE.second + 400 },
-  { x: 327, y: 457, ink: places.metalInk.bronze, at: WAKE.third + 400 },
+  { part: "head", x: 195, y: 310, ink: places.metalInk.gold, at: WAKE.first + 250 },
+  { part: "left", x: 63, y: 437, ink: places.metalInk.silver, at: WAKE.second + 400 },
+  { part: "right", x: 327, y: 457, ink: places.metalInk.bronze, at: WAKE.third + 400 },
 ] as const;
 /** Names and points on his forehead and his arms. A place nobody has yet keeps its number. */
 export function MetalNames({ players, arrival }: { players: readonly OnMetal[]; arrival: Arrival }) {
-  return PLACES.map(({ x, y, ink, at }, i) => {
+  return PLACES.map(({ part, x, y, ink, at }, i) => {
     const player = players[i];
     const name = player ? (player.mine ? "You" : player.name) : null;
     const label = player ? `${i + 1}, ${name}, ${player.points} points` : undefined;
@@ -123,24 +124,24 @@ export function MetalNames({ players, arrival }: { players: readonly OnMetal[]; 
         <View style={styles.crownPlace}><Cut variant="crownPlace" ink={ink}>{`1st, ${player.points.toLocaleString("en")} pts`}</Cut></View>
       </Words>
     ) : (
-      <Words x={x} y={y} width={88} label={label}>
+      <Words x={x} y={y} width={80} label={label}>
         <Cut variant="metalNumber" ink={ink}>{i + 1}</Cut>
         <View style={styles.metalName}><Cut variant={longName(name, 9) ? "metalNameLong" : "metalName"} ink={ink}>{name}</Cut></View>
         <Cut variant="metalPoints" ink={ink}>{`${player.points.toLocaleString("en")} pts`}</Cut>
       </Words>
     );
-    return delay ? <Appear key={i} delay={delay} rise={0} style={StyleSheet.absoluteFill}>{words}</Appear> : <View key={i} style={StyleSheet.absoluteFill} pointerEvents="none">{words}</View>;
+    return <Idle key={part} part={part}>{delay ? <Appear delay={delay} rise={0} style={StyleSheet.absoluteFill}>{words}</Appear> : words}</Idle>;
   });
 }
 /** 1, 2 and 3 on his empty head and hands. */
 export function EmptyMetal() {
-  return ([[195, 239, places.metalInk.gold], [63, 351, places.metalInk.silver], [327, 372, places.metalInk.bronze]] as const).map(([x, y, ink], i) => (
-    <Words key={i} x={x} y={y} width={80}><Cut variant="metalNumber" ink={ink}>{i + 1}</Cut></Words>
+  return ([["head", 195, 239, places.metalInk.gold], ["left", 63, 351, places.metalInk.silver], ["right", 327, 372, places.metalInk.bronze]] as const).map(([part, x, y, ink], i) => (
+    <Idle key={part} part={part}><Words x={x} y={y} width={80}><Cut variant="metalNumber" ink={ink}>{i + 1}</Cut></Words></Idle>
   ));
 }
 /** Your place on his forehead, under you. */
 export function CrownFigure({ children, ink }: { children: string; ink?: string }) {
-  return <Words x={195} y={290} width={156}><T variant="duelNumber" chrome align="center" numberOfLines={1} style={ink ? [{ color: ink }, lit] : dark}>{children}</T></Words>;
+  return <Idle part="head"><Words x={195} y={290} width={156}><T variant="duelNumber" chrome align="center" numberOfLines={1} style={ink ? [{ color: ink }, lit] : dark}>{children}</T></Words></Idle>;
 }
 
 /** In a league: the points between you, and both names under his hands. `after`: once you have passed them. */
@@ -156,12 +157,12 @@ export function DuelWords({ figure, unit, left, right, ahead, after = 0 }: {
   );
   return (
     <Appear key={figure + unit} rise={0} delay={after} style={StyleSheet.absoluteFill}>
-      <Words x={195} y={156} width={260} label={[figure, unit].filter(Boolean).join(" ")}>
+      <Idle part="head"><Words x={195} y={156} width={260} label={[figure, unit].filter(Boolean).join(" ")}>
         <T variant="duelNumber" chrome align="center" numberOfLines={1} style={dark}>{figure}</T>
         {unit ? <T variant="giantLeft" chrome align="center" numberOfLines={1} style={[styles.unit, dark]}>{unit}</T> : null}
-      </Words>
-      {under(left, 66, ahead)}
-      {right ? under(right, 324, !ahead) : null}
+      </Words></Idle>
+      <Idle part="left">{under(left, 66, ahead)}</Idle>
+      {right ? <Idle part="right">{under(right, 324, !ahead)}</Idle> : null}
     </Appear>
   );
 }

@@ -37,6 +37,13 @@ function lifted(ms: number): number | null {
 }
 const at = (frames: readonly number[], ms: number) => (ms < 0 ? null : frames[Math.min(frames.length - 1, Math.floor(ms / STEP))]);
 
+/** He always moves a little: each hand up and down, his head from side to side, each at its own pace. */
+export type IdlePart = "left" | "right" | "head";
+/** After `ms` it starts again. `reach`: drawn pixels to each side of the middle. `turns`: how often within `ms`. */
+export const IDLE = { ms: 12_000, reach: 1.5, turns: { left: 4, right: 3, head: 2 } } as const;
+/** Drawn pixels a part is away from its place, `t` from 0 to 1 through the loop. */
+export const idleAt = (part: IdlePart, t: number) => IDLE.reach * Math.sin(2 * Math.PI * IDLE.turns[part] * t);
+
 /** When each part of waking up starts, in ms, and when he is done. Names show once their owner is there. */
 export const WAKE = { open: 350, third: 650, second: 1250, first: 1850, crown: 2150, done: 2500 } as const;
 export type Pose = {

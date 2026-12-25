@@ -211,10 +211,9 @@ export function GuildRace({ season: { api, data, reload } }: { season: SeasonSta
   const links = (
     <>
       {latest && (
-        <SummitRow rule icon="star" title={latest.status === "final" ? "Under review" : latest.status === "cancelled" ? "Round cancelled" : "Round results"} onPress={() => go("results", latest.id)} />
+        <SummitRow rule={!!active} icon="star" title={latest.status === "final" ? "Under review" : latest.status === "cancelled" ? "Round cancelled" : "Round results"} onPress={() => go("results", latest.id)} />
       )}
-      {active ? <SummitRow rule icon="flag" title={active.name} onPress={() => go("season")} /> : null}
-      <SummitRow rule={active?.kind === "official"} icon="gift" title="Rules and rewards" onPress={() => go("rules")} />
+      {active ? <SummitRow rule={active.kind === "official"} icon="flag" title={active.name} onPress={() => go("season")} /> : null}
       {active?.kind === "official" && <SummitRow icon="shirt" title="Seasonal gear" onPress={() => go("gear", undefined, active.number!)} />}
     </>
   );
