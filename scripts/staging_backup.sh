@@ -14,8 +14,10 @@ REHEARSE=1; [ "${1:-}" = "--no-rehearsal" ] && { REHEARSE=0; shift; }
 mkdir -p "$DIR"; W="$(mktemp -d)"; trap 'rm -rf "$W"; docker rm -f wb-restore >/dev/null 2>&1 || true' EXIT
 [ -f "$DIR/passphrase.txt" ] || python3 -c 'import secrets;print(secrets.token_urlsafe(32))' > "$DIR/passphrase.txt"
 T="$(date -u +%Y%m%dT%H%MZ)"
-$CLI db dump --linked --project-ref "$REF" -s public,auth,storage -f "$W/schema.sql" >/dev/null 2>&1
-$CLI db dump --linked --project-ref "$REF" --use-copy --data-only -s public,auth,storage -f "$W/data.sql" >/dev/null 2>&1
+# One after the other: two dumps at once share the CLI's temporary login role and one of them fails.
+dump() { $CLI db dump --linked --project-ref "$REF" "$@" >/dev/null 2>"$W/dump.err" || { echo "the dump failed:" >&2; tail -n 5 "$W/dump.err" >&2; exit 2; }; }
+dump -s public,auth,storage -f "$W/schema.sql"
+dump --use-copy --data-only -s public,auth,storage -f "$W/data.sql"
 # The hosted dump carries a managed column option that PostgreSQL rejects on restore.
 grep -v 'SET (pg_attver' "$W/schema.sql" > "$W/schema_clean.sql"
 if [ "$REHEARSE" = 1 ]; then
@@ -28,6 +30,9 @@ if [ "$REHEARSE" = 1 ]; then
   [ "$ok" -ge 3 ] || { echo "the rehearsal database did not become ready" >&2; exit 2; }
   P() { local d="$1"; shift; docker exec -i wb-restore psql -U supabase_admin -d "$d" -v ON_ERROR_STOP=1 -q "$@"; }
   docker exec wb-restore psql -U supabase_admin -d postgres -qc "create database rehearsal"
+  # The dump covers public, auth and storage only: the extensions their columns use must exist first.
+  P rehearsal -c "create schema if not exists extensions; create extension if not exists pgcrypto with schema extensions;
+    create extension if not exists \"uuid-ossp\" with schema extensions; create extension if not exists postgis with schema extensions"
   P rehearsal < "$W/schema_clean.sql"; P rehearsal < "$W/data.sql"
   for m in "$@"; do P rehearsal -1 < "$m"; done
   echo "restore rehearsal: schema and data restored$([ $# -gt 0 ] && echo ", $# migration(s) applied") without error"
@@ -38,6 +43,6 @@ gpg --batch --pinentry-mode loopback --passphrase-file "$DIR/passphrase.txt" -d 
 sha256sum "$DIR/wayborn-staging-$T.tar.gpg" | tee "$DIR/wayborn-staging-$T.sha256"
 # D28 backup expiry: our own dumps live at most 30 days (the newest three are always kept so a quiet month is not left bare).
 find "$DIR" -maxdepth 1 -name 'wayborn-staging-*.tar.gpg' -printf '%T@ %p\n' | sort -rn | tail -n +4 | while read -r t f; do
-  [ "$(find "$f" -mtime +30 -print)" ] && rm -f "$f" "${f%.tar.gpg}.sha256" && echo "expired backup removed: $(basename "$f")"
+  if [ "$(find "$f" -mtime +30 -print)" ]; then rm -f "$f" "${f%.tar.gpg}.sha256"; echo "expired backup removed: $(basename "$f")"; fi
 done
 echo "encrypted backup: $DIR/wayborn-staging-$T.tar.gpg (passphrase file: $DIR/passphrase.txt; keep a copy in a password manager, never in the repository)"
