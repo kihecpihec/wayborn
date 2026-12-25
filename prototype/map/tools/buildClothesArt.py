@@ -7,6 +7,8 @@ Run: python3 prototype/map/tools/buildClothesArt.py  (needs Pillow and NumPy)
   design/places/clothes/build_clothes.py. What moves on the body itself is stored as rows of the outfit, one set a frame.
 - The lantern of "Firefly keeper" becomes one sheet for every number of fireflies: design/places/clothes/build_lanterns.py.
 - clothesGolden.generated.json holds a checksum of the design's own drawing of every look clothes.test.ts compares.
+- personGolden.generated.json holds the same for the whole character on the taller body with the new face, drawn by
+  design/places/characters/polish.py, for person.test.ts.
 """
 import json
 import shutil
@@ -22,6 +24,8 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "design/places/clothes"))
 import build_clothes as art  # noqa: E402
 import build_lanterns as lanterns  # noqa: E402
+sys.path.append(str(ROOT / "design/places/characters"))
+import polish  # noqa: E402
 from build_art import APPROVED_BARE, APPROVED_HAT, GROUPS, HAIR, HEADWEAR, OUTFITS, c, compose, garment, headpiece, mini_grid  # noqa: E402
 
 avatar = art.avatar
@@ -100,6 +104,17 @@ def sheet(frames, cell, columns, path):
     out.save(path, optimize=True)
 
 
+def fitted(name, frame):
+    """A frame beside the 21 x 26 character, on the 21 x 30 one: a frame is 41 x 36, the character starts at OX, OY."""
+    if frame is None:
+        return None
+    out = Image.new("RGBA", (frame.width, frame.height + 4))
+    for y, row in enumerate(polish.FIT.get(name, polish.FIT["stretch"])[1:-1]):
+        if 0 <= row + art.OY < frame.height:
+            out.paste(frame.crop((0, row + art.OY, frame.width, row + art.OY + 1)), (0, y))
+    return out
+
+
 def exact(image):
     return image.quantize(256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).convert("RGBA").tobytes() == image.tobytes()
 
@@ -113,7 +128,7 @@ for name, (piece, item) in ANIMATED.items():
     layers, body, mini, maps = ([], []), [], [], ([], [])
     for k in range(count):
         for side, layer in zip(layers, map(as_image, item["draw"](k))):
-            side.append(layer)
+            side.append(fitted(name, layer))
         if "wear" in item:
             now, still = OUTFITS[item["wear"]], STILL[item["wear"]]
             body.append({str(j): line for j, line in now["rows"].items() if line != still["rows"][j]})
@@ -122,7 +137,7 @@ for name, (piece, item) in ANIMATED.items():
         maps[0].append(shift(runs(back), art.MX + 1, art.MY + 1))
         maps[1].append(shift(runs(front), art.MX + 1, art.MY + 1))
     entry = {"slot": item["slot"], "frames": count, "ms": ms, "still": item["still"], "columns": columns}
-    crop = (art.OX, art.OY, art.OX + 21, art.OY + 26)
+    crop = (art.OX, art.OY, art.OX + 21, art.OY + 30)
     for side, frames in zip(("back", "front"), layers):
         entry[side] = any(frame is not None and frame.getbbox() for frame in frames)
         if entry[side]:
@@ -190,8 +205,12 @@ def hexes(image):
     return ["".join("------" if px[x, y][3] < 255 else "%02x%02x%02x" % px[x, y][:3] for x in range(image.width)) for y in range(image.height)]
 
 
+def colours_of(look):
+    return {**art.PAL, **c.palette(skin=look["skin"], hair_colour=look["hair_colour"], eyes="umber"), **{key: art.PAL[key] for key in "4560@%&^~123789"}}
+
+
 def painted(grid, look):
-    colours = {**art.PAL, **c.palette(skin=look["skin"], hair_colour=look["hair_colour"], eyes="umber"), **{key: art.PAL[key] for key in "4560@%&^~123789"}}
+    colours = colours_of(look)
     image = Image.new("RGBA", (len(grid[0]), len(grid)))
     for y, row in enumerate(grid):
         for x, key in enumerate(row):
@@ -228,6 +247,16 @@ for n, look in enumerate(looks):
     grid, small = body(look)
     golden.append([*(snake(look[key]) if key != "outfit" else app_outfit(look[key]) for key in ("hair", "head", "outfit", "pack", "base")), look["skin"], look["hair_colour"],
                    checksum(hexes(painted(grid, look))), checksum(hexes(painted(small, look)))])
+people = []
+FACES = [(beard, detail, eyes) for beard in polish.BEARDS for detail in (*polish.DETAILS, "glasses") for eyes in polish.EYES]
+for n, look in enumerate(looks):
+    beard, detail, eyes = FACES[n * 7 % len(FACES)]
+    grid, _ = body({**look, "base": "masculine"})  # the face is drawn on the bare layers
+    worn = {"hair": snake(look["hair"]), "head": snake(look["head"]), "outfit": app_outfit(look["outfit"]), "pack": snake(look["pack"]), "base": look["base"],
+            "skin": look["skin"], "hairColour": look["hair_colour"], "eyes": eyes, "facialHair": beard, "detail": detail}
+    drawn = polish.picture(*polish.seam(*polish.polished({"look": worn, "plain": grid, "palette": {key: value[:3] for key, value in colours_of(look).items() if value}})))
+    people.append({"look": worn, "drawn": checksum(hexes(drawn)), **({"rows": hexes(drawn)} if n < 3 else {})})
+(APP / "src/avatar/personGolden.generated.json").write_text(dump(people) + "\n")
 frames = []
 for name, (piece, item) in ANIMATED.items():
     look = item["look"]

@@ -161,19 +161,10 @@ export const typography = {
   sheetStatus: body(700, 14, 1.3),
   // design/places frontier 01 to 40: the mountain.
   peakTitle: { ...display(40), lineHeight: 52 }, // 15 "3rd in Maribor", 37 "Dawnwatch"
-  resultHeading: { ...display(38), lineHeight: 49 }, // 19 "Croatia", 31 "You finished 1st"
   campHeading: { ...display(36), lineHeight: 47 }, // 28 "Race as a guild", 32, 38
   stateHeading: body(800, 22, 29 / 22), // 11 "The round starts Monday"
-  ruleLine: body(600, 15, 22 / 15), // 40 "Claim 10 different territories…"
   peakKicker: body(700, 15, 20 / 15), // 15 "Round 3  ·  Final result"
-  boardSwitch: body(800, 16, 21 / 16), // switch/A1 "Scoreboard"
-  areaTitle: body(800, 21, 27 / 21), // 01 "Maribor"
   roundMeta: body(600, 13, 17 / 13), // 01 "Round 3 of 8", 21 "Holding"
-  roundLeft: body(700, 13, 17 / 13), // 01 "6d 4h left"
-  filterLabel: body(700, 14, 18 / 14), // 01 "All activities"
-  podiumName: body(800, 16, 21 / 16), // 01 "Maja" on her step
-  podiumPoints: body(700, 14, 18 / 14), // 01 "84 pts"
-  medal: { fontFamily: fontFamily.black, fontSize: 18, lineHeight: 23 }, // 01 the number on a step
   pinnedFigure: { fontFamily: fontFamily.black, fontSize: 26, lineHeight: 34 }, // 01 "4", "62" on your card
   pinnedName: body(800, 16, 21 / 16), // 01 "Trailkeeper"
   pinnedLine: body(600, 14, 18 / 14), // 01 "5 pts to take 3rd"
@@ -184,16 +175,43 @@ export const typography = {
   peekTitle: body(800, 27, 35 / 27), // 35 "5 pts to the podium"
   standingCardTitle: body(800, 18, 28 / 18), // S22 "3rd in Maribor"
   standingCardLine: body(600, 14, 22 / 14), // S22 "67 pts | View Frontier"
-  leagueTitle: body(800, 20, 26 / 20), // 21 "Silver league"
   outlook: body(700, 14, 18 / 14), // 21 "1st  ·  On track for Gold"
-  resultLine: body(800, 18, 23 / 18), // 31 "62 pts  ·  Promoted to Gold"
   contributionFigure: { ...display(46), lineHeight: 60 }, // 27 "18 pts"
   contributionValue: body(800, 16, 21 / 16), // 27 "12"
-  ladderTier: body(800, 18, 23 / 18), // 24 "Legend"
   finalPoints: body(800, 20, 26 / 20), // 15 "67 points"
   hiddenLine: body(600, 14, 18 / 14), // 08 "Hidden from Local"
   agreementTitle: { fontFamily: fontFamily.heading, fontSize: 25, lineHeight: 42, letterSpacing: -0.6, textTransform: "uppercase" }, // S13
   profileLeagueTitle: body(800, 17, 28 / 17), // S16 "Current player league"
+  // design/places frontier/giant: the stone giant.
+  giantTitle: { ...display(33), lineHeight: 40 }, // 1 "Maribor", "Silver league"
+  giantMeta: body(600, 15, 20 / 15), // 1 "Round 3 of 8"
+  giantLeft: body(700, 15, 20 / 15), // 1 "6d 4h left"
+  crownName: { ...display(34), lineHeight: 40 }, // 1 "Maja" on his forehead
+  crownNameLong: { ...display(25), lineHeight: 40 }, // 4 "Mountain_Maja"
+  crownPlace: body(700, 16, 21 / 16), // 1 "1st, 84 pts"
+  metalNumber: { ...display(34), lineHeight: 40 }, // 1 "2" on the silver
+  metalName: body(700, 17, 22 / 17), // 1 "Luka"
+  metalNameLong: body(700, 14, 22 / 14), // 4 "Luka_the_Runner"
+  metalPoints: body(700, 15, 20 / 15), // 1 "71 pts"
+  duelNumber: { ...display(46), lineHeight: 54 }, // 1 "5" over "pts to pass"
+  duelPoints: body(600, 15, 20 / 15), // 1 "62 pts" under a hand
+  rowRank: { ...display(26), lineHeight: 32 }, // 1 "4"
+  rowName: body(700, 17, 22 / 17), // 1 "Nika"
+  rowPoints: body(700, 16, 21 / 16), // 1 "58 pts"
+  rowLine: body(600, 14, 18 / 14), // 1 "5 pts to take 3rd"
+  gapLine: { ...display(26), lineHeight: 32 }, // 4 "6 pts to take 1st"
+  stoneLabel: body(700, 14, 18 / 14), // 1 "Slovenia"
+  giantHeading: body(700, 21, 29 / 21), // 5 "The round starts Monday"
+  giantLine: body(400, 16, 22 / 16), // 5 "It starts at 01:00."
+  giantResult: { ...display(36), lineHeight: 42 }, // 5 "3rd in Maribor"
+  towerTier: { ...display(24), lineHeight: 30 }, // 6 "Legend"
+  seasonHeading: body(700, 19, 25 / 19), // 8 "How it works"
+  seasonPlace: { ...display(18), lineHeight: 24 }, // 8 "12th" on a stone
+  ruleNumber: { ...display(25), lineHeight: 30 }, // 8 "10"
+  ruleHead: body(700, 17, 22 / 17), // 8 "Every cell is one point"
+  ruleText: body(400, 14.5, 19 / 14.5), // 8 "Capture or renew it once per round."
+  payCoins: { ...display(26), lineHeight: 32 }, // 8 "60"
+  paySingle: body(700, 19, 25 / 19), // 8 "15"
   seasonTitle: { ...display(34), lineHeight: 44 }, // 41 "The Frontier is open"
   seasonStep: body(800, 13, 17 / 13), // 41 "Capture ground"
   seasonStepDetail: body(600, 13, 17 / 13), // 41 "Every new cell is a point."

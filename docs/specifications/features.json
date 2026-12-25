@@ -1950,7 +1950,8 @@
         "The small avatar chips (Friends, Find players, Inbox, Activity feed, Profile and Settings identity, territory owner labels) show the player's face, with both eyes, glasses, beard and the lower hat or hair visible and the headwear never filling the chip, for both bases, every hairstyle and every headwear. The World Map character is drawn from the same layer data as the saved appearance: skin tone, hair style and colour, eye colour, glasses, freckles, blush, stubble, moustache, beard and worn items are recognisable at the existing sprite size, in whole pixels, with the shipped size, outline and map anchor unchanged. A detail never vanishes against the chosen skin or hair.",
         "\"No hat\", the headscarf, the Trail skirt and all 21 hairstyles are free for everyone. The other new clothes are sold at the prices Ismar approved on 24 December 2026, or are given only by an achievement: Spark runner for the first loop, Wind cape for 50 adventures, Map poncho for 5,000 places and Firefly lantern for 30 collected daily goals. Players who already have the achievement receive the clothes with the update.",
         "Animated clothes move wherever the character stands large, and on the player's own map character while nothing is being recorded. They stand still during an adventure and with Reduce Motion. They never change XP, distance or territory.",
-        "An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice."
+        "An app from before the clothes is never told about them: a worn one reads as that slot's starter and new hair as the closest it knows. Saving that stand-in back keeps the real choice.",
+        "Wherever a character is drawn larger than the Map's marker they are 21 by 30 cells and smile. A beard stands out from every skin in every hair colour (contrast at least 1.75), glasses, freckles and rosy cheeks can each be told apart, and no clothes read as skin where they touch it. All saved looks, free options and prices stay as they are, and the Map's marker keeps its size and face."
       ],
       "endResult": "Authorized inventory and persistent selected appearance.",
       "dependencies": [
@@ -2076,6 +2077,27 @@
           "when": "read the wardrobe, save free and unowned clothes, buy a piece twice, and run the update again",
           "then": "the free things are owned and the rest has its approved price, an unowned piece changes nothing, a piece is paid once, others see what is worn, and earned clothes arrive once with their reward page",
           "level": "integration"
+        },
+        {
+          "id": "COSMETIC-18",
+          "given": "Every hairstyle, hat, outfit and pack, with every beard, detail, eye colour and skin",
+          "when": "the app draws the character",
+          "then": "every pixel is that of the approved drawing, 21 by 30 cells with the feet on the ground, and moving clothes fit the same body",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-19",
+          "given": "Any skin and any hair colour",
+          "when": "the player has no beard, or picks a beard or a detail",
+          "then": "the face smiles, a beard stands out from the skin, and every choice looks different from the others in the round portrait",
+          "level": "domain"
+        },
+        {
+          "id": "COSMETIC-20",
+          "given": "Any outfit on any skin",
+          "when": "the app draws the character",
+          "then": "no cloth reads as bare skin where it touches skin, and the Duster coat is deep teal on the character and on the Map",
+          "level": "domain"
         }
       ]
     },
@@ -3766,7 +3788,8 @@
         "Approved design/scoreboard/Scoreboard.fig at 91a8978, screens.json frame and page IDs and 2× review S01–22, S27–28. Reuse native controls, podium, picker, notice and result row. Show the registered ordinal of eight, filter the first eligible claims by immutable activity after deduplication, and show only server-confirmed expedition outcomes. GPS suggestions use local polygons and never grant points.",
         "Season start screen (20 December 2026, design/journeys FS01, FS02): once per account for each active official season, on any device, from a tab's own screen and never while an adventure records. It shows the player's own equipped character, the season, the round and the time left, and three steps: capture ground, take the podium, climb your league. A player seated in this season who has a settled tier from an earlier season also sees the start tier and the lifetime best. Enter the Frontier and Later both record it as seen. The copy names no municipality and announces no Gem or cosmetic reward.",
         "Players read Scoreboard for the Local and National boards, never Standings (change 0057). Leagues keep their name. Paths, identifiers and server names keep standings.",
-        "Settings › Location shows the default country and municipality. The municipality can be changed there; the country can't yet. It is the same choice as in Settings › Scoreboard and decides which Local board opens first. Browsing another board never changes it, and it never moves points (change 0061)."
+        "Settings › Location shows the default country and municipality. The municipality can be changed there; the country can't yet. It is the same choice as in Settings › Scoreboard and decides which Local board opens first. Browsing another board never changes it, and it never moves points (change 0061).",
+        "Frontier has four places, chosen with four stones above the tab bar or by swiping: the player's municipality, the country, League and Guilds (change 0063). A stone giant holds the first three of a board on gold, silver and bronze. The title says which place is shown, and tapping the municipality changes it. An (i) opens the running season, three short rules and the rewards the server pays; it replaces the pages with the rules and the season's history. The season shows the player's own place in every finished round and never anyone else's."
       ],
       "endResult": "One confirmed adventure updates the appropriate local and national boards exactly once without publishing hidden geography.",
       "dependencies": [
@@ -4008,6 +4031,13 @@
           "when": "they choose Ljubljana in Settings › Location, first refused and then saved, open Frontier, browse a third board and lose the connection",
           "then": "a refusal is explained and changes nothing, the saved choice shows on Location and Scoreboard, Frontier opens Ljubljana, browsing leaves the default alone, and a lost connection offers another try",
           "level": "ui"
+        },
+        {
+          "id": "SCOREBOARD-34",
+          "given": "a finished and settled round, a running round and a rival, with a guild that was on the finished round's roster",
+          "when": "the player reads their season for their own municipality and for another one, and the rival and a signed-out client ask too",
+          "then": "only finished rounds have places, each person gets their own local, national, league and guild place and coins, nobody else is named, a signed-out client is refused, and hiding from the boards later changes nothing",
+          "level": "integration"
         }
       ]
     },
@@ -4019,7 +4049,7 @@
       "status": "planned",
       "goal": "Give consenting players a fair national peer group even in small towns.",
       "rules": [
-        "Frontier is its own tab (NAV); the guild hall shows the guild's place in its league and opens that league. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Use native segmented control, existing mountain band, equipped portraits, guild emblems, rows, rules and history. Reuse S08–10 for unavailable, pending and review.",
+        "Frontier is its own tab (NAV); the guild hall shows the guild's place in its league and opens that league. Approved OpenPencil design/scoreboard/Scoreboard.fig at 91a8978, screens.json page and frame IDs and 2× review exports S03 and S23–26, S29. Since change 0063 the league's own giant holds the player and the one just ahead of them, or just behind them when they lead; guild leagues use emblems. The rows, the projected movement and the league's name stay. Moving up a league breaks the old shell once; moving down is only shown. Reuse S08–10 for unavailable, pending and review.",
         "Independent national player and guild ladders Bronze, Silver, Gold, Platinum, Diamond, Master, Legend. Eight 14-day rounds per season. After final settlement start two tiers lower with a Bronze floor. Preserve lifetime best. See [settlement](competition.md#league-settlement). No paid entry, admission rule or currency grant.",
         "Every player automatically enters each active league round, including the round in progress and mid-round sign-ups. No join or leave choice. Keep existing seats and guild rosters fixed. Group after previous review, count from the start, seed by tier with target 30 and add later players without moving peers. Ten national cells qualify. Hide private or blocked peer identity and score. Only members see group data.",
         "Order by points, first attainment and sequence. For two or more qualifiers move max(1, floor((n+2)/5)) each way, at most one tier, no refill. Inactive members hold. Single-player target trial needs balancing before activation. Guild scoring uses the first eligible roster claim per cell and the best 15 contributions. No solo guild policy inferred.",

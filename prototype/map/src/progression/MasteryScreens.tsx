@@ -101,7 +101,7 @@ export const crossroads = (look: Wearing, away: boolean): { art: PlaceArt; groun
   ground: places.grass,
   art: {
     source: require("../../assets/places/goals/crossroads.png"), width: 390, height: 846, anchor: 153, above: places.skyTop, scrolls: true,
-    children: (scale) => (away ? null : <Character look={look} cell={3 * scale} left={226 * scale} top={593 * scale} />),
+    children: (scale) => (away ? null : <Character look={look} cell={3 * scale} left={226 * scale} top={581 * scale} />),
   },
 });
 

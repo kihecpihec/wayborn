@@ -322,6 +322,31 @@ He then approved the 27 [Shop frames](../../design/places/shop/README.md), where
 
 Before implementation: the line "Only you can see these honors" goes from the app, and the server has to send honors to other players. HIGHLIGHTS still plans three chosen honors, private by default, and PETS has no name. Both contracts got their reviewed change with Profile (0051). Row R2 stays open for the best tier and chosen highlights.
 
+### 25 December 2026 · Frontier becomes a stone giant
+
+Ismar turned down four looks for Frontier and chose [the giant](../../design/places/frontier/giant/README.md): "i like the idea with the statue". On the hands: "the statues head is kinda like a gold platform, the left hand for the second place is kinda silver and the right is for the third place color, everything else i like". On the last round: "This is great, yes the new characters can go in together with it".
+
+- **Four places at the bottom.** "the Navigatoins for maribor, slovenia, leagues and guilds to be different and on the bottom, so it fits the users natural flow". Four stones replace both switches.
+- **Leagues** show you and the player just ahead, or just behind if you lead.
+- **Moving up a league.** "the statue shakes and crumbles and then it breaks into a new shell, which is the new league one".
+- **Always moving.** "Make it so the giants hands are always moving slightly up and down and his head too maybe side to side".
+- **The info sheet** replaces Season history and Rules and rewards. "i would also remove the season history because we don't have any season history right now, or maybe display it in a different way, the rules and rewards too."
+- **Open: coins for the podium.** Coins go to the first three in walk, run and cycle and to the first three guilds, not to the first three of a municipality or of Slovenia. Ismar: "For the top three we will decide separately". Nothing about coins changes until then.
+
+[Change 0063](../specifications/changes/0063-stone-giant.json) has the contract. Ismar approved the release the same day: "Giant and step one now, step two later".
+
+### 25 December 2026 · A new face, a taller body and separate clothes
+
+Ismar on the [character drawings](../../design/places/characters/README.md): "I really like what you did. we can add new face and taller body". On the questions that were open: "deep teal is perfect 2. yes 3. we sell in the shop for fewer coins. The build order works for me".
+
+- **Face and body.** Everywhere a character is drawn large, they get the new face and the taller body. The Map's marker stays as it is. "make the characters smile please": everyone smiles. [Change 0062](../specifications/changes/0062-new-face-and-taller-body.json), [pictures](../evidence/new-characters/README.md).
+- **Duster coat.** Deep teal instead of brown, because it blended in with the skin. This also holds for players who already own it.
+- **Separate pieces.** Shirts, pants and shoes become separate. Who owns an outfit gets all its pieces.
+- **New pants and shoes** are sold in the Shop for fewer coins than a jacket. The exact prices are not set.
+- **Choosing an expression.** Ismar: "or that you can choose also the face of the characters if its smiling or angry or what". [Twelve faces](../../design/places/characters/twelve-faces.png) and [the screens](../../design/places/characters/choose-a-face.png) are drawn. After three rounds: "this is a lot better, for the last change make the glasses less ugly and thick". Eyes keep their white, nothing on the cheeks touches the mouth, and glasses are thin gold wire. All twelve stay, Happy too ("no i want to keep it"). Decided: faces are free, and the choice is built in step 2 with the separate pieces, because it needs a saved option.
+- **Order.** First the face, the body and the coat. Then the separate pieces with the new Customize screens. Another player up close comes last.
+- **Release.** "Giant and step one now, step two later". The face, the body and the coat go live together with [the stone giant](#25-december-2026--frontier-becomes-a-stone-giant). The separate pieces follow in their own update.
+
 ### 24 December 2026 · Onboarding as one road
 
 Ismar: "Yeah i like the direction, and the two explanation pages can go at the end and become one, and i agree the Continue as Walker". This approves [frames 01 to 06](../../design/places/onboarding/README.md) of the road into the world.

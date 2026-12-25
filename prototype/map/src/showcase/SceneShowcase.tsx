@@ -3,6 +3,7 @@
 // It measures its width so the scene and the wearer keep those proportions on every device.
 import { useState } from "react";
 import { StyleSheet, View, useWindowDimensions, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { BODY } from "../avatar/person";
 import { layout, radius } from "../ui/tokens";
 import { CharacterShowcase, type ShowcaseProps } from "./CharacterShowcase";
 
@@ -29,9 +30,9 @@ export function SceneShowcase({ bleed = false, style, containerStyle, cell, foot
         {...props}
         height={height}
         footInset={footInset ?? Math.round(height * 0.13)}
-        // Points per sprite pixel: the Journeys frames draw the 26-pixel wearer 142.2 pt tall in a 350 pt scene and
+        // Points per sprite pixel: the Journeys frames draw the wearer 142.2 pt tall in a 350 pt scene and
         // 158.4 pt in a 390 pt one (design/journeys 17, P01), as Profile does.
-        cell={cell ?? Math.max(3, (width * 142.2) / 350 / 26)}
+        cell={cell ?? Math.max(3, (width * 142.2) / 350 / BODY.height)}
         style={[styles.plain, bleed ? styles.square : styles.rounded, style]}
       />
     </View>

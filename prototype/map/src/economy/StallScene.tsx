@@ -80,7 +80,7 @@ function InTheMirror({ look, hops }: { look: Wearing; hops: number }) {
     };
   }, [hops, reduce, scale, up]);
   return (
-    <Animated.View testID="in-the-mirror" style={[at(scale, 55, 404, 84, 104), { transform: [{ translateY: up }] }]}>
+    <Animated.View testID="in-the-mirror" style={[at(scale, 55, 388, 84, 120), { transform: [{ translateY: up }] }]}>
       <Character look={look} cell={4 * scale} />
     </Animated.View>
   );

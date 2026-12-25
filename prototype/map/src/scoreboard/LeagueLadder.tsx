@@ -1,70 +1,59 @@
-// All leagues (design/places frontier 24, 26): seven ledges on one mountain, players and guilds apart. You stand on your own
-// confirmed ledge only; if your league is unknown, nobody stands anywhere and no ledge is marked.
-import { useState } from "react";
+// All leagues (design/places frontier/giant 6): the seven heads on top of each other, for players or for guilds. Only the head
+// of your confirmed league is awake and holds you out on a ledge; if your league is unknown, all of them sleep.
 import { StyleSheet, View } from "react-native";
-import { useRouter } from "expo-router";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale } from "../places/PlaceScreen";
-import { AppText as T, HeaderIconButton, Segmented, places } from "../ui";
-import type { League } from "./LeaguePanel";
-import { LEDGE_BADGES, LEDGE_STEP } from "./ledge";
-import { confirmedTier, ladderMark, ladderTiers, type LadderMark, type LeagueLadder as Ladder } from "./leagueTier";
-import { SummitRow } from "./StandingsPieces";
-import { HEADER, ladderArt, summitGround } from "./summit";
+import { AppText as T, HeaderIconButton, LeagueBadge, places } from "../ui";
 import type { EmblemId } from "../guild/types";
+import type { League } from "./LeaguePanel";
+import { TOWER, towerArt } from "./GiantScene";
+import { confirmedTier, ladderMark, ladderTiers, type LadderMark, type LeagueLadder as Ladder } from "./leagueTier";
 
 const MARK: Record<LadderMark, string> = { up: "Move up", current: "Current", down: "Move down" };
+/** The frame's y of the header's lower edge on a pushed screen. */
+const HEADER = 100;
 
-export function LeagueLadder({ player, guild, initial, look, emblem, onBack }: {
-  player: League | null | undefined;
-  guild: League | null | undefined;
-  initial: Ladder;
+export function LeagueLadder({ data, ladder, look, emblem, onBack, onInfo }: {
+  data: League | null | undefined;
+  ladder: Ladder;
   look: unknown;
   /** Your guild's emblem. */
   emblem: EmblemId | null;
   onBack: () => void;
+  onInfo: () => void;
 }) {
-  const router = useRouter();
   const scale = useSceneScale();
-  const [ladder, setLadder] = useState<Ladder>(initial);
-  const current = confirmedTier(ladder === "guild" ? guild : player);
-  const openRules = () => router.push({ pathname: "/frontier/[page]", params: { page: "rules", section: ladder === "guild" ? "guilds" : "league" } });
-  const y = (frame: number) => (frame - HEADER.pushedSwitch) * scale;
+  const current = confirmedTier(data);
+  const guild = ladder === "guild";
   return (
-    <PlaceScreen testID="frontier-leagues" place="summit" headerPlace="summitHeader" ground={summitGround} art={ladderArt(ladder, current, { look, emblem })}
-      header={
-        <PlaceNavHeader tight title="Leagues" onBack={onBack} accessory={<HeaderIconButton icon="info" accessibilityLabel="Rules" onPress={openRules} />}>
-          <Segmented label="League ladder" options={[{ value: "player", label: "Player" }, { value: "guild", label: "Guild" }]} value={ladder} onChange={setLadder} />
-        </PlaceNavHeader>
-      }>
+    <PlaceScreen testID="frontier-leagues" place="summit" headerPlace="tower" ground={places.tower} art={{ ...towerArt(current?.rank ?? null, guild ? { emblem } : { look }), anchor: HEADER }}
+      header={<PlaceNavHeader title={guild ? "Guild leagues" : "Leagues"} onBack={onBack} accessory={<HeaderIconButton filled icon="info" accessibilityLabel="Rules and rewards" testID="frontier-info" onPress={onInfo} />} />}>
       {(bottom) => (
-        <UnderScene from={HEADER.pushedSwitch} headerEnd={HEADER.pushedSwitch} bottom={bottom}>
-          <View accessibilityRole="list" style={[styles.ledges, { height: y(752) }]}>
+        <UnderScene from={HEADER} headerEnd={HEADER} bottom={bottom}>
+          <View accessibilityRole="list" style={[styles.heads, { height: (TOWER.rows * 3 - HEADER - 60) * scale }]}>
             {ladderTiers().map((tier, i) => {
               const mark = ladderMark(tier, current);
-              const own = mark === "current";
               return (
                 <View key={tier.id} testID={"league-tier-" + tier.id} accessible accessibilityLabel={[tier.name, mark && MARK[mark]].filter(Boolean).join(", ")}
-                  style={[styles.ledge, { left: LEDGE_BADGES[i] * scale, top: y(166 + LEDGE_STEP * i), height: 62 * scale, paddingLeft: 70 * scale }]}>
-                  <T variant="ladderTier" chrome style={own && { color: tier.tone }}>{tier.name}</T>
-                  {mark ? <T variant="roundLeft" chrome tone={mark === "up" ? "textSuccess" : undefined} style={own ? { color: tier.tone } : mark === "down" ? { color: places.fall } : null}>{MARK[mark]}</T> : null}
+                  style={[styles.head, { left: 228 * scale, top: ((TOWER.top + TOWER.step * i) * 3 + 20 - HEADER) * scale, height: 52 * scale }]}>
+                  <LeagueBadge ladder={ladder} tier={tier.rank} size={44 * scale} label={false} />
+                  <View>
+                    <T variant="towerTier" chrome tone={mark === "current" ? "textAccent" : undefined} style={shade}>{tier.name}</T>
+                    {mark ? <T variant="stoneLabel" chrome tone={mark === "up" ? "textSuccess" : undefined} style={[styles.mark, shade, mark === "down" && { color: "#ffd0c2" }]}>{MARK[mark]}</T> : null}
+                  </View>
                 </View>
               );
             })}
           </View>
-          {!current ? (
-            <T variant="placeLine" tone="textSecondary" align="center" style={styles.none}>
-              {ladder === "guild" ? "Your guild has no rank this round." : "Players enter automatically. Your rank isn’t available yet."}
-            </T>
-          ) : null}
-          <SummitRow icon="help" title={ladder === "guild" ? "How guilds move up" : "How players move up"} onPress={openRules} />
+          {current || data === undefined ? null : <T variant="giantLine" align="center" style={shade}>{guild ? "Your guild has no league this round." : "Players enter automatically. Your league isn’t available yet."}</T>}
         </UnderScene>
       )}
     </PlaceScreen>
   );
 }
+const shade = { textShadowColor: "#080a1899", textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 } as const;
 
 const styles = StyleSheet.create({
-  ledges: { marginHorizontal: -20 },
-  ledge: { position: "absolute", justifyContent: "center", gap: 1 },
-  none: { marginBottom: 8 },
+  heads: { marginHorizontal: -20 },
+  head: { position: "absolute", flexDirection: "row", alignItems: "center", gap: 9 },
+  mark: { marginTop: -5 },
 });

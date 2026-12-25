@@ -1,0 +1,195 @@
+[
+ {
+  "skin": "peach",
+  "hair": "crop",
+  "hairColour": "brown",
+  "facialHair": "beard",
+  "outfit": "ranger_coat"
+ },
+ {
+  "skin": "peach",
+  "hair": "crop",
+  "hairColour": "brown",
+  "facialHair": "beard",
+  "outfit": "ranger_coat",
+  "head": "gold_cap"
+ },
+ {
+  "base": "feminine",
+  "skin": "brown",
+  "hair": "space_buns",
+  "hairColour": "ink",
+  "outfit": "duster",
+  "pack": "bedroll",
+  "head": "flower_crown",
+  "eyes": "hazel"
+ },
+ {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColour": "ink",
+  "facialHair": "beard",
+  "outfit": "puffer"
+ },
+ {
+  "base": "feminine",
+  "skin": "porcelain",
+  "hair": "waves",
+  "hairColour": "ginger",
+  "outfit": "meadow_dress",
+  "detail": "freckles",
+  "eyes": "green"
+ },
+ {
+  "skin": "honey",
+  "hair": "undercut",
+  "hairColour": "blond",
+  "facialHair": "moustache",
+  "outfit": "rain_slicker",
+  "eyes": "blue"
+ },
+ {
+  "skin": "tan",
+  "hair": "locs",
+  "hairColour": "brown",
+  "outfit": "overalls",
+  "detail": "glasses"
+ },
+ {
+  "base": "feminine",
+  "skin": "peach",
+  "head": "headscarf",
+  "outfit": "breeze_set"
+ },
+ {
+  "skin": "peach",
+  "hair": "crop",
+  "hairColour": "brown",
+  "facialHair": "beard"
+ },
+ {
+  "base": "feminine",
+  "skin": "brown",
+  "hair": "space_buns",
+  "hairColour": "ink",
+  "pack": "bedroll",
+  "head": "flower_crown",
+  "eyes": "hazel"
+ },
+ {
+  "base": "feminine",
+  "skin": "porcelain",
+  "hair": "waves",
+  "hairColour": "ginger",
+  "detail": "freckles",
+  "eyes": "green"
+ },
+ {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColour": "ink",
+  "facialHair": "beard"
+ },
+ {
+  "skin": "honey",
+  "hair": "undercut",
+  "hairColour": "blond",
+  "facialHair": "moustache",
+  "eyes": "blue"
+ },
+ {
+  "skin": "tan",
+  "hair": "locs",
+  "hairColour": "brown",
+  "detail": "glasses"
+ },
+ {
+  "base": "feminine",
+  "skin": "peach",
+  "head": "headscarf"
+ },
+ {
+  "skin": "tan",
+  "hair": "crop",
+  "hairColour": "ink",
+  "facialHair": "stubble",
+  "head": "gold_cap"
+ },
+ {
+  "base": "feminine",
+  "skin": "deep",
+  "hair": "puffs",
+  "hairColour": "ink",
+  "eyes": "hazel"
+ },
+ {
+  "skin": "peach",
+  "hair": "crop",
+  "hairColour": "brown",
+  "facialHair": "beard",
+  "outfit": "duster"
+ },
+ {
+  "base": "feminine",
+  "skin": "brown",
+  "hair": "space_buns",
+  "hairColour": "ink",
+  "pack": "bedroll",
+  "head": "flower_crown",
+  "eyes": "hazel",
+  "outfit": "duster"
+ },
+ {
+  "base": "feminine",
+  "skin": "porcelain",
+  "hair": "waves",
+  "hairColour": "ginger",
+  "detail": "freckles",
+  "eyes": "green",
+  "outfit": "duster"
+ },
+ {
+  "skin": "deep",
+  "hair": "buzz",
+  "hairColour": "ink",
+  "facialHair": "beard",
+  "outfit": "duster"
+ },
+ {
+  "skin": "honey",
+  "hair": "undercut",
+  "hairColour": "blond",
+  "facialHair": "moustache",
+  "eyes": "blue",
+  "outfit": "duster"
+ },
+ {
+  "skin": "tan",
+  "hair": "locs",
+  "hairColour": "brown",
+  "detail": "glasses",
+  "outfit": "duster"
+ },
+ {
+  "base": "feminine",
+  "skin": "peach",
+  "head": "headscarf",
+  "outfit": "duster"
+ },
+ {
+  "skin": "tan",
+  "hair": "crop",
+  "hairColour": "ink",
+  "facialHair": "stubble",
+  "head": "gold_cap",
+  "outfit": "duster"
+ },
+ {
+  "base": "feminine",
+  "skin": "deep",
+  "hair": "puffs",
+  "hairColour": "ink",
+  "eyes": "hazel",
+  "outfit": "duster"
+ }
+]

@@ -11,13 +11,14 @@ import { BARE_HEAD, normalizeAvatar } from "./appearance";
 import { movingPieces, type Motion } from "./character";
 import { MOTION_SHEETS } from "./clothesSources.generated";
 import { MAP_FRAME } from "./mapFrames";
+import { BODY } from "./person";
 import { Sheet } from "./Sheet";
 import { largeSprite, miniSprite } from "./sprites";
 import { BLINK, CLOTH, blinkUri, breathUri, clothUri, wideMiniUri } from "./spriteUris";
 
 const pixelated = { imageRendering: "pixelated" } as object;
-/** A frame of a sheet: 41 x 36 cells and a clear one on every side, with the character at 11, 10. */
-const SHEET = { width: 43, height: 38, x: 11, y: 10 } as const;
+/** A frame of a sheet: 41 x 40 cells and a clear one on every side, with the character at 11, 10. */
+const SHEET = { width: 43, height: 42, x: 11, y: 10 } as const;
 
 /** The frame of a loop at this moment. All loops run on one clock, so what belongs together stays together. */
 function useFrame(motion: Motion | undefined, moving: boolean): number {
@@ -36,7 +37,7 @@ function useFrame(motion: Motion | undefined, moving: boolean): number {
 
 export type CharacterProps = {
   look: unknown;
-  /** Points of one drawn pixel: the character is 21 x 26 of them. */
+  /** Points of one drawn pixel: the character is 21 x 30 of them. */
   cell: number;
   /** Where they stand; without it they take their own room in the layout. */
   left?: number;
@@ -64,14 +65,14 @@ export function Character({ look, cell, left, top, still = false, bareHead = fal
   // Cloth that moves by itself doesn't also sink with a breath.
   const breathes = alive && !cloth;
   const sunk = breathes && pose === "breath";
-  const whole = { position: "absolute" as const, left: 0, top: 0, width: 21 * cell, height: 26 * cell };
+  const whole = { position: "absolute" as const, left: 0, top: 0, width: BODY.width * cell, height: BODY.height * cell };
   const side = (which: "back" | "front") => pieces.filter((piece) => piece[which]).map((piece) => (
     <Sheet key={`${piece.id}-${which}`} source={MOTION_SHEETS[`${piece.id}-${which}`]} frame={frames[piece.slot]} columns={piece.columns} frames={piece.frames} size={SHEET} cell={cell}
       left={-SHEET.x * cell} top={((sunk && piece.slot === "head" ? 1 : 0) - SHEET.y) * cell} />
   ));
   return (
     <View testID={testID} accessible={!!label} accessibilityRole={label ? "image" : undefined} accessibilityLabel={label}
-      style={[{ width: 21 * cell, height: 26 * cell }, left !== undefined && { position: "absolute", left, top }, style]}>
+      style={[{ width: BODY.width * cell, height: BODY.height * cell }, left !== undefined && { position: "absolute", left, top }, style]}>
       {side("back")}
       <Image source={largeSprite(avatar)} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, sunk && styles.gone]} />
       {breathes ? <Image source={{ uri: breathUri(avatar) }} resizeMode="stretch" accessibilityIgnoresInvertColors style={[whole, pixelated, !sunk && styles.gone]} /> : null}
@@ -80,9 +81,9 @@ export function Character({ look, cell, left, top, still = false, bareHead = fal
           style={[{ position: "absolute", left: BLINK.x * cell, top: BLINK.y * cell, width: BLINK.width * cell, height: BLINK.height * cell }, pixelated, pose !== "blink" && styles.gone]} />
       ) : null}
       {cloth ? (
-        <View style={{ position: "absolute", left: 0, top: (CLOTH.from - CLOTH.gutter) * cell, width: 21 * cell, height: CLOTH_ROWS * cell, overflow: "hidden" }}>
+        <View style={{ position: "absolute", left: 0, top: (CLOTH.from - CLOTH.gutter) * cell, width: BODY.width * cell, height: CLOTH_ROWS * cell, overflow: "hidden" }}>
           <Image source={{ uri: cloth }} resizeMode="stretch" accessibilityIgnoresInvertColors
-            style={[{ width: 21 * cell, height: CLOTH_ROWS * of("outfit")!.frames * cell, transform: [{ translateY: -frames.outfit * CLOTH_ROWS * cell }] }, pixelated]} />
+            style={[{ width: BODY.width * cell, height: CLOTH_ROWS * of("outfit")!.frames * cell, transform: [{ translateY: -frames.outfit * CLOTH_ROWS * cell }] }, pixelated]} />
         </View>
       ) : null}
       {side("front")}
