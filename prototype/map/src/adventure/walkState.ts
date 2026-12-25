@@ -22,7 +22,8 @@ type Walk = {
 };
 export type WalkAction =
   | { type: "fix"; fix: Fix }
-  | { type: "tick"; seconds: number }
+  /** `late`: the phone held the app's timers back, so this time says nothing about reception. */
+  | { type: "tick"; seconds: number; late?: boolean }
   | { type: "interrupt" };
 export const initial: Walk = {
   meters: 0,

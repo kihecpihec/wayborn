@@ -3,6 +3,7 @@ import { initialDiscovery, previewFix } from "../discovery.ts";
 import { isActivityMode, type ActivityMode } from "../contracts/expedition.ts";
 import { rulesForMode, validFix } from "../rules/modeRules.ts";
 import type { RecordedFix } from "../discovery.ts";
+import type { Fix } from "../geo.ts";
 
 type Phase = "idle" | "waiting" | "active" | "paused" | "interrupted" | "finished";
 type Summary = { number: number; meters: number; elapsed: number; mode: ActivityMode };
@@ -130,7 +131,9 @@ export function foregroundWalk(state: Session, action: Action): Session {
       const before = state.signal;
       const signal: Signal = {
         ...before,
-        sinceFix: before.sinceFix + seconds,
+        // After a late tick silence is not proven: readings may have arrived, or be waiting right behind it.
+        // A real gap still ends the segment, because the next reading's own time shows it.
+        sinceFix: before.sinceFix + (action.late ? 0 : seconds),
         sinceValid: before.sinceValid + seconds,
       };
       let next = track;
@@ -163,5 +166,32 @@ export function createWalkDispatcher(
       observe(previous, state);
       publish(state);
     }
+  };
+}
+
+/** The timer runs every second. A step this long means the phone was not running it. */
+const LATE_SECONDS = 5;
+
+/**
+ * Tells the session how much time passed, from its timer and from every batch of readings. A locked
+ * Android phone stops timers but not readings: counting only timers would, at unlock, look like minutes
+ * without GPS, end a segment that never broke and lose all that active time.
+ */
+export function createWalkClock(dispatch: (action: Action) => void, now: () => number) {
+  let last = now();
+  function tick() {
+    const at = now();
+    const seconds = (at - last) / 1000;
+    last = at;
+    dispatch({ type: "tick", seconds, late: seconds >= LATE_SECONDS });
+  }
+  return {
+    tick,
+    /** Nothing before this moment counts (a new search or a resume). */
+    reset() { last = now(); },
+    readings(fixes: readonly Fix[]) {
+      tick();
+      for (const fix of fixes) dispatch({ type: "fix", fix });
+    },
   };
 }
