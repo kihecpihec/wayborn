@@ -43,6 +43,10 @@ const road = { separator: "#3a5e50", textSecondary: "#c3d6ce", button: places.ro
 
 export const placeThemes = {
   navy,
+  /** The controls of Goals: the wood of the notice board, also over the signpost and the trail. */
+  boardHeader: { background: places.wood, separator: places.woodButton, textSecondary: "#e9c9a4", surface: places.wood, button: "#6b4534", well: null, track: null, icon: "#e9c9a4" },
+  /** The controls over the Trials cave: its own dark ground. */
+  caveHeader: { background: places.caveTop, separator: "#2f3563", textSecondary: "#c9d4e8", surface: places.caveTop, button: "#2f3563", well: null, track: null, icon: "#7fe3dc" },
   /** Mastery, at the end of a trail (design/places goals 22). */
   crossroads: { background: "#2a1a1e", separator: "#5c3b35", textSecondary: "#e2cfc4", surface: "#5c3b35", button: "#5c3b35", well: null, track: null, icon: "#e2cfc4" },
   /** Compass Trials (design/places goals 23). */

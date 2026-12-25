@@ -199,7 +199,7 @@ test("only a pet this app can draw is shown", () => {
     const { width, height } = petSize(art);
     assert.ok(width > 8 && height > 8);
     assert.match(petUri(art), /^data:image\/png;base64,/);
-    assert.notEqual(petUri(art), petUri(art, { off: true }));
+    assert.notEqual(petUri(art), petUri(art, { off: "navy" }));
   }
 });
 

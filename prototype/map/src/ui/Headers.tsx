@@ -25,7 +25,7 @@ export function HeaderIconButton({
   onPress: () => void;
   testID?: string;
   size?: number;
-  /** A round navy ground, for a control over a scene (design/places). */
+  /** A round ground in the place's colour, for a control over a scene (design/places). */
   filled?: boolean;
 }) {
   const place = usePlaceTheme();

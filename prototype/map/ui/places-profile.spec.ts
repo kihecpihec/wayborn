@@ -392,7 +392,9 @@ test("The chest and the shelf", async ({ page }) => {
   await expect(visible(page, "item-ridgeline_jacket")).toContainText("Level 20");
   await shot(page, "21");
   await visible(page, "open-more-equipment").click();
-  await expect(visible(page, "collection-more-screen")).toBeVisible();
+  // The rest lies in the same chest, not on the old landscape.
+  await expect(visible(page, "collection-more-screen").getByRole("heading", { name: "Starter and shop gear" })).toBeVisible();
+  await expect(visible(page, "item-gold_cap")).toHaveAccessibleName("Gold cap, Equipped");
   await shot(page, "more-equipment");
   // The gear of a path has one page, and it is in Goals.
   await open(page, "/profile/collection", "level-window");
@@ -549,6 +551,10 @@ test("The meadow: your unicorn has the name you gave it", async ({ page }) => {
   world.xp = 700;
   await open(page, "/profile/pet", "pet-screen");
   await expect(page.getByRole("heading", { name: "Reach level 5" })).toBeVisible();
+  // It waits in its meadow as an outline: it can't be named, sent away or brought along.
+  await expect(visible(page, "meadow-pet")).toHaveAccessibleName("Unicorn, locked");
+  await expect(visible(page, "living-pet")).toHaveCount(0);
+  await expect(visible(page, "pet-screen").getByRole("button", { name: "See level rewards" })).toBeVisible();
   await shot(page, "pet-locked");
 });
 
@@ -653,6 +659,7 @@ test("Settings and the plain pages take the camp's colors", async ({ page }) => 
   for (const [path, ready] of [["account", "account-screen"], ["specialization", "specialization-screen"], ["map-display", "map-display-screen"], ["sharing", "sharing-screen"],
     ["standings", "standings-settings"], ["notifications", "notifications-screen"], ["blocked", "blocked-screen"], ["location", "location-screen"], ["about", "about-screen"]]) {
     await open(page, `/profile/${path}`, ready);
+    if (path === "standings") for (const name of ["Show my score in", "On my profile", "Default area"]) await expect(visible(page, ready).getByRole("heading", { name })).toBeVisible();
     await shot(page, `settings-${path}`);
   }
 });

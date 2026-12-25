@@ -1,17 +1,17 @@
-// The unicorn in a scene: beside the character (design/pets 02, 03) or alone (01, 04, 05).
+// The unicorn in a scene: beside the character (design/pets 02, 03) or alone (01, 04).
 import { useEffect, useMemo, useState } from "react";
 import { Image, StyleSheet, View, type ImageStyle, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused } from "expo-router";
 import { SceneShowcase } from "../showcase/SceneShowcase";
-import { Icon, color, useReduceMotion } from "../ui";
+import { useReduceMotion } from "../ui";
 import { useRecording } from "../WalkSession";
-import { petSize, petUri, type PetArt } from "./art";
+import { petSize, petUri, type Outline, type PetArt } from "./art";
 import { idleRound } from "./idle";
 
 const pixelated = { imageRendering: "pixelated" } as object;
 
 /** One still at `cell` points per art pixel. Decorative unless it has a label. */
-export function PetImage({ art, cell, off, label, style }: { art: PetArt; cell: number; off?: boolean; label?: string; style?: StyleProp<ImageStyle> }) {
+export function PetImage({ art, cell, off, label, style }: { art: PetArt; cell: number; off?: false | Outline; label?: string; style?: StyleProp<ImageStyle> }) {
   const { width, height } = petSize(art);
   return (
     <Image
@@ -54,18 +54,13 @@ export function LivingPet({ art, cell, hops = false, label, style }: { art: "big
   );
 }
 
-/** design/pets 01, 04, 05: the unicorn alone on the player's own scene, 6 pt a pixel in a 390 pt scene. */
-export function PetHero({ backdrop, locked = false }: { backdrop: string; locked?: boolean }) {
+/** design/pets 01, 04: the unicorn alone on the player's own scene, 6 pt a pixel in a 390 pt scene. */
+export function PetHero({ backdrop }: { backdrop: string }) {
   return (
     <SceneShowcase bleed look={{ head: "gold_cap", outfit: "trail_jacket", pack: "daypack" }} backdrop={backdrop} wearer={false} dim={false}>
       <View style={styles.hero}>
         <View style={styles.shadow} />
-        {locked ? <PetImage art="big" cell={6} off label="Unicorn, locked" /> : <LivingPet art="big" cell={6} label="Your unicorn" />}
-        {locked ? (
-          <View style={styles.lock}>
-            <Icon name="lock" size={22} color={color.accent} />
-          </View>
-        ) : null}
+        <LivingPet art="big" cell={6} label="Your unicorn" />
       </View>
     </SceneShowcase>
   );
@@ -77,5 +72,4 @@ const styles = StyleSheet.create({
   // From the bottom of the 243.75 pt scene: the hooves at 27.75, the shadow 203 to 219.
   hero: { position: "absolute", left: 0, right: 0, bottom: "11.4%", alignItems: "center" },
   shadow: { position: "absolute", bottom: -3, width: 134, height: 16, borderRadius: "50%", backgroundColor: "#0a12248c" },
-  lock: { position: "absolute", top: 59, width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: color.background },
 });

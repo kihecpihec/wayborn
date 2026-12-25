@@ -51,7 +51,7 @@ export function GoalsScreen() {
       ) : null}
     </PlaceNavHeader>
   );
-  const scene = shown === "mastery" ? crossroads(economy.look, recording) : shown === "trials" ? trialsCave : { art: village, ground: places.hills, place: "navy" as const };
+  const scene = shown === "mastery" ? crossroads(economy.look, recording) : shown === "trials" ? trialsCave : { art: village, ground: places.hills, place: "navy" as const, headerPlace: "boardHeader" as const };
   return (
     <PlaceScreen testID="goals-screen" header={header} contentKey={shown} {...scene}>
       {(bottom) => (shown === "mastery" ? <MasterySection bottom={bottom} /> : shown === "trials" ? <TrialsSection bottom={bottom} /> : <Board bottom={bottom} />)}

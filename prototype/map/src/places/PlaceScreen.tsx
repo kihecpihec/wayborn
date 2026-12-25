@@ -52,11 +52,11 @@ export type PlaceBottom = {
   banner: number;
 };
 
-export function PlaceScreen({ testID, place = "navy", headerPlace = "navy", ground, art, header, contentKey, footer, children }: {
+export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, header, contentKey, footer, children }: {
   testID: string;
   place?: PlaceName;
-  /** The title's controls and the switch: navy on the notice board, the place's own colours elsewhere. */
-  headerPlace?: PlaceName;
+  /** The title's controls and the switch, in the place's own colours. Every screen names them, so none falls back to navy. */
+  headerPlace: PlaceName;
   /** Under and below the scene. */
   ground: string;
   art: PlaceArt;

@@ -1,5 +1,5 @@
 // The unicorn in its meadow (design/places profile 23): its name, what it does and whether it is with the player; and the
-// way to it before level 5 (design/pets 05).
+// way to it before level 5.
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -13,7 +13,6 @@ import { levelXp } from "../progression/rules";
 import { AppText, Button, HeaderIconButton, ProgressTrack, haptics } from "../ui";
 import { clockTime } from "../scoreboard/model";
 import { kmToGrow, tripsLeft } from "./model";
-import { PetHero } from "./PetArt";
 import { PetFact } from "./PetFact";
 import { Meadow, meadow, meadowGround } from "./Meadow";
 import { useServerNow } from "./useServerNow";
@@ -39,23 +38,23 @@ export function PetScreen() {
     const goal = levelXp(unicorn.unlockLevel);
     const away = `${grouped(Math.max(0, goal - view.xp))} XP to level ${unicorn.unlockLevel}`;
     return (
-      <PushedScreen place="meadow" title="Unicorn" testID="pet-screen" onBack={back}>
-        <PetHero backdrop={economy.backdrop} locked />
-        <AppText variant="dialogTitle" align="center" accessibilityRole="header" style={styles.reach}>{`Reach level ${unicorn.unlockLevel}`}</AppText>
-        <AppText variant="explanation" tone="textSecondary" align="center" style={styles.promise}>
-          Your unicorn captures the ground around you while you walk on.
-        </AppText>
-        <View style={styles.track}>
-          <ProgressTrack height={7} value={view.xp} max={goal} label={away} />
-        </View>
-        <View style={styles.ends}>
-          <AppText variant="explanation" tone="textSecondary">{`Level ${view.level}`}</AppText>
-          <AppText variant="explanation" tone="textSecondary">{away}</AppText>
-        </View>
-        <View style={styles.actions}>
-          <Button variant="secondary" label="See level rewards" onPress={() => router.push("/profile/level-rewards")} style={styles.grow} />
-        </View>
-      </PushedScreen>
+      <PlaceScreen testID="pet-screen" place="meadow" headerPlace="meadow" ground={meadowGround} art={meadow("locked")} header={<PlaceNavHeader title="Unicorn" onBack={back} />}>
+        {(bottom) => (
+          <UnderScene from={434} headerEnd={100} bottom={bottom}>
+            <Meadow label="Unicorn, locked" />
+            <AppText variant="dialogTitle" align="center" accessibilityRole="header">{`Reach level ${unicorn.unlockLevel}`}</AppText>
+            <AppText variant="explanation" tone="textSecondary" align="center" style={styles.promise}>
+              Your unicorn captures the ground around you while you walk on.
+            </AppText>
+            <ProgressTrack height={8} value={view.xp} max={goal} label={away} />
+            <View style={styles.ends}>
+              <AppText variant="explanation" tone="textSecondary">{`Level ${view.level}`}</AppText>
+              <AppText variant="explanation" tone="textSecondary">{away}</AppText>
+            </View>
+            <Button variant="secondary" label="See level rewards" onPress={() => router.push("/profile/level-rewards")} style={styles.rewards} />
+          </UnderScene>
+        )}
+      </PlaceScreen>
     );
   }
 
@@ -77,7 +76,7 @@ export function PetScreen() {
   // A server without names sends none: then there is nothing to change.
   const named = unicorn.givenName !== undefined;
   return (
-    <PlaceScreen testID="pet-screen" place="meadow" headerPlace="meadow" ground={meadowGround} art={meadow(!!away)}
+    <PlaceScreen testID="pet-screen" place="meadow" headerPlace="meadow" ground={meadowGround} art={meadow(away ? "away" : "home")}
       header={
         <PlaceNavHeader title={unicorn.givenName ?? "Unicorn"} onBack={back} titleAction={named ? (
           <HeaderIconButton icon="edit" size={18} testID="pet-name" accessibilityLabel={unicorn.givenName ? "Change name" : "Name your unicorn"} onPress={() => router.push("/profile/pet-name")} />
@@ -140,12 +139,10 @@ const styles = StyleSheet.create({
   facts: { marginTop: 8 },
   meadowActions: { marginTop: "auto", paddingTop: 8, flexDirection: "row", gap: 10 },
   action: { minHeight: 50 },
-  // 05: "Reach level 5" 372 to 408, the line 412 to 456, the track at 486, its ends at 500.
-  reach: { marginTop: 9, lineHeight: 36 },
-  promise: { marginTop: -6, marginHorizontal: 14, minHeight: 44, lineHeight: 21 },
-  track: { marginTop: 20, marginHorizontal: 2 },
-  ends: { flexDirection: "row", justifyContent: "space-between", marginHorizontal: 2, marginTop: -2, minHeight: 30, alignItems: "center" },
-  actions: { marginTop: "auto", flexDirection: "row", gap: 10 },
+  // Not yet yours: "Reach level 5" at 434, the line 468, the track 528, its ends 544, the button over the tab bar.
+  promise: { marginTop: 6, marginBottom: 20, marginHorizontal: 10, minHeight: 40, lineHeight: 21 },
+  ends: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+  rewards: { marginTop: "auto" },
   grow: { flex: 1 },
   home: { width: 144, paddingHorizontal: 8 },
 });

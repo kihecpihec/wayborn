@@ -20,6 +20,8 @@ const art = {
   friends: require("../../assets/places/activity/fire-friends.png"),
   cold: require("../../assets/places/activity/fire-cold.png"),
 } satisfies Record<string, ImageSourcePropType>;
+/** The sky over the friends' fire: the upper 132 pt of its picture, 390 pt wide. */
+export const friendsSky = art.friends;
 const shadows = { lit: require("../../assets/places/activity/shadow-lit.png"), cold: require("../../assets/places/activity/shadow-cold.png") };
 const flames = [require("../../assets/places/activity/flame-2.png"), require("../../assets/places/activity/flame-3.png")];
 const FLICKER_MS = 200;
