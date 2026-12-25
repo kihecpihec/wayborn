@@ -134,7 +134,7 @@ export function FrontierScreen() {
         art={race || available === undefined ? restArt(giant) : standings ? standingsArt(board, look) : leagueArt(league, look, emblem)}
         contentKey={race ? "race" : standings ? `${section} ${area ?? ""} ${board.kind}` : `${section} ${league.data?.status ?? ""}`}
         header={
-          race ? <GiantHeader title={available === false ? "Frontier" : "Guild race"} actions={<InfoButton onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules" } })} />} />
+          race ? <GiantHeader title={available === false ? "Frontier" : "Guilds"} actions={<InfoButton onPress={() => router.push({ pathname: "/frontier/[page]", params: { page: "rules" } })} />} />
             : standings ? <StandingsHeader board={board} known={section === "local" ? local : country} onInfo={sheet.show} />
               : <LeagueHeader view={league} onInfo={sheet.show} />
         }
