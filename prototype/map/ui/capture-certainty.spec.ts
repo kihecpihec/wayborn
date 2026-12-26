@@ -46,6 +46,8 @@ test('CAPTURE-21, TERRITORY-05: a closed loop is captured at once, in the color 
   await pressStart(page);
   const flag = home(page).getByTestId('hud-captured');
   await walkTo(page, 38);
+  // The hint shows before the walk gets there, with a smaller loop.
+  await expect(home(page).getByTestId('map-hud').getByText('0.38 km', { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect(home(page).getByTestId('close-loop')).toContainText(/\d+ m to close your loop!/, { timeout: 30_000 });
   await expect(flag).toHaveAccessibleName('Captured: 0 cells');
   await page.waitForTimeout(600);
