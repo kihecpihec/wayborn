@@ -78,11 +78,11 @@ test("M10.1 screens", async ({ page }) => {
     await open("/profile/signature/northlight_pack", "signature-screen");
     await shot(page, "signature");
     await open("/profile/customize", "customize-screen");
-    await page.getByRole("tab", { name: "Backdrops", exact: true }).click();
+    await page.getByRole("tab", { name: "Camp", exact: true }).click();
     await shot(page, "backdrops");
     await page.getByTestId("backdrop-bloom").click();
     await shot(page, "backdrops-preview");
-    await page.getByRole("button", { name: "Save appearance" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await shot(page, "backdrops-saved");
     await open("/item/ridgeline_hat", "item-sheet");
     await shot(page, "item");
@@ -188,9 +188,8 @@ test("M10.1 replay, trials, late sync and states", async ({ page }) => {
 
     // The saved backdrop (Petal Crossing, from day 20) on every showcase.
     await open("/profile/customize?section=backdrops", "customize-screen");
-    await page.getByRole("tab", { name: "Backdrops", exact: true }).click();
     await page.getByTestId("backdrop-bloom").click();
-    await page.getByRole("button", { name: "Save appearance" }).click();
+    await page.getByRole("button", { name: "Save", exact: true }).click();
     await page.waitForTimeout(1500);
     for (const [path, ready, name] of [
       ["/profile", "profile-screen", "everywhere-profile"], ["/goals", "goals-now", "everywhere-goals"],

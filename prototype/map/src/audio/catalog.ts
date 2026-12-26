@@ -57,7 +57,7 @@ export const WALK = ["start", "gps-found", "pause", "resume", "loop-closed", "fi
 export function kitOf(path: string): readonly SoundId[] {
   if (path === "/") return WALK;
   if (path === "/goals") return ["note-unpinned", "goal-stamped", "coins-collected", "level-up"];
-  if (path === "/profile/customize") return [...TENT, "wear-it"];
+  if (path === "/profile/customize") return [...TENT, "wear-it", "buy"];
   if (path === "/profile/shop" || within(path, "/item")) return ["shutter-up", "voice-trader-soft", "try-on", "buy", "wear-it", "not-now"];
   if (path === "/frontier") return [...GIANT, "league-up", "league-down"];
   if (within(path, "/onboarding")) return ["road-steps"];

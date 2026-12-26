@@ -196,7 +196,7 @@ test("Your camp: who you are, your shelf and your unicorn, in the backdrop you w
   await open(page, "/profile", "profile-level");
   const camp = visible(page, "profile-screen");
   await expect(visible(page, "profile-username")).toHaveAccessibleName("Username: Trailkeeper. Change");
-  await expect(visible(page, "profile-level")).toHaveText("Level 19");
+  await expect(visible(page, "profile-level")).toHaveText("19");
   await expect(visible(page, "profile-xp")).toHaveText("640 XP to level 20");
   await expect(camp.getByLabel("Adventures: 48")).toBeVisible();
   await expect(visible(page, "profile-guild")).toContainText("Heron");
@@ -204,10 +204,23 @@ test("Your camp: who you are, your shelf and your unicorn, in the backdrop you w
   await expect(visible(page, "profile-specialization")).toContainText("Walker");
   await expect(visible(page, "camp-pet")).toContainText("Comet");
   await expect(camp.getByLabel("On the shelf: Loopkeeper, Wayfarer, Pathfinder, Triple compass")).toHaveCount(1);
-  // 28: the Shop stands beside Customize, and Back returns here.
-  const beside = await Promise.all([camp.getByRole("button", { name: "Customize avatar" }).boundingBox(), visible(page, "open-shop").boundingBox()]);
-  expect(Math.abs(beside[0]!.y - beside[1]!.y)).toBeLessThan(1);
-  expect(beside[1]!.x).toBeGreaterThan(beside[0]!.x + beside[0]!.width);
+  // The level says it all in words too, and the numbers have their unit.
+  await expect(camp.getByRole("button", { name: "Level 19, 640 XP to level 20" })).toBeVisible();
+  await expect(camp.getByLabel("Explored: 58 cells")).toBeVisible();
+  // The name, the level, the coins and Settings are on one panel at the top (design/places/wardrobe).
+  const middle = async (id: string) => visible(page, id).evaluate((node) => { const box = node.getBoundingClientRect(); return box.top + box.height / 2; });
+  for (const id of ["profile-username", "profile-level", "coin-balance", "open-settings"]) {
+    const y = await middle(id);
+    expect(y, id).toBeGreaterThan(54);
+    expect(y, id).toBeLessThan(114);
+  }
+  // Four ways on, two beside each other, and Back returns here.
+  const ways = await Promise.all(["open-customize", "open-shop", "open-stats", "open-collection"].map(async (id) => (await visible(page, id).boundingBox())!));
+  for (const row of [0, 2]) {
+    expect(Math.abs(ways[row].y - ways[row + 1].y)).toBeLessThan(1);
+    expect(ways[row + 1].x).toBeGreaterThan(ways[row].x + ways[row].width);
+  }
+  expect(ways[2].y).toBeGreaterThanOrEqual(ways[0].y + ways[0].height);
   await shot(page, "28");
   await visible(page, "open-shop").click();
   await expect(visible(page, "shop-screen")).toBeVisible();
@@ -261,7 +274,7 @@ test("First day, no connection, large text and during an adventure", async ({ br
     Object.assign(world, { xp: 0, coins: 0, owned: [], shelf: [], guild: null, tier: null, records: NONE, progression: { honors: [] } });
     world.pet = { owned: false, equipped: false, name: null, away: null };
     await open(page, "/profile", "profile-level");
-    await expect(visible(page, "profile-level")).toHaveText("Level 1");
+    await expect(visible(page, "profile-level")).toHaveText("1");
     await expect(visible(page, "profile-guild")).toContainText("No guild");
     await expect(visible(page, "profile-league")).toHaveCount(0);
     await expect(visible(page, "camp-pet")).toHaveCount(0);
@@ -353,13 +366,12 @@ test("Inside the tent: a preview changes nothing until it is saved", async ({ pa
   test.setTimeout(180_000);
   const { world } = await start(page);
   await open(page, "/profile/customize", "customize-screen");
-  const save = page.getByRole("button", { name: "Save appearance" });
-  await expect(save).toBeDisabled();
-  await shot(page, "16");
-  await page.getByRole("tab", { name: "Equipment", exact: true }).click();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toHaveCount(0);
   await page.getByRole("tab", { name: "Shirt", exact: true }).click();
   await page.getByRole("button", { name: /^Ranger coat/ }).filter({ visible: true }).click();
-  await expect(save).toBeEnabled();
+  await expect(save).toBeVisible();
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Ranger coat, Not saved yet");
   await shot(page, "17");
   expect(world.calls.some(({ name }) => name === "appearance_save")).toBe(false);
   // A save nobody answered keeps the preview, and says that the saved look is unchanged.
@@ -371,35 +383,37 @@ test("Inside the tent: a preview changes nothing until it is saved", async ({ pa
   world.saves = true;
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(visible(page, "stage-chip")).toBeVisible();
-  await page.getByRole("tab", { name: "Pet", exact: true }).click();
-  await shot(page, "pet-tiles");
+  // A piece of a level says how far it is and opens the level's rewards.
+  await visible(page, "slot-ridgeline_jacket").click();
+  await expect(visible(page, "trying-note")).toContainText("Reach level 20");
+  await expect(visible(page, "trying-note")).toContainText("You’re level 19. 640 XP to go.");
+  await shot(page, "to-earn-level");
+  await page.getByRole("button", { name: "See level rewards" }).click();
+  await expect(page).toHaveURL(/\/profile\/level-rewards/);
+  await page.goBack();
 
-  await page.getByRole("tab", { name: "Backdrops", exact: true }).click();
+  await page.getByRole("tab", { name: "Camp", exact: true }).click();
   await visible(page, "backdrop-beacon").click();
-  await expect(visible(page, "backdrop-state")).toHaveText("Preview");
+  await expect(visible(page, "shown-name")).toHaveAccessibleName(/, Not saved yet$/);
   await shot(page, "18");
   await visible(page, "backdrop-hollow").click();
-  await expect(visible(page, "backdrop-locked")).toHaveText("Preview only. Sunward Vale is still equipped.");
-  await expect(visible(page, "backdrop-requirement")).toContainText("19 / 20 days");
+  await expect(visible(page, "shown-name")).toHaveAccessibleName(/, Trying it on$/);
+  await expect(visible(page, "trying-note")).toContainText("19 of 20 days.");
   await expect(save).toHaveCount(0);
   await shot(page, "19");
+  await page.getByRole("button", { name: "Take it off" }).click();
+  await expect(save).toBeVisible();
+  await page.getByRole("tab", { name: "Pet", exact: true }).click();
+  await expect(visible(page, "open-pet")).toHaveAccessibleName(/What does Comet do\?/);
+  await shot(page, "pet-tiles");
 });
 
-test("The chest and the shelf", async ({ page }) => {
+test("The cabinet and the shelf", async ({ page }) => {
   test.setTimeout(180_000);
   const { world } = await start(page);
-  await open(page, "/profile/collection", "level-window");
-  await expect(visible(page, "item-ridgeline_jacket")).toContainText("Level 20");
+  await open(page, "/profile/collection", "achievements");
+  await expect(visible(page, "achievements")).toContainText("8 of 12 unlocked");
   await shot(page, "21");
-  await visible(page, "open-more-equipment").click();
-  // The rest lies in the same chest, not on the old landscape.
-  await expect(visible(page, "collection-more-screen").getByRole("heading", { name: "Starter and shop gear" })).toBeVisible();
-  await expect(visible(page, "item-gold_cap")).toHaveAccessibleName("Gold cap, Equipped");
-  await shot(page, "more-equipment");
-  // The gear of a path has one page, and it is in Goals.
-  await open(page, "/profile/collection", "level-window");
-  await visible(page, "open-mastery-gear").click();
-  await expect(page).toHaveURL(/\/goals\?section=mastery/);
 
   world.progression = { days: { loopkeeper: 731, pathfinder: 12, wayfarer: 7 }, honors: ["backdrop:beacon", ...SHELF, "loopkeeper:5", "loopkeeper:200", "loopkeeper:365", "loopkeeper:730"],
     appearance: { ...wearing, title: "loopkeeper:200", frame: "loopkeeper:730" } };

@@ -1,6 +1,6 @@
 # Places implementation record
 
-[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Map evidence](evidence/places-map/README.md) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md) · [Onboarding evidence](evidence/places-onboarding/README.md)
+[Approved designs](../design/places/README.md) · [Decision](decisions/next.md#23-december-2026--places-starting-with-goals) · [Map evidence](evidence/places-map/README.md) · [Goals evidence](evidence/places-goals/README.md) · [Activity evidence](evidence/places-activity/README.md) · [Profile evidence](evidence/places-profile/README.md) · [Guild evidence](evidence/places-guild/README.md) · [Frontier evidence](evidence/places-frontier/README.md) · [Shop evidence](evidence/places-shop/README.md) · [Onboarding evidence](evidence/places-onboarding/README.md) · [Wardrobe evidence](evidence/wardrobe/README.md)
 
 | Place | Tab | Status |
 | --- | --- | --- |
@@ -124,8 +124,8 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 09, 10, 12 The trail | `progression/LevelScreens.tsx` |
 | 11 Level reward, Shop 25 to 27 Earned gear | `economy/GearScreen.tsx`, `places/Tent.tsx` |
 | 13 to 15 Notebook and cabinet | `economy/StatisticsScreen.tsx` |
-| 16 to 20 Inside the tent | `economy/CustomizeScreen.tsx`, `economy/BackdropSection.tsx` |
-| 21, 34 Chest and honors | `economy/CollectionScreen.tsx`, `progression/Honors.tsx` |
+| 16 to 20 Inside the tent | Now [the wardrobe](#wardrobe) |
+| 34 Honors | `economy/CollectionScreen.tsx`, `progression/Honors.tsx`. The chest (21) is now only for a server without progression. |
 | 29 to 33 Your shelf | `progression/ShelfScreen.tsx`, `progression/shelf.ts`, `places/ShelfArt.tsx`, route `/profile/shelf` |
 | 23 The meadow | `pets/PetScreen.tsx`, `pets/Meadow.tsx` |
 | 26, 27 Name | `pets/PetNameScreen.tsx`, route `/profile/pet-name` |
@@ -152,7 +152,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | "Map data and licences" under Map & display | The same row in Settings, which opened the same page |
 | The Shop rows in Customize and Collection | Shop beside Customize on the Profile, one step back from both |
 | Crests and emblems | Your shelf, which holds the same things and lets you pick |
-| Mastery gear in Collection | The row opens Mastery in Goals, where each path already shows its gear |
+| Mastery gear in Collection | Mastery in Goals, where each path already shows its gear |
 
 ### Differences from the frames
 
@@ -266,7 +266,7 @@ Open: no phone has shown these screens yet. Check the breaking shell and the swi
 | 25 to 27 Gear you earn | `economy/GearScreen.tsx`, with [Profile](#profile) |
 | M01 The trader, his stall and motion | `economy/StallScene.tsx` |
 
-- **One screen.** Look, try on, buy and wear all happen at the stall. A shop item opened from Collection, or from an old link, opens the stall with that item on you.
+- **One screen.** Look, try on, buy and wear all happen at the stall. A shop item opened from Customize, or from an old link, opens the stall with that item on you.
 - **Too few coins.** He first describes the item. Tapping "75 more coins needed", or the server counting fewer coins than the phone, gets "No rush, friend. Come back soon."
 - **Going back.** Collection, Shop and Coins link to each other. A link to a screen that is already open goes back to it instead of opening a second copy (`navigation/useStackLink.ts`).
 - **Motion.** The shutter rolls up when the goods arrive. A tapped item flies from its hook to the mirror, and back with Take off. Coins hop into the box after buying, and you hop in the mirror when you wear something. During an adventure and with Reduce Motion everything stands still.
@@ -384,7 +384,7 @@ Open: no phone has shown these screens yet. Check the symbols in sunlight and wi
 | The art | `tools/buildClothesArt.py` turns the approved design scripts into `avatar/clothes.generated.ts` and the moving sheets in `assets/clothes`. Tests compare the app with the scripts pixel for pixel. |
 | A character that moves | `avatar/Character.tsx`, `avatar/Sheet.tsx`. Every screen that shows the character large uses it. |
 | On the map | `mapSheet` in `avatar/spriteUris.ts`, `map/mapDocument.ts` |
-| Wardrobe and hair | `economy/CustomizeScreen.tsx`, `economy/HairRow.tsx`, `places/Tent.tsx` |
+| Wardrobe and hair | [The wardrobe](#wardrobe) |
 | The stall | `economy/ShopScreen.tsx`, `economy/StallScene.tsx` |
 | Fireflies | `economy/Fireflies.tsx`, on Goal collected, in Statistics and on the reward page |
 
@@ -401,6 +401,44 @@ Open: no phone has shown these screens yet. Check the symbols in sunlight and wi
 | Map | The canvas is two pixels wider | The left wing was cut |
 
 Open: no phone has shown any of this. Check the smoothness of the cape, wings and rain, the battery with the map open, Reduce Motion, VoiceOver and TalkBack on the lantern and the wardrobe, and an update from an app that wears an older look.
+
+## Wardrobe
+
+[Approved mockups](../design/places/wardrobe/README.md), with [change 0072](specifications/changes/0072-wardrobe-in-rows.json) and the [decision](decisions/next.md#26-december-2026--the-wardrobe-in-rows). [Evidence](evidence/wardrobe/README.md). App only: no migration and no new read, so older servers and older apps are unaffected.
+
+| What | Where |
+| --- | --- |
+| Customize | `economy/CustomizeScreen.tsx`, its tiles and buttons in `economy/WardrobeTiles.tsx` |
+| Where a thing comes from, the order of the rows, the words of the note and what hangs on the rack | `economy/wardrobe.ts`, without React, tested in `src/wardrobe.test.ts` |
+| The paper note | `places/PaperNote.tsx` |
+| The whole tent and the rack | `places/Tent.tsx` |
+| The Profile's panel, boxes and numbers | `profile/ProfilePanel.tsx`, `profile/ProfileScreen.tsx` |
+| Collection | `economy/CollectionScreen.tsx`. It shares the cabinet with Statistics (`economy/Cabinet.tsx`), which looks and works as before. |
+| Stepped boxes and the coin and stall buttons | `PixelBox` and `PixelButton` in `ui/MapArt.tsx`, colors in `places.boxes` and `places.wardrobe` of `ui/tokens.ts` |
+| The art | `tools/buildWardrobeArt.py` cuts it from the approved drawing scripts, with where each piece hangs in `avatar/hanging.generated.ts` |
+
+- **Buying** calls the same `purchase_item` as the Shop, with the price that was shown and one key for each attempt, so a second try never charges twice. The whole outfit is then a preview until it is saved.
+- **Links.** The Shop opens with the thing on you (`item`) or on the same kind of things (`slot`). Collection opens on one achievement (`achievement`). "View collection" after a new piece opens Customize with it.
+- **Secrets** have no name in the page, in labels or in test IDs. The Founder's Crown isn't in the catalog the server sends to others, and Customize leaves it out as well.
+- **A server without progression** keeps the released Collection with its whole list, and Customize then has no backdrops, faces, levels or paths.
+
+### Differences from the mockups
+
+| Where | Difference | Reason |
+| --- | --- | --- |
+| All | The browser's tab bar, and an arrow instead of a chevron for Back | As in every place |
+| Customize, in Camp and on short phones | Back stands on a round plum ground | White could not be seen on Beacon Bay’s moon, and hardly on the rack |
+| Customize, the note | A purchase without an answer, a changed price, offline and a failed save have their own words. A failed save has the retry symbol. | States without a frame |
+| Customize | The tile you try on moves above the note | The note would cover it |
+| Customize, short phones | Up to 44 points less of the tent | So a row of clothes still fits |
+| Customize, Flag | The map strip keeps the YOU tag. That everyone sees the color is only read aloud. | The strip looks like the Map |
+| Profile | "Explored" is a number without "cells" | As drawn. Screen readers hear "58 cells". |
+| Profile | Boot and turn symbols are a few points narrower | The mockup had stretched their pixels unevenly |
+| Profile, large text | The facts and the four boxes stand under each other | As before |
+| Other players' camps | They have the stepped boxes as well | They share the parts with your own |
+| Collection | Lists units: "32 / 50 adventures" | As in Statistics |
+
+Open: no phone has shown these screens. Check scrolling with all 12 to 21 tiles, the tile that moves above the note, buying with a bad connection, VoiceOver and TalkBack on the groups, the tick and the question mark, large text and an iPhone SE.
 
 ## Characters
 
@@ -433,7 +471,7 @@ Open: no phone has shown any of this. Check the smoothness of the cape, wings an
 | Brows, lashes, chin, shoulders, arms and waist | `soften`, `fitted`, `closed` and `slim` in `avatar/person.ts`, from `design/places/characters/polish.py` and `wear.py` |
 | The Map's marker | `feminineMini` in `avatar/character.ts` |
 | Long hair with Feminine | `withChanges` in `avatar/appearance.ts` |
-| The Body page | `BodyTile` in `economy/CustomizeScreen.tsx`, with the character from `places/Tent.tsx` |
+| The Body page | `Body` in `economy/CustomizeScreen.tsx`, with the character from `places/Tent.tsx` |
 | The server | `202701080001_pieces.sql`: 12 items, pants, shoes and face in the saved look, a trigger that gives every outfit's pieces, and `pieces_view` |
 
 - **Release order.** The migration has to be on the hosted server before the app update, because the app asks `pieces_view`.

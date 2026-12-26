@@ -1,0 +1,28 @@
+{
+  "changes": [
+    {
+      "feature": "COSMETIC",
+      "before": "36bdccaa9e92c5eb0a98959c1260dc5cd50d60b80c2d2f751f12763bdc68cb84",
+      "after": "ff7537980c7db248df4eabc02ee287fabbef35a3b4bfcf8e94713d32dc4754c1",
+      "rationale": "Ismar, 26 December 2026: \"we should change it so that clothes are not like scrollable but appear like in rows\", \"you can see the locked ones you don't have, and when you click on them it takes you to where you can get them\", \"i want you to make it so that you can directly buy the item also from customization\", \"dont say where it is from, just the description or slight hints\", \"the founder crown is completely hidden don't show it\", and on the finished frames: \"i like that, implement now the changes\".",
+      "impact": "The rule on Customize's sections becomes seven rules, and COSMETIC-32 to 34 are added. COSMETIC-04, 08, 13 and 28 name the new groups and Undo; what they prove stays, and 13 also checks the rows. App only: no migration, price, unlock or ownership rule changes, and buying uses the same purchase_item with the same key and price check as the Shop.",
+      "review": "Hanan: review the wording for each way to get a piece, and that a season's piece stays a secret here while the season's page in Frontier still shows it."
+    },
+    {
+      "feature": "PETS",
+      "before": "c79d1f969d6b1b066921565b8f00fbc6276d2c08f2686f1b7654ad7b550fad03",
+      "after": "8ccd38e9d387bc6d122f654424a62d1709823e227ea23d8d2a7612e1e7160b6a",
+      "rationale": "The same request: Customize's groups are now You, Clothes and Camp.",
+      "impact": "The path in one rule. The pet's behavior is unchanged.",
+      "review": "Hanan: none."
+    },
+    {
+      "feature": "AUDIO",
+      "before": "f2c95c9f0a713fead2336a5f1a2972d3dd0cee4b40af8d6f09927eee357e4694",
+      "after": "166e803ce06de8132d69c64f4be5cb881dc649c99572e9c68f5ff401563b6235",
+      "rationale": "The same request: Reset became the arrow that takes changes back, and things can be bought in Customize.",
+      "impact": "One rule. The sounds and AUDIO-21 are unchanged.",
+      "review": "Hanan: none."
+    }
+  ]
+}

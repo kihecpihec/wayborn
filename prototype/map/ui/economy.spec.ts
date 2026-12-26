@@ -56,11 +56,13 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   await expect(profile(page).getByTestId('open-collection')).toBeVisible();
   await shot(page, 'profile-new');
 
-  // Not affordable: the price stays visible, nothing can be bought. The Shop is one tap from the Profile, and only there.
+  // Not affordable: the price stays visible and nothing can be bought, in Customize or in the Shop.
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   const customize = page.getByTestId('customize-screen');
-  await customize.getByRole('tab', { name: 'Equipment' }).click();
-  await expect(customize.getByTestId('open-shop')).toHaveCount(0);
+  await customize.getByRole('tab', { name: 'Head', exact: true }).click();
+  await customize.getByTestId('slot-star_beanie').click();
+  await expect(customize.getByTestId('trying-note')).toContainText('120 more coins needed');
+  await expect(customize.getByTestId('buy-item')).toHaveCount(0);
   await reopen(page, 'Profile');
   await profile(page).getByTestId('open-shop').click();
   const shop = page.getByTestId('shop-screen');
@@ -88,15 +90,15 @@ test('COSMETIC-03: buying and equipping an item changes Profile and the map, and
   // Buying does not equip; previewing does not save.
   await reopen(page, 'Profile');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
-  await customize.getByRole('tab', { name: 'Equipment' }).click();
+  await customize.getByRole('tab', { name: 'Head', exact: true }).click();
   await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
-  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
+  await expect(customize.getByTestId('save-appearance')).toHaveCount(0);
   await customize.getByTestId('slot-star_beanie').click();
   await expect(customize.getByTestId('slot-star_beanie')).toHaveAttribute('aria-label', /Preview$/);
   await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
-  await expect(customize.getByRole('tab', { name: 'Equipment, unsaved change' })).toBeVisible();
+  await expect(customize.getByRole('tab', { name: 'Clothes, unsaved change' })).toBeVisible();
   await shot(page, 'customize-preview');
-  await customize.getByRole('button', { name: 'Save appearance' }).click();
+  await customize.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(customize.getByTestId('slot-star_beanie')).toHaveAttribute('aria-label', /Equipped$/);
   await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
 
@@ -180,39 +182,40 @@ test('GOALS-05: completed goals are collected once and shown in the history', as
   await shot(page, 'records');
 });
 
-test('COSMETIC-04: Appearance and Equipment are separate, every appearance option works on both bases and persists', async ({ page }) => {
+test('COSMETIC-04: You, Clothes and Camp share one preview, every option of the body, hair and face works on both bases and persists', async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await register(page);
   await tab(page, 'Profile');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   const customize = page.getByTestId('customize-screen');
-  // Appearance opens first, with the shipped character chosen.
-  await expect(customize.getByRole('tab', { name: 'Appearance' })).toHaveAttribute('aria-selected', 'true');
+  // Clothes open first; You holds the body, with the shipped character chosen.
+  await expect(customize.getByRole('tab', { name: 'Clothes' })).toHaveAttribute('aria-selected', 'true');
+  await customize.getByRole('tab', { name: 'You' }).click();
   await expect(customize.getByTestId('base-masculine')).toHaveAttribute('aria-selected', 'true');
   await expect(customize.getByTestId('slot-gold_cap')).toHaveCount(0);
   await shot(page, 'appearance-body');
 
   await customize.getByTestId('base-feminine').click();
   await customize.getByTestId('skin-honey').click();
-  await expect(customize.getByRole('tab', { name: 'Appearance, unsaved change' })).toBeVisible();
-  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeEnabled();
+  await expect(customize.getByRole('tab', { name: 'You, unsaved change' })).toBeVisible();
+  await expect(customize.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
   await customize.getByRole('tab', { name: 'Hair' }).click();
   await customize.getByTestId('hair-braids').click();
   await customize.getByTestId('haircolour-chestnut').click();
   await shot(page, 'appearance-hair');
   await customize.getByRole('tab', { name: 'Face' }).click();
   await customize.getByTestId('eyes-green').click();
-  await customize.getByRole('tab', { name: 'Details' }).click();
   await customize.getByTestId('facial-beard').click(); // facial hair is open to both bases
   await customize.getByTestId('detail-glasses').click();
   await shot(page, 'appearance-face');
-  // Equipment is its own section and keeps the unsaved appearance preview.
-  await customize.getByRole('tab', { name: 'Equipment' }).click();
+  // Clothes are their own section and keep the unsaved preview.
+  await customize.getByRole('tab', { name: 'Clothes' }).click();
+  await customize.getByRole('tab', { name: 'Head', exact: true }).click();
   await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
-  await expect(customize.getByRole('tab', { name: 'Appearance, unsaved change' })).toBeVisible();
-  await customize.getByRole('button', { name: 'Save appearance' }).click();
+  await expect(customize.getByRole('tab', { name: 'You, unsaved change' })).toBeVisible();
+  await customize.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
-  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
+  await expect(customize.getByTestId('save-appearance')).toHaveCount(0);
 
   const saved = async () => {
     const { data, error } = await admin().from('appearance').select('*').eq('user_id', await userId(email)).single();
@@ -226,21 +229,22 @@ test('COSMETIC-04: Appearance and Equipment are separate, every appearance optio
   await reopen(page, 'Profile');
   await expect(profile(page).getByText('Equipped · Saved')).toHaveCount(0);
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
+  await customize.getByRole('tab', { name: 'You' }).click();
   await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
   await customize.getByTestId('base-masculine').click();
-  await customize.getByRole('button', { name: 'Reset' }).click();
+  await customize.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(customize.getByTestId('base-feminine')).toHaveAttribute('aria-selected', 'true');
   await expect(customize.getByTestId('stage-chip')).toHaveCount(0);
-  await expect(customize.getByRole('button', { name: 'Save appearance' })).toBeDisabled();
+  await expect(customize.getByTestId('save-appearance')).toHaveCount(0);
 });
 
-test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody else's", async ({ page }) => {
+test("COSMETIC-08: the Founder's Crown is among a founder's clothes and nobody else's", async ({ page }) => {
   await stubGps(page, 'forbid');
   const { email } = await register(page);
   await tab(page, 'Profile');
   await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
   const customize = page.getByTestId('customize-screen');
-  await customize.getByRole('tab', { name: 'Equipment' }).click();
+  await customize.getByRole('tab', { name: 'Head', exact: true }).click();
   await expect(customize.getByTestId('slot-gold_cap')).toBeVisible();
   await expect(customize.getByTestId('slot-founders_crown')).toHaveCount(0);
   await tab(page, 'Profile'); // still signed in; open the shop: the crown is not on sale either
@@ -255,16 +259,16 @@ test("COSMETIC-08: the Founder's Crown is in a founder's Equipment and nobody el
   try {
     await reopen(page, 'Profile');
     await profile(page).getByRole('button', { name: 'Customize avatar' }).click();
-    await customize.getByRole('tab', { name: 'Equipment' }).click();
+    await customize.getByRole('tab', { name: 'Head', exact: true }).click();
     await customize.getByTestId('slot-founders_crown').click();
     await expect(customize.getByTestId('slot-founders_crown')).toHaveAttribute('aria-label', /Founder reward, Preview$/);
     await shot(page, 'founders-crown');
-    await customize.getByRole('button', { name: 'Save appearance' }).click();
+    await customize.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(customize.getByTestId('stage-chip')).toContainText('Saved');
     await expect(customize.getByTestId('slot-founders_crown')).toHaveAttribute('aria-label', /Equipped$/);
     // Taking it off is free and keeps it.
     await customize.getByTestId('slot-gold_cap').click();
-    await customize.getByRole('button', { name: 'Save appearance' }).click();
+    await customize.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(customize.getByTestId('slot-gold_cap')).toHaveAttribute('aria-label', /Equipped$/);
     await expect(customize.getByTestId('slot-founders_crown')).toBeVisible();
   } finally {

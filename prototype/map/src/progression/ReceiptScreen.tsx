@@ -68,6 +68,8 @@ export function ReceiptScreen() {
     router.back();
     router.push(params ? { pathname: path as "/profile/customize", params } : (path as "/profile"));
   };
+  /** A new piece is in the wardrobe (design/places/wardrobe); Collection holds achievements and honors. */
+  const seeCollection = () => (receipt.items.length ? go("/profile/customize", { item: receipt.items[0] }) : go("/profile/collection"));
   const newPet = knownPet(petReceipt(receipt));
   if (newPet) return <NewPet pet={newPet} receipt={receipt} item={receipt.items[0] ? name(receipt.items[0]) : null} onClose={close} />;
   const petRows = receipt.pets.filter(knownPet).map((id) => ({
@@ -125,7 +127,7 @@ export function ReceiptScreen() {
           {signature ? (
             <Button label={`Preview ${piece}`} icon="owned" onPress={() => go(`/item/${signature}`)} />
           ) : (
-            <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
+            <Button label="View collection" icon="owned" onPress={seeCollection} />
           )}
         </View>
       </ReceiptPage>
@@ -175,7 +177,7 @@ export function ReceiptScreen() {
           </View>
           <Button label={`Preview ${piece}`} icon="shirt" onPress={() => go(`/item/${signature}`)} style={styles.masteryPreview} />
           <View style={styles.masteryCollection}>
-            <TextAction tone="textPrimary" label="View collection" onPress={() => go("/profile/collection")} />
+            <TextAction tone="textPrimary" label="View collection" onPress={seeCollection} />
           </View>
         </ScrollView>
       </ReceiptPage>
@@ -308,7 +310,7 @@ export function ReceiptScreen() {
         {receipt.past ? (
           <Button label="Review rewards" icon="history" onPress={() => go("/profile/past-rewards")} />
         ) : (
-          <Button label="View collection" icon="owned" onPress={() => go("/profile/collection")} />
+          <Button label="View collection" icon="owned" onPress={seeCollection} />
         )}
       </View>
     </ReceiptPage>

@@ -39,7 +39,7 @@ const grant = (seq: number, ref: string): Grant => ({ seq, key: `item:${ref}`, k
 const achievement = (id: string, title: string, metric: string, target: number, progress: number, coins: number, icon: string, unlockItem: string | null = null): Achievement =>
   ({ id, title, description: `${title}.`, metric, target, progress, coins, icon, unlockItem, unlockedAt: progress >= target ? Date.now() - DAY : null });
 
-type World = { coins: number; owned: string[]; look: Record<string, unknown>; receipts: Grant[]; fireflies: number; adventures: number; flag?: string | null; pet?: boolean; calls: { name: string; body: Record<string, unknown> | null }[] };
+type World = { coins: number; owned: string[]; look: Record<string, unknown>; receipts: Grant[]; fireflies: number; adventures: number; flag?: string | null; pet?: boolean; more?: CatalogItem[]; calls: { name: string; body: Record<string, unknown> | null }[] };
 async function start(page: Page, options: { reduceMotion?: boolean; gps?: "forbid" | "stream" } = {}) {
   page.setDefaultTimeout(20_000);
   await emulateSafeArea(page, { top: 52, bottom: 0 });
@@ -59,7 +59,7 @@ async function start(page: Page, options: { reduceMotion?: boolean; gps?: "forbi
   const inventory = (list: CatalogItem[]) => list.filter(({ id, source }) => source === "starter" || world.owned.includes(id)).map(({ id }) => ({ itemId: id, source: "shop", acquiredAt: Date.now() - DAY }));
   await rpc("economy_state", () => ({ version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: OLD, inventory: inventory(OLD), ...(world.flag === undefined ? {} : { flag: world.flag }) }));
   await rpc("pieces_view", () => ({
-    status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, items: NEW, inventory: inventory(NEW), appearance: appearance(),
+    status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, items: [...NEW, ...(world.more ?? [])], inventory: inventory(NEW), appearance: appearance(),
     days: { loopkeeper: 19, pathfinder: 12, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: [], pin: null, receipts: world.receipts, history: [], unlocks: [], crest: null, unknownLoops: false,
   }));
@@ -105,45 +105,46 @@ test("COSMETIC-13: the hat comes off, their own hair is on its tile, and the mir
   const world = await start(page);
   await open(page, "/profile/customize", "customize-screen");
   const customize = visible(page, "customize-screen");
-  await customize.getByRole("tab", { name: "Equipment" }).click();
+  await customize.getByRole("tab", { name: "Head", exact: true }).click();
   await expect(customize.locator('[data-testid^="slot-"]').first()).toHaveAccessibleName("No hat, Owned");
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Gold cap, Wearing it");
   await shot(page, "head-hat");
   await customize.getByTestId("slot-none").click();
   await expect(customize.getByTestId("slot-none")).toHaveAccessibleName("No hat, Preview");
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("No hat, Not saved yet");
   await shot(page, "head-none");
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("slot-none")).toHaveAccessibleName("No hat, Equipped");
   expect(world.calls.findLast(({ name }) => name === "appearance_save")?.body).toMatchObject({ p_appearance: { head: "none", drawn: "pieces" } });
 
   world.owned.push("straw_hat");
   world.look.head = "straw_hat";
   await open(page, "/profile/customize", "customize-screen");
-  await customize.getByRole("tab", { name: "Appearance" }).click();
+  await customize.getByRole("tab", { name: "You", exact: true }).click();
   await customize.getByRole("tab", { name: "Hair", exact: true }).click();
   // The mirror shows the hair, and the hat stays what they wear.
   await expect(customize.getByTestId("face-in-the-mirror")).toBeAttached();
   const mirror = () => customize.getByTestId("face-in-the-mirror").locator("img").first().getAttribute("src");
   const bare = await mirror();
-  await expect(customize.getByTestId("hair-group-textured")).toHaveAttribute("aria-selected", "true");
+  // All of them stand in rows and the page goes down; nothing scrolls sideways.
+  await expect(customize.locator('[data-testid^="hair-"]')).toHaveCount(21);
+  const inRows = await customize.locator('[data-testid^="hair-"]').evaluateAll((all) => all.map((tile) => Math.round(tile.getBoundingClientRect().top)));
+  expect(new Set(inRows).size).toBe(6);
   await shot(page, "hair");
-  await customize.getByTestId("hair-group-protective").click();
-  await expect(customize.getByTestId("hair-group-protective")).toHaveAttribute("aria-selected", "true");
-  await expect(customize.getByTestId("hair-locs")).toBeInViewport();
-  await customize.getByTestId("hair-group-short").click();
-  await expect(customize.getByTestId("hair-bob")).toBeInViewport();
-  await expect(customize.getByTestId("hair-group-short")).toHaveAttribute("aria-selected", "true");
+  await customize.getByTestId("hair-bob").scrollIntoViewIfNeeded();
   await customize.getByTestId("hair-bob").click();
   await shot(page, "hair-short");
-  await customize.getByRole("tab", { name: /^Equipment/ }).click();
+  await customize.getByRole("tab", { name: "Clothes", exact: true }).click();
+  await customize.getByRole("tab", { name: "Head", exact: true }).click();
   await expect(customize.getByTestId("slot-straw_hat")).toHaveAccessibleName("Straw hat, Equipped");
   await customize.getByTestId("slot-gold_cap").click();
   await shot(page, "straw-hat");
-  await customize.getByRole("tab", { name: /^Appearance/ }).click();
+  await customize.getByRole("tab", { name: "You, unsaved change" }).click();
   await customize.getByRole("tab", { name: "Hair, unsaved change" }).click();
   // Another hat changes nothing in the mirror; the bob does.
   const bob = await mirror();
   expect(bob).not.toBe(bare);
-  await customize.getByRole("button", { name: "Reset" }).click();
+  await customize.getByRole("button", { name: "Undo", exact: true }).click();
   await expect.poll(mirror).toBe(bare);
 });
 
@@ -156,8 +157,7 @@ test("COSMETIC-27: shirts, pants and shoes are chosen one by one, seen from behi
   const customize = visible(page, "customize-screen");
   const pick = (kind: string) => customize.getByRole("tab", { name: new RegExp(`^${kind}(, unsaved change)?$`) }).click();
   const saves = () => world.calls.filter(({ name }) => name === "appearance_save");
-  await pick("Equipment");
-  await expect(customize.getByLabel("Item type").getByRole("tab")).toHaveText(["Head", "Shirt", "Pants", "Shoes", "Pack"]);
+  await expect(customize.getByRole("tablist", { name: "Clothes" }).getByRole("tab")).toHaveText(["Head", "Shirt", "Pants", "Shoes", "Pack"]);
   await pick("Shirt");
   await expect(customize.getByTestId("slot-climber")).toHaveAccessibleName("Climbing top, Owned");
   await customize.getByTestId("slot-climber").click();
@@ -206,12 +206,11 @@ test("COSMETIC-27: shirts, pants and shoes are chosen one by one, seen from behi
   await customize.getByTestId("slot-climber").click();
 
   expect(saves()).toHaveLength(0);
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
   expect(saves()).toHaveLength(1);
   expect(saves()[0].body).toMatchObject({ p_appearance: { head: "gold_cap", outfit: "climber", pants: "jeans", shoes: "rain_boots", pack: "map_tube_pack", face: "smile", drawn: "pieces" } });
   await open(page, "/profile/customize", "customize-screen");
-  await pick("Equipment");
   for (const [kind, piece] of [["Shirt", "climber"], ["Pants", "jeans"], ["Shoes", "rain_boots"], ["Pack", "map_tube_pack"]]) {
     await pick(kind);
     await expect(customize.getByTestId(`slot-${piece}`)).toHaveAccessibleName(/, Equipped$/);
@@ -224,10 +223,12 @@ test("COSMETIC-28: twelve faces and every beard on their own face, and a second 
   await open(page, "/profile/customize", "customize-screen");
   const customize = visible(page, "customize-screen");
   const mirror = () => customize.getByTestId("face-in-the-mirror").locator("img").first().getAttribute("src");
+  await customize.getByRole("tab", { name: "You", exact: true }).click();
   await shot(page, "body");
   await customize.getByRole("tab", { name: "Face", exact: true }).click();
   const tiles = customize.locator('[data-testid^="face-"][role="button"]');
-  await expect(tiles).toHaveText(["Smile", "Laugh", "Happy", "Wink", "Cheeky", "Smirk", "Calm", "Shy", "Surprised", "Sleepy", "Sad", "Angry"]);
+  const names = (tests: string) => customize.locator(tests).evaluateAll((all) => all.map((tile) => tile.getAttribute("aria-label")));
+  expect(await names('[data-testid^="face-"][role="button"]')).toEqual(["Smile", "Laugh", "Happy", "Wink", "Cheeky", "Smirk", "Calm", "Shy", "Surprised", "Sleepy", "Sad", "Angry"]);
   expect(new Set(await tiles.locator("img").evaluateAll((all) => all.map((image) => image.getAttribute("src")))).size).toBe(12);
   await expect(customize.getByTestId("face-smile")).toHaveAttribute("aria-selected", "true");
   await shot(page, "12-face");
@@ -236,19 +237,20 @@ test("COSMETIC-28: twelve faces and every beard on their own face, and a second 
   await expect.poll(mirror).not.toBe(smile);
   await customize.getByTestId("eyes-green").click();
   await shot(page, "13-face");
-  await customize.getByRole("tab", { name: "Details", exact: true }).click();
-  await expect(customize.locator('[data-testid^="facial-"]')).toHaveText(["No beard", "Stubble", "Moustache", "Beard"]);
-  await expect(customize.locator('[data-testid^="detail-"]')).toHaveText(["Freckles", "Blush", "Glasses"]);
+  // Beards and details are further down the same page.
+  expect(await names('[data-testid^="facial-"]')).toEqual(["No beard", "Stubble", "Moustache", "Beard"]);
+  expect(await names('[data-testid^="detail-"]')).toEqual(["Freckles", "Blush", "Glasses"]);
   await customize.getByTestId("facial-beard").click();
   await customize.getByTestId("detail-glasses").click();
   await expect(customize.getByTestId("detail-glasses")).toHaveAttribute("aria-selected", "true");
   await shot(page, "14-details");
   await customize.getByTestId("detail-glasses").click();
   await expect(customize.getByTestId("detail-glasses")).toHaveAttribute("aria-selected", "false");
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
   expect(world.look).toMatchObject({ face: "angry", eyes: "green", facialHair: "beard", detail: "none" });
   await open(page, "/profile/customize", "customize-screen");
+  await customize.getByRole("tab", { name: "You", exact: true }).click();
   await customize.getByRole("tab", { name: "Face", exact: true }).click();
   await expect(customize.getByTestId("face-angry")).toHaveAttribute("aria-selected", "true");
 });
@@ -259,6 +261,7 @@ test("COSMETIC-31: both bodies are pictures of the player, who stands in the ten
   await open(page, "/profile/customize", "customize-screen");
   const customize = visible(page, "customize-screen");
   const part = (name: string) => customize.getByRole("tab", { name: new RegExp(`^${name}(, unsaved change)?$`) }).click();
+  await part("You");
   const [masculine, feminine] = [customize.getByTestId("base-masculine"), customize.getByTestId("base-feminine")];
   const picture = (tile: typeof masculine) => tile.locator("img").first().getAttribute("src");
   await expect(masculine).toHaveAttribute("aria-selected", "true");
@@ -298,27 +301,29 @@ test("COSMETIC-31: both bodies are pictures of the player, who stands in the ten
   await hair("crop");
   // Their own choice stays on either body.
   await part("Hair");
-  await customize.getByTestId("hair-group-tied").click();
   await customize.getByTestId("hair-bun").click();
   await part("Body");
   await feminine.click();
   await hair("bun");
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
   expect(world.look).toMatchObject({ base: "feminine", hair: "bun", skin: "peach" });
   await open(page, "/profile/customize", "customize-screen");
+  await part("You");
   await expect(feminine).toHaveAttribute("aria-selected", "true");
   await hair("bun");
 
   // Any other saved hair stays, and the long hair is saved with the body.
   Object.assign(world.look, { base: "masculine", hair: "coils" });
   await open(page, "/profile/customize", "customize-screen");
+  await part("You");
   await feminine.click();
   await hair("coils");
   Object.assign(world.look, { base: "masculine", hair: "crop" });
   await open(page, "/profile/customize", "customize-screen");
+  await part("You");
   await feminine.click();
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
   expect(world.look).toMatchObject({ base: "feminine", hair: "long" });
 });
@@ -388,7 +393,7 @@ test("COSMETIC-14: the stall sells the clothes among the old things, and they mo
   expect(world.look.pack).toBe("glider_wings");
 });
 
-test("TERRITORY-05: Flag stands beside the pieces and the pet with room for all seven, and only where the server knows flags", async ({ page }) => {
+test("TERRITORY-05: Flag stands beside the backdrop and the pet with room for all, and only where the server knows flags", async ({ page }) => {
   const world = await start(page);
   world.pet = true;
   await open(page, "/profile/customize?section=pet", "customize-screen");
@@ -401,10 +406,10 @@ test("TERRITORY-05: Flag stands beside the pieces and the pet with room for all 
     await page.setViewportSize({ width: at, height });
     await open(page, "/profile/customize?section=flag", "flag-on-map");
     await expect(customize.getByTestId("flag-green")).toHaveAccessibleName("Green, Your flag");
-    for (const label of ["Head", "Shirt", "Pants", "Shoes", "Pack", "Pet", "Flag"]) {
+    for (const label of ["You", "Clothes", "Camp", "Backdrop", "Pet", "Flag"]) {
       const tab = customize.getByRole("tab", { name: label, exact: true });
       await expect(tab).toBeInViewport({ ratio: 1 });
-      expect(await tab.evaluate((node) => [node, ...node.querySelectorAll("*")].every((part) => part.scrollWidth <= part.clientWidth + 1 || !part.clientWidth)), `${label} is not cut off at ${at}`).toBe(true);
+      expect(await tab.evaluate((node) => [...node.querySelectorAll("*")].filter((part) => !part.childElementCount && part.textContent).every((part) => part.scrollWidth <= part.clientWidth + 1)), `${label} is not cut off at ${at}`).toBe(true);
     }
     await shot(page, name);
   }
@@ -492,4 +497,144 @@ test("GOALS-09: the lantern in Statistics, a firefly for every daily goal, and t
   world.look = { head: "ember_crown", outfit: "wind_cape", pack: "firefly_lantern", hair: "puffs" };
   await open(page, "/profile", "profile-screen");
   await shot(page, "camp");
+});
+
+test("COSMETIC-32: everything of a kind stands in rows, and a thing that isn't theirs is tried on and bought right there", async ({ page }) => {
+  const world = await start(page);
+  world.coins = 210;
+  world.owned = ["star_beanie", "rain_slicker", "jeans"];
+  await open(page, "/profile/customize", "slot-star_coat");
+  const customize = visible(page, "customize-screen");
+  const purchases = () => world.calls.filter(({ name }) => name === "purchase_item");
+  const saves = () => world.calls.filter(({ name }) => name === "appearance_save");
+  // Four in a row, the player's own first, and nothing to scroll sideways.
+  const places = await customize.locator('[data-testid^="slot-"]').evaluateAll((all) => all.map((tile) => ({ name: tile.getAttribute("aria-label")!, box: tile.getBoundingClientRect() })));
+  expect(places.slice(0, 3).map(({ name }) => name)).toEqual(["Trail jacket, Equipped", "Trail blouse, Owned", "Rain slicker, Owned"]);
+  expect(places[3].name).toBe("Breeze shirt, 160 coins");
+  expect(Math.max(...places.map(({ box }) => box.right))).toBeLessThanOrEqual(width);
+  expect(places.filter(({ box }) => box.top === places[3].box.top)).toHaveLength(4);
+  await expect(customize.getByRole("heading", { name: /^Not yours yet/ })).toBeVisible();
+  // The rack holds their other shirts and pants, not what they have on.
+  for (const id of ["trail_skirt", "rain_slicker", "jeans", "swing_skirt"]) await expect(customize.getByTestId(`hangs-${id}`)).toHaveCount(1);
+  for (const id of ["trail_jacket", "khaki_pants"]) await expect(customize.getByTestId(`hangs-${id}`)).toHaveCount(0);
+  await expect(customize.getByTestId("save-appearance")).toHaveCount(0);
+  await shot(page, "rows");
+
+  // Tried on: the note says the price, and it can't be saved.
+  await customize.getByTestId("slot-climber").click();
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Climbing top, Trying it on");
+  const note = visible(page, "trying-note");
+  await expect(note).toContainText("200 coins");
+  await expect(note).toContainText("You’ll have 10 left. Comes with the climbing pants and climbing shoes.");
+  await expect(customize.getByTestId("save-appearance")).toHaveCount(0);
+  // Its whole tile stands above the note.
+  await expect.poll(async () => (await note.boundingBox())!.y - (await customize.getByTestId("slot-climber").boundingBox().then((box) => box!.y + box!.height))).toBeGreaterThanOrEqual(0);
+  await shot(page, "trying");
+  // The arrow takes it off, and nothing was bought.
+  await customize.getByRole("button", { name: "Take it off" }).click();
+  await expect(note).toHaveCount(0);
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Trail jacket, Wearing it");
+
+  // Without enough coins only what is missing is said.
+  await customize.getByTestId("slot-meadow_dress").click();
+  await expect(note).toContainText("30 more coins needed");
+  await expect(note).toContainText("You have 210 of 240.");
+  await expect(note.getByRole("button")).toHaveCount(0);
+  await shot(page, "short");
+
+  // The Shop opens with the same thing on.
+  await customize.getByTestId("slot-climber").click();
+  await note.getByRole("button", { name: "See it in the Shop" }).click();
+  await expect(visible(page, "trying-note").last()).toContainText("You’ll have 10 coins left");
+  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Climbing top, Trying it on");
+
+  await note.getByRole("button", { name: "Buy for 200 coins" }).click();
+  await expect(customize.getByTestId("slot-climber")).toHaveAccessibleName("Climbing top, Preview");
+  await expect(note).toHaveCount(0);
+  // The rows go back up to where it is now.
+  await expect.poll(() => customize.getByTestId("slot-climber").evaluate((tile) => { const box = tile.getBoundingClientRect(); return document.elementFromPoint(box.left + box.width / 2, box.top + 8)?.closest('[data-testid="slot-climber"]') === tile; })).toBe(true);
+  expect(purchases()).toHaveLength(1);
+  expect(purchases()[0].body).toMatchObject({ p_item: "climber", p_expected_price: 200 });
+  // Theirs and still on, and worn only once it is saved.
+  expect(saves()).toHaveLength(0);
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Climbing top, Not saved yet");
+  await shot(page, "bought", 700);
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(customize.getByTestId("stage-chip")).toContainText("Saved");
+  expect(world.look).toMatchObject({ outfit: "climber", pants: "climbing_pants", shoes: "climbing_shoes" });
+
+  // The way to the Shop from the rows opens it on the same kind of things.
+  await customize.getByRole("tab", { name: "Shoes", exact: true }).click();
+  await customize.getByRole("button", { name: "Open the Shop" }).click();
+  await expect(visible(page, "shop-screen").getByRole("tab", { name: "Shoes" })).toHaveAttribute("aria-selected", "true");
+});
+
+test("COSMETIC-33: a thing to earn says how and opens the place, a season's piece keeps its secret, and nobody hears of the Founder's Crown", async ({ page }) => {
+  const world = await start(page);
+  world.more = [
+    item("s1_cap", "head", "Heron cap", 900, null, "season", "A cap of season one."), item("s2_laurel", "head", "Laurel of season two", 901, null, "season", "Won in season two."),
+    item("founders_crown", "head", "Founder's Crown", 902, null, "founder"),
+  ];
+  await open(page, "/profile/customize", "customize-screen");
+  const customize = visible(page, "customize-screen");
+  const note = visible(page, "trying-note");
+  await expect(customize.getByTestId("slot-wind_cape")).toHaveAccessibleName("Wind cape, Locked, Veteran");
+  await customize.getByTestId("slot-wind_cape").click();
+  await expect(note).toContainText("Veteran");
+  await expect(note).toContainText("32 of 50. Also brings the climbing pants and 100 coins.");
+  await expect(customize.getByTestId("save-appearance")).toHaveCount(0);
+  await expect(customize.getByTestId("buy-item")).toHaveCount(0);
+  await shot(page, "to-earn");
+  await note.getByRole("button", { name: "See achievement" }).click();
+  await expect(visible(page, "collection-screen")).toBeVisible();
+  await expect(visible(page, "opened-achievement")).toContainText("Veteran: 32 of 50.");
+  await shot(page, "to-earn-collection");
+  await visible(page, "collection-screen").getByRole("button", { name: "Back", exact: true }).click();
+
+  await customize.getByRole("tab", { name: "Head", exact: true }).click();
+  const secret = customize.locator('[data-testid^="secret-"]');
+  // Only the newest season, last in its own kind.
+  await expect(secret).toHaveCount(1);
+  await expect(secret).toHaveAccessibleName("Not found yet");
+  await secret.click();
+  await expect(note).toContainText("Golden leaves, tied in a ring.");
+  await expect(visible(page, "shown-name")).toHaveAccessibleName("Not found yet");
+  await expect(note.getByRole("button")).toHaveCount(0);
+  await shot(page, "secret");
+  const said = await page.evaluate(() => `${document.body.innerText} ${[...document.querySelectorAll("[aria-label]")].map((node) => node.getAttribute("aria-label")).join(" ")}`);
+  for (const word of [/laurel/i, /heron cap/i, /season/i, /founder/i, /crown of/i]) expect(said).not.toMatch(word);
+});
+
+test("COSMETIC-34: Collection holds the achievements and the honors, and every place in the cabinet says how far along it is", async ({ page }) => {
+  const world = await start(page);
+  await open(page, "/profile/collection", "achievements");
+  const collection = visible(page, "collection-screen");
+  await expect(collection.getByRole("tab")).toHaveText(["Achievements", "Honors"]);
+  await expect(collection.locator('[data-testid^="item-"]')).toHaveCount(0);
+  await expect(collection.getByTestId("achievements")).toContainText("1 of 5 unlocked");
+  // The nearest first.
+  const going = () => collection.locator('[data-testid^="achievement-"]').evaluateAll((all) => all.map((row) => row.getAttribute("data-testid")!.slice(12)));
+  expect(await going()).toEqual(["regular", "veteran", "cartographer", "firefly_keeper"]);
+  await shot(page, "collection");
+  await expect(collection.getByTestId("spot-veteran")).toHaveAccessibleName("Veteran, 32 of 50");
+  await collection.getByTestId("spot-veteran").click();
+  const note = visible(page, "opened-achievement");
+  await expect(note).toContainText("You get the Wind cape and 100 coins.");
+  await shot(page, "collection-open");
+  await expect(collection.getByTestId("spot-first_loop")).toHaveAccessibleName("First loop, unlocked");
+  await collection.getByTestId("spot-first_loop").click();
+  await expect(note).toContainText("Done!");
+  await expect(note).toContainText("You got the Spark shirt and 20 coins.");
+  await shot(page, "collection-done");
+  await note.getByRole("button", { name: "See it on you" }).click();
+  await expect(visible(page, "customize-screen").getByTestId("slot-spark_runner")).toHaveAccessibleName(/^Spark shirt/);
+  expect(world.calls.filter(({ name }) => name === "appearance_save")).toHaveLength(0);
+  await visible(page, "customize-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await collection.getByTestId("spot-firefly_keeper").click();
+  await expect(note).toContainText("18 of 30");
+  await shot(page, "collection-lantern");
+  await collection.getByRole("tab", { name: "Honors" }).click();
+  await expect(note).toHaveCount(0);
+  await shot(page, "collection-honors");
 });

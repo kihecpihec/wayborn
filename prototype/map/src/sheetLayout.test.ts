@@ -32,13 +32,17 @@ test("every short native form sheet fits to contents and none uses a fixed fract
   assert.doesNotMatch(layout, /name="claim"/);
 });
 
-test("Profile shows no permanent saved-look badge; Customize badges only previews and a fresh save", () => {
+test("Customize says only previews and a fresh save, and names nothing it keeps secret", () => {
   assert.doesNotMatch(read("./profile/ProfileScreen.tsx"), /Equipped · Saved/);
   const customize = read("./economy/CustomizeScreen.tsx");
   assert.doesNotMatch(customize, /Equipped · Saved/);
-  // design/simplicity 21, 22, 25: no badge on the scene for a preview. An unsaved choice marks its section,
-  // and the backdrop name says "Preview".
-  assert.match(customize, /marked: itemsChanged/);
-  assert.match(read("./economy/BackdropSection.tsx"), /"Preview"/);
-  assert.match(customize, /justSaved \? <Capsule tone="success" label="Saved"/);
+  // design/places/wardrobe: an unsaved choice marks its group and its category, the name says it isn't saved yet, and only
+  // a save that was answered says "Saved".
+  assert.match(customize, /marked=\{tabsOf\(id\)\.some/);
+  assert.match(customize, /marked=\{tabChanged\(id\)\}/);
+  assert.match(customize, /"Not saved yet"/);
+  assert.equal(customize.match(/setToast\("Saved"\)/g)?.length, 1);
+  // A season's piece keeps its name to itself, also where only a computer reads it.
+  assert.match(customize, /testID=\{hidden \? `secret-/);
+  assert.match(customize, /label=\{hidden \? "Not found yet"/);
 });

@@ -894,10 +894,8 @@ test("Page 08: Mastery while recording (58)", async ({ page }) => {
     await expect(page.getByRole("tab", { name: "Map", exact: true })).toBeVisible({ timeout: 30_000 });
     await record(page);
     await page.waitForTimeout(3_000);
-    // During an adventure Goals opens from the collection; the Map shows the adventure's own controls.
-    await page.getByRole("tab", { name: "Profile", exact: true }).click();
-    await page.getByTestId("open-collection").click();
-    await page.getByTestId("open-mastery-gear").click();
+    await page.getByTestId("map-goals").click();
+    await page.getByRole("tab", { name: "Mastery", exact: true }).click();
     await expect(page.getByTestId("mastery-recording")).toBeVisible();
     await shot(page, "58");
   } finally {
@@ -1051,17 +1049,18 @@ test("Page 10: Customize (21, P02, P03, 25, 22, 72)", async ({ page }) => {
     await goals(page, "/profile/customize", "customize-screen");
     await shot(page, "21");
     const customize = page.getByTestId("customize-screen");
+    await customize.getByRole("tab", { name: "You", exact: true }).click();
     await customize.getByRole("tab", { name: "Hair", exact: true }).click();
     await shot(page, "P02");
     await customize.getByRole("tab", { name: "Face", exact: true }).click();
     await shot(page, "P03");
-    await customize.getByRole("tab", { name: /^Equipment/ }).click();
+    await customize.getByRole("tab", { name: "Clothes", exact: true }).click();
     await customize.getByRole("tab", { name: /^Shirt/ }).click();
     await customize.getByTestId("slot-ridgeline_jacket").click();
-    await customize.getByRole("button", { name: "Save appearance" }).click();
+    await customize.getByRole("button", { name: "Save", exact: true }).click();
     await page.waitForTimeout(3000);
     await shot(page, "25");
-    await customize.getByRole("tab", { name: /^Backdrops/ }).click();
+    await customize.getByRole("tab", { name: "Camp", exact: true }).click();
     await customize.getByTestId("backdrop-beacon").click();
     await shot(page, "22");
     await customize.getByTestId("backdrop-hollow").click();
@@ -1096,7 +1095,7 @@ test("Page 10: Signature colors and entrance, Reduce Motion (51, 60)", async ({ 
   }
 });
 
-test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, P11, 27, P07, P08, 28)", async ({ page }) => {
+test("Page 11: Collection, shop, item, coins (23, 27, P07, P08, 28)", async ({ page }) => {
   shotsOnly();
   test.setTimeout(300_000);
   page.setDefaultTimeout(20_000);
@@ -1113,11 +1112,6 @@ test("Page 11: Collection, mastery gear, more equipment, shop, item, coins (23, 
   try {
     await goals(page, "/profile/collection", "collection-screen");
     await shot(page, "23");
-    await page.getByTestId("open-mastery-gear").click();
-    // The gear of a path is on its page in Goals.
-    await expect(page).toHaveURL(/\/goals\?section=mastery/);
-    await goals(page, "/profile/collection?view=more", "collection-more-screen");
-    await shot(page, "P11");
     await goals(page, "/profile/shop", "shop-screen");
     await shot(page, "27");
     // P07 and P08 happen at the stall itself (design/places/shop 02, 03).
@@ -1595,9 +1589,10 @@ test("Page 15: Appearance not saved (E05)", async ({ page }) => {
   await stubGps(page, "forbid");
   await newPlayer(page, "Trailkeeper");
   await goals(page, "/profile/customize", "customize-screen");
+  await page.getByRole("tab", { name: "You", exact: true }).click();
   await page.getByTestId("customize-screen").getByTestId("skin-honey").click();
   await page.route("**/rpc/equip_appearance", (route) => route.abort("internetdisconnected"));
-  await page.getByRole("button", { name: "Save appearance", exact: true }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Appearance not saved", { exact: true })).toBeVisible();
   await page.waitForTimeout(1_500);
   await shot(page, "E05");
@@ -1872,10 +1867,9 @@ test("Page 18: Star beanie saved look and short of coins, headwear, packs (P14, 
     await goals(page, "/profile/customize", "customize-screen");
     const customize = page.getByTestId("customize-screen");
     const save = async () => {
-      await customize.getByRole("button", { name: "Save appearance" }).click();
+      await customize.getByRole("button", { name: "Save", exact: true }).click();
       await page.waitForTimeout(3_000);
     };
-    await customize.getByRole("tab", { name: /^Equipment/ }).click();
     await customize.getByRole("tab", { name: /^Head/ }).click();
     await customize.getByTestId("slot-star_beanie").click();
     await save();

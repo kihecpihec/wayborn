@@ -28,7 +28,7 @@ Part of [Places](../README.md). The Shop is a market stall run by an old trader.
 ## Decided
 
 1. **One screen instead of two.** Today every item opens its own page with Preview and Saved look. In the stall you try it on and buy it right there. A shop item opened from Collection also opens the stall, with that item already on you.
-2. **"Wear it now"** replaces "Save appearance" here and on earned gear. It does the same. Customize keeps "Save appearance", because it saves several choices at once.
+2. **"Wear it now"** replaces "Save appearance" here and on earned gear. It does the same. Customize kept "Save appearance" until 26 December 2026. It now has the [gold tick](../wardrobe/README.md), and things can be bought there, too.
 3. **Three new links.** "Collection" and "Coin history" while you aren't buying, and "Earn coins with goals" when you need more coins.
 4. **Earned gear** is tried on in the tent from [Profile](../profile/README.md), with its description. The Close button goes, because Back does the same.
 

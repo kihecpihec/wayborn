@@ -36,7 +36,7 @@ test('CAPTURE-21, TERRITORY-05: a closed loop is captured at once, in the color 
   await expect(page.getByTestId('flag-on-map')).toHaveAccessibleName('Your ground on the map in purple. Everyone sees this color.');
   await page.waitForTimeout(500);
   await shot(page, '41');
-  await page.getByRole('button', { name: 'Save appearance', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByTestId('stage-chip')).toBeVisible();
   await page.goto('/profile/customize?section=flag');
   await expect(page.getByTestId('flag-purple')).toHaveAccessibleName('Purple, Your flag');

@@ -9,11 +9,10 @@ import { itemIcon } from "../avatar/sprites";
 import { campGround } from "../places/Camp";
 import { GearArt, PixelArt } from "../places/Gear";
 import { pixelated } from "../places/Paper";
-import { TROPHY_ART } from "../places/ShelfArt";
-import type { AchievementId } from "../progression/shelf";
 import { PlaceNavHeader, PlaceScreen, UnderScene, useSceneScale, type PlaceArt, type PlaceBottom } from "../places/PlaceScreen";
 import { formatCells, summaryDistance } from "../progressDisplay";
 import { AppText, ArtRow, BlockHead, ModeArt, ProgressTrack, Segmented, placeThemes, places } from "../ui";
+import { cabinet } from "./Cabinet";
 import { useEconomy } from "./EconomyProvider";
 import { LanternArt, StatisticsLantern } from "./Fireflies";
 import { goalIcon } from "./goalIcons";
@@ -84,11 +83,6 @@ const notebook = (boards: number): PlaceArt => ({
     );
   },
 });
-const cabinet: PlaceArt = {
-  source: require("../../assets/places/profile/cabinet.png"), above: places.cabinetTop, width: 392, height: 448, anchor: 144, scrolls: true,
-  children: () => <Trophies />,
-};
-
 const MODES = [
   { mode: "walk", label: "Walk" },
   { mode: "run", label: "Run" },
@@ -152,31 +146,6 @@ function Records({ bottom, boards, onBoards }: { bottom: PlaceBottom; boards: nu
       </View>
     </View>
   );
-}
-
-/** What each achievement puts in the cabinet, in its places from the top left (14); a shadow until it is earned. */
-const TROPHIES: readonly (readonly [id: AchievementId, shadow: ImageSourcePropType])[] = [
-  ["first_steps", require("../../assets/places/profile/spot-shadow-steps.png")],
-  ["regular", require("../../assets/places/profile/spot-shadow-regular.png")],
-  ["first_loop", require("../../assets/places/profile/spot-shadow-loop.png")],
-  ["ten_km", require("../../assets/places/profile/spot-shadow-ten-km.png")],
-  ["first_run", require("../../assets/places/profile/spot-shadow-run.png")],
-  ["first_ride", require("../../assets/places/profile/spot-shadow-ride.png")],
-  ["level_5", require("../../assets/places/profile/spot-shadow-level-5.png")],
-  ["level_10", require("../../assets/places/profile/spot-shadow-level-10.png")],
-  ["veteran", require("../../assets/places/profile/spot-shadow-veteran.png")],
-  ["trailblazer", require("../../assets/places/profile/spot-shadow-trailblazer.png")],
-  ["cartographer", require("../../assets/places/profile/spot-shadow-cartographer.png")],
-  ["hundred_km", require("../../assets/places/profile/spot-shadow-hundred-km.png")],
-];
-
-function Trophies() {
-  const scale = useSceneScale();
-  const earned = new Set<string>(useEconomy().achievements?.achievements.filter((a) => a.unlockedAt !== null).map((a) => a.id));
-  return TROPHIES.map(([id, shadow], i) => (
-    <Image key={id} testID={earned.has(id) ? `trophy-${id}` : undefined} source={earned.has(id) ? TROPHY_ART[id].source : shadow} resizeMode="stretch" accessibilityIgnoresInvertColors
-      style={[{ position: "absolute", left: ((6 + 22 * (i % 4)) * 4 - 1) * scale, top: (42 + 21 * Math.floor(i / 4)) * 4 * scale, width: 80 * scale, height: 68 * scale }, pixelated]} />
-  ));
 }
 
 // 14, 15: what is in progress, each with its track, then what is unlocked.

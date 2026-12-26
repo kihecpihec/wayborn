@@ -16,33 +16,42 @@ import { PlaceNavHeader, PlaceScreen, UnderScene, useLargeText, useSceneScale, t
 import { CollectionStale } from "../progression/states";
 import { audio } from "../audio/audio";
 import { AppText, Button, Coin, CoinBalance, Icon, Segmented, Tap, color, haptics, placeThemes, places, useReduceMotion } from "../ui";
-import { filtersOf, type Filter } from "./CollectionScreen";
 import { useEconomy } from "./EconomyProvider";
 import { SLOTS, SLOT_LABELS, grouped, shortfall } from "./model";
 import { CoinsIn, Flight, HEADER_END, PLAIN_HEADER_END, Shutter, stallArt } from "./StallScene";
 import { buyTrouble, coins, outOfDate, priceNow, stallView, type StallView, type Trouble } from "./stall";
-import type { CatalogItem } from "./types";
+import type { CatalogItem, CosmeticSlot } from "./types";
+
+type Filter = "all" | CosmeticSlot;
+/** A server from before the separate pieces has no pants or shoes. */
+const filtersOf = (items: readonly CatalogItem[]): { value: Filter; label: string }[] => [
+  { value: "all", label: "All" },
+  ...SLOTS.filter((slot) => (slot !== "pants" && slot !== "shoes") || items.some((item) => item.slot === slot)).map((value) => ({ value, label: SLOT_LABELS[value] })),
+];
 
 /** A thing as it is put on. */
 const piece = (item: CatalogItem) => ({ slot: item.slot, itemId: item.id });
 
 type Tried = { id: string; trouble: Trouble | null; busy: "buying" | "saving" | null };
 
-/** `opened`: a thing from the Collection is already on you when the stall opens. */
+/** `opened`: a thing is already on you when the stall opens. The links of Customize name one, or the kind of things they come from. */
 export function ShopScreen({ opened }: { opened?: string }) {
   const router = useRouter();
   const link = useStackLink();
   const economy = useEconomy();
   const reduce = useReduceMotion();
   const scale = useSceneScale();
-  const params = useLocalSearchParams<{ item?: string }>();
+  const params = useLocalSearchParams<{ item?: string; slot?: string; at?: string }>();
   const wanted = opened ?? params.item ?? null;
-  const [filter, setFilter] = useState<Filter>("all");
+  const kind: Filter = SLOTS.find((slot) => slot === params.slot) ?? "all";
+  const [filter, setFilter] = useState<Filter>(kind);
   const [tried, setTried] = useState<Tried | null>(wanted ? { id: wanted, trouble: null, busy: null } : null);
-  const [asked, setAsked] = useState(wanted);
-  if (asked !== wanted) {
-    setAsked(wanted);
-    if (wanted) setTried({ id: wanted, trouble: null, busy: null });
+  const request = `${wanted}:${kind}:${params.at ?? ""}`;
+  const [asked, setAsked] = useState(request);
+  if (asked !== request) {
+    setAsked(request);
+    setFilter(kind);
+    if (wanted || kind !== "all") setTried(wanted ? { id: wanted, trouble: null, busy: null } : null);
   }
   /** Bought on this visit; also true while the next read is still under way. */
   const [bought, setBought] = useState<readonly string[]>([]);

@@ -80,7 +80,7 @@ The player's own character has no voice. A round result that says "Stayed in …
 
 **The giant's sounds belong to his pictures.** They start with the animation, at the times in `scoreboard/giant.ts`. If the player leaves, they fade out with it over 0.3 seconds. If a sound isn't ready when the animation starts, it is skipped. With Reduce Motion he doesn't move and makes no sound, and onboarding has no footsteps.
 
-**In the tent each tap answers at once.** These sounds follow the preview, so they play before anything is saved. A new choice cuts off the one before it. Tapping what is already chosen, Reset, turning around and switching between the sections are silent. Saving plays `wear-it`, and a failed save `not-now`.
+**In the tent each tap answers at once.** These sounds follow the preview, so they play before anything is saved. A new choice cuts off the one before it. Tapping what is already chosen, the arrow that takes changes back, a season's secret, turning around and switching between the sections are silent. Trying on what isn't yours sounds like wearing it. Saving plays `wear-it`, buying `buy`, and a save or purchase that fails `not-now`.
 
 **Only real doors open with a sound:** the stall's shutter and the tent. Every other screen opens silently.
 

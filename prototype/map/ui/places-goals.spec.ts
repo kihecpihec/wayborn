@@ -419,9 +419,7 @@ test("GOALS board during an adventure, then with its places waiting to sync", as
   await shot(page, "09");
   await page.goBack();
   await expect(visible(page, "map-goals")).toBeVisible();
-  await page.getByRole("tab", { name: "Profile", exact: true }).click();
-  await visible(page, "open-collection").click();
-  await visible(page, "open-mastery-gear").click();
+  await visible(page, "map-goals").click();
   await page.getByRole("tab", { name: "Mastery", exact: true }).click();
   await expect(visible(page, "mastery-recording")).toHaveText("Progress updates after confirmation.");
   await expect(visible(page, "open-mastery-how")).toHaveCount(0);
