@@ -68,7 +68,7 @@ balance}, replayed}`, `{status:'not_complete', progress, target}`, `{status:'win
 ledger in one transaction; a retry or double tap returns the stored claim with `replayed:true` and credits nothing.
 
 `goals_history(p_days integer default 14)` → `{entries:[{goalId, cadence, windowStart, windowEnd, title, status, xp,
-coins, progress, target, claimedAt}]}` newest window first, windows that ended or are running. `status`: `claimed`,
+coins, progress, target, claimedAt, metric, icon}]}` newest window first, windows that ended or are running. `status`: `claimed`,
 `complete` (reached, unclaimed, still claimable), `lapsed` (reached, claim window closed unclaimed), `late` (the
 progress was only reached by adventures the server received after the grace period: not eligible),
 `in_progress`, `missed`.
@@ -91,8 +91,30 @@ run:{...}, cycle:{...}}}` from confirmed data only.
 - A completed goal can be claimed until `window end + grace` (`claimUntil`); afterwards it is `lapsed`.
 - Mode filter uses the immutable recorded mode of the expedition, never the current specialization (GOALS-04).
 - Metrics: `distance_m` (sum of `distanceM`), `new_cells` (sum of `newCellCount`), `captures` (adventures whose
-  capture status is `captured`), `active_days` (distinct UTC days with a confirmed adventure).
+  capture status is `captured`), `active_days` (distinct UTC days with a confirmed adventure). Six more came with
+  [the turns](#goals-that-take-turns).
 - Client-side, adventures waiting to sync are shown as a dashed "waiting to sync" amount and are never counted.
+
+## Goals that take turns
+
+Approved by Ismar on 25 December 2026 ([list and reasons](../design/places/goals/week/README.md#other-goals), GOALS-11 to 14, change 0070, migration `202701110001_goal_turns.sql`).
+
+- `goal_rotations(slot, goals, shift, starts_at)` holds the four kinds: `move`, `explore` and `loop` every day, `week` every week. `goal_definitions` has the goal's `slot` and `turn`. A goal without a slot is offered in every window.
+- **Which goal it is** follows from the date alone, so everyone has the same ones and no job runs at midnight. With `n` windows since `starts_at` the turn is `(n + n / shift) % goals`. The shifts are 3 for explore and 9 for loop, so all 27 combinations of a day come by before one returns.
+- **They start** on the first Monday after the migration. Every window before it keeps the first four goals.
+- **A claim** needs a goal of that window. Any other answers `unknown_goal`.
+- **Changing a target** needs a new goal, because the history reads targets from `goal_definitions`.
+
+| Metric | Counts |
+| --- | --- |
+| `outings` | Adventures of at least 1,500 walking metres (walk x1, run x0.75, cycle x0.3) |
+| `longest_effort` | The longest adventure in walking metres |
+| `places_passed` | New and revisited places, once per adventure |
+| `best_places` | The best adventure: new places, and revisited ones at 5 per 1 |
+| `loops` | Closed loops that captured |
+| `looped_places` | Places inside those loops, also your own |
+
+Rewards per kind stay as in the catalog below, so the most a player can earn does not change.
 
 ## Trial catalog `economy-v1`
 

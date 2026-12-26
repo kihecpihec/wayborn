@@ -291,7 +291,7 @@ for (const id of ["PET_CAPTURE-09", "PET_CAPTURE-17"]) executable[id] = browserC
 // AUDIO: the rules of who is heard, and what the running app plays. The phone scenarios (04 to 06, 12, 15, 16) await phones.
 for (const [id, run] of Object.entries(audioScenarios)) executable[id] = run;
 for (const id of ["AUDIO-01", "AUDIO-03", "AUDIO-07", "AUDIO-10", "AUDIO-14", "AUDIO-17", "AUDIO-19", "AUDIO-20", "AUDIO-21"]) executable[id] = browserCase(id);
-for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "COSMETIC-13", "COSMETIC-14", "COSMETIC-15", "COSMETIC-27", "COSMETIC-28", "COSMETIC-29", "COSMETIC-31", "GOALS-05", "GOALS-09"]) executable[id] = browserCase(id);
+for (const id of ["COSMETIC-03", "COSMETIC-04", "COSMETIC-08", "COSMETIC-13", "COSMETIC-14", "COSMETIC-15", "COSMETIC-27", "COSMETIC-28", "COSMETIC-29", "COSMETIC-31", "GOALS-05", "GOALS-09", "GOALS-14"]) executable[id] = browserCase(id);
 // PROGRESS-03: expected strings are the scenario's own (D17 item 7 as amended on 24 December 2026).
 executable["PROGRESS-03"] = () => {
   assert.deepEqual(

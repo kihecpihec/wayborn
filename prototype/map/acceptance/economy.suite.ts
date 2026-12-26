@@ -543,6 +543,132 @@ describe("goal windows and claims", () => {
     assert.deepEqual(await claim(p, "daily_distance", yesterday - DAY), { status: "window_closed" }, "two days ago is closed");
   });
 
+  /** Starts the turns in the past for one test: 27 days ago for the daily goals and four weeks ago for the weekly one, so today and this week have the first goals again. */
+  async function withTurns(now: number, run: (from: { day: number; week: number }) => Promise<void>) {
+    const { data: before, error } = await admin.from("goal_rotations").select("slot, starts_at");
+    assert.ifError(error);
+    const from = { day: dayStart(now) - 27 * DAY, week: weekStart(now) - 28 * DAY };
+    const set = async (slot: string, at: number) => assert.ifError((await admin.from("goal_rotations").update({ starts_at: at }).eq("slot", slot)).error);
+    try {
+      for (const slot of ["move", "explore", "loop"]) await set(slot, from.day);
+      await set("week", from.week);
+      await run(from);
+    } finally {
+      for (const row of before!) await set(row.slot, row.starts_at);
+    }
+  }
+  const MOVE = ["daily_distance", "daily_distance_twice", "daily_distance_once"];
+  const EXPLORE = ["daily_places", "daily_places_passed", "daily_places_once"];
+  const LOOP = ["daily_close_loop", "daily_two_loops", "daily_loop_places"];
+
+  test("goals take turns by date: one of each kind a day, never two days running, all 27 combinations, and four weeks", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    const { data: planned } = await admin.from("goal_rotations").select("starts_at");
+    for (const row of planned!) {
+      assert.equal(weekStart(row.starts_at), row.starts_at, "the turns start on a Monday");
+      assert.ok(row.starts_at > now - 7 * DAY, "no window that had started when the migration ran changes its goals");
+    }
+    await withTurns(now, async (from) => {
+      const entries: Result[] = (await rpc(p.client, "goals_history", { p_days: 60 })).entries;
+      const day = (n: number) => entries.filter((e) => e.cadence === "daily" && e.windowStart === from.day + n * DAY);
+      const days = Array.from({ length: 27 }, (_, n) => day(n));
+      for (const [n, goals] of days.entries()) {
+        assert.deepEqual(goals.map((g) => [g.xp, g.coins]), [[40, 10], [60, 18], [80, 10]], `day ${n}`);
+        assert.ok(MOVE.includes(goals[0].goalId) && EXPLORE.includes(goals[1].goalId) && LOOP.includes(goals[2].goalId), `day ${n}`);
+        if (n) for (const slot of [0, 1, 2]) assert.notEqual(goals[slot].goalId, days[n - 1][slot].goalId, `day ${n}`);
+      }
+      assert.equal(new Set(days.map((goals) => goals.map((g) => g.goalId).join())).size, 27);
+      assert.deepEqual(days[0].map((g) => g.goalId), ["daily_distance", "daily_places", "daily_close_loop"]);
+      for (const n of [-1, -2, -20]) assert.deepEqual(day(n).map((g) => g.goalId), ["daily_distance", "daily_places", "daily_close_loop"], `day ${n}`);
+      const weeks = Array.from({ length: 6 }, (_, n) => entries.filter((e) => e.cadence === "weekly" && e.windowStart === from.week + (n - 1) * 7 * DAY));
+      assert.deepEqual(weeks.map((goals) => goals.map((g) => [g.goalId, g.xp, g.coins])),
+        ["weekly_explore_5_days", "weekly_explore_5_days", "weekly_distance", "weekly_places", "weekly_loops", "weekly_explore_5_days"].map((id) => [[id, 180, 40]]));
+    });
+  });
+
+  test("each new goal completes exactly at its target, in every mode", async () => {
+    const now = Date.now();
+    const day = dayStart(now);
+    const cells = gridDisk(latLngToCell(12, -34, 11), 9).sort(); // 271 places of this test's own
+    const names = new Map<string, Player>();
+    const at = async (name: string, metric: string) => {
+      const { data, error } = await admin.rpc("economy_goal_progress", { p_user: names.get(name)!.id, p_metric: metric, p_modes: null, p_start: day, p_end: day + DAY, p_grace: GRACE });
+      assert.ifError(error);
+      const row = Array.isArray(data) ? data[0] : data;
+      assert.equal(row.reached, row.eligible);
+      return Number(row.eligible);
+    };
+    for (const name of ["walk", "run", "cycle", "places", "loops"]) names.set(name, await player());
+    const go = (name: string, walk: Walk) => finalize(names.get(name)!, { finishedAt: now, ...walk });
+
+    // One adventure: 2.4 km walking, 3.2 km running, 8 km cycling. An outing: 1.5, 2 and 5 km.
+    for (const [mode, once, outing] of [["walk", 2400, 1500], ["run", 3200, 2000], ["cycle", 8000, 5000]] as const) {
+      await go(mode, { mode, distance: once - 1 - outing + 1 });
+      await go(mode, { mode, distance: outing - 1 });
+      assert.equal(await at(mode, "outings"), 0, `${mode}: shorter adventures are no outings`);
+      assert.ok((await at(mode, "longest_effort")) < 2400, `${mode}: two adventures don't add up to one`);
+      await go(mode, { mode, distance: outing });
+      assert.equal(await at(mode, "outings"), 1, mode);
+      await go(mode, { mode, distance: once - 2 });
+      assert.ok((await at(mode, "longest_effort")) < 2400, `${mode}: just short`);
+      await go(mode, { mode, distance: once });
+      assert.equal(await at(mode, "longest_effort"), 2400, mode);
+      assert.equal(await at(mode, "outings"), 3, mode);
+    }
+
+    // 11 new places in one adventure, then 9 new and 14 revisited (11 again), then 9 new and 15 revisited (12).
+    await go("places", { cells: cells.slice(0, 11) });
+    assert.equal(await at("places", "best_places"), 11);
+    await go("places", { cells: [...cells.slice(11, 20), ...cells.slice(0, 11), ...cells.slice(20, 20)] });
+    assert.equal(await at("places", "best_places"), 11, "9 new and 11 revisited are 11");
+    assert.equal(await at("places", "places_passed"), 31);
+    await go("places", { cells: [...cells.slice(20, 29), ...cells.slice(0, 15)] });
+    assert.equal(await at("places", "best_places"), 12, "9 new and 15 revisited are 12");
+    assert.equal(await at("places", "places_passed"), 55);
+    await go("places", { cells: cells.slice(0, 4) });
+    assert.equal(await at("places", "places_passed"), 59);
+    await go("places", { cells: cells.slice(0, 1) });
+    assert.equal(await at("places", "places_passed"), 60);
+    assert.equal(await at("places", "loops"), 0);
+
+    // Loops and the places inside them, also ones the player already owns.
+    await rpc(names.get("loops")!.client, "set_display_name", { p_name: `E${randomUUID().slice(0, 8)}` });
+    const loop = (from: number, to: number, loops: number) => go("loops", { capture: { rules: "capture-rules-v1", cells: cells.slice(from, to), loops, claimedAt: now } });
+    await loop(100, 107, 1);
+    assert.deepEqual([await at("loops", "loops"), await at("loops", "looped_places")], [1, 7]);
+    await loop(100, 107, 1);
+    assert.deepEqual([await at("loops", "loops"), await at("loops", "looped_places")], [2, 14]);
+    await loop(110, 111, 3);
+    assert.deepEqual([await at("loops", "loops"), await at("loops", "looped_places"), await at("loops", "captures")], [5, 15, 3]);
+  });
+
+  test("yesterday's goal is paid for yesterday, once, and is unknown for today", async () => {
+    const p = await player();
+    const now = await serverNow(p);
+    const yesterday = dayStart(now) - DAY;
+    await finalize(p, { distance: 2400, finishedAt: yesterday + 3_600_000 });
+    await finalize(p, { distance: 3000, finishedAt: now });
+    await withTurns(now, async () => {
+      const windows: Result[] = (await rpc(p.client, "goals_view")).windows.filter((w: Result) => w.cadence === "daily");
+      const ids = (current: boolean) => windows.find((w) => w.current === current)!.goals.map((g: Result) => [g.id, g.status]);
+      assert.deepEqual(ids(true), [["daily_distance", "complete"], ["daily_places", "in_progress"], ["daily_close_loop", "in_progress"]]);
+      assert.deepEqual(ids(false), [["daily_distance_once", "complete"], ["daily_places_passed", "in_progress"], ["daily_two_loops", "in_progress"]],
+        "yesterday is day 26: 26 % 3, (26 + 8) % 3 and (26 + 2) % 3");
+      assert.deepEqual(await claim(p, "daily_distance_once", dayStart(now)), { status: "unknown_goal" });
+      assert.deepEqual(await claim(p, "daily_distance", yesterday), { status: "unknown_goal" });
+      const paid = await claim(p, "daily_distance_once", yesterday);
+      assert.deepEqual([paid.status, paid.xp, paid.coins, paid.replayed, paid.totals.balance], ["ok", 40, 10, false, 10]);
+      const again = await claim(p, "daily_distance_once", yesterday);
+      assert.deepEqual([again.replayed, again.totals.balance], [true, 10]);
+      const entry = await history(p, "daily_distance_once", yesterday);
+      assert.deepEqual([entry.status, entry.title, entry.metric, entry.icon], ["claimed", "2.4 km in one go", "longest_effort", "signpost"]);
+      assert.equal((await rows("goal_claims", p.id))[0].economy_version, "economy-v2");
+    });
+    // The turns moved, and what was collected stays in the history.
+    assert.equal((await history(p, "daily_distance_once", yesterday)).status, "claimed");
+  });
+
   test("a run-only goal is not satisfied by a walk, and there is no client input that changes that", async () => {
     const p = await player();
     const goal = `test_run_only_${randomUUID().replaceAll("-", "")}`;

@@ -1,4 +1,4 @@
-// The Goals tab as the village notice board (design/places/goals): its rules and every frame at 390 × 844. The account is
+// The Goals tab as the village notice board (design/places/goals and goals/week): its rules and every frame at 390 × 844. The account is
 // real; goal windows, progress and rewards are answered by the test, so each state is exact and nothing is paid. The real
 // backend's own claim is GOALS-05 in economy.spec.ts. PLACES_SHOTS=<folder> also saves one screenshot per frame:
 //   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/goals npx playwright test ui/places-goals.spec.ts
@@ -22,27 +22,42 @@ const week = today - ((Math.floor(today / DAY) + 3) % 7) * DAY;
 const [width, height] = (process.env.PLACES_SIZE ?? "390x844").split("x").map(Number);
 test.use({ viewport: { width, height }, deviceScaleFactor: 2, timezoneId: "Europe/Ljubljana", locale: "en-GB" });
 
-type Progress = Partial<Record<"daily_distance" | "daily_places" | "daily_close_loop" | "weekly_explore_5_days", number | "claimed">>;
-const GOALS: Record<keyof Progress, Omit<Goal, "progress" | "status" | "claimedAt" | "modes">> = {
+type Id = "daily_distance" | "daily_places" | "daily_close_loop" | "weekly_explore_5_days" | "daily_distance_twice" | "daily_distance_once" | "daily_places_passed" | "daily_places_once"
+  | "daily_two_loops" | "daily_loop_places" | "weekly_distance" | "weekly_places" | "weekly_loops";
+type Progress = Partial<Record<Id, number | "claimed">>;
+const GOALS: Record<Id, Omit<Goal, "progress" | "status" | "claimedAt" | "modes">> = {
   daily_distance: { id: "daily_distance", title: "Daily distance", subtitle: "Walk 3 km, run 4 km or ride 10 km. Mixed activities add up.", metric: "effort_distance", target: 3000, xp: 40, coins: 10, icon: "boot" },
   daily_places: { id: "daily_places", title: "Discover 20 new places", subtitle: "Or revisit known ground: 5 revisited places count as 1 new.", metric: "effort_places", target: 20, xp: 60, coins: 18, icon: "compass" },
   daily_close_loop: { id: "daily_close_loop", title: "Close one loop", subtitle: "Capture ground with a closed route", metric: "captures", target: 1, xp: 80, coins: 10, icon: "loop" },
   weekly_explore_5_days: { id: "weekly_explore_5_days", title: "Explore on 5 days", subtitle: "One adventure a day is enough", metric: "active_days", target: 5, xp: 180, coins: 40, icon: "calendar" },
+  // The goals that take turns, as supabase/migrations/202701110001_goal_turns.sql sends them.
+  daily_distance_twice: { id: "daily_distance_twice", title: "Walk 1.5 km twice", subtitle: "Or run 2 km or ride 5 km, each time.", metric: "outings", target: 2, xp: 40, coins: 10, icon: "steps" },
+  daily_distance_once: { id: "daily_distance_once", title: "2.4 km in one go", subtitle: "Walk 2.4 km, run 3.2 km or ride 8 km in one adventure.", metric: "longest_effort", target: 2400, xp: 40, coins: 10, icon: "signpost" },
+  daily_places_passed: { id: "daily_places_passed", title: "Pass 60 places", subtitle: "New or old. Each place counts once in every adventure.", metric: "places_passed", target: 60, xp: 60, coins: 18, icon: "map" },
+  daily_places_once: { id: "daily_places_once", title: "12 places in one go", subtitle: "In one adventure. 5 revisited places count as 1 new.", metric: "best_places", target: 12, xp: 60, coins: 18, icon: "binoculars" },
+  daily_two_loops: { id: "daily_two_loops", title: "Close 2 loops", subtitle: "In one adventure or in two.", metric: "loops", target: 2, xp: 80, coins: 10, icon: "loops" },
+  daily_loop_places: { id: "daily_loop_places", title: "Loop 15 places", subtitle: "Places inside your loops, also ones you already own.", metric: "looped_places", target: 15, xp: 80, coins: 10, icon: "land" },
+  weekly_distance: { id: "weekly_distance", title: "Walk 15 km", subtitle: "Or run 20 km or ride 50 km. Mixed activities add up.", metric: "effort_distance", target: 15_000, xp: 180, coins: 40, icon: "boot" },
+  weekly_places: { id: "weekly_places", title: "Explore 100 places", subtitle: "5 revisited places count as 1 new.", metric: "effort_places", target: 100, xp: 180, coins: 40, icon: "compass" },
+  weekly_loops: { id: "weekly_loops", title: "Close 5 loops", subtitle: "In as many adventures as you like.", metric: "loops", target: 5, xp: 180, coins: 40, icon: "loop" },
 };
-function goalsView(progress: Progress, yesterday: Progress = {}, serverNow = now): GoalsView {
-  const goal = (id: keyof Progress, value: number | "claimed" = 0): Goal => {
+const FIRST: readonly Id[] = ["daily_distance", "daily_places", "daily_close_loop", "weekly_explore_5_days"];
+/** The four goals of a day and its week; the last one named is the week's. */
+function goalsView(progress: Progress, yesterday: Progress = {}, serverNow = now, ids: readonly Id[] = FIRST): GoalsView {
+  const goal = (id: Id, value: number | "claimed" = 0): Goal => {
     const { target } = GOALS[id];
     const done = value === "claimed" ? target : value;
     const status: GoalStatus = value === "claimed" ? "claimed" : done >= target ? "complete" : "in_progress";
     return { ...GOALS[id], modes: null, progress: done, status, claimedAt: value === "claimed" ? now - 60_000 : null };
   };
-  const daily = ["daily_distance", "daily_places", "daily_close_loop"] as const;
+  const daily = ids.slice(0, 3);
+  const weekly = ids[3];
   return {
     version: "test", serverNow, graceMs: DAY,
     windows: [
       { cadence: "daily", start: today, end: today + DAY, claimUntil: today + 2 * DAY, current: true, goals: daily.map((id) => goal(id, progress[id])) },
-      { cadence: "daily", start: today - DAY, end: today, claimUntil: today + DAY, current: false, goals: daily.map((id) => goal(id, yesterday[id])) },
-      { cadence: "weekly", start: week, end: week + 7 * DAY, claimUntil: week + 8 * DAY, current: true, goals: [goal("weekly_explore_5_days", progress.weekly_explore_5_days)] },
+      { cadence: "daily", start: today - DAY, end: today, claimUntil: today + DAY, current: false, goals: FIRST.slice(0, 3).map((id) => goal(id, yesterday[id])) },
+      { cadence: "weekly", start: week, end: week + 7 * DAY, claimUntil: week + 8 * DAY, current: true, goals: [goal(weekly, progress[weekly])] },
     ],
   };
 }
@@ -102,7 +117,8 @@ const routeClaim = (page: Page, world: World) =>
 const visible = (page: Page, id: string) => page.getByTestId(id).filter({ visible: true });
 async function shot(page: Page, name: string) {
   if (!out) return;
-  await page.waitForTimeout(800);
+  // The marker may still be walking to a new camp, for three seconds at most.
+  await page.waitForTimeout(4_500);
   await page.screenshot({ path: `${out}/${name}.png` });
 }
 async function open(page: Page, path: string, ready: string) {
@@ -112,21 +128,33 @@ async function open(page: Page, path: string, ready: string) {
 /** The ground of a control: the board's wood, the same as the app's `places.wood`, or the cave's own dark. */
 const WOOD = "rgb(58, 32, 24)", CAVE = "rgb(14, 16, 36)";
 const ground = (page: Page, id: string, expected: string) => expect(visible(page, id).first()).toHaveCSS("background-color", expected);
-/** The notes from top to bottom and left to right, by where they are drawn. */
-const order = (page: Page) =>
-  expect.poll(() => visible(page, "goals-now").locator('[data-testid^="goal-"], [data-testid="goals-pinned"]').evaluateAll((notes) =>
-    notes.map((note) => ({ id: note.getAttribute("data-testid"), box: note.getBoundingClientRect() }))
-      .sort((a, b) => (Math.abs(a.box.top - b.box.top) > 20 ? a.box.top - b.box.top : a.box.left - b.box.left)).map(({ id }) => id)));
+/** Where every goal hangs. Finishing and collecting must not move one. */
+const places = (page: Page) => visible(page, "goals-now").locator('[data-testid^="goal-"], [data-testid="goals-pinned"]').evaluateAll((notes) =>
+  Object.fromEntries(notes.map((note) => [note.getAttribute("data-testid")!, note.getBoundingClientRect()] as const).map(([id, box]) => [id, [Math.round(box.left), Math.round(box.top)]])));
+const TODAY = ["goal-daily_distance", "goal-daily_places", "goal-daily_close_loop"];
+/** Today's notes stand under each other, with the week beside them and the pin under everything. */
+async function besideEachOther(page: Page) {
+  const at = await places(page);
+  const [first, second, third, week, pin] = [...TODAY, "goal-weekly_explore_5_days", "goals-pinned"].map((id) => at[id]);
+  expect(new Set([first[0], second[0], third[0]]).size).toBe(1);
+  expect(first[1] < second[1] && second[1] < third[1]).toBe(true);
+  expect(week[0]).toBeGreaterThan(first[0] + 100);
+  expect(Math.abs(week[1] - first[1])).toBeLessThanOrEqual(1);
+  if (pin) expect(pin[1]).toBeGreaterThan(third[1] + 100);
+  return at;
+}
 const paid = (xp: number, coins: number, total: number, level: number) => ({ status: "ok", goalId: "daily_places", windowStart: today, xp, coins, totals: { xp: total, level, balance: 340 }, replayed: false });
 
 test("GOALS-05 board: today's goals, first day, several ready, done and offline", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const world = await start(page);
   await open(page, "/goals", "goals-now");
   await expect(visible(page, "goal-daily_places")).toContainText("15 / 20");
-  // Four goals and a pin: the pin goes across, the goals stand in pairs.
-  await order(page).toEqual(["goals-pinned", "goal-daily_distance", "goal-daily_places", "goal-daily_close_loop", "goal-weekly_explore_5_days"]);
+  const at = await besideEachOther(page);
+  await expect(page.getByRole("heading", { name: /^Today, 6 hours 1\d minutes left$/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^This week, / })).toBeVisible();
   await expect(visible(page, "goal-daily_places")).toHaveAccessibleName(/^Explore 20 places, .*15 \/ 20, 6h 1\dm left, reward 60 XP and 18 coins$/);
+  await expect(visible(page, "goal-weekly_explore_5_days").getByRole("button", { name: /^Explore on 5 days, 3 of 5 days, .* left, reward 180 XP and 40 coins$/ })).toBeVisible();
   await shot(page, "01");
 
   world.goals = goalsView({});
@@ -136,26 +164,44 @@ test("GOALS-05 board: today's goals, first day, several ready, done and offline"
   await expect(visible(page, "goals-pinned")).toHaveCount(0);
   await shot(page, "02");
 
+  // A finished goal turns gold where it hangs. Nothing else moves.
   world.goals = goalsView({ ...RUNNING, daily_places: 20 });
   world.progression = {};
   await open(page, "/goals", "goals-now");
-  await order(page).toEqual(["goal-daily_places", "goal-daily_distance", "goal-daily_close_loop", "goal-weekly_explore_5_days", "goals-pinned"]);
-  await expect(visible(page, "goal-daily_places")).toContainText("Collect by");
+  await expect(visible(page, "goal-daily_places")).toContainText("Finished");
+  await expect(visible(page, "goal-daily_places").getByTestId("collect-daily_places")).toBeVisible();
+  expect(await places(page)).toEqual(at);
   await shot(page, "03");
 
-  // Yesterday's goal has the oldest deadline, the week the newest.
-  world.goals = goalsView({ daily_distance: 3000, daily_places: "claimed", daily_close_loop: "claimed", weekly_explore_5_days: 5 }, { daily_places: 20 });
+  // The week is finished: its button is under the view.
+  world.goals = goalsView({ ...RUNNING, weekly_explore_5_days: 5 });
   await open(page, "/goals", "goals-now");
-  // Two goals were collected today: their stubs hang under the pin.
-  await order(page).toEqual(["goal-daily_places", "goal-daily_distance", "goal-weekly_explore_5_days", "goals-pinned", "goal-daily_places", "goal-daily_close_loop"]);
-  await expect(visible(page, "goal-daily_places").first()).toContainText("Yesterday");
+  await expect(visible(page, "goal-weekly_explore_5_days").getByTestId("collect-weekly_explore_5_days")).toBeVisible();
+  await expect.poll(() => places(page)).toEqual(at);
+  await shot(page, "03-week");
+
+  // What is left from yesterday hangs above everything.
+  world.goals = goalsView(RUNNING, { daily_distance: 3000 });
+  await open(page, "/goals", "goals-now");
+  const strip = visible(page, "goal-daily_distance").first();
+  await expect(strip).toContainText(/Yesterday .* 6h 1\dm left/);
+  await expect(strip.getByTestId("collect-daily_distance")).toBeVisible();
+  await expect(visible(page, "goal-daily_distance")).toHaveCount(2);
+  expect((await strip.boundingBox())!.y).toBeLessThan((await visible(page, "goal-daily_places").boundingBox())!.y - 150);
   await shot(page, "04");
 
-  world.goals = goalsView({ daily_distance: "claimed", daily_places: "claimed", daily_close_loop: "claimed", weekly_explore_5_days: 3 });
+  // Collected notes are torn, in their own place.
+  world.goals = goalsView({ daily_distance: "claimed", daily_places: "claimed", daily_close_loop: "claimed", weekly_explore_5_days: 4 });
   await open(page, "/goals", "goals-now");
+  for (const id of TODAY) await expect(visible(page, id)).toHaveAccessibleName(/, collected, reward \d+ XP and \d+ coins$/);
   await expect(visible(page, "goal-daily_distance")).toContainText("Collected");
-  await expect(visible(page, "goals-now")).toContainText(/New daily goals in 6h 1\dm/);
+  expect(await places(page)).toEqual(at);
   await shot(page, "05");
+  world.goals = goalsView({ daily_distance: "claimed", daily_places: "claimed", daily_close_loop: 0, weekly_explore_5_days: "claimed" });
+  await open(page, "/goals", "goals-now");
+  await expect(visible(page, "goal-weekly_explore_5_days")).toContainText("Collected");
+  await expect.poll(() => places(page)).toEqual(at);
+  await shot(page, "05-week");
 
   // Offline after a load keeps the last answer and says so; "Try again" brings the board back.
   world.goals = goalsView(RUNNING);
@@ -178,15 +224,16 @@ test("GOALS-05 board: today's goals, first day, several ready, done and offline"
 });
 
 test("GOALS-05 collect: one tap, no second payment, and what is shown when nothing answers", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const world = await start(page);
   world.goals = goalsView({ ...RUNNING, daily_places: 20 });
   world.progression = { xp: 17_705 };
   await open(page, "/goals", "goals-now");
-  // No answer says nothing about the reward: the note stays and can be tried again.
+  // No answer says nothing about the reward: nothing tears and it can be tried again.
   await visible(page, "collect-daily_places").click();
-  await expect(visible(page, "goal-daily_places")).toContainText("Couldn’t reach Wayborn");
-  await expect(visible(page, "goal-daily_places")).toContainText("A reward is never paid twice.");
+  await expect(visible(page, "goal-daily_places")).toContainText("Couldn’t collect");
+  await expect(visible(page, "goal-daily_places").getByRole("button", { name: /Couldn’t reach Wayborn\. Try again\. A reward is never paid twice\./ })).toBeVisible();
+  await expect(visible(page, "collect-daily_places")).toHaveText("Try again");
   await expect(visible(page, "collected-screen")).toHaveCount(0);
   await shot(page, "10");
 
@@ -263,10 +310,11 @@ test("GOALS-05 collect: one tap, no second payment, and what is shown when nothi
   await visible(page, "collect-daily_places").click();
   await expect(visible(page, "goal-daily_places")).toContainText("The time to collect this reward has passed.");
   await expect(visible(page, "collect-daily_places")).toHaveCount(0);
+  await shot(page, "10-closed");
 });
 
 test("GOALS-05 notes and history: daily, weekly, ended, collected this week, nothing yet", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const world = await start(page);
   await open(page, `/goals/daily_places?window=${today}`, "goal-screen");
   await expect(visible(page, "goal-progress")).toHaveText("15 / 20");
@@ -298,7 +346,7 @@ test("GOALS-05 notes and history: daily, weekly, ended, collected this week, not
 });
 
 test("GOALS mastery and trials: signs, a path, the crest", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const world = await start(page);
   await open(page, "/goals", "goals-now");
   await ground(page, "goal-history", WOOD);
@@ -359,7 +407,7 @@ test("GOALS opens from the Map, which counts the rewards that are ready", async 
 });
 
 test("GOALS board during an adventure, then with its places waiting to sync", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
   const world = await start(page, { gps: "walk" });
   await page.route("**/functions/v1/expeditions/**", (route) => route.abort("internetdisconnected"));
   await startAdventure(page);
@@ -397,8 +445,10 @@ test("GOALS board with large text and Reduce Motion", async ({ page }) => {
   const world = await start(page, { reduceMotion: true });
   world.goals = goalsView(RUNNING);
   await open(page, "/goals", "goals-now");
-  await order(page).toEqual(["goals-pinned", "goal-daily_distance", "goal-daily_places", "goal-daily_close_loop", "goal-weekly_explore_5_days"]);
-  // One column: every note starts at the same edge.
+  await expect(visible(page, "goals-pinned")).toBeVisible();
+  // One column: today, the week with its wide view, then the pin. Every note starts at the same edge.
+  const down = Object.entries(await places(page)).sort((a, b) => a[1][1] - b[1][1]).map(([id]) => id);
+  expect(down).toEqual([...TODAY, "goal-weekly_explore_5_days", "goals-pinned"]);
   const left = await visible(page, "goals-now").locator('[data-testid^="goal-"]').evaluateAll((notes) => new Set(notes.map((note) => Math.round(note.getBoundingClientRect().left))).size);
   expect(left).toBe(1);
   // The browser has no text size setting: grow the board's text itself by 40 %, as the largest ordinary setting does.
@@ -411,4 +461,95 @@ test("GOALS board with large text and Reduce Motion", async ({ page }) => {
     }
   });
   await shot(page, "11");
+  await visible(page, "goals-pinned").scrollIntoViewIfNeeded();
+  await shot(page, "11-down");
+  // Collecting fades the lower half instead of dropping it.
+  world.goals = goalsView({ ...RUNNING, daily_places: 20 });
+  world.claim = paid(60, 18, 17_765, 19);
+  await open(page, "/goals", "goals-now");
+  await visible(page, "collect-daily_places").click();
+  await expect(visible(page, "collected-screen")).toBeVisible();
+});
+
+test("GOALS-14: the board tears only after the server has paid, and each week has its own land", async ({ page }) => {
+  test.setTimeout(240_000);
+  const world = await start(page);
+  world.goals = goalsView({ ...RUNNING, daily_places: 20 });
+  await open(page, "/goals", "goals-now");
+  const note = visible(page, "goal-daily_places");
+  await expect(note).toBeVisible();
+  const before = await places(page);
+  let answer = () => {};
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/rpc/goal_claim", async (route) => {
+    await held;
+    world.goals = goalsView({ ...RUNNING, daily_places: "claimed" });
+    return route.fulfill({ json: paid(60, 18, 17_765, 19) });
+  });
+  await visible(page, "collect-daily_places").click();
+  await expect(visible(page, "collect-daily_places")).toHaveText("Collecting");
+  await page.waitForTimeout(600);
+  await expect(note).toContainText("Finished");
+  await expect(note).not.toContainText("Collected");
+  await shot(page, "14-collecting");
+  answer();
+  await expect(visible(page, "goal-daily_places")).toContainText("Collected", { timeout: 5_000 });
+  // The tear itself, as fast as the browser can be photographed.
+  if (out) for (let i = 1; i <= 8; i++) await page.screenshot({ path: `${out}/tear-${i}.png`, scale: "css" });
+  await visible(page, "collected-screen").getByRole("button", { name: "Done", exact: true }).click();
+  await expect(visible(page, "goal-daily_places")).toContainText("Collected");
+  await expect(visible(page, "collect-daily_places")).toHaveCount(0);
+  expect(await places(page)).toEqual(before);
+  await page.unroute("**/rest/v1/rpc/goal_claim");
+  await routeClaim(page, world);
+
+  // The other three weeks: the goal's own words, its figure and where its next sign stands.
+  const weeks = [
+    [["daily_distance_twice", "daily_places_passed", "daily_two_loops", "weekly_distance"], { daily_distance_twice: 1, daily_places_passed: 42, daily_two_loops: 1, weekly_distance: 9600 }, "Walk 15 km", "64%", "12", /^Walk 15 km, 64 percent, /],
+    [["daily_distance_once", "daily_places_once", "daily_loop_places", "weekly_places"], { daily_distance_once: 912, daily_places_once: 8, daily_loop_places: 0, weekly_places: 48 }, "Explore 100 places", "48%", "60", /^Explore 100 places, 48 of 100 places, /],
+    [["daily_distance", "daily_places_once", "daily_two_loops", "weekly_loops"], { daily_distance: 2100, daily_places_once: 8, daily_two_loops: 1, weekly_loops: 4 }, "Close 5 loops", "4 / 5", "5", /^Close 5 loops, 4 of 5 loops, /],
+  ] as const;
+  for (const [index, [ids, progress, title, figure, sign, name]] of weeks.entries()) {
+    world.goals = goalsView(progress, {}, now, ids);
+    await open(page, "/goals", "goals-now");
+    const view = visible(page, `goal-${ids[3]}`);
+    await expect(view).toContainText(title);
+    await expect(view).toContainText(figure);
+    await expect(view.getByText(sign, { exact: true })).toBeVisible();
+    await expect(view.getByRole("button", { name })).toBeVisible();
+    await shot(page, `week-${index + 2}`);
+  }
+  await expect(visible(page, "goal-daily_places_once")).toHaveAccessibleName(/^12 places in one go, 8 \/ 12, /);
+  await expect(visible(page, "goal-daily_two_loops")).toContainText("1 / 2");
+
+  // A new camp: the marker walks to it once, the first time the board opens after it counts.
+  const marker = async () => (await visible(page, "week-marker").boundingBox())!;
+  world.goals = goalsView({ weekly_loops: 2 }, {}, now, ["daily_distance", "daily_places", "daily_close_loop", "weekly_loops"]);
+  await page.evaluate(() => { for (const key of Object.keys(localStorage)) if (key.startsWith("wayborn.week-camp.")) localStorage.removeItem(key); });
+  await open(page, "/goals", "goals-now");
+  const second = await marker();
+  world.goals = goalsView({ weekly_loops: 3 }, {}, now, ["daily_distance", "daily_places", "daily_close_loop", "weekly_loops"]);
+  await open(page, "/goals", "goals-now");
+  await expect.poll(async () => Math.abs((await marker()).y - second.y), { intervals: [50] }).toBeLessThan(3);
+  await expect.poll(async () => second.y - (await marker()).y, { timeout: 5_000 }).toBeGreaterThan(20);
+  await page.waitForTimeout(1_500);
+  const third = await marker();
+  await shot(page, "new-tent");
+  await open(page, "/goals", "goals-now");
+  await expect(visible(page, "week-marker")).toBeVisible();
+  expect(Math.abs((await marker()).y - third.y)).toBeLessThan(1);
+
+  // The opened goals say what counts, and the history names goals that are not today's.
+  world.goals = goalsView({ daily_distance_twice: 1, daily_places_passed: 42 }, {}, now, weeks[0][0]);
+  await open(page, `/goals/daily_distance_twice?window=${today}`, "goal-screen");
+  await expect(visible(page, "goal-screen")).toContainText("or run 2 km or cycle 5 km, each time");
+  await page.getByRole("button", { name: "What counts?" }).click();
+  await expect(visible(page, "goal-rules")).toContainText("Walk 1.5 km, run 2 km or cycle 5 km, in each of 2 adventures.");
+  await shot(page, "goal-twice");
+  await open(page, `/goals/weekly_distance?window=${week}`, "goal-screen");
+  await expect(visible(page, "goal-screen")).toContainText("or run 20 km or cycle 50 km");
+  await shot(page, "goal-week-distance");
+  world.history = [{ goalId: "daily_loop_places", cadence: "daily", windowStart: week, windowEnd: week + DAY, title: "Loop 15 places", status: "claimed", xp: 80, coins: 10, progress: 19, target: 15, claimedAt: week + DAY, metric: "looped_places", icon: "land" }];
+  await open(page, "/goals/history", "history-screen");
+  await expect(visible(page, "history-daily_loop_places-claimed")).toHaveAccessibleName(/^Loop 15 places, .*Collected, 80 XP and 10 coins$/);
 });

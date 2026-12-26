@@ -10,7 +10,7 @@ import { AppText, Button, Segmented, Appear, places } from "../ui";
 import { economyApi } from "./api";
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
-import { facts } from "./goalText";
+import { countLabel, facts } from "./goalText";
 import { HISTORY_STATUS, grouped, historyTitle, historyWeek } from "./model";
 import type { HistoryEntry } from "./types";
 
@@ -33,7 +33,7 @@ export function GoalHistoryScreen() {
   const goals = Object.fromEntries((economy.goals?.windows ?? []).flatMap((w) => w.goals.map((g) => [g.id, g])));
   const serverNow = economy.goals?.serverNow ?? entries?.[0]?.windowStart ?? 0;
   const shown = entries ? historyWeek(entries, serverNow, week === "0" ? 0 : 1) : null;
-  const icon = (entry: HistoryEntry) => goalIcon(goals[entry.goalId]?.icon ?? "xp");
+  const icon = (entry: HistoryEntry) => goalIcon(entry.icon ?? goals[entry.goalId]?.icon ?? "xp");
 
   return (
     <PlaceScreen testID="history-screen" headerPlace="boardHeader" ground={places.wood} art={woodArt} contentKey={week}
@@ -86,7 +86,8 @@ const LoadingInk = () => <AppText variant="sheetRow" tone="textInkSoft" align="c
 function Entry({ entry, title, art }: { entry: HistoryEntry; title: string; art: ImageSourcePropType }) {
   const { status, cadence, windowStart, xp, coins } = entry;
   const claimed = status === "claimed";
-  const state = status === "in_progress" ? `${grouped(Math.min(entry.progress, entry.target))} / ${grouped(entry.target)}` : HISTORY_STATUS[status];
+  const { metric } = entry;
+  const state = status === "in_progress" ? metric ? countLabel({ ...entry, metric }) : `${grouped(Math.min(entry.progress, entry.target))} / ${grouped(entry.target)}` : HISTORY_STATUS[status];
   const day = dayOf(windowStart);
   return (
     <View style={styles.line} testID={`history-${entry.goalId}-${status}`} accessible

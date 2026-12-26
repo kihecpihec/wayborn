@@ -25,19 +25,23 @@
 
 | Frames | Where |
 | --- | --- |
-| 01 to 11 Board | `economy/GoalsScreen.tsx`, `economy/GoalNotes.tsx`. The order comes from `goalBoard` in `economy/model.ts`. |
+| [The board](../design/places/goals/week/README.md) of 25 December 2026, in place of 01 to 11 | `economy/GoalsScreen.tsx`, `economy/GoalNotes.tsx`, `economy/WeekView.tsx`. `goalBoard` in `economy/model.ts` says what hangs where, `economy/weekLands.ts` where the trail and its camps are. |
 | 12 to 14, 17 Note | `economy/GoalDetailScreen.tsx` |
 | 15, 16 Collected | `economy/CollectedScreen.tsx` |
 | 18, 19 Completed goals | `economy/GoalHistoryScreen.tsx` |
 | 20 to 24 Mastery and Trials | `progression/MasteryScreens.tsx` |
-| M01 Motion | `ReadyNote` in `economy/GoalNotes.tsx` |
+| The tear, in place of M01 | `Falling` in `economy/GoalNotes.tsx`, `TornPaper` and `FallenPaper` in `places/Paper.tsx` |
 
-- **Collecting** (`economy/useCollect.ts`) calls the existing `goal_claim`. The note stays while the server decides, and drops only when the reward is confirmed. Without an answer it says so and can be tried again, because a repeated claim returns the stored reward. The Claim reward screen and its `/claim` route are gone.
+- **Collecting** (`economy/useCollect.ts`) calls the existing `goal_claim`. The note stays while the server decides, and tears only when the reward is confirmed. Without an answer it says so and can be tried again, because a repeated claim returns the stored reward. The Claim reward screen and its `/claim` route are gone.
 - **Receipts** wait until "Goal collected" is on screen, so a new level never opens over it.
-- **Large text**, from 1.25 times the normal size, uses one column.
-- **Reduce Motion** shows finished notes already tilted and fades them out.
+- **Nothing moves** when a goal is finished or collected. Only a finished goal of the window before hangs above the others, as a gold strip.
+- **The week** has a tent for every fifth of its goal and shows confirmed progress only. The phone keeps the last camp it showed (`wayborn.week-camp.v1.<account>`), so the marker walks to a new one once. A phone that remembers nothing shows the view as it is.
+- **The art** comes from `design/places/goals/week/export_app.py`: four lands, each tall and wide, with every amount of fog, and one tear for each kind of daily goal (412 KB together).
+- **Large text**, from 1.25 times the normal size, uses one column with the wide view.
+- **Reduce Motion** fades the torn half and the new picture. Nothing walks or falls.
 - **Buttons and switch** are the board's wood (`boardHeader`), also over the signpost, the path pages, a note and Completed goals. On Trials they are the cave's dark blue (`caveHeader`). Frames 01 to 24 still draw them navy: [decided later](decisions/next.md#25-december-2026--goals-controls-in-wood-and-the-last-pages-of-the-older-design), [evidence](evidence/theme-leftovers/README.md).
-- Rules, rewards, deadlines, the server and the frozen scenarios did not change. `NAV-04` now looks for a daily goal instead of the old "Daily" heading.
+- **Goals that take turns** are the server's ([m5-economy](m5-economy.md#goals-that-take-turns), GOALS-11 to 14). An app older than this shows them with the server's title and the star icon, so the migration goes before the update.
+- Rewards and deadlines did not change. `NAV-04` now looks for a daily goal instead of the old "Daily" heading.
 
 ### Differences from the frames
 
@@ -45,7 +49,11 @@
 | --- | --- | --- |
 | All | The title is 29 pt and pushed titles 23 pt instead of 28 and 21. The switch keeps its text size. | The header is the same on every tab |
 | All | Icons are SF Symbols and Material Symbols. The web build has its own tab bar. | Native controls; the frames use stand-ins |
-| 01 to 11 | Task names are set slightly tighter | The app's Inter is wider, and "Explore 20 places" has to fit on one line |
+| Board | Task names are set slightly tighter | "Explore 20 places" has to fit on one line on a small phone |
+| The tear | The reward is not shown in the gap | "Goal collected" opens right after it, shows the reward and carries levels and the fireflies |
+| Collecting the week | While the paper tears the picture is 20 points shorter than afterwards | It keeps the size it had with the button, so nothing jumps during the tear |
+| During an adventure | "This walk counts after you finish." hangs on top and moves the board down | Approved with the Map (map 11), not drawn on the new board |
+| Collecting failed for good | The reason takes the place of the picture and the reward, and without a second try there is no button | Not drawn |
 | 08 | No section switch when progression never loaded | Mastery and Trials have nothing to show then |
 | 11 | In the browser the title and switch keep their size | A browser has no text size setting. On a phone they grow, the switch up to its usual limit. |
 | 16 | Unlocked gear has a chevron | The row opens the item |
@@ -53,7 +61,7 @@
 | 22 | The previewed gear also plays its entrance. A tap plays it again. | Kept from Journeys 14 |
 | 14, not collected | A line above the button says why, and the button says "Try again" | Not drawn. The words follow frame 10. |
 
-Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the swing and drop, safe areas and scrolling on an iPhone and an Android phone before release.
+Open: no phone has shown these screens yet. Check text size, Reduce Motion, haptics, the tear, the walk to a new tent, safe areas and scrolling on an iPhone and an Android phone before release.
 
 ## Activity
 

@@ -2,6 +2,8 @@
 
 **Approved by Ismar on 23 December 2026 and [built the same day](../../../docs/places-implementation.md#goals).** [Overview](overview.png) · [Notes and collecting](review/M01.png) · [Frame index](screens.json)
 
+**Approved on 25 December 2026 and [built](../../../docs/places-implementation.md#goals):** [the weekly goal apart from the daily ones](week/README.md), side by side on the board. It replaces the order, the two columns and the stubs described below, which are frames 01 to 11.
+
 Part of [Places](../README.md), where every tab is a place in the Wayborn world. Today's goals hang on a village notice board, Mastery is a signpost at a crossroads, and the Trial crest stands in a cave. The 24 frames are 390 × 844 pt with 2× exports. Numbers are illustrative.
 
 ## Flow

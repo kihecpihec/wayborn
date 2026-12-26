@@ -10,7 +10,7 @@ import { AppText, Button, Icon, Appear, Tap, Turn, color, haptics, places, type 
 import { useEconomy } from "./EconomyProvider";
 import { goalIcon } from "./goalIcons";
 import { countLabel, facts } from "./goalText";
-import { countsPlaces, findGoal, goalHeading, goalKey, goalPaper, grouped, type CollectProblem, type GoalCard } from "./model";
+import { OUTING_M, anyWay, countsPlaces, findGoal, goalHeading, goalKey, goalPaper, grouped, type CollectProblem, type GoalCard } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
 import { usePendingPlaces, useServerNow } from "./serverTime";
 import { useCollect } from "./useCollect";
@@ -42,17 +42,22 @@ function criteria({
   goal,
   window,
 }: GoalCard): { icon: IconName; text: string }[] {
-  const what = {
+  const what: Record<GoalCard["goal"]["metric"], string> = {
     new_cells: "Places you discover for the first time",
     effort_places: "Each new place counts once. Five revisits count as one.",
     distance_m: "Distance of your adventures",
-    effort_distance:
-      "Walk 3 km, run 4 km or cycle 10 km. You can mix activities.",
+    effort_distance: `${anyWay(goal.target)}. You can mix activities.`,
+    longest_effort: `${anyWay(goal.target)}, in one adventure. Pausing is fine.`,
+    outings: `${anyWay(OUTING_M)}, in each of ${grouped(goal.target)} adventures.`,
+    places_passed: "Every place you pass, new or old. Each counts once in every adventure.",
+    best_places: "Your best adventure. Each new place counts once. Five revisits count as one.",
+    loops: "Every closed loop that captures an area. One adventure can have more than one.",
+    looped_places: "Places inside your closed loops, also ones you already own",
     captures: "Adventures that capture an area with a closed loop",
     active_days: "Days with a confirmed adventure",
-  }[goal.metric];
+  };
   return [
-    { icon: "sparkles", text: what },
+    { icon: "sparkles", text: what[goal.metric] },
     {
       icon: "walk",
       text: goal.modes
@@ -63,7 +68,7 @@ function criteria({
       ? [
           {
             icon: "shieldCheck" as IconName,
-            text: "One reward a day, however you reach it",
+            text: `One reward a ${window.cadence === "daily" ? "day" : "week"}, however you reach it`,
           },
         ]
       : []),
@@ -92,10 +97,17 @@ function confirmedLine(goal: GoalCard["goal"]): string {
   switch (goal.metric) {
     case "new_cells":
     case "effort_places":
+    case "best_places":
       return `All ${n} credits confirmed.`;
     case "active_days":
       return `All ${n} days confirmed.`;
+    case "places_passed":
+    case "looped_places":
+      return `All ${n} places confirmed.`;
+    case "outings":
+      return goal.target === 2 ? "Both adventures confirmed." : `All ${n} adventures confirmed.`;
     case "captures":
+    case "loops":
       return goal.target === 1 ? "Your loop is confirmed." : `All ${n} loops confirmed.`;
     default:
       return "Your distance is confirmed.";
@@ -173,7 +185,10 @@ function Detail({ goal, window, now }: GoalCard & { now: number }) {
     );
   }
 
-  const conversion = goal.metric === "effort_places" ? "One new place or five revisits earn one credit." : (heading.detail ?? goal.subtitle);
+  const conversion = goal.metric === "effort_places" || goal.metric === "best_places" ? "One new place or five revisits earn one credit."
+    : goal.metric === "places_passed" || goal.metric === "looped_places" ? goal.subtitle : (heading.detail ?? goal.subtitle);
+  // A week of days needs no conversion; a week of distance or places does.
+  const converts = !weekly || goal.metric === "effort_distance" || goal.metric === "effort_places";
   const factHeight = weekly ? 45 : 54;
   return (
     <>
@@ -185,7 +200,7 @@ function Detail({ goal, window, now }: GoalCard & { now: number }) {
         {pending > 0 ? (
           <AppText variant="noteLine" tone="textInkSoft" align="center" style={styles.pending}>{`${done} confirmed · ${pending} syncing, not counted yet`}</AppText>
         ) : null}
-        {weekly ? null : <AppText variant="noteLine" tone="textInkSoft" align="center" style={styles.conversion}>{conversion}</AppText>}
+        {converts ? <AppText variant="noteLine" tone="textInkSoft" align="center" style={weekly ? styles.pending : styles.conversion}>{conversion}</AppText> : null}
         <View style={weekly ? styles.weeklyFigures : styles.figures}>{figures}</View>
         <PaperRule style={weekly ? styles.weeklyRule : styles.rule} />
         <PaperFact label="Finish by" value={cutoff(window.end)} height={factHeight} />

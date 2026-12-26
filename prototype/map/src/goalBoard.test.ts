@@ -1,8 +1,7 @@
-// The village notice board's order (design/places/goals/README.md, "How the board works") and what a failed collect says.
+// Where goals hang on the village notice board (design/places/goals/week/README.md, "The board") and what a failed collect says.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { collectBy, deadline } from "./economy/goalText.ts";
-import { collectProblem, goalBoard, goalPaper, type BoardNote } from "./economy/model.ts";
+import { collectProblem, goalBoard, goalPaper, type GoalCard } from "./economy/model.ts";
 import type { Goal, GoalStatus, GoalsView } from "./economy/types.ts";
 
 const DAY = 86_400_000;
@@ -24,64 +23,39 @@ const view = (daily: GoalStatus[], weekly: GoalStatus, yesterday: GoalStatus[] =
     ],
   };
 };
-const names = (rows: BoardNote[][]) => rows.map((row) => row.map((note) => (note.type === "goal" ? note.card.goal.id : "pin")));
+const names = (cards: GoalCard[]) => cards.map(({ goal: { id } }) => id);
 const running: GoalStatus[] = ["in_progress", "in_progress", "in_progress"];
 
-test("an odd number of notes puts the pinned objective across the board, above the pairs", () => {
-  assert.deepEqual(names(goalBoard(view(running, "in_progress"), true).rows), [["pin"], ["distance", "places"], ["loop", "days"]]);
+test("a goal keeps its place when it is finished and when it is collected", () => {
+  for (const daily of [running, ["in_progress", "complete", "in_progress"], ["claimed", "claimed", "complete"], ["claimed", "claimed", "claimed"]] as GoalStatus[][])
+    for (const weekly of ["in_progress", "complete", "claimed"] as const) {
+      const board = goalBoard(view(daily, weekly));
+      assert.deepEqual([names(board.daily), names(board.weekly), names(board.earlier)], [["distance", "places", "loop"], ["days"], []]);
+      assert.deepEqual(board.daily.map((card) => card.goal.status), daily);
+    }
 });
 
-test("an even number keeps the pinned objective beside the weekly goal", () => {
-  const board = goalBoard(view(["in_progress", "complete", "in_progress"], "in_progress"), true);
-  assert.deepEqual(names(board.rows), [["distance", "loop"], ["days", "pin"]]);
-  assert.deepEqual(board.ready.map((card) => card.goal.id), ["places"]);
+test("only a finished goal nobody collected is left from an earlier day", () => {
+  assert.deepEqual(names(goalBoard(view(running, "in_progress", ["in_progress", "claimed"])).earlier), []);
+  const { earlier } = goalBoard(view(running, "in_progress", ["complete", "claimed", "complete"]));
+  assert.deepEqual(earlier.map(({ goal: g, window }) => [g.id, window.current]), [["distance", false], ["loop", false]]);
 });
 
-test("with nothing pinned the weekly goal goes across when one is left over", () => {
-  assert.deepEqual(names(goalBoard(view(running, "in_progress"), false).rows), [["distance", "places"], ["loop", "days"]]);
-  assert.deepEqual(names(goalBoard(view(["claimed", "in_progress", "in_progress"], "in_progress"), false).rows), [["places", "loop"], ["days"]]);
-});
-
-test("ready goals come first by the time left to collect them: yesterday, today, the week", () => {
-  const board = goalBoard(view(["complete", "claimed", "claimed"], "complete", ["claimed", "complete"]), true);
-  assert.deepEqual(board.ready.map(({ goal: g, window }) => [g.id, window.current]), [["places", false], ["distance", true], ["days", true]]);
-  assert.deepEqual(names(board.rows), [["pin"]]);
-});
-
-test("a goal of an earlier day that was not finished, or was collected, is not on the board", () => {
-  const board = goalBoard(view(running, "in_progress", ["in_progress", "claimed"]), false);
-  assert.deepEqual([board.ready.length, board.collected.length], [0, 0]);
-});
-
-test("collected goals stay as stubs, and the next daily goals are named only when all of today's are collected", () => {
-  const some = goalBoard(view(["claimed", "claimed", "in_progress"], "in_progress"), false);
-  assert.deepEqual(some.collected.map((card) => card.goal.id), ["distance", "places"]);
-  assert.equal(some.nextDaily, null);
-  assert.equal(goalBoard(view(["claimed", "claimed", "claimed"], "in_progress"), false).nextDaily, today + DAY);
-  // One that is ready but not collected is still to do today.
-  assert.equal(goalBoard(view(["claimed", "claimed", "complete"], "in_progress"), false).nextDaily, null);
-});
-
-test("large text uses one column in the same order, the pinned objective first", () => {
-  assert.deepEqual(names(goalBoard(view(running, "in_progress"), true, 1).rows), [["pin"], ["distance"], ["places"], ["loop"], ["days"]]);
+test("everything that can be collected is counted for the Map, the oldest deadline first", () => {
+  const { ready } = goalBoard(view(["complete", "claimed", "claimed"], "complete", ["claimed", "complete"]));
+  assert.deepEqual(ready.map(({ goal: g, window }) => [g.id, window.current]), [["places", false], ["distance", true], ["days", true]]);
+  assert.equal(goalBoard(view(running, "in_progress")).ready.length, 0);
 });
 
 test("each kind of goal has its own paper", () => {
   assert.deepEqual((["distance_m", "effort_distance", "new_cells", "effort_places", "captures", "active_days"] as const).map((metric) => goalPaper({ metric })),
     ["distance", "distance", "places", "places", "loop", "days"]);
+  assert.deepEqual((["longest_effort", "outings", "places_passed", "best_places", "loops", "looped_places"] as const).map((metric) => goalPaper({ metric })),
+    ["distance", "distance", "places", "places", "loop", "loop"]);
 });
 
 test("a lost answer can be tried again; only the server's word says it is too late", () => {
   assert.equal(collectProblem(null), "unreachable");
   assert.equal(collectProblem({ status: "window_closed" }), "closed");
   assert.equal(collectProblem({ status: "not_complete", progress: 1, target: 5 }), "unconfirmed");
-});
-
-test("a deadline names its day unless it is today, and an earlier goal says which window it was", () => {
-  const now = new Date(2026, 11, 23, 12).getTime();
-  assert.doesNotMatch(deadline(new Date(2026, 11, 23, 18).getTime(), now), /[A-Za-z]{3} /);
-  assert.match(deadline(new Date(2026, 11, 25, 1).getTime(), now), /Fri/);
-  const { ready } = goalBoard(view(["complete", "claimed", "claimed"], "claimed", ["claimed", "complete"]), false);
-  assert.match(collectBy(ready[0], now), /^Yesterday .* by /);
-  assert.match(collectBy(ready[1], now), /^Collect by /);
 });

@@ -15,6 +15,10 @@ const cases: Record<string, string> = {
   "GOALS-06": "one shared daily distance goal|pays one reward, however far",
   "GOALS-07": "established player can finish the places goal",
   "GOALS-08": "late claim window is 24 hours",
+  // Change 0070 (25 December 2026).
+  "GOALS-11": "goals take turns by date",
+  "GOALS-12": "each new goal completes exactly at its target",
+  "GOALS-13": "yesterday's goal is paid for yesterday",
   "COSMETIC-05":
     "start with the shipped character|every option works on both bases|saving the look already worn|unknown values, unknown fields",
   "COSMETIC-06": "nobody else sees it, buys it",
