@@ -1,6 +1,6 @@
 // The shell of a tab that is a place (design/places): its scene behind, the title and section switch fixed on top, the
 // content scrolling between them. The active-adventure banner stays above the tab bar, as on every tab.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { Animated, Easing, Image, Platform, ScrollView, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import { useIsFocused, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
@@ -31,6 +31,8 @@ export type PlaceArt = {
   height: number;
   /** The frame's y that meets the lower edge of the header, whatever the phone's status bar height is. None: the top of the screen. */
   anchor?: number;
+  /** The frame's y at the lower edge of the status bar instead, for a scene that stands still under controls of its own. */
+  status?: number;
   /** The frame's y of the scene's upper edge, when it starts above the frame. */
   top?: number;
   /** Another scene of the same size takes its place in 300 ms instead of at once. */
@@ -52,7 +54,7 @@ export type PlaceBottom = {
   banner: number;
 };
 
-export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, header, contentKey, footer, children }: {
+export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, header, contentKey, footer, scroller, onScrolled, children }: {
   testID: string;
   place?: PlaceName;
   /** The title's controls and the switch, in the place's own colours. Every screen names them, so none falls back to navy. */
@@ -65,6 +67,9 @@ export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, 
   contentKey?: string;
   /** Stays over the tab bar, under the adventure banner; the content ends above it. */
   footer?: ReactNode;
+  /** For a screen that brings something into view: its list, and how far it is scrolled. */
+  scroller?: Ref<ComponentRef<typeof ScrollView>>;
+  onScrolled?: (y: number) => void;
   children: (bottom: PlaceBottom) => ReactNode;
 }) {
   const focused = useIsFocused();
@@ -74,7 +79,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, 
   const scale = useSceneScale();
   const [headerHeight, setHeaderHeight] = useState(insets.top + 100);
   const [banner, setBanner] = useState(0);
-  const top = art.anchor === undefined ? 0 : headerHeight - art.anchor * scale;
+  const top = art.status !== undefined ? insets.top - art.status * scale : art.anchor === undefined ? 0 : headerHeight - art.anchor * scale;
   const scene = (from: number, life = true) => (
     <View style={[styles.scene, { top: from }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Backdrop art={art} scale={scale} />
@@ -93,7 +98,7 @@ export function PlaceScreen({ testID, place = "navy", headerPlace, ground, art, 
           {art.scrolls ? scene(top, false) : null}
           <PlaceThemeProvider place={headerPlace}>{header}</PlaceThemeProvider>
         </View>
-        <ScrollView key={contentKey} style={styles.scroll} contentContainerStyle={styles.content} alwaysBounceVertical={false}>
+        <ScrollView key={contentKey} ref={scroller} scrollEventThrottle={onScrolled ? 16 : undefined} onScroll={onScrolled ? (event) => onScrolled(event.nativeEvent.contentOffset.y) : undefined} style={styles.scroll} contentContainerStyle={styles.content} alwaysBounceVertical={false}>
           {art.scrolls ? scene(top - headerHeight) : null}
           {children({ inset: insets.bottom, banner })}
         </ScrollView>
@@ -162,6 +167,9 @@ export function PlaceTabHeader({ title, actions = [], accessory, children }: { t
     </View>
   );
 }
+
+/** The same scene, still: `status` is the frame's y at the lower edge of the status bar. */
+export const standing = (art: PlaceArt, status: number): PlaceArt => ({ ...art, anchor: undefined, status, scrolls: false });
 
 /**
  * What stands under a scene: `from` is where it starts in the frame, and `headerEnd` where the frame's header ends. The

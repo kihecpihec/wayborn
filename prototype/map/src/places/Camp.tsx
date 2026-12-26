@@ -13,7 +13,7 @@ import { shelfWords, type Shelf } from "../progression/shelf";
 import type { BackdropId } from "../progression/rules";
 import { CharacterShowcase, knownBackdrop, type ShowcaseProps } from "../showcase/CharacterShowcase";
 import { useRecording } from "../WalkSession";
-import { AppText, FlatRow, Icon, Tap, color, haptics, places, useReduceMotion, usePlaceTheme, type FlatRowProps, type IconName } from "../ui";
+import { AppText, FlatRow, Icon, PixelBox, Tap, color, haptics, places, useReduceMotion, usePlaceTheme, type FlatRowProps, type IconName } from "../ui";
 import { pixelated } from "./Paper";
 import { useSceneScale, type PlaceArt } from "./PlaceScreen";
 import { ShelfThings } from "./ShelfArt";
@@ -142,12 +142,7 @@ export function ShelfLabel({ shelf, headerEnd = 100, box = [3, 200, 140, 152], o
 export function PetTag({ name, onPress, trip, headerEnd = 100 }: { name: string; onPress?: () => void; trip?: string; headerEnd?: number }) {
   const scale = useSceneScale();
   const box = trip ? at(scale, 212, 326 - headerEnd, 178, 66) : at(scale, onPress ? 232 : 229, 244 - headerEnd, 158, 140);
-  const words = (
-    <View style={[styles.tag, !onPress && styles.tagPlain]}>
-      <AppText variant="petTag" chrome numberOfLines={1} style={styles.shrink}>{trip ?? name}</AppText>
-      {onPress ? <Icon name="chevronRight" size={14} color={color.textSecondary} /> : null}
-    </View>
-  );
+  const words = <PixelBox kind="plum" style={styles.tag}><AppText variant="petTag" chrome numberOfLines={1} style={styles.shrink}>{trip ?? name}</AppText></PixelBox>;
   if (!onPress) return <View testID="camp-pet" accessible accessibilityRole="image" accessibilityLabel={`Pet: ${name}`} pointerEvents="none" style={[box, styles.tagRow]}>{words}</View>;
   return (
     <Tap testID="camp-pet" press="control" accessibilityRole="button" accessibilityLabel={trip ? `${name}: ${trip}` : name} accessibilityHint="Opens your unicorn"
@@ -177,15 +172,17 @@ export function CampFacts({ facts, large = false }: { facts: readonly Fact[]; la
             haptics.selection();
             onPress?.();
           }}
-          style={[large ? styles.factLarge : styles.fact, { backgroundColor: place?.surface }]}>
+          style={large ? undefined : styles.fact}>
+          <PixelBox kind="plum" style={large ? styles.factLarge : styles.factBox}>
           {large ? <View style={styles.markLarge}>{mark(30)}</View> : mark(22)}
-          <AppText variant="rowTitle" chrome={!large} numberOfLines={1} tone={quiet ? "textSecondary" : "textPrimary"} style={large ? styles.grow : styles.shrink}>{text}</AppText>
+          <AppText variant="sheetRowStrong" chrome={!large} numberOfLines={1} tone={quiet ? "textSecondary" : "textPrimary"} style={large ? styles.grow : styles.shrink}>{text}</AppText>
           {large ? (
             <>
               <AppText variant="pairLabel" tone="textSecondary">{kind}</AppText>
               {onPress ? <Icon name="chevronRight" size={20} color={place?.textSecondary ?? color.textSecondary} /> : null}
             </>
           ) : null}
+          </PixelBox>
         </Tap>
       ))}
     </View>
@@ -207,14 +204,14 @@ const styles = StyleSheet.create({
   gone: { opacity: 0 },
   rowValue: { flexShrink: 1, marginLeft: 12, marginRight: 10 },
   tagRow: { alignItems: "center" },
-  tag: { maxWidth: "100%", minHeight: 30, borderRadius: 15, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 16, paddingRight: 12, backgroundColor: places.dusk },
-  tagPlain: { paddingRight: 16 },
+  tag: { maxWidth: "100%", minWidth: 78, minHeight: 30, marginTop: 6, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, paddingBottom: 2 },
   shrink: { flexShrink: 1 },
   grow: { flex: 1 },
   // The facts at 416, 44 high; at large text sizes 60 high and 6 apart.
   facts: { flexDirection: "row" },
-  fact: { flex: 1, minHeight: 44, borderRadius: 14, flexDirection: "row", gap: 8, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  fact: { flex: 1 },
+  factBox: { minHeight: 44, flexDirection: "row", gap: 7, paddingHorizontal: 8, paddingBottom: 2, alignItems: "center", justifyContent: "center" },
   factsLarge: { gap: 6 },
-  factLarge: { minHeight: 60, borderRadius: 14, flexDirection: "row", gap: 12, paddingHorizontal: 14, alignItems: "center" },
+  factLarge: { minHeight: 60, flexDirection: "row", gap: 12, paddingHorizontal: 14, alignItems: "center" },
   markLarge: { width: 38, alignItems: "center" },
 });

@@ -358,26 +358,35 @@ test("Large text: Take off goes under the button, and with Reduce Motion nothing
   await shot(page, "20");
 });
 
-test("Collection and Shop never open twice", async ({ page }) => {
+test("Customize, Collection and Shop never open twice", async ({ page }) => {
   test.setTimeout(150_000);
   await start(page);
-  await open(page, "/profile", "open-collection");
-  await visible(page, "open-collection").click();
-  await expect(visible(page, "collection-screen")).toBeVisible();
+  await open(page, "/profile", "open-customize");
+  await visible(page, "open-customize").click();
+  await visible(page, "customize-screen").getByRole("tab", { name: "Head", exact: true }).click();
   // A thing the Shop sells opens the stall with it already on you.
-  await visible(page, "item-star_beanie").click();
+  await visible(page, "slot-star_beanie").click();
+  await page.getByRole("button", { name: "See it in the Shop" }).click();
+  await expect(visible(page, "trying-on")).toHaveAccessibleName(/^Star beanie\./);
+  await visible(page, "take-off").click();
+  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  // The same thing can be asked for again, and something further along the rail comes into view.
+  await page.getByRole("button", { name: "See it in the Shop" }).click();
   await expect(visible(page, "trying-on")).toHaveAccessibleName(/^Star beanie\./);
   await visible(page, "take-off").click();
   await visible(page, "open-collection").click();
   await expect(visible(page, "collection-screen")).toBeVisible();
-  await expect(page.getByTestId("shop-screen")).toHaveCount(0);
-  await expect(page.getByTestId("collection-screen")).toHaveCount(1);
-  // Something further along the rail comes into view.
-  await visible(page, "item-map_tube_pack").click();
-  await expect(visible(page, "shop-map_tube_pack")).toBeInViewport({ ratio: 0.9 });
-  await shot(page, "opened-from-collection");
-  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  for (const id of ["customize-screen", "shop-screen", "collection-screen"]) await expect(page.getByTestId(id)).toHaveCount(1);
   await visible(page, "collection-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  const customize = visible(page, "customize-screen");
+  await customize.getByRole("tab", { name: "Pack", exact: true }).click();
+  await visible(page, "slot-map_tube_pack").click();
+  await page.getByRole("button", { name: "See it in the Shop" }).click();
+  await expect(visible(page, "shop-map_tube_pack")).toBeInViewport({ ratio: 0.9 });
+  await shot(page, "opened-from-customize");
+  await visible(page, "shop-screen").getByRole("button", { name: "Back", exact: true }).click();
+  await customize.getByRole("button", { name: "Back", exact: true }).click();
   await expect(visible(page, "profile-screen")).toBeVisible();
 
   // What isn't sold is tried on in the tent.

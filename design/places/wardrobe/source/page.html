@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The wardrobe · mockups</title>
+<style>/*CSS*/
+main{max-width:1240px;margin:0 auto;padding:32px 24px 64px}h1{font:700 34px/40px S}h2{font:700 27px/32px S}.sub{font-size:17px;line-height:24px;color:#3a4f70;margin-top:6px;max-width:680px}
+.live{display:flex;gap:48px;margin:28px 0 56px;flex-wrap:wrap;align-items:flex-start}.panel{flex:1;min-width:280px;max-width:520px}.panel h3{font:700 18px S;margin:24px 0 10px}.panel h3:first-child{margin-top:0}
+.pick{display:flex;flex-direction:column;gap:8px}.pick button{border:2px solid #c9d5e6;border-radius:12px;padding:10px 14px;font:600 16px/21px S;background:#fff}.pick button small{display:block;font:500 14px/19px S;color:#3a4f70}.pick button.on{border-color:#1d304d;background:#1d304d;color:#fff}.pick button.on small{color:#c9d8ec}
+.panel ul{padding-left:20px;font-size:16px;line-height:24px;color:#2a3b57}.panel li{margin-bottom:4px}
+.frames{display:flex;gap:36px;overflow-x:auto;padding:22px 2px 14px;margin-bottom:44px}.cap{width:390px;min-height:72px;margin-bottom:12px}.cap b{display:block;font:700 20px/25px S}.cap span{font-size:15px;line-height:20px;color:#3a4f70}
+body.sheet main{max-width:none;width:max-content;padding:44px}body.sheet .frames{overflow:visible;gap:44px;margin:0;padding-bottom:0}body.sheet h2{font-size:38px;line-height:44px}body.sheet .sub{max-width:none;font-size:19px}
+@media(max-width:460px){main{padding:20px 0}main>h1,main>.sub,.panel,section>h2,section>.sub{padding-left:16px;padding-right:16px}}
+</style></head><body><main></main><script>/*WB*/</script><script>const ART=/*ART*/, DRAWN=/*DRAWN*/, WIDE=/*WIDE*/;
+/*APP*/
+const only = new URLSearchParams(location.search).get("sheet"), main = document.querySelector("main");
+const section = ([, { title, sub, frames }]) => { const s = document.createElement("section"); s.innerHTML = `<h2>${title}</h2><p class="sub">${sub}</p><div class="frames"></div>`; main.append(s); for (const [t, n, st] of frames) { const f = document.createElement("div"); f.innerHTML = `<div class="cap"><b>${t}</b><span>${n}</span></div><div></div>`; s.querySelector(".frames").append(f); mount(f.lastChild, start(st)); } };
+if (only) { document.body.classList.add("sheet"); section([only, FRAMES[only]]); }
+else {
+  main.innerHTML = `<h1>The wardrobe</h1><p class="sub">Every phone here works. Tap a shirt, a price, a shadow, or the arrow back.</p><div class="live"><div id="live"></div><div class="panel"><h3>Go to</h3><div class="pick"></div></div></div>`;
+  const live = mount(document.getElementById("live"), start({ page: "profile" })), way_ = (id) => CATALOG.find((i) => i.id === id);
+  const spots = [["Your Profile", "Customize, Shop, Stats and Collection.", { page: "profile" }], ["Customize", "The whole tent, with your clothes.", {}], ["Something for sale", "Buy it there, or go to the Shop.", { trying: way_("meadow_dress") }], ["Not enough coins", "What is missing, and nothing to press.", { trying: way_("galaxy_coat") }], ["Something to earn", "What to do and how far you are.", { trying: way_("wind_cape") }], ["The secret ones", "Shadows with a hint, last among the hats.", { tab: "head", trying: way_("s1_laurel") }], ["Collection", "The cabinet and your shelf.", { page: "collection" }]];
+  let at = 0;
+  const paint = () => { document.querySelector(".pick").innerHTML = spots.map(([t, n], i) => `<button class="${i === at ? "on" : ""}" data-v="${i}">${t}<small>${n}</small></button>`).join(""); };
+  document.querySelector(".pick").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; at = Number(b.dataset.v); for (const k of Object.keys(live.st)) delete live.st[k]; Object.assign(live.st, start({ ...spots[at][2] })); live.draw(); paint(); });
+  paint(); Object.entries(FRAMES).forEach(section);
+}
+</script></body></html>

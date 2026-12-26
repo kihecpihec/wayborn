@@ -280,7 +280,7 @@
       ]
     },
     "COSMETIC": {
-      "digest": "36bdccaa9e92c5eb0a98959c1260dc5cd50d60b80c2d2f751f12763bdc68cb84",
+      "digest": "ff7537980c7db248df4eabc02ee287fabbef35a3b4bfcf8e94713d32dc4754c1",
       "status": "planned",
       "scenarios": [
         "COSMETIC-01",
@@ -313,7 +313,10 @@
         "COSMETIC-28",
         "COSMETIC-29",
         "COSMETIC-30",
-        "COSMETIC-31"
+        "COSMETIC-31",
+        "COSMETIC-32",
+        "COSMETIC-33",
+        "COSMETIC-34"
       ]
     },
     "CHEST": {
@@ -737,7 +740,7 @@
       ]
     },
     "PETS": {
-      "digest": "c79d1f969d6b1b066921565b8f00fbc6276d2c08f2686f1b7654ad7b550fad03",
+      "digest": "8ccd38e9d387bc6d122f654424a62d1709823e227ea23d8d2a7612e1e7160b6a",
       "status": "planned",
       "scenarios": [
         "PETS-01",
@@ -785,7 +788,7 @@
       ]
     },
     "AUDIO": {
-      "digest": "f2c95c9f0a713fead2336a5f1a2972d3dd0cee4b40af8d6f09927eee357e4694",
+      "digest": "166e803ce06de8132d69c64f4be5cb881dc649c99572e9c68f5ff401563b6235",
       "status": "planned",
       "scenarios": [
         "AUDIO-01",

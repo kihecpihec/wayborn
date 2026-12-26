@@ -1,5 +1,7 @@
 # Profile · Your camp
 
+**Changed on 26 December 2026** by [the wardrobe](../wardrobe/README.md): the top and the boxes of the camp (01 to 08, 25, 28), Customize (16 to 20) and Collection (21). Those frames show the earlier design.
+
 **Approved by Ismar on 23 December 2026. [Built](../../../docs/places-implementation.md#profile), with the differences listed there.** [Overview](overview.png) · [Your camp everywhere](review/M01.png) · [Frame index](screens.json)
 
 Part of [Places](../README.md). Profile is the player's camp: their tent, their character, their unicorn and a shelf with what they earned. The pages behind it are parts of the same camp. The 27 frames are 390 × 844 pt with 2× exports. Names and numbers are illustrative.

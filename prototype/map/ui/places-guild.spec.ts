@@ -307,9 +307,9 @@ test("TEAM-21: new clothes are worn in the guild at once, without opening the ap
   await page.getByRole("tab", { name: "Profile", exact: true }).click();
   await page.getByRole("button", { name: /^Customize/ }).filter({ visible: true }).first().click();
   const customize = visible(page, "customize-screen");
-  await customize.getByRole("tab", { name: "Equipment" }).click();
+  await customize.getByRole("tab", { name: "Head", exact: true }).click();
   await customize.getByTestId("slot-headscarf").click();
-  await customize.getByRole("button", { name: "Save appearance" }).click();
+  await customize.getByRole("button", { name: "Save", exact: true }).click();
   await expect(customize.getByTestId("slot-headscarf")).toHaveAccessibleName("Headscarf, Equipped");
   await page.getByRole("tab", { name: "Guild", exact: true }).click();
   await shot(page, "01-new-clothes");

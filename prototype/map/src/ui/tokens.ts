@@ -206,6 +206,23 @@ export const places = {
   priceTag: { paper: "#fff0c2", chosen: "#ffce51", edge: "#17131f", hook: "#e8eefb" },
   /** The Map (design/places map): its navy boxes, the speech bubble, a counter, and the evening behind a question. */
   map: { boxTop: "#3b5272", boxEdge: "#14233b", goldEdge: "#d98a2b", bubble: "#fffaf0", bubbleEdge: "#dcd3e6", words: "#5c3f55", counter: "#c23b3b", pausedTime: "#b2512a", barOff: "#4a6082", veil: "#1d2350a6", creditOnDark: "#b8c9dd", credit: "#2a3b57", creditPlate: "#e4edfbb8", creditPlateOnDark: "#1d2350a6" },
+  /**
+   * The stepped boxes of Customize, Profile and Collection (design/places/wardrobe): the face, the lit line and the lower edge.
+   * Everything that opens or does something else has a colour of its own; white words on it have a contrast of 4.5 or more.
+   */
+  boxes: {
+    plum: { face: "#472d3e", top: "#6a4258", edge: "#2b1a27" },
+    lit: { face: "#6a4258", top: "#8a5a76", edge: "#472d3e" },
+    shop: { face: "#1f7a80", top: "#5bb8b5", edge: "#12545c" },
+    buy: { face: "#3f8040", top: "#86c073", edge: "#28592c" },
+    customize: { face: "#c8443a", top: "#f08a72", edge: "#8f2c2a" },
+    stats: { face: "#2f74ad", top: "#7db6e0", edge: "#1d4f7c" },
+    collection: { face: "#7a4fb0", top: "#b594de", edge: "#523080" },
+    /** Around all of them: the plum ones stand on ground as dark as the usual ink. */
+    outline: "#17131f",
+  },
+  /** The rows of Customize: what is still a secret, the tag of what is earned and its progress, and the rack's hooks. */
+  wardrobe: { shine: "#fff0b8", secret: "#38222f", shape: "#7d5670", tag: "#2b1a27", tagWords: "#ffe3dc", track: "#1a0f18", hook: "#5b6882", noteTrack: "#33191f26", notePicture: "#eadfcb", noteRule: "#33191f22" },
   /** The road of the onboarding (design/places onboarding): the page under each stop, from night to morning. */
   road: {
     pages: ["#14201f", "#162523", "#182c28", "#1a332c", "#1b3a30", "#1c4034"],

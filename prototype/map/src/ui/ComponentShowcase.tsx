@@ -27,7 +27,7 @@ import { MapHud, MapLevelBox, MapTalk } from "./WorldMap";
 import { MapSymbol, SymbolRow } from "./MapArt";
 import { AdventureResultView } from "../adventure/AdventureResult";
 import { resultModel } from "../adventure/adventureResultModel";
-import { LevelBlock } from "../profile/ProfileScreen";
+import { ProfileNotice, ProfilePanel } from "../profile/ProfilePanel";
 import { profileModel } from "../profile/profileModel";
 import { SignOutSheetView } from "../profile/SignOutSheet";
 import { signOutModel } from "../profile/signOutModel";
@@ -635,12 +635,9 @@ function Showcase() {
       <Section title="Profile" source="PRF-01, M2 coin-free (illustrative values)">
         {sampleProfiles.map(([name, model]) => (
           <View key={name} testID={`showcase-profile-${name}`} style={styles.profileSample}>
-            <LargeTitleHeader
-              title="Profile"
-              accessory={<GlassRoundButton icon="settings" accessibilityLabel="Settings" onPress={() => undefined} />}
-            />
             <View style={styles.profileBody}>
-              <LevelBlock large={false} model={model} onPending={() => undefined} onRetry={() => undefined} />
+              <ProfilePanel name="Trailkeeper" model={model} balance={410} onName={() => undefined} onLevel={() => undefined} onCoins={() => undefined} onSettings={() => undefined} />
+              <ProfileNotice model={model} onPending={() => undefined} onRetry={() => undefined} />
             </View>
           </View>
         ))}

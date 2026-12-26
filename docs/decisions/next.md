@@ -459,6 +459,21 @@ Ismar walked around an area and only knew after finishing what was captured: "we
 - **The guild's map.** Ismar: "it should show colors of all the captured areas of the members of the guild even if you haven't discovered some parts". The hall's wall and Guild territory show it as a picture. It does not say where a place is, and the Map itself still shows only what you explored.
 - **Whose ground you can take** did not change. A friend's ground can be taken like any other player's. A guildmate's is protected (D27 point 11).
 
+### 26 December 2026 · The wardrobe in rows
+
+Ismar wanted clothes in rows, to see what he doesn't have yet and how to get it, and buttons with personality. After [seven rounds of mockups](../../design/places/wardrobe/README.md): "i like that, implement now the changes". [Change 0072](../specifications/changes/0072-wardrobe-in-rows.json), [built](../places-implementation.md#wardrobe).
+
+- **Customize** has three groups: You, Clothes and Camp. Things stand in rows of four, first yours, then what you don't have. The gold tick saves and the arrow takes changes back.
+- **Buy it there** or open the Shop with it on you. Without enough coins it only says how many are missing. Prices and rules are the Shop's.
+- **To earn:** what to do, how far you are, and a symbol that opens the place.
+- **Season pieces are a secret** until you have them: a shadow, a question mark and a slight hint. The Founder's Crown is never shown to others (D24).
+- **Up to six of your clothes** hang in the tent.
+- **The Profile** has one low panel at the top, four colored boxes and your numbers on paper.
+- **Collection** is what you earned: achievements and honors. Statistics stays as it is.
+- **No generic buttons**, here or on any new screen ([rule](../../design/places/README.md#shared-by-every-place)).
+
+Still open, with what the app does now: achievements stand in Statistics and in Collection; the season's page in Frontier still shows the season's pieces; pieces of older seasons are not shown in Customize.
+
 ### 25 December 2026 · Continuing an interrupted adventure
 
 Ismar: "when an adventure gets interrupted the screen just says to discard the adventure, that is not good, it should also have an option to continue it". It replaces "No Continue in M2" (D17 item 4). [Frames 32 to 35](../../design/places/map/README.md), [change 0069](../specifications/changes/0069-continue-interrupted-adventure.json), [built](../places-implementation.md#map).

@@ -247,7 +247,7 @@ test("Frontier production navigation and real local round", async ({
   await shot(page, "cap");
   await press("Customize");
   await expect(page.getByTestId("customize-screen")).toBeVisible();
-  await press("Equipment");
+  await page.getByRole("tab", { name: "Head", exact: true }).click();
   await page.getByTestId("slot-s1_cap").click();
   await shot(page, "wardrobe");
 });
