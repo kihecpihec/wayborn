@@ -120,7 +120,7 @@ test('GOALS-05: completed goals are collected once and shown in the history', as
   await home(page).getByTestId('map-goals').click();
   const goals = page.getByTestId('goals-screen');
   await expect(goals.getByTestId('goal-daily_distance')).toContainText('0%');
-  await expect(goals.getByTestId('goal-daily_distance')).toContainText(/\d+[hdm][^·]* left/);
+  await expect(goals.getByTestId('goal-daily_distance')).toHaveAccessibleName(/\d+[hdm][^·]* left/);
   await shot(page, 'goals-empty');
 
   await walk(await userId(email));

@@ -424,7 +424,7 @@
       ]
     },
     "GOALS": {
-      "digest": "bb5a9b3c5e4ea4257935384b7173ea57358d4935b895563fc281496a9caf989b",
+      "digest": "bb3b0b9da9ac4755a76be97a7b6884ad31072ca76eedfa3f8efdc543a8d926d8",
       "status": "planned",
       "scenarios": [
         "GOALS-01",
@@ -436,7 +436,11 @@
         "GOALS-07",
         "GOALS-08",
         "GOALS-09",
-        "GOALS-10"
+        "GOALS-10",
+        "GOALS-11",
+        "GOALS-12",
+        "GOALS-13",
+        "GOALS-14"
       ]
     },
     "FRIENDS": {

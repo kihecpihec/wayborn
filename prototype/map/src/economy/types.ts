@@ -44,7 +44,9 @@ export type Goal = {
   id: string;
   title: string;
   subtitle: string;
-  metric: "distance_m" | "new_cells" | "captures" | "active_days" | "effort_distance" | "effort_places";
+  metric: "distance_m" | "new_cells" | "captures" | "active_days" | "effort_distance" | "effort_places"
+    // The goals that take turns (change 0070).
+    | "longest_effort" | "outings" | "places_passed" | "best_places" | "loops" | "looped_places";
   target: number;
   modes: string[] | null;
   xp: number;
@@ -90,6 +92,9 @@ export type HistoryEntry = {
   progress: number;
   target: number;
   claimedAt: number | null;
+  /** What it counted and its picture: yesterday's goals may not be today's. Missing from a server older than change 0070. */
+  metric?: Goal["metric"];
+  icon?: string;
 };
 
 export type Achievement = {

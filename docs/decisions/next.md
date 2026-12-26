@@ -348,6 +348,18 @@ Ismar asked whether all main screens share one theme, and got drawings of what d
 
 Only the look changes: no rule, reward, setting or server contract. It is [built](../places-implementation.md#shared-by-every-place), with [screenshots](../evidence/theme-leftovers/README.md).
 
+### 25 December 2026 · This week apart from today on the notice board
+
+Ismar: "now there is no difference between weekly and daily goals". After three rounds he approved [the board](../../design/places/goals/week/README.md): "i approve".
+
+- **Side by side.** Today's three notes hang on the left. The week is a framed view on the right, with a tent for every day out and fog over the rest.
+- **Torn when collected.** "make it so that when its collected the notices are kinda like teared". A note tears only after the server confirms, and the top half stays on its pin.
+- **Nothing moves.** A finished note turns gold where it hangs instead of moving to the top.
+- **Different goals.** "we should add some different ones too", and on the proposal: "i like the states, and goals". Nine daily and four weekly goals take turns. The rewards per kind and the most you can earn stay as D23 set them. The [list](../../design/places/goals/week/README.md#other-goals) has the targets.
+- **The sound stays.** Three paper rips were turned down: "i dont like the sounds to be honest". Stamp and coins keep playing.
+
+It is [built](../places-implementation.md#goals), with [screenshots](../evidence/goals-week/README.md) and no phone check yet. The turns start on the first Monday after the migration.
+
 ### 25 December 2026 · Frontier becomes a stone giant
 
 Ismar turned down four looks for Frontier and chose [the giant](../../design/places/frontier/giant/README.md): "i like the idea with the statue". On the hands: "the statues head is kinda like a gold platform, the left hand for the second place is kinda silver and the right is for the third place color, everything else i like". On the last round: "This is great, yes the new characters can go in together with it".

@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "GOALS",
+      "before": "bb5a9b3c5e4ea4257935384b7173ea57358d4935b895563fc281496a9caf989b",
+      "after": "bb3b0b9da9ac4755a76be97a7b6884ad31072ca76eedfa3f8efdc543a8d926d8",
+      "rationale": "Ismar, 25 December 2026: \"are the daily and weekly tasks repeating? we should add some different ones too\", on the proposal: \"i like the states, and goals\". On the board: \"there is no difference between weekly and daily goals\" and \"make it so that when its collected the notices are kinda like teared\", approved with \"i approve\".",
+      "impact": "Four rules and GOALS-11 to GOALS-14 added; GOALS-01 to GOALS-10 are unchanged. A migration adds nine goals, six ways to count and the turns, which start on the first Monday after it runs. Rewards per kind and the most a day or week can pay stay as D23 set them. Mastery, Trials and achievements count adventures or collected goals and do not change. goals_history also returns each goal's metric and icon. Older apps show the new goals by the server's title and subtitle, with the star icon.",
+      "review": "Hanan: review the targets (2.4 km, 60, 12 and 15 places, 2 and 5 loops). They are first guesses that no real walk has tested."
+    }
+  ]
+}

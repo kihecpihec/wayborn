@@ -959,6 +959,10 @@ Rules:
 - The daily discovery goal can also be completed by revisiting known ground, five revisited places counting as one new place, for the same single reward (D23).
 - A completed goal can be claimed, and a late-synced adventure still counts, until 24 hours after its window ends (D23).
 - Every collected daily goal is one firefly for the achievement Firefly keeper, also the ones collected before it existed. 30 give 50 coins and the Firefly lantern once. Weekly goals catch none.
+- Every day has one goal to move, one to explore and one to close loops, and every week has one goal. From the first Monday after the change, three goals of each daily kind and four weekly goals take turns by date: the same for every player, never the same goal two days in a row, and all 27 combinations of a day before one returns. Windows before that keep the first four goals.
+- Move (40 XP, 10 coins): 3 km in total, 1.5 km in each of two adventures, or 2.4 km in one adventure, in walking distance with D23's proportions. Explore (60 XP, 18 coins): 20 places, or 12 in one adventure, five revisits counting as one new place, or 60 places new or old. Loop (80 XP, 10 coins): one adventure with a loop, two loops, or 15 places inside your loops. Week (180 XP, 40 coins): 5 days, 15 km, 100 places or 5 loops. The most a player can earn does not change.
+- Only a goal of that day or week can be claimed for it. A goal of another day is unknown.
+- The board shows today's goals and this week's goal apart, each under its own name with its time left. The week is a trail with a camp for every fifth of its goal. A collected goal stays in its place as a torn note until its window ends. Nothing tears before the server confirmed the reward.
 
 End result: Daily/weekly goals that roll over predictably and grant each eligible reward once.
 
@@ -976,6 +980,10 @@ Acceptance scenarios:
 - **GOALS-08** (integration): Given A goal completed yesterday and one completed two days ago, neither claimed; when claim each after the 24-hour late window is open and again after it closes; then yesterday's goal is claimable until 24 hours after its window ended, the older one is refused as closed, and nothing is paid twice.
 - **GOALS-09** (ui): Given A player with 18 fireflies and a finished daily goal; when open Statistics, collect the goal, and later open the reward for the thirtieth; then Statistics shows the lantern and 18 of 30, a firefly flies from the coin into the lantern and the count becomes 19 of 30 only after the server confirms, and the reward page turns to night with every firefly out.
 - **GOALS-10** (integration): Given A player with 29 collected daily goals and some weekly ones; when collect one more daily goal and read the achievements twice; then progress is 29 of 30 before, the lantern and 50 coins arrive exactly once after, and the weekly goals do not count.
+- **GOALS-11** (integration): Given 27 days and 4 weeks from the Monday the turns start, and the days and weeks before it; when list the goals of every window; then each day has one goal of each kind with that kind's reward, none is the goal of the day before, no combination of three repeats, the four weekly goals follow each other, and earlier windows keep the first four goals.
+- **GOALS-12** (integration): Given Adventures one metre, one place or one loop short of each new goal, and then exactly at it, walked, run and cycled; when count its progress; then it completes exactly at the target, an adventure under 1.5 km walking, 2 km running or 5 km cycling is no outing, and short adventures never add up to a goal in one go.
+- **GOALS-13** (integration): Given A finished goal of yesterday that is not one of today's; when claim it for yesterday twice and for today; then yesterday pays once within 24 hours, today is refused as unknown, and its history names it with its own icon.
+- **GOALS-14** (ui): Given Three daily goals and a weekly goal with three of five camps; when collect a finished daily goal without an answer from the server, then with one, and open the board again after another camp; then the week stays apart from today, nothing tears without an answer, the confirmed note is torn in its own place and no other note moves, and the week shows four camps.
 
 ## FRIENDS: Friendship and social access
 

@@ -32,8 +32,10 @@ export function lookLabel(look: Appearance, catalog: readonly CatalogItem[]): st
 /** Coins still needed for an item, or 0 when affordable. */
 export const shortfall = (price: number, balance: number) => Math.max(0, price - balance);
 
-/** Goals whose progress counts places: new ones, and for the shared places goal also revisited ones. */
-export const countsPlaces = (goal: Pick<Goal, "metric">) => goal.metric === "new_cells" || goal.metric === "effort_places";
+/** Goals that every place of an adventure waiting to sync brings closer: new ones, and for the shared goals also revisited ones. */
+export const countsPlaces = (goal: Pick<Goal, "metric">) => goal.metric === "new_cells" || goal.metric === "effort_places" || goal.metric === "places_passed";
+/** Goals measured in walking metres, where running and cycling count for less (D23). */
+export const countsEffort = (goal: Pick<Goal, "metric">) => goal.metric === "effort_distance" || goal.metric === "longest_effort";
 
 /** Time left on the server's clock: "6h 12m", "4d 6h", "12m". */
 export function timeLeft(end: number, serverNow: number): string {
@@ -48,15 +50,17 @@ export function timeLeft(end: number, serverNow: number): string {
 /** "3.0 / 3 km", "62%", "12 / 20", "3 / 5". Progress never reads past the target. */
 export function progressLabel(goal: Pick<Goal, "metric" | "progress" | "target">): string {
   const done = Math.min(goal.progress, goal.target);
-  // The shared distance goal counts walking, running and cycling in walking-equivalent metres (D23): a percentage is the
+  // The shared distance goals count walking, running and cycling in walking-equivalent metres (D23): a percentage is the
   // honest reading. Rounded down, so an unfinished goal never reads as reached.
-  if (goal.metric === "effort_distance") return `${Math.floor((done / goal.target) * 100)}%`;
+  if (countsEffort(goal)) return percentLabel(goal);
   if (goal.metric === "distance_m") {
     // Rounded down, so an unfinished goal never reads as reached.
     return `${(Math.floor(done / 100) / 10).toFixed(1)} / ${formatTargetKm(goal.target)} km`;
   }
   return `${grouped(done)} / ${grouped(goal.target)}`;
 }
+/** "64%", rounded down. */
+export const percentLabel = (goal: Pick<Goal, "progress" | "target">) => `${Math.floor((Math.min(goal.progress, goal.target) / goal.target) * 100)}%`;
 const formatTargetKm = (m: number) => (m % 1000 === 0 ? String(m / 1000) : (m / 1000).toFixed(1));
 export { formatDistance };
 
@@ -99,13 +103,27 @@ export type GoalCard = { goal: Goal; window: GoalWindow };
 const EFFORT = { run: 0.75, cycle: 0.3 } as const;
 const km = (metres: number) => summaryDistance(metres).replace(/ km$/, "");
 
+/** "or run 4 km or cycle 10 km": the same distance on the run and by bike. */
+const otherwise = (walking: number) => `or run ${km(walking / EFFORT.run)} km or cycle ${km(walking / EFFORT.cycle)} km`;
+/** "Walk 3 km, run 4 km or cycle 10 km" */
+export const anyWay = (walking: number) => `Walk ${km(walking)} km, run ${km(walking / EFFORT.run)} km or cycle ${km(walking / EFFORT.cycle)} km`;
+/** An outing is an adventure at least this long, in walking metres. The server decides (change 0070). */
+export const OUTING_M = 1500;
+
 /**
- * What a goal asks for. The shared distance goal names the Run and Cycle equivalents; `full`
+ * What a goal asks for. The shared distance goals name the Run and Cycle equivalents; `full`
  * adds the target where no figure is shown beside the title (claiming and the goal itself).
  */
 export function goalHeading(goal: Pick<Goal, "metric" | "target" | "title" | "subtitle">, full = false): { title: string; detail: string | null } {
   if (goal.metric === "effort_distance")
-    return { title: `Walk ${km(goal.target)} km`, detail: `or run ${km(goal.target / EFFORT.run)} km or cycle ${km(goal.target / EFFORT.cycle)} km` };
+    return { title: `Walk ${km(goal.target)} km`, detail: otherwise(goal.target) };
+  if (goal.metric === "longest_effort") return { title: `${km(goal.target)} km in one go`, detail: otherwise(goal.target) };
+  if (goal.metric === "outings")
+    return { title: `Walk ${km(OUTING_M)} km ${goal.target === 2 ? "twice" : `${grouped(goal.target)} times`}`, detail: `${otherwise(OUTING_M)}, each time` };
+  if (goal.metric === "places_passed") return { title: `Pass ${grouped(goal.target)} places`, detail: "New or old" };
+  if (goal.metric === "best_places") return { title: `${grouped(goal.target)} places in one go`, detail: null };
+  if (goal.metric === "loops") return { title: `Close ${grouped(goal.target)} loops`, detail: null };
+  if (goal.metric === "looped_places") return { title: `Loop ${grouped(goal.target)} places`, detail: "Inside your loops" };
   if (goal.metric === "effort_places") return { title: full ? `Explore ${grouped(goal.target)} places` : "Explore places", detail: null };
   if (goal.metric === "captures" && goal.target === 1) return { title: "Close a loop", detail: null };
   if (goal.metric === "captures" || goal.metric === "active_days") return { title: goal.title, detail: null };
@@ -116,9 +134,12 @@ export function goalHeading(goal: Pick<Goal, "metric" | "target" | "title" | "su
  * A goal's name in Completed goals (design/journeys 50): the short task where it reads better ("Explore places",
  * "Close a loop"); the shared distance goal keeps its own name, "Daily distance", since its target varies by mode.
  */
-export function historyTitle(entry: { title: string }, goal: Pick<Goal, "metric" | "target" | "title" | "subtitle"> | undefined): string {
-  if (!goal || goal.metric === "effort_distance") return entry.title;
-  return goalHeading({ ...goal, title: entry.title }).title;
+export function historyTitle(entry: Pick<HistoryEntry, "title"> & Partial<Pick<HistoryEntry, "metric" | "target">>, goal: Pick<Goal, "metric" | "target"> | undefined): string {
+  // Yesterday's goals may not be today's, so the entry's own words come first.
+  const metric = entry.metric ?? goal?.metric;
+  const target = entry.metric ? entry.target : goal?.target;
+  if (!metric || !target || metric === "effort_distance") return entry.title;
+  return goalHeading({ metric, target, title: entry.title, subtitle: "" }).title;
 }
 
 /**
@@ -145,47 +166,30 @@ export const goalKey = ({ goal, window }: GoalCard) => `${goal.id}:${window.star
 
 /** The paper of each kind of goal on the notice board (design/places goals M01). */
 export function goalPaper({ metric }: Pick<Goal, "metric">): "distance" | "places" | "loop" | "days" {
-  if (countsPlaces({ metric })) return "places";
-  if (metric === "captures") return "loop";
+  if (countsPlaces({ metric }) || metric === "best_places") return "places";
+  if (metric === "captures" || metric === "loops" || metric === "looped_places") return "loop";
   return metric === "active_days" ? "days" : "distance";
 }
 
-export type BoardNote = { type: "goal"; card: GoalCard } | { type: "pinned" };
 export type GoalBoard = {
-  /** Finished goals, the oldest deadline first. */
+  /** Finished goals of the windows before, the oldest deadline first. */
+  earlier: GoalCard[];
+  /** Today's goals and this week's, each in its own place whatever its state. */
+  daily: GoalCard[];
+  weekly: GoalCard[];
+  /** Everything that can be collected now. */
   ready: GoalCard[];
-  /** The notes under them, a row at a time: two side by side, or one across the board. */
-  rows: BoardNote[][];
-  /** Collected goals of the windows that are still running. */
-  collected: GoalCard[];
-  /** When the next daily goals come, once every daily goal is collected. */
-  nextDaily: number | null;
 };
 
 /**
- * The notice board (design/places goals, "How the board works"): ready goals, then the daily goals, the weekly goal and
- * the pinned objective in two columns. With an odd number the pinned objective goes across the board above them; with
- * nothing pinned the last note, the weekly goal, does.
+ * The notice board (design/places/goals/week, "The board"): today's notes beside the view of the week. A goal keeps its
+ * place when it is finished and when it is collected; only what is left from an earlier window hangs above them.
  */
-export function goalBoard(view: GoalsView, pinned: boolean, columns: 1 | 2 = 2): GoalBoard {
+export function goalBoard(view: GoalsView): GoalBoard {
   const { daily, weekly, earlier } = goalSections(view);
-  const current = [...daily, ...weekly];
-  const goals: BoardNote[] = current.filter((card) => card.goal.status === "in_progress").map((card) => ({ type: "goal", card }));
-  const pin: BoardNote[] = pinned ? [{ type: "pinned" }] : [];
-  const rows: BoardNote[][] = [];
-  if (columns === 1) rows.push(...[...pin, ...goals].map((note) => [note]));
-  else {
-    const across = pinned && goals.length % 2 === 0;
-    if (across) rows.push(pin);
-    const pairs = across ? goals : [...goals, ...pin];
-    for (let i = 0; i < pairs.length; i += 2) rows.push(pairs.slice(i, i + 2));
-  }
-  return {
-    ready: [...earlier, ...current.filter((card) => card.goal.status === "complete")].sort((a, b) => a.window.claimUntil - b.window.claimUntil),
-    rows,
-    collected: current.filter((card) => card.goal.status === "claimed"),
-    nextDaily: daily.length && daily.every((card) => card.goal.status === "claimed") ? daily[0].window.end : null,
-  };
+  const byDeadline = (a: GoalCard, b: GoalCard) => a.window.claimUntil - b.window.claimUntil;
+  const left = [...earlier].sort(byDeadline);
+  return { earlier: left, daily, weekly, ready: [...left, ...[...daily, ...weekly].filter((card) => card.goal.status === "complete")].sort(byDeadline) };
 }
 
 /** Why a goal wasn't collected. No answer says nothing about the reward, so trying again is safe: it is never paid twice. */

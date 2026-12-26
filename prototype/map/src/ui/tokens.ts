@@ -133,6 +133,17 @@ export const places = {
   paperShadow: "#28121678",
   track: "#33191f2e",
   rule: "#33191f40",
+  /** Collecting: the button while the server answers. */
+  asking: "#e2ca88",
+  /** The notice board's battens over Today and This week, and the carved frame of the week's view (design/places/goals/week). */
+  rail: { fill: "#54303a", light: "#7a4a42", dark: "#3a2020", grain: "#4a2932", time: "#e9c9a4" },
+  frame: { edge: "#17131f", light: "#dba066", middle: "#b87a48", dark: "#a86c40", inner: "#7a4a30", shade: "#8a5636", sky: "#3f8fc0", veil: "#00000047" },
+  /** The caption under the view: running, gold when the week is finished, and torn over the dark back of the frame. */
+  caption: {
+    running: { fill: "#fbe6d2", light: "#fff4e8", shade: "#dcb79c" },
+    ready: { fill: "#fff0c0", light: "#fff9e4", shade: "#e3bf62" },
+    torn: { fill: "#f3ead9", light: "#fffaf0", shade: "#54303a" },
+  },
   sign: "#e9c58f",
   signTrack: "#33191f38",
   signBar: { loopkeeper: "#2f7f52", pathfinder: "#2f6bb0", wayfarer: "#8a4a12" },

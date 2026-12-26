@@ -104,6 +104,14 @@ export const typography = {
   unavailableTitle: display(26), // T03 "Profile unavailable"
   // Places (design/places): notes, signs and the scenes they hang in.
   noteTitle: body(800, 16, 21 / 16), // goals 01 "Walk 3 km"
+  noteFigure: { ...display(27), lineHeight: 32 }, // goals/week 5 "15 / 20"
+  noteState: body(700, 14, 18 / 14), // goals/week 5 "Finished"
+  weekTitle: body(700, 15.5, 20 / 15.5), // goals/week 5 "Explore on 5 days"
+  weekFigure: { ...display(22), lineHeight: 26 }, // goals/week 5 "3 / 5" under the view
+  railTitle: { ...display(22), lineHeight: 28 }, // goals/week 5 "Today"
+  railTime: body(600, 13, 18 / 13), // goals/week 5 "6h 12m"
+  campNumber: { ...display(20), lineHeight: 22 }, // goals/week 5 "4" on a sign
+  campNumberLong: { ...display(16), lineHeight: 22 }, // goals/week 7 "100" on a sign
   noteLine: body(600, 13, 17 / 13), // goals 01 "6h 12m left"
   noteExtra: body(700, 13, 17 / 13), // goals 06 "+3 to sync"
   noteValue: body(800, 14, 18 / 14), // goals 01 "70%"

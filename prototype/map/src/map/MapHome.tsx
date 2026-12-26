@@ -190,7 +190,7 @@ export default function MapHome() {
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
   const { look, pet, pets, goals } = useEconomy();
-  const goalsReady = goals ? goalBoard(goals, false).ready.length : 0;
+  const goalsReady = goals ? goalBoard(goals).ready.length : 0;
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
   const { mapLayer } = useGuild();
