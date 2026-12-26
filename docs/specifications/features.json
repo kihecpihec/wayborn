@@ -161,7 +161,8 @@
         "Elapsed-time updates must be finite and positive, and only count while running.",
         "An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).",
         "A location-service interruption explicitly clears continuity.",
-        "Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI."
+        "Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.",
+        "Only the first accepted fix of a walk discovers its cell immediately. A later fresh baseline (after pause, interruption, weak signal, silence or a jump) earns no discovery until accepted walking movement continues from it; that movement then discovers both of its endpoint cells."
       ],
       "endResult": "Only accepted movement contributes distance and sample-cell discovery; no bridge spans a rejected gap.",
       "dependencies": [],
@@ -702,6 +703,292 @@
           "expect": {
             "latitude": 0,
             "longitude": 0
+          }
+        },
+        {
+          "id": "GPS-18",
+          "given": "A walk recorded from a car at 20 m/s",
+          "when": "repeatedly pause and resume while driving",
+          "then": "discover nothing beyond the starting cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "pause"
+            },
+            {
+              "action": "resume"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0018,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00198,
+              "longitude": 0,
+              "timeMs": 12000,
+              "accuracyM": 5
+            },
+            {
+              "action": "pause"
+            },
+            {
+              "action": "resume"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0036,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5
+            },
+            {
+              "action": "pause"
+            },
+            {
+              "action": "resume"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0054,
+              "longitude": 0,
+              "timeMs": 31000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-19",
+          "given": "A paused walk",
+          "when": "resume far away and continue at walking speed",
+          "then": "discover the new cell and count only the distance after resuming",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "pause"
+            },
+            {
+              "action": "resume"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0018,
+              "longitude": 0,
+              "timeMs": 600000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0019,
+              "longitude": 0,
+              "timeMs": 610000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              11.0,
+              11.3
+            ],
+            "discoveryCount": 2
+          }
+        },
+        {
+          "id": "GPS-20",
+          "given": "A walk resumed near a cell boundary",
+          "when": "walk across that boundary",
+          "then": "discover both the resumed cell and the entered cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "pause"
+            },
+            {
+              "action": "resume"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00175,
+              "longitude": 0,
+              "timeMs": 600000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00185,
+              "longitude": 0,
+              "timeMs": 610000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              11.0,
+              11.3
+            ],
+            "discoveryCount": 3
+          }
+        },
+        {
+          "id": "GPS-21",
+          "given": "A walk recorded from a moving car",
+          "when": "location interruptions repeatedly reset the baseline",
+          "then": "discover nothing beyond the starting cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "interrupt"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0018,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5
+            },
+            {
+              "action": "interrupt"
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0036,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-22",
+          "given": "A walk recorded from a moving car",
+          "when": "weak fixes repeatedly reset the baseline",
+          "then": "discover nothing beyond the starting cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0009,
+              "longitude": 0,
+              "timeMs": 6000,
+              "accuracyM": 100
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0018,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0027,
+              "longitude": 0,
+              "timeMs": 16000,
+              "accuracyM": 100
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0036,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-23",
+          "given": "A walk recorded from a moving car",
+          "when": "samples arrive more than 15 seconds apart",
+          "then": "discover nothing beyond the starting cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0036,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0072,
+              "longitude": 0,
+              "timeMs": 41000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
           }
         }
       ]

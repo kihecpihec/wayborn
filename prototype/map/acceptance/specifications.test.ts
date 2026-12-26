@@ -117,6 +117,12 @@ const executable: Record<string, (scenario: Scenario) => void | Promise<void>> =
       "GPS-15",
       "GPS-16",
       "GPS-17",
+      "GPS-18",
+      "GPS-19",
+      "GPS-20",
+      "GPS-21",
+      "GPS-22",
+      "GPS-23",
     ].map((id) => [id, exerciseWalk]),
   );
 

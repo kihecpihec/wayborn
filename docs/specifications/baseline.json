@@ -36,7 +36,7 @@
       ]
     },
     "GPS": {
-      "digest": "f50803c6d84ee2c07203b936eed8a39b0a0535ba541609b33dfd192c36e11ac3",
+      "digest": "46b5c0f4a5c7ede74e8b091da2f7657ba2d45ea9ee7b0c3d91542de17146f8e4",
       "status": "implemented",
       "scenarios": [
         "GPS-01",
@@ -55,7 +55,13 @@
         "GPS-14",
         "GPS-15",
         "GPS-16",
-        "GPS-17"
+        "GPS-17",
+        "GPS-18",
+        "GPS-19",
+        "GPS-20",
+        "GPS-21",
+        "GPS-22",
+        "GPS-23"
       ]
     },
     "LIFE": {

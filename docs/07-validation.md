@@ -72,3 +72,12 @@ cover preference changes, mode locking, role/permission separation, historical
 scoring, cycling device validation and reward fairness. The exact contract change
 record is 0002-activity-specializations.json. No runtime role/economy implementation
 or device validation is claimed by this documentation update.
+
+## Vehicle pause/resume discovery fix — 26 December 2026
+
+Repeated pause/resume in a car discovered a cell on every resume because a fresh
+baseline skipped the speed check. Weak signal, location interruptions and gaps over
+15 seconds had the same defect. Fresh baselines after the first now need accepted
+walking movement before discovering. GPS-18, GPS-21, GPS-22 and GPS-23 failed before
+the change and pass after it; GPS-19 and GPS-20 protect legitimate resumed walks.
+These are domain tests; no physical-device or in-vehicle validation was performed.

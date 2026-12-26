@@ -1,0 +1,12 @@
+{
+  "changes": [
+    {
+      "feature": "GPS",
+      "before": "f50803c6d84ee2c07203b936eed8a39b0a0535ba541609b33dfd192c36e11ac3",
+      "after": "46b5c0f4a5c7ede74e8b091da2f7657ba2d45ea9ee7b0c3d91542de17146f8e4",
+      "rationale": "User reported that a car passenger can repeatedly pause and resume to unlock land, because each fresh baseline discovered its cell without any speed check.",
+      "impact": "Tightens the implemented GPS contract: baselines after the first need accepted walking movement before discovering. Adds GPS-18 through GPS-23; GPS-01 through GPS-17 are unchanged.",
+      "review": "User requested the fix; second-developer contract review remains required."
+    }
+  ]
+}

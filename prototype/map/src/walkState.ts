@@ -72,13 +72,23 @@ export function walkReducer(state: Walk, action: Action): Walk {
   if (baseline && meters < 3) return observed;
   const jump = baseline && meters / seconds > 4;
   if (jump) return { ...observed, last: fix, path: [] };
-  const key = cellKey(fix);
+  // Only the walk's first fix discovers immediately. Any later fresh baseline must
+  // be confirmed by accepted movement, or resetting it in a vehicle (pause spam,
+  // signal loss) would unlock land without ever passing the speed check.
+  const discovered = baseline
+    ? [cellKey(baseline), cellKey(fix)]
+    : state.cells.length === 0
+      ? [cellKey(fix)]
+      : [];
+  const added = [...new Set(discovered)].filter(
+    (key) => !state.cells.includes(key),
+  );
   return {
     ...observed,
     last: fix,
     position: fix,
     meters: state.meters + meters,
     path: !baseline ? [fix] : [...state.path.slice(-1999), fix],
-    cells: state.cells.includes(key) ? state.cells : [...state.cells, key],
+    cells: added.length ? [...state.cells, ...added] : state.cells,
   };
 }

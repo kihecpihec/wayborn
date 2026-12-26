@@ -112,6 +112,7 @@ Rules:
 - An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).
 - A location-service interruption explicitly clears continuity.
 - Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.
+- Only the first accepted fix of a walk discovers its cell immediately. A later fresh baseline (after pause, interruption, weak signal, silence or a jump) earns no discovery until accepted walking movement continues from it; that movement then discovers both of its endpoint cells.
 
 End result: Only accepted movement contributes distance and sample-cell discovery; no bridge spans a rejected gap.
 
@@ -136,6 +137,12 @@ Acceptance scenarios:
 - **GPS-15** (domain): Given An accepted start; when receive a location-service interruption then recover; then retain progress but establish a new baseline.
 - **GPS-16** (domain): Given An accepted displayed position; when receive a speed jump; then keep the accepted displayed position instead of teleporting the marker.
 - **GPS-17** (domain): Given An accepted displayed position; when receive weak accuracy; then keep the accepted displayed position.
+- **GPS-18** (domain): Given A walk recorded from a car at 20 m/s; when repeatedly pause and resume while driving; then discover nothing beyond the starting cell.
+- **GPS-19** (domain): Given A paused walk; when resume far away and continue at walking speed; then discover the new cell and count only the distance after resuming.
+- **GPS-20** (domain): Given A walk resumed near a cell boundary; when walk across that boundary; then discover both the resumed cell and the entered cell.
+- **GPS-21** (domain): Given A walk recorded from a moving car; when location interruptions repeatedly reset the baseline; then discover nothing beyond the starting cell.
+- **GPS-22** (domain): Given A walk recorded from a moving car; when weak fixes repeatedly reset the baseline; then discover nothing beyond the starting cell.
+- **GPS-23** (domain): Given A walk recorded from a moving car; when samples arrive more than 15 seconds apart; then discover nothing beyond the starting cell.
 
 ## LIFE: Foreground expedition lifecycle
 
