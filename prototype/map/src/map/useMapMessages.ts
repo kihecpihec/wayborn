@@ -20,6 +20,8 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     discovery,
     territory,
     capture,
+    loopStart,
+    colour,
     retryTiles = 0,
   } = props;
   const { top, bottom } = insets ?? {};
@@ -43,8 +45,8 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
   }, [point, path, segments, phase, weak, top, bottom, recenter, focus, pixel, reduceMotion, look, pet, send]);
 
   useEffect(() => {
-    send?.({ type: "wayborn-pet", pet: petTrip ?? null });
-  }, [petTrip, send]);
+    send?.({ type: "wayborn-pet", pet: petTrip ? { ...petTrip, colour } : null });
+  }, [petTrip, colour, send]);
 
   const { confirmed, provisional } = discovery ?? {};
   useEffect(() => {
@@ -57,6 +59,13 @@ export function useMapMessages(props: MapProps, send: ((message: object) => void
     if (retryTiles > 0) send?.({ type: "wayborn-retry-tiles" });
   }, [retryTiles, send]);
   useEffect(() => {
-    send?.({ type: "wayborn-territory-layer", territory: territory ?? [], capture: capture ?? null });
-  }, [territory, capture, send]);
+    send?.({ type: "wayborn-territory-layer", territory: territory ?? [] });
+  }, [territory, send]);
+  useEffect(() => {
+    send?.({ type: "wayborn-capture", capture: capture ?? null });
+  }, [capture, send]);
+  const { latitude, longitude } = loopStart ?? {};
+  useEffect(() => {
+    send?.({ type: "wayborn-loop-start", start: latitude === undefined || longitude === undefined ? null : [latitude, longitude] });
+  }, [latitude, longitude, send]);
 }

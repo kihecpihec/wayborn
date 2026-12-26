@@ -24,6 +24,8 @@ const cases: Record<string, string> = {
   "COSMETIC-06": "nobody else sees it, buys it",
   "COSMETIC-07": "granted by migration to exactly two|an entitled account has it by default",
   "TERRITORY-03": "other players see an owner's current appearance",
+  // Change 0071 (26 December 2026).
+  "TERRITORY-04": "TERRITORY-04 a flag colors its owner's ground",
   "PRIVACY-03": "the appearance other players see holds only",
   "MODE_REWARDS-01": "equal-effort fixtures earn|more distance never pays more",
   "MODE_REWARDS-02": "recorded Walk keeps its rewards",

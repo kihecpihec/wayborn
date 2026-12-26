@@ -286,7 +286,7 @@ test("a walk started before the capture rules bump keeps its id and still counts
     assert.equal(await store.captureRules("old"), "capture-rules-v1");
     assert.equal(await store.captures("old"), true);
     await store.start("new", 3_000, "walk", true);
-    assert.equal(await store.captureRules("new"), "capture-rules-v3");
+    assert.equal(await store.captureRules("new"), "capture-rules-v4");
     assert.equal(await store.captureRules("none"), null);
     await f.db.run("UPDATE walk_meta SET capture_rules = 'capture-rules-v9' WHERE walk_id = 'none'");
     assert.equal(await store.captures("none"), false, "an id this build does not know is never treated as capture");

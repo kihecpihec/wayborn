@@ -265,6 +265,23 @@ export const places = {
 
 export type PaperKind = keyof typeof places.paper;
 
+/**
+ * The color of a player's captured ground: their flag (design/places map 41 to 43). `guild` and `rival` are for players
+ * without one, `none` for a flag with nothing captured yet. Drawn over the map with `flagFill`.
+ */
+export const flags = {
+  green: { fill: "#69d7a0", edge: "#1f6b48" },
+  turquoise: { fill: "#22c7d6", edge: "#0b5f74" },
+  gold: { fill: "#ffce51", edge: "#8f5a10" },
+  pink: { fill: "#ff8fc7", edge: "#a12a6d" },
+  purple: { fill: "#a66bff", edge: "#4d2499" },
+  white: { fill: "#fffefb", edge: "#4b5872" },
+  guild: { fill: "#7fa2d6", edge: "#2f4f86" },
+  rival: { fill: "#dd5f47", edge: "#8f2e1c" },
+  none: { fill: "#4a6082", edge: "#3b5272" },
+} as const;
+export const flagFill = 0.42;
+
 /** The unicorn's mane, in order: the trail, the button's quarters and the sheet's bar (design/pets T02 to T05). */
 export const rainbow = ["#f796c4", journeys.gold, "#88edd6", "#a67ce8"] as const;
 

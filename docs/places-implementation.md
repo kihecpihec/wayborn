@@ -183,7 +183,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 05, 15 to 20 Street, fog, dark hall | `guild/GuildStreet.tsx`, `guild/GuildHome.tsx` |
 | 07, 08 Members and their options | `guild/GuildMembers.tsx`, route `/guild/members` |
 | 09 to 11 About and leaving | `guild/AboutSheet.tsx` |
-| 12, 13 Guild territory | `guild/GuildTerritory.tsx`, route `/guild/territory` |
+| 12, 13 Guild territory | `guild/GuildTerritory.tsx`, route `/guild/territory`. The picture is drawn on the server by `guild/mapPicture.ts` (Edge function `guild-map`). |
 | 14 Invite a friend | `guild/InviteScreen.tsx` |
 | 21 to 25 At a guild's door | `guild/GuildDetail.tsx` |
 | 26 to 28 Workshop | `guild/CreateGuild.tsx` |
@@ -213,6 +213,7 @@ Open: no phone has shown these screens yet. Check text size, Reduce Motion, hapt
 | 08 to 10 | The guild's and member's name in the sheet is smaller | The shared sheet title |
 | 11 | On phones the confirmation is the system's own | Native controls |
 | 12 | The ground has no light in its middle | It is drawn from the real shape |
+| 01, 12 | The ground of every member in their own color, with a line of names under the table's map | Asked for by Ismar on 26 December 2026 ([change 0071](specifications/changes/0071-certain-captures-and-colors.json)). Ground that is far apart is drawn closer together, and the page says so. |
 | 17 | The guild you asked to join is not repeated in the list | As drawn. A search still finds it. |
 | 24 | "Back" when it wasn't opened from a profile | It leads back to where you were |
 | Loading, a hall that can't refresh, a full guild, the wait at a door | The dark hall or a line above the button | Not drawn |
@@ -341,7 +342,7 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 
 ## Map
 
-[Approved frames](../design/places/map/README.md) 01 to 35, with [change 0058](specifications/changes/0058-cells-and-times.json) and, for 32 to 35, [change 0069](specifications/changes/0069-continue-interrupted-adventure.json) ([evidence](evidence/continue-adventure/README.md)).
+[Approved frames](../design/places/map/README.md) 01 to 43, with [change 0058](specifications/changes/0058-cells-and-times.json), for 32 to 35 [change 0069](specifications/changes/0069-continue-interrupted-adventure.json) ([evidence](evidence/continue-adventure/README.md)) and for 36 to 43 [change 0071](specifications/changes/0071-certain-captures-and-colors.json) ([evidence](evidence/certain-captures/README.md)).
 
 | Frames | Where |
 | --- | --- |
@@ -352,6 +353,8 @@ Open: no phone has shown these screens yet. Check the walk's smoothness, the key
 | 27, 28 | `activity/Journal.tsx` |
 | 29 to 31 | `pets/PetTripSheet.tsx` |
 | 32 to 35 | `continueDraft` and `discard` in `WalkSession.tsx`, the rules and words in `adventure/interrupted.ts`, the symbols in `map/MapHome.tsx` |
+| 36 to 40 | What a loop gained in `territory/preview.ts`, the words in `territory/captureSummary.ts` and `map/mapScreen.ts`, the filling ground and the planted flag in `map/mapDocument.ts` |
+| 41 to 43 | `economy/FlagSection.tsx`, the colors in `territory/flags.ts` and `ui/tokens.ts`, each owner's color in `territory/overlay.ts` |
 
 **Cells.** `progressDisplay.ts` turns the server's areas into cells: always 2,150 m² each, so the count is exact. The server and its answers did not change.
 

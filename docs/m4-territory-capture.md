@@ -62,7 +62,7 @@ within 15 m to keep a loop joined. Approved by Ismar; not deployed.
 
 | Area | Change |
 | --- | --- |
-| Rules | `src/rules/capture.ts` (`capture-rules-v3`; v1 until 14 December and v2 until 25 December 2026, both still accepted) is shared by the phone preview and the Edge function; it finds the holes in a grid drawing of each continuous segment. The movement evaluator only gained an accepted-fix reader; its cells are unchanged (existing geography tests pass). |
+| Rules | `src/rules/capture.ts` (`capture-rules-v4`; v1 until 14 December, v2 until 25 December and v3 until 26 December 2026, all still accepted) is shared by the phone preview and the Edge function; it finds the holes in a grid drawing of each continuous segment, after every reading since v4, so what a loop captured stays captured. The movement evaluator only gained an accepted-fix reader; its cells are unchanged (existing geography tests pass). |
 | Wire | `CommitRequest.captureRules` (optional). `ExpeditionResult.capture` (only when requested). Progress change type `capture`; XP reason `capture_area`. RPCs `set_display_name`, `territory_view`. |
 | Database | `202612110001_territory_capture.sql`: `profiles.display_name`, `territory`, `capture_reveals`, `captures`, `capture_rewards`, and `p_capture` (default null) on `finalize_expedition` and `commit_submission`. Same transaction as before; no second award path. |
 | Device storage | `PRAGMA user_version` 4: `walk_meta.capture_rules`, `revealed_cell`, `confirmed_capture`, `territory_cache`; the progress cursor restarts once so captures are fetched. |

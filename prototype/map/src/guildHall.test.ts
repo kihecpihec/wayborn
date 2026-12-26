@@ -34,12 +34,14 @@ test("members breathe and blink out of step, and a newcomer reaches their place"
   assert.equal(mapDrawn(600), 1);
 });
 
-test("ground on the wall has a dark edge around a woven fill, and holes stay open", () => {
-  assert.deepEqual(groundPixels([[true]], 3).map((row) => row.join("")), ["eee", "efe", "eee"]);
-  const ring = groundPixels([[true, true, true], [true, false, true], [true, true, true]], 2).map((row) => row.join(""));
-  assert.equal(ring[2].slice(2, 4), "..");
-  assert.equal(ring[0], "eeeeee");
-  assert.deepEqual(groundPixels([], 4), []);
+test("ground on the wall has a dark edge around a woven fill, a thin line between members, and holes stay open", () => {
+  assert.deepEqual(groundPixels(["AAA", "AAA", "AAA"]), [["Ae", "Ae", "Ae"], ["Ae", "Af", "Ae"], ["Ae", "Ae", "Ae"]]);
+  const pair = groundPixels(["AAAABBBB", "AAAABBBB", "AAAABBBB", "AAAABBBB"]);
+  assert.deepEqual(pair[1], ["Ae", "Af", "Af", "Aw", "Be", "Bf", "Bf", "Be"], "only one side draws the line between two members");
+  // Ground without an inside shows its color.
+  assert.deepEqual(groundPixels(["A.B"]).flat().map((square) => square[0]), ["A", ".", "B"]);
+  assert.ok(groundPixels(["A.BB"]).flat().every((square) => !square.endsWith("e")));
+  assert.deepEqual(groundPixels([]), []);
 });
 
 const league = (extra: Partial<League>): League => ({ status: "ok", round: 3, rounds: 8, endsAt: 0, serverNow: 0, phase: "active", tier: 3, rows: [], ...extra });

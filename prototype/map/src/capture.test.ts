@@ -132,6 +132,70 @@ test("the hint points at the nearest place that would enclose ground, not only t
   assert.ok(hint.distanceM > 25 && hint.distanceM <= 70, String(hint.distanceM));
 });
 
+/** The hint after every fix from `from` metres into the route on. */
+function hints(corners: Leg[], from: number) {
+  const scanner = createLoopScanner("walk");
+  const samples = track(corners, 5);
+  return samples.flatMap(([, , latitude, longitude, accuracy, timestamp], i) => {
+    scanner.add({ latitude, longitude, accuracy, timestamp }, true);
+    return i * 5 >= from ? [scanner.closable(150)] : [];
+  });
+}
+
+test("a closed loop is not called open again, whichever way the player walks on", () => {
+  // Field report, 25 December 2026: the Map said "27 m to close your loop!" at the moment it closed.
+  const around = square(200);
+  assert.ok(hints(around, 740)[0], "still open just before");
+  for (const [way, on] of [["along the loop", [200, 0]], ["away from it", [0, -300]], ["through it", [140, 140]]] as [string, Leg][])
+    assert.deepEqual(hints([...around, [0, 0], on], 790).filter(Boolean), [], way);
+});
+
+test("a second loop beside a closed one is still offered, and counts only its new ground", () => {
+  const [hint] = hints([[200, 0], [0, 0], [0, 200], [200, 200], [200, 0], [400, 0], [400, 200], [260, 200]], 1340);
+  assert.ok(hint, "the second block can be closed");
+  assert.ok(Math.abs(hint.distanceM - 60) < 6, String(hint.distanceM));
+  assert.ok(hint.areaM2 > 30_000 && hint.areaM2 < 44_000, `${Math.round(hint.areaM2)} m² of about 40,000`);
+});
+
+test("what a loop captured stays captured, whatever the player walks next", () => {
+  // Each of these lost ground under capture-rules-v3, which only read the finished drawing.
+  const small = square(60);
+  assert.equal(capture(small).cells.length, 1);
+  assert.deepEqual(capture([...small, [0, 0], [30, 0], [30, 60]]).cells, capture(small).cells, "cut in two halves that are too small alone");
+  const large = capture(square(200)).cells;
+  const lanes = Array.from({ length: 10 }, (_, i): Leg[] => i % 2 ? [[i * 20, 200], [i * 20, 0]] : [[i * 20, 0], [i * 20, 200]]).flat();
+  const mown = capture([...square(200), [0, 0], ...lanes]).cells;
+  assert.ok(large.every((cell) => mown.includes(cell)), "walked over until no hole is left");
+});
+
+test("the phone promises exactly what the server grants, on noisy streets, and never takes any back", () => {
+  let seed = 11;
+  const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let walk = 0; walk < 60; walk++) {
+    const block = 40 + random() * 120, noise = random() * 5;
+    const corners: Leg[] = [[0, 0]];
+    for (let turn = 0; turn < 30; turn++) {
+      const [x, y] = corners.at(-1)!, by = random() < 0.5 ? -block : block;
+      corners.push(random() < 0.5 ? [Math.max(0, Math.min(5 * block, x + by)), y] : [x, Math.max(0, Math.min(5 * block, y + by))]);
+    }
+    let east = 0, north = 0;
+    const samples = track(corners, 6).map(([seq, segment, lat, lng, , at]): Sample => {
+      east = east * 0.9 + (random() - 0.5) * noise;
+      north = north * 0.9 + (random() - 0.5) * noise;
+      return [seq, segment, lat + north * METRE, lng + (east * METRE) / Math.cos((LAT * Math.PI) / 180), 5 + random() * 15, at];
+    });
+    const feed = createCaptureFeed("walk");
+    let shown: string[] = [];
+    for (const sample of samples) {
+      if (!feed.push(sample)) continue;
+      const now = feed.snapshot().cells;
+      if (now.length !== shown.length) assert.ok(shown.every((cell) => now.includes(cell)), `walk ${walk}: ground was taken back`);
+      shown = now;
+    }
+    assert.deepEqual(evaluateCapture("walk", samples).cells, shown, `walk ${walk}`);
+  }
+});
+
 test("reaching the adventure limit keeps every loop completed before it", () => {
   // Seven 1.9 km loops (about 3.6 km² each) walked from north to south: the last ones pass 20 km².
   const corners: (Leg | null)[] = [];

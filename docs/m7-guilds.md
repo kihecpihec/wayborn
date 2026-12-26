@@ -13,7 +13,8 @@ a child process with a 384 MB heap cap by `exerciseGuild.ts`) and `src/guildMode
 One guild per player. Join by approved request, open guild or a friend's invitation. Leader, Officer (up to 5) and Member
 permissions. 30 members. 24 hours' wait after leaving or being removed (none after a disband). A member's contribution is the
 area of the cells they currently own; a guild's area is the sum over its members, so no cell is counted twice. Roster,
-contributions, requests and guild ground are members-only; guild ground only inside the viewer's own revealed map.
+contributions, requests and guild ground are members-only. On the Map guild ground stays inside the viewer's own revealed map; the guild's map in the hall
+shows all of it as a picture without places (change 0071).
 
 ## Contract (server)
 
@@ -26,6 +27,7 @@ level security and no client grants.
 | `guild_discover(p_query, p_sort, p_offset)` | 20 guilds: `near` (guild ground inside the viewer's revealed map first), `active` (members with an adventure in 7 days), `new`. Hides guilds whose Leader is blocked either way. |
 | `guild_view(p_guild)` | Public summary for anyone; the roster with contribution only for members. |
 | `guild_territory(p_after, p_limit)` | Member only. Guild ground inside the caller's revealed map, paged (cell, owner name, mine) with the guild's total area. |
+| Edge function `POST /functions/v1/guild-map` | Member only. The picture for the hall: rows of letters for the wall (48 × 30) and the table (96 × 60), and `members` in the order of the letters with `name`, `you`, `areaM2` and `flag`. Never a cell, a coordinate or an account id. Reads `guild_map_ground(p_user)`, which only the service role may call. 60 a minute. |
 | `guild_name_check`, `guild_create`, `guild_edit` | Create (name fixed afterwards), edit description, emblem and joining policy (Leader). |
 | `guild_request`, `guild_request_cancel`, `guild_requests_view`, `guild_request_respond` | Join requests (open guilds admit at once). |
 | `guild_invite`, `guild_invite_cancel`, `guild_invite_respond` | Friend invitations by Leader or Officer. |
@@ -48,7 +50,7 @@ accepted once. Account deletion passes leadership to the longest-serving Officer
 - **Profile**: `player_profile` returns `guild: {id, name, emblem}` for friends and fellow members only. The Profile tab and the player
   profile show it in a `GuildChip`.
 - **Map layer**: `GuildProvider` loads the revealed guild ground (`guild_territory`) and exposes `mapLayer`; `territoryOverlay` marks
-  owners in the viewer's guild (`guild: true`), `mapDocument` draws the guild colour. Map & display has the switch (per device and account,
+  owners in the viewer's guild (`guild: true`), `mapDocument` draws the guild colour, since change 0071 as an edge around the owner's own color. Map & display has the switch (per device and account,
   default on). No server change. Territory still arrives only through `territory_view`, i.e. inside the viewer's revealed map; `guild_territory`
   is used to decide which owners are guild mates, never to draw ground.
 - **Map framing (bug fixed)**: "Show on map" could be undone by the recenter logic in the same update, and `fitBounds` could land at zoom 15, below

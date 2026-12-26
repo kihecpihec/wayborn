@@ -1,8 +1,7 @@
 // Pure guild rules for the screens: names, copy for every server answer, zones and contribution maths. No React, so Node
 // tests run it. The numbers here only mirror D26 for early feedback; the server decides.
-import { gridDisk } from "h3-js";
 import { cellsOf, formatCells } from "../progressDisplay";
-import type { CreateStatus, EmblemId, GuildRole, JoinStatus, RosterEntry } from "./types";
+import type { CreateStatus, EmblemId, GuildPicture, GuildRole, JoinStatus, RosterEntry } from "./types";
 
 export const MAX_MEMBERS = 30;
 export const MAX_DESCRIPTION = 140;
@@ -73,34 +72,9 @@ export const guildFacts = (guild: { members: number; areaM2: number }) => [`${gu
 
 export const heldText = (areaM2: number) => formatCells(cellsOf(areaM2));
 
-/**
- * Separate patches of ground among the revealed guild cells. Cells touching by an edge are one zone. Only what is
- * revealed on this phone is counted, so the number never describes ground the player has not seen.
- */
-export function zoneCount(cells: readonly string[]): number {
-  const all = new Set(cells);
-  const seen = new Set<string>();
-  let zones = 0;
-  for (const start of all) {
-    if (seen.has(start)) continue;
-    zones += 1;
-    const stack = [start];
-    seen.add(start);
-    while (stack.length) {
-      const cell = stack.pop()!;
-      // gridDisk(cell, 1) is the cell and its edge neighbours.
-      for (const next of gridDisk(cell, 1)) {
-        if (all.has(next) && !seen.has(next)) {
-          seen.add(next);
-          stack.push(next);
-        }
-      }
-    }
-  }
-  return zones;
-}
-
-export const zonesText = (zones: number) => (zones === 1 ? "1 zone held now" : `${zones} zones held now`);
+/** The guild's map in words. */
+export const groundLabel = (guild: string, { members }: GuildPicture) =>
+  `Map of ${guild}’s ground. ${members.map((member) => `${member.you ? "You" : member.name}: ${heldText(member.areaM2)}`).join(", ")}`;
 
 export function guildEventText(kind: string, guild: string | undefined, actor: string | null, state?: string): { title: string; detail: string } {
   const name = guild ?? "a guild";

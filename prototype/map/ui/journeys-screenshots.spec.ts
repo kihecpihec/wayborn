@@ -1240,7 +1240,7 @@ test("Page 12: Guild options as an officer and a leader (G01 to G16, U14, U06)",
     await inHall();
     // Territory (13) has its own page; the sheet belongs to the hall.
     await page.getByTestId("guild-territory").click();
-    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ground that is far apart is drawn closer together.", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "G13");
     // A link to the viewer's own guild opens its own page or the hall, never its door.
@@ -2223,10 +2223,10 @@ test("Frontier F4: Guild home and Find a guild (S21, review 05, 06)", async ({ p
     await expect(page.getByText("6 members", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "R05");
-    // Only revealed ground.
+    // The ground of every member, in their own color.
     await page.goBack();
     await page.getByTestId("guild-territory").click();
-    await expect(page.getByText("Only ground you’ve explored is shown.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ground that is far apart is drawn closer together.", { exact: true })).toBeVisible();
     await page.waitForTimeout(1_500);
     await shot(page, "R06");
     // S13: the one agreement, opened from Frontier's Join the standings (synthetic standings answers).

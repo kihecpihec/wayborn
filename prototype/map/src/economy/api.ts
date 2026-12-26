@@ -1,5 +1,6 @@
 import { accountRpc as call } from "../auth/accountRpc";
 import type { Character } from "../avatar/character";
+import type { FlagId } from "../territory/flags";
 import type {
   AchievementsView,
   ClaimResult,
@@ -25,6 +26,7 @@ export function economyApi(accountId: string) {
       call<PurchaseResult>(accountId, "purchase_item", { p_item: itemId, p_key: key, p_expected_price: expectedPrice }),
     equip: (head: string, outfit: string, pack: string, character?: Omit<Character, "face">) =>
       call<EquipResult>(accountId, "equip_appearance", { p_head: head, p_outfit: outfit, p_pack: pack, p_character: character ?? null }),
+    flag: (flag: FlagId) => call<{ status: "ok" | "invalid_request" }>(accountId, "flag_save", { p_flag: flag }, v => typeof v.status === "string"),
     claim: (goalId: string, windowStart: number) =>
       call<ClaimResult>(accountId, "goal_claim", { p_goal: goalId, p_window_start: windowStart }),
   };

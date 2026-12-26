@@ -224,8 +224,8 @@ export function hudStatusLabel(status: MapScreenModel["hudStatus"], mode: Activi
 }
 
 export type RecordingGuidance = {
-  /** close-loop: an open loop to join. capture: ground already enclosed. places: new discoveries. */
-  kind: "close-loop" | "capture" | "places";
+  /** close-loop: an open loop to join. places: new discoveries. */
+  kind: "close-loop" | "places";
   headline: string;
   detail: string;
 };
@@ -233,29 +233,20 @@ export type RecordingGuidance = {
 /**
  * What the player’s character says while recording (design/places map 05 and 06). Estimates only:
  * the server decides what is captured and confirms XP. An open loop's distance leads because closing
- * it is the next thing the player can do; once ground is enclosed, the estimate is the total so far.
+ * it is the next thing the player can do. What is captured already stands beside the flag at the top.
  */
 export function recordingGuidance(input: {
   openLoop: { distanceM: number; cells: number } | null;
-  captured: number;
   places: number;
   /** "walk", "run" or "ride" (default "walk"). */
   outing?: string;
 }): RecordingGuidance | null {
-  if (input.openLoop && input.captured > 0)
-    return {
-      kind: "capture",
-      headline: `${Math.round(input.openLoop.distanceM)} m to close your loop!`,
-      detail: `About ${formatCells(input.captured)} so far`,
-    };
   if (input.openLoop)
     return {
       kind: "close-loop",
       headline: `${Math.round(input.openLoop.distanceM)} m to close your loop!`,
       detail: `About ${formatCells(input.openLoop.cells)} to capture`,
     };
-  if (input.captured > 0)
-    return { kind: "capture", headline: "Loop closed!", detail: `About ${formatCells(input.captured)} to capture` };
   if (input.places > 0)
     return {
       kind: "places",
@@ -263,4 +254,25 @@ export function recordingGuidance(input: {
       detail: `Estimated until your ${input.outing ?? "walk"} is confirmed.`,
     };
   return null;
+}
+
+/** "Finish adventure?" (design/places map 39, 40): what the player has, and a loop they could still close. */
+export function finishWords(input: {
+  /** "2.10 km walk in 24 min", said when there is nothing captured to say. */
+  summary: string;
+  captured: number;
+  openLoop: { distanceM: number; cells: number } | null;
+  outing: string;
+  /** Said where nothing is stored. */
+  keeps?: string;
+}): { title: string; message: string } {
+  const { captured, openLoop, outing } = input;
+  const have = captured > 0 ? `You captured ${formatCells(captured)}.` : null;
+  const say = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(" ");
+  if (openLoop)
+    return {
+      title: "Your loop is still open",
+      message: say(have, input.keeps, `${outing[0].toUpperCase()}${outing.slice(1)} ${Math.round(openLoop.distanceM)} m more for about ${formatCells(openLoop.cells)}, or finish now without them?`),
+    };
+  return { title: "Finish adventure?", message: say(have ?? `${input.summary}.`, input.keeps, "You can’t resume after this.") };
 }

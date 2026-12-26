@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import type { ExpeditionResult } from "./contracts/expedition.ts";
+import type { ExpeditionResult, TerritoryCell } from "./contracts/expedition.ts";
 import { resultModel } from "./adventure/adventureResultModel.ts";
 import { summarizeSamples } from "./adventure/adventureSummary.ts";
 import { fogLayerSource } from "./map/fogLayer.ts";
-import { mapScreen, PAUSE_NOTE, recordingGuidance, type MapScreenInput } from "./map/mapScreen.ts";
+import { captureMoment } from "./territory/captureSummary.ts";
+import { finishWords, mapScreen, PAUSE_NOTE, recordingGuidance, type MapScreenInput } from "./map/mapScreen.ts";
 import { fixFromLocation } from "./location/locationFix.ts";
 import { worldPresenceSprite } from "./map/mapSprites.ts";
 import { adventureBanner } from "./navigation/adventureBannerModel.ts";
@@ -278,25 +279,15 @@ test("the pause note says how to keep a loop joined (D22 amendment 2, design/pla
   assert.ok(PAUSE_NOTE.length <= 100, "stays a short note");
 });
 
-test("the recording sheet guides with the loop, then the closed capture, then new places (design/journeys 10, M02, M10)", () => {
-  const none = { openLoop: null, captured: 0, places: 0 };
+test("the recording sheet guides with the loop, then new places (design/journeys 10, M10; design/places map 37)", () => {
+  const none = { openLoop: null, places: 0 };
   assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 32.6, cells: 4 } }), {
     kind: "close-loop",
     headline: "33 m to close your loop!",
     detail: "About 4 cells to capture",
   });
-  // With ground already enclosed, the next loop still guides while the estimate keeps the total so far.
-  assert.deepEqual(recordingGuidance({ ...none, openLoop: { distanceM: 12, cells: 11 }, captured: 5 }), {
-    kind: "capture",
-    headline: "12 m to close your loop!",
-    detail: "About 5 cells so far",
-  });
-  assert.equal(recordingGuidance({ ...none, openLoop: { distanceM: 12, cells: 11 } })?.detail, "About 11 cells to capture");
-  assert.deepEqual(recordingGuidance({ ...none, captured: 1 }), {
-    kind: "capture",
-    headline: "Loop closed!",
-    detail: "About 1 cell to capture",
-  });
+  // The next loop still guides while there are places to report; what is captured stands at the top.
+  assert.equal(recordingGuidance({ openLoop: { distanceM: 12, cells: 11 }, places: 5 })?.detail, "About 11 cells to capture");
   // design/journeys M10: places stay an estimate until the walk is confirmed.
   assert.deepEqual(recordingGuidance({ ...none, places: 12 }), {
     kind: "places",
@@ -306,6 +297,34 @@ test("the recording sheet guides with the loop, then the closed capture, then ne
   assert.equal(recordingGuidance({ ...none, places: 1, outing: "ride" })?.detail, "Estimated until your ride is confirmed.");
   assert.equal(recordingGuidance({ ...none, places: 1 })?.headline, "1 new place so far");
   assert.equal(recordingGuidance(none), null);
+});
+
+test("finishing says what was captured, and that a loop could still be closed (design/places map 39, 40)", () => {
+  const summary = "2.74 km walk in 31 min", outing = "walk";
+  assert.deepEqual(finishWords({ summary, outing, captured: 20, openLoop: null }), {
+    title: "Finish adventure?", message: "You captured 20 cells. You can’t resume after this.",
+  });
+  assert.equal(finishWords({ summary, outing, captured: 0, openLoop: null }).message, "2.74 km walk in 31 min. You can’t resume after this.");
+  const openLoop = { distanceM: 85.6, cells: 12 };
+  assert.deepEqual(finishWords({ summary, outing, captured: 0, openLoop }), {
+    title: "Your loop is still open", message: "Walk 86 m more for about 12 cells, or finish now without them?",
+  });
+  assert.equal(finishWords({ summary, outing: "ride", captured: 1, openLoop, keeps: "It stays in this browser session only." }).message,
+    "You captured 1 cell. It stays in this browser session only. Ride 86 m more for about 12 cells, or finish now without them?");
+});
+
+test("a closed loop says what it gave: new ground, more ground, your own, or a guildmate's (design/places map 36, 38)", () => {
+  const territory: TerritoryCell[] = [["own", "Me", true, 1], ["mate", "Maja", false, null], ["rival", "Luka", false, null]];
+  const say = (gained: string[], captured = gained, mates?: ReadonlySet<string>) => captureMoment({ gained, captured, territory, mates, outing: "walk" });
+  assert.deepEqual(say(["a", "b", "rival"]), { title: "Captured! 3 cells", body: "They count when you finish your walk." });
+  assert.deepEqual(say(["a"]), { title: "Captured! 1 cell", body: "It counts when you finish your walk." });
+  assert.deepEqual(say(["b", "c"], ["a", "b", "c", "own"]), { title: "2 more cells!", body: "You have 3 on this walk." });
+  assert.equal(say(["a", "own"]).title, "Captured! 1 cell", "ground you hold already isn't counted again");
+  assert.deepEqual(say(["own"]), { title: "Already yours!", body: "You hold all the ground in this loop." });
+  const guild = new Set(["Maja"]);
+  assert.equal(say(["mate"]).title, "Captured! 1 cell", "outside your guild it changes hands");
+  assert.deepEqual(say(["mate", "own"], ["mate", "own"], guild), { title: "Guild ground protected", body: "Your guildmates keep their ground." });
+  assert.equal(say(["mate", "a"], ["mate", "a"], guild).title, "Captured! 1 cell");
 });
 
 test("decision sheets carry the copy and actions of design/journeys M04, M08, E01 and E04", () => {

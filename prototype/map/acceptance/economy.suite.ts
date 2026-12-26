@@ -877,12 +877,46 @@ describe("the Founder's Crown (D24)", () => {
     await finalize(viewer, { cells });
     const seen = await view(viewer);
     assert.deepEqual(seen.cells.map((cell: unknown[]) => cell[1]), [name, name, name]);
-    assert.deepEqual(seen.owners, { [name]: { ...CHARACTER, face: "smile", head: "founders_crown", outfit: "trail_jacket", pants: "khaki_pants", shoes: "trail_boots", pack: "daypack" } });
+    assert.deepEqual(seen.owners, { [name]: { ...CHARACTER, face: "smile", head: "founders_crown", outfit: "trail_jacket", pants: "khaki_pants", shoes: "trail_boots", pack: "daypack", flag: null } });
     assert.ok(!JSON.stringify(seen).includes(owner.id), "no account id");
     // The current look: a later change shows on the next load.
     await saveLook(owner, { hair: "buzz" }, "gold_cap");
     assert.deepEqual((await view(viewer)).owners[name].hair, "buzz");
     assert.equal((await view(viewer)).owners[name].head, "gold_cap");
+  });
+
+  test("TERRITORY-04 a flag colors its owner's ground for everyone who revealed it, and only the owner can choose it", async () => {
+    const owner = await player();
+    const viewer = await player();
+    const stranger = await player();
+    const name = `C${randomUUID().slice(0, 8)}`;
+    await rpc(owner.client, "set_display_name", { p_name: name });
+    const cells = take(2);
+    const now = await serverNow(owner);
+    await finalize(owner, { finishedAt: now, capture: { rules: "capture-rules-v1", cells, loops: 1, claimedAt: now } });
+    await finalize(viewer, { cells });
+    const seen = async (p: Player) => (await rpc(p.client, "territory_view", { p_after: "", p_limit: 2000 })).owners[name]?.flag;
+    const economy = () => rpc(owner.client, "economy_state");
+    // Nobody has a color until they choose one.
+    assert.equal((await economy()).flag, null);
+    assert.equal(await seen(viewer), null);
+    const before = await economy();
+    for (const flag of ["green", "turquoise", "gold", "pink", "purple", "white"]) {
+      assert.deepEqual(await rpc(owner.client, "flag_save", { p_flag: flag }), { status: "ok", flag });
+      assert.equal(await seen(viewer), flag);
+    }
+    assert.equal(await seen(stranger), undefined, "nothing about an owner whose ground isn't revealed");
+    for (const flag of ["red", "Green", "", "#ffffff", null]) assert.equal((await rpc(owner.client, "flag_save", { p_flag: flag })).status, "invalid_request");
+    const after = await economy();
+    assert.equal(after.flag, "white", "a refused color changes nothing");
+    // Free, and nothing else moves. An older app saves a look without knowing about flags.
+    assert.deepEqual([after.wallet, after.inventory, after.appearance.head], [before.wallet, before.inventory, before.appearance.head]);
+    assert.equal((await saveLook(owner, { hair: "buzz" })).status, "ok");
+    assert.equal((await economy()).flag, "white");
+    // Straight to the table, or without an account.
+    await viewer.client.from("appearance").update({ flag: "pink" }).eq("user_id", owner.id);
+    assert.equal((await economy()).flag, "white");
+    assert.ok((await createClient(url, status.PUBLISHABLE_KEY, options).rpc("flag_save", { p_flag: "pink" })).error);
   });
 });
 
@@ -903,7 +937,7 @@ describe("what other players see of an owner (PRIVACY-03, D24)", () => {
     await finalize(viewer, { cells });
     const seen = await view();
     assert.deepEqual(Object.keys(seen.owners[name]).sort(),
-      ["base", "detail", "eyes", "face", "facialHair", "hair", "hairColour", "head", "outfit", "pack", "pants", "shoes", "skin"]);
+      ["base", "detail", "eyes", "face", "facialHair", "flag", "hair", "hairColour", "head", "outfit", "pack", "pants", "shoes", "skin"]);
     const text = JSON.stringify(seen);
     for (const secret of [owner.id, "updatedAt", "balance", "inventory", "entitlement", "ledger"]) assert.ok(!text.includes(secret), secret);
   });

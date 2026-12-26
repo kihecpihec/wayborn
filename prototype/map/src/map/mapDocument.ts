@@ -7,7 +7,7 @@ import { tentSprite, worldPresenceSprite } from "./mapSprites";
 import { crownIconUri } from "../avatar/spriteUris";
 import { leafletCss, leafletJs } from "../vendor/leafletSource";
 import { mapFontBold, mapFontSemiBold, mapFontTile } from "./mapFont";
-import { rainbow } from "../ui/tokens";
+import { flagFill, flags, rainbow } from "../ui/tokens";
 
 
 // World Map document (M2-01..M2-14). Native chrome (HUD, buttons, sheets) is drawn by React
@@ -54,6 +54,14 @@ html,body,#map{height:100%;margin:0;background:${fogStyle.deep}}
 .wb-owner{transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;white-space:nowrap;border:0;border-radius:5px;height:24px;box-sizing:border-box;padding:0 12px 0 6px;font:700 13px/24px Signika,system-ui,-apple-system,sans-serif;text-transform:uppercase;letter-spacing:0;cursor:pointer}
 .wb-owner .wb-face{width:18px;height:18px;border-radius:4px;box-sizing:border-box;border:0;image-rendering:pixelated;background:#101d34;object-fit:cover}
 .wb-owner .wb-crown{height:10px;image-rendering:pixelated}
+/* A closed loop (design/places map 36): each cell flashes and takes the player's color, then the flag goes up. */
+.wb-catch{animation:wb-catch .45s steps(5,end) both}
+@keyframes wb-catch{0%{fill:#fffefb;fill-opacity:0;stroke-opacity:0}1%{fill:#fffefb;fill-opacity:.95}40%{fill:#fffefb;fill-opacity:.8}}
+.wb-flag img{display:block;position:absolute;left:0;bottom:0;image-rendering:pixelated;image-rendering:crisp-edges}
+.wb-flag.up img{animation:wb-up .4s steps(4,end) .5s both}
+@keyframes wb-up{0%{transform:translateY(-34px);opacity:0}1%{opacity:1}75%{transform:none}88%{transform:translateY(-4px)}}
+.wb-sparks i{position:absolute;animation:wb-spark .9s steps(6,end) both}
+@keyframes wb-spark{0%{opacity:0;transform:translateY(8px)}20%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 .wb-dots .wb-owner{padding:2px}.wb-dots .wb-owner .wb-face{width:30px;height:30px}
 .wb-dots .wb-owner .wb-name,.wb-dots .wb-owner .wb-crown{display:none}
 body.wb-tiles-down #pixel-status{visibility:hidden}
@@ -285,6 +293,10 @@ let latestDiscovery;
 let applyDiscovery;
 let latestTerritory;
 let applyTerritory;
+let latestCapture=null;
+let applyCapture;
+let latestStart=null;
+let applyStart;
 let latestPet=null;
 let applyPet;
 window.updateWayborn=data=>{
@@ -302,6 +314,16 @@ window.updateWayborn=data=>{
   if(data?.type==='wayborn-territory-layer'){
     latestTerritory=data;
     if(applyTerritory)applyTerritory();
+    return;
+  }
+  if(data?.type==='wayborn-capture'){
+    latestCapture=data.capture;
+    if(applyCapture)applyCapture();
+    return;
+  }
+  if(data?.type==='wayborn-loop-start'){
+    latestStart=data.start;
+    if(applyStart)applyStart();
     return;
   }
   if(!data||data.type!=='wayborn-location')return;
@@ -424,27 +446,26 @@ applyDiscovery();
 soonFog();
 
 /* Territory (M4): owner colours and tags above the fog. The data holds only ground inside the
-   revealed map. Pending capture is a dashed outline, never a solid fill. */
+   revealed map. Ground captured by this adventure has the player's color at once (change 0071), with the lines of its cells. */
 map.createPane('territory').style.zIndex=390;
-const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map);
-const TERRITORY={mine:{fill:'#69d7a0',opacity:.16,edge:'#2f6b4a',tag:'#205746',text:'#f9faff'},rival:{fill:'#dd5f47',opacity:.16,edge:'#8f2e1c',tag:'#b34535',text:'#f9faff'},guild:{fill:'#7fa2d6',opacity:.2,edge:'#2f4f86',tag:'#2f4f86',text:'#f9faff'}};
+const territoryLayer=L.layerGroup().addTo(map),captureLayer=L.layerGroup().addTo(map),startLayer=L.layerGroup().addTo(map);
+const FILL=${flagFill},OWN=${JSON.stringify(flags.green)};
 const CROWN_ICON='${crownIconUri()}';
 function press(owner){
   const message=JSON.stringify({type:'wayborn-territory',name:owner.name,mine:owner.mine});
   if(window.ReactNativeWebView)window.ReactNativeWebView.postMessage(message);else if(window.parent!==window)window.parent.postMessage(message,'*');
 }
 applyTerritory=()=>{
-  territoryLayer.clearLayers();captureLayer.clearLayers();
+  territoryLayer.clearLayers();
   const data=latestTerritory;if(!data)return;
   (data.territory||[]).forEach(owner=>{
-    const look=owner.mine?TERRITORY.mine:owner.guild?TERRITORY.guild:TERRITORY.rival;
-    /* Guild ground keeps its owner's name and portrait; the guild colour is the fill (mates) or the edge (yours). */
-    const edge=owner.guild&&owner.mine?TERRITORY.guild.edge:look.edge;
-    L.polygon(owner.polygons,{pane:'territory',color:edge,weight:owner.guild?4:3,fillColor:look.fill,fillOpacity:look.opacity}).on('click',()=>press(owner)).addTo(territoryLayer);
+    /* Guild ground keeps its owner's name, portrait and chosen color; the guild's blue is its edge. */
+    const look=owner.colour;
+    L.polygon(owner.polygons,{pane:'territory',color:look.edge,weight:owner.guild?4:3,fillColor:look.fill,fillOpacity:FILL}).on('click',()=>press(owner)).addTo(territoryLayer);
     // Names are other players' input: set as text, never as markup.
     const tag=document.createElement('button');tag.type='button';tag.className='wb-owner';
-    tag.style.background=look.tag;tag.style.color=look.text;
-    const face=document.createElement('img');face.className='wb-face';face.alt='';face.src=owner.portrait||'';face.style.borderColor=edge;
+    tag.style.background=look.tag;tag.style.color='#f9faff';
+    const face=document.createElement('img');face.className='wb-face';face.alt='';face.src=owner.portrait||'';face.style.borderColor=look.edge;
     const label=document.createElement('span');label.className='wb-name';label.textContent=owner.mine?'You':owner.name;
     tag.appendChild(face);tag.appendChild(label);
     if(owner.crown){const crown=document.createElement('img');crown.className='wb-crown';crown.alt='';crown.src=CROWN_ICON;tag.appendChild(crown)}
@@ -452,18 +473,46 @@ applyTerritory=()=>{
     if(owner.guild)tag.dataset.guild='1';
     L.marker(owner.label,{keyboard:false,zIndexOffset:200,icon:L.divIcon({className:'wb-owner-anchor',iconSize:[0,0],html:tag})}).on('click',()=>press(owner)).addTo(territoryLayer);
   });
-  if(data.capture){
-    data.capture.loops.forEach(ring=>L.polygon(ring.map(p=>[p.latitude,p.longitude]),{pane:'territory',color:'#16243e',weight:2,dashArray:'4 4',fill:false,interactive:false}).addTo(captureLayer));
-    const s=data.capture.start;
-    if(s)L.circleMarker([s.latitude,s.longitude],{pane:'territory',radius:16,color:'#ffcc43',weight:4,fill:false,interactive:false}).addTo(captureLayer);
+};
+applyStart=()=>{
+  startLayer.clearLayers();
+  if(latestStart)L.circleMarker(latestStart,{pane:'territory',radius:16,color:'#ffcc43',weight:4,fill:false,interactive:false}).addTo(startLayer);
+};
+/* The latest loop that filled cell by cell, so a repeated message never plays it again. */
+let filled=0,fillTimer=0,filling=null;
+const middleOf=ring=>[ring.reduce((sum,p)=>sum+p[0],0)/ring.length,ring.reduce((sum,p)=>sum+p[1],0)/ring.length];
+function drawCapture(playing){
+  captureLayer.clearLayers();
+  const data=latestCapture;if(!data)return;
+  const {fill,edge}=data.colour,fresh=playing?data.fresh.cells:[],starts=new Set(fresh.map(ring=>ring[0].join())),there=fresh.length?data.cells.filter(ring=>!starts.has(ring[0].join())):data.cells;
+  if(there.length)L.polygon(there.map(ring=>[ring]),{pane:'territory',color:edge,opacity:.38,weight:1.5,fillColor:fill,fillOpacity:FILL,interactive:false}).addTo(captureLayer);
+  if(!playing&&data.shapes.length)L.polygon(data.shapes,{pane:'territory',color:edge,weight:3,fill:false,interactive:false}).addTo(captureLayer);
+  if(playing){
+    const from=map.latLngToLayerPoint(data.fresh.from),far=fresh.map(ring=>from.distanceTo(map.latLngToLayerPoint(middleOf(ring)))),most=Math.max(1,...far);
+    fresh.forEach((ring,i)=>{const cell=L.polygon(ring,{pane:'territory',color:edge,opacity:.38,weight:1.5,fillColor:fill,fillOpacity:FILL,interactive:false,className:'wb-catch'}).addTo(captureLayer).getElement();
+      if(cell)cell.style.animationDelay=Math.round(far[i]/most*700)+'ms'});
+    const box=L.latLngBounds(fresh.flat()),a=map.latLngToLayerPoint(box.getNorthWest()),b=map.latLngToLayerPoint(box.getSouthEast()),w=b.x-a.x,h=b.y-a.y;
+    const sparks=[[.05,.1,6,'#ffce51'],[.42,-.06,5,'#fffefb'],[.93,.02,6,'#ffce51'],[1.03,.45,5,fill],[-.05,.52,5,'#fffefb'],[.96,.85,6,fill],[.55,1.03,5,'#ffce51'],[-.02,.3,4,'#ffce51'],[.7,-.03,4,fill]]
+      .map(([x,y,s,colour],i)=>'<i style="left:'+Math.round(x*w)+'px;top:'+Math.round(y*h)+'px;width:'+s+'px;height:'+s+'px;background:'+colour+';animation-delay:'+(450+i%3*130)+'ms"></i>').join('');
+    L.marker(box.getNorthWest(),{interactive:false,keyboard:false,icon:L.divIcon({className:'wb-sparks',iconSize:[0,0],html:sparks})}).addTo(captureLayer);
   }
+  if(data.flag){const k=data.fresh?3.4:2.4;
+    L.marker(data.flag.at,{interactive:false,keyboard:false,zIndexOffset:100,icon:L.divIcon({className:'wb-flag'+(playing?' up':''),iconSize:[0,0],html:'<img alt="" src="'+data.flag.uri+'" style="width:'+11*k+'px;height:'+14*k+'px;left:'+-1.5*k+'px">'})}).addTo(captureLayer)}
+}
+applyCapture=()=>{
+  const fresh=latestCapture&&latestCapture.fresh;
+  /* Too many cells to move one by one, or Reduce Motion: they are simply there. */
+  if(fresh&&fresh.id!==filled){filled=fresh.id;filling=null;clearTimeout(fillTimer);
+    if(fresh.cells.length<=500&&!(latest&&latest.reduceMotion)){filling=fresh.id;fillTimer=setTimeout(()=>{filling=null;drawCapture(false)},1450);drawCapture(true);return}}
+  if(filling&&fresh&&fresh.id===filling)return;
+  filling=null;clearTimeout(fillTimer);drawCapture(false);
 };
 /* Zoomed out (MAP-25b) the tags shrink to their portraits. */
 const syncDots=()=>document.getElementById('map').classList.toggle('wb-dots',map.getZoom()<17);
 map.on('zoomend',syncDots);syncDots();
-applyTerritory();
+applyTerritory();applyCapture();applyStart();
 /* Read-only inspection for browser tests. */
-window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),guilds:()=>((latestTerritory&&latestTerritory.territory)||[]).filter(o=>o.guild).map(o=>o.mine?'You':o.name),loops:()=>latestTerritory&&latestTerritory.capture?latestTerritory.capture.loops.length:0};
+window.wbTerritory={owners:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>o.mine?'You':o.name),guilds:()=>((latestTerritory&&latestTerritory.territory)||[]).filter(o=>o.guild).map(o=>o.mine?'You':o.name),colours:()=>((latestTerritory&&latestTerritory.territory)||[]).map(o=>[o.mine?'You':o.name,o.colour.fill]),loops:()=>latestCapture?latestCapture.shapes.length:0,captured:()=>latestCapture?{cells:latestCapture.cells.length,fill:latestCapture.colour.fill,playing:!!filling}:null};
 
 /* Trail: ink casing with a gold line (M2-03), one polyline pair per segment, never joined
    across a pause, interruption or GPS gap. */
@@ -544,8 +593,9 @@ function drawPet(){
   }else if(pet.away.length){
     ctx.fillStyle='#0a122480';squares(false);
   }else{
-    ctx.fillStyle='#69d7a066';squares(true);
-    ctx.strokeStyle='#2f6b4a';ctx.lineWidth=3;petEdges(ctx,all,cols,rows);ctx.stroke();
+    const own=pet.colour||OWN;
+    ctx.fillStyle=own.fill+'6b';squares(true);
+    ctx.strokeStyle=own.edge;ctx.lineWidth=3;petEdges(ctx,all,cols,rows);ctx.stroke();
     const c=burst&&pet.center?map.project([pet.center.latitude,pet.center.longitude],z).subtract([gx0*STEP,gy0*STEP]):null;
     if(c)[[27,-58,4,'#ffce51'],[1,-70,3,'#f9faff'],[67,-20,3,'#88edc0'],[-45,-30,3,'#ffce51'],[-67,32,4,'#88edc0'],[61,36,4,'#ffce51'],[11,72,3,'#f9faff']].forEach(([x,y,s,colour])=>{
       ctx.fillStyle=colour;const px=Math.round(c.x+x),py=Math.round(c.y+y);ctx.fillRect(px,py-2*s,s,3*s);ctx.fillRect(px-s,py-s,3*s,s)});

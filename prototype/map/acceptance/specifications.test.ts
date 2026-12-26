@@ -308,7 +308,7 @@ executable["CAPTURE-01"] = capture.exerciseLoopCapture;
 executable["CAPTURE-02"] = capture.exerciseOpenAndLargeRoutes;
 executable["CAPTURE-03"] = capture.exerciseCrossedAndInterrupted;
 executable["CAPTURE-05"] = capture.exerciseRecapture;
-for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07"]) executable[id] = browserCase(id);
+for (const id of ["CAPTURE-04", "CAPTURE-06", "CAPTURE-07", "CAPTURE-21", "TERRITORY-05"]) executable[id] = browserCase(id);
 executable["CAPTURE-08"] = capture.exerciseOldClientsAndUnnamed;
 executable["CAPTURE-09"] = capture.exerciseDisplayNames;
 executable["CAPTURE-10"] = capture.exerciseManyLoops;
@@ -320,6 +320,7 @@ executable["CAPTURE-16"] = continuity.exerciseManualPause;
 executable["CAPTURE-18"] = continuity.exerciseWarmupResume;
 executable["CAPTURE-19"] = capture.exerciseRulesBump;
 executable["CAPTURE-20"] = continuity.exerciseMovingDropout;
+executable["CAPTURE-22"] = capture.exerciseKeptCapture;
 executable["GPS-18"] = continuity.exerciseLongStops;
 executable["GPS-19"] = continuity.exerciseNoisyReadings;
 executable["GPS-20"] = continuity.exerciseSignalLoss;
@@ -392,7 +393,7 @@ for (const id of [
 }
 
 // These scenarios need both the model or backend and the rendered behavior.
-for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17", "TEAM-19", "AUDIO-18"]) {
+for (const id of ["MODE-03", "MODE-05", "SPECIALIZATION-02", "SPECIALIZATION-03", "FRIENDS-02", "TEAM-17", "TEAM-19", "TEAM-23", "AUDIO-18"]) {
   const browser = browserCase(id);
   const model = executable[id];
   executable[id] = async (scenario) => {

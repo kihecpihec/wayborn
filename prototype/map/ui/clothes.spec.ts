@@ -39,7 +39,7 @@ const grant = (seq: number, ref: string): Grant => ({ seq, key: `item:${ref}`, k
 const achievement = (id: string, title: string, metric: string, target: number, progress: number, coins: number, icon: string, unlockItem: string | null = null): Achievement =>
   ({ id, title, description: `${title}.`, metric, target, progress, coins, icon, unlockItem, unlockedAt: progress >= target ? Date.now() - DAY : null });
 
-type World = { coins: number; owned: string[]; look: Record<string, unknown>; receipts: Grant[]; fireflies: number; adventures: number; calls: { name: string; body: Record<string, unknown> | null }[] };
+type World = { coins: number; owned: string[]; look: Record<string, unknown>; receipts: Grant[]; fireflies: number; adventures: number; flag?: string | null; pet?: boolean; calls: { name: string; body: Record<string, unknown> | null }[] };
 async function start(page: Page, options: { reduceMotion?: boolean; gps?: "forbid" | "stream" } = {}) {
   page.setDefaultTimeout(20_000);
   await emulateSafeArea(page, { top: 52, bottom: 0 });
@@ -57,13 +57,16 @@ async function start(page: Page, options: { reduceMotion?: boolean; gps?: "forbi
     updatedAt: Date.now() - DAY, backdrop: "sunward", styles: {}, title: null, frame: null, headAt: null, outfitAt: null, packAt: null, ...world.look,
   }) as unknown as ProgressionView["appearance"];
   const inventory = (list: CatalogItem[]) => list.filter(({ id, source }) => source === "starter" || world.owned.includes(id)).map(({ id }) => ({ itemId: id, source: "shop", acquiredAt: Date.now() - DAY }));
-  await rpc("economy_state", () => ({ version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: OLD, inventory: inventory(OLD) }));
+  await rpc("economy_state", () => ({ version: "test", serverNow: Date.now(), wallet: { balance: world.coins }, appearance: appearance(), catalog: OLD, inventory: inventory(OLD), ...(world.flag === undefined ? {} : { flag: world.flag }) }));
   await rpc("pieces_view", () => ({
     status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, items: NEW, inventory: inventory(NEW), appearance: appearance(),
     days: { loopkeeper: 19, pathfinder: 12, wayfarer: 7 }, today: { day: 0, places: 0, effortM: 0, loop: false, paths: [], adventures: [] },
     honors: [], pin: null, receipts: world.receipts, history: [], unlocks: [], crest: null, unknownLoops: false,
   }));
-  await rpc("pet_view", () => ({ status: "inactive" }));
+  await rpc("pet_view", () => (world.pet ? {
+    status: "ok", version: "test", serverNow: Date.now(), xp: 18_360, level: 19, equipped: "unicorn", revision: 1, receipts: [], trip: null,
+    pets: [{ id: "unicorn", revision: 1, name: "Unicorn", art: "unicorn", unlockLevel: 5, owned: true, givenName: "Comet" }],
+  } : { status: "inactive" }));
   await rpc("reward_ack", (body) => {
     world.receipts = [];
     return { status: "ok", through: body?.p_through };
@@ -383,6 +386,28 @@ test("COSMETIC-14: the stall sells the clothes among the old things, and they mo
   await visible(page, "save-item").click();
   await expect(visible(page, "trying-note")).toHaveText("You’re wearing it");
   expect(world.look.pack).toBe("glider_wings");
+});
+
+test("TERRITORY-05: Flag stands beside the pieces and the pet with room for all seven, and only where the server knows flags", async ({ page }) => {
+  const world = await start(page);
+  world.pet = true;
+  await open(page, "/profile/customize?section=pet", "customize-screen");
+  const customize = visible(page, "customize-screen");
+  await expect(customize.getByRole("tab", { name: "Pet", exact: true })).toBeVisible();
+  await expect(customize.getByRole("tab", { name: "Flag" })).toHaveCount(0);
+
+  world.flag = null;
+  for (const [at, name] of [[width, "flag"], [375, "flag-375"]] as const) {
+    await page.setViewportSize({ width: at, height });
+    await open(page, "/profile/customize?section=flag", "flag-on-map");
+    await expect(customize.getByTestId("flag-green")).toHaveAccessibleName("Green, Your flag");
+    for (const label of ["Head", "Shirt", "Pants", "Shoes", "Pack", "Pet", "Flag"]) {
+      const tab = customize.getByRole("tab", { name: label, exact: true });
+      await expect(tab).toBeInViewport({ ratio: 1 });
+      expect(await tab.evaluate((node) => [node, ...node.querySelectorAll("*")].every((part) => part.scrollWidth <= part.clientWidth + 1 || !part.clientWidth)), `${label} is not cut off at ${at}`).toBe(true);
+    }
+    await shot(page, name);
+  }
 });
 
 test("COSMETIC-15: on the map the clothes move while nothing records, and hold still during an adventure", async ({ page }) => {

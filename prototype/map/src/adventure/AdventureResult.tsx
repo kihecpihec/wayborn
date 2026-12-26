@@ -18,6 +18,7 @@ import { newPlaces } from "./adventureSummary";
 import { Timeline, dayTime } from "./Timeline";
 import { groundFigure, rateFigure, timingOf, timingSeconds, type Timing } from "./timing";
 import { resultModel, type ResultModel } from "./adventureResultModel";
+import { useGuild } from "../guild/GuildProvider";
 import { PENDING_CAPTURE, confirmedCaptureLine, heldNow, pendingCaptureLine } from "../territory/captureSummary";
 import { AdventureStanding } from "../scoreboard/AdventureStanding";
 import { ShareRow } from "../social/ShareRow";
@@ -54,6 +55,7 @@ export function AdventureResult({ id }: { id: string }) {
   const sync = useSync();
   const online = useOnline();
   const { walks, session, lastFinished, timings, capturePreview } = useWalkSession();
+  const { mapLayer } = useGuild();
 
   // In a browser nothing is stored: the summary of this session's adventure is the only record.
   const sessionNumber = id.startsWith("session-") ? Number(id.slice(8)) : null;
@@ -83,7 +85,7 @@ export function AdventureResult({ id }: { id: string }) {
   const captureLine = confirmedCapture
     ? confirmedCaptureLine(confirmedCapture)
     : entry?.state.state !== "confirmed" && preview
-      ? pendingCaptureLine(preview, walks.territory.cells)
+      ? pendingCaptureLine(preview, walks.territory.cells, mapLayer?.names)
       : null;
   // Cells confirmed by this adventure are now in the confirmed set; the estimate is only
   // meaningful before confirmation, so a confirmed result never compares against it.

@@ -1197,7 +1197,7 @@
         "Separate pending discovery from confirmed discovery.",
         "Ownership changes never erase personal discovery.",
         "Record the captured-interior discovery policy before M4; first-discovery rewards remain separate from seasonal capture rewards.",
-        "Rendering (D17): revealed cells remove the fog and show the basemap terrain unchanged, with no gold, coloured or tinted fill. Pending ground shows the same terrain with only a thin dashed outline (2 px, 4 on 4 off); confirmed ground has no outline. Rejecting an expedition returns its pending-only ground to fog and never touches confirmed discovery. Capture-revealed cells (M4) use the same treatment."
+        "Rendering (D17): revealed cells remove the fog and show the basemap terrain unchanged, with no gold, coloured or tinted fill. Pending ground shows the same terrain with only a thin dashed outline (2 px, 4 on 4 off); confirmed ground has no outline. Rejecting an expedition returns its pending-only ground to fog and never touches confirmed discovery. Capture-revealed cells (M4) use the same treatment. Territory, and ground captured by the adventure being recorded, is drawn over it in its owner's color (TERRITORY, CAPTURE)."
       ],
       "endResult": "Persistent, account-specific revealed cells across restarts and devices.",
       "dependencies": [
@@ -1316,9 +1316,9 @@
       "status": "planned",
       "goal": "Convert eligible walking geometry into bounded territory.",
       "rules": [
-        "capture-rules-v3 (trial, D22; v1 until 14 December 2026, v2 until 25 December 2026) is identical for Walk, Run and Cycle, except how far a player may have moved during a signal interruption. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.",
+        "capture-rules-v4 (trial, D22; v1 until 14 December 2026, v2 until 25 December 2026, v3 until 26 December 2026) is identical for Walk, Run and Cycle, except how far a player may have moved during a signal interruption. An adventure captures every area its track encloses, anywhere along it, without returning to where it started: any number of loops, loops sharing a side, crossings and overshoots.",
         "Two passes of the track within 25 m join, only when the fixes on both passes are accurate to 25 m or better; less accurate passes join only where they actually cross or nearly touch. There is no minimum route length. An enclosed area must be at least 2,500 m² with a mean width of at least 20 m, and at most 4 km² (provisional beta limit). One adventure captures at most 10,000 cells.",
-        "A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band.",
+        "A valid closed loop captures and permanently reveals its enclosed area to the capturer (D15 rules 2 and 8): the cells whose centres lie inside the loop as walked, so small loops are not inflated by hexagon edges; every counted loop owns at least one cell. Only the overlapping part of another player's territory changes owner. Open routes capture nothing and earn discovery XP only; there is no path band. What a loop captured stays captured for the rest of the adventure, wherever the track goes next: walking through, along or around it takes nothing away (v4). The phone and the server read the track the same way, so ground shown as captured is what the server grants, unless someone else captured it later.",
         "Areas are read from the continuous accepted track: pause, weak or lost GPS, a jump or a long gap is not bridged, except that for capture only the track is joined across a signal interruption when it resumes near where it stopped: at most 60 m on when walking and 100 m when running or cycling, at most 120 s after the last confirmed reception, and the movement over the preceding 10 s no faster than the mode allows. Beyond 25 m the player must also have been able to cover the distance during the silence itself, and the unseen stretch only connects its two ends: it never closes a loop by passing near the track. A reading less accurate than 25 m never decides a join alone, because it cannot say where the player is: the first reading accurate to 25 m or better, within 10 s and 8 readings, must confirm it (continuing from the poor ones, at most the same distance from where the track stopped plus half the mode's top speed for the time spent settling); poor readings that are not confirmed are not drawn across the break, and reception that never settles joins nothing. Standing still and isolated bad readings are not interruptions (GPS rules). A manual pause is joined for capture only when the player resumes at most 15 m from where they paused, judged on an accurate reading as above, after any length of time. Distance and discovery never join a break, and nothing done during a pause counts.",
         "An area over the limit is announced while recording (cutting across it captures the parts) and named on the result; it is never dropped silently. Discovery and its XP are unaffected.",
         "Client previews remain provisional and are marked pending; zero capture is valid and is not a failure.",
@@ -1326,7 +1326,9 @@
         "Capture is fixed when an adventure starts and needs a username (3–20 letters, digits or underscores, starting with a letter; unique ignoring case; reserved and blocked words refused; changeable once every 7 days; shown on Profile). Adventures recorded before M4, by older apps or without a username keep discovery only.",
         "At an account's first closed loop, before server confirmation, show the one-time ownership explanation (design MAP-24), remembered on the account so another device does not repeat it (D15 rule 10, D22).",
         "A committed adventure that asked for capture and was evaluated before a correction may be re-evaluated by an operator: the same ownership ordering (later activity wins), one reward per cell per 24 hours dated at the original confirmation, no retroactive eligibility without a username at the start, applied at most once, and delivered through the ordinary progress changes.",
-        "D27 amends D22 item 6: capture XP is 10 per cell the first time a player is paid for it, 5 when the player was already paid for that cell in an earlier season, and for repeats in the same season 5, then 2, then nothing, on top of the 24 hour rule. There is no total cap, so genuine new captures pay in full all season."
+        "D27 amends D22 item 6: capture XP is 10 per cell the first time a player is paid for it, 5 when the player was already paid for that cell in an earlier season, and for repeats in the same season 5, then 2, then nothing, on top of the 24 hour rule. There is no total cap, so genuine new captures pay in full all season.",
+        "The moment a loop closes, the player knows it without opening anything: the captured cells fill in the color of their flag, a small flag is planted where the loop closed, the character says how many cells it brought, and the phone buzzes and rings. The adventure's panel counts the captured cells from the start, beginning at 0. Later loops say what they added. The celebration comes before other messages, waits while another screen is open, and is still with Reduce Motion. Pending captures look like owned ground, so \"pending\" is said in words: they count when the adventure is finished (change 0071).",
+        "Finishing names what was captured. When a loop is still open and close, it says how many metres are missing and about how many cells they would bring. Neither the count nor a promise includes ground the player already holds or a guildmate's ground, which capture leaves with its owner."
       ],
       "endResult": "Deterministic eligible cell sets and clear reasons, confirmed only by the server.",
       "dependencies": [
@@ -1462,9 +1464,9 @@
         },
         {
           "id": "CAPTURE-19",
-          "given": "Walks started with an earlier capture rules id (capture-rules-v1 or v2) and queued offline, each retried after a lost response, and a commit naming an id nobody defined",
+          "given": "Walks started with an earlier capture rules id (capture-rules-v1, v2 or v3) and queued offline, each retried after a lost response, and a commit naming an id nobody defined",
           "when": "commit",
-          "then": "each captures exactly as a current one and the server records the rules it evaluated with (v3); the retry returns the identical stored answer; the unknown id is refused as unsupported_rules_version and nothing is written; confirmed captures already stored keep their label",
+          "then": "each captures exactly as a current one and the server records the rules it evaluated with (v4); the retry returns the identical stored answer; the unknown id is refused as unsupported_rules_version and nothing is written; confirmed captures already stored keep their label",
           "level": "integration"
         },
         {
@@ -1472,6 +1474,20 @@
           "given": "A 300 m block where reception is lost while the player goes on, as under an overpass: 35 or 55 m walking (also with poor first readings), 66 m running and 84 m cycling; and one further, longer than 120 s, or faster than the mode allows",
           "when": "record and evaluate",
           "then": "the first ones capture the block and count no distance or discovery for the unseen stretch; the others capture nothing and report the interrupted track; an unseen stretch passing near the track closes nothing",
+          "level": "integration"
+        },
+        {
+          "id": "CAPTURE-21",
+          "given": "A player with a username and a purple flag who walks around a block, on past it and around a second one, also with Reduce Motion",
+          "when": "each loop closes, they ask to finish with a loop open, cancel, and finish later",
+          "then": "the ground fills in purple at once and the panel, the character and later the result name the same number of cells; the second loop says how many more; the question names the missing metres while a loop is open and the captured cells after; with Reduce Motion the ground is there without movement",
+          "level": "ui"
+        },
+        {
+          "id": "CAPTURE-22",
+          "given": "A walked 60 m loop, then a walk through its middle, which leaves two halves too small to capture alone",
+          "when": "record it on the phone and finalize",
+          "then": "the phone never shows fewer cells than before, and the server grants exactly the cells the phone showed",
           "level": "integration"
         }
       ]
@@ -1754,7 +1770,7 @@
       "goal": "Keep tracks, discovery and hidden ownership private.",
       "rules": [
         "RLS restricts private rows to their owner.",
-        "The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name and current appearance (D15 as amended by D24); private routes, exact live location, identity links and activity media remain audience-controlled.",
+        "The territory projection is bounded and returns territory only inside the requesting player's revealed map, labelled with the owner's display name and current appearance (D15 as amended by D24); the one exception is the guild's map (TEAM), a picture for its members without any place; private routes, exact live location, identity links and activity media remain audience-controlled.",
         "Block direct reward/ownership writes; never ship server secrets."
       ],
       "endResult": "Two-user isolation verified against a real test backend.",
@@ -2268,14 +2284,15 @@
         "Leader, Officer and Member permissions are enforced by the server: the Leader edits the guild, changes roles, transfers leadership and disbands; Officers approve requests, invite friends and remove Members; a Member can only leave. A Leader cannot leave until leadership is transferred.",
         "The page for inviting friends lists only friends who can be invited. A friend who is in a guild, this one or another, is not on it (change 0057). Only the Leader and Officers learn this from the page, for their own friends, without which guild it is.",
         "A guild's area is the union of its current members' currently owned cells and a member's contribution is the area of the cells that member currently owns. Individual ownership stays the source of truth: no cell is counted twice, and leaving a guild moves no ground to anyone.",
-        "Roster, contributions, requests and guild ground are visible to current members only (guild ground only inside the viewer's own revealed map). Others see the name, emblem, description, leader, member count and area. Raw tracks, cells and live positions are never returned.",
+        "Roster, contributions, requests and guild ground are visible to current members only. As places on the Map, guild ground is returned only inside the viewer's own revealed map; the picture in the hall is the exception below. Others see the name, emblem, description, leader, member count and area. Raw tracks, cells and live positions are never returned.",
         "Membership changes are logged and roster snapshots are immutable, so archived results are never rewritten by later joins, leaves or removals.",
         "A block never changes who is in a guild: members who block each other stay, see each other's names and contributions, but not each other's appearance or profile, and have no direct interaction; Leader and Officer management (roles, removal, transfer) is unaffected. A block still hides a guild from, and refuses requests by, someone outside it.",
-        "A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground in one guild colour as an optional layer; owners keep their own names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth.",
+        "A player's guild (name and emblem) appears on their profile for their friends and fellow members only. The map can draw the viewer's guild ground with an edge in one guild colour as an optional layer; owners keep their own color, names and portraits, nothing is drawn outside the revealed map, and individual ownership stays the source of truth.",
         "On the guild's own member list a plus sends a friend request to a member who is not a friend yet, in every role (change 0059). A member who already asked the player can be accepted there, and a sent request reads Requested. There is no plus for the player, a friend or across a block. Limits, silent declines and consent are those of FRIENDS: the other player still has to accept.",
         "On the guild's own member list a tap on another member opens their profile, with what profiles show today. There is none for the player's own row or across a block (change 0061).",
         "In their own guild the player always stands in the look they saved last, in the hall and in the member list, as soon as the save is confirmed (change 0061).",
-        "Opening the own guild, one of its pages or the app again asks for the members once more, so everyone stands there in what they wear now. The last answer stays on screen meanwhile and when the server can't be reached (change 0061)."
+        "Opening the own guild, one of its pages or the app again asks for the members once more, so everyone stands there in what they wear now. The last answer stays on screen meanwhile and when the server can't be reached (change 0061).",
+        "The map on the hall's wall and the Guild territory page show the ground of every current member in that member's color, also where the viewer has never been (change 0071, amends D15 and D26). The server draws it: the phone receives small squares, who holds them, names, areas and colors, never a cell, a coordinate or an account, and ground far apart is drawn closer together. A member without a chosen color, or across a block, has the guild's color. Leaving the guild ends it at once."
       ],
       "endResult": "Consistent team views limited to authorized members and chosen visibility.",
       "dependencies": [
@@ -2438,6 +2455,13 @@
           "when": "they open the guild again without opening the app again",
           "then": "the other member wears the new clothes",
           "level": "ui"
+        },
+        {
+          "id": "TEAM-23",
+          "given": "A guild whose members hold ground the viewer has not explored, one of them far away and one across a block, and a rival",
+          "when": "the viewer opens the hall, Guild territory and the Map, asks the server directly, and a member leaves",
+          "then": "the hall and the page show every member's ground in their color and nothing of the rival; the answer holds no cell, coordinate or account; the Map shows only explored ground; a non-member gets nothing, and whoever leaves takes their ground along",
+          "level": "integration"
         }
       ]
     },
@@ -2699,7 +2723,8 @@
         "Separate personal fog from public game-board cells.",
         "Territory and its owner are visible only inside the viewer's revealed map (discovered plus capture-revealed cells) and show the owner's in-game display name and current appearance (D24), never a Google or real name or email (D15).",
         "The server returns only revealed cells, paged and rate limited, with no account identifiers and no capture time except for the viewer's own cells. Own and others' territory are distinguished; guild filtering arrives with M7.",
-        "A rival's detail shows only the area visible to the viewer, never the zone's full size, outline or hidden share."
+        "A rival's detail shows only the area visible to the viewer, never the zone's full size, outline or hidden share.",
+        "A player chooses the color of their ground in Customize: green, turquoise, gold, pink, purple or white, all free, saved with their look (change 0071). Everyone who may see the ground sees it in that color. Without a choice the own ground is green and everyone else's red, as before. The name tag always says whose ground it is; color alone never does. A color never changes ownership, XP or scores."
       ],
       "endResult": "Current simplified captured areas with correct authorized detail.",
       "dependencies": [
@@ -2728,6 +2753,20 @@
           "when": "load the territory",
           "then": "the viewer gets each owner's current worn look and character by display name for revealed ground only, the stranger gets none, no account identifier is sent, a later change shows on the next load, and an unknown look is drawn with the shipped character",
           "level": "integration"
+        },
+        {
+          "id": "TERRITORY-04",
+          "given": "An owner without a chosen color, a viewer who revealed their ground and a stranger who did not",
+          "when": "the owner saves each of the six colors, an unknown one, and a new look from an older app, and the viewer writes to the owner's row",
+          "then": "the viewer sees each saved color and the stranger none; the unknown color and the foreign write change nothing; the older app's save keeps the color; coins and items are unchanged",
+          "level": "integration"
+        },
+        {
+          "id": "TERRITORY-05",
+          "given": "A player in Customize, and a map with their own and a rival's ground",
+          "when": "they pick purple, save, and open the Map",
+          "then": "the tent and the map strip preview it, it reads Your flag after saving, and the Map draws each owner's ground in the color that owner chose",
+          "level": "ui"
         }
       ]
     },
@@ -5371,7 +5410,7 @@
       "rules": [
         "Planning only. Approval rows T1 in [D31](../decisions/next.md). Apply the [delivery contract](delivery.md) and its design, test and rollout paths for TERRITORY_STYLE. Targets under prototype/map/src unless qualified — territory/, mapDocument.ts, mapUpdates.ts and territory_view.",
         "Private style_loadout(user PK,ownedItem,revision) references inventory pair. Preview on synthetic sample → style_save(item|null,revision,key). Initial approved earned palette or pattern only. No required Gem purchase. On read supply allowlisted current style key only inside revealed intersection, omit across blocks, invalidate on transfer, reset or equip. No extra polygons or owner lookup.",
-        "Preserve self green and guild blue priority, pending outline, attribution, fog and names. Apply texture beneath semantic edges. Optional border loops and glows need separate art and battery signoff. Still while recording, reduced or obscured. Fallback to current rendering on failure.",
+        "Preserve the owner's flag color (TERRITORY, change 0071; own ground is no longer always green) and the guild blue edge, attribution, fog and names. Apply texture beneath semantic edges. Optional border loops and glows need separate art and battery signoff. Still while recording, reduced or obscured. Fallback to current rendering on failure.",
         "Invalidate cached style references on visibility changes as well as territory revision. Ignore delayed responses from prior visibility revisions."
       ],
       "endResult": "An authorized style follows only visible current ground.",

@@ -2,7 +2,7 @@
 // the Goals board, the round of pixel symbols at the bottom and the bubble in which the player's character says what is
 // going on. Nothing here is a panel, so the map stays in view. Presentational: strings and callbacks in, no session state.
 import { type ComponentRef, type ReactNode, type Ref } from "react";
-import { Linking, StyleSheet, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Linking, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 import type { ActivityMode } from "../activityMode";
 import { mapCredits } from "../map/credits";
 import { AppText } from "./AppText";
@@ -14,6 +14,7 @@ import { levelLabel, type PlayerChipProps } from "./Avatar";
 import { BubbleTail, MapImage, MapSymbol, PixelBox } from "./MapArt";
 import { ModeArt } from "./ModeArt";
 import { color, places, rainbow } from "./tokens";
+import { typography } from "./typography";
 
 const tabular = { fontVariant: ["tabular-nums" as const] };
 /** A box beside other boxes grows with the text only as far as the row has room. */
@@ -27,22 +28,44 @@ export type MapHudProps = {
   modeLabel: string;
   /** GPS as three bars; the label is what a screen reader says. */
   gps?: { bars: 0 | 1 | 2 | 3; label: string } | null;
+  /** The player's flag and the cells of this adventure (design/places map 36 to 40); absent when it doesn't capture. `fresh`: just now. */
+  captured?: { cells: number; flag: ImageSourcePropType; fresh: boolean } | null;
   testID?: string;
 };
 
+/** How wide Jersey 20 writes these figures, in font sizes. */
+const figuresWidth = (text: string) => [...text].reduce((sum, letter) => sum + (/\d/.test(letter) ? 0.56 : letter === "m" ? 0.74 : letter === "k" ? 0.49 : 0.25), 0);
+/** The box's own parts at their drawn size, and closer together when the figures need the room. */
+const HUD_PARTS = { drawn: { line: 109, captured: 45 }, close: { line: 87, captured: 31 } } as const;
+
 /** The adventure's figures (design/places map 05): distance, how you move, active time and the GPS in one navy box. */
-export function MapHud({ distance, activeTime, mode, modeLabel, gps, testID }: MapHudProps) {
-  const figure = (value: string, label: string) => (
-    <View accessible accessibilityLabel={`${label}: ${value}`}>
-      <AppText variant="setupTitle" maxFontSizeMultiplier={BOX_TEXT} numberOfLines={1} style={[styles.hudValue, tabular]}>{value}</AppText>
+export function MapHud({ distance, activeTime, mode, modeLabel, gps, captured, testID }: MapHudProps) {
+  const count = captured?.cells.toLocaleString("en") ?? "";
+  // A long ride with hours on the clock and thousands of cells still fits beside the edges, on a narrow phone too.
+  const { width, fontScale } = useWindowDimensions();
+  const drawn = typography.setupTitle.fontSize;
+  const fit = (parts: { line: number; captured: number }) =>
+    (width - 28 - parts.line - (captured ? parts.captured : 0)) / figuresWidth(distance + activeTime + count) / Math.min(fontScale, BOX_TEXT);
+  const full = fit(HUD_PARTS.drawn) < drawn;
+  const value = [styles.hudValue, tabular, full && { fontSize: Math.min(drawn, Math.floor(fit(HUD_PARTS.close))) }];
+  const figure = (text: string, label: string) => (
+    <View accessible accessibilityLabel={`${label}: ${text}`}>
+      <AppText variant="setupTitle" maxFontSizeMultiplier={BOX_TEXT} numberOfLines={1} style={value}>{text}</AppText>
     </View>
   );
   return (
     <PixelBox style={styles.hud}>
-      <View style={styles.hudLine} testID={testID}>
+      <View style={[styles.hudLine, full && styles.hudFull]} testID={testID}>
         {figure(distance, "Distance")}
-        <View testID="map-hud-status" accessible accessibilityRole="text" accessibilityLabel={modeLabel}><ModeArt mode={mode} size={34} /></View>
+        <View testID="map-hud-status" accessible accessibilityRole="text" accessibilityLabel={modeLabel}><ModeArt mode={mode} size={full ? 26 : 34} /></View>
         {figure(activeTime, "Active time")}
+        {captured ? (
+          <View testID="hud-captured" accessible accessibilityRole="text" accessibilityLabel={`Captured: ${count} ${captured.cells === 1 ? "cell" : "cells"}`} style={styles.hudFlag}>
+            {full ? null : <View style={styles.hudRule} />}
+            <MapImage source={captured.flag} width={19} height={24} />
+            <AppText variant="setupTitle" tone={captured.fresh ? "textAccent" : captured.cells ? "textPrimary" : "textTertiary"} maxFontSizeMultiplier={BOX_TEXT} numberOfLines={1} style={value}>{count}</AppText>
+          </View>
+        ) : null}
         {gps ? (
           <View style={styles.bars} testID="gps-status" accessible accessibilityRole="text" accessibilityLabel={gps.label} accessibilityLiveRegion="polite">
             {[6, 11, 16].map((height, i) => (
@@ -251,6 +274,9 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0 },
   hud: { minHeight: 54, justifyContent: "center" },
   hudLine: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16 },
+  hudFull: { gap: 6, paddingHorizontal: 12 },
+  hudFlag: { flexDirection: "row", alignItems: "center", gap: 6 },
+  hudRule: { width: 2, height: 26, marginRight: 4, backgroundColor: places.map.boxTop },
   hudValue: { lineHeight: 34 },
   bars: { flexDirection: "row", alignItems: "flex-end", gap: 2, height: 16 },
   level: { minHeight: 38, flexDirection: "row", alignItems: "center", gap: 5, paddingLeft: 4, paddingRight: 12 },

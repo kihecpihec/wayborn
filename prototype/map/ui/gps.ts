@@ -8,7 +8,7 @@ import type { Page } from '@playwright/test';
 // 'silent' grants access but never reports a fix; 'weak' sends two walking readings, then
 // readings with 80 m accuracy that the walking rules do not accept. 'controlled' streams like
 // 'stream', with the accuracy the test sets through setGpsAccuracy (5 m until then).
-export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
+export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'loops' | 'forbid' | 'walk' | 'stream' | 'deny' | 'silent' | 'weak' | 'controlled' | 'still') {
   await page.addInitScript((mode) => {
     // Readings start at 1970-01-01T00:16:40Z unless a test sets `__gpsTimeBase` first (wall-clock dates on screen).
     const base: number = (window as unknown as { __gpsTimeBase?: number }).__gpsTimeBase ?? 1_000_000;
@@ -17,7 +17,7 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
     const streams = new Map<number, ReturnType<typeof setInterval>>();
     Object.defineProperty(navigator, 'geolocation', { value: {
       watchPosition(success: (p: unknown) => void) {
-        if (mode !== 'huge' && mode !== 'loop' && mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled' && mode !== 'still') throw new Error('Unexpected GPS watch: ' + mode);
+        if (mode !== 'huge' && mode !== 'loop' && mode !== 'loops' && mode !== 'walk' && mode !== 'stream' && mode !== 'silent' && mode !== 'weak' && mode !== 'controlled' && mode !== 'still') throw new Error('Unexpected GPS watch: ' + mode);
         const send = () => {
           reading += 1;
           const accuracy = (window as unknown as { gpsAccuracy?: number }).gpsAccuracy ?? 5;
@@ -38,6 +38,20 @@ export async function stubGps(page: Page, behaviour: 'huge' | 'loop' | 'forbid' 
           };
           setTimeout(next, 50);
           streams.set(id, setInterval(next, 40));
+          return id;
+        }
+        // A square of 120 m, then a second one on its west side. It walks on to the reading in `window.gpsUntil`.
+        if (mode === 'loops') {
+          const metre = 1 / 111_320, corners = [[0, 0], [120, 0], [120, 120], [0, 120], [0, 0], [-120, 0], [-120, 120], [0, 120]];
+          let step = 0;
+          const next = () => {
+            if (step > 84 || step > ((window as unknown as { gpsUntil?: number }).gpsUntil ?? 0)) return;
+            const along = step * 10, side = Math.min(6, Math.floor(along / 120)), rest = (along - side * 120) / 120;
+            const x = corners[side][0] + (corners[side + 1][0] - corners[side][0]) * rest, y = corners[side][1] + (corners[side + 1][1] - corners[side][1]) * rest;
+            success({ timestamp: base + step++ * 10_000, coords: { latitude: 46 + y * metre, longitude: 14 + (x * metre) / Math.cos((46 * Math.PI) / 180), accuracy: 5, altitude: null, altitudeAccuracy: null, heading: null, speed: null } });
+          };
+          setTimeout(next, 50);
+          streams.set(id, setInterval(next, 60));
           return id;
         }
         // A square of 100 m sides back to the start, one reading per 700 ms, then silence.

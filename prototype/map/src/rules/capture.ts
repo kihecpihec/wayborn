@@ -1,4 +1,4 @@
-// Territory capture geometry (D22, capture-rules-v3, trial). Shared by the server (authoritative) and
+// Territory capture geometry (D22, capture-rules-v4, trial). Shared by the server (authoritative) and
 // the phone (provisional preview), so the two can never disagree about what is enclosed. The same rules
 // apply to Walk, Run and Cycle, except how far a player may have moved during a signal interruption.
 //
@@ -6,7 +6,8 @@
 // start. Each continuous accepted segment is drawn as a stroke half the closing tolerance wide on each
 // side, so passes within the tolerance join; the holes left in that stroke are the enclosed areas.
 // Because holes are read from the whole drawing, any number of loops, shared sides, crossings and
-// overshoots work. Two passes only join across the tolerance when both are accurate enough to say they
+// overshoots work. They are read each time the track closes one, and what a loop captured stays captured: walking on
+// through it splits or covers the hole, but takes nothing back. Two passes only join across the tolerance when both are accurate enough to say they
 // are that close; otherwise the track must actually cross or nearly touch itself.
 //
 // Standing still and single bad readings do not break the track (see `follows`). A genuine signal
@@ -71,6 +72,10 @@ export type CaptureSnapshot = {
 /** Grid spacing in metres. A stroke of radius 0.75 x this or more has no leaks. */
 const GRID_M = 4;
 const THIN_M = 3;
+/** A hole of fewer grid squares can't belong to a loop of the least area and width: 30 m by 84 m leaves 18. */
+const LEAST_SQUARES = 12;
+/** What the stroke leaves open inside the smallest square loop that captures. */
+const MIN_HOLE_M2 = (Math.sqrt(CAPTURE_RULES.minAreaM2) - CAPTURE_RULES.closureM) ** 2;
 /** Cell sampling spacing in grid squares (12 m), well inside a resolution-11 cell. */
 const SAMPLE_STEP = 3;
 
@@ -78,7 +83,38 @@ type Fix = Coordinate & { accuracy: number; timestamp: number };
 type Point = { x: number; y: number; accurate: boolean };
 type Run = [number, number]; // first and last covered column
 type Gap = { row: number; from: number; to: number; parent: number; outside: boolean };
-type Region = { gaps: Gap[]; areaM2: number; key: string };
+type Hole = Pick<Gap, "row" | "from" | "to">;
+type Region = { gaps: Hole[]; areaM2: number; key: string };
+
+/** How much of [from, to] these runs of squares cover, each to its edges. */
+const covered = (from: number, to: number, runs: readonly Run[]) =>
+  runs.reduce((sum, [a, b]) => sum + Math.max(0, Math.min(to, b + 0.5) - Math.max(from, a - 0.5)), 0);
+
+/** The size of one hole as it was walked. `list`: its gaps, from the first row on. */
+function measure(list: Hole[]): Region {
+  let squares = 0;
+  let overlap = 0;
+  const byRow = new Map<number, Hole[]>();
+  for (const gap of list) {
+    squares += gap.to - gap.from + 1;
+    for (const other of byRow.get(gap.row - 1) ?? [])
+      overlap += Math.max(0, Math.min(gap.to, other.to) - Math.max(gap.from, other.from) + 1);
+    const row = byRow.get(gap.row);
+    if (row) row.push(gap);
+    else byRow.set(gap.row, [gap]);
+  }
+  // The area as walked: the hole plus the half stroke around it.
+  const radius = CAPTURE_RULES.closureM / 2;
+  const edges = 2 * list.length + 2 * (squares - overlap);
+  const perimeter = (edges * GRID_M * Math.PI) / 4;
+  const areaM2 = squares * GRID_M * GRID_M + perimeter * radius + Math.PI * radius * radius;
+  const width = (2 * areaM2) / (perimeter + 2 * Math.PI * radius);
+  return {
+    gaps: list,
+    areaM2: width < CAPTURE_RULES.minWidthM ? 0 : areaM2,
+    key: `${list[0].row}:${list[0].from}:${squares}`,
+  };
+}
 
 /** One continuous segment drawn on a grid: rows of covered column runs. */
 function createStroke() {
@@ -86,7 +122,52 @@ function createStroke() {
   let minRow = Infinity;
   let maxRow = -Infinity;
 
-  function cover(row: number, from: number, to: number) {
+  /** The first of these runs that ends at `column` or later. */
+  function firstFrom(runs: readonly Run[], column: number): number {
+    let low = 0;
+    let high = runs.length;
+    while (low < high) {
+      const middle = (low + high) >> 1;
+      if (runs[middle][1] < column) low = middle + 1;
+      else high = middle;
+    }
+    return low;
+  }
+  /** How many runs of a row touch [from, to] in the row beside it, corners included. */
+  function touching(row: number, from: number, to: number): number {
+    const runs = rows.get(row);
+    if (!runs) return 0;
+    const first = firstFrom(runs, from - 1);
+    let next = first;
+    while (next < runs.length && runs[next][0] <= to + 1) next++;
+    return next - first;
+  }
+
+  /**
+   * Covers squares of one row. True when that closed a hole, however small: the stroke is one connected shape, so a run
+   * that touches its neighbours once more than it needs to has closed one.
+   */
+  function cover(row: number, from: number, to: number): boolean {
+    // The runs that become one with the new squares.
+    const runs = rows.get(row) ?? [];
+    let change = 0;
+    let joined = 0;
+    let [first, last] = [from, to];
+    for (let i = firstFrom(runs, from - 1); i < runs.length && runs[i][0] <= to + 1; i++) {
+      const [start, end] = runs[i];
+      if (start <= from && end >= to) return false;
+      change -= touching(row - 1, start, end) + touching(row + 1, start, end) - 1;
+      joined++;
+      first = Math.min(first, start);
+      last = Math.max(last, end);
+    }
+    change += touching(row - 1, first, last) + touching(row + 1, first, last) - 1;
+    fill(row, from, to);
+    // Joining two runs can fill one hole while it closes another, which leaves the count as it was.
+    return change > 0 || (joined > 1 && change === 0);
+  }
+
+  function fill(row: number, from: number, to: number) {
     const runs = rows.get(row);
     if (!runs) {
       rows.set(row, [[from, to]]);
@@ -94,8 +175,7 @@ function createStroke() {
       maxRow = Math.max(maxRow, row);
       return;
     }
-    let i = 0;
-    while (i < runs.length && runs[i][1] < from - 1) i++;
+    const i = firstFrom(runs, from - 1);
     let j = i;
     while (j < runs.length && runs[j][0] <= to + 1) {
       from = Math.min(from, runs[j][0]);
@@ -105,8 +185,63 @@ function createStroke() {
     runs.splice(i, j - i, [from, to]);
   }
 
-  /** Everything within `radius` of the segment a-b: one span per row, because the shape is convex. */
-  function line(a: Point, b: Point, radius: number) {
+  /** The gaps between the runs of a row that reach into [from, to]. */
+  function gapsAt(row: number, from: number, to: number): Run[] {
+    const runs = rows.get(row);
+    const gaps: Run[] = [];
+    if (!runs) return gaps;
+    for (let i = Math.max(1, firstFrom(runs, from)); i < runs.length && runs[i - 1][1] < to; i++)
+      if (runs[i][0] > from) gaps.push([runs[i - 1][1] + 1, runs[i][0] - 1]);
+    return gaps;
+  }
+
+  /** The holes beside these squares that are large enough to matter, each once. */
+  function holesBeside(spans: readonly (readonly [row: number, from: number, to: number])[]): Region[] {
+    const seen = new Map<string, Hole[]>(); // the gaps looked at, and with which others
+    const found: Region[] = [];
+    for (const [row, from, to] of spans) {
+      for (let at = row - 1; at <= row + 1; at++) {
+        for (const gap of gapsAt(at, from - 1, to + 1)) {
+          if (seen.has(`${at}:${gap[0]}`)) continue;
+          const list: Hole[] = [{ row: at, from: gap[0], to: gap[1] }];
+          seen.set(`${at}:${gap[0]}`, list);
+          let squares = 0;
+          let outside = false;
+          for (let i = 0; i < list.length && !outside; i++) {
+            const { row: y, from: first, to: last } = list[i];
+            squares += last - first + 1;
+            for (const next of [y - 1, y + 1]) {
+              const runs = rows.get(next);
+              // Past the first or last run of a row is the open air.
+              if (!runs || first < runs[0][0] || last > runs[runs.length - 1][1]) {
+                outside = true;
+                break;
+              }
+              for (const other of gapsAt(next, first, last)) {
+                const key = `${next}:${other[0]}`;
+                const known = seen.get(key);
+                // A closed hole was read to its end, so this belongs to one that turned out to be open.
+                if (known && known !== list) outside = true;
+                if (known) continue;
+                seen.set(key, list);
+                list.push({ row: next, from: other[0], to: other[1] });
+              }
+            }
+          }
+          if (!outside && squares >= LEAST_SQUARES) found.push(measure(list.sort((a, b) => a.row - b.row || a.from - b.from)));
+        }
+      }
+    }
+    return found;
+  }
+
+  /**
+   * Everything within `radius` of the segment a-b: one span per row, because the shape is convex. Returns the holes that
+   * this may have closed.
+   */
+  function line(a: Point, b: Point, radius: number): Region[] {
+    let closed = false;
+    const spans: [number, number, number][] = [];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
     const squared = dx * dx + dy * dy;
@@ -147,8 +282,11 @@ function createStroke() {
       }
       const from = Math.ceil(low / GRID_M);
       const to = Math.floor(high / GRID_M);
-      if (from <= to) cover(row, from, to);
+      if (from > to) continue;
+      closed = cover(row, from, to) || closed;
+      spans.push([row, from, to]);
     }
+    return closed ? holesBeside(spans) : [];
   }
 
   /** The enclosed areas: gaps between covered runs that cannot reach the outside. */
@@ -182,7 +320,7 @@ function createStroke() {
       }
       above = current;
     }
-    const regions = new Map<number, Gap[]>();
+    const regions = new Map<number, Hole[]>();
     for (let i = 0; i < gaps.length; i++) {
       const root = find(i);
       if (gaps[root].outside) continue;
@@ -190,33 +328,10 @@ function createStroke() {
       if (list) list.push(gaps[i]);
       else regions.set(root, [gaps[i]]);
     }
-    return [...regions.values()].map((list) => {
-      let squares = 0;
-      let overlap = 0;
-      const byRow = new Map<number, Gap[]>();
-      for (const gap of list) {
-        squares += gap.to - gap.from + 1;
-        for (const other of byRow.get(gap.row - 1) ?? [])
-          overlap += Math.max(0, Math.min(gap.to, other.to) - Math.max(gap.from, other.from) + 1);
-        const row = byRow.get(gap.row);
-        if (row) row.push(gap);
-        else byRow.set(gap.row, [gap]);
-      }
-      // The area as walked: the hole plus the half stroke around it.
-      const radius = CAPTURE_RULES.closureM / 2;
-      const edges = 2 * list.length + 2 * (squares - overlap);
-      const perimeter = (edges * GRID_M * Math.PI) / 4;
-      const areaM2 = squares * GRID_M * GRID_M + perimeter * radius + Math.PI * radius * radius;
-      const width = (2 * areaM2) / (perimeter + 2 * Math.PI * radius);
-      return {
-        gaps: list,
-        areaM2: width < CAPTURE_RULES.minWidthM ? 0 : areaM2,
-        key: `${list[0].row}:${list[0].from}:${squares}`,
-      };
-    });
+    return [...regions.values()].map(measure);
   }
 
-  return { line, holes, empty: () => rows.size === 0 };
+  return { line, holes, empty: () => rows.size === 0, runs: (row: number): readonly Run[] => rows.get(row) ?? [] };
 }
 
 function createSegment(origin: Coordinate) {
@@ -224,6 +339,7 @@ function createSegment(origin: Coordinate) {
   const track: Point[] = [];
   const twice: number[] = []; // running shoelace sum
   const travelled: number[] = [];
+  let enclosed: Region[] | null = null; // the holes, until the next fix changes the drawing
   const metres = 111_320;
   const scale = Math.cos((origin.latitude * Math.PI) / 180);
   const project = (at: Coordinate) => ({
@@ -235,25 +351,69 @@ function createSegment(origin: Coordinate) {
     ((origin.longitude + x / (metres * scale) + 540) % 360) - 180,
   ];
 
+  const regions = () => (enclosed ??= stroke.empty() ? [] : stroke.holes());
+
+  /**
+   * What joining the newest fix to `index` would enclose, split into ground that is new and ground inside an area
+   * that is closed already. Measured on up to 64 rows of the drawing; the stroke itself is neither.
+   */
+  function newGround(index: number, closed: ReadonlyMap<number, Run[]>): { fresh: number; known: number } {
+    const last = track.length - 1;
+    let low = Infinity, high = -Infinity;
+    for (let i = index; i <= last; i++) {
+      low = Math.min(low, track[i].y);
+      high = Math.max(high, track[i].y);
+    }
+    const step = Math.max(1, Math.ceil((high - low) / GRID_M / 64));
+    const crossings = new Map<number, [x: number, direction: number][]>(); // by row
+    for (let i = index; i <= last; i++) {
+      const a = track[i], b = track[i === last ? index : i + 1];
+      const [from, to] = a.y < b.y ? [a.y, b.y] : [b.y, a.y];
+      for (let row = Math.ceil(from / GRID_M / step) * step; row * GRID_M < to; row += step) {
+        const x = a.x + ((row * GRID_M - a.y) * (b.x - a.x)) / (b.y - a.y);
+        const list = crossings.get(row);
+        if (list) list.push([x, a.y < b.y ? 1 : -1]);
+        else crossings.set(row, [[x, a.y < b.y ? 1 : -1]]);
+      }
+    }
+    let fresh = 0, known = 0;
+    for (const [row, list] of crossings) {
+      list.sort((a, b) => a[0] - b[0]);
+      let winding = 0;
+      for (let i = 0; i + 1 < list.length; i++) {
+        winding += list[i][1];
+        if (!winding) continue;
+        const from = list[i][0] / GRID_M, to = list[i + 1][0] / GRID_M;
+        const inside = covered(from, to, closed.get(row) ?? []);
+        known += inside;
+        fresh += Math.max(0, to - from - inside - covered(from, to, stroke.runs(row)));
+      }
+    }
+    const square = step * GRID_M * GRID_M;
+    return { fresh: fresh * square, known: known * square };
+  }
+
   const at = (index: number): Coordinate => {
     const [latitude, longitude] = unproject(track[index].x, track[index].y);
     return { latitude, longitude };
   };
 
   return {
-    /** `unseen`: nothing was received on the way here from the last fix. */
-    add(fix: Fix, unseen = false) {
+    /** `unseen`: nothing was received on the way here from the last fix. Returns the holes this may have closed. */
+    add(fix: Fix, unseen = false): Region[] {
       const point = { ...project(fix), accurate: fix.accuracy <= CAPTURE_RULES.closureAccuracyM };
       const last = track.at(-1) ?? point;
       const step = Math.hypot(point.x - last.x, point.y - last.y);
       // A long unseen step only connects its ends: nobody knows what it passed close to.
       const wide = point.accurate && last.accurate && !(unseen && step > CAPTURE_RULES.closureM);
-      stroke.line(last, point, wide ? CAPTURE_RULES.closureM / 2 : THIN_M);
+      const closed = stroke.line(last, point, wide ? CAPTURE_RULES.closureM / 2 : THIN_M);
+      enclosed = null;
       travelled.push((travelled.at(-1) ?? 0) + step);
       twice.push((twice.at(-1) ?? 0) + last.x * point.y - point.x * last.y);
       track.push(point);
+      return closed;
     },
-    regions: () => (stroke.empty() ? [] : stroke.holes()),
+    regions,
     /**
      * The cells of one enclosed area: those centred inside the area as walked (so a small loop is
      * neither inflated nor shrunk by hexagon edges), plus when the loop was completed, which decides
@@ -261,7 +421,7 @@ function createSegment(origin: Coordinate) {
      */
     cells(region: Region): { cells: string[]; closedAt: number } {
       const radius = CAPTURE_RULES.closureM / 2;
-      const byRow = new Map<number, Gap[]>();
+      const byRow = new Map<number, Hole[]>();
       for (const gap of region.gaps) {
         const row = byRow.get(gap.row);
         if (row) row.push(gap);
@@ -307,23 +467,49 @@ function createSegment(origin: Coordinate) {
       return { cells: [...found], closedAt };
     },
     /**
-     * The nearest earlier point of this segment that, joined to the newest fix, would enclose an area:
+     * The nearest earlier point of this segment that, joined to the newest fix, would enclose new ground:
      * what the "Close the loop" and "too large" hints show. Not a promise: the drawing decides.
+     * Ground inside a loop that is closed already is not new, so walking on beside it is not an open loop.
      */
     closable(reachM: number): { start: Coordinate; distanceM: number; areaM2: number } | null {
       const j = track.length - 1;
       const end = track[j];
-      let best: { index: number; distanceM: number; areaM2: number } | null = null;
+      type Candidate = { index: number; distanceM: number; areaM2: number };
+      // The nearest point of each stretch of the track that passes within reach.
+      const passes: Candidate[] = [];
+      let pass: Candidate | null = null;
       for (let i = 0; i < j; i++) {
         const point = track[i];
         const distanceM = Math.hypot(point.x - end.x, point.y - end.y);
-        if (distanceM > reachM || distanceM <= CAPTURE_RULES.closureM || (best && distanceM >= best.distanceM)) continue;
+        if (distanceM > reachM) {
+          pass = null;
+          continue;
+        }
+        if (distanceM <= CAPTURE_RULES.closureM || (pass && distanceM >= pass.distanceM)) continue;
         const areaM2 = Math.abs(twice[j] - twice[i] + end.x * point.y - point.x * end.y) / 2;
         const around = travelled[j] - travelled[i] + distanceM;
-        if (areaM2 >= CAPTURE_RULES.minAreaM2 && (2 * areaM2) / around >= CAPTURE_RULES.minWidthM)
-          best = { index: i, distanceM, areaM2 };
+        if (areaM2 < CAPTURE_RULES.minAreaM2 || (2 * areaM2) / around < CAPTURE_RULES.minWidthM) continue;
+        if (pass) Object.assign(pass, { index: i, distanceM, areaM2 });
+        else passes.push((pass = { index: i, distanceM, areaM2 }));
       }
-      return best && { start: at(best.index), distanceM: best.distanceM, areaM2: best.areaM2 };
+      if (!passes.length) return null;
+      passes.sort((a, b) => a.distanceM - b.distanceM);
+      const closed = new Map<number, Run[]>();
+      for (const region of regions()) {
+        // An area over the limit is not captured, so cutting across it still encloses new ground.
+        if (region.areaM2 > CAPTURE_RULES.maxAreaM2) continue;
+        for (const { row, from, to } of region.gaps) {
+          const list = closed.get(row);
+          if (list) list.push([from, to]);
+          else closed.set(row, [[from, to]]);
+        }
+      }
+      for (const { index, distanceM, areaM2 } of passes) {
+        if (!closed.size) return { start: at(index), distanceM, areaM2 };
+        const { fresh, known } = newGround(index, closed);
+        if (fresh >= MIN_HOLE_M2) return { start: at(index), distanceM, areaM2: (areaM2 * fresh) / (fresh + known) };
+      }
+      return null;
     },
   };
 }
@@ -354,65 +540,78 @@ function resumesNearby(
 
 /** Collects what one adventure's accepted fixes enclose, segment by segment. */
 export function createLoopScanner(mode: ActivityMode) {
-  type Total = { loops: number; cells: Set<string>; rejected: CaptureSnapshot["rejected"] };
-  const done: Total = { loops: 0, cells: new Set(), rejected: {} };
+  /** Everything captured so far. It only ever grows. */
+  const kept = { loops: 0, cells: new Set<string>() };
+  /** Why areas of the ended segments did not count. */
+  const refused: CaptureSnapshot["rejected"] = {};
   let segment: ReturnType<typeof createSegment> | null = null;
   // The latest fixes, from the newest one older than the speed window onwards.
   const recent: Fix[] = [];
   let breaks = 0;
   // Cells of the open segment's areas, so an unchanged area is not recomputed on every fix.
   const cache = new Map<string, { cells: string[]; closedAt: number }>();
+  /** Areas turned away by the adventure limit. */
+  const full = new Set<string>();
   // Poor readings that follow a break, until a settled one decides whether it is joined.
   let held: { fixes: Fix[]; gap: { seenAt: number; paused: boolean } } | null = null;
 
   /** Draws a fix on the open segment. */
   function take(fix: Fix, unseen = false) {
-    segment!.add(fix, unseen);
+    keep(segment!.add(fix, unseen));
     recent.push(fix);
     while (recent.length > 2 && recent[1].timestamp <= fix.timestamp - CAPTURE_RULES.resumeSpeedWindowMs) recent.shift();
   }
   /** Ends the open segment, if any, and starts a new one with these fixes. */
   function begin(fixes: Fix[]) {
     if (segment) breaks++;
-    evaluate(done);
+    settle();
+    refuse(refused);
     cache.clear();
+    full.clear();
     segment = createSegment({ latitude: fixes[0].latitude, longitude: fixes[0].longitude });
     for (const fix of fixes) take(fix);
   }
 
-  function evaluate(into: Total) {
-    if (!segment) return into;
-    let small = false;
-    let accepted = false;
-    const fitting: { cells: string[]; closedAt: number; key: string }[] = [];
-    for (const region of segment.regions()) {
-      if (region.areaM2 < CAPTURE_RULES.minAreaM2) {
-        small = true;
-        continue;
-      }
-      if (region.areaM2 > CAPTURE_RULES.maxAreaM2) {
-        into.rejected.too_large = (into.rejected.too_large ?? 0) + 1;
-        continue;
-      }
+  const counts = ({ areaM2 }: Region) => areaM2 >= CAPTURE_RULES.minAreaM2 && areaM2 <= CAPTURE_RULES.maxAreaM2;
+
+  /** Keeps the ground of these areas of the open segment, for good. */
+  function keep(regions: readonly Region[]) {
+    const fitting = regions.filter(counts).map((region) => {
       let found = cache.get(region.key);
-      if (!found) cache.set(region.key, (found = segment.cells(region)));
-      fitting.push({ ...found, key: region.key });
-    }
+      if (!found) cache.set(region.key, (found = segment!.cells(region)));
+      return { ...found, key: region.key };
+    });
     // The adventure limit applies in the order the loops were completed, so reaching it only turns
     // away later loops and never takes back one that was already captured.
     fitting.sort((a, b) => a.closedAt - b.closedAt || (a.key < b.key ? -1 : 1));
-    for (const { cells } of fitting) {
-      const added = cells.filter((cell) => !into.cells.has(cell));
-      if (into.cells.size + added.length > CAPTURE_RULES.maxCells) {
-        into.rejected.limit_reached = (into.rejected.limit_reached ?? 0) + 1;
+    for (const { cells, key } of fitting) {
+      const added = cells.filter((cell) => !kept.cells.has(cell));
+      full.delete(key);
+      if (kept.cells.size + added.length > CAPTURE_RULES.maxCells) {
+        full.add(key);
         continue;
       }
-      for (const cell of added) into.cells.add(cell);
-      into.loops++;
-      accepted = true;
+      for (const cell of added) kept.cells.add(cell);
+      if (added.length) kept.loops++;
     }
-    if (small && !accepted) into.rejected.too_small = (into.rejected.too_small ?? 0) + 1;
-    return into;
+  }
+
+  /** Counts the areas of the open segment that do not count, by reason. */
+  function refuse(reasons: CaptureSnapshot["rejected"]) {
+    const regions = segment?.regions() ?? [];
+    const count = (reason: CaptureRejection, matches: (region: Region) => boolean) => {
+      const found = regions.filter(matches).length;
+      if (found) reasons[reason] = (reasons[reason] ?? 0) + found;
+    };
+    count("too_large", ({ areaM2 }) => areaM2 > CAPTURE_RULES.maxAreaM2);
+    count("limit_reached", ({ key }) => full.has(key));
+    // A sliver beside or inside ground that was captured is not a loop that failed.
+    if (!kept.loops && regions.some(({ areaM2 }) => areaM2 < CAPTURE_RULES.minAreaM2)) reasons.too_small = (reasons.too_small ?? 0) + 1;
+  }
+
+  /** Reads the finished drawing of the open segment. */
+  function settle() {
+    if (segment) keep(segment.regions());
   }
 
   return {
@@ -455,10 +654,16 @@ export function createLoopScanner(mode: ActivityMode) {
         else begin([fix]);
       } else take(fix);
     },
-    snapshot(): CaptureSnapshot {
-      const total = evaluate({ loops: done.loops, cells: new Set(done.cells), rejected: { ...done.rejected } });
-      if (breaks && !total.loops && !Object.keys(total.rejected).length) total.rejected.interrupted = breaks;
-      return { loops: total.loops, cells: [...total.cells].sort(), rejected: total.rejected };
+    /**
+     * What is captured so far and why anything else is not. While recording it holds only ground that no later step
+     * can take back, so the phone never promises more than the server grants; `final` reads the finished drawing too.
+     */
+    snapshot(final = false): CaptureSnapshot {
+      if (final) settle();
+      const rejected = { ...refused };
+      refuse(rejected);
+      if (breaks && !kept.loops && !Object.keys(rejected).length) rejected.interrupted = breaks;
+      return { loops: kept.loops, cells: [...kept.cells].sort(), rejected };
     },
     closable: (reachM: number) => segment?.closable(reachM) ?? null,
   };
@@ -486,5 +691,5 @@ export function evaluateCapture(mode: ActivityMode, samples: Iterable<Sample>): 
   // The mode only decides which fixes count as movement; what they enclose is judged the same way.
   const feed = createCaptureFeed(mode);
   for (const sample of samples) feed.push(sample);
-  return feed.snapshot();
+  return feed.snapshot(true);
 }

@@ -166,8 +166,8 @@ same page twice changes nothing. Discoveries are never removed by a later change
 
 ### M4 additions (D22)
 
-- The commit may carry `captureRules`: `"capture-rules-v3"` from walks started after 25 December 2026, or `"capture-rules-v1"` or `"capture-rules-v2"` from
-  walks started earlier and still queued (all are accepted and answered with the rules the server evaluated with, v3). The server then evaluates loops from the
+- The commit may carry `captureRules`: `"capture-rules-v4"` from walks started with the app of 26 December 2026 or later, or `"capture-rules-v1"`, `"capture-rules-v2"` or `"capture-rules-v3"` from
+  walks started earlier and still queued (all are accepted and answered with the rules the server evaluated with, v4). The server then evaluates loops from the
   staged samples, takes the claim time from the last sample, and adds `capture` to the result. Without it nothing changes.
 - `progress_changes` may return `{ type: "capture", expeditionId, cells, takenCells }`.
 - `rpc/set_display_name(p_name)` returns `{ status, displayName?, nextChangeAt? }`.
