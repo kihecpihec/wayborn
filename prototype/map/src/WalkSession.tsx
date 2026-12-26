@@ -40,7 +40,9 @@ type Value = ReturnType<typeof useForegroundWalk> & {
   discard: () => Promise<boolean>;
   /** Earlier trail segments of the current adventure (display only; never joined). */
   trail: Trail;
-  /** Loops closed so far in this adventure (provisional). */
+  /** Whether this adventure captures: it was started with a username (D22). */
+  capturing: boolean;
+  /** Ground captured so far in this adventure (provisional). */
   capturePreview: CapturePreview;
   /** Time spent paused or interrupted in this adventure; not counted as active time. */
   held: { since: number | null; totalMs: number };
@@ -78,7 +80,8 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => captureGate.update(!!displayName), [captureGate, displayName]);
   const [capturePreview, setCapturePreview] = useState<CapturePreview>(noCapture);
   const [scanner] = useState(createPreviewScanner);
-  const seenLoops = useRef(0);
+  const [capturing, setCapturing] = useState(false);
+  const seenCells = useRef(0);
   const seenOversized = useRef(false);
   const finishing = useRef(false);
   const observe = useCallback<Parameters<typeof useForegroundWalk>[0]>((previous, next) => {
@@ -86,10 +89,11 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     const fresh = next.phase === "waiting" && (previous.phase === "idle" || previous.phase === "finished");
     if (fresh) {
       captureGate.start();
+      setCapturing(captureGate.get());
       setTrail([]);
       setHeld({ since: null, totalMs: 0 });
       scanner.reset();
-      seenLoops.current = 0;
+      seenCells.current = 0;
       seenOversized.current = false;
       setCapturePreview(noCapture);
     } else if (next.track.path !== previous.track.path) {
@@ -101,13 +105,14 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
     const sample = next.lastSample;
     if (captureGate.get() && sample && sample !== previous.lastSample && next.phase === "active") {
       const preview = scanner.add(sample, next.mode);
-      if (preview.loops.length > seenLoops.current) haptics.primaryAction();
-      const loop = loopSound(seenLoops.current, preview.loops.length, sample.timestamp, Date.now());
+      // Every new piece of ground answers, also one beside an earlier loop (design/places map 36, 38).
+      if (preview.cells.size > seenCells.current) haptics.captured();
+      const loop = loopSound(seenCells.current, preview.cells.size, sample.timestamp, Date.now());
       if (loop) audio.play(loop);
       // The player is told while there is still time to plan smaller loops.
       if (preview.oversized && !seenOversized.current) haptics.attention();
       seenOversized.current = preview.oversized;
-      seenLoops.current = preview.loops.length;
+      seenCells.current = preview.cells.size;
       setCapturePreview(preview);
     }
     // D18: tell the player once when GPS has been unreliable for 60 s; the search goes on.
@@ -206,8 +211,9 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
       if (!last || !restored || !canContinue(last.timestamp, Date.now()) || !recorder.adopt(id, last.timestamp)) return false;
       forgetStoredAdventure(store, id);
       captureGate.restore(captures);
+      setCapturing(captures);
       const preview = captures ? scanner.restore(samples, meta.mode) : noCapture;
-      seenLoops.current = preview.loops.length;
+      seenCells.current = preview.cells.size;
       seenOversized.current = preview.oversized;
       dispatch({ type: "restore", session: restored });
       setTrail(segmentsFromSamples(samples));
@@ -254,6 +260,7 @@ export function WalkSessionProvider({ children }: { children: ReactNode }) {
         continueDraft,
         discard,
         trail,
+        capturing,
         capturePreview,
         held,
         lastFinished,

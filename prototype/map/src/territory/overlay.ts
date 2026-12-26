@@ -5,6 +5,8 @@ import type { TerritoryCell, TerritoryOwners } from "../contracts/expedition.ts"
 import { normalizeAvatar } from "../avatar/appearance.ts";
 import { FOUNDERS_CROWN } from "../avatar/character.ts";
 import { faceUri } from "../avatar/spriteUris.ts";
+import { flags } from "../ui/tokens.ts";
+import { groundColour, type FlagId, type GroundColour } from "./flags.ts";
 
 export type OwnerTerritory = {
   name: string;
@@ -16,7 +18,9 @@ export type OwnerTerritory = {
   portrait: string;
   /** Wearing the Founder's Crown. */
   crown: boolean;
-  /** In the viewer's own guild (M7): drawn in the guild colour. Ownership and the name stay the owner's. */
+  /** The flag its owner chose, or what stands for everyone without one (change 0071). */
+  colour: GroundColour & { tag: string };
+  /** In the viewer's own guild (M7): it has the guild's blue edge. Ownership, the name and a chosen color stay the owner's. */
   guild: boolean;
 };
 /** The viewer's guild on the map: the display names that own revealed guild ground, and whether the viewer is in one. */
@@ -24,10 +28,10 @@ export type GuildMapLayer = { names: ReadonlySet<string>; viewerIn: boolean };
 export type TerritoryOverlay = OwnerTerritory[];
 
 /**
- * `owners` holds the other owners' current appearance by display name and `mine` the player's own saved look; an owner
+ * `owners` holds the other owners' current appearance by display name, `mine` the player's own saved look and `flag` theirs; an owner
  * with no known appearance is drawn with the shipped character.
  */
-export function territoryOverlay(cells: readonly TerritoryCell[], owners: TerritoryOwners = {}, mine?: unknown, guild?: GuildMapLayer | null): TerritoryOverlay {
+export function territoryOverlay(cells: readonly TerritoryCell[], owners: TerritoryOwners = {}, mine?: unknown, guild?: GuildMapLayer | null, flag?: FlagId | null): TerritoryOverlay {
   const groups = new Map<string, { name: string; mine: boolean; cells: string[] }>();
   for (const [cell, name, mine] of cells) {
     const key = mine ? "" : name;
@@ -41,10 +45,13 @@ export function territoryOverlay(cells: readonly TerritoryCell[], owners: Territ
     // The tag sits on one of the owner's own cells, the one nearest their middle.
     const label = points.reduce((best, p) =>
       Math.hypot(p[0] - mean[0], p[1] - mean[1]) < Math.hypot(best[0] - mean[0], best[1] - mean[1]) ? p : best);
+    const inGuild = !!guild && (owner.mine ? guild.viewerIn : guild.names.has(owner.name));
+    const { fill, edge } = groundColour(owner.mine ? flag : owners[owner.name]?.flag, owner.mine ? "mine" : inGuild ? "guild" : "rival");
     return {
       name: owner.name,
       mine: owner.mine,
-      guild: !!guild && (owner.mine ? guild.viewerIn : guild.names.has(owner.name)),
+      guild: inGuild,
+      colour: { fill, edge: inGuild ? flags.guild.edge : edge, tag: edge },
       polygons: cellsToMultiPolygon(owner.cells) as [number, number][][][],
       label: label as [number, number],
       ...appearanceOf(owner.mine ? mine : owners[owner.name]),

@@ -47,18 +47,23 @@ export function walkIn(place: number, beat: number): number {
 export const mapDrawn = (beat: number) => Math.min(1, Math.max(0, beat / 6));
 
 /**
- * The ground on an old map: filled, woven every fourth pixel and with a dark edge. `block` is how many drawn pixels one
- * block of the shape takes. Keys: f fill, w weave, e edge.
+ * The ground on an old map: each member's own, filled, woven every fourth square and with a dark edge. `rows` come from the
+ * server: one letter for who holds a square, "." for nobody. The answer adds what the square is: f fill, w weave, e edge.
  */
-export function groundPixels(blocks: readonly (readonly boolean[])[], block: number): string[][] {
-  const rows = blocks.length * block;
-  const columns = (blocks[0]?.length ?? 0) * block;
-  const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < columns && y < rows && blocks[Math.floor(y / block)][Math.floor(x / block)];
-  return Array.from({ length: rows }, (_, y) =>
-    Array.from({ length: columns }, (__, x) => {
-      if (!inside(x, y)) return ".";
-      if (!inside(x - 1, y) || !inside(x + 1, y) || !inside(x, y - 1) || !inside(x, y + 1)) return "e";
-      return (x + y) % 4 === 0 ? "w" : "f";
+export function groundPixels(rows: readonly string[]): string[][] {
+  const at = (x: number, y: number) => rows[y]?.[x] ?? ".";
+  // Between two members only one of them draws the line, so it stays thin.
+  const edge = (x: number, y: number) => {
+    const own = at(x, y);
+    return at(x + 1, y) === "." || at(x, y + 1) === "." || at(x - 1, y) !== own || at(x, y - 1) !== own;
+  };
+  const inside = (x: number, y: number, own: string) => at(x, y) === own && !edge(x, y);
+  return rows.map((row, y) =>
+    [...row].map((own, x) => {
+      if (own === ".") return ".";
+      // Ground too narrow to have an inside shows its color, not its edge.
+      if (edge(x, y) && [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].some(([dx, dy]) => inside(x + dx, y + dy, own))) return `${own}e`;
+      return `${own}${(x + y) % 4 === 0 ? "w" : "f"}`;
     }),
   );
 }

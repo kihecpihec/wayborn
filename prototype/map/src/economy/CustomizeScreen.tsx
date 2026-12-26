@@ -32,6 +32,8 @@ import { BACKDROPS, type BackdropId } from "../progression/rules";
 import { knownPet, type PetId } from "../pets/art";
 import { PetImage } from "../pets/PetArt";
 import { useEconomy } from "./EconomyProvider";
+import type { FlagId } from "../territory/flags";
+import { FlagInTent, FlagSection } from "./FlagSection";
 import { HairRow } from "./HairRow";
 import { SLOTS, SLOT_LABELS, sameAvatar, sameLook } from "./model";
 import { OfflineNotice } from "./OfflineNotice";
@@ -59,11 +61,11 @@ export function CustomizeScreen() {
   /** Unsaved choices only, so a refreshed saved look is never overwritten by an old preview. */
   const [changes, setChanges] = useState<Partial<Avatar>>({});
   const params = useLocalSearchParams<{ section?: string; backdrop?: string }>();
-  const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : params.section === "pet" ? "equipment" : "appearance");
+  const [section, setSection] = useState<Section>(params.section === "backdrops" ? "backdrops" : params.section === "pet" || params.section === "flag" ? "equipment" : "appearance");
   /** The previewed backdrop; null shows the saved one. A reward link may open on the scene it granted. */
   const [scene, setScene] = useState<BackdropId | null>(() => BACKDROPS.find((id) => id === params.backdrop) ?? null);
   const [part, setPart] = useState<Part>("body");
-  const [slot, setSlot] = useState<CosmeticSlot | "pet">(params.section === "pet" ? "pet" : "head");
+  const [slot, setSlot] = useState<CosmeticSlot | "pet" | "flag">(params.section === "pet" || params.section === "flag" ? params.section : "head");
   /** The shirt that came off for a dress: picking pants puts it back on. */
   const [shirt, setShirt] = useState<string | null>(null);
   /** Turned around, in the tent. Packs are chosen from behind. */
@@ -71,6 +73,8 @@ export function CustomizeScreen() {
   const scale = useSceneScale();
   /** The previewed pet; undefined shows the saved one, null is "No pet". */
   const [petChoice, setPetChoice] = useState<PetId | null | undefined>(undefined);
+  /** The previewed flag; null shows the saved one, or the green everyone starts with. */
+  const [flagChoice, setFlagChoice] = useState<FlagId | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   /** Brief confirmation after a save; the saved state itself shows no badge. */
@@ -90,13 +94,16 @@ export function CustomizeScreen() {
   const shownPet = petChoice === undefined ? economy.pet : petChoice;
   const petChanged = shownPet !== economy.pet;
   const lookChanged = !sameAvatar(preview, saved) || sceneChanged;
-  const changed = lookChanged || petChanged;
+  const savedFlag = economy.flag ?? "green";
+  const shownFlag = flagChoice ?? savedFlag;
+  const flagChanged = shownFlag !== savedFlag;
+  const changed = lookChanged || petChanged || flagChanged;
   const lockedScene = section === "backdrops" && !!economy.progression && !sceneOwned;
   const itemsChanged = !sameLook(preview, saved);
   const partChanged = (id: Part) => PARTS[id].keys.some((key) => preview[key] !== saved[key]);
   const parts = (Object.keys(PARTS) as Part[]).map((id) => ({ value: id, label: PARTS[id].label, marked: partChanged(id) }));
   const characterChanged = parts.some(({ marked }) => marked);
-  const gear: CosmeticSlot = slot === "pet" ? "head" : slot;
+  const gear: CosmeticSlot = slot === "pet" || slot === "flag" ? "head" : slot;
   const owned = catalog.filter((item) => item.slot === gear && economy.owned.has(item.id));
   // A server from before the separate pieces has no pants or shoes.
   const slots = SLOTS.filter((value) => (value !== "pants" && value !== "shoes") || catalog.some((item) => item.slot === value));
@@ -119,7 +126,7 @@ export function CustomizeScreen() {
     setJustSaved(false);
     setChanges((current) => ({ ...current, head, outfit, pants, shoes, pack }));
   };
-  const openSlot = (next: CosmeticSlot | "pet") => {
+  const openSlot = (next: CosmeticSlot | "pet" | "flag") => {
     setSlot(next);
     setBehind(next === "pack");
   };
@@ -135,6 +142,7 @@ export function CustomizeScreen() {
     setShirt(null);
     setScene(null);
     setPetChoice(undefined);
+    setFlagChoice(null);
     setError(null);
   };
   const choosePet = (pet: PetId | null) => {
@@ -153,6 +161,8 @@ export function CustomizeScreen() {
       : await economy.equip(preview);
     // The pet is its own save. If only that fails, the look above is already saved and the pet stays a preview.
     const petResult = result?.status === "ok" && petChanged ? await economy.savePet(shownPet) : null;
+    // So is the flag.
+    const flagResult = result?.status === "ok" && flagChanged ? await economy.saveFlag(shownFlag) : null;
     setSaving(false);
     if (result?.status === "ok") {
       setChanges({});
@@ -163,9 +173,16 @@ export function CustomizeScreen() {
         setError(petResult?.status === "conflict" ? PET_CONFLICT : PET_OFFLINE);
         return;
       }
+      setPetChoice(undefined);
+      if (flagChanged && flagResult?.status !== "ok") {
+        haptics.failure();
+        audio.play("not-now");
+        setError(FLAG_OFFLINE);
+        return;
+      }
       haptics.confirmed();
       audio.play("wear-it");
-      setPetChoice(undefined);
+      setFlagChoice(null);
       setJustSaved(true);
       return;
     }
@@ -238,7 +255,7 @@ export function CustomizeScreen() {
               icon="cloudOff"
               iconColor={placeThemes.camp.icon}
               minHeight={84}
-              text={error === PET_OFFLINE || error === PET_CONFLICT ? error : error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
+              text={error === PET_OFFLINE || error === PET_CONFLICT || error === FLAG_OFFLINE ? error : error === SAVE_OFFLINE ? "Your saved look hasn’t changed. Reconnect and try again." : `${error} Your saved look hasn’t changed.`}
             />
             <View style={styles.failedActions}>
               <Button label="Try again" icon="retry" onPress={() => void save()} loading={saving} style={styles.action} />
@@ -262,7 +279,7 @@ export function CustomizeScreen() {
           options={[
             // A dot marks a section with an unsaved choice.
             { value: "appearance", label: "Appearance", marked: characterChanged },
-            { value: "equipment", label: "Equipment", marked: itemsChanged || petChanged },
+            { value: "equipment", label: "Equipment", marked: itemsChanged || petChanged || flagChanged },
             ...(economy.progression ? [{ value: "backdrops" as const, label: "Backdrops" }] : []),
           ]}
         />
@@ -343,9 +360,17 @@ export function CustomizeScreen() {
                 options={[
                   ...slots.map((value) => ({ value, label: value === "outfit" ? "Shirt" : SLOT_LABELS[value], marked: preview[value] !== saved[value] })),
                   ...(unicorn ? [{ value: "pet" as const, label: "Pet", marked: petChanged }] : []),
+                  ...(economy.hasFlags ? [{ value: "flag" as const, label: "Flag", marked: flagChanged }] : []),
                 ]}
               />
-              {slot === "pet" && unicorn ? (
+              {slot === "flag" ? (
+                <FlagSection shown={shownFlag} saved={savedFlag} onShow={(id) => {
+                  if (id !== shownFlag) audio.play("new-color");
+                  setError(null);
+                  setJustSaved(false);
+                  setFlagChoice(id);
+                }} />
+              ) : slot === "pet" && unicorn ? (
                 // "No pet" and the unicorn on the equipment tiles, then what it does.
                 <Appear style={[styles.items, styles.petRow]}>
                   <ItemTile testID="pet-none" name="No pet" chosen={shownPet === null} onPress={() => choosePet(null)}
@@ -401,6 +426,7 @@ export function CustomizeScreen() {
               ) : null}
             </>
           )}
+          {section === "equipment" && slot === "flag" ? <FlagInTent flag={shownFlag} headerEnd={144} /> : null}
           {inTent && economy.state ? (
             <Tap testID="turn-around" press="control" accessibilityRole="button" accessibilityLabel="Turn around"
               onPress={() => {
@@ -505,6 +531,7 @@ const CHOICE_SOUNDS: Record<keyof Character, SoundId> = {
   base: "new-body", hair: "new-hair", facialHair: "new-hair",
   skin: "new-color", hairColour: "new-color", eyes: "new-color", face: "new-color", detail: "new-color",
 };
+const FLAG_OFFLINE = "Your flag hasn’t changed. Reconnect and try again.";
 const PET_OFFLINE = "Your unicorn’s place hasn’t changed. Reconnect and try again.";
 const PET_CONFLICT = "Your pet was changed on another phone. Try again to use this choice.";
 const SAVE_OFFLINE = "Couldn't save. Check your connection and try again.";

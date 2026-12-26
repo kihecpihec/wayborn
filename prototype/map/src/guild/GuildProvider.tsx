@@ -13,10 +13,13 @@ import { useWalkSession } from "../WalkSession";
 import type { GuildMapLayer } from "../territory/overlay";
 import { loadGuildGround, type GuildGround } from "./territory";
 import { guildApi, type GuildApi } from "./api";
-import type { GuildState, GuildView } from "./types";
+import { loadGuildPicture } from "./mapApi";
+import type { GuildPicture, GuildState, GuildView } from "./types";
 
 type Value = {
   api: GuildApi;
+  /** The map in the hall: the ground of every member, drawn by the server. Loaded with the own guild. */
+  picture: ReturnType<typeof useLoad<GuildPicture>>;
   /** Who holds revealed guild ground on this phone's map (M7 map layer); null outside a guild. */
   ground: ReturnType<typeof useLoad<GuildGround>>;
   mapLayer: GuildMapLayer | null;
@@ -63,15 +66,26 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     `${state?.guild?.areaM2 ?? 0}:${state?.guild?.members ?? 0}:${state?.role ?? ""}`,
   );
 
+  const { flag } = useEconomy();
+  const picture = useLoad<GuildPicture>(
+    () => (shown ? loadGuildPicture(accountId) : Promise.resolve(null)),
+    `${accountId}:${shown}`,
+    `${state?.guild?.areaM2 ?? 0}:${capturedGround}:${flag ?? ""}`,
+  );
+
   const { reload: reloadOwn } = own;
+  const { reload: reloadPicture } = picture;
   useEffect(() => {
     const sub = AppState.addEventListener("change", (s) => {
       if (s !== "active") return;
       void refresh();
-      if (shown) void reloadOwn();
+      if (shown) {
+        void reloadOwn();
+        void reloadPicture();
+      }
     });
     return () => sub.remove();
-  }, [refresh, reloadOwn, shown]);
+  }, [refresh, reloadOwn, reloadPicture, shown]);
 
   const { specialization, loaded } = useSpecialization();
   const sent = useRef<string | null>(null);
@@ -86,7 +100,7 @@ export function GuildProvider({ children }: { children: ReactNode }) {
     });
   }, [api, loaded, refresh, specialization, state]);
 
-  const value = {api, state, status, refresh, mapLayer, ground, own, wantOwn};
+  const value = {api, state, status, refresh, mapLayer, ground, picture, own, wantOwn};
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
@@ -102,17 +116,20 @@ export function useGuild(): Value {
  * what they wear now (TEAM-22); the last answer stays on screen meanwhile.
  */
 export function useOwnGuild() {
-  const { own, wantOwn, refresh } = useGuild();
+  const { own, wantOwn, refresh, picture } = useGuild();
   useEffect(wantOwn, [wantOwn]);
   const { reload } = own;
+  const { reload: redraw } = picture;
   const answered = useRef(false);
   useEffect(() => {
     answered.current = own.data !== null;
   }, [own.data]);
   useFocusEffect(useCallback(() => {
     // The first visit loads it by itself.
-    if (answered.current) void reload();
-  }, [reload]));
+    if (!answered.current) return;
+    void reload();
+    void redraw();
+  }, [reload, redraw]));
   const changed = useCallback(async () => {
     await Promise.all([reload(), refresh()]);
   }, [reload, refresh]);

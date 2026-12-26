@@ -145,6 +145,11 @@ Contract changes in this round:
 - `territory_view` also returns `owners`: display name to worn items and character, for the cells on the page only. No ids or timestamps.
 - New migration `202612130001_personalization.sql`; `202612120001_economy.sql` was edited in place (never deployed): goal metrics `effort_distance` and `effort_places`, grace 24 h.
 
+Change 0071 (26 December 2026), migration `202701120002_flags.sql`:
+
+- `flag_save(p_flag text)` → `{status:"ok", flag}` or `{status:"invalid_request"}`. One of `green, turquoise, gold, pink, purple, white`, all free.
+- `economy_state()` also returns `flag` (null without a choice), and `territory_view().owners` holds it with each look. An app without `flag` in the answer shows no Flag tab.
+
 ## Not built
 
 Chests, paid currency, trading, gifting, season rewards (M8), guild goals (M7), shop rotation or limited items,

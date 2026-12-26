@@ -15,6 +15,6 @@ export function walkSound(before: Session, after: Session, finishing: boolean): 
   return after.phase === "paused" && !finishing ? "pause" : null;
 }
 
-/** A new loop of this adventure, found from a reading that has just arrived. */
-export const loopSound = (before: number, loops: number, readAt: number, now: number): SoundId | null =>
-  loops > before && now - readAt < FRESH_MS ? "loop-closed" : null;
+/** More cells captured than before, by a reading that has just arrived. */
+export const loopSound = (before: number, cells: number, readAt: number, now: number): SoundId | null =>
+  cells > before && now - readAt < FRESH_MS ? "loop-closed" : null;

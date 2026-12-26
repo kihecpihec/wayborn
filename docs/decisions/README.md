@@ -634,6 +634,20 @@ moving is the usual reason a loop fails, and the 25 m of the first amendment can
    queued walk keeps its id, every capture is evaluated with the current rules, and confirmed captures are not re-evaluated.
    Migration `202701090001_capture_rules_v3.sql` first, then the function, then the app.
 
+#### D22 amendment 4: captured ground stays captured (26 December 2026)
+
+Status: **accepted on 26 December 2026 by Ismar** with the frames for [certain captures](next.md#26-december-2026--certain-captures-and-your-own-color).
+Contract change record: `docs/specifications/changes/0071-certain-captures-and-colors.json`.
+
+Evidence: a loop was read from the finished drawing of the whole track. Walking on through or along a closed loop could split
+or fill it, so ground that was shown as captured disappeared again. In simulated street walks this happened about once in five.
+
+1. **What a loop captured stays captured** for the rest of the adventure. Size limits, joins, XP and the cooldown are unchanged.
+2. The phone and the server read the track the same way, reading by reading, so the number shown on the way is the number granted.
+3. **The rules id becomes `capture-rules-v4`** under the same terms: v1 to v3 stay accepted, every capture is evaluated with the
+   current rules, and confirmed captures are not re-evaluated. Migration `202701120001_capture_rules_v4.sql` first, then the
+   function `expeditions`, then the app.
+
 ### D23 accepted: M5 economy `economy-v1`
 
 Status: **accepted on 12 December 2026 by Ismar**, with the adjustments below. First proposed on 10 December 2026. The
@@ -692,6 +706,12 @@ COS-01b, COS-08, MAP-25, MAP-25b, ART-01). Hanan has not reviewed it yet.
 D15 point 4 and the D04 row show a territory owner's display name only inside the viewer's revealed map. From
 12 December 2026 the owner's current appearance is shown with it, under the same rule (see D24 point 5). Spec changes:
 TERRITORY rule 2 and TERRITORY-03, PRIVACY rule 2 and PRIVACY-03.
+
+### D15 amendment (26 December 2026): a color of your own, and the guild's map
+
+Accepted by Ismar ([decision](next.md#26-december-2026--certain-captures-and-your-own-color)). The owner's chosen color is shown with
+their appearance, under the same rule. One exception to "only inside the revealed map": the guild's map in the hall shows the
+ground of every member, as a picture without places (D26 points 6 and 12).
 
 ## D25 record: M6 friends, sharing and notifications (accepted with amendments 13 December 2026)
 
@@ -788,7 +808,9 @@ reviews the contribution and competition-snapshot semantics before M8 scoring bu
 6. **Visibility.** Roster, roles, contributions, requests and guild ground are members-only. Others see name, emblem,
    description, joining policy, leader, member count, held area and the mix of badges. Guild ground is returned only
    where the viewer has already revealed the map (D15), and never as coordinates, routes or live positions. A removed or
-   departed member loses all of it at once.
+   departed member loses all of it at once. **Amended 26 December 2026:** the map on the hall's wall and the Guild territory
+   page show the ground of every member in their own color, also where the viewer has never been. The server draws it, so the
+   phone receives squares and names but no place ([decision](next.md#26-december-2026--certain-captures-and-your-own-color)).
 7. **History.** Joins, leaves, removals and role changes are logged. A roster snapshot (for M8 event start) is
    immutable and holds roster and areas at that moment; later membership changes never rewrite it.
 8. **Safety.** Blocking applies as in M6 (no requests, invitations or visibility across a block). Players report a guild
@@ -806,7 +828,8 @@ reviews the contribution and competition-snapshot semantics before M8 scoring bu
 12. **Map layer (amendment).** An optional layer (Settings > Map & display > Guild territory, on by default, per device)
    draws the viewer's guild ground in one guild colour (blue). Owners keep their own names, portraits and shapes; the
    viewer's own ground keeps its green fill with a guild-coloured edge. Only ground inside the viewer's revealed map is
-   ever drawn, and individual ownership remains the source of truth. Until M8, "Your share" replaces weekly standings.
+   ever drawn, and individual ownership remains the source of truth. **Since 26 December 2026** everyone's ground, the
+   viewer's included, has the color its owner chose; the guild keeps the blue edge. Until M8, "Your share" replaces weekly standings.
 
 Not decided and not built: competitions, standings and rewards (M8), custom emblems, guild chat, rename, inactivity
 rules and automatic succession.

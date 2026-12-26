@@ -1,8 +1,9 @@
 import { loadGuildGround } from "./guild/territory.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cellToLatLng, gridDisk, gridRingUnsafe, latLngToCell } from "h3-js";
-import { contributionShares, createMessage, guildEventText, joinMessage, nameProblem, waitText, zoneCount, zonesText } from "./guild/model.ts";
+import { gridRingUnsafe, latLngToCell } from "h3-js";
+import { contributionShares, createMessage, groundLabel, guildEventText, joinMessage, nameProblem, waitText } from "./guild/model.ts";
+import { guildPictures } from "./guild/mapPicture.ts";
 
 // Expected values are written out from D26, not computed with the functions under test.
 
@@ -35,19 +36,32 @@ test("contribution bars are relative to the largest member and empty when nobody
   assert.deepEqual(contributionShares([]), []);
 });
 
-test("zones count patches of cells that share an edge", () => {
-  const start = latLngToCell(46.05, 14.5, 11);
-  const ring = gridRingUnsafe(start, 1);
-  // Three edge-adjacent cells form one zone.
-  assert.equal(zoneCount([start, ring[0], ring[1]]), 1);
-  // A cell five rings away is a second zone.
-  const far = gridRingUnsafe(start, 5)[0];
-  assert.equal(zoneCount([start, ring[0], far]), 2);
-  assert.equal(zoneCount([]), 0);
-  assert.equal(zoneCount([start, start]), 1, "duplicates do not make zones");
-  assert.equal(zonesText(1), "1 zone held now");
-  assert.equal(zonesText(3), "3 zones held now");
-  assert.ok(gridDisk(start, 1).length === 7 && cellToLatLng(start).length === 2);
+test("the guild's map in words names every member who holds ground", () => {
+  const picture = { wall: [], table: [], members: [{ name: "Trailkeeper", you: true, areaM2: 4300, flag: null }, { name: "Maja", you: false, areaM2: 2150, flag: "pink" }] };
+  assert.equal(groundLabel("Heron", picture), "Map of Heron’s ground. You: 2 cells, Maja: 1 cell");
+});
+
+test("the guild's map gives every owner their squares, keeps far ground in the picture and never repeats a place", () => {
+  const near = latLngToCell(46.05, 14.5, 11), far = latLngToCell(46.55, 15.64, 11);
+  const mine = [near, ...gridRingUnsafe(near, 1)], mates = gridRingUnsafe(near, 2), abroad = [far, ...gridRingUnsafe(far, 1)];
+  const { wall, table } = guildPictures([mine, mates, abroad]);
+  assert.deepEqual([wall.length, wall[0].length, table.length, table[0].length], [30, 48, 60, 96]);
+  for (const picture of [wall, table]) {
+    const squares = (key: string) => picture.join("").split(key).length - 1;
+    // Twelve places against seven, and seven of the same size 100 km away: one scale for all.
+    assert.ok(Math.abs(squares("B") / squares("A") - 12 / 7) < 0.35, `${squares("B")} to ${squares("A")}`);
+    assert.ok(Math.abs(squares("C") / squares("A") - 1) < 0.25, `${squares("C")} to ${squares("A")}`);
+    assert.ok(picture.every((row) => row.startsWith(".") && row.endsWith(".")), "a free border");
+    // The owner of the middle is surrounded by the ring.
+    const middle = picture.find((row) => row.includes("A") && row.includes("B"))!;
+    assert.match(middle, /B+A+B+/);
+  }
+  assert.deepEqual(guildPictures([[...mine].reverse(), mates, abroad]), { wall, table }, "the same ground gives the same picture");
+  assert.deepEqual(guildPictures([]), { wall: [], table: [] });
+  // One place alone, and hundreds of places all over a country.
+  assert.match(guildPictures([[near]]).wall.join(""), /A/);
+  const scattered = Array.from({ length: 900 }, (_, i) => latLngToCell(45 + (i % 30) * 0.1, 13 + Math.floor(i / 30) * 0.1, 11));
+  assert.ok(guildPictures([scattered]).wall.join("").replaceAll(".", "").length > 20);
 });
 
 test("inbox copy names the guild, never a place, and follows the state of the invitation", () => {

@@ -478,6 +478,46 @@ describe("territory and contribution", () => {
     assert.equal((await rpc(l2.client, "guild_view", { p_guild: g2.id })).guild.areaM2, 2 * 2150);
   });
 
+  test("TEAM-23 the guild's map holds the ground of every member in their color, drawn without saying where it is", async () => {
+    const [lead, mate, blocked, outsider] = [await player(), await player(), await player(), await player()];
+    const g = await makeGuild(lead);
+    for (const p of [mate, blocked]) await join(g.id, lead, p);
+    await capture(lead, take(2));
+    await capture(mate, take(4));
+    await capture(blocked, take(3));
+    await capture(outsider, take(5));
+    assert.equal((await rpc(mate.client, "flag_save", { p_flag: "pink" })).status, "ok");
+    assert.equal((await rpc(blocked.client, "flag_save", { p_flag: "gold" })).status, "ok");
+    assert.equal((await rpc(lead.client, "player_block", { p_name: blocked.name })).status, "ok");
+    const map = async (p?: Player) => {
+      const token = p ? (await p.client.auth.getSession()).data.session!.access_token : "nobody";
+      const response = await fetch(`${url}/functions/v1/guild-map`, { method: "POST", headers: { Authorization: `Bearer ${token}`, apikey: status.PUBLISHABLE_KEY } });
+      return { status: response.status, text: await response.text() };
+    };
+    const answer = await map(lead);
+    assert.equal(answer.status, 200, answer.text);
+    const { members, wall, table } = JSON.parse(answer.text);
+    // Most ground first. The leader never went where the others hold theirs. No color across a block.
+    assert.deepEqual(members, [
+      { name: mate.name, you: false, areaM2: 4 * 2150, flag: "pink" },
+      { name: blocked.name, you: false, areaM2: 3 * 2150, flag: null },
+      { name: lead.name, you: true, areaM2: 2 * 2150, flag: null },
+    ]);
+    assert.deepEqual([wall.length, wall[0].length, table.length, table[0].length], [30, 48, 60, 96]);
+    for (const picture of [wall, table]) assert.deepEqual([...new Set(picture.join(""))].sort(), [".", "A", "B", "C"], "ground of all three, and of nobody else");
+    // Neither a place nor an account.
+    assert.doesNotMatch(answer.text, /8b[0-9a-f]{13}|[0-9a-f]{8}-[0-9a-f]{4}-/);
+    assert.ok(!answer.text.includes(outsider.name));
+    assert.equal((await map()).status, 401);
+    assert.deepEqual(JSON.parse((await map(outsider)).text), { status: "not_member" });
+    // The exact places are for the service only.
+    assert.ok((await lead.client.rpc("guild_map_ground", { p_user: lead.id })).error);
+    // Whoever leaves takes their ground along and sees none of it any more.
+    assert.equal((await rpc(mate.client, "guild_leave")).status, "ok");
+    assert.deepEqual(JSON.parse((await map(mate)).text), { status: "not_member" });
+    assert.deepEqual(JSON.parse((await map(lead)).text).members.map((m: Result) => m.name), [blocked.name, lead.name]);
+  });
+
   test("a non-member sees the public summary only, with no cells, roster or requests", async () => {
     const lead = await player();
     const m = await player();

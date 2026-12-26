@@ -8,6 +8,7 @@ import { bridgeWalkDatabase } from './sqliteBridge';
 // The guild layer on the real Map: backend → sync → local storage → map state → renderer, with the app's own fog.
 // Nothing is injected into the map. The web build gets a real SQLite through the WalkDatabase test seam.
 const admin = createClient(process.env.EXPO_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+if (process.env.CAPTURE_SHOTS) test.use({ deviceScaleFactor: 2 });
 const PREVIEW = { lat: 46.0514, lng: 14.506 }; // the Map's default position when there is no fix
 
 async function named(label: string) {
@@ -117,4 +118,61 @@ test('TEAM-17: the guild layer marks guild ground only, inside the revealed map'
   expect(framed.guilds).toEqual([mate.name, 'You'].sort());
   await page.getByTestId('map-recenter').click();
   await expect.poll(async () => Math.abs(((await view(page))?.centre.lng ?? 0) - PREVIEW.lng), { timeout: 10_000 }).toBeLessThan(0.02);
+});
+
+test('TEAM-23, TERRITORY-05: the hall shows the ground of every member in their own color, also unexplored, and no phone learns where it is', async ({ page }) => {
+  test.setTimeout(120_000);
+  const shots = process.env.CAPTURE_SHOTS;
+  await bridgeWalkDatabase(page);
+  await stubGps(page, 'forbid');
+  const { email } = await register(page);
+  const viewer = (await admin.auth.admin.listUsers({ perPage: 1000 })).data.users.find((u) => u.email === email)!;
+  expect((await admin.from('profiles').update({ display_name: 'Trail' + Math.random().toString(36).slice(2, 5) }).eq('id', viewer.id)).error).toBeNull();
+  const maja = await named('Maja'), luka = await named('Luka'), ana = await named('Ana'), rival = await named('Rival');
+  const at = (lat: number, lng: number, rings: number) => gridDisk(latLngToCell(lat, lng, 11), rings);
+  const taken = new Set<string>();
+  const free = (cells: string[]) => cells.filter((cell) => !taken.has(cell) && taken.add(cell));
+  const ground = {
+    // Ana's is 60 km away; the viewer has explored only their own and the rival's.
+    [viewer.id]: free(at(46.0514, 14.506, 3)), [maja.id]: free([...at(46.0535, 14.512, 4), ...at(46.049, 14.5, 1)]),
+    [luka.id]: free(at(46.0482, 14.511, 3)), [ana.id]: free(at(46.4, 15.1, 3)), [rival.id]: free(at(46.056, 14.505, 2)),
+  };
+  for (const [id, cells] of Object.entries(ground)) await capture(id, cells, id === viewer.id ? [...cells, ...ground[rival.id]] : []);
+  const wear = (id: string, flag: string | null) => admin.from('appearance').upsert({ user_id: id, head: 'gold_cap', outfit: 'trail_jacket', pack: 'daypack', updated_at: Date.now(), flag });
+  for (const [id, flag] of [[maja.id, 'pink'], [luka.id, 'gold'], [ana.id, null], [rival.id, 'turquoise'], [viewer.id, 'purple']] as const) expect((await wear(id, flag)).error).toBeNull();
+  const { data: g } = await admin.from('guilds').insert({ name: 'Flags' + Math.random().toString(36).slice(2, 5), name_key: crypto.randomUUID(), emblem: 'heron', description: '', join_policy: 'request' }).select('id, name').single();
+  for (const [id, role] of [[maja.id, 'leader'], [viewer.id, 'member'], [luka.id, 'member'], [ana.id, 'member']] as const)
+    expect((await admin.from('guild_members').insert({ user_id: id, guild_id: g!.id, role, specialization: 'walker' })).error).toBeNull();
+
+  const answers: string[] = [];
+  page.on('response', async (response) => { if (response.url().endsWith('/functions/v1/guild-map') && response.request().method() === 'POST') answers.push(await response.text()); });
+  await page.goto('/guild');
+  const cells = (id: string) => `${ground[id].length} cells`;
+  const words = `Map of ${g!.name}’s ground. ${maja.name}: ${cells(maja.id)}, `;
+  const wall = page.getByTestId('guild-ground').filter({ visible: true });
+  await expect(wall).toHaveAccessibleName(new RegExp(`^${words}`), { timeout: 30_000 });
+  for (const part of [`You: ${cells(viewer.id)}`, `${luka.name}: ${cells(luka.id)}`, `${ana.name}: ${cells(ana.id)}`]) expect(await wall.getAttribute('aria-label')).toContain(part);
+  expect(await wall.getAttribute('aria-label')).not.toContain(rival.name);
+  // The map draws itself in when its ground is new.
+  if (shots) { await page.waitForTimeout(4000); await page.screenshot({ path: `${shots}/hall.png` }); }
+  // Squares and names only: no place, no coordinate and no account.
+  const answer = JSON.parse(answers.at(-1)!);
+  expect(Object.keys(answer).sort()).toEqual(['members', 'status', 'table', 'wall']);
+  for (const member of answer.members) expect(Object.keys(member).sort()).toEqual(['areaM2', 'flag', 'name', 'you']);
+  for (const row of [...answer.wall, ...answer.table]) expect(row).toMatch(/^[A-D.]+$/);
+
+  await page.getByTestId('guild-territory').filter({ visible: true }).click();
+  const colors = page.getByTestId('guild-ground-colors').filter({ visible: true });
+  for (const name of ['You', maja.name, luka.name, ana.name]) await expect(colors.getByText(name, { exact: true })).toBeVisible();
+  await page.waitForTimeout(700);
+  if (shots) await page.screenshot({ path: `${shots}/table.png` });
+
+  // The World Map keeps to explored ground: Maja, Luka and Ana hold none of it there. Everyone's color is the one they chose.
+  await page.getByTestId('guild-show-on-map').click();
+  await expect.poll(async () => (await view(page))?.owners.length, { timeout: 30_000 }).toBe(2);
+  expect((await view(page))!.owners).toEqual([rival.name, 'You'].sort());
+  const colours = await page.frameLocator('iframe[title="Wayborn map"]').locator('body').evaluate(() => (window as unknown as { wbTerritory: { colours(): [string, string][] } }).wbTerritory.colours());
+  expect(Object.fromEntries(colours)).toEqual({ You: '#a66bff', [rival.name]: '#22c7d6' });
+  await page.waitForTimeout(1200);
+  if (shots) await page.screenshot({ path: `${shots}/map.png` });
 });

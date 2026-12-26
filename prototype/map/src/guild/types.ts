@@ -51,6 +51,12 @@ export type StaffView =
 export type GuildCell = [string, string, boolean];
 export type GuildTerritory = { status: "ok"; cells: GuildCell[]; next: string | null; totalM2: number } | { status: "not_member" };
 
+/**
+ * The map in the hall: the ground of every member who holds any, also where the player hasn't been. Rows of squares; "A" is the
+ * first member, "." nobody. No cells and no coordinates. `flag` is null without a choice and across a block.
+ */
+export type GuildPicture = { members: { name: string; you: boolean; areaM2: number; flag: string | null }[]; wall: string[]; table: string[] };
+
 export type CreateStatus = "ok" | "invalid" | "taken" | "in_guild" | "wait" | "no_display_name";
 export type JoinStatus = "joined" | "requested" | "not_found" | "in_guild" | "wait" | "full" | "no_display_name" | "request_limit" | "guild_busy";
 export type Sort = "near" | "active" | "new";

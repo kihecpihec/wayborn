@@ -1,7 +1,7 @@
 // GPS-18..20 and CAPTURE-16, GPS continuity end to end: synthetic readings (invented places, one per second) go through the app's
 // real session, are recorded as the phone records them, and are then judged as the server judges them.
 import assert from "node:assert/strict";
-import { latLngToCell } from "h3-js";
+import { cellsToMultiPolygon, latLngToCell } from "h3-js";
 import type { ActivityMode, Sample } from "../src/contracts/expedition.ts";
 import { canonicalFix, type RecordedFix } from "../src/discovery.ts";
 import { createWalkDispatcher, idleWalk } from "../src/adventure/foregroundWalk.ts";
@@ -26,7 +26,7 @@ function adventure(mode: ActivityMode = "walk") {
   const dispatch = createWalkDispatcher((next) => { state = next; }, (previous, next) => {
     if (next.lastSample && next.lastSample !== previous.lastSample) {
       samples.push(next.lastSample);
-      loops = preview.add(next.lastSample, mode).loops.length;
+      loops = cellsToMultiPolygon([...preview.add(next.lastSample, mode).cells]).length;
     }
   });
   dispatch({ type: "start", mode });

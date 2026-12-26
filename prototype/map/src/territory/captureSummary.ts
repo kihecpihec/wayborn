@@ -15,13 +15,32 @@ export type CaptureLine = {
   cells?: number;
 };
 
+/** What a loop that just closed gave the player, and the whole adventure so far (design/places map 36, 38). */
+export type CaptureMoment = { title: string; body: string };
+export function captureMoment(input: {
+  gained: readonly string[]; captured: readonly string[]; territory: readonly TerritoryCell[]; mates?: ReadonlySet<string>; outing: string;
+}): CaptureMoment {
+  const { territory, mates } = input;
+  const taken = estimatedTaken(input.gained, territory, mates).length;
+  const total = estimatedTaken(input.captured, territory, mates).length;
+  if (!taken) {
+    const protectedGround = estimatedTaken(input.gained, territory).length > 0;
+    return protectedGround
+      ? { title: "Guild ground protected", body: "Your guildmates keep their ground." }
+      : { title: "Already yours!", body: "You hold all the ground in this loop." };
+  }
+  return taken === total
+    ? { title: `Captured! ${formatCells(taken)}`, body: `${taken === 1 ? "It counts" : "They count"} when you finish your ${input.outing}.` }
+    : { title: `${taken.toLocaleString("en")} more ${taken === 1 ? "cell" : "cells"}!`, body: `You have ${total.toLocaleString("en")} on this ${input.outing}.` };
+}
+
 const mineOf = (territory: readonly TerritoryCell[]) =>
   new Set(territory.filter(([, , mine]) => mine).map(([cell]) => cell));
 
-/** Cells of a stored adventure's loops that the player does not hold yet. */
-export function estimatedTaken(cells: readonly string[], territory: readonly TerritoryCell[]): string[] {
-  const mine = mineOf(territory);
-  return cells.filter((cell) => !mine.has(cell));
+/** Cells of an adventure's loops that would change hands: not what the player holds already, nor what a guildmate does (CLAIM-07). */
+export function estimatedTaken(cells: readonly string[], territory: readonly TerritoryCell[], mates?: ReadonlySet<string>): string[] {
+  const kept = new Set(territory.filter(([, name, mine]) => mine || mates?.has(name)).map(([cell]) => cell));
+  return cells.filter((cell) => !kept.has(cell));
 }
 
 /** Said when nothing about a waiting capture needs explaining. */
@@ -39,11 +58,14 @@ function refused(rejected: Record<string, number>): string | null {
 export function pendingCaptureLine(
   capture: { cells: readonly string[]; rejected: Record<string, number> },
   territory: readonly TerritoryCell[],
+  mates?: ReadonlySet<string>,
 ): CaptureLine {
   const reason = refused(capture.rejected);
   if (!capture.cells.length)
     return { headline: "No ground captured", detail: reason ?? "Close a loop to capture.", xp: 0 };
-  const taken = estimatedTaken(capture.cells, territory);
+  const taken = estimatedTaken(capture.cells, territory, mates);
+  if (!taken.length && estimatedTaken(capture.cells, territory).length)
+    return { headline: "Guild ground protected", detail: reason ?? "Your guildmates keep their ground.", xp: 0 };
   if (!taken.length) return { headline: "No new ground captured", detail: reason ?? "You already hold it.", xp: 0 };
   return {
     headline: `${formatCells(taken.length)} captured`,

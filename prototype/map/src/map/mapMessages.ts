@@ -6,6 +6,7 @@ import type { Coordinate } from "../geo";
 import { TROT, petUri, type PetId } from "../pets/art.ts";
 import { REST_ART, restBeats } from "../pets/idle.ts";
 import type { DiscoveryOverlay } from "../discovery.ts";
+import type { GroundColour } from "../territory/flags.ts";
 import type { TerritoryOverlay } from "../territory/overlay.ts";
 
 export type MapProps = {
@@ -34,8 +35,12 @@ export type MapProps = {
   discovery?: DiscoveryOverlay;
   /** Current territory inside the revealed map, with owner tags. */
   territory?: TerritoryOverlay;
-  /** The adventure's pending capture: closed loops and the start of a path that can still close. */
-  capture?: CaptureMarks;
+  /** Captured ground that the server hasn't confirmed yet. */
+  capture?: CaptureMarks | null;
+  /** Where the track can still close a loop. */
+  loopStart?: Coordinate | null;
+  /** The player's own color, for ground their unicorn just brought home. */
+  colour?: GroundColour;
   onTerritoryPress?: (owner: { name: string; mine: boolean }) => void;
   /** The basemap's state: the Map says "Map unavailable" in its own sheet (design/journeys M05). */
   onTilesChange?: (state: TilesState) => void;
@@ -91,7 +96,18 @@ export type PetTrail = {
   lively: boolean;
 };
 
-export type CaptureMarks = { loops: Coordinate[][]; start: Coordinate | null };
+type Ring = [number, number][];
+/** Ground captured by this adventure and by others that wait for the server (design/places map 36 to 38). */
+export type CaptureMarks = {
+  colour: GroundColour;
+  /** Outlines: polygons of rings, the first of each the outer edge. */
+  shapes: Ring[][];
+  cells: Ring[];
+  /** The loop that just closed: its cells fill one after another from where it closed. `id` makes sure it happens once. */
+  fresh: { id: number; cells: Ring[]; from: [number, number] } | null;
+  /** The small flag stands in the middle of the last loop. */
+  flag: { uri: string; at: [number, number] } | null;
+};
 
 /** A message from the map document. Anything else is ignored. */
 export function territoryPress(data: unknown): { name: string; mine: boolean } | null {

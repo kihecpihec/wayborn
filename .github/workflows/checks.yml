@@ -56,6 +56,7 @@ jobs:
         run: |
           npx --yes deno@2.1.4 check --config supabase/functions/expeditions/deno.json supabase/functions/expeditions/index.ts
           npx --yes deno@2.1.4 check --config supabase/functions/pets/deno.json supabase/functions/pets/index.ts
+          npx --yes deno@2.1.4 check --config supabase/functions/guild-map/deno.json supabase/functions/guild-map/index.ts
       - run: npm run build:web
   # The acceptance scenarios, split over jobs with a backend each (prototype/map/acceptance/parts.ts).
   # src/acceptanceParts.test.ts checks that these parts leave nothing out.

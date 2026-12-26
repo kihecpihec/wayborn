@@ -1,0 +1,52 @@
+{
+  "changes": [
+    {
+      "feature": "FOG",
+      "before": "b0656c6fa30a996d0cc9844fbbfedb2ed25e762a55c3b2c1939e44e99521adb7",
+      "after": "97442a8502e9e17cf5b0793b0a3a0dfb0f145d4eaee704b3ad16b5b0410a74cb",
+      "rationale": "Ismar, 26 December 2026: \"i didn't know i really captured everything until i finished the walk, we need to fix that and make a way that players are certain they have made a capture, and also add that you can customize which color your captures are\", then on frames 36 to 43: \"i agree with all your choices\".",
+      "impact": "A sentence on what is drawn over revealed ground. Discovery still never gets a fill.",
+      "review": "Hanan: none beyond CAPTURE."
+    },
+    {
+      "feature": "CAPTURE",
+      "before": "147cc27a124f3b3e23e410828e2e055a6728ea95ced92f220e04f1f330afc99b",
+      "after": "d8d0a8799c8c37dccaa0a8474fbe5363f1696783b37bc7b730caef598eb7ed1b",
+      "rationale": "Ismar, 26 December 2026: \"i didn't know i really captured everything until i finished the walk, we need to fix that and make a way that players are certain they have made a capture, and also add that you can customize which color your captures are\", then on frames 36 to 43: \"i agree with all your choices\".",
+      "impact": "Two rules and CAPTURE-21 and CAPTURE-22 added. CAPTURE-19 also covers v3. The rules id becomes capture-rules-v4: in simulated street walks about one in five lost ground again that a closed loop had captured, because only the finished drawing was read. Size limits, joins, XP and cooldowns are unchanged. The server and database accept v1 to v4; confirmed captures are not re-evaluated.",
+      "review": "Hanan: review that captured ground may no longer be lost by walking on, and that phone and server agree (8,157 simulated walks, none differed)."
+    },
+    {
+      "feature": "PRIVACY",
+      "before": "93ed670bec4a8080dffefa0f3f5261874975797a48a0e4faf8c3db03e4f1f01e",
+      "after": "e0dc511e6368b2c560642653709e5148960d82a2f6a1112a268a724f947d0155",
+      "rationale": "Ismar, 26 December 2026, on the guild's map: \"it should show colors of all the captured areas of the members of the guild even if you haven't discovered some parts\".",
+      "impact": "Names the guild's map as the one exception to revealed-only territory. No scenario changed.",
+      "review": "Hanan: same question as TEAM."
+    },
+    {
+      "feature": "TEAM",
+      "before": "7bebf7ab28031bc646c22b08363250484ac53c245e3fd9674a376cc0006b87f1",
+      "after": "d86e503140c1306b967bee0fa3dccf41f5d56600906349b8db0baa87de38ddc4",
+      "rationale": "Ismar, 26 December 2026, on the guild's map: \"it should show colors of all the captured areas of the members of the guild even if you haven't discovered some parts\".",
+      "impact": "One rule and TEAM-23 added; the rule on guild ground and the one on the map layer changed. guild_territory still returns explored ground only. A new Edge function guild-map draws the picture; guild_map_ground, which holds the cells, is for the service only.",
+      "review": "Hanan: review that the picture gives no place away. A member can see how much ground another holds and its shape, not where it is."
+    },
+    {
+      "feature": "TERRITORY",
+      "before": "7728e8e43e7326873ac2f921625868facb78f9676024fff3f00ba4544b9be413",
+      "after": "f4c1af39e0c00fc761a4d0ee2c6a306bb7a4258de9e510f83e7ae32436194d9f",
+      "rationale": "Ismar, 26 December 2026: \"i didn't know i really captured everything until i finished the walk, we need to fix that and make a way that players are certain they have made a capture, and also add that you can customize which color your captures are\", then on frames 36 to 43: \"i agree with all your choices\".",
+      "impact": "One rule, TERRITORY-04 and TERRITORY-05 added. A nullable column on the appearance, flag_save, and flag in economy_state and in the look other players receive. Older apps ignore it and keep green and red.",
+      "review": "Hanan: review the six colors on the map, white on pale streets above all, and that a rival may now have the same color as you, so the name tag tells them apart."
+    },
+    {
+      "feature": "TERRITORY_STYLE",
+      "before": "e627de1750edc6ebeb0124e46ea3a4e22f8b3fc5885573f85ec77ae5c1b15f21",
+      "after": "6fcf97c1997eab833cc91c8148cf19edc910e05baf625042ba4360507ff89bfe",
+      "rationale": "Ismar, 26 December 2026: \"i didn't know i really captured everything until i finished the walk, we need to fix that and make a way that players are certain they have made a capture, and also add that you can customize which color your captures are\", then on frames 36 to 43: \"i agree with all your choices\".",
+      "impact": "Planning only: own ground is no longer always green, so later styles build on the flag color.",
+      "review": "Hanan: none; TERRITORY_STYLE stays unapproved."
+    }
+  ]
+}

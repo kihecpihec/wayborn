@@ -7,10 +7,11 @@ import { at } from "../places/Camp";
 import { pixelated } from "../places/Paper";
 import { useSceneScale, type PlaceArt } from "../places/PlaceScreen";
 import { Piece, Standing, useBeat, useSceneMoves } from "../places/Standing";
-import { zoneBlocks } from "../territory/overlay";
+import { groundColour } from "../territory/flags";
 import { places, useReduceMotion } from "../ui";
 import { HALL_PLACES, WALK_BEATS, groundPixels, hallMembers, mapDrawn, restAt, walkIn } from "./hall";
-import type { EmblemId, RosterEntry } from "./types";
+import { OWNER_KEYS } from "./mapPicture";
+import type { EmblemId, GuildPicture, RosterEntry } from "./types";
 
 const halls: Record<EmblemId, ImageSourcePropType> = {
   heron: require("../../assets/places/guild/hall-heron.png"),
@@ -57,16 +58,27 @@ export const UNDER = { hall: 492, street: 368, door: 344, table: 372, workshop: 
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as unknown as Rgb;
 
-/** The guild's revealed ground, drawn on a map in the guild's colour. `shown` is how much of it is there, from the top. */
-function Ground({ cells, emblem, box, grid, block, shown = 1 }: {
-  cells: readonly string[]; emblem: EmblemId; box: readonly [number, number, number, number]; grid: readonly [number, number]; block: number; shown?: number;
+/** What a member's ground looks like on the guild's map: their flag, or the guild's cloth. Your own is green without one. */
+export function clothOf({ flag, you }: { flag: string | null; you: boolean }, emblem: EmblemId): { fill: string; edge: string; weave: string } {
+  if (!flag && !you) return places.guildCloth[emblem];
+  const { fill, edge } = groundColour(flag, "mine");
+  const [a, b] = [rgb(fill), rgb(edge)];
+  return { fill, edge, weave: `#${a.map((v, i) => Math.round(v * 0.84 + b[i] * 0.16).toString(16).padStart(2, "0")).join("")}` };
+}
+
+/** The guild's ground on its map, each member's in their own color. `shown` is how much of it is there, from the top. */
+function Ground({ picture, rows, emblem, box, shown = 1 }: {
+  picture: GuildPicture; rows: readonly string[]; emblem: EmblemId; box: readonly [number, number, number, number]; shown?: number;
 }) {
   const scale = useSceneScale();
-  const [columns, rows] = grid;
   const uri = useMemo(() => {
-    const { fill, weave, edge } = places.guildCloth[emblem];
-    return pngDataUri(groundPixels(zoneBlocks(cells, columns, rows), block), { f: rgb(fill), w: rgb(weave), e: rgb(edge) }, 9);
-  }, [cells, columns, rows, block, emblem]);
+    const palette: Record<string, Rgb> = {};
+    picture.members.forEach((member, i) => {
+      const { fill, weave, edge } = clothOf(member, emblem);
+      Object.assign(palette, { [`${OWNER_KEYS[i]}f`]: rgb(fill), [`${OWNER_KEYS[i]}w`]: rgb(weave), [`${OWNER_KEYS[i]}e`]: rgb(edge) });
+    });
+    return pngDataUri(groundPixels(rows), palette, 9);
+  }, [picture, rows, emblem]);
   const [left, top, width, height] = box;
   return (
     <View style={[at(scale, left, top, width, height * shown), { overflow: "hidden" }]}>
@@ -78,19 +90,19 @@ function Ground({ cells, emblem, box, grid, block, shown = 1 }: {
 /** What this phone has shown of each hall since the app opened: who stood there and which ground was on the wall. */
 const known = new Map<string, { names: ReadonlySet<string>; ground: string }>();
 
-type HallLife = { guildId: string; emblem: EmblemId; roster: readonly RosterEntry[]; cells: readonly string[] };
+type HallLife = { guildId: string; emblem: EmblemId; roster: readonly RosterEntry[]; picture: GuildPicture | null };
 
 /** The guild's hall, with its members and its ground on the wall. Null: nobody can be reached, two cold candles. */
 export function hallArt(life: HallLife | null): PlaceArt {
   const shape = { above: places.hallTop, width: 390, height: 492, anchor: 108, scrolls: true };
   if (!life) return { ...shape, source: pieces.hallDark };
   const members = hallMembers(life.roster);
-  const ground = [...life.cells].sort().join();
+  const ground = life.picture?.wall.length ? [...life.picture.wall, ...life.picture.members.map(({ name, flag }) => `${name} ${flag}`)].join() : "";
   const names = members.map(({ name }) => name).join("\n");
   return { ...shape, source: halls[life.emblem], children: () => <Hall key={`${life.guildId}|${names}|${ground}`} {...life} members={members} ground={ground} /> };
 }
 
-function Hall({ guildId, emblem, cells, members, ground }: HallLife & { members: readonly RosterEntry[]; ground: string }) {
+function Hall({ guildId, emblem, picture, members, ground }: HallLife & { members: readonly RosterEntry[]; ground: string }) {
   const scale = useSceneScale();
   const moving = useSceneMoves();
   const [before] = useState(() => known.get(guildId));
@@ -102,7 +114,7 @@ function Hall({ guildId, emblem, cells, members, ground }: HallLife & { members:
   const beat = useBeat(moving);
   return (
     <>
-      {cells.length ? <Ground cells={cells} emblem={emblem} box={[123, 150, 144, 90]} grid={[24, 15]} block={2} shown={moving && redraw ? mapDrawn(beat) : 1} /> : null}
+      {picture && ground ? <Ground picture={picture} rows={picture.wall} emblem={emblem} box={[123, 150, 144, 90]} shown={moving && redraw ? mapDrawn(beat) : 1} /> : null}
       {/* The back row first, so the front row stands before it. */}
       {members.map((member, place) => ({ member, place })).sort((a, b) => HALL_PLACES[a.place].feet - HALL_PLACES[b.place].feet).map(({ member, place }) => {
         const { x, feet } = HALL_PLACES[place];
@@ -169,10 +181,10 @@ function OpenDoor({ emblem }: { emblem: EmblemId }) {
 }
 
 /** The hall's map, taken down and read. Without ground to show, a quill waits beside the ink. */
-export function tableArt(emblem: EmblemId, cells: readonly string[] | null): PlaceArt {
+export function tableArt(emblem: EmblemId, picture: GuildPicture | null): PlaceArt {
   return {
-    source: cells && !cells.length ? pieces.tableQuill : pieces.table, above: places.tableTop, width: 390, height: 372, anchor: 100, scrolls: true,
-    children: () => (cells?.length ? <Ground cells={cells} emblem={emblem} box={[48, 129, 288, 180]} grid={[48, 30]} block={2} /> : null),
+    source: picture && !picture.table.length ? pieces.tableQuill : pieces.table, above: places.tableTop, width: 390, height: 372, anchor: 100, scrolls: true,
+    children: () => (picture?.table.length ? <Ground picture={picture} rows={picture.table} emblem={emblem} box={[48, 129, 288, 180]} /> : null),
   };
 }
 

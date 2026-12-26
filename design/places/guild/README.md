@@ -18,7 +18,7 @@ Part of [Places](../README.md). A guild has a hall in its own colors, with its m
 
 - **Colors.** The guild's emblem colors the banners, carpet, map and house. There are six emblems, so six halls. The emblem and the name always say which guild it is.
 - **Who stands in the hall.** Up to six members: you in front, the Leader behind you, then Officers, then the order of the member list. It says nothing about who is online. A member with a block between you isn't drawn, because their look is withheld today.
-- **The wall map** shows only guild ground inside the viewer's own explored map, as today. It has no streets or places. The map is blank until there is something to show.
+- **The wall map** shows the ground of every member in the color of their flag, also where you have never been. It has no streets or places. Until 26 December 2026 it showed only explored ground in the guild's color. The map is blank until there is something to show.
 - **The street** shows the houses of the first four guilds in the list. A search without a result shows an empty plot, where a new guild could stand. At night, during the waiting period, the doors are closed.
 - **The door** is open when anyone can join and closed when joining is by request. After a request, your letter hangs on it.
 - **The workshop** shows the banner with the chosen emblem as you pick it.

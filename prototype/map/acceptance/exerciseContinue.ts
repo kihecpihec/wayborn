@@ -77,7 +77,7 @@ export async function exerciseContinuedAdventure() {
     const all = await store.samples("run-1");
     assert.deepEqual(all.map((s) => [s.sequence, s.segment]), [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1]]);
     assert.deepEqual(await store.meta("run-1"), { mode: "run", rulesVersion: "h3-run-segments-v1" });
-    assert.equal(await store.captureRules("run-1"), "capture-rules-v3");
+    assert.equal(await store.captureRules("run-1"), "capture-rules-v4");
     // What the server and every list compute from the stored samples agrees with the screen.
     const summary = summarizeSamples(all, "run")!;
     assert.equal(summary.activeSeconds, 15);

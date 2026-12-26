@@ -46,6 +46,8 @@ round them off, or replace them with generic vector illustrations.
   line height. One focal point per screen.
 - **Color meaning:** green = mine/confirmed, blue = friends/guild, red = rivals, gold = accepted
   movement and primary action, pale fog blue = undiscovered. Do not reuse these for decoration.
+  Territory is the exception since 26 December 2026: it has the color its owner chose ([Map frames 41 to 43](places/map/README.md)),
+  and green for mine and red for rivals only without a choice.
   Discovered ground is never tinted or covered with gold or coloured cells: the fog clears and the
   pixel-art terrain shows (confirmed decision 5).
 - **Not a fitness app:** the map, fog, avatar and territory lead. No rings, medals dashboards or

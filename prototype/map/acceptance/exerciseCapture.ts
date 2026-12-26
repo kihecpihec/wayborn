@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { latLngToCell } from "h3-js";
 import type { ExpeditionResult, Sample, TerritoryPage } from "../src/contracts/expedition.ts";
 import { confirmedCaptureLine, heldNow } from "../src/territory/captureSummary.ts";
+import { createPreviewScanner } from "../src/territory/preview.ts";
 import { syncStorage } from "../src/storage/syncStorage.ts";
 import { migrateWalkStorage } from "../src/storage/walkStorage.ts";
 import { cliQuery, recoverCaptures } from "../tools/recoverCaptures.ts";
@@ -67,7 +68,7 @@ const close = (all: Player[]) => Promise.all(all.map((p) => p.close()));
 
 async function walk(player: Player, samples: Sample[], capture = true, id: string = randomUUID()): Promise<ExpeditionResult> {
   await player.chunk(0, samples, id);
-  return player.commit(capture ? { captureRules: "capture-rules-v3" } : {}, id, samples);
+  return player.commit(capture ? { captureRules: "capture-rules-v4" } : {}, id, samples);
 }
 async function owned(player: Player): Promise<Set<string>> {
   const { data, error } = await player.admin.from("territory").select("cell").eq("owner_id", player.accountId);
@@ -558,34 +559,57 @@ export async function exerciseCaptureRecovery() {
   } finally { await close([a, b, unnamed]); }
 }
 
-/** CAPTURE-19: the capture rules id moved to v2; walks queued before the change must still commit. */
+/** CAPTURE-22: what the phone said was captured is what the server grants, whatever the player walks after closing the loop. */
+export async function exerciseKeptCapture() {
+  const [a] = await players(1);
+  const world = place();
+  const phone = createPreviewScanner();
+  try {
+    // A loop of 60 m, then once through the middle: two halves that would each be too small alone.
+    const loop = world.route(square(0, 0, 60));
+    const samples = world.route([...square(0, 0, 60), [30, 0], [30, 60]]);
+    let shown = 0;
+    let promised: ReadonlySet<string> = new Set();
+    for (const [index, [, segment, latitude, longitude, accuracy, timestamp]] of samples.entries()) {
+      promised = phone.add({ sequence: index, segment, latitude, longitude, accuracy, timestamp }, "walk").cells;
+      assert.ok(promised.size >= shown, "no captured ground disappears while walking");
+      shown = promised.size;
+      if (index === loop.length - 1) assert.ok(shown > 0, "captured the moment the loop closes");
+    }
+    const result = await walk(a, samples);
+    assert.equal(result.capture?.status, "captured");
+    assert.deepEqual([...await owned(a)].sort(), [...promised].sort(), "exactly the ground the phone showed");
+  } finally { await close([a]); }
+}
+
+/** CAPTURE-19: the capture rules id moved on; walks queued before the change must still commit. */
 export async function exerciseRulesBump() {
   const [a] = await players(1);
   const world = place();
   try {
     const samples = world.route(square(0, 0, 200));
     // Walks started before a bump and queued offline carry the id they were started with.
-    for (const captureRules of ["capture-rules-v1", "capture-rules-v2"] as const) {
+    for (const captureRules of ["capture-rules-v1", "capture-rules-v2", "capture-rules-v3"] as const) {
       const queued = randomUUID();
       await a.chunk(0, samples, queued);
       const legacy = await a.commit({ captureRules }, queued, samples);
       assert.equal(legacy.capture?.status, "captured");
-      assert.equal(legacy.capture?.rules, "capture-rules-v3", "the server names the rules it evaluated with");
+      assert.equal(legacy.capture?.rules, "capture-rules-v4", "the server names the rules it evaluated with");
       assert.ok(legacy.capture!.cells > 0);
       // The retry after a lost response sends the same id again and gets the same stored answer.
       assert.deepEqual(await a.commit({ captureRules }, queued, samples), legacy);
     }
     // The history records the rules the server evaluated with, not the id the phone started with.
     const { data } = await a.client.from("captures").select("rules_version");
-    assert.deepEqual(data, Array(2).fill({ rules_version: "capture-rules-v3" }));
+    assert.deepEqual(data, Array(3).fill({ rules_version: "capture-rules-v4" }));
     // An id nobody defined is still refused, with nothing written.
     const refused = await a.admin.rpc("finalize_expedition", {
       p_user: a.accountId, p_id: randomUUID(), p_content_hash: "b".repeat(64), p_mode: "walk",
       p_rules_version: "h3-walk-segments-v1", p_started_at: DAY, p_finished_at: DAY + 60_000, p_distance_m: 10,
       p_accepted_samples: 2, p_rejected_samples: {}, p_cells: [world.cell(0, 0)],
-      p_capture: { rules: "capture-rules-v4", loops: 1, cells: [world.cell(0, 0)] },
+      p_capture: { rules: "capture-rules-v5", loops: 1, cells: [world.cell(0, 0)] },
     });
     assert.match(refused.error?.message ?? "", /unsupported_rules_version/);
-    assert.equal((await a.client.from("captures").select("rules_version")).data?.length, 2);
+    assert.equal((await a.client.from("captures").select("rules_version")).data?.length, 3);
   } finally { await close([a]); }
 }

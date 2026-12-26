@@ -448,6 +448,17 @@ Ismar: "i want you to add to settings that you can change the default municipilt
 
 Ismar: "In the guild screen where the members are add a plus button so you can add people that are in the guild but you are not friends with them". The plus on [Members](../evidence/guild-add-friend/README.md) sends a normal friend request, which the other player still has to accept. Every member can use it ([change 0059](../specifications/changes/0059-befriend-guild-members.json)). Ismar approved the merge and the release the same day.
 
+### 26 December 2026 · Certain captures and your own color
+
+Ismar walked around an area and only knew after finishing what was captured: "we need to fix that and make a way that players are certain they have made a capture, and also add that you can customize which color your captures are". On [frames 36 to 43](../../design/places/map/README.md): "i agree with all your choices". [Change 0071](../specifications/changes/0071-certain-captures-and-colors.json), [built](../places-implementation.md#map).
+
+- **You know at once.** The ground fills in your color the moment the loop closes, a flag is planted, your character says how many cells it brought, and the phone buzzes and rings. A flag at the top counts the cells of the whole adventure.
+- **Pending ground is filled.** It looks like ground you own. That it counts only after finishing is said in words.
+- **It stays.** Walking on can no longer undo a captured loop ([D22 amendment 4](README.md#d22-amendment-4-captured-ground-stays-captured-26-december-2026)).
+- **Six colors, all free:** green, turquoise, gold, pink, purple and white. Everyone sees your ground in your color. Two players can have the same one, and the name tag tells them apart. Whoever has not chosen stays green for themselves and red for others.
+- **The guild's map.** Ismar: "it should show colors of all the captured areas of the members of the guild even if you haven't discovered some parts". The hall's wall and Guild territory show it as a picture. It does not say where a place is, and the Map itself still shows only what you explored.
+- **Whose ground you can take** did not change. A friend's ground can be taken like any other player's. A guildmate's is protected (D27 point 11).
+
 ### 25 December 2026 · Continuing an interrupted adventure
 
 Ismar: "when an adventure gets interrupted the screen just says to discard the adventure, that is not good, it should also have an option to continue it". It replaces "No Continue in M2" (D17 item 4). [Frames 32 to 35](../../design/places/map/README.md), [change 0069](../specifications/changes/0069-continue-interrupted-adventure.json), [built](../places-implementation.md#map).

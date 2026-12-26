@@ -22,6 +22,7 @@ import {
 import { Chip, GpsStatusChip, SyncStatusChip } from "./Chip";
 import { ActiveAdventureBanner, AdventureCard, MapNotice } from "./Discovery";
 import { haptics } from "./haptics";
+import { flagUri } from "../territory/flagArt";
 import { MapHud, MapLevelBox, MapTalk } from "./WorldMap";
 import { MapSymbol, SymbolRow } from "./MapArt";
 import { AdventureResultView } from "../adventure/AdventureResult";
@@ -47,7 +48,7 @@ import {
   SheetSurface,
 } from "./Surfaces";
 import { TextField } from "./TextField";
-import { color, layout, palette } from "./tokens";
+import { color, flags, layout, palette } from "./tokens";
 import { typography, type TypographyVariant } from "./typography";
 import type {
   GpsStatusState,
@@ -598,7 +599,8 @@ function Showcase() {
       </Section>
 
       <Section title="World Map chrome" source="design/places map 01 to 09">
-        <MapHud distance="2.31 km" activeTime="18:42" mode="walk" modeLabel="Walk" gps={{ bars: 3, label: "Recording with good GPS" }} />
+        <MapHud distance="2.31 km" activeTime="18:42" mode="walk" modeLabel="Walk" gps={{ bars: 3, label: "Recording with good GPS" }} captured={{ cells: 12, flag: { uri: flagUri(flags.green) }, fresh: true }} />
+        <MapHud distance="112.10 km" activeTime="11:24:08" mode="cycle" modeLabel="Cycle" gps={{ bars: 2, label: "Recording with weak GPS" }} captured={{ cells: 10_000, flag: { uri: flagUri(flags.white) }, fresh: false }} testID="hud-longest" />
         <MapTalk face={<AvatarPortrait size={42} />} title="33 m to close your loop!" body="About 14 cells to capture" />
         <SymbolRow>
           <MapSymbol symbol="play" label="Play" onPress={() => undefined} />

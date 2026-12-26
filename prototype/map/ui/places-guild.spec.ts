@@ -4,6 +4,7 @@
 //   SUPABASE_WORKDIR=<isolated supabase copy> PLACES_SHOTS=/tmp/guild npx playwright test ui/places-guild.spec.ts
 import { expect, test, type Page } from "@playwright/test";
 import { cellToLatLng, gridDisk, latLngToCell } from "h3-js";
+import { guildPictures } from "../src/guild/mapPicture";
 import type { DiscoverHit, GuildState, GuildSummary, GuildView, RosterEntry, StaffView } from "../src/guild/types";
 import type { League } from "../src/scoreboard/LeaguePanel";
 import { register } from "./accountFixture";
@@ -92,6 +93,13 @@ async function start(page: Page, options: { gps?: "forbid" | "stream"; largeText
   });
   await rpc("guild_discover", (body) => world.hits.filter(({ name }) => !body?.p_query || name.toLowerCase().includes(String(body.p_query).toLowerCase())));
   await rpc("guild_territory", () => ({ status: "ok", cells: world.cells.map((cell, i) => [cell, i % 3 ? "Maja" : "Trailkeeper", i % 3 === 0]), next: null, totalM2: world.state.guild?.areaM2 ?? 0 }));
+  // The map on the wall is drawn by the server from the ground of every member (change 0071).
+  await page.route("**/functions/v1/guild-map", (route) => {
+    if (world.offline) return route.abort("internetdisconnected");
+    const held = [{ name: "Maja", you: false, flag: "pink", cells: world.cells.filter((_, i) => i % 3 > 0) }, { name: "Trailkeeper", you: true, flag: null, cells: world.cells.filter((_, i) => i % 3 === 0) }];
+    const members = world.cells.length ? held.map(({ cells, ...member }) => ({ ...member, areaM2: cells.length * 2150 })) : [];
+    return route.fulfill({ headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, json: { status: "ok", members, ...guildPictures(held.map(({ cells }) => cells)) } });
+  });
   await rpc("guild_requests_view", () => world.staff);
   await rpc("guild_specialization_set", () => ({ status: "ok" }));
   await rpc("guild_name_check", () => ({ status: world.taken ? "taken" : "ok" }));
@@ -134,8 +142,8 @@ test("Your hall: who you are together, your ground, your league and one tap to t
   await expect(visible(page, "guild-requests-row")).toHaveAccessibleName("Join requests, 1 waiting");
   await expect(visible(page, "guild-invite")).toHaveCount(0);
   await expect(visible(page, "guild-members")).toHaveAccessibleName("Members, You’re an Officer");
-  await expect(visible(page, "guild-territory")).toHaveAccessibleName("Guild territory, Revealed only");
-  await expect(hall.getByLabel(/^Shape of Heron's ground inside your revealed map, 1 zone held now$/)).toHaveCount(1);
+  await expect(visible(page, "guild-territory")).toHaveAccessibleName("Guild territory");
+  await expect(hall.getByLabel(/^Map of Heron’s ground\. Maja: \d+ cells, You: \d+ cells$/)).toHaveCount(1);
   await shot(page, "01");
   await visible(page, "guild-league").click();
   // It opens on the guild league in the Frontier tab, and the request is honoured once.
@@ -396,15 +404,16 @@ test("TEAM-19, TEAM-20: a plus sends a friend request to a member who is not a f
   for (const name of ["Trailkeeper", "Jan"]) await expect(members.getByRole("button", { name: new RegExp(`^${name},`) })).toHaveCount(0);
 });
 
-test("Guild territory shows only revealed ground, and friends can be invited", async ({ page }) => {
+test("Guild territory shows whose ground is whose, and friends can be invited", async ({ page }) => {
   test.setTimeout(180_000);
   const { world, rpc } = await start(page);
   await open(page, "/guild", "guild-territory");
   await visible(page, "guild-territory").click();
   const table = visible(page, "guild-territory-screen");
-  await expect(table).toContainText("Only ground you’ve explored is shown.");
+  await expect(table).toContainText("Ground that is far apart is drawn closer together.");
+  for (const name of ["Maja", "You"]) await expect(visible(page, "guild-ground-colors").getByText(name, { exact: true })).toBeVisible();
   await expect(table.getByLabel("Guild territory: 33 cells", { exact: true })).toBeVisible();
-  await expect(table.getByLabel(/^Shape of Heron's ground/)).toHaveCount(1);
+  await expect(table.getByLabel(/^Map of Heron’s ground/)).toHaveCount(1);
   await shot(page, "12");
   await visible(page, "guild-show-on-map").click();
   await expect(page.getByTestId("map-home")).toBeVisible();
@@ -413,7 +422,7 @@ test("Guild territory shows only revealed ground, and friends can be invited", a
 
   world.cells = [];
   await open(page, "/guild/territory", "guild-go-to-map");
-  await expect(table).toContainText("No guild territory visible yet");
+  await expect(table).toContainText("No guild territory yet");
   await expect(visible(page, "guild-ground")).toHaveCount(0);
   await shot(page, "13");
 

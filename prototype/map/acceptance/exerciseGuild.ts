@@ -10,6 +10,8 @@ const cases: Record<string, string> = {
     "a request guild holds a request that only staff decide|declining keeps the player out|a guild holds at most 30 members",
   "TEAM-07": "invitations: only staff invite|joining one guild withdraws",
   "TEAM-18": "TEAM-18 friends who are in a guild",
+  // Change 0071 (26 December 2026).
+  "TEAM-23": "TEAM-23 the guild's map",
   "TEAM-08":
     "only the Leader changes roles|an Officer removes only Members|a Leader cannot leave before transferring|at most five Officers",
   "TEAM-09": "leaving or removal imposes a 24-hour wait|the removed player is told once",

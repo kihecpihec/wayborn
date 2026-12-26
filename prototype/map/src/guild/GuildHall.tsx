@@ -12,7 +12,7 @@ import { GuildAboutSheet } from "./AboutSheet";
 import { takeGuildFocus } from "./guildFocus";
 import { useGuild, useOwnGuild } from "./GuildProvider";
 import { guildRace } from "./hall";
-import { heldText, OFFLINE_NOTE, zoneCount, zonesText } from "./model";
+import { groundLabel, heldText, OFFLINE_NOTE } from "./model";
 import { StaleNote, useGuildReport } from "./parts";
 import { UNDER, guildGround, hallArt } from "./scenes";
 import type { GuildRole, GuildState, GuildSummary } from "./types";
@@ -37,7 +37,7 @@ function useGuildLeague() {
 export function GuildHall({ state, guild, offline }: { state: GuildState; guild: GuildSummary; offline: boolean }) {
   const router = useRouter();
   const large = useLargeText();
-  const { api, refresh, ground } = useGuild();
+  const { api, refresh, picture } = useGuild();
   const { view, changed } = useOwnGuild();
   const [about, setAbout] = useState(false);
   const [note, setNote] = useState("");
@@ -48,7 +48,7 @@ export function GuildHall({ state, guild, offline }: { state: GuildState; guild:
   }, []));
   const roster = useMemo(() => view?.roster ?? [], [view]);
   const mine = roster.find((entry) => entry.you);
-  const cells = useMemo(() => (ground.data?.cells ?? []).map(([cell]) => cell), [ground.data]);
+  const map = picture.data;
 
   const leave = async () => {
     const yes = await confirmAction({
@@ -87,7 +87,7 @@ export function GuildHall({ state, guild, offline }: { state: GuildState; guild:
   ];
   return (
     <PlaceScreen testID="guild-screen" place="hall" headerPlace="hall" ground={guildGround} contentKey={guild.id}
-      art={hallArt({ guildId: guild.id, emblem: guild.emblem, roster, cells })}
+      art={hallArt({ guildId: guild.id, emblem: guild.emblem, roster, picture: map })}
       header={
         <View style={styles.header}>
           <View style={styles.grow}>
@@ -99,7 +99,7 @@ export function GuildHall({ state, guild, offline }: { state: GuildState; guild:
       }>
       {(bottom) => (
         <UnderScene from={UNDER.hall} headerEnd={HEADER_END} bottom={bottom}>
-          {cells.length ? <WallMap label={`Shape of ${guild.name}'s ground inside your revealed map, ${zonesText(zoneCount(cells))}`} /> : null}
+          {map?.members.length ? <WallMap label={groundLabel(guild.name, map)} /> : null}
           <View style={large ? styles.totalsLarge : styles.totals}>
             {totals.map(({ value, label }) => (
               <View key={label} style={large ? styles.totalLarge : styles.total} accessible accessibilityLabel={`${label}: ${value}`}>
@@ -122,7 +122,7 @@ export function GuildHall({ state, guild, offline }: { state: GuildState; guild:
           ) : staff ? <PlaceRow testID="guild-invite" icon="personAdd" title="Invite a friend" onPress={() => router.push("/guild/invite")} /> : null}
           <PlaceRow testID="guild-members" icon="friends" title="Members" value={state.role && !large ? YOU_ARE[state.role] : undefined}
             accessibilityLabel={["Members", state.role ? YOU_ARE[state.role] : null].filter(Boolean).join(", ")} onPress={() => router.push("/guild/members")} />
-          <PlaceRow testID="guild-territory" icon="map" title="Guild territory" value={large || !ground.data ? undefined : cells.length ? "Revealed only" : "Nothing yet"} rule={false}
+          <PlaceRow testID="guild-territory" icon="map" title="Guild territory" value={large || !map || map.members.length ? undefined : "Nothing yet"} rule={false}
             onPress={() => router.push("/guild/territory")} />
           {view && state.role ? (
             <GuildAboutSheet view={view} role={state.role} open={about} onClose={() => setAbout(false)} onEdit={() => router.push("/guild/edit")}

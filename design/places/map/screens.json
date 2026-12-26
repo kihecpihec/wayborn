@@ -59,7 +59,7 @@
   },
   {
    "key": "10",
-   "title": "Finish?",
+   "title": "Finishing",
    "frameId": "1911897839:5649",
    "export": "review/4b-adventure.png"
   },
@@ -214,6 +214,54 @@
    "title": "Finding GPS again",
    "approved": "25 December 2026",
    "export": "review/4h-continue.png"
+  },
+  {
+   "key": "36",
+   "title": "The loop closes",
+   "approved": "26 December 2026",
+   "export": "review/4i-capture.png"
+  },
+  {
+   "key": "37",
+   "title": "Walking on",
+   "approved": "26 December 2026",
+   "export": "review/4i-capture.png"
+  },
+  {
+   "key": "38",
+   "title": "Another loop",
+   "approved": "26 December 2026",
+   "export": "review/4i-capture.png"
+  },
+  {
+   "key": "39",
+   "title": "Finishing",
+   "approved": "26 December 2026",
+   "export": "review/4i-capture.png"
+  },
+  {
+   "key": "40",
+   "title": "Finishing too early",
+   "approved": "26 December 2026",
+   "export": "review/4i-capture.png"
+  },
+  {
+   "key": "41",
+   "title": "Your flag",
+   "approved": "26 December 2026",
+   "export": "review/4j-colour.png"
+  },
+  {
+   "key": "42",
+   "title": "On the map",
+   "approved": "26 December 2026",
+   "export": "review/4j-colour.png"
+  },
+  {
+   "key": "43",
+   "title": "Nothing chosen yet",
+   "approved": "26 December 2026",
+   "export": "review/4j-colour.png"
   }
  ]
 }

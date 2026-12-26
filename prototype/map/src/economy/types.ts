@@ -24,6 +24,8 @@ export type EconomyState = {
   serverNow: number;
   wallet: { balance: number };
   appearance: SavedAppearance;
+  /** The color of the player's captured ground, null until they choose one. Missing from an older server. */
+  flag?: string | null;
   catalog: CatalogItem[];
   inventory: { itemId: string; source: string; acquiredAt: number }[];
 };

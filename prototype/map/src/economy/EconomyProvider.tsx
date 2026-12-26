@@ -18,12 +18,13 @@ import type { BackdropId } from "../progression/rules";
 import { EMPTY_SHELF, shelfOf, type Shelf } from "../progression/shelf";
 import type { AppearancePatch, ProgressionView, SaveResult, ShelfResult } from "../progression/types";
 import { petApi } from "../pets/api";
+import { knownFlag, type FlagId } from "../territory/flags";
 import { knownPet, type PetId } from "../pets/art";
 import type { PetRenameResult, PetSaveResult, PetView, TripState } from "../pets/types";
 import type { AchievementsView, ClaimResult, EconomyState, EquipResult, GoalsView, PurchaseResult, Records } from "./types";
 
 type CachedPet = { id: PetId; name?: string | null; trip?: TripState | null; offset: number };
-type Cached = { balance: number; look: Avatar; backdrop?: string; pet?: CachedPet | null; shelf?: Shelf };
+type Cached = { balance: number; look: Avatar; flag?: FlagId | null; backdrop?: string; pet?: CachedPet | null; shelf?: Shelf };
 const DEFAULT_AVATAR: Avatar = { ...DEFAULT_LOOK, ...DEFAULT_CHARACTER };
 
 const cacheKey = (accountId: string) => `wayborn.economy.${accountId.replace(/[^A-Za-z0-9._-]/g, "_")}`;
@@ -38,6 +39,7 @@ async function readCache(accountId: string): Promise<Cached | null> {
     return typeof value?.balance === "number"
       ? {
           balance: value.balance, look: normalizeAvatar(value.look), backdrop: typeof value.backdrop === "string" ? value.backdrop : undefined,
+          flag: knownFlag(value.flag),
           pet: knownPet(value.pet?.id) ? value.pet : null,
           shelf: Array.isArray(value.shelf) ? shelfOf(value) : undefined,
         }
@@ -74,6 +76,12 @@ type Value = {
   /** null: the server couldn't be reached, so nothing is known to have happened. */
   purchase: (itemId: string, price: number) => Promise<PurchaseResult | null>;
   equip: (look: Avatar) => Promise<EquipResult | null>;
+  /** The color of the player's captured ground, for everyone who sees it. Null until they choose one. */
+  flag: FlagId | null;
+  /** False on a server from before the flags: there is nothing to choose. */
+  hasFlags: boolean;
+  /** null: the server couldn't be reached. */
+  saveFlag: (flag: FlagId) => Promise<{ status: "ok" | "invalid_request" } | null>;
   claim: (goalId: string, windowStart: number) => Promise<ClaimResult | null>;
   /** M10.1, or null when the server has none or it is not activated: the released behaviour applies. */
   progression: ProgressionView | null;
@@ -190,6 +198,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
         balance: merged.wallet.balance,
         look: normalizeAvatar({ ...merged.appearance, palettes: palettesOf(confirmed.current?.appearance.styles) }),
         backdrop: confirmed.current?.appearance.backdrop,
+        flag: knownFlag(merged.flag),
         pet: keptPet.current,
         shelf: confirmed.current ? shelfOf(confirmed.current) : undefined,
       };
@@ -259,6 +268,14 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       return result;
     },
     [api, refresh, saveAppearance],
+  );
+  const saveFlag = useCallback(
+    async (flag: FlagId) => {
+      const result = await api.flag(flag);
+      if (result) await refresh();
+      return result;
+    },
+    [api, refresh],
   );
   const acknowledge = useCallback(
     async (through: number) => {
@@ -362,6 +379,9 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       look: state
         ? normalizeAvatar({ ...state.appearance, palettes: palettesOf(progression?.appearance.styles) })
         : (cached?.look ?? DEFAULT_AVATAR),
+      flag: state ? knownFlag(state.flag) : (cached?.flag ?? null),
+      hasFlags: state?.flag !== undefined,
+      saveFlag,
       progression,
       backdrop: progression?.appearance.backdrop ?? cached?.backdrop ?? ("sunward" satisfies BackdropId),
       shelf,
@@ -380,7 +400,7 @@ export function EconomyProvider({ children }: { children: ReactNode }) {
       equip,
       claim,
     }),
-    [status, state, cached, goals, achievements, records, refresh, purchase, equip, claim, progression, saveAppearance, acknowledge, pinObjective,
+    [status, state, cached, goals, achievements, records, refresh, purchase, equip, saveFlag, claim, progression, saveAppearance, acknowledge, pinObjective,
       pets, pet, petName, renamePet, shelf, saveShelf, petTrip, savePet, noteTrip, seeTrip, seeGrowth, collecting],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;

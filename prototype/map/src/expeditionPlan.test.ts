@@ -130,14 +130,14 @@ test("capture rules: a queued v1 commit stays v1, new walks send v3, unknown ids
   const result = await planExpedition(walkInfo, stored, sha, 4);
   assert.ok(result.ok);
   const { plan } = result;
-  assert.equal(commitBody(plan, "walk", true).captureRules, "capture-rules-v3");
+  assert.equal(commitBody(plan, "walk", true).captureRules, "capture-rules-v4");
   assert.equal(commitBody(plan, "walk", "capture-rules-v1").captureRules, "capture-rules-v1");
   assert.ok(!("captureRules" in commitBody(plan, "walk", false)));
-  for (const id of ["capture-rules-v1", "capture-rules-v2", "capture-rules-v3"] as const) {
+  for (const id of ["capture-rules-v1", "capture-rules-v2", "capture-rules-v3", "capture-rules-v4"] as const) {
     const verdict = validateCommitShape(commitBody(plan, "walk", id));
     assert.ok(verdict.ok && verdict.value.captureRules === id, id);
   }
-  const unknown = validateCommitShape({ ...commitBody(plan), captureRules: "capture-rules-v4" });
+  const unknown = validateCommitShape({ ...commitBody(plan), captureRules: "capture-rules-v5" });
   assert.deepEqual(unknown, { ok: false, code: "unsupported_rules_version" });
   assert.deepEqual(validateCommitShape({ ...commitBody(plan), captureRules: 2 }), { ok: false, code: "invalid_payload" });
 });

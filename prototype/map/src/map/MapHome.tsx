@@ -19,8 +19,8 @@ import { usePathname, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Location from "expo-location";
 import MapView from "./MapView";
-import type { PetMarks, TilesState } from "./mapMessages";
-import { cellToBoundary, cellToLatLng } from "h3-js";
+import type { CaptureMarks, PetMarks, TilesState } from "./mapMessages";
+import { cellToBoundary, cellToLatLng, cellsToMultiPolygon } from "h3-js";
 import { usePetTrip } from "../pets/usePetTrip";
 import { PetTripSheet } from "../pets/PetTripSheet";
 import { PetImage } from "../pets/PetArt";
@@ -34,6 +34,9 @@ import { useTerritoryProfile } from "../territory/TerritoryProfileProvider";
 import { territoryOverlay } from "../territory/overlay";
 import { FirstCaptureSheet } from "../territory/CaptureSheets";
 import { CLOSE_HINT_M } from "../territory/preview";
+import { captureMoment, estimatedTaken } from "../territory/captureSummary";
+import { flagUri } from "../territory/flagArt";
+import { groundColour } from "../territory/flags";
 import { explanationNeeded } from "../location/locationAccess";
 import { markLocationExplained, wasLocationExplained } from "../location/locationExplained";
 import { useWalkSession } from "../WalkSession";
@@ -41,7 +44,7 @@ import { useSpecialization } from "../specialization/SpecializationProvider";
 import { modeLabel, modeStat, outingLabel, type ActivityMode } from "../activityMode";
 import { useSync } from "../SyncProvider";
 import { discoveryBoundaries } from "../discovery.ts";
-import { mapScreen, PAUSE_NOTE, recordingGuidance, type RecordingGuidance } from "./mapScreen";
+import { finishWords, mapScreen, PAUSE_NOTE, recordingGuidance, type RecordingGuidance } from "./mapScreen";
 import { shownPosition } from "../location/idlePosition";
 import { useIdlePosition } from "../location/useIdlePosition";
 import { useOnline } from "../useOnline";
@@ -68,6 +71,7 @@ import {
   Tap,
   color,
   confirmAction,
+  flags,
   haptics,
   places,
   startLabel,
@@ -81,7 +85,6 @@ import { useProfileModel } from "../profile/ProfileScreen";
 /** Keeps the guidance test IDs the capture and discovery checks rely on. */
 const GUIDANCE_ID: Record<RecordingGuidance["kind"], string> = {
   "close-loop": "close-loop",
-  capture: "capture-estimate",
   places: "discovery-estimate",
 };
 /** The symbol of what a message offers; `label` is its word. */
@@ -100,6 +103,8 @@ type Moment = {
   body?: string;
   /** Something that stopped the adventure, or a question: large words, and nothing else to press on the map. */
   big?: boolean;
+  /** Large words only: the map keeps its symbols. */
+  loud?: boolean;
   aside?: string;
   asideLabel?: string;
   bubbleID?: string;
@@ -114,6 +119,9 @@ const PET_BUBBLE = 128;
 
 const NO_NAMES: ReadonlySet<string> = new Set();
 const outline = (cell: string) => cellToBoundary(cell) as [number, number][];
+const NO_CELLS: readonly string[] = [];
+/** How long a capture is celebrated once the player can see it. */
+const CAPTURED_MS = 7000;
 
 /** Re-renders every second while `on` (the paused time). */
 function useNow(on: boolean) {
@@ -160,6 +168,7 @@ export default function MapHome() {
     saveError,
     walks,
     trail,
+    capturing,
     capturePreview,
     held,
     activeWalkId,
@@ -189,7 +198,7 @@ export default function MapHome() {
   });
   const recovering = model.mode === "recovery";
   const { displayName, needsExplanation, markExplained } = useTerritoryProfile();
-  const { look, pet, pets, goals } = useEconomy();
+  const { look, pet, pets, goals, flag } = useEconomy();
   const goalsReady = goals ? goalBoard(goals).ready.length : 0;
   // Idle level chip (owner request, 18 December 2026): confirmed values only; tapping it peeks at your standing.
   const profile = useProfileModel();
@@ -197,8 +206,8 @@ export default function MapHome() {
   const { frontier, territory: ground } = walks;
   const { season } = frontier;
   const territory = useMemo(
-    () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null),
-    [ground, look, guildLayer, mapLayer],
+    () => territoryOverlay(ground.cells, ground.owners, look, guildLayer ? mapLayer : null, flag),
+    [ground, look, guildLayer, mapLayer, flag],
   );
   // T01–T04: tapping revealed, occupied ground opens its owner's profile; your own ground opens
   // your own camp. Only while idle, as the in-map detail was: a recording keeps the map.
@@ -322,10 +331,41 @@ export default function MapHome() {
   const underway = model.mode === "recording" || model.mode === "paused" || model.mode === "interrupted";
   const loopStart = underway && capturePreview.open && capturePreview.open.distanceM <= CLOSE_HINT_M
     ? capturePreview.open : null;
-  const captureMarks = useMemo(
-    () => (underway ? { loops: capturePreview.loops, start: loopStart?.start ?? null } : undefined),
-    [underway, capturePreview.loops, loopStart?.start],
-  );
+  const path = usePathname();
+  // A loop that just closed is celebrated for some seconds, from when the player is on the Map (design/places map 36, 38).
+  const { gained } = capturePreview;
+  const [celebrated, setCelebrated] = useState(gained);
+  const fresh = underway && gained !== celebrated ? gained : null;
+  const onMap = path === "/";
+  useEffect(() => {
+    if (!fresh || !onMap) return;
+    const timer = setTimeout(() => setCelebrated(fresh), CAPTURED_MS);
+    return () => clearTimeout(timer);
+  }, [fresh, onMap]);
+  const mates = mapLayer?.names;
+  /** The cells of the adventure on screen; the draft's own while it is offered. */
+  const captured = recovering ? (recovery?.capture?.cells ?? NO_CELLS) : capturePreview.cells;
+  const capturedCount = useMemo(() => estimatedTaken([...captured], ground.cells, mates).length, [captured, ground.cells, mates]);
+  const colour = useMemo(() => groundColour(flag, "mine"), [flag]);
+  // The ground keeps the player's color from the moment the loop closes until the server has it: also after finishing, and offline.
+  const waiting = walks.provisionalCaptures;
+  const sessionCells = underway || (model.mode === "finished" && walks.status !== "ready") ? capturePreview.cells : null;
+  const captureMarks = useMemo((): CaptureMarks | null => {
+    const held = new Set(ground.cells.filter(([, , mine]) => mine).map(([cell]) => cell));
+    const cells = [...new Set([...waiting, ...captured, ...(sessionCells ?? [])])].filter((cell) => sessionCells?.has(cell) || !held.has(cell));
+    if (!cells.length) return null;
+    const last = gained?.cells ?? (captured === capturePreview.cells ? [...captured] : captured);
+    const points = [...last].map((cell) => cellToLatLng(cell));
+    const middle = [0, 1].map((i) => points.reduce((sum, point) => sum + point[i], 0) / points.length);
+    const nearest = points.reduce((best, p) => (Math.hypot(p[0] - middle[0], p[1] - middle[1]) < Math.hypot(best[0] - middle[0], best[1] - middle[1]) ? p : best), points[0]);
+    return {
+      colour,
+      shapes: cellsToMultiPolygon(cells) as [number, number][][][],
+      cells: cells.map(outline),
+      fresh: fresh ? { id: capturePreview.cells.size, cells: fresh.cells.map(outline), from: [fresh.at.latitude, fresh.at.longitude] } : null,
+      flag: (underway || recovering) && nearest ? { uri: flagUri(colour), at: nearest as [number, number] } : null,
+    };
+  }, [waiting, captured, sessionCells, capturePreview.cells, gained, fresh, colour, ground.cells, underway, recovering]);
 
   const sessionPlaces = [...discovery.cells].filter(
     (c) => !walks.confirmed.has(c),
@@ -358,8 +398,13 @@ export default function MapHome() {
     }).finally(() => setAsking(false));
   }
   const askToFinish = () => ask({
-    title: "Finish adventure?",
-    message: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${seconds < 60 ? activeTime : summaryDuration(seconds * 1000)}. ${walks.status === "unavailable" ? "It stays in this browser session only. " : ""}You can’t resume after this.`,
+    ...finishWords({
+      summary: `${summaryDistance(meters)} ${outingLabel(shownMode)} in ${seconds < 60 ? activeTime : summaryDuration(seconds * 1000)}`,
+      captured: capturedCount,
+      openLoop: loopStart,
+      outing: outingLabel(shownMode),
+      keeps: walks.status === "unavailable" ? "It stays in this browser session only." : undefined,
+    }),
     confirmLabel: "Finish adventure",
     cancelLabel: "Cancel",
   });
@@ -428,7 +473,6 @@ export default function MapHome() {
   // The completion sheet (a route above the tabs) covers the lower part of the Map; keep the
   // player visible above it, as on M2-06 to M2-08.
   const reduceMotion = useReduceMotion();
-  const path = usePathname();
   const sheetRoute = path.startsWith("/adventure/");
   const sheetCover = sheetRoute ? Math.round(windowHeight * 0.6) : 0;
 
@@ -458,7 +502,6 @@ export default function MapHome() {
 
   const guidance = recordingGuidance({
     openLoop: loopStart,
-    captured: underway ? capturePreview.cells.size : 0,
     places: showToast ? sessionPlaces : 0,
     outing: outingLabel(shownMode),
   });
@@ -489,6 +532,12 @@ export default function MapHome() {
       actions: interruptedButtons(continueButton),
     };
     if (recovering) return stopped;
+    // A capture is said before anything else: the player must never have to wonder. Only a failed save goes first.
+    if (fresh && model.mode === "recording" && n?.kind !== "storage")
+      return {
+        testID: "adventure-recording", bubbleID: "loop-captured", loud: true, actions: recordingButtons,
+        ...captureMoment({ gained: fresh.cells, captured: [...capturePreview.cells], territory: ground.cells, mates, outing: outingLabel(shownMode) }),
+      };
     // Once location is allowed again in Settings, the player can go on.
     const allowedAgain = model.mode === "interrupted" && n?.kind === "permission" && idle.granted;
     if (n && !allowedAgain && (model.mode !== "paused" || n.action?.id === "retry-save")) return noticeMoment(n);
@@ -609,6 +658,8 @@ export default function MapHome() {
           discovery={overlay}
           territory={territory}
           capture={captureMarks}
+          loopStart={loopStart?.start}
+          colour={colour}
           onTerritoryPress={openTerritory}
           onTilesChange={setTiles}
           retryTiles={retryTiles}
@@ -658,6 +709,7 @@ export default function MapHome() {
         {showHud ? (
           <Appear rise={-12} style={styles.hud}>
             <MapHud testID="map-hud" distance={distance} activeTime={activeTime} mode={shownMode} modeLabel={modeLabel(shownMode)}
+              captured={(recovering ? recovery?.capture : capturing) ? { cells: capturedCount, flag: { uri: flagUri(capturedCount ? colour : flags.none) }, fresh: !!fresh && capturedCount > 0 } : null}
               gps={model.gps ? { bars: GPS_BARS[model.gps.state] ?? 0, label: model.gps.label } : null} />
           </Appear>
         ) : null}
@@ -689,7 +741,7 @@ export default function MapHome() {
             <View testID={moment.testID} pointerEvents="box-none">
               {moment.title ? (
                 <Appear key={`${moment.testID}:${moment.bubbleID ?? ""}`} rise={6} style={showSide && styles.besideSymbols} pointerEvents="none">
-                  <MapTalk testID={moment.bubbleID} title={moment.title} body={moment.body} bodyTestID={moment.bodyTestID} big={moment.big} alert={moment.big && model.mode !== "paused"}
+                  <MapTalk testID={moment.bubbleID} title={moment.title} body={moment.body} bodyTestID={moment.bodyTestID} big={moment.big || moment.loud} alert={moment.big && model.mode !== "paused"}
                     aside={moment.aside} asideLabel={moment.asideLabel}
                     face={moment.looking ? <Breathe><MapImage source={portraitSprite(look)} width={42} height={42} /></Breathe> : portraitSprite(look)} />
                 </Appear>
@@ -739,7 +791,7 @@ export default function MapHome() {
         </View>
         <View style={styles.credits}><MapCredits pixel={pixel} onDark={dark} /></View>
       </View>
-      {!petOpen && needsExplanation && displayName && underway && capturePreview.loops.length > 0 && (
+      {!petOpen && needsExplanation && displayName && underway && capturePreview.cells.size > 0 && !fresh && (
         <FirstCaptureSheet name={displayName} onDone={markExplained} />
       )}
     </View>

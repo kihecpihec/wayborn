@@ -132,7 +132,7 @@
       ]
     },
     "FOG": {
-      "digest": "b0656c6fa30a996d0cc9844fbbfedb2ed25e762a55c3b2c1939e44e99521adb7",
+      "digest": "97442a8502e9e17cf5b0793b0a3a0dfb0f145d4eaee704b3ad16b5b0410a74cb",
       "status": "planned",
       "scenarios": [
         "FOG-01",
@@ -155,7 +155,7 @@
       ]
     },
     "CAPTURE": {
-      "digest": "147cc27a124f3b3e23e410828e2e055a6728ea95ced92f220e04f1f330afc99b",
+      "digest": "d8d0a8799c8c37dccaa0a8474fbe5363f1696783b37bc7b730caef598eb7ed1b",
       "status": "planned",
       "scenarios": [
         "CAPTURE-01",
@@ -177,7 +177,9 @@
         "CAPTURE-17",
         "CAPTURE-18",
         "CAPTURE-19",
-        "CAPTURE-20"
+        "CAPTURE-20",
+        "CAPTURE-21",
+        "CAPTURE-22"
       ]
     },
     "CLAIM": {
@@ -234,7 +236,7 @@
       ]
     },
     "PRIVACY": {
-      "digest": "93ed670bec4a8080dffefa0f3f5261874975797a48a0e4faf8c3db03e4f1f01e",
+      "digest": "e0dc511e6368b2c560642653709e5148960d82a2f6a1112a268a724f947d0155",
       "status": "planned",
       "scenarios": [
         "PRIVACY-01",
@@ -323,7 +325,7 @@
       ]
     },
     "TEAM": {
-      "digest": "7bebf7ab28031bc646c22b08363250484ac53c245e3fd9674a376cc0006b87f1",
+      "digest": "d86e503140c1306b967bee0fa3dccf41f5d56600906349b8db0baa87de38ddc4",
       "status": "planned",
       "scenarios": [
         "TEAM-01",
@@ -347,7 +349,8 @@
         "TEAM-19",
         "TEAM-20",
         "TEAM-21",
-        "TEAM-22"
+        "TEAM-22",
+        "TEAM-23"
       ]
     },
     "MODE": {
@@ -397,12 +400,14 @@
       ]
     },
     "TERRITORY": {
-      "digest": "7728e8e43e7326873ac2f921625868facb78f9676024fff3f00ba4544b9be413",
+      "digest": "f4c1af39e0c00fc761a4d0ee2c6a306bb7a4258de9e510f83e7ae32436194d9f",
       "status": "planned",
       "scenarios": [
         "TERRITORY-01",
         "TERRITORY-02",
-        "TERRITORY-03"
+        "TERRITORY-03",
+        "TERRITORY-04",
+        "TERRITORY-05"
       ]
     },
     "ACTIVITY": {
@@ -854,7 +859,7 @@
       ]
     },
     "TERRITORY_STYLE": {
-      "digest": "e627de1750edc6ebeb0124e46ea3a4e22f8b3fc5885573f85ec77ae5c1b15f21",
+      "digest": "6fcf97c1997eab833cc91c8148cf19edc910e05baf625042ba4360507ff89bfe",
       "status": "planned",
       "scenarios": [
         "TERRITORY_STYLE-01",

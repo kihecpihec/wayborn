@@ -29,7 +29,7 @@ test('CAPTURE-06: closing a loop previews it, explains ownership once and shows 
   await expect(sheet).toContainText(`under your username ${name}`, { timeout: 30000 });
   await sheet.getByRole('button', { name: 'Got it', exact: true }).click();
   await expect(sheet).toHaveCount(0);
-  await expect(home(page).getByTestId('capture-estimate')).toContainText(/About [0-9,]+ cells? (to capture|so far)/);
+  await expect(home(page).getByTestId('hud-captured')).toHaveAccessibleName(/^Captured: [1-9][0-9,]* cells$/);
   await expect.poll(() => map(page).locator('body').evaluate(() => (window as unknown as { wbTerritory: { loops(): number } }).wbTerritory.loops())).toBe(1);
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
@@ -49,7 +49,7 @@ test('CAPTURE-04: a route that closes no loop shows zero capture without a failu
   await registerNamed(page);
   await pressStart(page);
   await expect(home(page).getByTestId('map-hud').getByText('0.01 km', { exact: true })).toBeVisible();
-  await expect(home(page).getByTestId('capture-estimate')).toHaveCount(0);
+  await expect(home(page).getByTestId('hud-captured')).toHaveAccessibleName('Captured: 0 cells');
   await finishFromMap(page);
   const result = page.getByTestId('adventure-result');
   await expect(result.getByRole('heading', { name: 'Adventure complete' })).toBeVisible();
@@ -65,7 +65,7 @@ test('CAPTURE-07: a player without a username is offered one on the Map and reco
   await pressStart(page);
   await expect(home(page).getByTestId('map-hud').getByText(/^0\.[3-9]\d km$/)).toBeVisible({ timeout: 30000 });
   await expect(page.getByTestId('first-capture')).toHaveCount(0);
-  await expect(home(page).getByTestId('capture-estimate')).toHaveCount(0);
+  await expect(home(page).getByTestId('hud-captured')).toHaveCount(0);
   await finishFromMap(page);
   await expect(page.getByTestId('adventure-result').getByTestId('result-capture')).toHaveCount(0);
 });

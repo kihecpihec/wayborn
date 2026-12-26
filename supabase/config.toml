@@ -439,3 +439,7 @@ verify_jwt = false
 # Called by the scheduler with a shared secret (x-worker-secret), not a user token.
 [functions.push-worker]
 verify_jwt = false
+
+# Validates the bearer token with Auth the same way. Draws the guild's map, so exact places stay on the server.
+[functions.guild-map]
+verify_jwt = false

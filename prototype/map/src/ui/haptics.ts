@@ -15,6 +15,11 @@ export const haptics = {
   selection: () => fire(() => Haptics.selectionAsync()),
   primaryAction: () =>
     fire(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)),
+  /** A loop just captured ground (design/places map 36): three buzzes, to be felt in a pocket. Not the confirmed success. */
+  captured: () => {
+    for (const wait of [0, 170, 340])
+      setTimeout(() => fire(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)), wait);
+  },
   /** Only after the server confirms a result. */
   confirmed: () =>
     fire(() =>
