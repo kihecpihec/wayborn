@@ -113,3 +113,32 @@ test("elapsed time rejects invalid or negative timer deltas", () => {
     assert.equal(walkReducer(initial, { type: "tick", seconds }), initial);
   assert.equal(walkReducer(initial, { type: "tick", seconds: 2 }).elapsed, 2);
 });
+
+test("unknown reported speed does not block a walk; a fast one does", () => {
+  const start = walkReducer(initial, { type: "fix", fix: fix(46, 1000) });
+  for (const speed of [undefined, null, -1, 1.4])
+    assert.ok(
+      walkReducer(start, {
+        type: "fix",
+        fix: { ...fix(46.0001, 11000), speed },
+      }).meters > 11,
+    );
+  const fast = walkReducer(start, {
+    type: "fix",
+    fix: { ...fix(46.0001, 11000), speed: 12 },
+  });
+  assert.equal(fast.meters, 0);
+});
+
+test("a consistently wrong device clock does not block a walk", () => {
+  let state = initial;
+  for (const [latitude, timestamp] of [
+    [46, 1000],
+    [46.0001, 11000],
+  ])
+    state = walkReducer(state, {
+      type: "fix",
+      fix: { ...fix(latitude, timestamp), receivedAt: timestamp - 3600000 },
+    });
+  assert.ok(state.meters > 11);
+});

@@ -1,5 +1,13 @@
 export type Coordinate = { latitude: number; longitude: number };
-export type Fix = Coordinate & { accuracy: number | null; timestamp: number };
+export type Fix = Coordinate & {
+  accuracy: number | null;
+  timestamp: number;
+  /** Device-reported m/s; null or negative when unknown. */
+  speed?: number | null;
+  mocked?: boolean;
+  /** Device clock when the sample arrived. */
+  receivedAt?: number;
+};
 export const PREVIEW: Coordinate = { latitude: 46.0514, longitude: 14.506 };
 export function distance(a: Coordinate, b: Coordinate): number {
   const rad = Math.PI / 180;

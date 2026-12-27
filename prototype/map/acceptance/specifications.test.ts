@@ -4,12 +4,22 @@ import { test } from "node:test";
 import { initial, walkReducer } from "../src/walkState";
 
 type Step = {
-  action: "sample" | "pause" | "resume" | "finish" | "elapsed" | "interrupt";
+  action:
+    | "sample"
+    | "pause"
+    | "resume"
+    | "finish"
+    | "elapsed"
+    | "interrupt"
+    | "place";
   latitude?: number;
   longitude?: number;
   timeMs?: number;
   accuracyM?: number | null;
   seconds?: number;
+  speedMps?: number;
+  mocked?: boolean;
+  receivedMs?: number;
 };
 type Scenario = {
   id: string;
@@ -49,6 +59,9 @@ function exerciseWalk(scenario: Scenario) {
             longitude: step.longitude!,
             timestamp: step.timeMs!,
             accuracy: step.accuracyM!,
+            speed: step.speedMps,
+            mocked: step.mocked,
+            receivedAt: step.receivedMs,
           },
         });
         break;
@@ -60,6 +73,12 @@ function exerciseWalk(scenario: Scenario) {
         break;
       case "interrupt":
         walk = walkReducer(walk, { type: "interrupt" });
+        break;
+      case "place":
+        walk = walkReducer(walk, {
+          type: "place",
+          point: { latitude: step.latitude!, longitude: step.longitude! },
+        });
         break;
       case "finish":
         walk = walkReducer(walk, { type: "end" });
@@ -117,6 +136,21 @@ const executable: Record<string, (scenario: Scenario) => void | Promise<void>> =
       "GPS-15",
       "GPS-16",
       "GPS-17",
+      "GPS-18",
+      "GPS-19",
+      "GPS-20",
+      "GPS-21",
+      "GPS-22",
+      "GPS-23",
+      "GPS-24",
+      "GPS-25",
+      "GPS-26",
+      "GPS-27",
+      "GPS-28",
+      "GPS-29",
+      "GPS-30",
+      "GPS-31",
+      "GPS-32",
     ].map((id) => [id, exerciseWalk]),
   );
 
