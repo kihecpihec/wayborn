@@ -3,9 +3,9 @@
     {
       "feature": "GPS",
       "before": "f50803c6d84ee2c07203b936eed8a39b0a0535ba541609b33dfd192c36e11ac3",
-      "after": "46b5c0f4a5c7ede74e8b091da2f7657ba2d45ea9ee7b0c3d91542de17146f8e4",
-      "rationale": "User reported that a car passenger can repeatedly pause and resume to unlock land, because each fresh baseline discovered its cell without any speed check.",
-      "impact": "Tightens the implemented GPS contract: baselines after the first need accepted walking movement before discovering. Adds GPS-18 through GPS-23; GPS-01 through GPS-17 are unchanged.",
+      "after": "c0320bcb682014702dd38043d26505b1a894ba4b6010c0504def8be00c9cb13c",
+      "rationale": "User reported that a car passenger can repeatedly pause and resume to unlock land, then asked to fix similar issues found in a follow-up audit: stop-and-go driving, stationary GPS drift, mocked locations, future timestamps, suspended time and developer coordinates.",
+      "impact": "Tightens the implemented GPS contract and adds GPS-18 through GPS-32. Jitter now scales with reported accuracy, so distance advances in larger steps under poor GPS, and the 15-second gap is measured from the previous valid sample instead of the baseline. GPS-01 through GPS-17 and their expected results are unchanged.",
       "review": "User requested the fix; second-developer contract review remains required."
     }
   ]

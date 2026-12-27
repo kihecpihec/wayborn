@@ -43,15 +43,20 @@ export function useWalk() {
             const next: Fix = {
               ...location.coords,
               timestamp: location.timestamp,
+              receivedAt: Date.now(),
+              // Simulated routes stay usable while developing the app.
+              mocked: !__DEV__ && location.mocked === true,
             };
             dispatch({ type: "fix", fix: next });
             setStatus(
-              next.accuracy === null ||
-                !Number.isFinite(next.accuracy) ||
-                next.accuracy < 0 ||
-                next.accuracy > 50
-                ? "Weak GPS · waiting for a more accurate fix"
-                : "",
+              next.mocked
+                ? "Simulated location detected · progress is not counted"
+                : next.accuracy === null ||
+                    !Number.isFinite(next.accuracy) ||
+                    next.accuracy < 0 ||
+                    next.accuracy > 50
+                  ? "Weak GPS · waiting for a more accurate fix"
+                  : "",
             );
           },
           (error) => {
@@ -81,10 +86,8 @@ export function useWalk() {
     };
   }, [source, retry]);
   const spoof = useCallback((point: Coordinate) => {
-    const next: Fix = { ...point, accuracy: 0, timestamp: Date.now() };
-    // Each manual relocation starts a fresh walk, so a teleport never counts as walking.
-    dispatch({ type: "reset" });
-    dispatch({ type: "fix", fix: next });
+    // Starts a fresh walk and moves the marker without granting progress.
+    dispatch({ type: "place", point });
     setSource("spoof");
     setStatus("Developer coordinates active · GPS disconnected");
   }, []);

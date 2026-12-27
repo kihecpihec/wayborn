@@ -153,16 +153,20 @@
       "rules": [
         "Only finite, in-range coordinates with finite nonnegative timestamps and known accuracy from 0 through 50 m are accepted.",
         "Samples must have strictly increasing timestamps.",
-        "Movement below 3 m is jitter and grants no distance.",
-        "Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second.",
+        "Movement counts only once it exceeds both 3 m and the combined reported accuracy of the baseline and new sample; smaller movement keeps the baseline and may only move the displayed marker (D05 trial).",
+        "Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second. Check it against the previous sample as well as the baseline, so time spent stopped cannot average away a fast burst. The previous-sample check tolerates 15% of the combined reported accuracy as noise (D05 trial). A device-reported speed above 4 m/s is also rejected; a missing or negative reported speed is ignored.",
         "Weak/invalid fixes break continuity; recovery establishes a new baseline.",
         "A speed jump earns no cells or distance; it establishes a new baseline.",
         "Paused or finished walks ignore samples; finish requires explicit reset to start another demo walk.",
         "Elapsed-time updates must be finite and positive, and only count while running.",
-        "An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).",
+        "An interval greater than 15 seconds since the previous valid sample starts a new segment and contributes no connecting distance (D05 trial).",
         "A location-service interruption explicitly clears continuity.",
         "Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.",
-        "Only the first accepted fix of a walk discovers its cell immediately. A later fresh baseline (after pause, interruption, weak signal, silence or a jump) earns no discovery until accepted walking movement continues from it; that movement then discovers both of its endpoint cells."
+        "Only the first accepted fix of a walk discovers its cell immediately. A later fresh baseline (after pause, interruption, weak signal, silence or a jump) earns no discovery until accepted walking movement continues from it; that movement then discovers both of its endpoint cells.",
+        "Samples the operating system marks as mocked earn nothing and break continuity, except in development builds, where simulated routes are a testing tool.",
+        "A sample more than 60 seconds ahead of its receipt time must not block later correctly timed samples; the next one starts a new baseline.",
+        "A single timer update longer than 15 seconds means the app was suspended and adds no active time.",
+        "Developer-entered coordinates only move the displayed position; they grant no distance, discovery or XP."
       ],
       "endResult": "Only accepted movement contributes distance and sample-cell discovery; no bridge spans a rejected gap.",
       "dependencies": [],
@@ -989,6 +993,831 @@
               0
             ],
             "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-24",
+          "given": "A car stopped at a light with GPS still reporting",
+          "when": "drive 50 meters in the next four seconds",
+          "then": "reject the burst instead of averaging it with the stop",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 4000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 7000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00045,
+              "longitude": 0,
+              "timeMs": 15000,
+              "accuracyM": 5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-25",
+          "given": "A car stopped at a light with no GPS reports",
+          "when": "the first moving sample reports 12.5 m/s",
+          "then": "reject it even though the average speed looks like walking",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00045,
+              "longitude": 0,
+              "timeMs": 15000,
+              "accuracyM": 5,
+              "speedMps": 12.5
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-26",
+          "given": "A stationary phone with 25 meter accuracy",
+          "when": "its position drifts 20 meters back and forth",
+          "then": "do not add distance or discoveries",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 9e-05,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": -9e-05,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 9e-05,
+              "longitude": 0,
+              "timeMs": 31000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": -9e-05,
+              "longitude": 0,
+              "timeMs": 41000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 9e-05,
+              "longitude": 0,
+              "timeMs": 51000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": -9e-05,
+              "longitude": 0,
+              "timeMs": 61000,
+              "accuracyM": 25
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-27",
+          "given": "A phone with 10 meter accuracy",
+          "when": "walk about 55.6 meters in short steps over 40 seconds",
+          "then": "count the walk to within one uncertainty distance and discover the entered cell",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0.0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 5e-05,
+              "longitude": 0,
+              "timeMs": 5000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0001,
+              "longitude": 0,
+              "timeMs": 9000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00015,
+              "longitude": 0,
+              "timeMs": 13000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0002,
+              "longitude": 0,
+              "timeMs": 17000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00025,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0003,
+              "longitude": 0,
+              "timeMs": 25000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00035,
+              "longitude": 0,
+              "timeMs": 29000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0004,
+              "longitude": 0,
+              "timeMs": 33000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00045,
+              "longitude": 0,
+              "timeMs": 37000,
+              "accuracyM": 10
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0005,
+              "longitude": 0,
+              "timeMs": 41000,
+              "accuracyM": 10
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              35,
+              56
+            ],
+            "discoveryCount": 2
+          }
+        },
+        {
+          "id": "GPS-28",
+          "given": "A location app that fakes GPS",
+          "when": "send a plausible mocked walk",
+          "then": "earn no distance or discovery",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0.0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5,
+              "mocked": true
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0002,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5,
+              "mocked": true
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0004,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5,
+              "mocked": true
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0006,
+              "longitude": 0,
+              "timeMs": 31000,
+              "accuracyM": 5,
+              "mocked": true
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 0
+          }
+        },
+        {
+          "id": "GPS-29",
+          "given": "One sample with a timestamp hours in the future",
+          "when": "continue walking with correct timestamps",
+          "then": "ignore the bad timestamp and count the later walk",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 5,
+              "receivedMs": 1000
+            },
+            {
+              "action": "sample",
+              "latitude": 0,
+              "longitude": 0,
+              "timeMs": 10000000,
+              "accuracyM": 5,
+              "receivedMs": 6000
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0001,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 5,
+              "receivedMs": 11000
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0002,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 5,
+              "receivedMs": 21000
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              11.0,
+              11.3
+            ],
+            "discoveryCount": 1
+          }
+        },
+        {
+          "id": "GPS-30",
+          "given": "An active walk",
+          "when": "the app is suspended for an hour between timer updates",
+          "then": "count only the active time around the suspension",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "elapsed",
+              "seconds": 2
+            },
+            {
+              "action": "elapsed",
+              "seconds": 3600
+            },
+            {
+              "action": "elapsed",
+              "seconds": 3
+            }
+          ],
+          "expect": {
+            "elapsedSeconds": 5
+          }
+        },
+        {
+          "id": "GPS-31",
+          "given": "A new demo walk",
+          "when": "apply developer coordinates",
+          "then": "move the marker without granting distance or discovery",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "place",
+              "latitude": 35.6812,
+              "longitude": 139.7671
+            }
+          ],
+          "expect": {
+            "latitude": 35.6812,
+            "longitude": 139.7671,
+            "distanceM": [
+              0,
+              0
+            ],
+            "discoveryCount": 0
+          }
+        },
+        {
+          "id": "GPS-32",
+          "given": "A phone with 25 meter accuracy and noisy samples",
+          "when": "walk about 167 meters over two minutes",
+          "then": "keep most of the distance instead of discarding it on every noisy step",
+          "level": "domain",
+          "steps": [
+            {
+              "action": "sample",
+              "latitude": 0.0,
+              "longitude": 0,
+              "timeMs": 1000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 7.9e-05,
+              "longitude": 0,
+              "timeMs": 3000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 5e-05,
+              "longitude": 0,
+              "timeMs": 5000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000129,
+              "longitude": 0,
+              "timeMs": 7000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0001,
+              "longitude": 0,
+              "timeMs": 9000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000179,
+              "longitude": 0,
+              "timeMs": 11000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00015,
+              "longitude": 0,
+              "timeMs": 13000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000229,
+              "longitude": 0,
+              "timeMs": 15000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0002,
+              "longitude": 0,
+              "timeMs": 17000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000279,
+              "longitude": 0,
+              "timeMs": 19000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00025,
+              "longitude": 0,
+              "timeMs": 21000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000329,
+              "longitude": 0,
+              "timeMs": 23000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0003,
+              "longitude": 0,
+              "timeMs": 25000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000379,
+              "longitude": 0,
+              "timeMs": 27000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00035,
+              "longitude": 0,
+              "timeMs": 29000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000429,
+              "longitude": 0,
+              "timeMs": 31000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0004,
+              "longitude": 0,
+              "timeMs": 33000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000479,
+              "longitude": 0,
+              "timeMs": 35000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00045,
+              "longitude": 0,
+              "timeMs": 37000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000529,
+              "longitude": 0,
+              "timeMs": 39000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0005,
+              "longitude": 0,
+              "timeMs": 41000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000579,
+              "longitude": 0,
+              "timeMs": 43000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00055,
+              "longitude": 0,
+              "timeMs": 45000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000629,
+              "longitude": 0,
+              "timeMs": 47000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0006,
+              "longitude": 0,
+              "timeMs": 49000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000679,
+              "longitude": 0,
+              "timeMs": 51000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00065,
+              "longitude": 0,
+              "timeMs": 53000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000729,
+              "longitude": 0,
+              "timeMs": 55000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0007,
+              "longitude": 0,
+              "timeMs": 57000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000779,
+              "longitude": 0,
+              "timeMs": 59000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00075,
+              "longitude": 0,
+              "timeMs": 61000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000829,
+              "longitude": 0,
+              "timeMs": 63000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0008,
+              "longitude": 0,
+              "timeMs": 65000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000879,
+              "longitude": 0,
+              "timeMs": 67000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00085,
+              "longitude": 0,
+              "timeMs": 69000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000929,
+              "longitude": 0,
+              "timeMs": 71000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0009,
+              "longitude": 0,
+              "timeMs": 73000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.000979,
+              "longitude": 0,
+              "timeMs": 75000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00095,
+              "longitude": 0,
+              "timeMs": 77000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001029,
+              "longitude": 0,
+              "timeMs": 79000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001,
+              "longitude": 0,
+              "timeMs": 81000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001079,
+              "longitude": 0,
+              "timeMs": 83000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00105,
+              "longitude": 0,
+              "timeMs": 85000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001129,
+              "longitude": 0,
+              "timeMs": 87000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0011,
+              "longitude": 0,
+              "timeMs": 89000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001179,
+              "longitude": 0,
+              "timeMs": 91000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00115,
+              "longitude": 0,
+              "timeMs": 93000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001229,
+              "longitude": 0,
+              "timeMs": 95000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0012,
+              "longitude": 0,
+              "timeMs": 97000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001279,
+              "longitude": 0,
+              "timeMs": 99000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00125,
+              "longitude": 0,
+              "timeMs": 101000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001329,
+              "longitude": 0,
+              "timeMs": 103000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0013,
+              "longitude": 0,
+              "timeMs": 105000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001379,
+              "longitude": 0,
+              "timeMs": 107000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00135,
+              "longitude": 0,
+              "timeMs": 109000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001429,
+              "longitude": 0,
+              "timeMs": 111000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0014,
+              "longitude": 0,
+              "timeMs": 113000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001479,
+              "longitude": 0,
+              "timeMs": 115000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.00145,
+              "longitude": 0,
+              "timeMs": 117000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.001529,
+              "longitude": 0,
+              "timeMs": 119000,
+              "accuracyM": 25
+            },
+            {
+              "action": "sample",
+              "latitude": 0.0015,
+              "longitude": 0,
+              "timeMs": 121000,
+              "accuracyM": 25
+            }
+          ],
+          "expect": {
+            "distanceM": [
+              100,
+              175
+            ]
           }
         }
       ]

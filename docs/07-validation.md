@@ -81,3 +81,24 @@ baseline skipped the speed check. Weak signal, location interruptions and gaps o
 walking movement before discovering. GPS-18, GPS-21, GPS-22 and GPS-23 failed before
 the change and pass after it; GPS-19 and GPS-20 protect legitimate resumed walks.
 These are domain tests; no physical-device or in-vehicle validation was performed.
+
+## Follow-up progress audit — 27 December 2026
+
+GPS-24 through GPS-32 cover stop-and-go driving, reported speed, stationary drift,
+mocked locations, future timestamps, suspended time, developer coordinates and noisy
+legitimate walks. GPS-24, 25, 26, 28, 29, 30 and 31 failed before the change. GPS-32
+guards a regression found while tuning: a strict sample-to-sample speed check reduced
+a simulated 1 km walk at 25 m accuracy to 160 m.
+
+Simulated averages over 20 runs with synthetic correlated noise, not device traces:
+
+| Reported accuracy | 1 km walk before / after | Still for 1 h before / after |
+| --- | --- | --- |
+| 5 m | 1017 / 1003 m | 228 / 54 m |
+| 10 m | 1076 / 1003 m | 1471 / 108 m |
+| 25 m | 1315 / 986 m | 5946 / 279 m |
+| 45 m | 1047 / 870 m | 5632 / 594 m |
+
+Poor accuracy can now skip cells because distance advances in larger steps. Real
+stationary, walking and in-vehicle recordings are still needed to close D05. The
+`mocked` flag and reported speed have not been exercised on physical devices.

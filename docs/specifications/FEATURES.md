@@ -103,16 +103,20 @@ Rules:
 
 - Only finite, in-range coordinates with finite nonnegative timestamps and known accuracy from 0 through 50 m are accepted.
 - Samples must have strictly increasing timestamps.
-- Movement below 3 m is jitter and grants no distance.
-- Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second.
+- Movement counts only once it exceeds both 3 m and the combined reported accuracy of the baseline and new sample; smaller movement keeps the baseline and may only move the displayed marker (D05 trial).
+- Movement faster than 4 m/s is rejected, using actual elapsed seconds even below one second. Check it against the previous sample as well as the baseline, so time spent stopped cannot average away a fast burst. The previous-sample check tolerates 15% of the combined reported accuracy as noise (D05 trial). A device-reported speed above 4 m/s is also rejected; a missing or negative reported speed is ignored.
 - Weak/invalid fixes break continuity; recovery establishes a new baseline.
 - A speed jump earns no cells or distance; it establishes a new baseline.
 - Paused or finished walks ignore samples; finish requires explicit reset to start another demo walk.
 - Elapsed-time updates must be finite and positive, and only count while running.
-- An interval greater than 15 seconds since the accepted baseline starts a new segment and contributes no connecting distance (D05 trial).
+- An interval greater than 15 seconds since the previous valid sample starts a new segment and contributes no connecting distance (D05 trial).
 - A location-service interruption explicitly clears continuity.
 - Displayed accepted position does not move to a rejected fix; preserve the last accepted position with uncertainty handled by the UI.
 - Only the first accepted fix of a walk discovers its cell immediately. A later fresh baseline (after pause, interruption, weak signal, silence or a jump) earns no discovery until accepted walking movement continues from it; that movement then discovers both of its endpoint cells.
+- Samples the operating system marks as mocked earn nothing and break continuity, except in development builds, where simulated routes are a testing tool.
+- A sample more than 60 seconds ahead of its receipt time must not block later correctly timed samples; the next one starts a new baseline.
+- A single timer update longer than 15 seconds means the app was suspended and adds no active time.
+- Developer-entered coordinates only move the displayed position; they grant no distance, discovery or XP.
 
 End result: Only accepted movement contributes distance and sample-cell discovery; no bridge spans a rejected gap.
 
@@ -143,6 +147,15 @@ Acceptance scenarios:
 - **GPS-21** (domain): Given A walk recorded from a moving car; when location interruptions repeatedly reset the baseline; then discover nothing beyond the starting cell.
 - **GPS-22** (domain): Given A walk recorded from a moving car; when weak fixes repeatedly reset the baseline; then discover nothing beyond the starting cell.
 - **GPS-23** (domain): Given A walk recorded from a moving car; when samples arrive more than 15 seconds apart; then discover nothing beyond the starting cell.
+- **GPS-24** (domain): Given A car stopped at a light with GPS still reporting; when drive 50 meters in the next four seconds; then reject the burst instead of averaging it with the stop.
+- **GPS-25** (domain): Given A car stopped at a light with no GPS reports; when the first moving sample reports 12.5 m/s; then reject it even though the average speed looks like walking.
+- **GPS-26** (domain): Given A stationary phone with 25 meter accuracy; when its position drifts 20 meters back and forth; then do not add distance or discoveries.
+- **GPS-27** (domain): Given A phone with 10 meter accuracy; when walk about 55.6 meters in short steps over 40 seconds; then count the walk to within one uncertainty distance and discover the entered cell.
+- **GPS-28** (domain): Given A location app that fakes GPS; when send a plausible mocked walk; then earn no distance or discovery.
+- **GPS-29** (domain): Given One sample with a timestamp hours in the future; when continue walking with correct timestamps; then ignore the bad timestamp and count the later walk.
+- **GPS-30** (domain): Given An active walk; when the app is suspended for an hour between timer updates; then count only the active time around the suspension.
+- **GPS-31** (domain): Given A new demo walk; when apply developer coordinates; then move the marker without granting distance or discovery.
+- **GPS-32** (domain): Given A phone with 25 meter accuracy and noisy samples; when walk about 167 meters over two minutes; then keep most of the distance instead of discarding it on every noisy step.
 
 ## LIFE: Foreground expedition lifecycle
 
